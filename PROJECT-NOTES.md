@@ -2155,3 +2155,15 @@ docs/daxin-map/master-gap-list.md（5批次：P0代理会员闭环/P1管理端�
 - 旧格式无 sid cookie 全部失效需重登。
 - `tests/test_logout_revocation.py` 2/2（真实 RSA 登录流程）：登出撤销+清 cookie+IsOnline false+旧 cookie 302；重复登录踢旧会话。
 - 注意：单会话意味着测试 helper 建会话会踢掉同账号 live 登录——与真实站一致。
+
+## 2026-12-10 URL SID 真绑定（P0 登录态审计第 3 条）
+
+### 问题
+- `/(S(xxx))/` 是 `md5(member_id+game_id)` 确定性值：可预测、无服务端绑定、登出不失效，纯装饰。
+
+### 修复（真实 ASP.NET cookieless 语义）
+- 会话记录新增 `UrlSids`：主会话 game_id=0 一个，各游戏 iframe 独立一个（真实 E1 证据：内层 SID ≠ 外层 sessionid），同会话内按游戏稳定、跨会话随机（24 hex）。
+- `h5_session_id` 优先取会话绑定 SID；登录前无会话回退确定性形状（纯装饰期）。
+- 服务端提取 URL SID 作认证回退：有效 cookie 优先，否则活动 URL SID 即可认证（cookieless 本意）；伪造 SID 无效。
+- 登出/重复登录撤销会话 → 全部 URL SID 同时失效。
+- `tests/test_url_sid_binding.py` 3/3：跨会话随机更换、每游戏独立且稳定、纯 URL SID 认证通过、伪造 302、登出后失效。

@@ -6516,7 +6516,8 @@ def session_create(member_id):
             v['Revoked'] = True
             v['RevokeReason'] = u'重复登录'
     sid = _sec.token_hex(16)
-    rows[sid] = {'MemberId': mid, 'Created': _audit_now(), 'Revoked': False, 'RevokeReason': ''}
+    rows[sid] = {'MemberId': mid, 'Created': _audit_now(), 'Revoked': False, 'RevokeReason': '',
+                 'UrlSids': {'0': _sec.token_hex(12)}}
     st['member_sessions'] = rows
     _save_json(STATE_FILE, st)
     return sid
@@ -7430,8 +7431,61 @@ def h5_enabled_games():
     return rows
 
 
+def _active_session_for_member(member_id):
+    try:
+        mid = int(member_id or 0)
+    except Exception:
+        return None
+    if not mid:
+        return None
+    rows = _session_store_rows(_state())
+    for sid, row in rows.items():
+        if int(row.get('MemberId') or 0) == mid and not row.get('Revoked'):
+            return sid, row
+    return None
+
+
+def session_url_sid(member_id, game_id=None):
+    """会话绑定的 cookieless URL SID（24 位随机 hex，不含包装）。
+    主会话 game_id=0；各游戏 iframe 独立 SID（真实证据：内层 SID 与外层 sessionid 不同），
+    同会话内按游戏稳定、跨会话随机。无活动会话返回 ''。"""
+    found = _active_session_for_member(member_id)
+    if not found:
+        return ''
+    sid, row = found
+    key = str(int(game_id or 0))
+    url_sids = row.setdefault('UrlSids', {})
+    if key not in url_sids:
+        import secrets as _sec
+        url_sids[key] = _sec.token_hex(12)
+        st = _state()
+        rows = dict(_session_store_rows(st))
+        if sid in rows:
+            rows[sid]['UrlSids'] = url_sids
+            st['member_sessions'] = rows
+            _save_json(STATE_FILE, st)
+    return url_sids[key]
+
+
+def session_member_by_url_sid(url_sid):
+    """cookieless 语义：URL SID 即会话凭证。活动会话命中返回 member_id，否则 0。"""
+    val = str(url_sid or '')
+    if len(val) != 24:
+        return 0
+    rows = _session_store_rows(_state())
+    for row in rows.values():
+        if row.get('Revoked'):
+            continue
+        if val in (row.get('UrlSids') or {}).values():
+            return int(row.get('MemberId') or 0)
+    return 0
+
+
 def h5_session_id(member_id, game_id=None):
-    """本地 cookieless session 形状；按会员/游戏稳定生成，用于验证外层 game_sid 初始化。"""
+    """cookieless session 形状。优先会话绑定随机 SID；无会话（登录前）回退确定性形状。"""
+    val = session_url_sid(member_id, game_id)
+    if val:
+        return '(S(%s))' % val
     seed = 'daxin-h5-session:%s:%s' % (member_id or 0, game_id or 0)
     return '(S(%s))' % hashlib.md5(seed.encode('utf-8')).hexdigest()[:24]
 

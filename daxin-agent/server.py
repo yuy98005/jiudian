@@ -281,6 +281,15 @@ class Handler(SimpleHTTPRequestHandler):
             pass
         return 0
 
+    def current_auth_member(self):
+        """已认证会员 id：有效 cookie 会话优先，否则活动 URL SID（cookieless 语义）。"""
+        mid = self.current_member_cookie()
+        if mid and sim and sim.session_active(self.current_session_id(), mid):
+            return mid
+        if sim and getattr(self, '_url_sid', ''):
+            return sim.session_member_by_url_sid(self._url_sid)
+        return 0
+
     def current_session_id(self):
         try:
             cookies = self.headers.get('Cookie', '')
@@ -308,7 +317,7 @@ class Handler(SimpleHTTPRequestHandler):
                     sim_query['_client_ip'] = [self.client_address[0]]
                 except Exception:
                     pass
-                mid_cookie = self.current_member_cookie()
+                mid_cookie = self.current_auth_member()
                 if mid_cookie:
                     sim_query['_local_memberid'] = [str(mid_cookie)]
                 sid_cookie = self.current_session_id()
@@ -394,9 +403,13 @@ class Handler(SimpleHTTPRequestHandler):
         if not path.startswith('/'):
             path = '/' + path
         # cookieless session 段 /(S(xxx))/ 剥掉
+        self._url_sid = ''
+        _m_sid = re.match(r'^/\(S\(([^)]*)\)\)', path)
+        if _m_sid:
+            self._url_sid = _m_sid.group(1)
         path = re.sub(r'^/\(S\([^)]*\)\)', '', path) or '/'
         # 登录守卫：无有效会话访问受保护页面跳登录页，API 跳回入口页
-        if sim and not sim.is_public_request(path) and (not sim.session_active(self.current_session_id(), self.current_member_cookie()) or sim.session_account_row(self.current_member_cookie(), 'agent') is None):
+        if sim and not sim.is_public_request(path) and sim.session_account_row(self.current_auth_member(), 'agent') is None:
             self.send_response(302)
             if path in PAGE_PATHS and method == 'GET':
                 self.send_header('Location', '/Member/Login')

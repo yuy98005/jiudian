@@ -367,6 +367,15 @@ class Handler(SimpleHTTPRequestHandler):
             pass
         return 0
 
+    def current_auth_member(self):
+        """已认证会员 id：有效 cookie 会话优先，否则活动 URL SID（cookieless 语义）。"""
+        mid = self.current_member_cookie()
+        if mid and sim and sim.session_active(self.current_session_id(), mid):
+            return mid
+        if sim and getattr(self, '_url_sid', ''):
+            return sim.session_member_by_url_sid(self._url_sid)
+        return 0
+
     def current_session_id(self):
         try:
             cookies = self.headers.get('Cookie', '')
@@ -387,7 +396,7 @@ class Handler(SimpleHTTPRequestHandler):
                 raw = body.decode('utf-8', 'ignore') if isinstance(body, bytes) else (body or '')
                 parsed = _up.parse_qs(raw) if raw else {}
                 sim_query = dict(query)
-                mid_cookie = self.current_member_cookie()
+                mid_cookie = self.current_auth_member()
                 if mid_cookie:
                     sim_query['_local_memberid'] = [str(mid_cookie)]
                 sid_cookie = self.current_session_id()
@@ -461,13 +470,17 @@ class Handler(SimpleHTTPRequestHandler):
         path = posixpath.normpath(path)
         if not path.startswith('/'):
             path = '/' + path
-        # cookieless session 段 /(S(xxx))/ 剥掉
+        # cookieless session 段：提取 URL SID 作为会话凭证（ASP.NET cookieless 语义），再剥掉
+        self._url_sid = ''
+        _m_sid = re.match(r'^/\(S\(([^)]*)\)\)', path)
+        if _m_sid:
+            self._url_sid = _m_sid.group(1)
         path = re.sub(r'^(?:/\(S\([^)]*\)\))+', '', path) or '/'
         query = urllib.parse.parse_qs(urllib.parse.urlsplit(self.path).query)
 
         # 登录守卫：无有效会话访问受保护页面跳登录页，API 跳回入口页
         # （真实站无会话请求 API 时返回入口安全码页 HTML，302 到 / 为其近似语义）。
-        if sim and not sim.is_public_request(path) and (not sim.session_active(self.current_session_id(), self.current_member_cookie()) or sim.session_account_row(self.current_member_cookie(), 'member') is None):
+        if sim and not sim.is_public_request(path) and sim.session_account_row(self.current_auth_member(), 'member') is None:
             self.send_response(302)
             is_h5 = path.startswith('/H5/') or (query.get('device') or [''])[0] == '1'
             if is_h5:
