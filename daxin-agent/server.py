@@ -323,6 +323,8 @@ class Handler(SimpleHTTPRequestHandler):
                 sid_cookie = self.current_session_id()
                 if sid_cookie:
                     sim_query['_local_sessionid'] = [sid_cookie]
+                if self.headers.get('X-Forwarded-For') or self.headers.get('X-Real-IP'):
+                    sim_query['_proxied'] = ['1']
                 r = sim.handle(path, sim_query, parsed, raw, game_id=gid, end='agent')
                 if r is not None:
                     member_cookie = None

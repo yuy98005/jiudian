@@ -2173,3 +2173,15 @@ docs/daxin-map/master-gap-list.md（5批次：P0代理会员闭环/P1管理端�
 - `Global.TOKEN` 从 `sha256(member_id)` 确定性重复拼接改为会话绑定随机值（224 位大写 hex，`secrets.token_hex(112)`），存于会话记录，跨会话随机更换、登出/重复登录失效；无会话回退确定性形状（仅登录前装饰）。`tests/test_h5_token_binding.py` 3/3。至此登录态审计 P0×4+P1 全部闭合。
 - **营业时间测试污染修复**：`is_business_open`（09:00~次日04:00）在凌晨关闭窗口让 `test_dobet_write_flow`/`test_agent_followbet_write_flow`/`test_f2_finance_chain`/`test_member11_chain` 全部盘口 IsPaused=1 误判。4 个测试在 setUp 固定 `is_business_open=True`（营业时间语义本身由专门测试覆盖），tearDown 恢复。
 - **代理端 CSS 逐字节核对结论（无需修）**：真实证据覆盖 9 游戏——type1 `f29785afe5`(16014B)/type2 `504accc507`(18276B)/type3 `8b02dffc25`(16386B)/type4 `8bcd4ec1ba`(16190B)，与本地 `daxin-agent/webroot/game-assets/type*/Styles/default.css` 完全一致。H5 污染是会员端独有问题；代理端与会员端 CSS 本就不同尺寸，属正常。
+
+## 2026-12-10 公网部署密码硬化（hq888888.cc）
+
+### 问题
+- hq888888.cc 全线公网可访问，而种子账号演示密码 `x`/安全码 `x` 等于敞开；nginx 日志只有 CF 边缘 IP，无法做可靠的来源 IP 白名单。
+
+### 方案（用户授权按建议执行）
+- zzkk688888/huiyuan1111 写入强密码 hash（随机 16 位，存 `/opt/ops/secrets/daxin.env` 的 `DAXIN_SIM_AGENT/MEMBER_PASSWORD`，不入库）。
+- 登录规则改为：**hash 匹配全端通过**；**演示密码 `x` 仅当客户端 loopback 且无 X-Forwarded-For/X-Real-IP 转发头（本机直连）才接受**。nginx 对所有代理流量注入 XFF/X-Real-IP（已核实），公网访问 `x` 一律拒绝。
+- 本地测试/浏览器验证工具全部直连 loopback，`x` 不受影响，零改动兼容。
+- `tests/test_public_password_hardening.py` 5/5：直连 x 通、代理 x 拒、强密码直连/代理皆通、错密码拒。
+- 遗留：入口安全码仍为 x（登录已强，入口码属第二道门，后续可按同模式硬化）；Go 后端 dev 认证漏洞独立未修；admin 端登录未纳入本轮。

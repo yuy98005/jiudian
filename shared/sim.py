@@ -577,6 +577,18 @@ def _account_chain_status(row):
     }
 
 
+def _demo_password_allowed(query):
+    """演示密码 x 仅本机直连有效：客户端为 loopback 且未经代理（无 XFF 链）。
+    公网经 nginx 访问必带转发头，种子账号必须用强密码。"""
+    ip = str(_query_value(query or {}, '_client_ip', '') or '')
+    proxied = str(_query_value(query or {}, '_proxied', '') or '') == '1'
+    if proxied:
+        return False
+    if not ip:
+        return True  # in-process 直接调用（无 HTTP 层注入）即本地可信通道
+    return ip in ('127.0.0.1', '::1', 'localhost')
+
+
 def _account_login_status_error(row):
     """F4 真实 DoLogin 文案：禁用/锁定阻断登录；停押不阻断登录。"""
     st = _account_chain_status(row)
@@ -7347,11 +7359,9 @@ def api_agent_do_login(query, body):
     row = _agent_account_by_login(account)
     if not row:
         return {'Status': 2, 'Data': '您输入的用户名或密码不正确，请检查'}
-    if row.get('PasswordHash'):
-        if row.get('PasswordHash') != _hash_local_password(pwd):
-            return {'Status': 2, 'Data': '您输入的用户名或密码不正确，请检查'}
-    elif pwd != 'x':
-        # 本地种子账号没有真实密码；仅接受显式演示密码 x。未知账号不再 fallback 成主号假登录。
+    hash_ok = bool(row.get('PasswordHash')) and row.get('PasswordHash') == _hash_local_password(pwd)
+    demo_ok = pwd == 'x' and _demo_password_allowed(query)
+    if not hash_ok and not demo_ok:
         return {'Status': 2, 'Data': '您输入的用户名或密码不正确，请检查'}
     status_error = _account_login_status_error(row)
     if status_error:
@@ -7553,10 +7563,9 @@ def api_h5_do_login(query, body):
     row = _agent_account_by_login(account)
     if not row or int(row.get('MemberLevel') or 0) != 11:
         return {'Status': 2, 'Data': '您输入的用户名或密码不正确，请检查'}
-    if row.get('PasswordHash'):
-        if row.get('PasswordHash') != _hash_local_password(pwd):
-            return {'Status': 2, 'Data': '您输入的用户名或密码不正确，请检查'}
-    elif pwd != 'x':
+    hash_ok = bool(row.get('PasswordHash')) and row.get('PasswordHash') == _hash_local_password(pwd)
+    demo_ok = pwd == 'x' and _demo_password_allowed(query)
+    if not hash_ok and not demo_ok:
         return {'Status': 2, 'Data': '您输入的用户名或密码不正确，请检查'}
     status_error = _account_login_status_error(row)
     if status_error:
