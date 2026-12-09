@@ -2055,3 +2055,11 @@ docs/daxin-map/master-gap-list.md（5批次：P0代理会员闭环/P1管理端�
 - 会员/代理入口、测速、PC登录页不再输出静态 `mocktoken`、`(S(mock))`、`MOCKTESTSPEEDTOKEN`、`clientIP=0.0.0.0` 和固定服务器时间；改为服务端每次动态渲染 CSRF 形状 token、cookieless SID、96位测速 token、客户端 IP 和当前服务器时间。
 - 新增 `tests/test_entry_dynamic_context.py`，分别临时启动 member/agent server 做真实 HTTP 回归；现有 `test_member_entry_pages.py`、`test_testspeed_local_lines.py` 保持通过。
 - 边界：这只是动态上下文对齐第一刀；完整 CSRF 校验、真实安全码验证、线路发行/测速策略、验证码风控仍未完成，不能宣称入口链路已 100%。
+
+## 2026-12-10 入口安全码 + CSRF 基础生命周期
+
+- 会员/代理 `/App/TestSpeed` POST 不再无条件放行：必须带入口页服务端签发的 `__RequestVerificationToken`，且 `SafeCode` 必须匹配本地演示安全码（可用 `DAXIN_ENTRY_SAFE_CODE` 覆盖）。
+- 缺失/伪造 CSRF 返回 403；错误安全码返回入口页且不进入测速页。真实站错误安全码的精确 HTML/文案尚无反证，当前只实现“不放行”的安全语义，不编造错误提示。
+- CSRF token 服务端记录并有 10 分钟生命周期；有效期内可重复使用，未误做一次性 token。
+- 会员入口表单 `target` 修正为真实 capture 的 `_blank`。
+- 新增 `tests/test_entry_security_flow.py`；会员/代理正确、错误、缺失、伪造、重复使用矩阵通过。

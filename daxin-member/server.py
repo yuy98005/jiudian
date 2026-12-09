@@ -10,6 +10,7 @@ import posixpath
 import re
 import sys as _sys
 _sys.path.insert(0, '/opt/workspaces/other-project/shared')
+import entry_security
 try:
     import sim
 except Exception:
@@ -124,7 +125,7 @@ class Handler(SimpleHTTPRequestHandler):
         now = time.strftime('%Y-%m-%d %H:%M:%S')
         now_date, now_time = now.split(' ')
         if rel in ('_pages/entry.html', '_pages/login.html'):
-            csrf = secrets.token_urlsafe(96)
+            csrf = entry_security.issue_csrf()
             html = html.replace('value="mocktoken"', 'value="%s"' % csrf)
         if rel == '_pages/login.html':
             member_id = self.current_member_cookie() if hasattr(self, 'current_member_cookie') else 0
@@ -556,6 +557,19 @@ class Handler(SimpleHTTPRequestHandler):
             return
 
         if path == '/App/TestSpeed' and method == 'POST':
+            n = int(self.headers.get('Content-Length', '0') or 0)
+            body = self.rfile.read(n) if n else b''
+            form = urllib.parse.parse_qs(body.decode('utf-8', 'ignore'), keep_blank_values=True)
+            csrf = (form.get('__RequestVerificationToken') or [''])[0]
+            safe_code = (form.get('SafeCode') or [''])[0]
+            if not entry_security.validate_csrf(csrf):
+                self.send_error(403)
+                return
+            expected_safe = os.environ.get('DAXIN_ENTRY_SAFE_CODE', 'zkzk88')
+            if safe_code != expected_safe:
+                # 未取得真实错误页取证前，不编造错误文案；安全语义是绝不要进入测速页。
+                self.send_html(PAGE_ROUTES['/'])
+                return
             self.send_html(PAGE_ROUTES['/App/TestSpeed'])
             return
 
