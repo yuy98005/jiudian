@@ -2076,3 +2076,10 @@ docs/daxin-map/master-gap-list.md（5批次：P0代理会员闭环/P1管理端�
 - 已在 `shared/entry_security.py` 增加测速 token 签发/校验/10 分钟过期；会员/代理测速页改用该签发器。
 - `/Member/DoLogin` 对非空伪造 token 先拒绝；空 token 保持直接访问登录页行为。token 不做一次性消费，因为同一测速页会生成多条线路链接，且密码错误后应可重试；真实站精确错误文案尚待取证，当前只闭合“伪造不得等同有效”的安全语义。
 - 新增 `tests/test_speed_token_login_guard.py`。
+
+## 2026-12-10 PC/代理登录未知账号假成功修复
+
+- 审计确认：原 `/Member/DoLogin` 本地仿真遇到未知账号会 fallback 到演示主号 `4327465` 并返回成功。这会造成“随便输入账号也能进后台”的假对齐，污染视觉/业务验收。
+- 已移除未知账号 fallback：账号不存在一律返回密码错误；有无 `PasswordHash` 的账号错误密码均拒绝。
+- 本地种子账号没有真实密码，为保留可复现开发入口，仅接受显式演示密码 `x`；这不是生产认证语义，后续上线前必须全部由真实初始化密码/哈希替代。
+- 新增 `tests/test_login_unknown_account_guard.py`；相关账户生命周期与审计日志回归通过。

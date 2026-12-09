@@ -7124,7 +7124,7 @@ def api_agent_do_login(query, body):
     """代理端本地登录：识别原始/自定义账号，并按初始化状态决定是否允许进入。
 
     真实登录 Info 是 RSA(账号,密码[,N:nonce])。本地已知账号有 hash 时校验密码；
-    种子账号不保存真实密码，为避免破坏本地视觉/回归，未知账号按演示主号会话处理。
+    种子账号不保存真实密码；本地仅接受显式演示密码 x，未知账号一律拒绝。
     成功登录会写会员/管理员登录日志；失败尝试没有确定身份，不伪造审计行。
     """
     token = _case_value(body or {}, 'Token', 'token') or _case_value(query or {}, 'Token', 'token')
@@ -7160,18 +7160,17 @@ def api_agent_do_login(query, body):
         return {'Status': 1, 'Data': None, '_local_memberid': mid}
 
     row = _agent_account_by_login(account)
-    demo = False
-    if not row:
-        row = _agent_account_find(4327465)
-        demo = True
     if not row:
         return {'Status': 2, 'Data': '您输入的用户名或密码不正确，请检查'}
-    if not demo and row.get('PasswordHash') and row.get('PasswordHash') != _hash_local_password(pwd):
+    if row.get('PasswordHash'):
+        if row.get('PasswordHash') != _hash_local_password(pwd):
+            return {'Status': 2, 'Data': '您输入的用户名或密码不正确，请检查'}
+    elif pwd != 'x':
+        # 本地种子账号没有真实密码；仅接受显式演示密码 x。未知账号不再 fallback 成主号假登录。
         return {'Status': 2, 'Data': '您输入的用户名或密码不正确，请检查'}
-    if not demo:
-        status_error = _account_login_status_error(row)
-        if status_error:
-            return {'Status': 2, 'Data': status_error}
+    status_error = _account_login_status_error(row)
+    if status_error:
+        return {'Status': 2, 'Data': status_error}
     if int(row.get('MemberLevel') or 0) >= 3 and not row.get('ReturnWaterDone'):
         return {'Status': 2, 'Data': '您的初始设置未完成，请联系上级'}
     mid = int(row.get('MemberId') or 0)
