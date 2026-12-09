@@ -8,6 +8,7 @@ import secrets
 import time
 
 _TOKENS = {}
+_SPEED_TOKENS = {}
 TTL_SECONDS = 600
 
 
@@ -27,3 +28,25 @@ def validate_csrf(token, now=None):
     now = time.time() if now is None else now
     exp = _TOKENS.get(token)
     return bool(exp and exp > now)
+
+
+def issue_speed_token(now=None):
+    now = time.time() if now is None else now
+    for k, exp in list(_SPEED_TOKENS.items()):
+        if exp <= now:
+            _SPEED_TOKENS.pop(k, None)
+    token = secrets.token_hex(48).upper()
+    _SPEED_TOKENS[token] = now + TTL_SECONDS
+    return token
+
+
+def validate_speed_token(token, now=None, consume=True):
+    if not token:
+        return False
+    now = time.time() if now is None else now
+    exp = _SPEED_TOKENS.get(token)
+    if not exp or exp <= now:
+        return False
+    if consume:
+        _SPEED_TOKENS.pop(token, None)
+    return True

@@ -109,7 +109,7 @@ class Handler(SimpleHTTPRequestHandler):
             if sim:
                 html = html.replace('(S(mock))', sim.h5_session_id(member_id, 0))
         if rel == '_pages/testspeed.html':
-            speed_token = secrets.token_hex(48).upper()
+            speed_token = entry_security.issue_speed_token()
             html = re.sub(r'var token = "[^"]*";', 'var token = "%s";' % speed_token, html, count=1)
             html = re.sub(r'var clientIP = "[^"]*";', 'var clientIP = "%s";' % client_ip, html, count=1)
             html = re.sub(r'var SERVER_TIME = "[^"]*";', 'var SERVER_TIME = "%s";' % now, html, count=1)

@@ -2069,3 +2069,10 @@ docs/daxin-map/master-gap-list.md（5批次：P0代理会员闭环/P1管理端�
 - 发现并修复一个高优先级对齐污染：本地 `TestSpeedAI.js` 曾被加入 `local_item` 逻辑，把真实线路测速/登录跳转换算到 `location.host`；这有利于本地演示，但与真实 capture 字节不一致，也不是 100% 对齐。
 - 已用真实 capture 原字节恢复会员/代理/管理端 `e/Scripts/TestSpeedAI.js`（sha256=`aa36eafda7d872199e27284783ad18a2408ba12adb4cbcfdeeae827a05bf197f`）。
 - `tests/test_testspeed_local_lines.py` 改为防止再次把本地 rewrite 混入真实脚本。后续正确方向是：HTML 线路表由服务端按我们自己的线路配置发行，JS 保持原站逻辑；不能再靠改 JS 把旧域名偷偷映射本地。
+
+## 2026-12-10 测速 Token 登录守卫第一版
+
+- 审计确认：`TestSpeedAI.js` 会把测速页服务端 token 拼进 `/Member/Login?Token=...`，前端 `Member/login.js` 登录时又原样提交 `Token`；此前本地服务端完全不校验，伪造/过期 token 与真 token 无差别。
+- 已在 `shared/entry_security.py` 增加测速 token 签发/校验/10 分钟过期；会员/代理测速页改用该签发器。
+- `/Member/DoLogin` 对非空伪造 token 先拒绝；空 token 保持直接访问登录页行为。token 不做一次性消费，因为同一测速页会生成多条线路链接，且密码错误后应可重试；真实站精确错误文案尚待取证，当前只闭合“伪造不得等同有效”的安全语义。
+- 新增 `tests/test_speed_token_login_guard.py`。

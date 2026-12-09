@@ -15,6 +15,7 @@ from cryptography.hazmat.primitives.asymmetric import padding
 
 BASE = os.path.dirname(os.path.abspath(__file__))
 import sim_isolation
+import entry_security
 STATE_FILE, BETS_FILE, STATE_ISOLATED = sim_isolation.default_state_paths()
 SHARED_STATE_FILE = sim_isolation.SHARED_STATE_FILE
 SHARED_BETS_FILE = sim_isolation.SHARED_BETS_FILE
@@ -7126,6 +7127,9 @@ def api_agent_do_login(query, body):
     种子账号不保存真实密码，为避免破坏本地视觉/回归，未知账号按演示主号会话处理。
     成功登录会写会员/管理员登录日志；失败尝试没有确定身份，不伪造审计行。
     """
+    token = _case_value(body or {}, 'Token', 'token') or _case_value(query or {}, 'Token', 'token')
+    if token and not entry_security.validate_speed_token(token, consume=False):
+        return {'Status': 2, 'Data': '登录凭证已失效，请重新进入'}
     info = _case_value(body or {}, 'Info', 'info') or _case_value(query or {}, 'Info', 'info')
     try:
         plain = decrypt_info(info)
