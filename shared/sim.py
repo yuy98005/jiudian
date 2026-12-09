@@ -1165,9 +1165,15 @@ def _betno_result_typed(bet_no, numbers, game_id):
                 return 'win' if ((((n // 10) + (n % 10)) % 2 == 1) == (tail == 1)) else 'lose'
         elif gt == 4:
             total = sum(numbers[:3])
+            # 真实规则：豹子(三同号)通吃——大小/单双/4-17点各注全输（与 Go rules.go 一致）。
+            triple = len(numbers) >= 3 and numbers[0] == numbers[1] == numbers[2]
             if mt == 13002:
+                if triple:
+                    return 'lose'
                 return 'win' if ((total >= 11) == (tail == 1)) else 'lose'
             if mt == 13003:
+                if triple:
+                    return 'lose'
                 return 'win' if ((total % 2 == 1) == (tail == 1)) else 'lose'
     except Exception:
         return 'lose'
@@ -1519,8 +1525,15 @@ def _type_draw_fields(nums, game_type):
         out['TailBigSmall']='总尾大' if total%10>=5 else '总尾小'
         for i in range(4): out['Code%dDragonTiger'%(i+1)]='龙' if nums[i]>nums[7-i] else '虎'
     elif game_type==4:
-        out['BigSmall']='大' if total>=11 else '小'
-        out['SingleDouble']='单' if total%2 else '双'
+        # 真实证据（2300 GetDrawResults 多行一致）：豹子(三同号)通吃——SumValue 置 0、
+        # 大小/单双均显示"通吃"；普通行按和值计算。
+        if len(nums) >= 3 and nums[0] == nums[1] == nums[2]:
+            out['SumValue'] = 0
+            out['BigSmall'] = '通吃'
+            out['SingleDouble'] = '通吃'
+        else:
+            out['BigSmall']='大' if total>=11 else '小'
+            out['SingleDouble']='单' if total%2 else '双'
     return out
 
 
