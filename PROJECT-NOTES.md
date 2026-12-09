@@ -2203,3 +2203,22 @@ docs/daxin-map/master-gap-list.md（5批次：P0代理会员闭环/P1管理端�
 - `/Member/GetBetDateSummary` LOCAL_STATUS_2 疑似缺参数误报，需带参数复核。
 - `/Games/GetHoldMoney` 无实现。
 - 代理端 107 行无证据接口（报表族/设置族带上下文/3系游戏/补货卖盘）必须真实站补取证，本地实现只能算猜测。
+
+## 2026-12-10 schema 比对 43 问题行全量甄别
+
+### 甄别结论（12 唯一接口组）
+- 误报 3 组：/Bet/DoBet（裸调必错）、/Url/GetUrlList、/Url/NetTestGet（在 server.py 已实现，比对器只测 sim.handle）。
+- 待复核 1 组：/Member/GetBetDateSummary（真实证据带日期参数，裸调报错合理）。
+- 真 bug 8 组，真实 schema 全部已取证在手。
+
+### 已修（本轮）
+- `/Games/GetHoldMoney`：17 游戏 id 键映射（含未运营 2401/2402/2007-2008/2106-2109，金额 0）。
+- `/Member/GetLowerMemberCount`：补 `CurrentMemberLevel` 字段（当前登录账号层级）。
+
+### 待修队列（schema 已在手，按序）
+1. `/SettingSell/GetSettingSellData` ×9：{SettingSellData:[{MarketCategoryId,SettingValue,SellType}]}，按游戏 MarketCategory 清单。
+2. `/SettingSubCompanyOddsReduce/GetSubCompanySettingOddsReduce` ×9：{Main:[{MarketCategoryId,HoldMoney,OddsReduce}],Details:[{ItemType,ItemValue,HoldMoney,OddsReduce}]}。
+3. `/Member/GetPersonalSettingInfo`（agent）×5：完整限红/退水 schema（LimitWaters 嵌套 WaterSettingList），证据 2001/2102/2202/2300 齐。
+4. `/Monitor/GetPageInit`+`GetPageRefresh` 2202/2203 缺 `MissData`（遗漏数据）；本地多的 FantanData/RecentDrawResultData 需核对是否真实也有（2300 真实证据有 RecentDrawResultData，可能非多）。
+5. `/Member/GetMemberQuickLimitWater`（agent 2001 有成功证据）。
+6. `/Member/GetBetDateSummary` 带参数复核。

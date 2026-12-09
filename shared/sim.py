@@ -6695,6 +6695,13 @@ def _agent_member_list_row(row):
     }
 
 
+def api_games_hold_money(query):
+    """各游戏占成金额映射。真实 schema：17 个游戏 id 字符串键（含本地未运营游戏，金额为 0）。"""
+    keys = ['2001', '2002', '2003', '2102', '2103', '2202', '2203', '2300', '2301',
+            '2401', '2402', '2007', '2008', '2106', '2107', '2108', '2109']
+    return resp({k: 0 for k in keys})
+
+
 def api_agent_lower_member_count(query):
     # 层级树计数必须与动态账户体系一致：按 agent_accounts 实际 Level 分布统计，
     # 不再使用静态 zzk 演示计数（249/393/...）。Level 3=二级代理 … Level 10=九级代理，11=会员。
@@ -6707,7 +6714,10 @@ def api_agent_lower_member_count(query):
         except Exception: lv = 0
         if lv in names:
             counts[lv] = counts.get(lv, 0) + 1
+    cur = _agent_row_from_session(query)
     return resp({
+        # 真实 schema 含 CurrentMemberLevel（当前登录账号层级）。
+        'CurrentMemberLevel': int((cur or {}).get('MemberLevel') or 2),
         'MemberCountList': [{'Level': lv, 'LevelName': names[lv], 'MemberCount': counts.get(lv, 0)} for lv in sorted(names)],
         'OnlineMemberCount': 0, 'OnlineMiddlemanCount': 0,
         'OnlineMaxMemberCount': 0, 'OnlineMaxMiddlemanCount': 0,
@@ -8454,6 +8464,8 @@ def handle(path, query, body, raw_body='', game_id=None, end='member'):
         return api_ga_qrcode()
     if p == '/Member/GetMemberList':
         return api_agent_account_list(query)
+    if p == '/Games/GetHoldMoney' or p == '/Games/GetHoldMoney/':
+        return api_games_hold_money(query)
     if p == '/Member/GetLowerMemberCount':
         return api_agent_lower_member_count(query)
     if p == '/Member/GetLowerMember':

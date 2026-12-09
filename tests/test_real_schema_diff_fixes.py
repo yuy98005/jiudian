@@ -27,6 +27,18 @@ class RealSchemaDiffFixesTest(unittest.TestCase):
         # 代理端无真实成功证据：不得冒充成功 schema
         self.assertNotEqual((r or {}).get('Status'), 1)
 
+    def test_games_hold_money_schema(self):
+        r = sim.handle('/Games/GetHoldMoney', {'_local_memberid': ['4327465']}, {}, '', game_id=2001, end='agent')
+        self.assertEqual(len(r['Data']), 17)
+        for k in ('2001', '2103', '2401', '2109'):
+            self.assertIn(k, r['Data'])
+
+    def test_lower_member_count_has_current_level(self):
+        r = sim.handle('/Member/GetLowerMemberCount', {'_local_memberid': ['4327465']}, {}, '', game_id=2001, end='agent')
+        self.assertIn('CurrentMemberLevel', r['Data'])
+        self.assertEqual(r['Data']['CurrentMemberLevel'], 2)
+        self.assertIn('MemberCountList', r['Data'])
+
 
 if __name__ == '__main__':
     unittest.main()
