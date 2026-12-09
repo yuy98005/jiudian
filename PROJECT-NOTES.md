@@ -2056,6 +2056,27 @@ docs/daxin-map/master-gap-list.md（5批次：P0代理会员闭环/P1管理端�
 - 新增 `tests/test_entry_dynamic_context.py`，分别临时启动 member/agent server 做真实 HTTP 回归；现有 `test_member_entry_pages.py`、`test_testspeed_local_lines.py` 保持通过。
 - 边界：这只是动态上下文对齐第一刀；完整 CSRF 校验、真实安全码验证、线路发行/测速策略、验证码风控仍未完成，不能宣称入口链路已 100%。
 
+## 2026-12-10 Go 后端公网硬化（已完成）
+
+公网 daxin-srv（api.hq888888.cc）原运行配置存在三个严重漏洞，已全部修复：
+
+1. **空密码旁路**：`DAXIN_AUTH_ALLOW_EMPTY_PASSWORD=true` + 数据库 2 个账号（huiyuan1111/m3e2e）password_hash 为空 —— 公网上任何密码可登录。修复：两账号补 bcrypt hash（huiyuan1111=仿真强密码、m3e2e=x），开关置 false。
+2. **JWT 默认密钥**：`DAXIN_JWT_SECRET` 未设置，用源码默认值 `dev-secret-change-in-prod` —— 任何人可伪造任意账号 access token。修复：secrets 注入 48 字节随机密钥。
+3. **admin token 默认值**：`dev-admin-token-change` 公开在源码里。修复：更换 32 字节随机值。
+
+运行方式：`/opt/ops/daxin-go-start.sh`（source /opt/ops/secrets/daxin.env 后 exec daxin-srv），`DAXIN_ENV=prod`。桥接密钥与官方源代理从旧进程提取后原样保留，sim↔Go 桥不受影响。回归 92/92。
+
+## 2026-12-10 报表批次5取证（部分成功）
+
+关键认知：代理端报表页不在 ifr_main，而是**顶层 frame 的 hash 路由**（`App/Index#!report`）。修正后 `query_report OK`——成功抓到 `GetReportSummary` 真实 schema（空态）：
+
+- `ChildLevel` = 查看者层级+1（zzkk688888 level2 → 3），非 11
+- 响应无 `NodeLevel` 键
+- `PathInfo.NodeList` 用**原始账号** zzk688（非自定义登录名）
+- 查询参数：`startDate/endDate/periodNo/reportType/settleStatus/gameIds`
+
+本地已对齐（commit d684edf）。盈亏报表/跟投的查询按钮仍未触发（profit_report/followbet FAIL），可能是这两个页面的查询交互不同（按钮文本/默认自动加载），下批次取证时用批次5的 frame 认知先 dump 这两个页面的完整 DOM 再定位。
+
 ## 2026-12-10 入口安全码 + CSRF 基础生命周期
 
 - 会员/代理 `/App/TestSpeed` POST 不再无条件放行：必须带入口页服务端签发的 `__RequestVerificationToken`，且 `SafeCode` 必须匹配本地演示安全码（可用 `DAXIN_ENTRY_SAFE_CODE` 覆盖）。
