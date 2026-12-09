@@ -12,22 +12,31 @@ _SPEED_TOKENS = {}
 TTL_SECONDS = 600
 
 
-def issue_csrf(now=None):
+def issue_csrf(now=None, cookie=None):
     now = time.time() if now is None else now
-    expired = [k for k, exp in _TOKENS.items() if exp <= now]
+    expired = [k for k, row in _TOKENS.items() if row[0] <= now]
     for k in expired:
         _TOKENS.pop(k, None)
     token = secrets.token_urlsafe(96)
-    _TOKENS[token] = now + TTL_SECONDS
+    _TOKENS[token] = (now + TTL_SECONDS, cookie or secrets.token_urlsafe(32))
     return token
 
 
-def validate_csrf(token, now=None):
+def csrf_cookie(token):
+    row = _TOKENS.get(token)
+    return row[1] if row else ''
+
+
+def validate_csrf(token, now=None, cookie=None, require_cookie=False):
     if not token:
         return False
     now = time.time() if now is None else now
-    exp = _TOKENS.get(token)
-    return bool(exp and exp > now)
+    row = _TOKENS.get(token)
+    if not row or row[0] <= now:
+        return False
+    if require_cookie and cookie != row[1]:
+        return False
+    return True
 
 
 def issue_speed_token(now=None):

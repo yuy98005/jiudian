@@ -125,7 +125,8 @@ class Handler(SimpleHTTPRequestHandler):
         now = time.strftime('%Y-%m-%d %H:%M:%S')
         now_date, now_time = now.split(' ')
         if rel in ('_pages/entry.html', '_pages/login.html'):
-            csrf = entry_security.issue_csrf()
+            csrf_cookie_in = re.search(r"(?:^|;\s*)__RequestVerificationToken=([^;]+)", self.headers.get("Cookie", ""))
+            csrf = entry_security.issue_csrf(cookie=(csrf_cookie_in.group(1) if csrf_cookie_in else None))
             html = html.replace('value="mocktoken"', 'value="%s"' % csrf)
         if rel == '_pages/login.html':
             member_id = self.current_member_cookie() if hasattr(self, 'current_member_cookie') else 0
@@ -179,6 +180,15 @@ class Handler(SimpleHTTPRequestHandler):
         self.send_header('Content-Type', 'text/html; charset=utf-8')
         self.send_header('Content-Length', str(len(data)))
         self.send_header('Cache-Control', 'no-store')
+        if rel in ('_pages/entry.html', '_pages/login.html'):
+            try:
+                text = data.decode('utf-8', 'ignore')
+                m = re.search(r'name="__RequestVerificationToken" type="hidden" value="([^"]+)"', text)
+                cookie_val = entry_security.csrf_cookie(m.group(1)) if m else ''
+                if cookie_val:
+                    self.send_header('Set-Cookie', '__RequestVerificationToken=%s; Path=/; HttpOnly; SameSite=Lax' % cookie_val)
+            except Exception:
+                pass
         self.end_headers()
         self.wfile.write(data)
 
@@ -562,7 +572,9 @@ class Handler(SimpleHTTPRequestHandler):
             form = urllib.parse.parse_qs(body.decode('utf-8', 'ignore'), keep_blank_values=True)
             csrf = (form.get('__RequestVerificationToken') or [''])[0]
             safe_code = (form.get('SafeCode') or [''])[0]
-            if not entry_security.validate_csrf(csrf):
+            cookies = urllib.parse.parse_qs(self.headers.get('Cookie','').replace('; ','&'))
+            csrf_cookie = (cookies.get('__RequestVerificationToken') or [''])[0]
+            if not entry_security.validate_csrf(csrf, cookie=csrf_cookie, require_cookie=True):
                 self.send_error(403)
                 return
             expected_safe = os.environ.get('DAXIN_ENTRY_SAFE_CODE', 'zkzk88')

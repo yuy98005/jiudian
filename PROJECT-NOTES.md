@@ -2083,3 +2083,10 @@ docs/daxin-map/master-gap-list.md（5批次：P0代理会员闭环/P1管理端�
 - 已移除未知账号 fallback：账号不存在一律返回密码错误；有无 `PasswordHash` 的账号错误密码均拒绝。
 - 本地种子账号没有真实密码，为保留可复现开发入口，仅接受显式演示密码 `x`；这不是生产认证语义，后续上线前必须全部由真实初始化密码/哈希替代。
 - 新增 `tests/test_login_unknown_account_guard.py`；相关账户生命周期与审计日志回归通过。
+
+## 2026-12-10 CSRF cookie 配对与多 token 生命周期
+
+- 审计/修复发现：仅校验表单里的随机 token 仍不够接近 ASP.NET AntiForgeryToken；攻击者若能复制 token 而没有配对 cookie，不应通过。
+- 会员/代理入口与登录页现在签发 `__RequestVerificationToken` cookie（Path=/、HttpOnly、SameSite=Lax），POST `/App/TestSpeed` 必须表单 token 与 cookie 配对。
+- cookie 在同一客户端多次渲染入口页时保持稳定，但每个表单 token 独立；修复了错误安全码后重渲染导致原 token 因 cookie 轮换而失效的问题。
+- 新增 `tests/test_csrf_token_lifecycle.py`：配对、伪造 cookie、过期、多 token 并存矩阵。
