@@ -19,3 +19,8 @@ __pycache__/
 *.test
 *.log
 .DS_Store
+
+# Python sim 本地运行态；仓库只保留 *.seed.json 初始种子。
+shared/state.json
+shared/state.json.g2bak
+shared/bets.json

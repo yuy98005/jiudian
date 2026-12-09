@@ -88,7 +88,7 @@
 ## 九、源码仓初始化与安全边界
 
 - 私有源码仓：`git@github.com-jiudian:yuy98005/jiudian.git`（本机使用专用 deploy key）。
-- 仓库只提交源代码、测试、工具、webroot、deploy/nginx 与文档；**不提交** `capture-evidence/`、各端原始 `capture/`、`.devin/`、本机密钥、缓存和运行临时文件。
+- 仓库只提交源代码、测试、工具、webroot、deploy/nginx、初始 seed 数据与文档；**不提交** `capture-evidence/`、各端原始 `capture/`、`.devin/`、本机密钥、缓存和运行临时文件。`shared/state.json`/`shared/bets.json` 是本地运行态，不入仓；`*.seed.json` 是初始种子。
 - 本地 sim RSA 密钥不进入仓库。首次初始化执行：
   `python3 tools/ensure_local_rsa_key.py`
 - 数据库密码、JWT/桥接密钥、开奖代理凭据只放 `/opt/ops/secrets/` 或环境变量，不能提交。
