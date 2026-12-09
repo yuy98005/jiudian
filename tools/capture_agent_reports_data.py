@@ -7,7 +7,7 @@ from pathlib import Path
 from playwright.sync_api import sync_playwright
 
 ROOT = Path('/opt/workspaces/other-project')
-OUT = ROOT / 'capture-evidence/agent-reports-data-20261210'
+OUT = ROOT / 'capture-evidence/agent-reports-data-b5-20261210'
 OUT.mkdir(parents=True, exist_ok=True)
 (OUT / 'bodies').mkdir(exist_ok=True)
 ENTRY = 'https://hhg5589.net'
@@ -111,8 +111,8 @@ def main():
                 page.locator('text=%s' % label).first.click(timeout=4000)
                 page.wait_for_timeout(5000)
                 fr = frame()
-                for _ in range(8):
-                    if fr and fr.evaluate('document.body && document.body.innerText.length') > 200:
+                for _ in range(12):
+                    if fr and fr.evaluate('document.body && document.body.innerText.length') > 400:
                         break
                     page.wait_for_timeout(1000)
                     fr = frame()
@@ -127,16 +127,19 @@ def main():
                 step('shot_%s' % name, fp.exists() and info.get('textlen', 0) > 200, info)
                 # 点击查询抓数据 API（只读）
                 try:
-                    fr = frame()
+                    fr = page
                     if fr:
-                        clicked = fr.evaluate('''()=>{
-                            const btns = Array.from(document.querySelectorAll('input[type=button],input[type=submit],button,a.btn'));
-                            const q = btns.find(b=>/查询|查 询/.test((b.value||b.textContent||'')));
-                            if (q) { q.click(); return (q.value||q.textContent||'').trim(); }
-                            return null;
-                        }''')
+                        clicked = None
+                        for sel in ('input[value=查询]', 'input[type=button][value*=查]', 'button:has-text("查询")', 'a:has-text("查询")'):
+                            try:
+                                if fr.locator(sel).count():
+                                    fr.locator(sel).first.click(timeout=2500)
+                                    clicked = sel
+                                    break
+                            except Exception:
+                                pass
                         page.wait_for_timeout(5000)
-                        fr = frame()
+                        fr = page
                         if fr:
                             (OUT / ('agent-%s-queried.html' % name)).write_text(
                                 fr.evaluate('document.documentElement.outerHTML'), encoding='utf-8')

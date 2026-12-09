@@ -170,8 +170,10 @@ def summary(query, discount=False):
         data_rows.append(row)
     keys = ('BetMoney','MemberDiscountMoney','ChildDiscountMoneyTurnOver','ChildHoldMoney','ChildHoldMoneyTurnOver','ChildProfitMoney','ChildProfitMoneyTurnOver','ParentHoldMoney','ParentHoldMoneyTurnOver','ParentProfitMoney','ParentProfitMoneyTurnOver','ParentTotalProfitMoney','ParentDiffWaterMoney','MemberProfitMoney','MemberResultMoney','MemberWaterMoney','ActualHoldRateHoldMoney','ActualHoldRateProfitMoney','YourDiscountMoney','EarnHoldMoney')
     data_rows += total_pair(data_rows, keys)
+    viewer = sim._agent_row_from_session(query) or {}
+    child_level = int(viewer.get('MemberLevel') or 2) + 1
     return resp({'PathInfo': path_info(query, '退水报表' if discount else '报表'), 'DataList': data_rows,
-                 'ParentLevel': 2, 'ChildLevel': 11, 'NodeLevel': 2, 'PageIndex': 1 if rows else 0,
+                 'ParentLevel': 2, 'ChildLevel': child_level, 'PageIndex': 1 if rows else 0,
                  'PageCount': 1 if rows else 0, 'PageSize': 100, 'RecordCount': len(rows),
                  'ViewDetail': 1, 'IsAllowOverOdds': 0, 'IsOddsDiff': 1, 'LevelPath': None})
 
