@@ -1,6 +1,7 @@
 # -*- coding: utf-8 -*-
 """代理 shell 报表动态引擎（C2）。金额全部可复算；无真实非空证据的折扣字段按显式推断实现。"""
 import time
+import datetime
 from decimal import Decimal, ROUND_HALF_UP
 import sim
 
@@ -229,7 +230,17 @@ def detail(query, discount=False):
 
 
 def limit_days():
-    return resp({'LimitDays': 30, 'Games': games(), 'Last3Months': [], 'IsTradingBackendFieldsVisible': False,
+    # 真实证据（2026-12 抓取）：Last3Months 为最近三个已完结月份，升序，格式 yyyy/MM。
+    now = datetime.datetime.now()
+    months = []
+    y, m = now.year, now.month
+    for _ in range(3):
+        m -= 1
+        if m == 0:
+            m = 12; y -= 1
+        months.append('%d/%02d' % (y, m))
+    months.reverse()
+    return resp({'LimitDays': 30, 'Games': games(), 'Last3Months': months, 'IsTradingBackendFieldsVisible': False,
                  'IsEnabledOddsRecudeFieldsVisible': False, 'IsAllowHoldMoneyDiscountReport': False,
                  'IsTradingBackendCompany': False, 'EnabledProfitReportStatus': 0})
 
