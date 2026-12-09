@@ -99,3 +99,26 @@ def validate_member_session(value, now=None):
         return int(mid)
     except Exception:
         return 0
+
+
+def _split_hosts(val):
+    return [x.strip() for x in str(val or '').split(',') if x.strip()]
+
+
+def line_urls(host):
+    """测速页线路表由服务端按环境发行；JS 保持原站原字节。
+
+    原站 `urls["0"]` 为会员线路、`urls["1"]` 为代理线路。本地/hq 不能沿用
+    真实站域名，否则原版 TestSpeedAI.js 会把用户导航到真实站。
+    显式配置：DAXIN_MEMBER_LINES / DAXIN_AGENT_LINES（逗号分隔 host[:port]）。
+    未配置时按本地端口约定派生：会员 18084、代理 18083。
+    """
+    host = str(host or '127.0.0.1').strip()
+    name, _, port = host.partition(':')
+    member = _split_hosts(os.environ.get('DAXIN_MEMBER_LINES'))
+    agent = _split_hosts(os.environ.get('DAXIN_AGENT_LINES'))
+    if not member:
+        member = ['%s:18084' % name] if port in ('18083', '18084') else [host]
+    if not agent:
+        agent = ['%s:18083' % name] if port in ('18083', '18084') else [host]
+    return {'1': agent, '0': member}

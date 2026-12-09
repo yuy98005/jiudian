@@ -42,7 +42,7 @@ TYPE_BY_GAME = {2001: 1, 2002: 1, 2003: 1, 2102: 2, 2103: 2, 2202: 3, 2203: 3, 2
 def login(page):
     page.goto(BASE + '/')
     page.fill('input[name=SafeCode]', 'x')
-    page.click('input[type=submit]')
+    page.eval_on_selector('form[action="/App/TestSpeed"]','f=>f.removeAttribute("target")');page.click('input[type=submit]')
     page.wait_for_timeout(450)
     if page.locator('.fn-line-type[name="0"]').count():
         page.click('.fn-line-type[name="0"]')
@@ -52,7 +52,7 @@ def login(page):
         page.wait_for_timeout(250)
     page.locator('a.url').first.click()
     page.wait_for_timeout(550)
-    page.fill('input[name=account]', 'x')
+    page.fill('input[name=account]', 'zzkk688888')
     page.fill('input[name=password]', 'x')
     page.click('#btn_submit')
     page.wait_for_timeout(2400)

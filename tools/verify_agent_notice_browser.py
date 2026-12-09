@@ -27,11 +27,11 @@ def post_in_page(page,path,data):
  }''',{'path':path,'data':data})
 
 def login(page):
- page.goto(BASE+'/'); page.fill('input[name=SafeCode]','x'); page.click('input[type=submit]'); page.wait_for_timeout(500)
+ page.goto(BASE+'/'); page.fill('input[name=SafeCode]','x'); page.eval_on_selector('form[action="/App/TestSpeed"]','f=>f.removeAttribute("target")');page.click('input[type=submit]'); page.wait_for_timeout(500)
  if page.locator('.fn-line-type[name="0"]').count(): page.click('.fn-line-type[name="0"]'); page.wait_for_timeout(200)
  if page.locator('.fn-device-type[name="0"]').count(): page.click('.fn-device-type[name="0"]'); page.wait_for_timeout(200)
  page.locator('a.url').first.click(); page.wait_for_timeout(700)
- page.fill('input[name=account]','x'); page.fill('input[name=password]','x'); page.click('#btn_submit'); page.wait_for_timeout(2500)
+ page.fill('input[name=account]','zzkk688888'); page.fill('input[name=password]','x'); page.click('#btn_submit'); page.wait_for_timeout(2500)
  if page.locator('.fn-agree').count(): page.locator('.fn-agree').first.click(force=True); page.wait_for_timeout(1800)
  for _ in range(3):
   if not page.locator('.layui-layer:visible').count(): break

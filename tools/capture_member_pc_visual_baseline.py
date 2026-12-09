@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# 本地会员 PC 干净视觉基线：1650x950、9 游戏默认下注页、关闭弹窗；只访问本地。
+# 本地会员 PC 干净视觉基线：1500x950（与真实 real_evidence_capture PC 视口一致）、9 游戏默认下注页、关闭弹窗；只访问本地。
 import json,time
 from pathlib import Path
 from playwright.sync_api import sync_playwright
@@ -10,10 +10,10 @@ def close_layers(page):
   if not page.locator('.layui-layer:visible').count():break
   page.locator('.layui-layer:visible .layui-layer-btn0, .layui-layer:visible .layui-layer-close').first.click(force=True);page.wait_for_timeout(200)
 def login(page):
- page.goto(BASE+'/',wait_until='domcontentloaded');page.fill('input[name=SafeCode]','x');page.click('input[type=submit]');page.wait_for_timeout(450)
+ page.goto(BASE+'/',wait_until='domcontentloaded');page.fill('input[name=SafeCode]','x');page.eval_on_selector('form[action="/App/TestSpeed"]','f=>f.removeAttribute("target")');page.click('input[type=submit]');page.wait_for_timeout(450)
  if page.locator('.fn-line-type[name="0"]').count():page.click('.fn-line-type[name="0"]');page.wait_for_timeout(180)
  if page.locator('.fn-device-type[name="0"]').count():page.click('.fn-device-type[name="0"]');page.wait_for_timeout(180)
- page.locator('a.url').first.click();page.wait_for_timeout(650);page.fill('input[name=account]','x');page.fill('input[name=password]','x');page.click('#btn_submit');page.wait_for_timeout(2400)
+ page.locator('a.url').first.click();page.wait_for_timeout(650);page.fill('input[name=account]','huiyuan1111');page.fill('input[name=password]','x');page.click('#btn_submit');page.wait_for_timeout(2400)
  close_layers(page)
  if page.locator('.fn-agree').count():page.locator('.fn-agree').first.click(force=True);page.wait_for_timeout(2400)
  close_layers(page)
@@ -36,9 +36,9 @@ def game_frame(page,gid):
    except Exception:pass
   page.wait_for_timeout(150)
  raise TimeoutError('game frame timeout '+str(gid))
-res={'viewport':{'width':1650,'height':950},'games':{},'passed':False}
+res={'viewport':{'width':1500,'height':950},'games':{},'passed':False}
 with sync_playwright() as p:
- b=p.chromium.launch(headless=True,args=['--no-sandbox']);page=b.new_context(viewport={'width':1650,'height':950},device_scale_factor=1).new_page()
+ b=p.chromium.launch(headless=True,args=['--no-sandbox']);page=b.new_context(viewport={'width':1500,'height':950},device_scale_factor=1).new_page()
  errors=[];page.on('pageerror',lambda e:errors.append(str(e)))
  login(page);page.wait_for_timeout(1800);close_layers(page)
  page.screenshot(path=str(OUT/'pc-open.png'),full_page=False)

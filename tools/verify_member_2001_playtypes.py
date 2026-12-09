@@ -206,7 +206,7 @@ def is_console_noise(item):
 def login(page):
     page.goto(BASE + '/', wait_until='domcontentloaded', timeout=10000)
     page.fill('input[name=SafeCode]', 'x')
-    page.click('input[type=submit]')
+    page.eval_on_selector('form[action="/App/TestSpeed"]','f=>f.removeAttribute("target")');page.click('input[type=submit]')
     page.wait_for_timeout(500)
     page.click('.fn-line-type[name="0"]')
     page.wait_for_timeout(250)
@@ -215,7 +215,7 @@ def login(page):
         page.wait_for_timeout(350)
     page.locator('a.url').first.click()
     page.wait_for_timeout(600)
-    page.fill('input[name=account]', 'x')
+    page.fill('input[name=account]', 'huiyuan1111')
     page.fill('input[name=password]', 'x')
     page.click('#btn_submit')
     page.wait_for_timeout(2800)

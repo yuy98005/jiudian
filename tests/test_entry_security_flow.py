@@ -3,6 +3,7 @@
 """入口安全码 + CSRF 生命周期回归。"""
 import os,re,subprocess,time,unittest,urllib.parse,urllib.request,urllib.error,http.cookiejar
 ROOT='/opt/workspaces/other-project'
+SAFE=os.environ.get('DAXIN_ENTRY_SAFE_CODE','x')
 
 def free_port():
     import socket
@@ -29,15 +30,15 @@ class EntrySecurityFlowTest(unittest.TestCase):
                 except urllib.error.HTTPError as e: return e.read().decode('utf-8','ignore'),e.code
             bad,code=post({'__RequestVerificationToken':token,'SafeCode':'wrong00'})
             self.assertEqual(code,200); self.assertNotIn('var token = ',bad); self.assertIn('name="SafeCode"',bad)
-            missing,code=post({'SafeCode':'zkzk88'})
+            missing,code=post({'SafeCode':SAFE})
             self.assertEqual(code,403)
-            forged,code=post({'__RequestVerificationToken':'forged','SafeCode':'zkzk88'})
+            forged,code=post({'__RequestVerificationToken':'forged','SafeCode':SAFE})
             self.assertEqual(code,403)
-            nocookie,code=post({'__RequestVerificationToken':token,'SafeCode':'zkzk88'},use_opener=False)
+            nocookie,code=post({'__RequestVerificationToken':token,'SafeCode':SAFE},use_opener=False)
             self.assertEqual(code,403,'只有表单 token、没有配对 cookie 也不得放行')
-            ok,code=post({'__RequestVerificationToken':token,'SafeCode':'zkzk88'})
+            ok,code=post({'__RequestVerificationToken':token,'SafeCode':SAFE})
             self.assertEqual(code,200); self.assertIn('var token = ',ok)
-            again,code=post({'__RequestVerificationToken':token,'SafeCode':'zkzk88'})
+            again,code=post({'__RequestVerificationToken':token,'SafeCode':SAFE})
             self.assertEqual(code,200,'有效期内 token 应可重复使用，不能误做一次性')
         finally:
             proc.terminate()

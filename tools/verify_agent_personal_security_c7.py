@@ -42,7 +42,7 @@ def login(page):
     try:
         if page.locator('input[name=SafeCode]').count():
             page.fill('input[name=SafeCode]', 'x')
-            page.click('input[type=submit]')
+            page.eval_on_selector('form[action="/App/TestSpeed"]','f=>f.removeAttribute("target")');page.click('input[type=submit]')
             page.wait_for_timeout(500)
     except Exception:
         pass
@@ -60,7 +60,7 @@ def login(page):
         pass
     try:
         if page.locator('input[name=account]').count():
-            page.fill('input[name=account]', 'x')
+            page.fill('input[name=account]', 'zzkk688888')
             page.fill('input[name=password]', 'x')
             page.click('#btn_submit')
             page.wait_for_timeout(2400)

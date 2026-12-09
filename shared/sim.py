@@ -337,6 +337,51 @@ def recent_draws(count=8, game_id=None, ts=None):
     return out
 
 
+
+def _live_draw_rows_from_template(template_rows, game_id, ts=None):
+    """按真实蓝图行 schema 用实时开奖重建 RecentDraws/MoreRecentDraws。
+
+    蓝图是取证当天的静态快照；若直接透传，右侧“开奖结果”/近期开奖会永远停在取证日。
+    保留蓝图字段集合与时间间隔（开盘/封盘/实际开奖相对开奖时刻的偏移），号码派生字段
+    按游戏类型重新计算。
+    """
+    if not isinstance(template_rows, list) or not template_rows or not isinstance(template_rows[0], dict):
+        return template_rows
+    tpl = template_rows[0]
+    fmt = '%Y-%m-%d %H:%M:%S'
+    def _ts(v):
+        try:
+            return time.mktime(time.strptime(str(v), fmt))
+        except Exception:
+            return None
+    base = _ts(tpl.get('DrawTime'))
+    offsets = {}
+    for k in ('OpenTime', 'ActualOpenTime', 'CloseTime', 'ActualCloseTime', 'ActualDrawTime'):
+        t = _ts(tpl.get(k))
+        if base is not None and t is not None:
+            offsets[k] = t - base
+    gtype = int(game_config(game_id)['GameType'])
+    out = []
+    for d in recent_draws(len(template_rows), game_id, ts):
+        row = dict(tpl)
+        pno = str(d['PeriodNo'])
+        row['PeriodNo'] = int(pno)
+        if 'PeriodLogicDay' in row:
+            row['PeriodLogicDay'] = int(pno[:8])
+        row['DrawTime'] = d['DrawTime']
+        dt = _ts(d['DrawTime'])
+        for k, off in offsets.items():
+            if dt is not None:
+                row[k] = time.strftime(fmt, time.localtime(dt + off))
+        fields = _type_draw_fields(d['numbers'], gtype)
+        for k, v in fields.items():
+            if k in row:
+                row[k] = v
+        if 'ResultNumber' in row:
+            row['ResultNumber'] = d.get('Number')
+        out.append(row)
+    return out
+
 def dragon_list(game_id=None):
     """两面长龙：{BetNo, Name, CountNo} 对齐真实格式。
 
@@ -945,6 +990,9 @@ def api_bet_data(query, body=None, game_id=None):
         data['EnabledStatus'] = 0 if is_closed else 1
         data['PrevDrawNumbers'] = prev['numbers']
         data['SumValue'] = prev['SumValue']
+        for _k in ('RecentDraws', 'MoreRecentDraws'):
+            if isinstance(data.get(_k), list) and data[_k]:
+                data[_k] = _live_draw_rows_from_template(data[_k], gid, sim_ts)
         # 真实取证注入的长龙必须覆盖蓝图静态值（H5 长龙页直接读 GetBetData.DoubleDragons）。
         inj_dd = (_state().get('dragon_overrides') or {}).get(str(gid))
         if isinstance(inj_dd, list) and inj_dd:

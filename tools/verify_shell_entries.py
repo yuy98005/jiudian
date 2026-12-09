@@ -12,11 +12,11 @@ SHOTS=ROOT/'capture-evidence/local-verification/entry'
 SHOTS.mkdir(parents=True,exist_ok=True)
 
 def login(page, base):
-    page.goto(base+'/'); page.fill('input[name=SafeCode]','x'); page.click('input[type=submit]'); page.wait_for_timeout(600)
+    page.goto(base+'/'); page.fill('input[name=SafeCode]','x'); page.eval_on_selector('form[action="/App/TestSpeed"]','f=>f.removeAttribute("target")');page.click('input[type=submit]'); page.wait_for_timeout(600)
     page.click('.fn-line-type[name="0"]'); page.wait_for_timeout(300)
     if page.locator('.fn-device-type').count(): page.click('.fn-device-type[name="0"]'); page.wait_for_timeout(400)
     page.locator('a.url').first.click(); page.wait_for_timeout(700)
-    page.fill('input[name=account]','x'); page.fill('input[name=password]','x'); page.click('#btn_submit'); page.wait_for_timeout(3000)
+    page.fill('input[name=account]',('huiyuan1111' if ':18084' in base else 'zzkk688888')); page.fill('input[name=password]','x'); page.click('#btn_submit'); page.wait_for_timeout(3000)
     for _ in range(4):
         if not page.locator('.layui-layer').count(): break
         btn=page.locator('.layui-layer:visible .layui-layer-btn0, .layui-layer:visible .layui-layer-close').first

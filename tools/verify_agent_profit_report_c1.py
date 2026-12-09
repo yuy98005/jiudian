@@ -12,11 +12,11 @@ OUT=ROOT/'capture-evidence/local-verification/agent-profit-report-c1'; OUT.mkdir
 
 def login(page):
     page.goto(BASE+'/',wait_until='domcontentloaded',timeout=10000)
-    page.fill('input[name=SafeCode]','x'); page.click('input[type=submit]'); page.wait_for_timeout(400)
+    page.fill('input[name=SafeCode]','x'); page.eval_on_selector('form[action="/App/TestSpeed"]','f=>f.removeAttribute("target")');page.click('input[type=submit]'); page.wait_for_timeout(400)
     page.click('.fn-line-type[name="0"]'); page.wait_for_timeout(250)
     if page.locator('.fn-device-type').count(): page.click('.fn-device-type[name="0"]'); page.wait_for_timeout(250)
     page.locator('a.url').first.click(); page.wait_for_timeout(650)
-    page.fill('input[name=account]','x'); page.fill('input[name=password]','x'); page.click('#btn_submit'); page.wait_for_timeout(2500)
+    page.fill('input[name=account]','zzkk688888'); page.fill('input[name=password]','x'); page.click('#btn_submit'); page.wait_for_timeout(2500)
     for _ in range(4):
         btn=page.locator('.layui-layer:visible .layui-layer-btn0,.layui-layer:visible .layui-layer-close').first
         if not btn.count(): break

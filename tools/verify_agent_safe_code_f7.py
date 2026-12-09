@@ -72,7 +72,7 @@ def login(page):
     try:
         if page.locator('input[name=SafeCode]').count():
             page.fill('input[name=SafeCode]', 'x')
-            page.click('input[type=submit]')
+            page.eval_on_selector('form[action="/App/TestSpeed"]','f=>f.removeAttribute("target")');page.click('input[type=submit]')
             page.wait_for_timeout(500)
     except Exception:
         pass

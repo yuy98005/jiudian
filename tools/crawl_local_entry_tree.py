@@ -11,7 +11,7 @@ OUT = ROOT / 'docs/daxin-map/local-entry-tree.json'
 def login(page, base):
     page.goto(base + '/')
     page.fill('input[name=SafeCode]', 'x')
-    page.click('input[type=submit]')
+    page.eval_on_selector('form[action="/App/TestSpeed"]','f=>f.removeAttribute("target")');page.click('input[type=submit]')
     page.wait_for_timeout(600)
     page.click('.fn-line-type[name="0"]')
     page.wait_for_timeout(300)
@@ -20,7 +20,7 @@ def login(page, base):
         page.wait_for_timeout(400)
     page.locator('a.url').first.click()
     page.wait_for_timeout(700)
-    page.fill('input[name=account]', 'x')
+    page.fill('input[name=account]', ('huiyuan1111' if ':18084' in base else 'zzkk688888'))
     page.fill('input[name=password]', 'x')
     page.click('#btn_submit')
     page.wait_for_timeout(3000)

@@ -15,6 +15,10 @@ class MemberCommonModulesD8Test(daxin_test_isolation.IsolatedSimTestCase):
                 obj=sim.api_draw_results({'Date':[today]},gid)
                 self.assertEqual(obj['Status'],1)
                 rows=obj['Data']['Details']
+                if not rows:
+                    # 凌晨未到营业日首期（RESULT_OPENING_INDEX）时当日结果本就为空，改验前一营业日。
+                    yday=time.strftime('%Y-%m-%d',time.localtime(time.time()-86400))
+                    obj=sim.api_draw_results({'Date':[yday]},gid); rows=obj['Data']['Details']
                 self.assertGreater(len(rows),0)
                 row=rows[0]; draw=sim.draw_info(str(row['PeriodNo']),gid); nums=draw['numbers']
                 cfg=sim.game_config(gid); gt=int(cfg['GameType'])

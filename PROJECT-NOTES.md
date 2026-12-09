@@ -58,7 +58,7 @@
 
 
 ## 进展日志（倒序）
-- 管理端登录失败 x2：提示"用户名或密码不正确"——凭据 cat6666(4个6)/Aass1122(两个2) 与之前记录 cat66666(5个6)/会员端Aass11222(三个2) 不一致，**已停手等用户确认准确凭据，不敢再试（防锁定）**
+- 管理端登录失败 x2：提示"用户名或密码不正确"——当时记录的凭据存在笔误，**已停手等用户确认准确凭据，不敢再试（防锁定）**（凭据值已从笔记移除，见 secret 文件）
 - 会员端开奖结果页修复：sim 补 Ball1-10 + Code1-5DragonTiger（龙虎=首尾名次对比），300 球+龙虎列正常渲染
 - 会员端个人资讯页已确认渲染正常（快选矩阵/限额表真实结构）
 - 会员端下注状况页 bug：分页显示"共 undefined 条"——待修（GetBetDetails 缺分页字段）
@@ -84,13 +84,13 @@
 - 注单收集未解：填金额后 `bet.Data`/`bet.data` 都不是注单集合（bet.data 是赔率缓存）；keyup/focusin 收集链路有未发现的前置条件（疑似 pre_set checkbox 状态或 item 的 click 选注面板）
 - 快捷模式：G.pre_set && G.pre_money 为真时 focusin 自动填值；quickMoneyStatus==1 走 addQuickSelectedMenu
 - **正解：拿会员端真实安全码登录真实站，真人流程录一次下注 network 对照（上轮 grab3 用过安全码但不在当前上下文，需用户重发）**
-- 管理端凭据错误 2 次已停手：等用户确认 cat6666(4个6)vs cat66666(5个6)、Aass1122(2个2)vs Aass11222(3个2)
+- 管理端凭据错误 2 次已停手：等用户确认准确凭据（值不入笔记）
 - 已修：开奖结果页 Ball1-10+Code1-5DragonTiger（300球+龙虎列全渲染）；会员快选 14 项 IsSelected 启用（mock/data/App/GetPersonalInfo.json）
 
 ## 2025-12-08 凌晨进展
-- 管理端凭据确认：cat66666(5个6)/Aass11222(3个2)——登录成功，抓取进行中
-- 代理端新账号 zzkk688888/Aass11222（zzk6888 锁定的替代）+ 进入码 zkzk88（会员/代理通用）——抓取进行中
-- 会员端安全码 zkzk88；真实站封盘中，明天 9 点开盘后录真实下注流程
+- 管理端凭据确认（cat66666，密码见 secret 文件）——登录成功，抓取进行中
+- 代理端新账号 zzkk688888（zzk6888 锁定的替代）+ 进入码（会员/代理通用，值见 /opt/ops/secrets/daxin.env，不入笔记）——抓取进行中
+- 会员端安全码见 secret 文件；真实站封盘中，明天 9 点开盘后录真实下注流程
 - 用户铁律：不要频繁重复登录！要重新登录必须先退出再进
 - 巡查结果：会员端 6 菜单零问题；代理/管理端无模板错误无裂图（rows:0 多为空列表页/表单页正常态）
 
@@ -2098,3 +2098,32 @@ docs/daxin-map/master-gap-list.md（5批次：P0代理会员闭环/P1管理端�
 - 签名密钥优先使用 `DAXIN_SESSION_BRIDGE_SECRET`；本地无 env 时使用自动生成的 `shared/local_session_secret`（600，已 gitignore，不进仓）。
 - 这不是完整 ASP.NET cookieless SID 体系；下一步仍需把 URL 中 `(S(xxx))` 与服务端 session 绑定并处理登出失效。
 - 新增 `tests/test_member_session_cookie_security.py`；hq 子域测试改为动态签发测试 cookie。
+
+## 2026-12-10 会员 PC 视觉对齐重大修复 + 入口/工具链一致性
+
+### 1. 会员 PC 时时彩/快乐彩/快三投注页样式全丢（P0，已修）
+- 现象：本地 2102 等游戏 PC 投注页渲染成裸 HTML（截图对比真实差异 14%~80% 的主因，不是动态数据）。
+- 根因：E5 H5 视觉工作把 `/Areas/H5/Styles/default.css`（4246/2340/2562B）写进了 **PC** `game-assets/type2~4/Styles/default.css`，并给 10 个 PC 游戏页注入 `vant.min.css`；真实 PC 游戏 iframe 从不加载 vant（grab3/multigame 原始 HTML 0 处）。H5 游戏页实际用 `_h5_assets/`，两者本不该共用。
+- 修复：按真实网络字节恢复 PC default.css——type1 `46d157ed`(23875) / type2 `60cde0a3`(33817) / type3 `8266753d`(28227) / type4 `a9f82112`(28893)；移除 PC 游戏页 vant 引用。新增 `tests/test_member_pc_game_assets_real.py` 防 H5 资源再串入 PC。
+- 采集视口修正：真实 G2 基线是 1500×950，本地采集工具原为 1650×950，像素配对本身不成立；已改为 1500×950。
+- 结果：会员 PC 9 游戏默认页与真实 G2 基线整屏差异 **0.87%~2.07%**（`capture-evidence/local-verification/member-pc-g2-diff/`），剩余为期号/开奖号码/余额/最新注单/长龙等动态数据；2301 真实为封盘态。
+
+### 2. GetBetData RecentDraws/MoreRecentDraws 停在取证日（已修）
+- 蓝图分支只覆盖当前期/上期号码，`RecentDraws`（5）/`MoreRecentDraws`（快三 20）透传 12-07 快照，快三右侧“开奖结果”显示三天前期号。
+- 新增 `_live_draw_rows_from_template`：保留蓝图字段集合与时间偏移，按实时开奖重算号码派生字段。新增 `tests/test_getbetdata_recent_draws_live.py`。
+
+### 3. 测速线路表改为服务端按环境发行（防误连真实站）
+- 恢复原版 `TestSpeedAI.js` 后，HTML 内仍是真实站线路域名，原版 JS 会把本地用户/工具直接导航到 `*.andapple.com` 真实站——违反“绝不连真实站”。
+- `entry_security.line_urls()`：`DAXIN_MEMBER_LINES`/`DAXIN_AGENT_LINES` 配置；未配置时本地按 18084/18083 端口派生。新增 `tests/test_testspeed_line_issuance.py`；`tools/verify_testspeed_browser.py` 改为断言无真实域名。
+- 构建源 `build_pages.py` 之前会用 `shared/TestSpeedAI.local.js` 覆盖回本地改写版（这就是此前修复被回退的原因），已删除该覆盖；grab3 落盘 JS 带 BOM，同步时去 BOM 以匹配真实网络字节 `aa36eafd`。
+
+### 4. 入口表单 target 对齐真实
+- 真实会员/代理入口均为 `target="_blank"`；本地构建曾改成 `_self` 方便工具。已恢复 `_blank`，41 处工具提交前自行去掉 target 适配，产品页不为工具让路。
+
+### 5. 去敏
+- 代码里我之前写的安全码默认值与真实进入码相同，已改为本地演示值 `x`（`DAXIN_ENTRY_SAFE_CODE` 覆盖）；PROJECT-NOTES 中 4 处真实凭据明文已删除。**注意：初始提交 `2e54297` 的 git 历史里仍有这些明文，是否重写历史需用户决定。**
+
+### 6. 工具链登录适配
+- 未知账号不再假登录后，约 40 个本地验证/采集工具中的 `account='x'` 已改为真实种子账号：代理端 `zzkk688888`、会员端 `huiyuan1111`（演示密码 `x`）。旧行为里会员 PC 工具实际以代理主号 4327465 身份登录会员端，属于错误上下文，本次一并纠正。
+- `tests/test_member_common_modules_d8.py` 修正凌晨（营业日首期前）当日结果为空的时间敏感假失败。`tools/verify_agent_result_browser.py` 同类时间敏感问题仍在（凌晨跑会 api_empty），待改。
+- 全量回归 `tools/run_full_regression.py --jobs 8`：85/85。

@@ -21,14 +21,14 @@ TABS = [
 def login(page):
     page.goto(BASE + '/')
     page.fill('input[name=SafeCode]', 'x')
-    page.click('input[type=submit]')
+    page.eval_on_selector('form[action="/App/TestSpeed"]','f=>f.removeAttribute("target")');page.click('input[type=submit]')
     page.wait_for_timeout(450)
     if page.locator('.fn-line-type[name="0"]').count():
         page.click('.fn-line-type[name="0"]'); page.wait_for_timeout(220)
     if page.locator('.fn-device-type[name="0"]').count():
         page.click('.fn-device-type[name="0"]'); page.wait_for_timeout(250)
     page.locator('a.url').first.click(); page.wait_for_timeout(650)
-    page.fill('input[name=account]', 'x'); page.fill('input[name=password]', 'x')
+    page.fill('input[name=account]', 'zzkk688888'); page.fill('input[name=password]', 'x')
     page.click('#btn_submit'); page.wait_for_timeout(2600)
     if page.locator('.fn-agree').count():
         page.locator('.fn-agree').first.click(force=True); page.wait_for_timeout(1500)

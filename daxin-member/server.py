@@ -134,6 +134,8 @@ class Handler(SimpleHTTPRequestHandler):
                 html = html.replace('(S(mock))', sim.h5_session_id(member_id, 0))
         if rel == '_pages/testspeed.html':
             speed_token = entry_security.issue_speed_token()
+            lines = json.dumps(entry_security.line_urls(self.headers.get('Host')), ensure_ascii=False, indent=2)
+            html = re.sub(r'var urls = \{.*?\n\};', lambda m: 'var urls = %s;' % lines, html, count=1, flags=re.S)
             html = re.sub(r'var token = "[^"]*";', 'var token = "%s";' % speed_token, html, count=1)
             html = re.sub(r'var clientIP = "[^"]*";', 'var clientIP = "%s";' % client_ip, html, count=1)
             html = re.sub(r'var SERVER_TIME = "[^"]*";', 'var SERVER_TIME = "%s";' % now, html, count=1)
@@ -580,7 +582,7 @@ class Handler(SimpleHTTPRequestHandler):
             if not entry_security.validate_csrf(csrf, cookie=csrf_cookie, require_cookie=True):
                 self.send_error(403)
                 return
-            expected_safe = os.environ.get('DAXIN_ENTRY_SAFE_CODE', 'zkzk88')
+            expected_safe = os.environ.get('DAXIN_ENTRY_SAFE_CODE', 'x')
             if safe_code != expected_safe:
                 # 未取得真实错误页取证前，不编造错误文案；安全语义是绝不要进入测速页。
                 self.send_html(PAGE_ROUTES['/'])

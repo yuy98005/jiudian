@@ -161,7 +161,7 @@ def frontend_extra(html):
 
 def entry_extra(html):
     html = frontend_extra(html)
-    html = html.replace('target="_blank"', 'target="_self"', 1)
+    # 保留真实 target="_blank"；本地自动化工具在提交前自行去掉 target，产品页不为工具让路。
     return html
 
 
@@ -182,13 +182,10 @@ def sync_entry_assets():
             dst = dstbase / rel
         dst.parent.mkdir(parents=True, exist_ok=True)
         shutil.copy2(src, dst)
+        if rel.endswith('.js') and dst.read_bytes().startswith(b'\xef\xbb\xbf'):
+            # grab3 落盘带 BOM；真实网络响应字节无 BOM（sha256 aa36eafd...），以网络字节为准。
+            dst.write_bytes(dst.read_bytes()[3:])
         print('synced agent entry asset', rel, dst.stat().st_size)
-    local_js = Path('/opt/workspaces/other-project/shared/TestSpeedAI.local.js')
-    if local_js.exists():
-        target = Path('/opt/workspaces/other-project/daxin-agent/webroot/e/Scripts/TestSpeedAI.js')
-        target.parent.mkdir(parents=True, exist_ok=True)
-        shutil.copy2(local_js, target)
-        print('synced local testspeed dispatcher', target.stat().st_size)
 
 def build(src, dst, extra=None):
     html = src.read_text(encoding='utf-8', errors='replace')
