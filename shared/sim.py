@@ -2464,6 +2464,37 @@ def api_stat_sell_detail_initial(query, game_id=None):
     })
 
 
+def _monitor_proxy_list(query):
+    """monitor ProxyList=当前账号的上级代理链（Key=MemberId, Value=自定义账号）。
+    真实证据：zzkk688888（顶层代理）为 null——没有上级代理可选；
+    下级代理应列出其上级链。无上级时返回 None，与真实一致。"""
+    row = _agent_row_from_session(query)
+    if not row:
+        return None
+    rows = (_state().get('agent_accounts') or [])
+    by_id = {}
+    for r in rows:
+        try:
+            by_id[int(r.get('MemberId') or 0)] = r
+        except Exception:
+            pass
+    out = []
+    cur = row
+    for _ in range(12):
+        try:
+            pid = int(cur.get('ParentId') or 0)
+        except Exception:
+            pid = 0
+        parent = by_id.get(pid)
+        if not pid or not parent:
+            break
+        if int(parent.get('MemberLevel') or 99) >= 11:
+            break
+        out.append({'Key': pid, 'Value': parent.get('CustomAccount') or parent.get('Account') or str(pid)})
+        cur = parent
+    return out or None
+
+
 def api_monitor_bet_list(query, game_id=None):
     """代理 monitor 行内注单明细 dialog。
 
@@ -2660,7 +2691,7 @@ def api_monitor_init(query, game_id=None):
         'Level': base.get('Level', 1), 'IsReadOnly': base.get('IsReadOnly', False),
         'IsUseQuickOdds': base.get('IsUseQuickOdds', True), 'IsAllowSell': base.get('IsAllowSell', 1),
         'HoldSellMoney': base.get('HoldSellMoney', 0), 'HandicapIds': base.get('HandicapIds', [1, 2, 3]),
-        'PrevPeriod': prev_p, 'ProxyList': base.get('ProxyList', []),
+        'PrevPeriod': prev_p, 'ProxyList': _monitor_proxy_list(query),
         'RecentDrawResultData': _type4_recent_draw_result_data(gid) if is_type4 else None,
         'MissData': _type3_miss_data(gid) if is_type3 else None,
         'DoubleDragonData': dd, 'FantanData': None,
