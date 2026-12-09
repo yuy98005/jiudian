@@ -47,6 +47,22 @@ class RealSchemaDiffFixesTest(unittest.TestCase):
             self.assertEqual(len(rows), n, gid)
             self.assertEqual(set(rows[0].keys()), {'MarketCategoryId', 'SettingValue', 'SellType'}, gid)
 
+    def test_subcompany_odds_reduce_schema(self):
+        want = {2001: 16, 2102: 16, 2202: 26, 2300: 20, 2203: 26, 2301: 20}
+        for gid, n in want.items():
+            r = sim.handle('/SettingSubCompanyOddsReduce/GetSubCompanySettingOddsReduce',
+                           {'_local_memberid': ['4327465']}, {}, '', game_id=gid, end='agent')
+            d = (r or {}).get('Data') or {}
+            self.assertEqual(len(d.get('Main') or []), 2, gid)
+            self.assertEqual(len(d.get('Details') or []), n, gid)
+            self.assertEqual(set((d['Main'][0] or {}).keys()), {'MarketCategoryId', 'HoldMoney', 'OddsReduce'}, gid)
+            self.assertEqual(set((d['Details'][0] or {}).keys()), {'ItemType', 'ItemValue', 'HoldMoney', 'OddsReduce'}, gid)
+        # 真实取证值抽查：2202 Main 4011 = 25555/0.03
+        r = sim.handle('/SettingSubCompanyOddsReduce/GetSubCompanySettingOddsReduce',
+                       {'_local_memberid': ['4327465']}, {}, '', game_id=2202, end='agent')
+        m0 = r['Data']['Main'][0]
+        self.assertEqual((m0['MarketCategoryId'], m0['HoldMoney'], m0['OddsReduce']), (4011, 25555, 0.03))
+
 
 if __name__ == '__main__':
     unittest.main()

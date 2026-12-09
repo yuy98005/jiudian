@@ -1725,7 +1725,12 @@ def api_bet_date_summary(query):
             'ResultMoney': _sum_money(items, 'ResultMoney'), 'WaterMoney': _sum_money(items, 'MemberWaterMoney'),
             'ProfitMoney': round(sum(_actual_profit(r) for r in items), 2),
         })
-    return resp({'TimeName': date, 'Data': data})
+    try:
+        wd = datetime.datetime.strptime(date, '%Y-%m-%d').weekday()
+        time_name = date + ' ' + ['星期一', '星期二', '星期三', '星期四', '星期五', '星期六', '星期日'][wd]
+    except Exception:
+        time_name = date
+    return resp({'TimeName': time_name, 'Data': data})
 
 
 def api_bet_period_summary(query):
@@ -2637,12 +2642,14 @@ def api_monitor_init(query, game_id=None):
             'HoldMoney': hold_money, 'RiskMoney': 0, 'MaxLoss': 0,
         })
     is_type4 = int(game_config(gid).get('GameType', 1)) == 4
+    is_type3 = int(game_config(gid).get('GameType', 1)) == 3
     data = {
         'Level': base.get('Level', 1), 'IsReadOnly': base.get('IsReadOnly', False),
         'IsUseQuickOdds': base.get('IsUseQuickOdds', True), 'IsAllowSell': base.get('IsAllowSell', 1),
         'HoldSellMoney': base.get('HoldSellMoney', 0), 'HandicapIds': base.get('HandicapIds', [1, 2, 3]),
         'PrevPeriod': prev_p, 'ProxyList': base.get('ProxyList', []),
         'RecentDrawResultData': _type4_recent_draw_result_data(gid) if is_type4 else None,
+        'MissData': _type3_miss_data(gid) if is_type3 else None,
         'DoubleDragonData': dd, 'FantanData': None,
         'MainData': {
             'LastDrawPeriodNo': int(info['prev_no']), 'CurrentPeriod': cur,
@@ -2652,6 +2659,27 @@ def api_monitor_init(query, game_id=None):
         },
     }
     return resp(data)
+
+def _type3_miss_data(game_id, ts=None):
+    """快乐彩(type3)遗漏数据：1~20 每个数字连续未开出期数（0=最近期开出）。
+    真实 GetPageInit 证据为 20 个整数的列表，按号码 1..20 顺序。回溯最近开奖计算。"""
+    try:
+        draws = recent_draws(count=60, game_id=game_id, ts=ts)
+    except Exception:
+        draws = []
+    misses = []
+    for num in range(1, 21):
+        cnt = 0
+        for d in draws:
+            nums = d.get('numbers') or []
+            if num in nums:
+                break
+            cnt += 1
+        else:
+            pass
+        misses.append(cnt)
+    return misses
+
 
 def api_fast_openclose(is_open):
     with _lock:
@@ -6704,6 +6732,66 @@ _SETTING_SELL_CATEGORIES = {
 }
 
 
+# 真实取证降赔率默认配置（SubCompanyOddsReduce）：Main 按盘口类、Details 按 ItemType/ItemValue。
+_ODDS_REDUCE_SEED = json.loads('{"3":{"Main":[{"MarketCategoryId":4011,"HoldMoney":25555,"OddsReduce":0.03},{"MarketCategoryId":4012,"HoldMoney":88888,"OddsReduce":0.003}],"Details":[{"ItemType":1,"ItemValue":4360,"HoldMoney":10000,"OddsReduce":0.01},{"ItemType":1,"ItemValue":4350,"HoldMoney":10000,"OddsReduce":0.01},{"ItemType":1,"ItemValue":4340,"HoldMoney":10000,"OddsReduce":0.01},{"ItemType":1,"ItemValue":4330,"HoldMoney":10000,"OddsReduce":0.01},{"ItemType":1,"ItemValue":4320,"HoldMoney":10000,"OddsReduce":0.01},{"ItemType":1,"ItemValue":4310,"HoldMoney":10000,"OddsReduce":0.01},{"ItemType":1,"ItemValue":4201,"HoldMoney":88888,"OddsReduce":0.003},{"ItemType":1,"ItemValue":4019,"HoldMoney":100000,"OddsReduce":0.01},{"ItemType":1,"ItemValue":4018,"HoldMoney":100000,"OddsReduce":0.01},{"ItemType":1,"ItemValue":4014,"HoldMoney":88888,"OddsReduce":0.003},{"ItemType":2,"ItemValue":4006,"HoldMoney":88888,"OddsReduce":0.003},{"ItemType":2,"ItemValue":4003,"HoldMoney":88888,"OddsReduce":0.003},{"ItemType":2,"ItemValue":4002,"HoldMoney":88888,"OddsReduce":0.003},{"ItemType":2,"ItemValue":40124,"HoldMoney":88888,"OddsReduce":0.003},{"ItemType":2,"ItemValue":40123,"HoldMoney":88888,"OddsReduce":0.003},{"ItemType":2,"ItemValue":40122,"HoldMoney":88888,"OddsReduce":0.003},{"ItemType":2,"ItemValue":40121,"HoldMoney":88888,"OddsReduce":0.003},{"ItemType":2,"ItemValue":4081,"HoldMoney":25555,"OddsReduce":0.03},{"ItemType":2,"ItemValue":4071,"HoldMoney":25555,"OddsReduce":0.03},{"ItemType":2,"ItemValue":4061,"HoldMoney":25555,"OddsReduce":0.03},{"ItemType":2,"ItemValue":4051,"HoldMoney":25555,"OddsReduce":0.03},{"ItemType":2,"ItemValue":4041,"HoldMoney":25555,"OddsReduce":0.03},{"ItemType":2,"ItemValue":4031,"HoldMoney":25555,"OddsReduce":0.03},{"ItemType":2,"ItemValue":4021,"HoldMoney":25555,"OddsReduce":0.03},{"ItemType":2,"ItemValue":4011,"HoldMoney":25555,"OddsReduce":0.03},{"ItemType":1,"ItemValue":4002,"HoldMoney":0,"OddsReduce":0}],"IsEnabled":0,"SyncGameList":[{"GameId":2203,"GameName":"英国极速快乐彩","GameType":3}]},"4":{"Main":[{"MarketCategoryId":13001,"HoldMoney":5000,"OddsReduce":0.05},{"MarketCategoryId":13002,"HoldMoney":50000,"OddsReduce":0.001}],"Details":[{"ItemType":1,"ItemValue":13037,"HoldMoney":50000,"OddsReduce":0.01},{"ItemType":1,"ItemValue":13030,"HoldMoney":50000,"OddsReduce":0.01},{"ItemType":1,"ItemValue":13021,"HoldMoney":50000,"OddsReduce":0.001},{"ItemType":1,"ItemValue":13011,"HoldMoney":5000,"OddsReduce":1},{"ItemType":1,"ItemValue":13010,"HoldMoney":5000,"OddsReduce":0.5},{"ItemType":1,"ItemValue":13002,"HoldMoney":50000,"OddsReduce":0.001},{"ItemType":2,"ItemValue":13114,"HoldMoney":5000,"OddsReduce":0.05},{"ItemType":2,"ItemValue":13113,"HoldMoney":5000,"OddsReduce":0.05},{"ItemType":2,"ItemValue":13112,"HoldMoney":5000,"OddsReduce":0.05},{"ItemType":2,"ItemValue":13111,"HoldMoney":5000,"OddsReduce":0.05},{"ItemType":2,"ItemValue":13110,"HoldMoney":5000,"OddsReduce":0.05},{"ItemType":2,"ItemValue":13109,"HoldMoney":5000,"OddsReduce":0.05},{"ItemType":2,"ItemValue":13108,"HoldMoney":5000,"OddsReduce":0.05},{"ItemType":2,"ItemValue":13107,"HoldMoney":5000,"OddsReduce":0.05},{"ItemType":2,"ItemValue":13106,"HoldMoney":5000,"OddsReduce":0.05},{"ItemType":2,"ItemValue":13105,"HoldMoney":5000,"OddsReduce":0.05},{"ItemType":2,"ItemValue":13104,"HoldMoney":5000,"OddsReduce":0.05},{"ItemType":2,"ItemValue":13103,"HoldMoney":5000,"OddsReduce":0.05},{"ItemType":2,"ItemValue":13102,"HoldMoney":5000,"OddsReduce":0.05},{"ItemType":2,"ItemValue":13101,"HoldMoney":5000,"OddsReduce":0.05}],"IsEnabled":0,"SyncGameList":[{"GameId":2301,"GameName":"英国极速快三","GameType":4}]},"1":{"Main":[{"MarketCategoryId":2011,"HoldMoney":25555,"OddsReduce":0.03},{"MarketCategoryId":2012,"HoldMoney":88888,"OddsReduce":0.003}],"Details":[{"ItemType":1,"ItemValue":2001,"HoldMoney":5000,"OddsReduce":0.1},{"ItemType":1,"ItemValue":2002,"HoldMoney":88888,"OddsReduce":0.003},{"ItemType":1,"ItemValue":2003,"HoldMoney":88888,"OddsReduce":0.003},{"ItemType":1,"ItemValue":2014,"HoldMoney":88888,"OddsReduce":0.003},{"ItemType":2,"ItemValue":2011,"HoldMoney":25555,"OddsReduce":0.03},{"ItemType":2,"ItemValue":2021,"HoldMoney":25555,"OddsReduce":0.03},{"ItemType":2,"ItemValue":2031,"HoldMoney":25555,"OddsReduce":0.03},{"ItemType":2,"ItemValue":2041,"HoldMoney":25555,"OddsReduce":0.03},{"ItemType":2,"ItemValue":2051,"HoldMoney":25555,"OddsReduce":0.03},{"ItemType":2,"ItemValue":2061,"HoldMoney":25555,"OddsReduce":0.03},{"ItemType":2,"ItemValue":2071,"HoldMoney":25555,"OddsReduce":0.03},{"ItemType":2,"ItemValue":2081,"HoldMoney":25555,"OddsReduce":0.03},{"ItemType":2,"ItemValue":2091,"HoldMoney":25555,"OddsReduce":0.03},{"ItemType":2,"ItemValue":2101,"HoldMoney":25555,"OddsReduce":0.03},{"ItemType":2,"ItemValue":20121,"HoldMoney":88888,"OddsReduce":0.003},{"ItemType":2,"ItemValue":20122,"HoldMoney":88888,"OddsReduce":0.003}],"IsEnabled":0,"SyncGameList":[{"GameId":2002,"GameName":"英国极速赛车","GameType":1},{"GameId":2003,"GameName":"英国飞艇","GameType":1}]},"2":{"Main":[{"MarketCategoryId":1011,"HoldMoney":25555,"OddsReduce":0.3},{"MarketCategoryId":1012,"HoldMoney":88888,"OddsReduce":0.003}],"Details":[{"ItemType":1,"ItemValue":1129,"HoldMoney":9999,"OddsReduce":0.01},{"ItemType":1,"ItemValue":1128,"HoldMoney":9999,"OddsReduce":0.01},{"ItemType":1,"ItemValue":1127,"HoldMoney":9999,"OddsReduce":0.01},{"ItemType":1,"ItemValue":1126,"HoldMoney":9999,"OddsReduce":0.01},{"ItemType":1,"ItemValue":1125,"HoldMoney":9999,"OddsReduce":0.01},{"ItemType":1,"ItemValue":1015,"HoldMoney":9999,"OddsReduce":0.01},{"ItemType":1,"ItemValue":1014,"HoldMoney":88888,"OddsReduce":0.003},{"ItemType":2,"ItemValue":1003,"HoldMoney":88888,"OddsReduce":0.003},{"ItemType":2,"ItemValue":1002,"HoldMoney":88888,"OddsReduce":0.003},{"ItemType":2,"ItemValue":10122,"HoldMoney":88888,"OddsReduce":0.003},{"ItemType":2,"ItemValue":10121,"HoldMoney":88888,"OddsReduce":0.003},{"ItemType":2,"ItemValue":1051,"HoldMoney":25555,"OddsReduce":0.3},{"ItemType":2,"ItemValue":1041,"HoldMoney":25555,"OddsReduce":0.3},{"ItemType":2,"ItemValue":1031,"HoldMoney":25555,"OddsReduce":0.3},{"ItemType":2,"ItemValue":1021,"HoldMoney":25555,"OddsReduce":0.3},{"ItemType":2,"ItemValue":1011,"HoldMoney":25555,"OddsReduce":0.3}],"IsEnabled":0,"SyncGameList":[{"GameId":2103,"GameName":"英国极速时时彩","GameType":2}]}}')
+
+
+_PSI_SEED = None
+
+
+def _psi_seed_rows():
+    global _PSI_SEED
+    if _PSI_SEED is None:
+        try:
+            _PSI_SEED = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'seed_personal_setting_info.json'), encoding='utf-8'))
+        except Exception:
+            _PSI_SEED = {}
+    return _PSI_SEED
+
+
+def api_agent_personal_setting_info(query, game_id=None):
+    """代理端个人设置信息。真实 schema 按游戏类型取证（2001/2102/2202/2300 证据在手）：
+    静态部分（限红/退水矩阵 LimitWaters）按类型种子，动态部分（账号/层级/额度/状态/占成）
+    用当前登录账号实时值覆盖。"""
+    _gid = int(game_id or GAME_ID)
+    tp = str(int((GAME_CONFIGS.get(_gid) or {}).get('GameType') or 1))
+    seed = _psi_seed_rows().get(tp) or _psi_seed_rows().get('1') or {}
+    data = json.loads(json.dumps(seed))
+    row = _agent_row_from_session(query)
+    if row:
+        st = _account_chain_status(row)
+        data['MemberLevel'] = int(row.get('MemberLevel') or 0)
+        data['Account'] = row.get('CustomAccount') or row.get('Account') or ''
+        data['Nickname'] = row.get('Nickname') or row.get('OperatorName') or ''
+        data['Credit'] = float(row.get('Credit') or 0)
+        data['TotalHoldRate'] = float(row.get('TotalHoldRate') or 0)
+        data['Status'] = '正常' if not (st['disabled'] or st['locked']) else '异常'
+        data['IsMultipleBet'] = bool(row.get('IsMultipleBet', True))
+    data['GameType'] = int(tp)
+    data['MarketTypeSubFlag'] = tp in ('1', '3')
+    return resp(data)
+
+
+def api_subcompany_odds_reduce(query, game_id=None):
+    """降赔率设置。真实 schema：{Main:[{MarketCategoryId,HoldMoney,OddsReduce}],
+    Details:[{ItemType,ItemValue,HoldMoney,OddsReduce}]}。默认种子为真实取证值，state 可覆盖。"""
+    _gid = int(game_id or GAME_ID)
+    tp = str(int((GAME_CONFIGS.get(_gid) or {}).get('GameType') or 1))
+    base = _ODDS_REDUCE_SEED.get(tp) or _ODDS_REDUCE_SEED['1']
+    st = _state()
+    saved = ((st.get('odds_reduce') or {}).get(str(_gid)) or {})
+    main = saved.get('Main') or base['Main']
+    details = saved.get('Details') or base['Details']
+    # SyncGameList=同类型其他游戏（真实证据含 GameId/GameName/GameType），IsEnabled 默认 0。
+    tp_int = int((GAME_CONFIGS.get(_gid) or {}).get('GameType') or 1)
+    sync = [{'GameId': g, 'GameName': (GAME_CONFIGS.get(g) or {}).get('GameName') or '',
+             'GameType': tp_int}
+            for g in sorted(GAME_CONFIGS)
+            if int((GAME_CONFIGS.get(g) or {}).get('GameType') or 0) == tp_int and g != _gid]
+    return resp({'Main': json.loads(json.dumps(main)), 'Details': json.loads(json.dumps(details)),
+                 'IsEnabled': int(saved.get('IsEnabled') or 0), 'SyncGameList': sync})
+
+
 def api_setting_sell_data(query, game_id=None):
     """补货设置数据。真实 schema：{SettingSellData:[{MarketCategoryId,SettingValue,SellType}]}。
     分类清单按游戏类型取证固定；SettingValue/SellType 读 state 可配，默认 0/1。"""
@@ -8492,6 +8580,8 @@ def handle(path, query, body, raw_body='', game_id=None, end='member'):
         return api_ga_qrcode()
     if p == '/Member/GetMemberList':
         return api_agent_account_list(query)
+    if p == '/SettingSubCompanyOddsReduce/GetSubCompanySettingOddsReduce' or p == '/SettingSubCompanyOddsReduce/GetSubCompanySettingOddsReduce/':
+        return api_subcompany_odds_reduce(query, gid)
     if p == '/SettingSell/GetSettingSellData' or p == '/SettingSell/GetSettingSellData/':
         return api_setting_sell_data(query, gid)
     if p == '/Games/GetHoldMoney' or p == '/Games/GetHoldMoney/':
