@@ -2185,3 +2185,21 @@ docs/daxin-map/master-gap-list.md（5批次：P0代理会员闭环/P1管理端�
 - 本地测试/浏览器验证工具全部直连 loopback，`x` 不受影响，零改动兼容。
 - `tests/test_public_password_hardening.py` 5/5：直连 x 通、代理 x 拒、强密码直连/代理皆通、错密码拒。
 - 遗留：入口安全码仍为 x（登录已强，入口码属第二道门，后续可按同模式硬化）；Go 后端 dev 认证漏洞独立未修；admin 端登录未纳入本轮。
+
+## 2026-12-10 真实证据 schema 比对扫描（216 接口样本）
+
+### 方法
+- 从 121 个 capture 目录提取真实成功响应体（注意：真实站 content_type 伪装 text/html 但身体是 JSON，需直接尝试解析），与本地 sim 响应做结构键比对。
+
+### 结果
+- 216 个 (path,game,end) 样本：**156 OK / 60 问题**。
+- 会员端证据齐全度高；代理端缺口集中（见 schema-evidence-gaps 报告）。
+
+### 已修
+- `/App/GetStatus`（agent 9 游戏）：真实 schema 为 `{MemberCount, IsGameFastClosed}`，本地错为 `{IsOpen, IsPaused}`；已按实修复，MemberCount 统计在线 11 级会员。
+- `/App/GetPackageBets`（member 9 游戏）：本地完全无实现；真实空态 schema `{PeriodNo,PackageCount,PageIndex,PageCount,RecordCount,Bets[],BetMoneySum,ProfitMoneySum}` 已取证，本地实现按注单文件中包注类注单如实填充。
+
+### 待跟进
+- `/Member/GetBetDateSummary` LOCAL_STATUS_2 疑似缺参数误报，需带参数复核。
+- `/Games/GetHoldMoney` 无实现。
+- 代理端 107 行无证据接口（报表族/设置族带上下文/3系游戏/补货卖盘）必须真实站补取证，本地实现只能算猜测。

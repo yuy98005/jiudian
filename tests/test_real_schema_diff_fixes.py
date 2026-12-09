@@ -1,0 +1,32 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""真实证据 schema 比对修复固化：GetStatus / GetPackageBets。"""
+import os, sys, unittest
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..', 'shared'))
+import daxin_test_isolation  # noqa: F401
+import sim
+
+
+class RealSchemaDiffFixesTest(unittest.TestCase):
+    def test_agent_getstatus_real_schema(self):
+        for gid in (2001, 2102, 2202, 2300):
+            r = sim.handle('/App/GetStatus', {'_local_memberid': ['4327465']}, {}, '', game_id=gid, end='agent')
+            self.assertEqual(set((r.get('Data') or {}).keys()), {'MemberCount', 'IsGameFastClosed'}, gid)
+            self.assertNotIn('IsOpen', r['Data'])
+            self.assertNotIn('IsPaused', r['Data'])
+
+    def test_member_package_bets_schema(self):
+        for gid in (2001, 2103, 2202, 2301):
+            r = sim.handle('/App/GetPackageBets', {'_local_memberid': ['4327489']}, {}, '', game_id=gid, end='member')
+            self.assertEqual(r.get('Status'), 1, gid)
+            want = {'PeriodNo', 'PackageCount', 'PageIndex', 'PageCount', 'RecordCount', 'Bets', 'BetMoneySum', 'ProfitMoneySum'}
+            self.assertEqual(set((r.get('Data') or {}).keys()), want, gid)
+
+    def test_agent_package_bets_not_fake_success(self):
+        r = sim.handle('/App/GetPackageBets', {'_local_memberid': ['4327465']}, {}, '', game_id=2300, end='agent')
+        # 代理端无真实成功证据：不得冒充成功 schema
+        self.assertNotEqual((r or {}).get('Status'), 1)
+
+
+if __name__ == '__main__':
+    unittest.main()

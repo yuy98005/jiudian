@@ -1677,6 +1677,36 @@ def api_history(query=None):
     return resp({'BetHistory': out})
 
 
+def api_member_package_bets(query, game_id=None):
+    """会员方式投/包注列表。真实空态 schema 已取证（9 游戏一致）：
+    {PeriodNo,PackageCount,PageIndex,PageCount,RecordCount,Bets[],BetMoneySum,ProfitMoneySum}。
+    本地按注单文件中的连码/包注类注单如实填充；无则空态。"""
+    rows = _bets()
+    gid = int(game_id or GAME_ID)
+    mid = 0
+    try:
+        mid = int(_query_value(query or {}, '_local_memberid', '') or 0)
+    except Exception:
+        mid = 0
+    items = []
+    for b in rows:
+        if gid and int(b.get('GameId') or 0) != gid:
+            continue
+        if mid and int(b.get('MemberId') or mid) != mid:
+            continue
+        if not b.get('IsPackage') and not b.get('PackageCount'):
+            continue
+        items.append(b)
+    money = sum(float(x.get('BetMoney') or 0) for x in items)
+    profit = sum(float(x.get('WinMoney') or 0) for x in items)
+    return resp({
+        'PeriodNo': int(items[0].get('PeriodNo') or 0) if items else 0,
+        'PackageCount': len(items), 'PageIndex': 0,
+        'PageCount': 1 if items else 0, 'RecordCount': len(items),
+        'Bets': items, 'BetMoneySum': money, 'ProfitMoneySum': profit,
+    })
+
+
 def api_bet_date_summary(query):
     """账户历史-当天汇总：按结算状态与游戏分组，格式由前端 G.format.history_date 二次分组。"""
     if not str(_query_value(query, 'date', '')):
@@ -8522,6 +8552,9 @@ def handle(path, query, body, raw_body='', game_id=None, end='member'):
         return api_bet_details(query)
     if p == '/App/GetHistory':
         return api_history(query)
+    if end == 'member' and (p == '/App/GetPackageBets' or p == '/App/GetPackageBets/'):
+        # 会员端有真实成功证据（空态 schema）；代理端仅裸调错误证据，保持 mock 错误不冒充成功。
+        return api_member_package_bets(query, gid)
     if p == '/Member/GetBetDateSummary':
         return api_bet_date_summary(query)
     if p == '/Member/GetBetPeriodSummary':
@@ -8662,8 +8695,10 @@ def handle(path, query, body, raw_body='', game_id=None, end='member'):
     if p == '/Games/UnMemberGameSort':
         return api_unset_member_game_sort()
     if p == '/App/GetStatus':
-        st = _state()
-        return resp({'IsOpen': st.get('open', True), 'IsPaused': st.get('paused', False)})
+        # 真实 schema（agent 证据）：{MemberCount, IsGameFastClosed}，无 IsOpen/IsPaused。
+        member_count = sum(1 for x in _agent_account_rows()
+                           if int(x.get('MemberLevel') or 0) == 11 and x.get('IsOnline'))
+        return resp({'MemberCount': member_count, 'IsGameFastClosed': False})
     pl = p.lower().rstrip('/')
     if pl == '/waybet/list':
         return api_waybet_list(query, body, gid, all_games=False)

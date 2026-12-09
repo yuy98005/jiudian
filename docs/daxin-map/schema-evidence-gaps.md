@@ -20,21 +20,21 @@
 | 无 API、未纳入扫描的行 | 88 |
 | 唯一接口组（端+游戏+API path） | 354 |
 | 跨游戏唯一 API（端+API path） | 74 |
-| capture-evidence 响应记录 | 11110 |
-| 覆盖 capture 目录数 | 113 |
-| 行级匹配到的响应记录（可重复） | 2630 |
-| 行级匹配到的唯一响应记录 | 902 |
-| 本地 `local_api.state=ok` 但无真实成功证据的行 | 226 |
+| capture-evidence 响应记录 | 12550 |
+| 覆盖 capture 目录数 | 121 |
+| 行级匹配到的响应记录（可重复） | 3424 |
+| 行级匹配到的唯一响应记录 | 1192 |
+| 本地 `local_api.state=ok` 但无真实成功证据的行 | 221 |
 | 本地 JSON `Status=1` 但无真实成功证据的行 | 109 |
 
 ## 按分类计数（行级）
 
 | 分类 | 含义 | 行数 | 占比 |
 |---|---|---:|---:|
-| `real_success` | 真实成功证据 | 222 | 48.2% |
+| `real_success` | 真实成功证据 | 231 | 50.1% |
 | `real_success_empty_only` | 仅空成功 | 0 | 0.0% |
-| `real_business_error_only` | 仅真实业务错误 | 98 | 21.3% |
-| `real_auth_noise_only` | 仅登录失效/锁定噪音 | 27 | 5.9% |
+| `real_business_error_only` | 仅真实业务错误 | 90 | 19.5% |
+| `real_auth_noise_only` | 仅登录失效/锁定噪音 | 26 | 5.6% |
 | `real_http404_only` | 仅真实 404/934 | 5 | 1.1% |
 | `no_real_api_evidence` | 完全无真实响应体证据 | 107 | 23.2% |
 | `mixed_evidence` | 混合/未归类证据 | 2 | 0.4% |
@@ -43,8 +43,8 @@
 
 | 端 | 行数 | 真实成功 | 仅空成功 | 仅业务错误 | 仅登录/锁定噪音 | 仅404 | 无证据 | 混合 | 本地ok无成功证据 |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| member | 170 | 114 | 0 | 50 | 6 | 0 | 0 | 0 | 56 |
-| agent | 291 | 108 | 0 | 48 | 21 | 5 | 107 | 2 | 170 |
+| member | 170 | 123 | 0 | 42 | 5 | 0 | 0 | 0 | 47 |
+| agent | 291 | 108 | 0 | 48 | 21 | 5 | 107 | 2 | 174 |
 
 ## 按游戏分组
 
@@ -60,15 +60,15 @@
 | agent | 2203 | 34 | 13 | 0 | 0 | 0 | 0 | 21 | 0 |
 | agent | 2300 | 24 | 10 | 0 | 13 | 0 | 1 | 0 | 0 |
 | agent | 2301 | 24 | 3 | 0 | 0 | 0 | 0 | 21 | 0 |
-| member | 2001 | 18 | 11 | 0 | 7 | 0 | 0 | 0 | 0 |
-| member | 2002 | 18 | 11 | 0 | 7 | 0 | 0 | 0 | 0 |
-| member | 2003 | 18 | 11 | 0 | 7 | 0 | 0 | 0 | 0 |
-| member | 2102 | 22 | 16 | 0 | 6 | 0 | 0 | 0 | 0 |
-| member | 2103 | 22 | 16 | 0 | 6 | 0 | 0 | 0 | 0 |
-| member | 2202 | 23 | 17 | 0 | 6 | 0 | 0 | 0 | 0 |
-| member | 2203 | 23 | 17 | 0 | 6 | 0 | 0 | 0 | 0 |
-| member | 2300 | 13 | 8 | 0 | 5 | 0 | 0 | 0 | 0 |
-| member | 2301 | 13 | 7 | 0 | 0 | 6 | 0 | 0 | 0 |
+| member | 2001 | 18 | 12 | 0 | 6 | 0 | 0 | 0 | 0 |
+| member | 2002 | 18 | 12 | 0 | 6 | 0 | 0 | 0 | 0 |
+| member | 2003 | 18 | 12 | 0 | 6 | 0 | 0 | 0 | 0 |
+| member | 2102 | 22 | 17 | 0 | 5 | 0 | 0 | 0 | 0 |
+| member | 2103 | 22 | 17 | 0 | 5 | 0 | 0 | 0 | 0 |
+| member | 2202 | 23 | 18 | 0 | 5 | 0 | 0 | 0 | 0 |
+| member | 2203 | 23 | 18 | 0 | 5 | 0 | 0 | 0 | 0 |
+| member | 2300 | 13 | 9 | 0 | 4 | 0 | 0 | 0 | 0 |
+| member | 2301 | 13 | 8 | 0 | 0 | 5 | 0 | 0 | 0 |
 
 ## Top 50 高风险接口
 
@@ -79,53 +79,53 @@
 | 1 | 170 | agent | `/Member/GetMemberQuickLimitWater` | account.account_returnwater | 9行/9游戏 | 成功×1,业务错误×4,无证据×4 | 6 | business_error,success_schema | 仅真实业务错误, 本地 HTTP 200, 本地 JSON Status=1，可能冒充真实成功, 工单特别关注接口，…+3 |
 | 2 | 165 | agent | `/Monitor/GetSellOddsAndWater` | monitor.companysellbet, monitor.sellbet | 18行/9游戏 | 业务错误×10,无证据×8 | 14 | business_error | 仅真实业务错误, 本地 HTTP 200, 本地 JSON Status=1，可能冒充真实成功, dialog-only 路由，需真实上下文，…+2 |
 | 3 | 160 | agent | `/App/GetPackageBets` | betpackagelist | 9行/9游戏 | 业务错误×5,无证据×4 | 7 | business_error | 仅真实业务错误, 本地 HTTP 200, 本地 JSON Status=1，可能冒充真实成功, 完全无真实响应体证据，…+1 |
-| 4 | 160 | agent | `/SystemLog/GetNoticeLogs` | log.log | 1行/shell | 业务错误×1 | 1 | business_error | 仅真实业务错误, 本地 HTTP 200, 本地 JSON Status=1，可能冒充真实成功 |
-| 5 | 155 | agent | `/Member/GetMemberSetting` | account.account_basic | 9行/9游戏 | 成功×5,无证据×4 | 4 | success_schema | 完全无真实响应体证据, 本地 HTTP 200, 本地 JSON Status=1，可能冒充真实成功, 上下文路由，裸调错误不能当成功 schema |
+| 4 | 155 | agent | `/Member/GetMemberSetting` | account.account_basic | 9行/9游戏 | 成功×5,无证据×4 | 4 | success_schema | 完全无真实响应体证据, 本地 HTTP 200, 本地 JSON Status=1，可能冒充真实成功, 上下文路由，裸调错误不能当成功 schema |
+| 5 | 150 | agent | `/Stat/GetBetData` | stat.stat | 9行/9游戏 | 成功×3,登录噪音×2,无证据×4 | 6 | auth_noise,success_schema | 完全无真实响应体证据, 本地 HTTP 200, 本地 JSON Status=1，可能冒充真实成功, 仅登录失效/锁定噪音 |
 | 6 | 150 | agent | `/SettingBetLimit/GetSetting` | setting.betlimit | 9行/9游戏 | 业务错误×2,登录噪音×3,无证据×4 | 5 | auth_noise,business_error | 完全无真实响应体证据, 本地 HTTP 200, 本地 JSON Status=1，可能冒充真实成功, 仅登录失效/锁定噪音，…+2 |
-| 7 | 150 | agent | `/SettingExtra/GetExtraSetting` | setting.other | 9行/9游戏 | 业务错误×2,登录噪音×3,无证据×4 | 5 | auth_noise,business_error | 完全无真实响应体证据, 本地 HTTP 200, 本地 JSON Status=1，可能冒充真实成功, 仅登录失效/锁定噪音，…+3 |
+| 7 | 150 | agent | `/SettingExtra/GetExtraSetting` | setting.other | 9行/9游戏 | 业务错误×2,登录噪音×3,无证据×4 | 5 | auth_noise,business_error | 完全无真实响应体证据, 本地 HTTP 200, 本地 JSON Status=1，可能冒充真实成功, 仅登录失效/锁定噪音，…+2 |
 | 8 | 150 | agent | `/SettingOddsReduce/GetSettingOddsAutoReduce` | setting.oddsdrop | 9行/9游戏 | 业务错误×2,登录噪音×3,无证据×4 | 5 | auth_noise,business_error | 完全无真实响应体证据, 本地 HTTP 200, 本地 JSON Status=1，可能冒充真实成功, 仅登录失效/锁定噪音，…+2 |
-| 9 | 150 | agent | `/SettingOddsReduce/GetSettingOddsReduce` | setting.oddsreduce | 9行/9游戏 | 业务错误×2,登录噪音×3,无证据×4 | 5 | auth_noise,business_error | 完全无真实响应体证据, 本地 HTTP 200, 本地 JSON Status=1，可能冒充真实成功, 仅登录失效/锁定噪音，…+3 |
+| 9 | 150 | agent | `/SettingOddsReduce/GetSettingOddsReduce` | setting.oddsreduce | 9行/9游戏 | 业务错误×2,登录噪音×3,无证据×4 | 5 | auth_noise,business_error | 完全无真实响应体证据, 本地 HTTP 200, 本地 JSON Status=1，可能冒充真实成功, 仅登录失效/锁定噪音，…+2 |
 | 10 | 150 | agent | `/SettingOddsWater/GetSettingOdds` | setting.odds | 9行/9游戏 | 业务错误×2,登录噪音×3,无证据×4 | 5 | auth_noise,business_error | 完全无真实响应体证据, 本地 HTTP 200, 本地 JSON Status=1，可能冒充真实成功, 仅登录失效/锁定噪音，…+2 |
-| 11 | 150 | agent | `/Stat/GetBetData` | stat.stat | 9行/9游戏 | 成功×3,登录噪音×2,无证据×4 | 5 | auth_noise,success_schema | 完全无真实响应体证据, 本地 HTTP 200, 本地 JSON Status=1，可能冒充真实成功, 仅登录失效/锁定噪音，…+1 |
-| 12 | 150 | agent | `/DrawResult/GetResultList` | result | 9行/9游戏 | 成功×5,无证据×4 | 4 | success_schema | 完全无真实响应体证据, 本地 HTTP 200, 本地 JSON Status=1，可能冒充真实成功 |
-| 13 | 150 | agent | `/Member/GetMemberList` | account.list | 9行/9游戏 | 成功×5,无证据×4 | 4 | success_schema | 完全无真实响应体证据, 本地 HTTP 200, 本地 JSON Status=1，可能冒充真实成功 |
-| 14 | 150 | agent | `/Member/GetMemberSecurityInfo` | securityInfo | 9行/9游戏 | 成功×5,无证据×4 | 4 | success_schema | 完全无真实响应体证据, 本地 HTTP 200, 本地 JSON Status=1，可能冒充真实成功 |
-| 15 | 150 | agent | `/Member/GetPersonalSettingInfo` | info | 9行/9游戏 | 成功×5,无证据×4 | 4 | success_schema | 完全无真实响应体证据, 本地 HTTP 200, 本地 JSON Status=1，可能冒充真实成功 |
-| 16 | 150 | agent | `/Monitor/GetRealBetList` | monitor.betlist | 9行/9游戏 | 成功×5,无证据×4 | 4 | success_schema | 完全无真实响应体证据, 本地 HTTP 200, 本地 JSON Status=1，可能冒充真实成功 |
-| 17 | 150 | agent | `/Report/GetLedgerSummary` | report.ledger, total_report.ledger | 2行/shell | 无证据×2 | 2 | - | 完全无真实响应体证据, 本地 HTTP 200, 本地 JSON Status=1，可能冒充真实成功 |
-| 18 | 150 | agent | `/Report/GetReportBetDetail` | report.detail, total_report.detail | 2行/shell | 无证据×2 | 2 | - | 完全无真实响应体证据, 本地 HTTP 200, 本地 JSON Status=1，可能冒充真实成功 |
-| 19 | 150 | agent | `/Report/GetReportMemberSummary` | report.member_summary, total_report.member_summary | 2行/shell | 无证据×2 | 2 | - | 完全无真实响应体证据, 本地 HTTP 200, 本地 JSON Status=1，可能冒充真实成功 |
-| 20 | 150 | agent | `/FollowBet/GetFollowBetDetail` | followbet.edit | 1行/shell | 无证据×1 | 1 | - | 完全无真实响应体证据, 本地 HTTP 200, 本地 JSON Status=1，可能冒充真实成功 |
-| 21 | 150 | agent | `/FollowBet/GetFollowBetLog` | followbet.log | 1行/shell | 无证据×1 | 1 | - | 完全无真实响应体证据, 本地 HTTP 200, 本地 JSON Status=1，可能冒充真实成功 |
-| 22 | 150 | agent | `/ProfitReport/GetReportBetDetail` | profit_report.detail | 1行/shell | 无证据×1 | 1 | - | 完全无真实响应体证据, 本地 HTTP 200, 本地 JSON Status=1，可能冒充真实成功 |
-| 23 | 150 | agent | `/ProfitReport/GetReportMemberSummary` | profit_report.member_summary | 1行/shell | 无证据×1 | 1 | - | 完全无真实响应体证据, 本地 HTTP 200, 本地 JSON Status=1，可能冒充真实成功 |
-| 24 | 150 | agent | `/Report/GetReportDiscountBetDetail` | report.discount_detail | 1行/shell | 无证据×1 | 1 | - | 完全无真实响应体证据, 本地 HTTP 200, 本地 JSON Status=1，可能冒充真实成功 |
-| 25 | 150 | agent | `/Report/GetReportDiscountMemberSummary` | report.discount_member_summary | 1行/shell | 无证据×1 | 1 | - | 完全无真实响应体证据, 本地 HTTP 200, 本地 JSON Status=1，可能冒充真实成功 |
-| 26 | 150 | agent | `/Report/GetReportDiscountSummary` | report.discount | 1行/shell | 无证据×1 | 1 | - | 完全无真实响应体证据, 本地 HTTP 200, 本地 JSON Status=1，可能冒充真实成功 |
-| 27 | 150 | agent | `/Report/GetSellLedgerSummary` | report_sell.ledger | 1行/shell | 无证据×1 | 1 | - | 完全无真实响应体证据, 本地 HTTP 200, 本地 JSON Status=1，可能冒充真实成功 |
-| 28 | 150 | agent | `/Report/GetSellReportDetail` | report_sell.detail | 1行/shell | 无证据×1 | 1 | - | 完全无真实响应体证据, 本地 HTTP 200, 本地 JSON Status=1，可能冒充真实成功 |
-| 29 | 150 | agent | `/Report/GetSellReportSummary` | report_sell.list | 1行/shell | 无证据×1 | 1 | - | 完全无真实响应体证据, 本地 HTTP 200, 本地 JSON Status=1，可能冒充真实成功 |
-| 30 | 150 | agent | `/SubCompany/GetSubCompanyList` | subcompany.subcompany | 1行/shell | 无证据×1 | 1 | - | 完全无真实响应体证据, 本地 HTTP 200, 本地 JSON Status=1，可能冒充真实成功 |
-| 31 | 150 | agent | `/TradingBackendReport/GetContributionSummery` | trading_backend_report.contribution | 1行/shell | 无证据×1 | 1 | - | 完全无真实响应体证据, 本地 HTTP 200, 本地 JSON Status=1，可能冒充真实成功 |
-| 32 | 150 | agent | `/TradingBackendReport/GetInit` | trading_backend_report.trading_backend_report | 1行/shell | 无证据×1 | 1 | - | 完全无真实响应体证据, 本地 HTTP 200, 本地 JSON Status=1，可能冒充真实成功 |
-| 33 | 150 | agent | `/TradingBackendReport/GetLedgerReport` | trading_backend_report.ledger | 1行/shell | 无证据×1 | 1 | - | 完全无真实响应体证据, 本地 HTTP 200, 本地 JSON Status=1，可能冒充真实成功 |
-| 34 | 150 | agent | `/TradingBackendReport/GetReportBetDetail` | trading_backend_report.detail | 1行/shell | 无证据×1 | 1 | - | 完全无真实响应体证据, 本地 HTTP 200, 本地 JSON Status=1，可能冒充真实成功 |
-| 35 | 150 | agent | `/TradingBackendReport/GetReportMemberSummary` | trading_backend_report.member_summary | 1行/shell | 无证据×1 | 1 | - | 完全无真实响应体证据, 本地 HTTP 200, 本地 JSON Status=1，可能冒充真实成功 |
-| 36 | 150 | agent | `/TradingBackendReport/GetReportSummary` | trading_backend_report.list | 1行/shell | 无证据×1 | 1 | - | 完全无真实响应体证据, 本地 HTTP 200, 本地 JSON Status=1，可能冒充真实成功 |
-| 37 | 140 | member | `/App/GetPackageBets` | betpackagelist | 9行/9游戏 | 成功×8,登录噪音×1 | 1 | auth_noise,success_schema | 仅登录失效/锁定噪音, 本地 HTTP 200, 本地 JSON Status=1，可能冒充真实成功 |
-| 38 | 140 | agent | `/ProfitReport/GetLedgerSummary` | profit_report.ledger | 1行/shell | 登录噪音×1 | 1 | auth_noise | 仅登录失效/锁定噪音, 本地 HTTP 200, 本地 JSON Status=1，可能冒充真实成功 |
-| 39 | 140 | agent | `/Report/GetContributionSummery` | profit_report.contribution | 1行/shell | 登录噪音×1 | 1 | auth_noise | 仅登录失效/锁定噪音, 本地 HTTP 200, 本地 JSON Status=1，可能冒充真实成功 |
-| 40 | 110 | agent | `/ProfitReport/GetReportSummary` | profit_report.list | 1行/shell | 混合×1 | 1 | auth_noise,business_error | 混合/未归类证据, 本地 HTTP 200, 本地 JSON Status=1，可能冒充真实成功 |
-| 41 | 110 | agent | `/Monitor/GetBetList` | monitor.detail | 9行/9游戏 | 业务错误×5,无证据×4 | 0 | business_error | 完全无真实响应体证据, 本地 HTTP 200, 本地 JSON Status=2, 工单特别关注接口，…+2 |
-| 42 | 100 | agent | `/Monitor/GetQuickOdds` | monitor.tiaopei | 9行/9游戏 | 业务错误×5,无证据×4 | 0 | business_error | 完全无真实响应体证据, 本地 HTTP 200, 本地 JSON Status=2, 仅真实业务错误 |
-| 43 | 100 | agent | `/SettingBasic/GetBasicSetting` | setting.basic | 9行/9游戏 | 业务错误×5,无证据×4 | 0 | business_error | 完全无真实响应体证据, 本地 HTTP 200, 本地 JSON Status=2, 仅真实业务错误 |
-| 44 | 100 | agent | `/Stat/SellDetailInitial` | stat.detail | 9行/9游戏 | 业务错误×2,登录噪音×2,无证据×4,混合×1 | 0 | auth_noise,business_error | 完全无真实响应体证据, 本地 HTTP 200, 本地 JSON Status=2, 仅登录失效/锁定噪音，…+3 |
-| 45 | 95 | member | `/Member/GetBetDateSummary` | history.date | 9行/9游戏 | 业务错误×8,登录噪音×1 | 0 | auth_noise,business_error | 仅登录失效/锁定噪音, 本地 HTTP 200, 本地 JSON Status=2, 上下文路由，裸调错误不能当成功 schema，…+1 |
-| 46 | 95 | member | `/Member/GetBetPeriodSummary` | history.period | 9行/9游戏 | 业务错误×8,登录噪音×1 | 0 | auth_noise,business_error | 仅登录失效/锁定噪音, 本地 HTTP 200, 本地 JSON Status=2, 上下文路由，裸调错误不能当成功 schema，…+1 |
-| 47 | 90 | agent | `/SystemLog/GetOddsChangeMarquee` | oddslog.dialog_oddslog | 9行/9游戏 | 404×5,无证据×4 | 0 | http404 | 完全无真实响应体证据, 本地接口状态=http_404, 仅真实 404/934 |
-| 48 | 90 | member | `/WayBet/GetDoubleDetail` | waybet.double | 9行/9游戏 | 业务错误×8,登录噪音×1 | 0 | auth_noise,business_error | 仅登录失效/锁定噪音, 本地 HTTP 200, 本地 JSON Status=2, 仅真实业务错误 |
-| 49 | 90 | member | `/WayBet/GetDragonDetail` | waybet.dragon | 9行/9游戏 | 业务错误×8,登录噪音×1 | 0 | auth_noise,business_error | 仅登录失效/锁定噪音, 本地 HTTP 200, 本地 JSON Status=2, 仅真实业务错误 |
-| 50 | 90 | member | `/WayBet/GetPositionDetail` | waybet.position | 9行/9游戏 | 业务错误×8,登录噪音×1 | 0 | auth_noise,business_error | 仅登录失效/锁定噪音, 本地 HTTP 200, 本地 JSON Status=2, 仅真实业务错误 |
+| 11 | 150 | agent | `/DrawResult/GetResultList` | result | 9行/9游戏 | 成功×5,无证据×4 | 4 | success_schema | 完全无真实响应体证据, 本地 HTTP 200, 本地 JSON Status=1，可能冒充真实成功 |
+| 12 | 150 | agent | `/Member/GetMemberList` | account.list | 9行/9游戏 | 成功×5,无证据×4 | 4 | success_schema | 完全无真实响应体证据, 本地 HTTP 200, 本地 JSON Status=1，可能冒充真实成功 |
+| 13 | 150 | agent | `/Member/GetMemberSecurityInfo` | securityInfo | 9行/9游戏 | 成功×5,无证据×4 | 4 | success_schema | 完全无真实响应体证据, 本地 HTTP 200, 本地 JSON Status=1，可能冒充真实成功 |
+| 14 | 150 | agent | `/Member/GetPersonalSettingInfo` | info | 9行/9游戏 | 成功×5,无证据×4 | 4 | success_schema | 完全无真实响应体证据, 本地 HTTP 200, 本地 JSON Status=1，可能冒充真实成功 |
+| 15 | 150 | agent | `/Monitor/GetRealBetList` | monitor.betlist | 9行/9游戏 | 成功×5,无证据×4 | 4 | success_schema | 完全无真实响应体证据, 本地 HTTP 200, 本地 JSON Status=1，可能冒充真实成功 |
+| 16 | 150 | agent | `/Report/GetLedgerSummary` | report.ledger, total_report.ledger | 2行/shell | 无证据×2 | 2 | - | 完全无真实响应体证据, 本地 HTTP 200, 本地 JSON Status=1，可能冒充真实成功 |
+| 17 | 150 | agent | `/Report/GetReportBetDetail` | report.detail, total_report.detail | 2行/shell | 无证据×2 | 2 | - | 完全无真实响应体证据, 本地 HTTP 200, 本地 JSON Status=1，可能冒充真实成功 |
+| 18 | 150 | agent | `/Report/GetReportMemberSummary` | report.member_summary, total_report.member_summary | 2行/shell | 无证据×2 | 2 | - | 完全无真实响应体证据, 本地 HTTP 200, 本地 JSON Status=1，可能冒充真实成功 |
+| 19 | 150 | agent | `/FollowBet/GetFollowBetDetail` | followbet.edit | 1行/shell | 无证据×1 | 1 | - | 完全无真实响应体证据, 本地 HTTP 200, 本地 JSON Status=1，可能冒充真实成功 |
+| 20 | 150 | agent | `/FollowBet/GetFollowBetLog` | followbet.log | 1行/shell | 无证据×1 | 1 | - | 完全无真实响应体证据, 本地 HTTP 200, 本地 JSON Status=1，可能冒充真实成功 |
+| 21 | 150 | agent | `/ProfitReport/GetReportBetDetail` | profit_report.detail | 1行/shell | 无证据×1 | 1 | - | 完全无真实响应体证据, 本地 HTTP 200, 本地 JSON Status=1，可能冒充真实成功 |
+| 22 | 150 | agent | `/ProfitReport/GetReportMemberSummary` | profit_report.member_summary | 1行/shell | 无证据×1 | 1 | - | 完全无真实响应体证据, 本地 HTTP 200, 本地 JSON Status=1，可能冒充真实成功 |
+| 23 | 150 | agent | `/Report/GetReportDiscountBetDetail` | report.discount_detail | 1行/shell | 无证据×1 | 1 | - | 完全无真实响应体证据, 本地 HTTP 200, 本地 JSON Status=1，可能冒充真实成功 |
+| 24 | 150 | agent | `/Report/GetReportDiscountMemberSummary` | report.discount_member_summary | 1行/shell | 无证据×1 | 1 | - | 完全无真实响应体证据, 本地 HTTP 200, 本地 JSON Status=1，可能冒充真实成功 |
+| 25 | 150 | agent | `/Report/GetReportDiscountSummary` | report.discount | 1行/shell | 无证据×1 | 1 | - | 完全无真实响应体证据, 本地 HTTP 200, 本地 JSON Status=1，可能冒充真实成功 |
+| 26 | 150 | agent | `/Report/GetSellLedgerSummary` | report_sell.ledger | 1行/shell | 无证据×1 | 1 | - | 完全无真实响应体证据, 本地 HTTP 200, 本地 JSON Status=1，可能冒充真实成功 |
+| 27 | 150 | agent | `/Report/GetSellReportDetail` | report_sell.detail | 1行/shell | 无证据×1 | 1 | - | 完全无真实响应体证据, 本地 HTTP 200, 本地 JSON Status=1，可能冒充真实成功 |
+| 28 | 150 | agent | `/Report/GetSellReportSummary` | report_sell.list | 1行/shell | 无证据×1 | 1 | - | 完全无真实响应体证据, 本地 HTTP 200, 本地 JSON Status=1，可能冒充真实成功 |
+| 29 | 150 | agent | `/SubCompany/GetSubCompanyList` | subcompany.subcompany | 1行/shell | 无证据×1 | 1 | - | 完全无真实响应体证据, 本地 HTTP 200, 本地 JSON Status=1，可能冒充真实成功 |
+| 30 | 150 | agent | `/TradingBackendReport/GetContributionSummery` | trading_backend_report.contribution | 1行/shell | 无证据×1 | 1 | - | 完全无真实响应体证据, 本地 HTTP 200, 本地 JSON Status=1，可能冒充真实成功 |
+| 31 | 150 | agent | `/TradingBackendReport/GetInit` | trading_backend_report.trading_backend_report | 1行/shell | 无证据×1 | 1 | - | 完全无真实响应体证据, 本地 HTTP 200, 本地 JSON Status=1，可能冒充真实成功 |
+| 32 | 150 | agent | `/TradingBackendReport/GetLedgerReport` | trading_backend_report.ledger | 1行/shell | 无证据×1 | 1 | - | 完全无真实响应体证据, 本地 HTTP 200, 本地 JSON Status=1，可能冒充真实成功 |
+| 33 | 150 | agent | `/TradingBackendReport/GetReportBetDetail` | trading_backend_report.detail | 1行/shell | 无证据×1 | 1 | - | 完全无真实响应体证据, 本地 HTTP 200, 本地 JSON Status=1，可能冒充真实成功 |
+| 34 | 150 | agent | `/TradingBackendReport/GetReportMemberSummary` | trading_backend_report.member_summary | 1行/shell | 无证据×1 | 1 | - | 完全无真实响应体证据, 本地 HTTP 200, 本地 JSON Status=1，可能冒充真实成功 |
+| 35 | 150 | agent | `/TradingBackendReport/GetReportSummary` | trading_backend_report.list | 1行/shell | 无证据×1 | 1 | - | 完全无真实响应体证据, 本地 HTTP 200, 本地 JSON Status=1，可能冒充真实成功 |
+| 36 | 140 | member | `/App/GetPackageBets` | betpackagelist | 9行/9游戏 | 成功×8,登录噪音×1 | 1 | auth_noise,success_schema | 仅登录失效/锁定噪音, 本地 HTTP 200, 本地 JSON Status=1，可能冒充真实成功 |
+| 37 | 140 | agent | `/ProfitReport/GetLedgerSummary` | profit_report.ledger | 1行/shell | 登录噪音×1 | 1 | auth_noise | 仅登录失效/锁定噪音, 本地 HTTP 200, 本地 JSON Status=1，可能冒充真实成功 |
+| 38 | 140 | agent | `/Report/GetContributionSummery` | profit_report.contribution | 1行/shell | 登录噪音×1 | 1 | auth_noise | 仅登录失效/锁定噪音, 本地 HTTP 200, 本地 JSON Status=1，可能冒充真实成功 |
+| 39 | 110 | agent | `/ProfitReport/GetReportSummary` | profit_report.list | 1行/shell | 混合×1 | 1 | auth_noise,business_error | 混合/未归类证据, 本地 HTTP 200, 本地 JSON Status=1，可能冒充真实成功 |
+| 40 | 110 | agent | `/Monitor/GetBetList` | monitor.detail | 9行/9游戏 | 业务错误×5,无证据×4 | 0 | business_error | 完全无真实响应体证据, 本地 HTTP 200, 本地 JSON Status=2, 工单特别关注接口，…+2 |
+| 41 | 100 | agent | `/Monitor/GetQuickOdds` | monitor.tiaopei | 9行/9游戏 | 业务错误×5,无证据×4 | 0 | business_error | 完全无真实响应体证据, 本地 HTTP 200, 本地 JSON Status=2, 仅真实业务错误 |
+| 42 | 100 | agent | `/SettingBasic/GetBasicSetting` | setting.basic | 9行/9游戏 | 业务错误×5,无证据×4 | 0 | business_error | 完全无真实响应体证据, 本地 HTTP 200, 本地 JSON Status=2, 仅真实业务错误 |
+| 43 | 100 | agent | `/Stat/SellDetailInitial` | stat.detail | 9行/9游戏 | 业务错误×2,登录噪音×2,无证据×4,混合×1 | 0 | auth_noise,business_error | 完全无真实响应体证据, 本地 HTTP 200, 本地 JSON Status=2, 仅登录失效/锁定噪音，…+2 |
+| 44 | 95 | member | `/Member/GetBetPeriodSummary` | history.period | 9行/9游戏 | 业务错误×8,登录噪音×1 | 0 | auth_noise,business_error | 仅登录失效/锁定噪音, 本地 HTTP 200, 本地 JSON Status=2, 上下文路由，裸调错误不能当成功 schema，…+1 |
+| 45 | 90 | agent | `/SystemLog/GetOddsChangeMarquee` | oddslog.dialog_oddslog | 9行/9游戏 | 404×5,无证据×4 | 0 | http404 | 完全无真实响应体证据, 本地接口状态=http_404, 仅真实 404/934 |
+| 46 | 90 | member | `/WayBet/GetDoubleDetail` | waybet.double | 9行/9游戏 | 业务错误×8,登录噪音×1 | 0 | auth_noise,business_error | 仅登录失效/锁定噪音, 本地 HTTP 200, 本地 JSON Status=2, 仅真实业务错误 |
+| 47 | 90 | member | `/WayBet/GetDragonDetail` | waybet.dragon | 9行/9游戏 | 业务错误×8,登录噪音×1 | 0 | auth_noise,business_error | 仅登录失效/锁定噪音, 本地 HTTP 200, 本地 JSON Status=2, 仅真实业务错误 |
+| 48 | 90 | member | `/WayBet/GetPositionDetail` | waybet.position | 9行/9游戏 | 业务错误×8,登录噪音×1 | 0 | auth_noise,business_error | 仅登录失效/锁定噪音, 本地 HTTP 200, 本地 JSON Status=2, 仅真实业务错误 |
+| 49 | 20 | member | `/WayBet/GetDrawDetail` | waybet.draw | 7行/2001, 2002, 2003, 2102, 2103，…+2(7游戏) | 业务错误×7 | 0 | business_error | 仅真实业务错误, 本地 HTTP 200, 本地 JSON Status=2 |
+| 50 | 20 | member | `/WayBet/GetTrackDetail` | waybet.track | 3行/2001, 2002, 2003(3游戏) | 业务错误×3 | 0 | business_error | 仅真实业务错误, 本地 HTTP 200, 本地 JSON Status=2 |
 
 ## 特别单列：重点接口
 
@@ -166,7 +166,7 @@
 | agent | `monitor.companysellbet` | dialog_only | 9 | `/Monitor/GetSellOddsAndWater` | no_real_api_evidence:4,real_business_error_only:5 | 9 |
 | agent | `monitor.detail` | dialog_only | 9 | `/Monitor/GetBetList` | no_real_api_evidence:4,real_business_error_only:5 | 9 |
 | agent | `monitor.sellbet` | dialog_only | 9 | `/Monitor/GetSellOddsAndWater` | no_real_api_evidence:4,real_business_error_only:5 | 9 |
-| member | `history.date` | context_required | 9 | `/Member/GetBetDateSummary` | real_auth_noise_only:1,real_business_error_only:8 | 9 |
+| member | `history.date` | context_required | 9 | `/Member/GetBetDateSummary` | real_success:9 | 0 |
 | member | `history.detail` | context_required | 9 | `/Member/GetBetDateDetail` | real_success:9 | 0 |
 | member | `history.period` | context_required | 9 | `/Member/GetBetPeriodSummary` | real_auth_noise_only:1,real_business_error_only:8 | 9 |
 
@@ -192,31 +192,31 @@
 | `agent-2300-account.account_returnwater` | `account.account_returnwater` | `/Member/GetMemberQuickLimitWater` | 仅真实业务错误 | ok/2 | business_error | 30 |
 | `agent-2301-account.account_basic` | `account.account_basic` | `/Member/GetMemberSetting` | 完全无真实响应体证据 | ok/1 | - | 155 |
 | `agent-2301-account.account_returnwater` | `account.account_returnwater` | `/Member/GetMemberQuickLimitWater` | 完全无真实响应体证据 | ok/2 | - | 110 |
-| `member-2001-history.date` | `history.date` | `/Member/GetBetDateSummary` | 仅真实业务错误 | ok/2 | business_error | 25 |
+| `member-2001-history.date` | `history.date` | `/Member/GetBetDateSummary` | 真实成功证据 | ok/2 | business_error,success_schema | 0 |
 | `member-2001-history.detail` | `history.detail` | `/Member/GetBetDateDetail` | 真实成功证据 | ok/1 | success_schema | 0 |
 | `member-2001-history.period` | `history.period` | `/Member/GetBetPeriodSummary` | 仅真实业务错误 | ok/2 | business_error | 25 |
-| `member-2002-history.date` | `history.date` | `/Member/GetBetDateSummary` | 仅真实业务错误 | ok/2 | business_error | 25 |
+| `member-2002-history.date` | `history.date` | `/Member/GetBetDateSummary` | 真实成功证据 | ok/2 | business_error,success_schema | 0 |
 | `member-2002-history.detail` | `history.detail` | `/Member/GetBetDateDetail` | 真实成功证据 | ok/1 | success_schema | 0 |
 | `member-2002-history.period` | `history.period` | `/Member/GetBetPeriodSummary` | 仅真实业务错误 | ok/2 | business_error | 25 |
-| `member-2003-history.date` | `history.date` | `/Member/GetBetDateSummary` | 仅真实业务错误 | ok/2 | business_error | 25 |
+| `member-2003-history.date` | `history.date` | `/Member/GetBetDateSummary` | 真实成功证据 | ok/2 | business_error,success_schema | 0 |
 | `member-2003-history.detail` | `history.detail` | `/Member/GetBetDateDetail` | 真实成功证据 | ok/1 | success_schema | 0 |
 | `member-2003-history.period` | `history.period` | `/Member/GetBetPeriodSummary` | 仅真实业务错误 | ok/2 | business_error | 25 |
-| `member-2102-history.date` | `history.date` | `/Member/GetBetDateSummary` | 仅真实业务错误 | ok/2 | business_error | 25 |
+| `member-2102-history.date` | `history.date` | `/Member/GetBetDateSummary` | 真实成功证据 | ok/2 | business_error,success_schema | 0 |
 | `member-2102-history.detail` | `history.detail` | `/Member/GetBetDateDetail` | 真实成功证据 | ok/1 | success_schema | 0 |
 | `member-2102-history.period` | `history.period` | `/Member/GetBetPeriodSummary` | 仅真实业务错误 | ok/2 | business_error | 25 |
-| `member-2103-history.date` | `history.date` | `/Member/GetBetDateSummary` | 仅真实业务错误 | ok/2 | business_error | 25 |
+| `member-2103-history.date` | `history.date` | `/Member/GetBetDateSummary` | 真实成功证据 | ok/2 | business_error,success_schema | 0 |
 | `member-2103-history.detail` | `history.detail` | `/Member/GetBetDateDetail` | 真实成功证据 | ok/1 | success_schema | 0 |
 | `member-2103-history.period` | `history.period` | `/Member/GetBetPeriodSummary` | 仅真实业务错误 | ok/2 | business_error | 25 |
-| `member-2202-history.date` | `history.date` | `/Member/GetBetDateSummary` | 仅真实业务错误 | ok/2 | business_error | 25 |
+| `member-2202-history.date` | `history.date` | `/Member/GetBetDateSummary` | 真实成功证据 | ok/2 | business_error,success_schema | 0 |
 | `member-2202-history.detail` | `history.detail` | `/Member/GetBetDateDetail` | 真实成功证据 | ok/1 | success_schema | 0 |
 | `member-2202-history.period` | `history.period` | `/Member/GetBetPeriodSummary` | 仅真实业务错误 | ok/2 | business_error | 25 |
-| `member-2203-history.date` | `history.date` | `/Member/GetBetDateSummary` | 仅真实业务错误 | ok/2 | business_error | 25 |
+| `member-2203-history.date` | `history.date` | `/Member/GetBetDateSummary` | 真实成功证据 | ok/2 | business_error,success_schema | 0 |
 | `member-2203-history.detail` | `history.detail` | `/Member/GetBetDateDetail` | 真实成功证据 | ok/1 | success_schema | 0 |
 | `member-2203-history.period` | `history.period` | `/Member/GetBetPeriodSummary` | 仅真实业务错误 | ok/2 | business_error | 25 |
-| `member-2300-history.date` | `history.date` | `/Member/GetBetDateSummary` | 仅真实业务错误 | ok/2 | business_error | 25 |
+| `member-2300-history.date` | `history.date` | `/Member/GetBetDateSummary` | 真实成功证据 | ok/2 | business_error,success_schema | 0 |
 | `member-2300-history.detail` | `history.detail` | `/Member/GetBetDateDetail` | 真实成功证据 | ok/1 | success_schema | 0 |
 | `member-2300-history.period` | `history.period` | `/Member/GetBetPeriodSummary` | 仅真实业务错误 | ok/2 | business_error | 25 |
-| `member-2301-history.date` | `history.date` | `/Member/GetBetDateSummary` | 仅登录失效/锁定噪音 | ok/2 | auth_noise | 95 |
+| `member-2301-history.date` | `history.date` | `/Member/GetBetDateSummary` | 真实成功证据 | ok/2 | auth_noise,success_schema | 0 |
 | `member-2301-history.detail` | `history.detail` | `/Member/GetBetDateDetail` | 真实成功证据 | ok/1 | auth_noise,success_schema | 0 |
 | `member-2301-history.period` | `history.period` | `/Member/GetBetPeriodSummary` | 仅登录失效/锁定噪音 | ok/2 | auth_noise | 95 |
 | `agent-2001-monitor.companysellbet` | `monitor.companysellbet` | `/Monitor/GetSellOddsAndWater` | 仅真实业务错误 | ok/1 | business_error | 165 |
@@ -251,7 +251,7 @@
 
 ## 特别单列：本地 `local_api.state=ok` 但无真实成功证据
 
-共 **226** 行；其中本地 JSON `Status=1` 的有 **109** 行。先按端/游戏汇总，完整行级明细在折叠区内。
+共 **221** 行；其中本地 JSON `Status=1` 的有 **109** 行。先按端/游戏汇总，完整行级明细在折叠区内。
 
 | 端 | 游戏 | 行数 | 本地Status=1 | 仅业务错误 | 仅登录/锁定噪音 | 仅404 | 无证据 | 混合/其他 |
 |---|---|---:|---:|---:|---:|---:|---:|---:|
@@ -263,19 +263,19 @@
 | agent | 2202 | 13 | 4 | 13 | 0 | 0 | 0 | 0 |
 | agent | 2203 | 20 | 11 | 0 | 0 | 0 | 20 | 0 |
 | agent | 2300 | 13 | 0 | 13 | 0 | 0 | 0 | 0 |
-| agent | 2301 | 16 | 6 | 0 | 0 | 0 | 16 | 0 |
-| agent | shell | 28 | 27 | 2 | 2 | 0 | 23 | 1 |
-| member | 2001 | 7 | 0 | 7 | 0 | 0 | 0 | 0 |
-| member | 2002 | 7 | 0 | 7 | 0 | 0 | 0 | 0 |
-| member | 2003 | 7 | 0 | 7 | 0 | 0 | 0 | 0 |
-| member | 2102 | 6 | 0 | 6 | 0 | 0 | 0 | 0 |
-| member | 2103 | 6 | 0 | 6 | 0 | 0 | 0 | 0 |
-| member | 2202 | 6 | 0 | 6 | 0 | 0 | 0 | 0 |
-| member | 2203 | 6 | 0 | 6 | 0 | 0 | 0 | 0 |
-| member | 2300 | 5 | 0 | 5 | 0 | 0 | 0 | 0 |
-| member | 2301 | 6 | 1 | 0 | 6 | 0 | 0 | 0 |
+| agent | 2301 | 20 | 7 | 0 | 0 | 0 | 20 | 0 |
+| agent | shell | 28 | 26 | 2 | 2 | 0 | 23 | 1 |
+| member | 2001 | 6 | 0 | 6 | 0 | 0 | 0 | 0 |
+| member | 2002 | 6 | 0 | 6 | 0 | 0 | 0 | 0 |
+| member | 2003 | 6 | 0 | 6 | 0 | 0 | 0 | 0 |
+| member | 2102 | 5 | 0 | 5 | 0 | 0 | 0 | 0 |
+| member | 2103 | 5 | 0 | 5 | 0 | 0 | 0 | 0 |
+| member | 2202 | 5 | 0 | 5 | 0 | 0 | 0 | 0 |
+| member | 2203 | 5 | 0 | 5 | 0 | 0 | 0 | 0 |
+| member | 2300 | 4 | 0 | 4 | 0 | 0 | 0 | 0 |
+| member | 2301 | 5 | 1 | 0 | 5 | 0 | 0 | 0 |
 
-<details><summary>展开全部本地 ok 但无真实成功证据行（226 行）</summary>
+<details><summary>展开全部本地 ok 但无真实成功证据行（221 行）</summary>
 
 | 行 ID | 路由 | 接口 | 分类 | 本地 state/Status | 证据类型 | 风险 |
 |---|---|---|---|---|---|---|
@@ -421,9 +421,13 @@
 | `agent-2301-setting.betlimit` | `setting.betlimit` | `/SettingBetLimit/GetSetting` | 完全无真实响应体证据 | ok/2 | - | 100 |
 | `agent-2301-setting.odds` | `setting.odds` | `/SettingOddsWater/GetSettingOdds` | 完全无真实响应体证据 | ok/2 | - | 100 |
 | `agent-2301-setting.oddsdrop` | `setting.oddsdrop` | `/SettingOddsReduce/GetSettingOddsAutoReduce` | 完全无真实响应体证据 | ok/2 | - | 100 |
+| `agent-2301-setting.oddsreduce` | `setting.oddsreduce` | `/SettingOddsReduce/GetSettingOddsReduce` | 完全无真实响应体证据 | ok/2 | - | 100 |
+| `agent-2301-setting.other` | `setting.other` | `/SettingExtra/GetExtraSetting` | 完全无真实响应体证据 | ok/2 | - | 100 |
+| `agent-2301-stat.detail` | `stat.detail` | `/Stat/SellDetailInitial` | 完全无真实响应体证据 | ok/2 | - | 100 |
+| `agent-2301-stat.stat` | `stat.stat` | `/Stat/GetBetData` | 完全无真实响应体证据 | ok/1 | - | 150 |
 | `agent-shell-followbet.edit` | `followbet.edit` | `/FollowBet/GetFollowBetDetail` | 完全无真实响应体证据 | ok/1 | - | 150 |
 | `agent-shell-followbet.log` | `followbet.log` | `/FollowBet/GetFollowBetLog` | 完全无真实响应体证据 | ok/1 | - | 150 |
-| `agent-shell-log.log` | `log.log` | `/SystemLog/GetNoticeLogs` | 仅真实业务错误 | ok/1 | business_error | 160 |
+| `agent-shell-log.log` | `log.log` | `/SystemLog/GetNoticeLogs` | 仅真实业务错误 | ok/2 | business_error | 20 |
 | `agent-shell-notice.notice` | `notice.notice` | `/Notice/GetNoticeList` | 仅真实业务错误 | ok/2 | business_error | 20 |
 | `agent-shell-profit_report.contribution` | `profit_report.contribution` | `/Report/GetContributionSummery` | 仅登录失效/锁定噪音 | ok/1 | auth_noise | 140 |
 | `agent-shell-profit_report.detail` | `profit_report.detail` | `/ProfitReport/GetReportBetDetail` | 完全无真实响应体证据 | ok/1 | - | 150 |
@@ -449,58 +453,49 @@
 | `agent-shell-trading_backend_report.list` | `trading_backend_report.list` | `/TradingBackendReport/GetReportSummary` | 完全无真实响应体证据 | ok/1 | - | 150 |
 | `agent-shell-trading_backend_report.member_summary` | `trading_backend_report.member_summary` | `/TradingBackendReport/GetReportMemberSummary` | 完全无真实响应体证据 | ok/1 | - | 150 |
 | `agent-shell-trading_backend_report.trading_backend_report` | `trading_backend_report.trading_backend_report` | `/TradingBackendReport/GetInit` | 完全无真实响应体证据 | ok/1 | - | 150 |
-| `member-2001-history.date` | `history.date` | `/Member/GetBetDateSummary` | 仅真实业务错误 | ok/2 | business_error | 25 |
 | `member-2001-history.period` | `history.period` | `/Member/GetBetPeriodSummary` | 仅真实业务错误 | ok/2 | business_error | 25 |
 | `member-2001-waybet.double` | `waybet.double` | `/WayBet/GetDoubleDetail` | 仅真实业务错误 | ok/2 | business_error | 20 |
 | `member-2001-waybet.dragon` | `waybet.dragon` | `/WayBet/GetDragonDetail` | 仅真实业务错误 | ok/2 | business_error | 20 |
 | `member-2001-waybet.draw` | `waybet.draw` | `/WayBet/GetDrawDetail` | 仅真实业务错误 | ok/2 | business_error | 20 |
 | `member-2001-waybet.position` | `waybet.position` | `/WayBet/GetPositionDetail` | 仅真实业务错误 | ok/2 | business_error | 20 |
 | `member-2001-waybet.track` | `waybet.track` | `/WayBet/GetTrackDetail` | 仅真实业务错误 | ok/2 | business_error | 20 |
-| `member-2002-history.date` | `history.date` | `/Member/GetBetDateSummary` | 仅真实业务错误 | ok/2 | business_error | 25 |
 | `member-2002-history.period` | `history.period` | `/Member/GetBetPeriodSummary` | 仅真实业务错误 | ok/2 | business_error | 25 |
 | `member-2002-waybet.double` | `waybet.double` | `/WayBet/GetDoubleDetail` | 仅真实业务错误 | ok/2 | business_error | 20 |
 | `member-2002-waybet.dragon` | `waybet.dragon` | `/WayBet/GetDragonDetail` | 仅真实业务错误 | ok/2 | business_error | 20 |
 | `member-2002-waybet.draw` | `waybet.draw` | `/WayBet/GetDrawDetail` | 仅真实业务错误 | ok/2 | business_error | 20 |
 | `member-2002-waybet.position` | `waybet.position` | `/WayBet/GetPositionDetail` | 仅真实业务错误 | ok/2 | business_error | 20 |
 | `member-2002-waybet.track` | `waybet.track` | `/WayBet/GetTrackDetail` | 仅真实业务错误 | ok/2 | business_error | 20 |
-| `member-2003-history.date` | `history.date` | `/Member/GetBetDateSummary` | 仅真实业务错误 | ok/2 | business_error | 25 |
 | `member-2003-history.period` | `history.period` | `/Member/GetBetPeriodSummary` | 仅真实业务错误 | ok/2 | business_error | 25 |
 | `member-2003-waybet.double` | `waybet.double` | `/WayBet/GetDoubleDetail` | 仅真实业务错误 | ok/2 | business_error | 20 |
 | `member-2003-waybet.dragon` | `waybet.dragon` | `/WayBet/GetDragonDetail` | 仅真实业务错误 | ok/2 | business_error | 20 |
 | `member-2003-waybet.draw` | `waybet.draw` | `/WayBet/GetDrawDetail` | 仅真实业务错误 | ok/2 | business_error | 20 |
 | `member-2003-waybet.position` | `waybet.position` | `/WayBet/GetPositionDetail` | 仅真实业务错误 | ok/2 | business_error | 20 |
 | `member-2003-waybet.track` | `waybet.track` | `/WayBet/GetTrackDetail` | 仅真实业务错误 | ok/2 | business_error | 20 |
-| `member-2102-history.date` | `history.date` | `/Member/GetBetDateSummary` | 仅真实业务错误 | ok/2 | business_error | 25 |
 | `member-2102-history.period` | `history.period` | `/Member/GetBetPeriodSummary` | 仅真实业务错误 | ok/2 | business_error | 25 |
 | `member-2102-waybet.double` | `waybet.double` | `/WayBet/GetDoubleDetail` | 仅真实业务错误 | ok/2 | business_error | 20 |
 | `member-2102-waybet.dragon` | `waybet.dragon` | `/WayBet/GetDragonDetail` | 仅真实业务错误 | ok/2 | business_error | 20 |
 | `member-2102-waybet.draw` | `waybet.draw` | `/WayBet/GetDrawDetail` | 仅真实业务错误 | ok/2 | business_error | 20 |
 | `member-2102-waybet.position` | `waybet.position` | `/WayBet/GetPositionDetail` | 仅真实业务错误 | ok/2 | business_error | 20 |
-| `member-2103-history.date` | `history.date` | `/Member/GetBetDateSummary` | 仅真实业务错误 | ok/2 | business_error | 25 |
 | `member-2103-history.period` | `history.period` | `/Member/GetBetPeriodSummary` | 仅真实业务错误 | ok/2 | business_error | 25 |
 | `member-2103-waybet.double` | `waybet.double` | `/WayBet/GetDoubleDetail` | 仅真实业务错误 | ok/2 | business_error | 20 |
 | `member-2103-waybet.dragon` | `waybet.dragon` | `/WayBet/GetDragonDetail` | 仅真实业务错误 | ok/2 | business_error | 20 |
 | `member-2103-waybet.draw` | `waybet.draw` | `/WayBet/GetDrawDetail` | 仅真实业务错误 | ok/2 | business_error | 20 |
 | `member-2103-waybet.position` | `waybet.position` | `/WayBet/GetPositionDetail` | 仅真实业务错误 | ok/2 | business_error | 20 |
-| `member-2202-history.date` | `history.date` | `/Member/GetBetDateSummary` | 仅真实业务错误 | ok/2 | business_error | 25 |
 | `member-2202-history.period` | `history.period` | `/Member/GetBetPeriodSummary` | 仅真实业务错误 | ok/2 | business_error | 25 |
 | `member-2202-waybet.double` | `waybet.double` | `/WayBet/GetDoubleDetail` | 仅真实业务错误 | ok/2 | business_error | 20 |
 | `member-2202-waybet.dragon` | `waybet.dragon` | `/WayBet/GetDragonDetail` | 仅真实业务错误 | ok/2 | business_error | 20 |
 | `member-2202-waybet.draw` | `waybet.draw` | `/WayBet/GetDrawDetail` | 仅真实业务错误 | ok/2 | business_error | 20 |
 | `member-2202-waybet.position` | `waybet.position` | `/WayBet/GetPositionDetail` | 仅真实业务错误 | ok/2 | business_error | 20 |
-| `member-2203-history.date` | `history.date` | `/Member/GetBetDateSummary` | 仅真实业务错误 | ok/2 | business_error | 25 |
 | `member-2203-history.period` | `history.period` | `/Member/GetBetPeriodSummary` | 仅真实业务错误 | ok/2 | business_error | 25 |
 | `member-2203-waybet.double` | `waybet.double` | `/WayBet/GetDoubleDetail` | 仅真实业务错误 | ok/2 | business_error | 20 |
 | `member-2203-waybet.dragon` | `waybet.dragon` | `/WayBet/GetDragonDetail` | 仅真实业务错误 | ok/2 | business_error | 20 |
 | `member-2203-waybet.draw` | `waybet.draw` | `/WayBet/GetDrawDetail` | 仅真实业务错误 | ok/2 | business_error | 20 |
 | `member-2203-waybet.position` | `waybet.position` | `/WayBet/GetPositionDetail` | 仅真实业务错误 | ok/2 | business_error | 20 |
-| `member-2300-history.date` | `history.date` | `/Member/GetBetDateSummary` | 仅真实业务错误 | ok/2 | business_error | 25 |
 | `member-2300-history.period` | `history.period` | `/Member/GetBetPeriodSummary` | 仅真实业务错误 | ok/2 | business_error | 25 |
 | `member-2300-waybet.double` | `waybet.double` | `/WayBet/GetDoubleDetail` | 仅真实业务错误 | ok/2 | business_error | 20 |
 | `member-2300-waybet.dragon` | `waybet.dragon` | `/WayBet/GetDragonDetail` | 仅真实业务错误 | ok/2 | business_error | 20 |
 | `member-2300-waybet.position` | `waybet.position` | `/WayBet/GetPositionDetail` | 仅真实业务错误 | ok/2 | business_error | 20 |
 | `member-2301-betpackagelist` | `betpackagelist` | `/App/GetPackageBets` | 仅登录失效/锁定噪音 | ok/1 | auth_noise | 140 |
-| `member-2301-history.date` | `history.date` | `/Member/GetBetDateSummary` | 仅登录失效/锁定噪音 | ok/2 | auth_noise | 95 |
 | `member-2301-history.period` | `history.period` | `/Member/GetBetPeriodSummary` | 仅登录失效/锁定噪音 | ok/2 | auth_noise | 95 |
 | `member-2301-waybet.double` | `waybet.double` | `/WayBet/GetDoubleDetail` | 仅登录失效/锁定噪音 | ok/2 | auth_noise | 90 |
 | `member-2301-waybet.dragon` | `waybet.dragon` | `/WayBet/GetDragonDetail` | 仅登录失效/锁定噪音 | ok/2 | auth_noise | 90 |
