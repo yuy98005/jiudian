@@ -1,0 +1,138 @@
+
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, minimum-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta http-equiv="X-UA-Compatible" content="ie=edge">
+    <title>888</title>
+    <link rel="stylesheet" href="/Areas/H5/Scripts/Libs/vant.min.css?v=261019135650w2t">
+    <link rel="stylesheet" href="/Areas/H5/Styles/login_ai.css?v=261019135650w2t">
+    <script>
+        var SESSIONID = "/" + "(S(rvt0dpjrtknrwtlrjimd3n4z))";
+        var VERSION = "261019135650w2t";
+    </script>
+    <script type="text/javascript" src="/Areas/H5/Scripts/Libs/jquery.js?v=261019135854TJE"></script>
+    <script type="text/javascript" src="/Areas/H5/Scripts/Libs/vue.min.js?v=261019135854TJE"></script>
+    <script type="text/javascript" src="/Areas/H5/Scripts/Libs/vue-router.min.js?v=261019135854TJE"></script>
+    <script type="text/javascript" src="/Areas/H5/Scripts/Libs/vant.min.js?v=261019135854TJE"></script>
+</head>
+<body>
+    <div id="app" class="login">
+        <div class="wrapper">
+            <div class="container tc">
+                <div class="logo mb40"></div>
+                <div class="input-content">
+                    <i class="icon icon-account"></i>
+                    <input type="text" class="textbox text-account" autocapitalize="off" autocorrect="off" v-model="form.account" name="account" style="ime-mode: disabled;" onkeyup="this.value=this.value.replace(/[\u4e00-\u9fa5]/g,'')" required>
+                </div>
+                <div class="input-content">
+                    <i class="icon icon-password"></i>
+                    <input type="password" class="textbox text-password" v-model="form.password" name="password" required>
+                </div>
+                <div v-show="is_captcha" class="input-content captchaContent">
+                    <i class="icon icon-captcha"></i>
+                    <input type="text" class="textbox text-captcha" v-model="form.captcha" id="captcha" name="captcha" onpaste="return false" autocomplete="off" maxlength="4">
+                    <img class="img-captcha" style="width:101px;height:37px;" id="imgCaptcha" ref="imgCaptcha" v-show="is_captcha" :src="src_captcha" v-on:click="get_captcha" name="imgCaptcha" />
+                </div>
+                <div>
+                    <button id="btn_submit" class="submit-btn" v-on:click="do_login">登录</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    <script>
+        var vm = new Vue({
+            el: "#app",
+            data: {
+                is_disabled: false,
+                is_captcha: "False" == "True",
+                src_captcha: "",
+                form: {
+                    account: "",
+                    password: "",
+                    captcha: ""
+                }
+            },
+            methods: {
+                do_login: function () {
+                    var _this = this;
+                    if (this.form.account == "") {
+                        vant.Dialog.alert({ message: "请输入用户名" });
+                        return false;
+                    }
+                    if (this.form.password == "") {
+                        vant.Dialog.alert({ message: "请输入密码" });
+                        return false;
+                    }
+                    this.is_disabled = true;
+                    var submit = function (nonce) {
+                        var data = { captcha: _this.form.captcha };
+                        data.Info = callSecret(encodeURIComponent(_this.form.account) + "," + encodeURIComponent(_this.form.password) + (nonce ? ",N:" + nonce : ""));
+                        var searchParams = new URLSearchParams(location.search);
+                        data.Token = searchParams.get("Token");
+                        $.ajax({
+                            url: SESSIONID + "/H5/Member/DoLogin",
+                            type: "post",
+                            cache: false,
+                            data: data,
+                            dataType: "json",
+                            success: function (x) {
+                                switch (x.Status) {
+                                    case 1:
+                                        location.href = SESSIONID + "/H5/Member/GetAgreement";
+                                        break;
+                                    case 5:
+                                        vant.Dialog.alert({ message: x.Data });
+                                        vm.$refs.imgCaptcha.click();
+                                        vm.is_captcha = true;
+                                        break;
+                                    default:
+                                        vant.Dialog.alert({ message: x.Data });
+                                }
+                            },
+                            complete: function () {
+                                _this.is_disabled = false;
+                            }
+                        });
+                    };
+                    // 送出前取新 nonce；取不到(404/錯誤/關閉)也照送(空)，避免登入被卡住。
+                    $.ajax({
+                        url: SESSIONID + "/H5/Member/GetLoginNonce",
+                        type: "get",
+                        cache: false,
+                        dataType: "json",
+                        success: function (r) { submit((r && r.Status === 1 && r.Data) ? r.Data : ""); },
+                        error: function () { submit(""); }
+                    });
+                },
+                get_captcha: function () {
+                    var _this = this;
+                    $.ajax({
+                        url: SESSIONID + "/H5/Member/GetCaptcha",
+                        type: "get",
+                        cache: false,
+                        dataType: "json",
+                        success: function (x) {
+                            if (x.Status === 1) {
+                                _this.src_captcha = "https://f1.safelogin.cc/Captcha/GetCaptcha?AppId=AppSSC&Token=" + x.Data;
+                            }
+                            else {
+                                vant.Dialog.alert({message: x.Data});
+                            }
+                        }
+                    });
+                }
+            }
+        })
+
+
+    </script>
+    <script src="/Areas/H5/Scripts/Secret/Barrett.js?v=261019135854TJE"></script>
+    <script src="/Areas/H5/Scripts/Secret/BigInt.js?v=261019135854TJE"></script>
+    <script src="/Areas/H5/Scripts/Secret/RSA.js?v=261019135854TJE"></script>
+    <script src="/Areas/H5/Scripts/Secret/Secret.js?v=261019135854TJE"></script>
+</body>
+</html>

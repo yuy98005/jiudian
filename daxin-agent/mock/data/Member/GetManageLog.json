@@ -1,0 +1,282 @@
+{
+ "Status": 1,
+ "Data": {
+  "Data": [
+   {
+    "Description": "调整赔率",
+    "BeforeDescription": "额度 100000",
+    "AfterDescription": "额度 200000",
+    "OperatorAccount": "demo001",
+    "OperatorLevel": 1,
+    "CreatedIp": "0.0.0.0",
+    "CreatedTime": "2026-12-04 10:20:00"
+   },
+   {
+    "Description": "调整赔率",
+    "BeforeDescription": "额度 100000",
+    "AfterDescription": "额度 200000",
+    "OperatorAccount": "demo001",
+    "OperatorLevel": 1,
+    "CreatedIp": "0.0.0.0",
+    "CreatedTime": "2026-12-03 10:09:00"
+   },
+   {
+    "Description": "修改密码",
+    "BeforeDescription": "额度 100000",
+    "AfterDescription": "额度 200000",
+    "OperatorAccount": "demo001",
+    "OperatorLevel": 1,
+    "CreatedIp": "0.0.0.0",
+    "CreatedTime": "2026-12-01 10:05:00"
+   },
+   {
+    "Description": "修改会员额度",
+    "BeforeDescription": "额度 100000",
+    "AfterDescription": "额度 200000",
+    "OperatorAccount": "demo001",
+    "OperatorLevel": 1,
+    "CreatedIp": "0.0.0.0",
+    "CreatedTime": "2026-12-01 10:27:00"
+   },
+   {
+    "Description": "修改会员额度",
+    "BeforeDescription": "额度 100000",
+    "AfterDescription": "额度 200000",
+    "OperatorAccount": "demo001",
+    "OperatorLevel": 1,
+    "CreatedIp": "0.0.0.0",
+    "CreatedTime": "2026-12-06 10:47:00"
+   },
+   {
+    "Description": "调整赔率",
+    "BeforeDescription": "额度 100000",
+    "AfterDescription": "额度 200000",
+    "OperatorAccount": "demo001",
+    "OperatorLevel": 1,
+    "CreatedIp": "0.0.0.0",
+    "CreatedTime": "2026-12-02 10:35:00"
+   },
+   {
+    "Description": "修改会员额度",
+    "BeforeDescription": "额度 100000",
+    "AfterDescription": "额度 200000",
+    "OperatorAccount": "demo001",
+    "OperatorLevel": 1,
+    "CreatedIp": "0.0.0.0",
+    "CreatedTime": "2026-12-05 10:35:00"
+   },
+   {
+    "Description": "停用会员",
+    "BeforeDescription": "额度 100000",
+    "AfterDescription": "额度 200000",
+    "OperatorAccount": "demo001",
+    "OperatorLevel": 1,
+    "CreatedIp": "0.0.0.0",
+    "CreatedTime": "2026-12-03 10:42:00"
+   },
+   {
+    "Description": "修改会员额度",
+    "BeforeDescription": "额度 100000",
+    "AfterDescription": "额度 200000",
+    "OperatorAccount": "demo001",
+    "OperatorLevel": 1,
+    "CreatedIp": "0.0.0.0",
+    "CreatedTime": "2026-12-04 10:22:00"
+   },
+   {
+    "Description": "修改密码",
+    "BeforeDescription": "额度 100000",
+    "AfterDescription": "额度 200000",
+    "OperatorAccount": "demo001",
+    "OperatorLevel": 1,
+    "CreatedIp": "0.0.0.0",
+    "CreatedTime": "2026-12-06 10:03:00"
+   },
+   {
+    "Description": "调整赔率",
+    "BeforeDescription": "额度 100000",
+    "AfterDescription": "额度 200000",
+    "OperatorAccount": "demo001",
+    "OperatorLevel": 1,
+    "CreatedIp": "0.0.0.0",
+    "CreatedTime": "2026-12-05 10:19:00"
+   },
+   {
+    "Description": "调整赔率",
+    "BeforeDescription": "额度 100000",
+    "AfterDescription": "额度 200000",
+    "OperatorAccount": "demo001",
+    "OperatorLevel": 1,
+    "CreatedIp": "0.0.0.0",
+    "CreatedTime": "2026-12-01 10:36:00"
+   },
+   {
+    "Description": "停用会员",
+    "BeforeDescription": "额度 100000",
+    "AfterDescription": "额度 200000",
+    "OperatorAccount": "demo001",
+    "OperatorLevel": 1,
+    "CreatedIp": "0.0.0.0",
+    "CreatedTime": "2026-12-02 10:09:00"
+   },
+   {
+    "Description": "修改密码",
+    "BeforeDescription": "额度 100000",
+    "AfterDescription": "额度 200000",
+    "OperatorAccount": "demo001",
+    "OperatorLevel": 1,
+    "CreatedIp": "0.0.0.0",
+    "CreatedTime": "2026-12-02 10:54:00"
+   },
+   {
+    "Description": "修改会员额度",
+    "BeforeDescription": "额度 100000",
+    "AfterDescription": "额度 200000",
+    "OperatorAccount": "demo001",
+    "OperatorLevel": 1,
+    "CreatedIp": "0.0.0.0",
+    "CreatedTime": "2026-12-03 10:54:00"
+   }
+  ],
+  "Details": [
+   {
+    "Description": "调整赔率",
+    "BeforeDescription": "额度 100000",
+    "AfterDescription": "额度 200000",
+    "OperatorAccount": "demo001",
+    "OperatorLevel": 1,
+    "CreatedIp": "0.0.0.0",
+    "CreatedTime": "2026-12-04 10:20:00"
+   },
+   {
+    "Description": "调整赔率",
+    "BeforeDescription": "额度 100000",
+    "AfterDescription": "额度 200000",
+    "OperatorAccount": "demo001",
+    "OperatorLevel": 1,
+    "CreatedIp": "0.0.0.0",
+    "CreatedTime": "2026-12-03 10:09:00"
+   },
+   {
+    "Description": "修改密码",
+    "BeforeDescription": "额度 100000",
+    "AfterDescription": "额度 200000",
+    "OperatorAccount": "demo001",
+    "OperatorLevel": 1,
+    "CreatedIp": "0.0.0.0",
+    "CreatedTime": "2026-12-01 10:05:00"
+   },
+   {
+    "Description": "修改会员额度",
+    "BeforeDescription": "额度 100000",
+    "AfterDescription": "额度 200000",
+    "OperatorAccount": "demo001",
+    "OperatorLevel": 1,
+    "CreatedIp": "0.0.0.0",
+    "CreatedTime": "2026-12-01 10:27:00"
+   },
+   {
+    "Description": "修改会员额度",
+    "BeforeDescription": "额度 100000",
+    "AfterDescription": "额度 200000",
+    "OperatorAccount": "demo001",
+    "OperatorLevel": 1,
+    "CreatedIp": "0.0.0.0",
+    "CreatedTime": "2026-12-06 10:47:00"
+   },
+   {
+    "Description": "调整赔率",
+    "BeforeDescription": "额度 100000",
+    "AfterDescription": "额度 200000",
+    "OperatorAccount": "demo001",
+    "OperatorLevel": 1,
+    "CreatedIp": "0.0.0.0",
+    "CreatedTime": "2026-12-02 10:35:00"
+   },
+   {
+    "Description": "修改会员额度",
+    "BeforeDescription": "额度 100000",
+    "AfterDescription": "额度 200000",
+    "OperatorAccount": "demo001",
+    "OperatorLevel": 1,
+    "CreatedIp": "0.0.0.0",
+    "CreatedTime": "2026-12-05 10:35:00"
+   },
+   {
+    "Description": "停用会员",
+    "BeforeDescription": "额度 100000",
+    "AfterDescription": "额度 200000",
+    "OperatorAccount": "demo001",
+    "OperatorLevel": 1,
+    "CreatedIp": "0.0.0.0",
+    "CreatedTime": "2026-12-03 10:42:00"
+   },
+   {
+    "Description": "修改会员额度",
+    "BeforeDescription": "额度 100000",
+    "AfterDescription": "额度 200000",
+    "OperatorAccount": "demo001",
+    "OperatorLevel": 1,
+    "CreatedIp": "0.0.0.0",
+    "CreatedTime": "2026-12-04 10:22:00"
+   },
+   {
+    "Description": "修改密码",
+    "BeforeDescription": "额度 100000",
+    "AfterDescription": "额度 200000",
+    "OperatorAccount": "demo001",
+    "OperatorLevel": 1,
+    "CreatedIp": "0.0.0.0",
+    "CreatedTime": "2026-12-06 10:03:00"
+   },
+   {
+    "Description": "调整赔率",
+    "BeforeDescription": "额度 100000",
+    "AfterDescription": "额度 200000",
+    "OperatorAccount": "demo001",
+    "OperatorLevel": 1,
+    "CreatedIp": "0.0.0.0",
+    "CreatedTime": "2026-12-05 10:19:00"
+   },
+   {
+    "Description": "调整赔率",
+    "BeforeDescription": "额度 100000",
+    "AfterDescription": "额度 200000",
+    "OperatorAccount": "demo001",
+    "OperatorLevel": 1,
+    "CreatedIp": "0.0.0.0",
+    "CreatedTime": "2026-12-01 10:36:00"
+   },
+   {
+    "Description": "停用会员",
+    "BeforeDescription": "额度 100000",
+    "AfterDescription": "额度 200000",
+    "OperatorAccount": "demo001",
+    "OperatorLevel": 1,
+    "CreatedIp": "0.0.0.0",
+    "CreatedTime": "2026-12-02 10:09:00"
+   },
+   {
+    "Description": "修改密码",
+    "BeforeDescription": "额度 100000",
+    "AfterDescription": "额度 200000",
+    "OperatorAccount": "demo001",
+    "OperatorLevel": 1,
+    "CreatedIp": "0.0.0.0",
+    "CreatedTime": "2026-12-02 10:54:00"
+   },
+   {
+    "Description": "修改会员额度",
+    "BeforeDescription": "额度 100000",
+    "AfterDescription": "额度 200000",
+    "OperatorAccount": "demo001",
+    "OperatorLevel": 1,
+    "CreatedIp": "0.0.0.0",
+    "CreatedTime": "2026-12-03 10:54:00"
+   }
+  ],
+  "RecordCount": 15,
+  "PageCount": 1,
+  "PageIndex": 1
+ }
+}

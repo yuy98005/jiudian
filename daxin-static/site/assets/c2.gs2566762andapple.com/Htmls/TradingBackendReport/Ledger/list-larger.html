@@ -1,0 +1,69 @@
+﻿<div class="m5">
+    <div name="module" id="report" class="report list" use="Report/report">
+        <input type="button" class="btn" name="report" value="返回" onclick="history.back()" /> {{Param.startDate}} - {{Param.endDate}}
+        {{var LowerLevel = Data.ChildLevel}}
+        <table class="t-1 tr mt5">
+            <thead>
+                <tr class="bg1">
+                    <td>序号</td>
+                    <td>{{LowerLevel | format_level_name}}</td>
+                    <td>名称</td>
+                    <td>注数</td>
+                    <td>下注金额</td>
+                    <td>会员奖金</td>
+                    <td>会员退水</td>
+                    <td>会员盈亏</td>
+                    {{if Data.CurrentLevel == 0}}
+                    <td>公司盈亏</td>
+                    {{/if}}
+                    <td>{{LowerLevel | format_level_name}}占成上缴</td>
+                    <td>{{LowerLevel | format_level_name}}上缴</td>
+                    <td>{{LowerLevel | format_level_name}}盈亏上缴</td>
+                    <td>{{Data.CurrentLevel | format_level_name}}占成%</td>
+                    <td>{{Data.CurrentLevel | format_level_name}}占成</td>
+                    <td>{{Data.CurrentLevel | format_level_name}}佣金差</td>
+                    <td>{{Data.CurrentLevel | format_level_name}}盈亏</td>
+                    <td>{{Data.CurrentLevel | format_level_name}}占成上缴</td>
+                    <td>{{Data.CurrentLevel | format_level_name}}盈亏上缴</td>
+                </tr>
+            </thead>
+            <tbody class="bold hover">
+                {{if !Data.DataList || Data.DataList.length == 0}}
+                <tr>
+                    <td colspan="30" class="tc">暂无数据</td>
+                </tr>
+                {{else}}
+                {{var len = Data.DataList.length;}}
+                {{each Data.DataList as item i}}
+                {{var hideLast =  (i>=len-2);}}
+                <tr class="{{if  i + 1 >= len-1}}bg-gray{{/if}}">
+                    <td>
+                        {{i < Data.DataList.length - 2? i + 1: ''}}
+                    </td>
+                    <td>{{item.ParentAccount}}</td>
+                    <td>{{item.ParentNickname}}</td>
+                    <td>{{#item.BetCount | format_value_general}}</td>
+                    <td>{{#item.BetMoney | format_value_general}}</td>
+                    <td>{{#item.MemberResultMoney | format_value_general}}</td>
+                    <td>{{#item.MemberWaterMoney | format_value_general}}</td>
+                    <td>{{#item.MemberProfitMoney | format_value_general}}</td>
+                    {{if Data.CurrentLevel == 0}}
+                    <td>{{#item.ChildProfitMoney | format_value_general}}</td>
+                    {{/if}}
+                    <td>{{#item.ChildHoldMoneyTurnOver | format_value_general}}</td>
+                    <td>{{#item.ChildProfitMoneyTurnOver | format_value_general}}</td>
+                    <td>{{#item.ChildProfitMoneyTurnOver | format_value_general}}</td>
+                    <td>{{#item.ParentHoldMoneyRate | format_value_general:-2,hideLast}}</td>
+                    <td>{{#item.ParentHoldMoney | format_value_general}}</td>
+                    <td>{{#item.ParentDiffWaterMoney | format_value_general}}</td>
+                    <td>{{#item.ParentProfitMoney | format_value_general}}</td>
+                    <td>{{#item.ParentHoldMoneyTurnOver | format_value_general}}</td>
+                    <td>{{#item.ParentProfitMoneyTurnOver | format_value_general}}</td>
+                </tr>
+                {{/each}}
+                {{/if}}
+            </tbody>
+        </table>
+        <div id="larger_pager" class="mt10 tc"></div>
+    </div>
+</div>

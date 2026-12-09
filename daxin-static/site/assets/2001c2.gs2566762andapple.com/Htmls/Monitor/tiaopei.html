@@ -1,0 +1,265 @@
+<div class="module tiaopei" name="module" id="tiaopei" use="Monitor/tiaopei">
+    <form autocomplete="off">
+        <div class="hd">
+            <div class="hdd">快速调赔</div>
+            <hr />
+
+            <div class="fl">
+                当前游戏：
+                <select id="game_list" class="mr20">
+                    {{each Data.GameList as item}}
+                        <option value="{{item.GameId}}" {{if Data.CurrentGameId == item.GameId}}selected{{/if}}>{{item.GameName}}</option>
+                    {{/each}}
+                </select>
+                #template tpl_company_list
+                <script type="text/html" id="tpl_company_list">
+                    选择公司：
+                    <select class="fn-doRefresh" name="subCompanyId" id="subCompanyId" val="{{Param.subcompanyid || 0}}">
+                        {{each Data.SubCompanies as item}}
+                        <option value="{{item.Id}}" {{if Param.subcompanyid == item.Id}} selected{{/if}}>{{item.Name}}</option>
+                        {{/each}}
+                    </select>
+                </script>
+            </div>
+            
+            <div class="fr">
+                <input type="button" value="删除保存" class="fn-delete" />
+                <input type="button" value="全部清除" class="fn-reset" />
+                <input type="button" value="恢复默认" class="fn-reload" />
+            </div>
+            <div id="changeOddsMessage" style="display: none; margin-top:2px;" class=" fr red bold">调整成功</div>
+            <div class="clearfix"></div>
+        </div>
+        <div class="bd">
+            <div class="openDrop mt10">
+                <table class="t-1 tc">
+                    <tr class="tl">
+                        <td colspan="31">
+                            <label class="ml5">
+                                <input name="IsOpenDrop" id="IsOpenDrop" type="checkbox" {{if Data.IsOpenDrop}} checked{{/if}} />
+                                开盘自动跌
+                            </label>
+
+                            <span class="ml10 red bold">开盘自动跌会已保存的设置进行跌赔。</span>
+                        </td>
+                        <td rowspan="12">
+                            <div class="w80 tc mauto">
+                                <span class="deep-blue">全部调赔</span>
+                                
+                                <div class="inlineblock" style="width:50px;">
+                                    <input class="fullodds-delta delta" id="OpenOdds" value="{{Data.OpenAllDiffOdds}}" nonnegative="true" />
+                                    <div class="delta-dropdown hide">
+                                        {{each Data.tiaopei_DeltaList as item}}
+                                        <div value="{{item}}">{{item}}</div>
+                                        {{/each}}
+                                    </div>
+                                </div>
+
+                                <input type="button" value="全部 - " class="fn-multiodds w50 mt10" _type="openDrop" position="rightTop" name="0" />
+                                <input type="button" value="全部 + " class="fn-multiodds w50 mt10" _type="openDrop" position="rightTop" name="1" />
+                            </div>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="name"><div class="tc" style="min-width:80px;">快選</div></td>
+                        {{each Data.BetItems as item}}
+                            {{var sufValue = "201" + item}}
+                            <td class="fn-quick-select" type="openDrop" value="{{item}}">{{sufValue | format_sufname}}</td>
+                        {{/each}}
+                    </tr>
+                    {{each Data.RowItems as RowItems i}}
+                    <tr>
+                        <td class="name">{{RowItems | format_tiaopeiPrename}}</td>
+                        {{each Data.BetItems as BetItems j}}
+                        {{var sufValue = ''+ RowItems + BetItems}}
+
+                        {{if i > 4 && (j == 4 || j == 5)}}
+                        <td></td>
+                        {{else}}
+                        <td class="fn-item-select item betItem-{{BetItems}} {{Data.OpenSelectedBetNos[''+ RowItems + BetItems] ? 'selected':''}} single-item" betNo="{{RowItems}}{{BetItems}}">{{sufValue | format_sufname}}</td>
+                        {{/if}}
+                        {{/each}}
+                    </tr>
+                    {{/each}}
+                    <tr>
+                        <td class="name">
+                            冠亚
+                        </td>
+                        {{each Data.BetItems as BetItems j}}
+                        {{var sufValue = '200'+ BetItems}}
+
+                        {{if j > 3 }}
+                        <td></td>
+                        {{else}}
+                        <td class="fn-item-select item betItem-{{BetItems}} {{Data.OpenSelectedBetNos['200'+ BetItems] ? 'selected':''}} single-item" betNo="200{{BetItems}}">{{ format_sufname(sufValue).replace('冠亚','')}}</td>
+                        {{/if}}
+                        {{/each}}
+                    </tr>
+                    <tr>
+                        <td class="name"></td>
+                        {{each Data.BetItems as BetItems}}
+                        <td>
+                            <div>
+                                <input class="odds-delta-{{BetItems}} delta single-delta" betgroup="{{BetItems}}" id="OpenPartOdds-{{BetItems}}" value="{{Data.OpenPartOdds[BetItems]}}" nonnegative="true" />
+                                <div class="delta-dropdown hide">
+                                    {{each Data.tiaopei_DeltaList as item}}
+                                    <div value="{{item}}">{{item}}</div>
+                                    {{/each}}
+                                </div>
+                            </div>
+                            <input type="button" value="-" class="fn-odds" betgroup="{{BetItems}}" _type="openDrop" name="0" />
+                            <input type="button" value="+" class="fn-odds" betgroup="{{BetItems}}" _type="openDrop" name="1" />
+
+                        </td>
+                        {{/each}}
+                    </tr>
+                    <tr>
+                        <td class="name" colspan="32">
+                            <span class="mr10 tiaopei-blue">选择的玩法全部调赔</span>
+                            <input type="button" value="全部 -" class="fn-multiodds" _type="openDrop" position="top" name="0" />
+                            <input type="button" value="全部 +" class="fn-multiodds" _type="openDrop" position="top" name="1" />
+                        </td>
+                    </tr>
+                </table>
+            </div>
+
+            <div class="drawDrop mt10">
+                <table class="t-1 tc">
+                    <tr class="tl">
+                        <td colspan="31">
+                            <label class="ml5">
+                                <input name="IsDrawDrop" id="IsDrawDrop" type="checkbox" {{if Data.IsDrawDrop}} checked{{/if}} />
+                                开奖自动跌
+                            </label>
+
+                            <span class="ml10 red bold">开奖自动跌会以本期开奖结果判断，用保存的设置进行跌赔。</span>
+                        </td>
+                        <td rowspan="13">
+                            <div class="w80 tc mauto">
+                                <span class="deep-blue">全部调赔</span>
+                               
+                                <div class="inlineblock" style="width:50px;">
+                                    <input class="fullodds-delta delta" id="DrawOdds" value="{{Data.DrawAllDiffOdds}}" nonnegative="true" />
+                                    <div class="delta-dropdown hide">
+                                        {{each Data.tiaopei_DeltaList as item}}
+                                        <div value="{{item}}">{{item}}</div>
+                                        {{/each}}
+                                    </div>
+                                </div>
+
+                                <input type="button" value="全部 -" class="fn-multiodds w50 mt10" _type="drawDrop" position="rightDown" name="0" />
+                                <input type="button" value="全部 +" class="fn-multiodds w50 mt10" _type="drawDrop" position="rightDown" name="1" />
+                            </div>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="name"><div class="tc" style="min-width:80px;">快選</div></td>
+                        {{each Data.BetItems as item}}
+                        {{var sufValue = "201" + item}}
+
+                        <td class="fn-quick-select" type="drawDrop" value="{{item}}">{{sufValue | format_sufname}}</td>
+                        {{/each}}
+                    </tr>
+                    {{each Data.RowItems as RowItems i}}
+                    <tr>
+                        <td class="name">{{RowItems | format_tiaopeiPrename}}</td>
+                        {{each Data.BetItems as BetItems j}}
+                        {{var sufValue = ''+ RowItems + BetItems}}
+
+                        {{if i > 4 && (j == 4 || j == 5)}}
+                        <td></td>
+                        {{else}}
+                        <td class="fn-item-select item betItem-{{BetItems}} {{Data.DrawSelectedBetNos[''+ RowItems + BetItems] ? 'selected':''}} single-item" betNo="{{RowItems}}{{BetItems}}">{{sufValue | format_sufname}}</td>
+                        {{/if}}
+                        {{/each}}
+                    </tr>
+                    {{/each}}
+                    <tr>
+                        <td class="name">
+                            冠亚
+                        </td>
+                        {{each Data.BetItems as BetItems j}}
+                        {{var sufValue = '200'+ BetItems}}
+
+                        {{if j > 3 }}
+                        <td></td>
+                        {{else}}
+                        <td class="fn-item-select item betItem-{{BetItems}} {{Data.DrawSelectedBetNos['200'+ BetItems] ? 'selected':''}} single-item" betNo="200{{BetItems}}">{{ format_sufname(sufValue).replace('冠亚','')}}</td>
+                        {{/if}}
+                        {{/each}}
+                    </tr>
+                    <tr>
+                        <td class="name"></td>
+                        {{each Data.BetItems as BetItems}}
+                        <td>
+                            <div>
+                                <input class="odds-delta-{{BetItems}} delta single-delta" betgroup="{{BetItems}}" id="DrawPartOdds-{{BetItems}}" value="{{Data.DrawPartOdds[BetItems]}}" nonnegative="true" />
+                                <div class="delta-dropdown hide">
+                                    {{each Data.tiaopei_DeltaList as item}}
+                                    <div value="{{item}}">{{item}}</div>
+                                    {{/each}}
+                                </div>
+                            </div>
+                            <input type="button" value="-" class="fn-odds" betgroup="{{BetItems}}" _type="drawDrop" name="0" />
+                            <input type="button" value="+" class="fn-odds" betgroup="{{BetItems}}" _type="drawDrop" name="1" />
+
+                        </td>
+                        {{/each}}
+                    </tr>
+                    <tr>
+                        <td colspan="31">
+                            {{DoubleOddsArr = ['大小','单双','龙虎']}}
+                            {{DoubleOddsValue = ['200','300','400']}}
+                            {{DoubleOddsId = ['IsBigSmall','IsOddEven','IsDragonTiger','IsTailBigSmall','IsSumOddEven']}}
+                            <table style="border:none; width:100%">
+                                <tr>
+                                    {{each DoubleOddsArr as item}}
+                                    <td colspan="2">{{item}}</td>
+                                    {{/each}}
+                                </tr>
+                                <tr>
+                                    {{each DoubleOddsArr as item i}}
+                                    <td class="fn-doubleitem-select item  double-betItem-{{DoubleOddsValue[i]}} {{Data[DoubleOddsId[i]+'Forward'] ? 'selected' : ''}}" doubletypeid="{{DoubleOddsValue[i]}}" doubletype="1" name="1" id="{{DoubleOddsId[i]}}Forward">正俩面</td>
+                                    <td class="fn-doubleitem-select item  double-betItem-{{DoubleOddsValue[i]}} {{Data[DoubleOddsId[i]+'Reverse'] ? 'selected' : ''}}" doubletypeid="{{DoubleOddsValue[i]}}" doubletype="0" name="0" id="{{DoubleOddsId[i]}}Reverse">反俩面</td>
+                                    {{/each}}
+                                </tr>
+                                <tr>
+                                    {{each DoubleOddsArr as item i}}
+                                    <td colspan="2">
+
+                                        <div class="inlineblock" style="width:100px;">
+                                            <input class="double-odds-delta-{{DoubleOddsValue[i]}} delta double-delta" betgroup="{{DoubleOddsValue[i]}}" id="{{DoubleOddsId[i]}}Odds" value="{{Data[DoubleOddsId[i].replace('Is','') + 'DiffOdds']}}" nonnegative="true" />
+                                            <div class="delta-dropdown hide">
+                                                {{each Data.tiaopei_DeltaList as item}}
+                                                <div value="{{item}}">{{item}}</div>
+                                                {{/each}}
+                                            </div>
+                                            <input type="button" value="-" class="fn-doubleodds" betgroup="{{DoubleOddsValue[i]}}" _type="drawDrop" name="0" />
+                                            <input type="button" value="+" class="fn-doubleodds" betgroup="{{DoubleOddsValue[i]}}" _type="drawDrop" name="1" />
+                                        </div>
+                                    </td>
+                                    {{/each}}
+                                </tr>
+                            </table>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="name" colspan="32">
+                            <span class="mr10 bg-blue">选择的玩法全部调赔</span>
+                            <input type="button" value="全部 -" class="fn-multiodds" _type="drawDrop" position="down" name="0" />
+                            <input type="button" value="全部 +" class="fn-multiodds" _type="drawDrop" position="down" name="1" />
+                        </td>
+                    </tr>
+                    <tr>
+                        <td colspan="50">
+                            <div class="mt10 mb10">
+                                <input type="submit" id="btn_submit" class="btn" value="保存方案">
+                            </div>
+
+                        </td>
+                    </tr>
+                </table>
+            </div>
+        </div>
+    </form>
+</div>

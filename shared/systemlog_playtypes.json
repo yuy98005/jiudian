@@ -1,0 +1,561 @@
+{
+  "_note": "type1/type3 来自真实 SystemLog/GetPlayTypes 成功响应；type2/type4 暂无真实成功证据，按本地真实赔率盘口结构推断补齐。",
+  "types": {
+    "1": [
+      {
+        "PlayTypeId": 2001,
+        "PlayTypeName": "冠亚和"
+      },
+      {
+        "PlayTypeId": 2002,
+        "PlayTypeName": "冠亚和大小"
+      },
+      {
+        "PlayTypeId": 2003,
+        "PlayTypeName": "冠亚和单双"
+      },
+      {
+        "PlayTypeId": 2011,
+        "PlayTypeName": "冠军"
+      },
+      {
+        "PlayTypeId": 2012,
+        "PlayTypeName": "冠军大小"
+      },
+      {
+        "PlayTypeId": 2013,
+        "PlayTypeName": "冠军单双"
+      },
+      {
+        "PlayTypeId": 2014,
+        "PlayTypeName": "冠军龙虎"
+      },
+      {
+        "PlayTypeId": 2021,
+        "PlayTypeName": "亚军"
+      },
+      {
+        "PlayTypeId": 2022,
+        "PlayTypeName": "亚军大小"
+      },
+      {
+        "PlayTypeId": 2023,
+        "PlayTypeName": "亚军单双"
+      },
+      {
+        "PlayTypeId": 2024,
+        "PlayTypeName": "亚军龙虎"
+      },
+      {
+        "PlayTypeId": 2031,
+        "PlayTypeName": "第三名"
+      },
+      {
+        "PlayTypeId": 2032,
+        "PlayTypeName": "第三名大小"
+      },
+      {
+        "PlayTypeId": 2033,
+        "PlayTypeName": "第三名单双"
+      },
+      {
+        "PlayTypeId": 2034,
+        "PlayTypeName": "第三名龙虎"
+      },
+      {
+        "PlayTypeId": 2041,
+        "PlayTypeName": "第四名"
+      },
+      {
+        "PlayTypeId": 2042,
+        "PlayTypeName": "第四名大小"
+      },
+      {
+        "PlayTypeId": 2043,
+        "PlayTypeName": "第四名单双"
+      },
+      {
+        "PlayTypeId": 2044,
+        "PlayTypeName": "第四名龙虎"
+      },
+      {
+        "PlayTypeId": 2051,
+        "PlayTypeName": "第五名"
+      },
+      {
+        "PlayTypeId": 2052,
+        "PlayTypeName": "第五名大小"
+      },
+      {
+        "PlayTypeId": 2053,
+        "PlayTypeName": "第五名单双"
+      },
+      {
+        "PlayTypeId": 2054,
+        "PlayTypeName": "第五名龙虎"
+      },
+      {
+        "PlayTypeId": 2061,
+        "PlayTypeName": "第六名"
+      },
+      {
+        "PlayTypeId": 2062,
+        "PlayTypeName": "第六名大小"
+      },
+      {
+        "PlayTypeId": 2063,
+        "PlayTypeName": "第六名单双"
+      },
+      {
+        "PlayTypeId": 2071,
+        "PlayTypeName": "第七名"
+      },
+      {
+        "PlayTypeId": 2072,
+        "PlayTypeName": "第七名大小"
+      },
+      {
+        "PlayTypeId": 2073,
+        "PlayTypeName": "第七名单双"
+      },
+      {
+        "PlayTypeId": 2081,
+        "PlayTypeName": "第八名"
+      },
+      {
+        "PlayTypeId": 2082,
+        "PlayTypeName": "第八名大小"
+      },
+      {
+        "PlayTypeId": 2083,
+        "PlayTypeName": "第八名单双"
+      },
+      {
+        "PlayTypeId": 2091,
+        "PlayTypeName": "第九名"
+      },
+      {
+        "PlayTypeId": 2092,
+        "PlayTypeName": "第九名大小"
+      },
+      {
+        "PlayTypeId": 2093,
+        "PlayTypeName": "第九名单双"
+      },
+      {
+        "PlayTypeId": 2101,
+        "PlayTypeName": "第十名"
+      },
+      {
+        "PlayTypeId": 2102,
+        "PlayTypeName": "第十名大小"
+      },
+      {
+        "PlayTypeId": 2103,
+        "PlayTypeName": "第十名单双"
+      }
+    ],
+    "3": [
+      {
+        "PlayTypeId": 4002,
+        "PlayTypeName": "总数大小"
+      },
+      {
+        "PlayTypeId": 4003,
+        "PlayTypeName": "总数单双"
+      },
+      {
+        "PlayTypeId": 4006,
+        "PlayTypeName": "总数尾大小"
+      },
+      {
+        "PlayTypeId": 4011,
+        "PlayTypeName": "第一球"
+      },
+      {
+        "PlayTypeId": 4012,
+        "PlayTypeName": "第一球大小"
+      },
+      {
+        "PlayTypeId": 4013,
+        "PlayTypeName": "第一球单双"
+      },
+      {
+        "PlayTypeId": 4014,
+        "PlayTypeName": "第一球龙虎"
+      },
+      {
+        "PlayTypeId": 4016,
+        "PlayTypeName": "第一球尾大小"
+      },
+      {
+        "PlayTypeId": 4017,
+        "PlayTypeName": "第一球合单双"
+      },
+      {
+        "PlayTypeId": 4018,
+        "PlayTypeName": "第一球方位"
+      },
+      {
+        "PlayTypeId": 4019,
+        "PlayTypeName": "第一球中发白"
+      },
+      {
+        "PlayTypeId": 4021,
+        "PlayTypeName": "第二球"
+      },
+      {
+        "PlayTypeId": 4022,
+        "PlayTypeName": "第二球大小"
+      },
+      {
+        "PlayTypeId": 4023,
+        "PlayTypeName": "第二球单双"
+      },
+      {
+        "PlayTypeId": 4024,
+        "PlayTypeName": "第二球龙虎"
+      },
+      {
+        "PlayTypeId": 4026,
+        "PlayTypeName": "第二球尾大小"
+      },
+      {
+        "PlayTypeId": 4027,
+        "PlayTypeName": "第二球合单双"
+      },
+      {
+        "PlayTypeId": 4028,
+        "PlayTypeName": "第二球方位"
+      },
+      {
+        "PlayTypeId": 4029,
+        "PlayTypeName": "第二球中发白"
+      },
+      {
+        "PlayTypeId": 4031,
+        "PlayTypeName": "第三球"
+      },
+      {
+        "PlayTypeId": 4032,
+        "PlayTypeName": "第三球大小"
+      },
+      {
+        "PlayTypeId": 4033,
+        "PlayTypeName": "第三球单双"
+      },
+      {
+        "PlayTypeId": 4034,
+        "PlayTypeName": "第三球龙虎"
+      },
+      {
+        "PlayTypeId": 4036,
+        "PlayTypeName": "第三球尾大小"
+      },
+      {
+        "PlayTypeId": 4037,
+        "PlayTypeName": "第三球合单双"
+      },
+      {
+        "PlayTypeId": 4038,
+        "PlayTypeName": "第三球方位"
+      },
+      {
+        "PlayTypeId": 4039,
+        "PlayTypeName": "第三球中发白"
+      },
+      {
+        "PlayTypeId": 4041,
+        "PlayTypeName": "第四球"
+      },
+      {
+        "PlayTypeId": 4042,
+        "PlayTypeName": "第四球大小"
+      },
+      {
+        "PlayTypeId": 4043,
+        "PlayTypeName": "第四球单双"
+      },
+      {
+        "PlayTypeId": 4044,
+        "PlayTypeName": "第四球龙虎"
+      },
+      {
+        "PlayTypeId": 4046,
+        "PlayTypeName": "第四球尾大小"
+      },
+      {
+        "PlayTypeId": 4047,
+        "PlayTypeName": "第四球合单双"
+      },
+      {
+        "PlayTypeId": 4048,
+        "PlayTypeName": "第四球方位"
+      },
+      {
+        "PlayTypeId": 4049,
+        "PlayTypeName": "第四球中发白"
+      },
+      {
+        "PlayTypeId": 4051,
+        "PlayTypeName": "第五球"
+      },
+      {
+        "PlayTypeId": 4052,
+        "PlayTypeName": "第五球大小"
+      },
+      {
+        "PlayTypeId": 4053,
+        "PlayTypeName": "第五球单双"
+      },
+      {
+        "PlayTypeId": 4056,
+        "PlayTypeName": "第五球尾大小"
+      },
+      {
+        "PlayTypeId": 4057,
+        "PlayTypeName": "第五球合单双"
+      },
+      {
+        "PlayTypeId": 4058,
+        "PlayTypeName": "第五球方位"
+      },
+      {
+        "PlayTypeId": 4059,
+        "PlayTypeName": "第五球中发白"
+      },
+      {
+        "PlayTypeId": 4061,
+        "PlayTypeName": "第六球"
+      },
+      {
+        "PlayTypeId": 4062,
+        "PlayTypeName": "第六球大小"
+      },
+      {
+        "PlayTypeId": 4063,
+        "PlayTypeName": "第六球单双"
+      },
+      {
+        "PlayTypeId": 4066,
+        "PlayTypeName": "第六球尾大小"
+      },
+      {
+        "PlayTypeId": 4067,
+        "PlayTypeName": "第六球合单双"
+      },
+      {
+        "PlayTypeId": 4068,
+        "PlayTypeName": "第六球方位"
+      },
+      {
+        "PlayTypeId": 4069,
+        "PlayTypeName": "第六球中发白"
+      },
+      {
+        "PlayTypeId": 4071,
+        "PlayTypeName": "第七球"
+      },
+      {
+        "PlayTypeId": 4072,
+        "PlayTypeName": "第七球大小"
+      },
+      {
+        "PlayTypeId": 4073,
+        "PlayTypeName": "第七球单双"
+      },
+      {
+        "PlayTypeId": 4076,
+        "PlayTypeName": "第七球尾大小"
+      },
+      {
+        "PlayTypeId": 4077,
+        "PlayTypeName": "第七球合单双"
+      },
+      {
+        "PlayTypeId": 4078,
+        "PlayTypeName": "第七球方位"
+      },
+      {
+        "PlayTypeId": 4079,
+        "PlayTypeName": "第七球中发白"
+      },
+      {
+        "PlayTypeId": 4081,
+        "PlayTypeName": "第八球"
+      },
+      {
+        "PlayTypeId": 4082,
+        "PlayTypeName": "第八球大小"
+      },
+      {
+        "PlayTypeId": 4083,
+        "PlayTypeName": "第八球单双"
+      },
+      {
+        "PlayTypeId": 4086,
+        "PlayTypeName": "第八球尾大小"
+      },
+      {
+        "PlayTypeId": 4087,
+        "PlayTypeName": "第八球合单双"
+      },
+      {
+        "PlayTypeId": 4088,
+        "PlayTypeName": "第八球方位"
+      },
+      {
+        "PlayTypeId": 4089,
+        "PlayTypeName": "第八球中发白"
+      },
+      {
+        "PlayTypeId": 4201,
+        "PlayTypeName": "正码"
+      },
+      {
+        "PlayTypeId": 4310,
+        "PlayTypeName": "任选二"
+      },
+      {
+        "PlayTypeId": 4320,
+        "PlayTypeName": "任选二连组"
+      },
+      {
+        "PlayTypeId": 4330,
+        "PlayTypeName": "任选三"
+      },
+      {
+        "PlayTypeId": 4340,
+        "PlayTypeName": "选三前组"
+      },
+      {
+        "PlayTypeId": 4350,
+        "PlayTypeName": "任选四"
+      },
+      {
+        "PlayTypeId": 4360,
+        "PlayTypeName": "任选五"
+      }
+    ],
+    "2": [
+      {
+        "PlayTypeId": 1002,
+        "PlayTypeName": "总和大小"
+      },
+      {
+        "PlayTypeId": 1003,
+        "PlayTypeName": "总和单双"
+      },
+      {
+        "PlayTypeId": 1011,
+        "PlayTypeName": "第一球"
+      },
+      {
+        "PlayTypeId": 1012,
+        "PlayTypeName": "第一球大小"
+      },
+      {
+        "PlayTypeId": 1013,
+        "PlayTypeName": "第一球单双"
+      },
+      {
+        "PlayTypeId": 1014,
+        "PlayTypeName": "第一球龙虎"
+      },
+      {
+        "PlayTypeId": 1021,
+        "PlayTypeName": "第二球"
+      },
+      {
+        "PlayTypeId": 1022,
+        "PlayTypeName": "第二球大小"
+      },
+      {
+        "PlayTypeId": 1023,
+        "PlayTypeName": "第二球单双"
+      },
+      {
+        "PlayTypeId": 1031,
+        "PlayTypeName": "第三球"
+      },
+      {
+        "PlayTypeId": 1032,
+        "PlayTypeName": "第三球大小"
+      },
+      {
+        "PlayTypeId": 1033,
+        "PlayTypeName": "第三球单双"
+      },
+      {
+        "PlayTypeId": 1041,
+        "PlayTypeName": "第四球"
+      },
+      {
+        "PlayTypeId": 1042,
+        "PlayTypeName": "第四球大小"
+      },
+      {
+        "PlayTypeId": 1043,
+        "PlayTypeName": "第四球单双"
+      },
+      {
+        "PlayTypeId": 1051,
+        "PlayTypeName": "第五球"
+      },
+      {
+        "PlayTypeId": 1052,
+        "PlayTypeName": "第五球大小"
+      },
+      {
+        "PlayTypeId": 1053,
+        "PlayTypeName": "第五球单双"
+      },
+      {
+        "PlayTypeId": 1125,
+        "PlayTypeName": "前三"
+      },
+      {
+        "PlayTypeId": 1135,
+        "PlayTypeName": "中三"
+      },
+      {
+        "PlayTypeId": 1145,
+        "PlayTypeName": "后三"
+      }
+    ],
+    "4": [
+      {
+        "PlayTypeId": 13001,
+        "PlayTypeName": "点数"
+      },
+      {
+        "PlayTypeId": 13002,
+        "PlayTypeName": "大小"
+      },
+      {
+        "PlayTypeId": 13003,
+        "PlayTypeName": "单双"
+      },
+      {
+        "PlayTypeId": 13010,
+        "PlayTypeName": "全骰"
+      },
+      {
+        "PlayTypeId": 13011,
+        "PlayTypeName": "围骰"
+      },
+      {
+        "PlayTypeId": 13021,
+        "PlayTypeName": "三军/鱼虾蟹"
+      },
+      {
+        "PlayTypeId": 13030,
+        "PlayTypeName": "长牌"
+      },
+      {
+        "PlayTypeId": 13037,
+        "PlayTypeName": "短牌"
+      }
+    ]
+  }
+}

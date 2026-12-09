@@ -1,0 +1,90 @@
+{
+ "Data": {
+  "Setting": [
+   {
+    "MarketTypeId": 21001,
+    "OneBetMin": 2,
+    "OneBetMax": 50000,
+    "OneItemMax": 300000
+   },
+   {
+    "MarketTypeId": 21002,
+    "OneBetMin": 2,
+    "OneBetMax": 100000,
+    "OneItemMax": 1000000
+   },
+   {
+    "MarketTypeId": 21003,
+    "OneBetMin": 2,
+    "OneBetMax": 100000,
+    "OneItemMax": 1000000
+   },
+   {
+    "MarketTypeId": 21004,
+    "OneBetMin": 2,
+    "OneBetMax": 100000,
+    "OneItemMax": 1000000
+   },
+   {
+    "MarketTypeId": 21005,
+    "OneBetMin": 2,
+    "OneBetMax": 100000,
+    "OneItemMax": 1000000
+   },
+   {
+    "MarketTypeId": 21006,
+    "OneBetMin": 2,
+    "OneBetMax": 100000,
+    "OneItemMax": 1000000
+   },
+   {
+    "MarketTypeId": 21007,
+    "OneBetMin": 2,
+    "OneBetMax": 100000,
+    "OneItemMax": 1000000
+   },
+   {
+    "MarketTypeId": 21008,
+    "OneBetMin": 2,
+    "OneBetMax": 5000,
+    "OneItemMax": 20000
+   },
+   {
+    "MarketTypeId": 21009,
+    "OneBetMin": 2,
+    "OneBetMax": 5000,
+    "OneItemMax": 20000
+   },
+   {
+    "MarketTypeId": 21010,
+    "OneBetMin": 2,
+    "OneBetMax": 5000,
+    "OneItemMax": 20000
+   },
+   {
+    "MarketTypeId": 21011,
+    "OneBetMin": 2,
+    "OneBetMax": 5000,
+    "OneItemMax": 20000
+   },
+   {
+    "MarketTypeId": 21012,
+    "OneBetMin": 2,
+    "OneBetMax": 5000,
+    "OneItemMax": 20000
+   }
+  ],
+  "SameTypeGames": [
+   {
+    "GameId": 2002,
+    "GameName": "英国极速赛车"
+   },
+   {
+    "GameId": 2003,
+    "GameName": "英国飞艇"
+   }
+  ],
+  "IsAllowEdit": true
+ },
+ "Status": 1
+}

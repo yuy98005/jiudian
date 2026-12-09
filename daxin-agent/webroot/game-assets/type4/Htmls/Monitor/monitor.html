@@ -1,0 +1,141 @@
+<div class="module m5">
+    <div name="module" id="monitor" class="monitor gxks  {{if !Data.MainData.CurrentPeriod.IsOpened}}handicap-closed{{/if}}" use="Monitor/monitor">
+        #include Monitor/guide-monitor
+        {{if Data.PeriodId == 0}}
+            暂无赛事
+        {{else}}
+        <div class="monitor-bd">
+            <div class="bd">
+                <table width="100%" cellpadding="0" cellspacing="0">
+                    <tr>
+                        <td class="vt">
+                            <table width="100%" cellpadding="0" cellspacing="0">
+                                <tr>
+                                    {{each Data.OddsData as item i}}
+                                        {{if i == 0 || i == 2 || i == 4}}
+                                            <td width="33%" class="vt">
+                                                <div class="mr5">
+                                        {{/if}}
+                                                    <table class="t-1 mt5">
+                                                        <colgroup>
+                                                            <col width="16%" />
+                                                            <col width="28%" />
+                                                            <col width="28%" />
+                                                            <col width="28%" />
+                                                        </colgroup>
+                                                        <thead>
+                                                            <tr class="bg1">
+                                                                <td colspan="4">
+                                                                    <div class="inner">
+                                                                        {{data = [{id:'13001',name:"点数"}, {id:'13002',name:"两面"}, {id:'13010',name:"全骰/围骰"}, {id:'13021',name:"三军/鱼虾蟹"}, {id:'13030', name:"长牌"}, {id:'13037', name:"短牌"}]}}
+                                                                        <span class="fr total-count-data mr5 green" data-market-type="{{data[i].id}}">
+                                                                            {{var tempTotalCountData = Data.MainData.TotalStatData[data[i].id] || 0;}}
+                                                                            {{tempTotalCountData | format_mathround}}
+                                                                        </span>
+                                                                        {{data[i].name}}
+                                                                    </div>
+                                                                </td>
+                                                            </tr>
+                                                        </thead>
+                                                        <tbody>
+                                                            {{each item as _item j}}
+                                                                <tr name="betno" id="{{_item.BetNo}}" marketType="{{_item.MarketTypeId}}" class="betno {{if _item.IsPaused == 1}}status-stop{{/if}}">
+                                                                    <td class="t">
+                                                                        {{#_item.BetNo | format_sufname:1}}
+                                                                    </td>
+                                                                    <td betno="{{_item.BetNo}}">
+                                                                        {{if !Data.IsReadOnly}}
+                                                                        
+                                                                            {{if _item.OddsExtension != null && (_item.BetNo == "1302100" || _item.BetNo == "1302200" || _item.BetNo == "1302300" || _item.BetNo == "1302400" || _item.BetNo == "1302500" || _item.BetNo == "1302600")}}
+                                                                                <a href="javascript:void(0)" class="Odds">{{_item.Odds}}</a><br />
+                                                                                <a href="javascript:void(0)" class="ico ico-oddsup {{if !Data.ReadOnly}}fn-itemodds{{/if}}" name="1" type="1"></a>
+                                                                                <a class="Odds fn-disable-change">{{_item.OddsExtension[0]}}</a>
+                                                                                <a href="javascript:void(0)" class="ico ico-oddsdown {{if !Data.ReadOnly}}fn-itemodds{{/if}}" name="0" type="1"></a><br />
+                                                                                <a class="Odds fn-disable-change">{{_item.OddsExtension[1]}}</a>
+                                                                            {{else}}
+                                                                                <a href="javascript:void(0)" class="ico ico-oddsup {{if !Data.ReadOnly}}fn-itemodds{{/if}}" name="1" type="1"></a>
+                                                                                <a href="javascript:void(0)" class="ico ico-oddsdown {{if !Data.ReadOnly}}fn-itemodds{{/if}}" name="0" type="1"></a>
+                                                                                <a href="javascript:void(0)" class="Odds">{{_item.Odds}}</a>
+                                                                            {{/if}}
+                                                                        {{else}}
+                                                                                <span class="Odds fn-disable-change">{{_item.Odds}}</span>
+                                                                            {{if _item.OddsExtension != null && (_item.BetNo == "1302100" || _item.BetNo == "1302200" || _item.BetNo == "1302300" || _item.BetNo == "1302400" || _item.BetNo == "1302500" || _item.BetNo == "1302600")}}
+                                                                                <br /><span class="Odds fn-disable-change">{{_item.OddsExtension[0]}}</span>
+                                                                                <br /><span class="Odds fn-disable-change">{{_item.OddsExtension[1]}}</span>
+                                                                            {{/if}}
+                                                                        {{/if}}
+                                                                    </td>
+                                                                    <td>
+                                                                        <a href="javascript:;" class="TotalMoney green fn-view-detail {{if _item.TotalMoney < 0 }}red{{/if}}">{{_item.TotalMoney | format_mathround}}</a>
+                                                                    </td>
+                                                                    <td>
+                                                                        {{if Data.Level === 0}}
+                                                                            <!--<a href="javascript:;" class="HoldMoney {{if !Data.ReadOnly}}fn-company-sell{{/if}} {{if Param.subCompanyId && Param.subCompanyId != 0}}disabled{{/if}} {{if _item.HoldMoney < 0 }}red{{/if}}">{{_item.HoldMoney | format_mathround}}</a>
+                                                                            {{if _item.Profits != null && (_item.BetNo == "1302100" || _item.BetNo == "1302200" || _item.BetNo == "1302300" || _item.BetNo == "1302400" || _item.BetNo == "1302500" || _item.BetNo == "1302600")}}
+                                                                                <br /><a class="HoldMoney {{if Param.subCompanyId && Param.subCompanyId != 0}}disabled{{/if}} {{if _item.Profits[0] < 0 }}red{{/if}}" style="text-decoration: none;">{{_item.Profits[0] | format_mathround}}</a>
+                                                                                <br /><a class="HoldMoney {{if Param.subCompanyId && Param.subCompanyId != 0}}disabled{{/if}} {{if _item.Profits[1] < 0 }}red{{/if}}" style="text-decoration: none;">{{_item.Profits[1] | format_mathround}}</a>
+                                                                            {{/if}}-->
+                                                                            <span class="HoldMoney {{if _item.HoldMoney < 0 }}red{{/if}}">{{_item.HoldMoney | format_mathround}}</span>
+                                                                            {{if _item.Profits != null && _item.Profits.length}}
+                                                                                <br /><span class="HoldMoney {{if _item.Profits[0] < 0 }}red{{/if}}">{{_item.Profits[0] | format_mathround}}</span>
+                                                                                <br /><span class="HoldMoney {{if _item.Profits[1] < 0 }}red{{/if}}">{{_item.Profits[1] | format_mathround}}</span>
+                                                                            {{/if}}
+                                                                        {{else}}
+                                                                            <a href="javascript:;" class="HoldMoney fn-sell {{if _item.HoldMoney < 0 }}red{{/if}}">{{_item.HoldMoney | format_mathround}}</a>
+                                                                            {{if _item.Profits != null && (_item.BetNo == "1302100" || _item.BetNo == "1302200" || _item.BetNo == "1302300" || _item.BetNo == "1302400" || _item.BetNo == "1302500" || _item.BetNo == "1302600")}}
+                                                                                <br /><a class="HoldMoney {{if _item.Profits[0] < 0 }}red{{/if}}" style="text-decoration: none;">{{_item.Profits[0] | format_mathround}}</a>
+                                                                                <br /><a class="HoldMoney {{if _item.Profits[1] < 0 }}red{{/if}}" style="text-decoration: none;">{{_item.Profits[1] | format_mathround}}</a>
+                                                                            {{/if}}
+                                                                        {{/if}}
+                                                                    </td>
+                                                                </tr>
+                                                            {{/each}}
+                                                        </tbody>
+                                                    </table>
+                                        {{if i == 1 || i == 3 || i == 5}}
+                                                </div>
+                                            </td>
+                                        {{/if}}
+                                    {{/each}}
+                                </tr>
+                                #template tpl_hedge
+                            </table>
+                        </td>
+                        <td width="220" valign="top" id="bd_doubledragondata">
+                            #template tpl_doubledragondata
+                            <script type="text/html" id="tpl_doubledragondata">
+                                <div class="mt5 static-data">
+                                    <div class="static-header double-dragon-header">近期开奖结果</div>
+                                    <table class="t-1">
+                                        <tbody>
+                                            {{if !Data.RecentDrawResultData || !Data.RecentDrawResultData.length}}
+                                                <tr>
+                                                    <td colspan="3">暂无数据</td>
+                                                </tr>
+                                            {{else}}
+                                                {{each Data.RecentDrawResultData as item}}
+                                                    <tr>
+                                                        <td>{{(item.PeriodNo + "").substr(-3)}}</td>
+                                                        <td class="bg-blue">
+                                                            <i class="ball-k3 ball-{{item.Ball1}}"></i>
+                                                            <i class="ball-k3 ball-{{item.Ball2}}"></i>
+                                                            <i class="ball-k3 ball-{{item.Ball3}}"></i>
+                                                        </td>
+                                                        <td class="bg-pink"><span class="red">{{item.SumValue}}</span></td>
+                                                        <td class="bg-blue"><span class="blue">{{item.BigSmall}}</span></td>
+                                                        <td class="bg-wuxing"><span class="blue">{{item.SingleDouble}}</span></td>
+                                                    </tr>
+                                                {{/each}}
+                                            {{/if}}
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </script>
+                        </td>
+                    </tr>
+                </table>
+            </div>
+        </div>
+        {{/if}}
+    </div>
+</div>

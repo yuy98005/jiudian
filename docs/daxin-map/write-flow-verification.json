@@ -1,0 +1,1386 @@
+{
+  "generated_at": "2026-12-09 03:43:13",
+  "meaning": "本地/真实写操作闭环验证登记。local_write_flow_verified 只表示本地仿真闭环；real_and_local_write_flow_verified 表示真实站写成功证据和本地仿真闭环都已取得；permission_boundary_verified 表示只验证了权限边界。未明确标注的响应文案不得冒充真实站证据。",
+  "route_verifications": [
+    {
+      "end": "member",
+      "key_pattern": "^waybet\\.",
+      "status": "local_write_flow_verified",
+      "coverage": [
+        "五种方式投类型 create/detail/edit-detail/update/switch/delete 单元闭环",
+        "position 方式投在 9 个游戏逐一创建/启停/删除",
+        "单游戏列表与 all-list 游戏隔离",
+        "空金额、非法规则、非法 ID 均返回业务错误且不改变状态",
+        "HTTP 级 position create/list/detail/edit/update/switch/delete 已通过运行中 18084 服务验证"
+      ],
+      "evidence": [
+        "tests/test_waybet_write_flow.py",
+        "tools/verify_member_write_flows.py",
+        "capture-evidence/local-verification/member-write-flows.json"
+      ]
+    },
+    {
+      "end": "agent",
+      "key": "notice.notice",
+      "status": "local_write_flow_verified",
+      "coverage": [
+        "真实浏览器确认默认 zzk688/一级代理 Global.Privileges 无 NotifyUpdate，新增/修改/删除入口隐藏",
+        "2026-12-09 真实低速单次只读取证进一步确认：当前 persona 连 /Notice/GetNoticeList 管理列表读取也被服务端拒绝，真实响应 Status=2/Data=对不起，您没有操作权限。",
+        "本地默认 persona 已按真实证据收紧：GetNoticeList/GetNoticeData 均返回同一权限拒绝；直接 POST Create/Delete 返回业务错误且不变异",
+        "显式开启本地授权仿真开关后，代理 shell 同步渲染 NotifyUpdate，新增/编辑/删除走真实前端表单、确认框和写端点闭环",
+        "真实捕获只读证据确认受众拆分：代理 GetLatestNotices 返回 IsLv1Enabled 的 5 条，会员端过滤为 IsMemberEnabled 的 4 条",
+        "发布后会员协议弹窗、shell 顶部滚动公告、“更多”公告弹窗立即可见；取消会员可见后代理仍可见而会员不可见；删除后三端最新公告消失",
+        "GetUpdateData 首次调用只建立 DataTime 基线，带 BeginTime 返回增量，响应补齐真实捕获中的 IsPaused/Data/分页字段",
+        "ShowOrder 大者靠前是本地结构推断（真实基线全为 0），未冒充真实排序证据；GetNoticeList/写端点真实成功样本仍缺失"
+      ],
+      "evidence": [
+        "tests/test_agent_notice_write_flow.py",
+        "tools/verify_agent_notice_browser.py",
+        "capture-evidence/local-verification/agent-notice-browser.json",
+        "tools/verify_agent_notice_business_browser.py",
+        "capture-evidence/local-verification/agent-notice-business-browser.json",
+        "capture-evidence/agent2-login-verify-20261208/index.jsonl",
+        "capture-evidence/a4-period-parameters/index.jsonl",
+        "capture-evidence/agent-notice-readonly-20261209/index.jsonl",
+        "capture-evidence/agent-notice-readonly-20261209/maps/notice-real-summary.json"
+      ],
+      "date": "2026-12-09",
+      "permission_boundary": "default_zzk688_notice_manage_read_and_write_denied",
+      "write_context": "explicit_local_authorized_notice_persona",
+      "remaining_gap": "当前真实 persona 无公告管理读/写权限；GetNoticeList/Create/Update/Delete 真实成功 schema、真实管理列表视觉、ShowOrder 排序与公司过滤语义均不可由该 persona 取证"
+    },
+    {
+      "end": "agent",
+      "key_pattern": "^followbet\\.(add|edit|list|log)$",
+      "status": "local_write_flow_verified",
+      "coverage": [
+        "真实只读空列表/空白共用表单/选择账号弹窗/空日志 schema 与视觉基线已取证",
+        "本地浏览器新增/启用/编辑/删除闭环通过",
+        "代理创建启用后会员下注生成 SourceBetId 联动跟投注单",
+        "正跟比例金额与投注会员独立余额扣减已验证；反跟仅两面 01/02 互为反向",
+        "拆单超过100笔停止该投注会员跟投（真实 UI 明示）已实现并测试",
+        "密码错误10次禁用跟投一天隔日解除（真实 UI 明示）已实现并测试",
+        "level3 代理 target 监听下级会员注单（推断）已实现并测试",
+        "真实非空配置、真实写成功、金额舍入与最小注额仍无真实证据"
+      ],
+      "evidence": [
+        "tests/test_agent_followbet_write_flow.py",
+        "tools/verify_agent_followbet_browser.py",
+        "tools/verify_agent_followbet_bet_linkage.py",
+        "tools/capture_local_agent_followbet_nonempty.py",
+        "capture-evidence/agent-followbet-visual-20261209/result.json",
+        "capture-evidence/local-visual/agent-followbet-20261209/visual-compare.json",
+        "capture-evidence/local-visual/agent-followbet-nonempty-20261209/result.json"
+      ],
+      "bet_linkage": "local_verified"
+    },
+    {
+      "end": "agent",
+      "key_pattern": "^(log\\.(log|memberlogin|membermanage)|operator\\.log)$",
+      "status": "local_write_flow_verified",
+      "c6_ticket": "agent_system_logs",
+      "coverage": [
+        "开户、退水初始化、资料/额度/密码修改、锁定/解除锁定写入会员管理日志并可按 memberid/gameid 回读",
+        "会员账号成功登录/登出写会员登录日志，失败登录不伪造审计行",
+        "公告新增/修改/删除写系统公告日志，日期分页结构匹配前端模板",
+        "管理员账号成功登录/登出写管理员登录日志并保留 OperatorLog 权限拦截",
+        "四类日志页在代理 shell 浏览器中以真实 hash 查询回读，无 pageerror"
+      ],
+      "evidence": [
+        "tests/test_agent_c6_audit_logs.py",
+        "tools/verify_agent_system_logs_c6.py",
+        "capture-evidence/agent-system-logs-c6/result.json"
+      ],
+      "date": "2026-12-09",
+      "write_context": "local_business_operations",
+      "remaining_gap": "四类日志查询接口仍无真实站非空成功 schema；本闭环只证明本地仿真业务正确性"
+    }
+  ],
+  "endpoint_verifications": [
+    {
+      "end": "member",
+      "api": "/Bet/DoBet",
+      "status": "real_contract_replicated_and_crossend_verified",
+      "coverage": [
+        "正常投注逐项 Status/FailReason/BetId schema",
+        "非法 payload、错误期号、赔率变动、余额不足分别失败且不产生不应有的状态变化",
+        "连码/子组合按总责任额扣款",
+        "9 个游戏类型契约一致",
+        "运行中 18084 HTTP 服务验证通过",
+        "真实浏览器点击赔率并提交注单成功",
+        "成功后余额减少且最新注单可见",
+        "空选择浏览器提交被前端拒绝且余额不变",
+        "真实站授权会员 2001 单笔 2 元 DoBet 请求/响应/余额/注单契约已取证",
+        "真实请求 BetNo/Odds 字符串、BetMoney 数字、无 MarketTypeId；本地浏览器请求逐项一致",
+        "真实成功响应外层 10 键与 BetItems 21 键精确对齐；SupposeWinMoney 为 4 位净盈利",
+        "下注后余额精确扣减、MemberInfo 最新注单、GetBetDetails 非空真实行 schema 对齐",
+        "会员 PC 浏览器下注到代理即时注单 API/DOM/详情弹窗跨端联动通过"
+      ],
+      "evidence": [
+        "tests/test_dobet_write_flow.py",
+        "tools/verify_member_write_flows.py",
+        "capture-evidence/local-verification/member-write-flows.json",
+        "tools/verify_member_dobet_browser.py",
+        "capture-evidence/local-verification/member-dobet-browser.json",
+        "capture-evidence/real-member-dobet-2001-20261209/maps/dobet-request-response.json",
+        "capture-evidence/real-member-dobet-2001-20261209/maps/betdetails-after.json",
+        "tools/verify_member_dobet_crossend_browser.py",
+        "capture-evidence/local-verification/member-dobet-crossend-browser/result.json"
+      ],
+      "real_evidence_level": "authorized_low_frequency_single_minimum_bet",
+      "remaining_gap": "真实失败响应、连码/多item响应、H5 DoBet、开奖结算/报表联动仍未取证；代理非空即时注单 schema 属本地推断"
+    },
+    {
+      "end": "member",
+      "api": "/Member/UpdateMemberQuickSelect",
+      "status": "local_write_flow_verified",
+      "coverage": [
+        "合法快选按游戏隔离保存并在 GetPersonalInfo 中反映 IsSelected",
+        "跨游戏非法 ID、type4 无快选、非数字 ID 均业务错误且不改变状态",
+        "清空快选是合法写操作",
+        "运行中 18084 HTTP 服务验证通过"
+      ],
+      "evidence": [
+        "tests/test_member_settings_write_flow.py",
+        "tools/verify_member_write_flows.py",
+        "capture-evidence/local-verification/member-write-flows.json"
+      ]
+    },
+    {
+      "end": "member",
+      "api": "/Member/AddMemberBindingIps",
+      "status": "local_write_flow_verified",
+      "coverage": [
+        "合法 IP 保存并反映到 GetMemberBindingIp",
+        "空值、非法 IP、超过 3 个均业务错误且不改变状态",
+        "运行中 18084 HTTP 服务验证通过"
+      ],
+      "evidence": [
+        "tests/test_member_settings_write_flow.py",
+        "tools/verify_member_write_flows.py",
+        "capture-evidence/local-verification/member-write-flows.json"
+      ]
+    },
+    {
+      "end": "member",
+      "api": "/Member/DeleteMemberBindingIp",
+      "status": "local_write_flow_verified",
+      "coverage": [
+        "删除已绑定 IP 成功",
+        "空参数或不存在 IP 业务错误且不改变状态",
+        "运行中 18084 HTTP 服务验证通过"
+      ],
+      "evidence": [
+        "tests/test_member_settings_write_flow.py",
+        "tools/verify_member_write_flows.py",
+        "capture-evidence/local-verification/member-write-flows.json"
+      ]
+    },
+    {
+      "end": "member",
+      "api": "/WayBet/CreatePosition",
+      "status": "local_write_flow_verified",
+      "coverage": [
+        "对应方式投类型 create/detail/edit-detail/update/switch/delete 单元闭环",
+        "空金额、非法规则、非法 ID 均返回业务错误且不改变状态",
+        "position 方式投在 9 个游戏逐一创建/启停/删除验证",
+        "真实浏览器新增 position 方案并返回列表",
+        "浏览器启停、修改、删除 position 方案",
+        "每步操作后列表状态反映变化"
+      ],
+      "evidence": [
+        "tests/test_waybet_write_flow.py",
+        "tools/verify_member_write_flows.py",
+        "capture-evidence/local-verification/member-write-flows.json",
+        "tools/verify_member_waybet_browser.py",
+        "capture-evidence/local-verification/member-waybet-browser.json"
+      ]
+    },
+    {
+      "end": "member",
+      "api": "/WayBet/UpdatePosition",
+      "status": "local_write_flow_verified",
+      "coverage": [
+        "对应方式投类型 create/detail/edit-detail/update/switch/delete 单元闭环",
+        "空金额、非法规则、非法 ID 均返回业务错误且不改变状态",
+        "position 方式投在 9 个游戏逐一创建/启停/删除验证",
+        "真实浏览器新增 position 方案并返回列表",
+        "浏览器启停、修改、删除 position 方案",
+        "每步操作后列表状态反映变化"
+      ],
+      "evidence": [
+        "tests/test_waybet_write_flow.py",
+        "tools/verify_member_write_flows.py",
+        "capture-evidence/local-verification/member-write-flows.json",
+        "tools/verify_member_waybet_browser.py",
+        "capture-evidence/local-verification/member-waybet-browser.json"
+      ]
+    },
+    {
+      "end": "member",
+      "api": "/WayBet/CreateDouble",
+      "status": "local_write_flow_verified",
+      "coverage": [
+        "对应方式投类型 create/detail/edit-detail/update/switch/delete 单元闭环",
+        "空金额、非法规则、非法 ID 均返回业务错误且不改变状态",
+        "position 方式投在 9 个游戏逐一创建/启停/删除验证"
+      ],
+      "evidence": [
+        "tests/test_waybet_write_flow.py",
+        "tools/verify_member_write_flows.py",
+        "capture-evidence/local-verification/member-write-flows.json"
+      ]
+    },
+    {
+      "end": "member",
+      "api": "/WayBet/UpdateDouble",
+      "status": "local_write_flow_verified",
+      "coverage": [
+        "对应方式投类型 create/detail/edit-detail/update/switch/delete 单元闭环",
+        "空金额、非法规则、非法 ID 均返回业务错误且不改变状态",
+        "position 方式投在 9 个游戏逐一创建/启停/删除验证"
+      ],
+      "evidence": [
+        "tests/test_waybet_write_flow.py",
+        "tools/verify_member_write_flows.py",
+        "capture-evidence/local-verification/member-write-flows.json"
+      ]
+    },
+    {
+      "end": "member",
+      "api": "/WayBet/CreateDragon",
+      "status": "local_write_flow_verified",
+      "coverage": [
+        "对应方式投类型 create/detail/edit-detail/update/switch/delete 单元闭环",
+        "空金额、非法规则、非法 ID 均返回业务错误且不改变状态",
+        "position 方式投在 9 个游戏逐一创建/启停/删除验证"
+      ],
+      "evidence": [
+        "tests/test_waybet_write_flow.py",
+        "tools/verify_member_write_flows.py",
+        "capture-evidence/local-verification/member-write-flows.json"
+      ]
+    },
+    {
+      "end": "member",
+      "api": "/WayBet/UpdateDragon",
+      "status": "local_write_flow_verified",
+      "coverage": [
+        "对应方式投类型 create/detail/edit-detail/update/switch/delete 单元闭环",
+        "空金额、非法规则、非法 ID 均返回业务错误且不改变状态",
+        "position 方式投在 9 个游戏逐一创建/启停/删除验证"
+      ],
+      "evidence": [
+        "tests/test_waybet_write_flow.py",
+        "tools/verify_member_write_flows.py",
+        "capture-evidence/local-verification/member-write-flows.json"
+      ]
+    },
+    {
+      "end": "member",
+      "api": "/WayBet/CreateDraw",
+      "status": "local_write_flow_verified",
+      "coverage": [
+        "对应方式投类型 create/detail/edit-detail/update/switch/delete 单元闭环",
+        "空金额、非法规则、非法 ID 均返回业务错误且不改变状态",
+        "position 方式投在 9 个游戏逐一创建/启停/删除验证"
+      ],
+      "evidence": [
+        "tests/test_waybet_write_flow.py",
+        "tools/verify_member_write_flows.py",
+        "capture-evidence/local-verification/member-write-flows.json"
+      ]
+    },
+    {
+      "end": "member",
+      "api": "/WayBet/UpdateDraw",
+      "status": "local_write_flow_verified",
+      "coverage": [
+        "对应方式投类型 create/detail/edit-detail/update/switch/delete 单元闭环",
+        "空金额、非法规则、非法 ID 均返回业务错误且不改变状态",
+        "position 方式投在 9 个游戏逐一创建/启停/删除验证"
+      ],
+      "evidence": [
+        "tests/test_waybet_write_flow.py",
+        "tools/verify_member_write_flows.py",
+        "capture-evidence/local-verification/member-write-flows.json"
+      ]
+    },
+    {
+      "end": "member",
+      "api": "/WayBet/CreateTrack",
+      "status": "local_write_flow_verified",
+      "coverage": [
+        "对应方式投类型 create/detail/edit-detail/update/switch/delete 单元闭环",
+        "空金额、非法规则、非法 ID 均返回业务错误且不改变状态",
+        "position 方式投在 9 个游戏逐一创建/启停/删除验证"
+      ],
+      "evidence": [
+        "tests/test_waybet_write_flow.py",
+        "tools/verify_member_write_flows.py",
+        "capture-evidence/local-verification/member-write-flows.json"
+      ]
+    },
+    {
+      "end": "member",
+      "api": "/WayBet/UpdateTrack",
+      "status": "local_write_flow_verified",
+      "coverage": [
+        "对应方式投类型 create/detail/edit-detail/update/switch/delete 单元闭环",
+        "空金额、非法规则、非法 ID 均返回业务错误且不改变状态",
+        "position 方式投在 9 个游戏逐一创建/启停/删除验证"
+      ],
+      "evidence": [
+        "tests/test_waybet_write_flow.py",
+        "tools/verify_member_write_flows.py",
+        "capture-evidence/local-verification/member-write-flows.json"
+      ]
+    },
+    {
+      "end": "member",
+      "api": "/WayBet/Delete",
+      "status": "local_write_flow_verified",
+      "coverage": [
+        "对应方式投类型 create/detail/edit-detail/update/switch/delete 单元闭环",
+        "空金额、非法规则、非法 ID 均返回业务错误且不改变状态",
+        "position 方式投在 9 个游戏逐一创建/启停/删除验证",
+        "真实浏览器新增 position 方案并返回列表",
+        "浏览器启停、修改、删除 position 方案",
+        "每步操作后列表状态反映变化"
+      ],
+      "evidence": [
+        "tests/test_waybet_write_flow.py",
+        "tools/verify_member_write_flows.py",
+        "capture-evidence/local-verification/member-write-flows.json",
+        "tools/verify_member_waybet_browser.py",
+        "capture-evidence/local-verification/member-waybet-browser.json"
+      ]
+    },
+    {
+      "end": "member",
+      "api": "/WayBet/SuspendOrRun",
+      "status": "local_write_flow_verified",
+      "coverage": [
+        "对应方式投类型 create/detail/edit-detail/update/switch/delete 单元闭环",
+        "空金额、非法规则、非法 ID 均返回业务错误且不改变状态",
+        "position 方式投在 9 个游戏逐一创建/启停/删除验证",
+        "真实浏览器新增 position 方案并返回列表",
+        "浏览器启停、修改、删除 position 方案",
+        "每步操作后列表状态反映变化"
+      ],
+      "evidence": [
+        "tests/test_waybet_write_flow.py",
+        "tools/verify_member_write_flows.py",
+        "capture-evidence/local-verification/member-write-flows.json",
+        "tools/verify_member_waybet_browser.py",
+        "capture-evidence/local-verification/member-waybet-browser.json"
+      ]
+    },
+    {
+      "end": "member",
+      "api": "/WayBet/SwitchRunStatus",
+      "status": "local_write_flow_verified",
+      "coverage": [
+        "对应方式投类型 create/detail/edit-detail/update/switch/delete 单元闭环",
+        "空金额、非法规则、非法 ID 均返回业务错误且不改变状态",
+        "position 方式投在 9 个游戏逐一创建/启停/删除验证"
+      ],
+      "evidence": [
+        "tests/test_waybet_write_flow.py",
+        "tools/verify_member_write_flows.py",
+        "capture-evidence/local-verification/member-write-flows.json"
+      ]
+    },
+    {
+      "end": "agent",
+      "api": "/Notice/CreateNoticeData",
+      "status": "permission_boundary_verified",
+      "coverage": [
+        "当前代理 persona 无 NotifyUpdate，前端写入口隐藏",
+        "直接写 API 返回未授权业务错误且不改变状态",
+        "授权上下文 CRUD 仅在显式仿真开关下由单元测试覆盖，不能当作当前账号可写证据"
+      ],
+      "evidence": [
+        "tools/verify_agent_notice_browser.py",
+        "capture-evidence/local-verification/agent-notice-browser.json",
+        "tests/test_agent_notice_write_flow.py"
+      ]
+    },
+    {
+      "end": "agent",
+      "api": "/Notice/UpdateNoticeData",
+      "status": "permission_boundary_verified",
+      "coverage": [
+        "当前代理 persona 无 NotifyUpdate，前端写入口隐藏",
+        "直接写 API 返回未授权业务错误且不改变状态",
+        "授权上下文 CRUD 仅在显式仿真开关下由单元测试覆盖，不能当作当前账号可写证据"
+      ],
+      "evidence": [
+        "tools/verify_agent_notice_browser.py",
+        "capture-evidence/local-verification/agent-notice-browser.json",
+        "tests/test_agent_notice_write_flow.py"
+      ]
+    },
+    {
+      "end": "agent",
+      "api": "/Notice/DeleteNoticeData",
+      "status": "permission_boundary_verified",
+      "coverage": [
+        "当前代理 persona 无 NotifyUpdate，前端写入口隐藏",
+        "直接写 API 返回未授权业务错误且不改变状态",
+        "授权上下文 CRUD 仅在显式仿真开关下由单元测试覆盖，不能当作当前账号可写证据"
+      ],
+      "evidence": [
+        "tools/verify_agent_notice_browser.py",
+        "capture-evidence/local-verification/agent-notice-browser.json",
+        "tests/test_agent_notice_write_flow.py"
+      ]
+    },
+    {
+      "end": "agent",
+      "api": "/FollowBet/AddFollowBetSetting",
+      "status": "local_write_flow_verified",
+      "coverage": [
+        "CRUD/详情/启停/删除/日志本地闭环",
+        "真实 id=0 detail null/0 形态与空 list/log schema 已对齐",
+        "投注会员 Info 按账号,密码,安全码 RSA 解密，编辑空密码沿用原凭据",
+        "保存时凭证验证+错误10次禁用一天（真实 UI 明示，验证规则推断）",
+        "注单联动/拆单100笔风控/余额扣减/日志过滤已本地验证",
+        "level3 代理 target 下级监听与金额舍入为显式推断"
+      ],
+      "evidence": [
+        "tests/test_agent_followbet_write_flow.py",
+        "tools/verify_agent_followbet_browser.py",
+        "tools/verify_agent_followbet_bet_linkage.py",
+        "tools/capture_local_agent_followbet_nonempty.py",
+        "capture-evidence/agent-followbet-visual-20261209/result.json",
+        "capture-evidence/local-visual/agent-followbet-20261209/visual-compare.json",
+        "capture-evidence/local-visual/agent-followbet-nonempty-20261209/result.json"
+      ],
+      "bet_linkage": "local_verified"
+    },
+    {
+      "end": "agent",
+      "api": "/FollowBet/UpdateFollowBetSetting",
+      "status": "local_write_flow_verified",
+      "coverage": [
+        "CRUD/详情/启停/删除/日志本地闭环",
+        "真实 id=0 detail null/0 形态与空 list/log schema 已对齐",
+        "投注会员 Info 按账号,密码,安全码 RSA 解密，编辑空密码沿用原凭据",
+        "保存时凭证验证+错误10次禁用一天（真实 UI 明示，验证规则推断）",
+        "注单联动/拆单100笔风控/余额扣减/日志过滤已本地验证",
+        "level3 代理 target 下级监听与金额舍入为显式推断"
+      ],
+      "evidence": [
+        "tests/test_agent_followbet_write_flow.py",
+        "tools/verify_agent_followbet_browser.py",
+        "tools/verify_agent_followbet_bet_linkage.py",
+        "tools/capture_local_agent_followbet_nonempty.py",
+        "capture-evidence/agent-followbet-visual-20261209/result.json",
+        "capture-evidence/local-visual/agent-followbet-20261209/visual-compare.json",
+        "capture-evidence/local-visual/agent-followbet-nonempty-20261209/result.json"
+      ],
+      "bet_linkage": "local_verified"
+    },
+    {
+      "end": "agent",
+      "api": "/FollowBet/DeleteFollowBetSetting",
+      "status": "local_write_flow_verified",
+      "coverage": [
+        "CRUD/详情/启停/删除/日志本地闭环",
+        "真实 id=0 detail null/0 形态与空 list/log schema 已对齐",
+        "投注会员 Info 按账号,密码,安全码 RSA 解密，编辑空密码沿用原凭据",
+        "保存时凭证验证+错误10次禁用一天（真实 UI 明示，验证规则推断）",
+        "注单联动/拆单100笔风控/余额扣减/日志过滤已本地验证",
+        "level3 代理 target 下级监听与金额舍入为显式推断"
+      ],
+      "evidence": [
+        "tests/test_agent_followbet_write_flow.py",
+        "tools/verify_agent_followbet_browser.py",
+        "tools/verify_agent_followbet_bet_linkage.py",
+        "tools/capture_local_agent_followbet_nonempty.py",
+        "capture-evidence/agent-followbet-visual-20261209/result.json",
+        "capture-evidence/local-visual/agent-followbet-20261209/visual-compare.json",
+        "capture-evidence/local-visual/agent-followbet-nonempty-20261209/result.json"
+      ],
+      "bet_linkage": "local_verified"
+    },
+    {
+      "end": "agent",
+      "api": "/FollowBet/ChangeStatus",
+      "status": "local_write_flow_verified",
+      "coverage": [
+        "CRUD/详情/启停/删除/日志本地闭环",
+        "真实 id=0 detail null/0 形态与空 list/log schema 已对齐",
+        "投注会员 Info 按账号,密码,安全码 RSA 解密，编辑空密码沿用原凭据",
+        "保存时凭证验证+错误10次禁用一天（真实 UI 明示，验证规则推断）",
+        "注单联动/拆单100笔风控/余额扣减/日志过滤已本地验证",
+        "level3 代理 target 下级监听与金额舍入为显式推断"
+      ],
+      "evidence": [
+        "tests/test_agent_followbet_write_flow.py",
+        "tools/verify_agent_followbet_browser.py",
+        "tools/verify_agent_followbet_bet_linkage.py",
+        "tools/capture_local_agent_followbet_nonempty.py",
+        "capture-evidence/agent-followbet-visual-20261209/result.json",
+        "capture-evidence/local-visual/agent-followbet-20261209/visual-compare.json",
+        "capture-evidence/local-visual/agent-followbet-nonempty-20261209/result.json"
+      ],
+      "bet_linkage": "local_verified"
+    },
+    {
+      "end": "agent",
+      "api": "/Operator/CreateOperatorGroup",
+      "status": "permission_boundary_verified",
+      "coverage": [
+        "真实只读 schema 已取证：operator list/edit/login log 与 operator_group list/edit/add 权限目录",
+        "本地按 RSA Info 创建/改密，不明文落库；资料修改与管理员组映射分离",
+        "管理员组 PrivilegeId 使用真实 44-60 目录校验，组权限实时决定子管理员会话能力",
+        "停用/启用/解锁/重置绑定/删除及组增删改均有本地状态闭环",
+        "OperatorView/OperatorUpdate/OperatorLog 与 OperatorGroupView/OperatorGroupUpdate 分开拦截；越权返回 Status=2/未授权的操作且不改状态",
+        "浏览器验证子管理员 shell 权限降权、operator 页面可见、operator_group API 被拒绝",
+        "子管理员权限按所属组实时推导；重复登录/手动退出按真实 operator 日志语义闭合",
+        "operator list 状态筛选对齐前端契约：0=全部、1=启用、2=停用",
+        "越权扩权拦截：低权限子管理员不能创建/指派权限超集组，不能修改高权限目标，组管理员不能新增/编辑/删除权限超集组",
+        "operator/operator_group 七个 shell 页面均完成本地浏览器业务验证，无 pageerror/API 错误"
+      ],
+      "evidence": [
+        "tests/test_agent_operator_write_flow.py",
+        "tests/test_agent_operator_permissions.py",
+        "capture-evidence/local-verification/agent-operator-permissions-c4.json",
+        "capture-evidence/agent-operator-readonly-c4c/index.jsonl",
+        "capture-evidence/agent-operator-group-readonly-c4/index.jsonl",
+        "tools/verify_agent_operator_pages_c4.py",
+        "capture-evidence/local-verification/agent-operator-pages-c4/result.json"
+      ],
+      "note": "本地权限边界与写流程闭环；真实站写成功 schema 按工单纪律未执行写操作"
+    },
+    {
+      "end": "agent",
+      "api": "/Operator/UpdateOperatorGroup",
+      "status": "permission_boundary_verified",
+      "coverage": [
+        "真实只读 schema 已取证：operator list/edit/login log 与 operator_group list/edit/add 权限目录",
+        "本地按 RSA Info 创建/改密，不明文落库；资料修改与管理员组映射分离",
+        "管理员组 PrivilegeId 使用真实 44-60 目录校验，组权限实时决定子管理员会话能力",
+        "停用/启用/解锁/重置绑定/删除及组增删改均有本地状态闭环",
+        "OperatorView/OperatorUpdate/OperatorLog 与 OperatorGroupView/OperatorGroupUpdate 分开拦截；越权返回 Status=2/未授权的操作且不改状态",
+        "浏览器验证子管理员 shell 权限降权、operator 页面可见、operator_group API 被拒绝",
+        "子管理员权限按所属组实时推导；重复登录/手动退出按真实 operator 日志语义闭合",
+        "operator list 状态筛选对齐前端契约：0=全部、1=启用、2=停用",
+        "越权扩权拦截：低权限子管理员不能创建/指派权限超集组，不能修改高权限目标，组管理员不能新增/编辑/删除权限超集组",
+        "operator/operator_group 七个 shell 页面均完成本地浏览器业务验证，无 pageerror/API 错误"
+      ],
+      "evidence": [
+        "tests/test_agent_operator_write_flow.py",
+        "tests/test_agent_operator_permissions.py",
+        "capture-evidence/local-verification/agent-operator-permissions-c4.json",
+        "capture-evidence/agent-operator-readonly-c4c/index.jsonl",
+        "capture-evidence/agent-operator-group-readonly-c4/index.jsonl",
+        "tools/verify_agent_operator_pages_c4.py",
+        "capture-evidence/local-verification/agent-operator-pages-c4/result.json"
+      ],
+      "note": "本地权限边界与写流程闭环；真实站写成功 schema 按工单纪律未执行写操作"
+    },
+    {
+      "end": "agent",
+      "api": "/Operator/DeleteOperatorGroup",
+      "status": "permission_boundary_verified",
+      "coverage": [
+        "真实只读 schema 已取证：operator list/edit/login log 与 operator_group list/edit/add 权限目录",
+        "本地按 RSA Info 创建/改密，不明文落库；资料修改与管理员组映射分离",
+        "管理员组 PrivilegeId 使用真实 44-60 目录校验，组权限实时决定子管理员会话能力",
+        "停用/启用/解锁/重置绑定/删除及组增删改均有本地状态闭环",
+        "OperatorView/OperatorUpdate/OperatorLog 与 OperatorGroupView/OperatorGroupUpdate 分开拦截；越权返回 Status=2/未授权的操作且不改状态",
+        "浏览器验证子管理员 shell 权限降权、operator 页面可见、operator_group API 被拒绝",
+        "子管理员权限按所属组实时推导；重复登录/手动退出按真实 operator 日志语义闭合",
+        "operator list 状态筛选对齐前端契约：0=全部、1=启用、2=停用",
+        "越权扩权拦截：低权限子管理员不能创建/指派权限超集组，不能修改高权限目标，组管理员不能新增/编辑/删除权限超集组",
+        "operator/operator_group 七个 shell 页面均完成本地浏览器业务验证，无 pageerror/API 错误"
+      ],
+      "evidence": [
+        "tests/test_agent_operator_write_flow.py",
+        "tests/test_agent_operator_permissions.py",
+        "capture-evidence/local-verification/agent-operator-permissions-c4.json",
+        "capture-evidence/agent-operator-readonly-c4c/index.jsonl",
+        "capture-evidence/agent-operator-group-readonly-c4/index.jsonl",
+        "tools/verify_agent_operator_pages_c4.py",
+        "capture-evidence/local-verification/agent-operator-pages-c4/result.json"
+      ],
+      "note": "本地权限边界与写流程闭环；真实站写成功 schema 按工单纪律未执行写操作"
+    },
+    {
+      "end": "agent",
+      "api": "/Games/SetMemberGameSort",
+      "status": "local_write_flow_verified",
+      "coverage": [
+        "有效排序保存、非法游戏/无显示游戏/空数组失败",
+        "单元测试与18083 HTTP冒烟验证"
+      ],
+      "evidence": [
+        "tests/test_agent_operator_group_and_game_sort.py"
+      ],
+      "note": "本地仿真闭环；真实站写成功 schema 未取证"
+    },
+    {
+      "end": "agent",
+      "api": "/Games/UnMemberGameSort",
+      "status": "local_write_flow_verified",
+      "coverage": [
+        "重置本地会员游戏排序并返回 重置成功",
+        "与 SetMemberGameSort 同一测试覆盖设置后重置、无显示游戏等失败边界",
+        "18083 HTTP 冒烟通过"
+      ],
+      "evidence": [
+        "tests/test_agent_operator_group_and_game_sort.py",
+        "capture-evidence/local-verification/agent-batch3-write-flows.json"
+      ],
+      "note": "本地仿真闭环；真实站写成功 schema 未取证"
+    },
+    {
+      "end": "agent",
+      "api": "/Operator/CreateOperator",
+      "status": "permission_boundary_verified",
+      "coverage": [
+        "真实只读 schema 已取证：operator list/edit/login log 与 operator_group list/edit/add 权限目录",
+        "本地按 RSA Info 创建/改密，不明文落库；资料修改与管理员组映射分离",
+        "管理员组 PrivilegeId 使用真实 44-60 目录校验，组权限实时决定子管理员会话能力",
+        "停用/启用/解锁/重置绑定/删除及组增删改均有本地状态闭环",
+        "OperatorView/OperatorUpdate/OperatorLog 与 OperatorGroupView/OperatorGroupUpdate 分开拦截；越权返回 Status=2/未授权的操作且不改状态",
+        "浏览器验证子管理员 shell 权限降权、operator 页面可见、operator_group API 被拒绝",
+        "子管理员权限按所属组实时推导；重复登录/手动退出按真实 operator 日志语义闭合",
+        "operator list 状态筛选对齐前端契约：0=全部、1=启用、2=停用",
+        "越权扩权拦截：低权限子管理员不能创建/指派权限超集组，不能修改高权限目标，组管理员不能新增/编辑/删除权限超集组",
+        "operator/operator_group 七个 shell 页面均完成本地浏览器业务验证，无 pageerror/API 错误"
+      ],
+      "evidence": [
+        "tests/test_agent_operator_write_flow.py",
+        "tests/test_agent_operator_permissions.py",
+        "capture-evidence/local-verification/agent-operator-permissions-c4.json",
+        "capture-evidence/agent-operator-readonly-c4c/index.jsonl",
+        "capture-evidence/agent-operator-group-readonly-c4/index.jsonl",
+        "tools/verify_agent_operator_pages_c4.py",
+        "capture-evidence/local-verification/agent-operator-pages-c4/result.json"
+      ],
+      "note": "本地权限边界与写流程闭环；真实站写成功 schema 按工单纪律未执行写操作"
+    },
+    {
+      "end": "agent",
+      "api": "/Operator/UpdateOperator",
+      "status": "permission_boundary_verified",
+      "coverage": [
+        "真实只读 schema 已取证：operator list/edit/login log 与 operator_group list/edit/add 权限目录",
+        "本地按 RSA Info 创建/改密，不明文落库；资料修改与管理员组映射分离",
+        "管理员组 PrivilegeId 使用真实 44-60 目录校验，组权限实时决定子管理员会话能力",
+        "停用/启用/解锁/重置绑定/删除及组增删改均有本地状态闭环",
+        "OperatorView/OperatorUpdate/OperatorLog 与 OperatorGroupView/OperatorGroupUpdate 分开拦截；越权返回 Status=2/未授权的操作且不改状态",
+        "浏览器验证子管理员 shell 权限降权、operator 页面可见、operator_group API 被拒绝",
+        "子管理员权限按所属组实时推导；重复登录/手动退出按真实 operator 日志语义闭合",
+        "operator list 状态筛选对齐前端契约：0=全部、1=启用、2=停用",
+        "越权扩权拦截：低权限子管理员不能创建/指派权限超集组，不能修改高权限目标，组管理员不能新增/编辑/删除权限超集组",
+        "operator/operator_group 七个 shell 页面均完成本地浏览器业务验证，无 pageerror/API 错误"
+      ],
+      "evidence": [
+        "tests/test_agent_operator_write_flow.py",
+        "tests/test_agent_operator_permissions.py",
+        "capture-evidence/local-verification/agent-operator-permissions-c4.json",
+        "capture-evidence/agent-operator-readonly-c4c/index.jsonl",
+        "capture-evidence/agent-operator-group-readonly-c4/index.jsonl",
+        "tools/verify_agent_operator_pages_c4.py",
+        "capture-evidence/local-verification/agent-operator-pages-c4/result.json"
+      ],
+      "note": "本地权限边界与写流程闭环；真实站写成功 schema 按工单纪律未执行写操作"
+    },
+    {
+      "end": "agent",
+      "api": "/Operator/UpdateOperatorPassword",
+      "status": "permission_boundary_verified",
+      "coverage": [
+        "真实只读 schema 已取证：operator list/edit/login log 与 operator_group list/edit/add 权限目录",
+        "本地按 RSA Info 创建/改密，不明文落库；资料修改与管理员组映射分离",
+        "管理员组 PrivilegeId 使用真实 44-60 目录校验，组权限实时决定子管理员会话能力",
+        "停用/启用/解锁/重置绑定/删除及组增删改均有本地状态闭环",
+        "OperatorView/OperatorUpdate/OperatorLog 与 OperatorGroupView/OperatorGroupUpdate 分开拦截；越权返回 Status=2/未授权的操作且不改状态",
+        "浏览器验证子管理员 shell 权限降权、operator 页面可见、operator_group API 被拒绝",
+        "子管理员权限按所属组实时推导；重复登录/手动退出按真实 operator 日志语义闭合",
+        "operator list 状态筛选对齐前端契约：0=全部、1=启用、2=停用",
+        "越权扩权拦截：低权限子管理员不能创建/指派权限超集组，不能修改高权限目标，组管理员不能新增/编辑/删除权限超集组",
+        "operator/operator_group 七个 shell 页面均完成本地浏览器业务验证，无 pageerror/API 错误"
+      ],
+      "evidence": [
+        "tests/test_agent_operator_write_flow.py",
+        "tests/test_agent_operator_permissions.py",
+        "capture-evidence/local-verification/agent-operator-permissions-c4.json",
+        "capture-evidence/agent-operator-readonly-c4c/index.jsonl",
+        "capture-evidence/agent-operator-group-readonly-c4/index.jsonl",
+        "tools/verify_agent_operator_pages_c4.py",
+        "capture-evidence/local-verification/agent-operator-pages-c4/result.json"
+      ],
+      "note": "本地权限边界与写流程闭环；真实站写成功 schema 按工单纪律未执行写操作"
+    },
+    {
+      "end": "agent",
+      "api": "/SubCompany/CreateSubCompany",
+      "status": "local_write_flow_verified",
+      "coverage": [
+        "真实证据 GetNoSettingSubCompanies 初始为空，不可凭空新增",
+        "删除同一 SubCompanyId 全部设置行后才进入候选池；候选账号归属语义标为结构推断",
+        "系统名称、6位字母数字安全码、安全码类型、候选资格校验失败均不改变状态",
+        "18083 HTTP 冒烟通过；测试后恢复演示状态"
+      ],
+      "evidence": [
+        "tests/test_agent_subcompany_write_flow.py",
+        "capture-evidence/local-verification/agent-batch3-write-flows.json"
+      ]
+    },
+    {
+      "end": "agent",
+      "api": "/SubCompany/UpdateSubCompany",
+      "status": "local_write_flow_verified",
+      "coverage": [
+        "按列表行内表单契约更新 SystemName/SafeCode/SafeCodeType",
+        "不存在 Id、非法安全码、非法名称失败且状态不变",
+        "18083 HTTP 冒烟通过；测试后恢复演示状态"
+      ],
+      "evidence": [
+        "tests/test_agent_subcompany_write_flow.py",
+        "capture-evidence/local-verification/agent-batch3-write-flows.json"
+      ]
+    },
+    {
+      "end": "agent",
+      "api": "/SubCompany/Delete",
+      "status": "local_write_flow_verified",
+      "coverage": [
+        "删除存在 Id 成功；重复删除/非法 Id 失败且状态不变",
+        "同一 SubCompanyId 仍有其他设置行时不释放候选池，全部删完才释放",
+        "18083 HTTP 冒烟通过；测试后恢复演示状态"
+      ],
+      "evidence": [
+        "tests/test_agent_subcompany_write_flow.py",
+        "capture-evidence/local-verification/agent-batch3-write-flows.json"
+      ]
+    },
+    {
+      "end": "agent",
+      "api": "/Member/UpdateActualHoldRate",
+      "status": "local_write_flow_verified",
+      "coverage": [
+        "按真实前端 payload 保存 MemberId + ActualHoldRateSetting，并可 GET 回读",
+        "占成比例必须为 0-100 整数；空列表、重复分组、坏 MemberId 失败且状态不变",
+        "真实非空 GET schema 未取证；本闭环为结构推断",
+        "18083 HTTP 冒烟通过"
+      ],
+      "evidence": [
+        "tests/test_agent_account_settings_write_flow.py",
+        "capture-evidence/local-verification/agent-batch3-write-flows.json"
+      ]
+    },
+    {
+      "end": "agent",
+      "api": "/Member/UpdateHoldMoneyDiscount",
+      "status": "local_write_flow_verified",
+      "coverage": [
+        "按真实前端 payload 保存 MemberId/GameId/Data，并可 GET 回读折扣",
+        "游戏不存在、负数折扣、重复玩法、空列表失败且状态不变",
+        "真实非空 GET schema 未取证；本闭环为结构推断",
+        "18083 HTTP 冒烟通过"
+      ],
+      "evidence": [
+        "tests/test_agent_account_settings_write_flow.py",
+        "capture-evidence/local-verification/agent-batch3-write-flows.json"
+      ]
+    },
+    {
+      "end": "agent",
+      "api": "/Member/UpdateOddsGapSetting",
+      "status": "local_write_flow_verified",
+      "coverage": [
+        "按真实前端 payload 保存 MemberId/GameId/OddsGapSetting，并可 GET 回读",
+        "赔率差分不能大于 0；空列表、重复玩法、坏游戏参数失败且状态不变",
+        "真实非空 GET schema 未取证；本闭环为结构推断",
+        "18083 HTTP 冒烟通过"
+      ],
+      "evidence": [
+        "tests/test_agent_account_settings_write_flow.py",
+        "capture-evidence/local-verification/agent-batch3-write-flows.json"
+      ]
+    },
+    {
+      "end": "agent",
+      "api": "/Member/CreateMember",
+      "status": "real_and_local_write_flow_verified",
+      "coverage": [
+        "真实站第二个 0 额度下级代理 dx84985991 创建成功，响应序列 Status 7→1，Data=4330039",
+        "已抓完整 Data 明文结构：Info 嵌在 Data 内，InfoS 为顶层安全码字段",
+        "本地 sim RSA 解密、初始化状态、重复账号和账户列表回读均有测试",
+        "C8 真实站一级代理选择自身为上级，成功创建直属会员 Level11 dx06933412/MemberId=4330445，响应序列 Status 7→1",
+        "Level11 真实 payload 含 ProfitLimitRate/NextDayAmount/IsNextDayAmountEnabled，ParentId=4327465，GameSetting=[]，HoldSetting 9 游戏",
+        "C8 补强：代理端真实浏览器 UI 填表触发 CreateMember，安全码弹窗出现且本地两段式 Status 7→1 通过",
+        "C8 补强：新增表单 Amount 上限按动态父级可用额度计算，router 缺 InfoS 返回 Status=7 且不落账"
+      ],
+      "evidence": [
+        "capture-evidence/agent2-create-20261208/maps/createmember-taps-parsed.json",
+        "tests/test_agent_account_lifecycle.py",
+        "capture-evidence/member11-create-rw-20261209/maps/createmember11-taps-parsed.json",
+        "capture-evidence/member11-contract-20261209/contract-summary.json",
+        "tests/test_member11_chain.py",
+        "capture-evidence/local-verification/member11-agent-ui-browser/result.json"
+      ],
+      "note": "真实站写成功 + 本地闭环；已覆盖下级代理 Level3 与直属会员 Level11"
+    },
+    {
+      "end": "agent",
+      "api": "/Member/UpdateMemberLimitWater",
+      "status": "real_and_local_write_flow_verified",
+      "coverage": [
+        "真实站退水初始化成功，响应序列 Status 7→1；失败分支 参数错误(UMLW16) 已复现",
+        "成功 payload 覆盖 2001 的 12 个 market，每个 market 9 个盘口水位",
+        "本地缺 WaterSetting 必须返回 参数错误(UMLW16) 且状态不变",
+        "C8 Level11 会员退水初始化真实成功，响应序列 Status 7→1，payload 覆盖 2001 的 12 个 market",
+        "C8 补强：代理端真实浏览器 UI 退水保存触发安全码两段式并落 ReturnWaterDone",
+        "C8 补强：router 缺 InfoS 返回 Status=7 且不改 ReturnWaterDone"
+      ],
+      "evidence": [
+        "capture-evidence/agent2-returnwater-20261208/maps/update-limitwater-taps-parsed.json",
+        "tests/test_agent_account_lifecycle.py",
+        "capture-evidence/member11-returnwater-resume-20261209/maps/update-limitwater11-taps-parsed.json",
+        "tests/test_member11_chain.py",
+        "capture-evidence/local-verification/member11-agent-ui-browser/result.json"
+      ],
+      "note": "真实站写成功 + 本地闭环"
+    },
+    {
+      "end": "agent",
+      "api": "/Member/UpdateMemberSetting",
+      "status": "real_and_local_write_flow_verified",
+      "coverage": [
+        "真实站主号修改下级密码成功，响应序列 Status 7→1",
+        "完整 UpdateMemberSetting payload 已保存；本地复刻 MemberId+新密码加密语义和资料更新"
+      ],
+      "evidence": [
+        "capture-evidence/agent-reset-password-20261208/maps/update-setting-payloads.json",
+        "tests/test_agent_account_lifecycle.py"
+      ],
+      "note": "真实站写成功 + 本地闭环"
+    },
+    {
+      "end": "agent",
+      "api": "/Member/SkipOtp",
+      "status": "real_and_local_write_flow_verified",
+      "coverage": [
+        "真实站 BindOtp 两次“暂不绑订”后调用成功，明确响应 {\"Data\":null,\"Status\":1}",
+        "本地浏览器端到端已从 BindOtp 跳到 ChangeCustomAccount"
+      ],
+      "evidence": [
+        "capture-evidence/agent2-first-init-20261208/maps/skipotp-taps.json",
+        "capture-evidence/local-verification/agent-init-browser/result.json"
+      ],
+      "note": "真实站写成功 + 本地初始化状态机闭环"
+    },
+    {
+      "end": "agent",
+      "api": "/Member/SetCustomAccount",
+      "status": "real_and_local_write_flow_verified",
+      "coverage": [
+        "真实站自定义账号 zk67028487 设置成功，明确响应 {\"Data\":null,\"Status\":1}",
+        "真实契约 Info 顺序为 customAccount,newPassword,oldPassword；设置后新密码立即生效",
+        "本地浏览器端到端验证自定义账号+新密码可进后台，旧密码失效"
+      ],
+      "evidence": [
+        "capture-evidence/agent2-first-init-20261208/maps/setcustom-taps-parsed.json",
+        "tests/test_agent_account_lifecycle.py",
+        "capture-evidence/local-verification/agent-init-browser/result.json"
+      ],
+      "note": "真实站写成功 + 本地初始化状态机闭环"
+    },
+    {
+      "end": "agent",
+      "api": "/Member/UnCustomAccount",
+      "status": "real_and_local_write_flow_verified",
+      "coverage": [
+        "真实站重置自定义账号成功，响应序列 Status 7→1",
+        "重置只清自定义别名，不回滚已改密码；本地按该语义保存状态"
+      ],
+      "evidence": [
+        "capture-evidence/agent-reset-custom-20261208/",
+        "tests/test_agent_account_lifecycle.py"
+      ],
+      "note": "真实站写成功 + 本地闭环"
+    },
+    {
+      "end": "agent",
+      "api": "/Member/LockMember",
+      "status": "real_and_local_write_flow_verified",
+      "coverage": [
+        "真实站测试代理 dx84985991/4330039 锁定操作成功，明确成功响应 {\"Data\":null,\"Status\":1}",
+        "真实前端直接表单提交 MemberId/GameId/InfoS；首次安全校验分支及安全码模式均已取证",
+        "本地 sim 更新对应状态字段，账户列表 status 筛选和按钮状态可回读"
+      ],
+      "evidence": [
+        "capture-evidence/agent2-lock-success-raw-20261208/maps/write-taps.jsonl",
+        "tests/test_agent_account_lifecycle.py"
+      ],
+      "note": "真实站写成功 + 本地闭环；每次操作后均已恢复账号正常状态"
+    },
+    {
+      "end": "agent",
+      "api": "/Member/ResumeLockedMember",
+      "status": "real_and_local_write_flow_verified",
+      "coverage": [
+        "真实站测试代理 dx84985991/4330039 解锁操作成功，明确成功响应 {\"Data\":null,\"Status\":1}",
+        "真实前端直接表单提交 MemberId/GameId/InfoS；首次安全校验分支及安全码模式均已取证",
+        "本地 sim 更新对应状态字段，账户列表 status 筛选和按钮状态可回读"
+      ],
+      "evidence": [
+        "capture-evidence/agent2-unlock-restore-20261208/maps/write-taps.jsonl",
+        "tests/test_agent_account_lifecycle.py"
+      ],
+      "note": "真实站写成功 + 本地闭环；每次操作后均已恢复账号正常状态"
+    },
+    {
+      "end": "agent",
+      "api": "/Member/PauseMember",
+      "status": "real_and_local_write_flow_verified",
+      "coverage": [
+        "真实站测试代理 dx84985991/4330039 停押操作成功，明确成功响应 {\"Data\":null,\"Status\":1}",
+        "真实前端直接表单提交 MemberId/GameId/InfoS；首次安全校验分支及安全码模式均已取证",
+        "本地 sim 更新对应状态字段，账户列表 status 筛选和按钮状态可回读"
+      ],
+      "evidence": [
+        "capture-evidence/agent2-pause-ops-20261208/maps/write-taps.jsonl",
+        "tests/test_agent_account_lifecycle.py"
+      ],
+      "note": "真实站写成功 + 本地闭环；每次操作后均已恢复账号正常状态"
+    },
+    {
+      "end": "agent",
+      "api": "/Member/ResumePausedMember",
+      "status": "real_and_local_write_flow_verified",
+      "coverage": [
+        "真实站测试代理 dx84985991/4330039 恢复停押操作成功，明确成功响应 {\"Data\":null,\"Status\":1}",
+        "真实前端直接表单提交 MemberId/GameId/InfoS；首次安全校验分支及安全码模式均已取证",
+        "本地 sim 更新对应状态字段，账户列表 status 筛选和按钮状态可回读"
+      ],
+      "evidence": [
+        "capture-evidence/agent2-pause-ops-20261208/maps/write-taps.jsonl",
+        "tests/test_agent_account_lifecycle.py"
+      ],
+      "note": "真实站写成功 + 本地闭环；每次操作后均已恢复账号正常状态"
+    },
+    {
+      "end": "agent",
+      "api": "/Member/DisableMember",
+      "status": "real_and_local_write_flow_verified",
+      "coverage": [
+        "真实站测试代理 dx84985991/4330039 停用操作成功，明确成功响应 {\"Data\":null,\"Status\":1}",
+        "真实前端直接表单提交 MemberId/GameId/InfoS；首次安全校验分支及安全码模式均已取证",
+        "本地 sim 更新对应状态字段，账户列表 status 筛选和按钮状态可回读"
+      ],
+      "evidence": [
+        "capture-evidence/agent2-disable-ops-20261208/maps/write-taps.jsonl",
+        "tests/test_agent_account_lifecycle.py"
+      ],
+      "note": "真实站写成功 + 本地闭环；每次操作后均已恢复账号正常状态"
+    },
+    {
+      "end": "agent",
+      "api": "/Member/ResumeDisabledMember",
+      "status": "real_and_local_write_flow_verified",
+      "coverage": [
+        "真实站测试代理 dx84985991/4330039 启用操作成功，明确成功响应 {\"Data\":null,\"Status\":1}",
+        "真实前端直接表单提交 MemberId/GameId/InfoS；首次安全校验分支及安全码模式均已取证",
+        "本地 sim 更新对应状态字段，账户列表 status 筛选和按钮状态可回读"
+      ],
+      "evidence": [
+        "capture-evidence/agent2-disable-ops-20261208/maps/write-taps.jsonl",
+        "tests/test_agent_account_lifecycle.py"
+      ],
+      "note": "真实站写成功 + 本地闭环；每次操作后均已恢复账号正常状态"
+    },
+    {
+      "end": "agent",
+      "api": "/Monitor/UpdateOdds",
+      "status": "local_write_flow_verified",
+      "coverage": [
+        "真实前端契约已按源码确认：oddsDelta + betNos(JSON array) + subCompanyId/periodNo；不是旧本地 BetNo/Odds 假契约",
+        "本地写后会更新当前游戏 adjust 赔率，并生成 odds_adjust_logs；SystemLog 调赔记录接口可按日期/期号/玩法过滤回读",
+        "浏览器真实点击 monitor 行内上调按钮后，POST /Monitor/UpdateOdds 200，赔率 2.1982→2.2032，调赔记录首行上屏"
+      ],
+      "evidence": [
+        "tests/test_agent_oddslog_write_flow.py",
+        "tools/verify_agent_oddslog_browser.py",
+        "capture-evidence/local-verification/agent-oddslog-b11/result.json",
+        "capture-evidence/agent-oddslog-readonly-20261208/maps/oddslog-readonly-summary.json"
+      ],
+      "note": "仅本地闭环；真实站写成功 schema 未取证，非空行字段/操作者归属口径按前端模板契约推断，不能冒充真实证据"
+    },
+    {
+      "end": "agent",
+      "api": "/Member/DeleteMember",
+      "status": "permission_boundary_verified",
+      "coverage": [
+        "真实只读 schema 已取证：operator list/edit/login log 与 operator_group list/edit/add 权限目录",
+        "本地按 RSA Info 创建/改密，不明文落库；资料修改与管理员组映射分离",
+        "管理员组 PrivilegeId 使用真实 44-60 目录校验，组权限实时决定子管理员会话能力",
+        "停用/启用/解锁/重置绑定/删除及组增删改均有本地状态闭环",
+        "OperatorView/OperatorUpdate/OperatorLog 与 OperatorGroupView/OperatorGroupUpdate 分开拦截；越权返回 Status=2/未授权的操作且不改状态",
+        "浏览器验证子管理员 shell 权限降权、operator 页面可见、operator_group API 被拒绝",
+        "子管理员权限按所属组实时推导；重复登录/手动退出按真实 operator 日志语义闭合",
+        "operator list 状态筛选对齐前端契约：0=全部、1=启用、2=停用",
+        "越权扩权拦截：低权限子管理员不能创建/指派权限超集组，不能修改高权限目标，组管理员不能新增/编辑/删除权限超集组",
+        "operator/operator_group 七个 shell 页面均完成本地浏览器业务验证，无 pageerror/API 错误"
+      ],
+      "evidence": [
+        "tests/test_agent_operator_write_flow.py",
+        "tests/test_agent_operator_permissions.py",
+        "capture-evidence/local-verification/agent-operator-permissions-c4.json",
+        "capture-evidence/agent-operator-readonly-c4c/index.jsonl",
+        "capture-evidence/agent-operator-group-readonly-c4/index.jsonl",
+        "tools/verify_agent_operator_pages_c4.py",
+        "capture-evidence/local-verification/agent-operator-pages-c4/result.json"
+      ],
+      "note": "本地权限边界与写流程闭环；真实站写成功 schema 按工单纪律未执行写操作"
+    },
+    {
+      "end": "agent",
+      "api": "/Operator/DisableOperator",
+      "status": "permission_boundary_verified",
+      "coverage": [
+        "真实只读 schema 已取证：operator list/edit/login log 与 operator_group list/edit/add 权限目录",
+        "本地按 RSA Info 创建/改密，不明文落库；资料修改与管理员组映射分离",
+        "管理员组 PrivilegeId 使用真实 44-60 目录校验，组权限实时决定子管理员会话能力",
+        "停用/启用/解锁/重置绑定/删除及组增删改均有本地状态闭环",
+        "OperatorView/OperatorUpdate/OperatorLog 与 OperatorGroupView/OperatorGroupUpdate 分开拦截；越权返回 Status=2/未授权的操作且不改状态",
+        "浏览器验证子管理员 shell 权限降权、operator 页面可见、operator_group API 被拒绝",
+        "子管理员权限按所属组实时推导；重复登录/手动退出按真实 operator 日志语义闭合",
+        "operator list 状态筛选对齐前端契约：0=全部、1=启用、2=停用",
+        "越权扩权拦截：低权限子管理员不能创建/指派权限超集组，不能修改高权限目标，组管理员不能新增/编辑/删除权限超集组",
+        "operator/operator_group 七个 shell 页面均完成本地浏览器业务验证，无 pageerror/API 错误"
+      ],
+      "evidence": [
+        "tests/test_agent_operator_write_flow.py",
+        "tests/test_agent_operator_permissions.py",
+        "capture-evidence/local-verification/agent-operator-permissions-c4.json",
+        "capture-evidence/agent-operator-readonly-c4c/index.jsonl",
+        "capture-evidence/agent-operator-group-readonly-c4/index.jsonl",
+        "tools/verify_agent_operator_pages_c4.py",
+        "capture-evidence/local-verification/agent-operator-pages-c4/result.json"
+      ],
+      "note": "本地权限边界与写流程闭环；真实站写成功 schema 按工单纪律未执行写操作"
+    },
+    {
+      "end": "agent",
+      "api": "/Operator/EnableOperator",
+      "status": "permission_boundary_verified",
+      "coverage": [
+        "真实只读 schema 已取证：operator list/edit/login log 与 operator_group list/edit/add 权限目录",
+        "本地按 RSA Info 创建/改密，不明文落库；资料修改与管理员组映射分离",
+        "管理员组 PrivilegeId 使用真实 44-60 目录校验，组权限实时决定子管理员会话能力",
+        "停用/启用/解锁/重置绑定/删除及组增删改均有本地状态闭环",
+        "OperatorView/OperatorUpdate/OperatorLog 与 OperatorGroupView/OperatorGroupUpdate 分开拦截；越权返回 Status=2/未授权的操作且不改状态",
+        "浏览器验证子管理员 shell 权限降权、operator 页面可见、operator_group API 被拒绝",
+        "子管理员权限按所属组实时推导；重复登录/手动退出按真实 operator 日志语义闭合",
+        "operator list 状态筛选对齐前端契约：0=全部、1=启用、2=停用",
+        "越权扩权拦截：低权限子管理员不能创建/指派权限超集组，不能修改高权限目标，组管理员不能新增/编辑/删除权限超集组",
+        "operator/operator_group 七个 shell 页面均完成本地浏览器业务验证，无 pageerror/API 错误"
+      ],
+      "evidence": [
+        "tests/test_agent_operator_write_flow.py",
+        "tests/test_agent_operator_permissions.py",
+        "capture-evidence/local-verification/agent-operator-permissions-c4.json",
+        "capture-evidence/agent-operator-readonly-c4c/index.jsonl",
+        "capture-evidence/agent-operator-group-readonly-c4/index.jsonl",
+        "tools/verify_agent_operator_pages_c4.py",
+        "capture-evidence/local-verification/agent-operator-pages-c4/result.json"
+      ],
+      "note": "本地权限边界与写流程闭环；真实站写成功 schema 按工单纪律未执行写操作"
+    },
+    {
+      "end": "agent",
+      "api": "/Operator/ResetMemberBindingIp",
+      "status": "permission_boundary_verified",
+      "coverage": [
+        "真实只读 schema 已取证：operator list/edit/login log 与 operator_group list/edit/add 权限目录",
+        "本地按 RSA Info 创建/改密，不明文落库；资料修改与管理员组映射分离",
+        "管理员组 PrivilegeId 使用真实 44-60 目录校验，组权限实时决定子管理员会话能力",
+        "停用/启用/解锁/重置绑定/删除及组增删改均有本地状态闭环",
+        "OperatorView/OperatorUpdate/OperatorLog 与 OperatorGroupView/OperatorGroupUpdate 分开拦截；越权返回 Status=2/未授权的操作且不改状态",
+        "浏览器验证子管理员 shell 权限降权、operator 页面可见、operator_group API 被拒绝",
+        "子管理员权限按所属组实时推导；重复登录/手动退出按真实 operator 日志语义闭合",
+        "operator list 状态筛选对齐前端契约：0=全部、1=启用、2=停用",
+        "越权扩权拦截：低权限子管理员不能创建/指派权限超集组，不能修改高权限目标，组管理员不能新增/编辑/删除权限超集组",
+        "operator/operator_group 七个 shell 页面均完成本地浏览器业务验证，无 pageerror/API 错误"
+      ],
+      "evidence": [
+        "tests/test_agent_operator_write_flow.py",
+        "tests/test_agent_operator_permissions.py",
+        "capture-evidence/local-verification/agent-operator-permissions-c4.json",
+        "capture-evidence/agent-operator-readonly-c4c/index.jsonl",
+        "capture-evidence/agent-operator-group-readonly-c4/index.jsonl",
+        "tools/verify_agent_operator_pages_c4.py",
+        "capture-evidence/local-verification/agent-operator-pages-c4/result.json"
+      ],
+      "note": "本地权限边界与写流程闭环；真实站写成功 schema 按工单纪律未执行写操作"
+    },
+    {
+      "end": "agent",
+      "api": "/Operator/ResetMemberBindingOtp",
+      "status": "permission_boundary_verified",
+      "coverage": [
+        "真实只读 schema 已取证：operator list/edit/login log 与 operator_group list/edit/add 权限目录",
+        "本地按 RSA Info 创建/改密，不明文落库；资料修改与管理员组映射分离",
+        "管理员组 PrivilegeId 使用真实 44-60 目录校验，组权限实时决定子管理员会话能力",
+        "停用/启用/解锁/重置绑定/删除及组增删改均有本地状态闭环",
+        "OperatorView/OperatorUpdate/OperatorLog 与 OperatorGroupView/OperatorGroupUpdate 分开拦截；越权返回 Status=2/未授权的操作且不改状态",
+        "浏览器验证子管理员 shell 权限降权、operator 页面可见、operator_group API 被拒绝",
+        "子管理员权限按所属组实时推导；重复登录/手动退出按真实 operator 日志语义闭合",
+        "operator list 状态筛选对齐前端契约：0=全部、1=启用、2=停用",
+        "越权扩权拦截：低权限子管理员不能创建/指派权限超集组，不能修改高权限目标，组管理员不能新增/编辑/删除权限超集组",
+        "operator/operator_group 七个 shell 页面均完成本地浏览器业务验证，无 pageerror/API 错误"
+      ],
+      "evidence": [
+        "tests/test_agent_operator_write_flow.py",
+        "tests/test_agent_operator_permissions.py",
+        "capture-evidence/local-verification/agent-operator-permissions-c4.json",
+        "capture-evidence/agent-operator-readonly-c4c/index.jsonl",
+        "capture-evidence/agent-operator-group-readonly-c4/index.jsonl",
+        "tools/verify_agent_operator_pages_c4.py",
+        "capture-evidence/local-verification/agent-operator-pages-c4/result.json"
+      ],
+      "note": "本地权限边界与写流程闭环；真实站写成功 schema 按工单纪律未执行写操作"
+    },
+    {
+      "end": "agent",
+      "api": "/Operator/UnlockOperator",
+      "status": "permission_boundary_verified",
+      "coverage": [
+        "真实只读 schema 已取证：operator list/edit/login log 与 operator_group list/edit/add 权限目录",
+        "本地按 RSA Info 创建/改密，不明文落库；资料修改与管理员组映射分离",
+        "管理员组 PrivilegeId 使用真实 44-60 目录校验，组权限实时决定子管理员会话能力",
+        "停用/启用/解锁/重置绑定/删除及组增删改均有本地状态闭环",
+        "OperatorView/OperatorUpdate/OperatorLog 与 OperatorGroupView/OperatorGroupUpdate 分开拦截；越权返回 Status=2/未授权的操作且不改状态",
+        "浏览器验证子管理员 shell 权限降权、operator 页面可见、operator_group API 被拒绝",
+        "子管理员权限按所属组实时推导；重复登录/手动退出按真实 operator 日志语义闭合",
+        "operator list 状态筛选对齐前端契约：0=全部、1=启用、2=停用",
+        "越权扩权拦截：低权限子管理员不能创建/指派权限超集组，不能修改高权限目标，组管理员不能新增/编辑/删除权限超集组",
+        "operator/operator_group 七个 shell 页面均完成本地浏览器业务验证，无 pageerror/API 错误"
+      ],
+      "evidence": [
+        "tests/test_agent_operator_write_flow.py",
+        "tests/test_agent_operator_permissions.py",
+        "capture-evidence/local-verification/agent-operator-permissions-c4.json",
+        "capture-evidence/agent-operator-readonly-c4c/index.jsonl",
+        "capture-evidence/agent-operator-group-readonly-c4/index.jsonl",
+        "tools/verify_agent_operator_pages_c4.py",
+        "capture-evidence/local-verification/agent-operator-pages-c4/result.json"
+      ],
+      "note": "本地权限边界与写流程闭环；真实站写成功 schema 按工单纪律未执行写操作"
+    },
+    {
+      "end": "agent",
+      "api": "/Operator/UpdateOperatorGroupMapping",
+      "status": "permission_boundary_verified",
+      "coverage": [
+        "真实只读 schema 已取证：operator list/edit/login log 与 operator_group list/edit/add 权限目录",
+        "本地按 RSA Info 创建/改密，不明文落库；资料修改与管理员组映射分离",
+        "管理员组 PrivilegeId 使用真实 44-60 目录校验，组权限实时决定子管理员会话能力",
+        "停用/启用/解锁/重置绑定/删除及组增删改均有本地状态闭环",
+        "OperatorView/OperatorUpdate/OperatorLog 与 OperatorGroupView/OperatorGroupUpdate 分开拦截；越权返回 Status=2/未授权的操作且不改状态",
+        "浏览器验证子管理员 shell 权限降权、operator 页面可见、operator_group API 被拒绝",
+        "子管理员权限按所属组实时推导；重复登录/手动退出按真实 operator 日志语义闭合",
+        "operator list 状态筛选对齐前端契约：0=全部、1=启用、2=停用",
+        "越权扩权拦截：低权限子管理员不能创建/指派权限超集组，不能修改高权限目标，组管理员不能新增/编辑/删除权限超集组",
+        "operator/operator_group 七个 shell 页面均完成本地浏览器业务验证，无 pageerror/API 错误"
+      ],
+      "evidence": [
+        "tests/test_agent_operator_write_flow.py",
+        "tests/test_agent_operator_permissions.py",
+        "capture-evidence/local-verification/agent-operator-permissions-c4.json",
+        "capture-evidence/agent-operator-readonly-c4c/index.jsonl",
+        "capture-evidence/agent-operator-group-readonly-c4/index.jsonl",
+        "tools/verify_agent_operator_pages_c4.py",
+        "capture-evidence/local-verification/agent-operator-pages-c4/result.json"
+      ],
+      "note": "本地权限边界与写流程闭环；真实站写成功 schema 按工单纪律未执行写操作"
+    },
+    {
+      "end": "agent",
+      "api": "/Member/ChangePassword",
+      "status": "local_write_flow_verified",
+      "coverage": [
+        "错误旧密码 Status=2 且状态不变",
+        "正确旧密码成功轮换 PasswordHash，不明文落库",
+        "shell password 页面浏览器表单闭环"
+      ],
+      "evidence": [
+        "tests/test_agent_personal_security_c7.py",
+        "tools/verify_agent_personal_security_c7.py",
+        "capture-evidence/local-verification/agent-c7-personal-security/result.json"
+      ],
+      "note": "C7 本地业务闭环；真实站写成功 schema 未取证。"
+    },
+    {
+      "end": "agent",
+      "api": "/Member/SetSafeCode",
+      "status": "local_write_flow_verified",
+      "coverage": [
+        "Status=8 后设置安全码成功",
+        "RSA InfoS 解密失败不变异",
+        "设置后只保存 SafeCodeHash 并进入 Status=7 校验态"
+      ],
+      "evidence": [
+        "tests/test_agent_personal_security_c7.py",
+        "tools/verify_agent_personal_security_c7.py",
+        "capture-evidence/local-verification/agent-c7-personal-security/result.json"
+      ],
+      "note": "C7 本地业务闭环；真实站写成功 schema 未取证。"
+    },
+    {
+      "end": "agent",
+      "api": "/Member/SkipSafeCode",
+      "status": "local_write_flow_verified",
+      "coverage": [
+        "未设置安全码时“略过”持久化 SafeCodeSkipped",
+        "跳过后写操作不再要求安全码",
+        "单测覆盖失败不变异"
+      ],
+      "evidence": [
+        "tests/test_agent_personal_security_c7.py",
+        "tools/verify_agent_personal_security_c7.py",
+        "capture-evidence/local-verification/agent-c7-personal-security/result.json"
+      ],
+      "note": "C7 本地业务闭环；真实站写成功 schema 未取证。"
+    },
+    {
+      "end": "agent",
+      "api": "/Member/AddMemberBindingIps",
+      "status": "local_write_flow_verified",
+      "coverage": [
+        "securityInfo 弹窗新增合法 IP 成功",
+        "非法 IP/超过上限失败不变异",
+        "agent iframe 到 shell 事件链路浏览器闭环"
+      ],
+      "evidence": [
+        "tests/test_agent_personal_security_c7.py",
+        "tools/verify_agent_personal_security_c7.py",
+        "capture-evidence/local-verification/agent-c7-personal-security/result.json"
+      ],
+      "note": "C7 本地业务闭环；真实站写成功 schema 未取证。"
+    },
+    {
+      "end": "agent",
+      "api": "/Member/DeleteMemberBindingIp",
+      "status": "local_write_flow_verified",
+      "coverage": [
+        "securityInfo 弹窗删除已绑定 IP 成功",
+        "不存在 IP 失败不变异",
+        "agent iframe 到 shell 事件链路浏览器闭环"
+      ],
+      "evidence": [
+        "tests/test_agent_personal_security_c7.py",
+        "tools/verify_agent_personal_security_c7.py",
+        "capture-evidence/local-verification/agent-c7-personal-security/result.json"
+      ],
+      "note": "C7 本地业务闭环；真实站写成功 schema 未取证。"
+    },
+    {
+      "end": "agent",
+      "api": "/Member/ResetSafeCode",
+      "status": "local_write_flow_verified",
+      "coverage": [
+        "裸调用返回 Status=7 且不重置目标",
+        "错误安全码 Status=2 且不重置目标",
+        "当前代理安全码正确时清除目标 SafeCodeHash/IsSafeCode",
+        "单测覆盖 memberId 路由斜杠兼容"
+      ],
+      "evidence": [
+        "tests/test_agent_personal_security_c7.py",
+        "tools/verify_agent_personal_security_c7.py",
+        "capture-evidence/local-verification/agent-c7-personal-security/result.json"
+      ],
+      "note": "C7 本地业务闭环；真实站写成功 schema 未取证。"
+    },
+    {
+      "end": "member",
+      "api": "/Member/SkipOtp",
+      "status": "real_and_local_write_flow_verified",
+      "coverage": [
+        "真实会员端两次“暂不绑订”后 SkipOtp 返回 {\"Data\":null,\"Status\":1}",
+        "真实后续不是直接自定义账号，而是进入 GetAgreement；本地状态机已复刻"
+      ],
+      "evidence": [
+        "capture-evidence/member11-first-init-20261209/maps/skipotp-taps.json",
+        "capture-evidence/member11-contract-20261209/contract-summary.json",
+        "capture-evidence/local-verification/member11-chain-browser/result.json"
+      ],
+      "note": "真实站写成功 + 本地浏览器初始化链闭环"
+    },
+    {
+      "end": "member",
+      "api": "/Member/SetCustomAccount",
+      "status": "real_and_local_write_flow_verified",
+      "coverage": [
+        "真实会员端自定义账号 zk26402076 设置成功，SetCustomAccount 仅提交 Info",
+        "真实契约 Info 顺序 customAccount,newPassword,oldPassword；随后可用自定义账号登录会员端",
+        "本地浏览器完成 BindOtp→Agreement→CustomAccount→App/Index 后继续下注"
+      ],
+      "evidence": [
+        "capture-evidence/member11-init-finish-20261209/maps/setcustom11-taps-parsed.json",
+        "capture-evidence/member11-contract-20261209/contract-summary.json",
+        "tests/test_member11_chain.py",
+        "capture-evidence/local-verification/member11-chain-browser/result.json"
+      ],
+      "note": "真实站写成功 + 本地初始化/下注联动闭环"
+    },
+    {
+      "end": "agent",
+      "api": "/Member/GetLowerMember",
+      "status": "real_and_local_write_flow_verified",
+      "coverage": [
+        "真实选择上级 Level2 返回当前代理 zzk688/MemberId=4327465，并提供“新增直属会员”链接",
+        "本地按动态账户体系复刻 parent selector 数据源"
+      ],
+      "evidence": [
+        "capture-evidence/member11-create-rw-20261209/maps/parent-level2-rows.json",
+        "capture-evidence/member11-contract-20261209/contract-summary.json",
+        "tests/test_member11_chain.py"
+      ],
+      "note": "虽非写端点，但它是 Level11 开户写链必要前置契约"
+    },
+    {
+      "end": "member",
+      "api": "/Member/AcceptAgreement",
+      "status": "real_and_local_write_flow_verified",
+      "coverage": [
+        "真实会员端 AcceptAgreement 为 GET，响应精确为 {\"Data\":null,\"Status\":1}",
+        "本地浏览器链已验证跳过后首次重登仍经 GetAgreement，同意后进入 App/Index"
+      ],
+      "evidence": [
+        "capture-evidence/member11-init-finish-20261209/index.jsonl",
+        "capture-evidence/member11-contract-20261209/contract-summary.json",
+        "capture-evidence/local-verification/member11-chain-browser/result.json"
+      ],
+      "note": "真实站写成功 + 本地初始化链闭环"
+    },
+    {
+      "end": "agent",
+      "api": "(cross-cutting) safe-code two-stage guard",
+      "status": "local_write_flow_verified",
+      "coverage": [
+        "45 个前端契约 gated 端点统一拦截：裸写 7/8、错误码 2 不变异、正确码放行",
+        "UpdateMemberSetting 族 Status=8→设置→7→重试成功浏览器闭环",
+        "SubCompany 族 Status=7→usesafepassword→成功浏览器闭环",
+        "非 gated 对照（绑定IP）直连成功无弹窗",
+        "Global.UseSafePassword 前端主动分支置位验证"
+      ],
+      "evidence": [
+        "tests/test_agent_safe_code_f7.py",
+        "tools/verify_agent_safe_code_f7.py",
+        "capture-evidence/local-verification/agent-f7-safe-code/result.json"
+      ],
+      "note": "统一状态机复现；不代表各端点业务逻辑已验收。真实站写成功 schema 未取证。"
+    }
+  ],
+  "c4_operator_pages_verified_at": "2026-12-09 03:20:00"
+}

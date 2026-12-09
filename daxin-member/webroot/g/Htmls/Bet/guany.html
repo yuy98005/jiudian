@@ -1,0 +1,77 @@
+<div class="module">
+    <div name="module" id="bet" class="bet pk10  {{if !Data.Status}}handicap-closed{{/if}}" use="Bet/bet">
+        {{var noShow = false}}
+        {{if noShow}}
+        未开盘
+        {{else}}
+        <div id="bd_periodinfo">
+            {{include 'tpl_periodinfo'}}
+        </div>
+
+        <div id="bd_historyresult" class="hide">
+            {{include 'tpl_historyresult'}}
+        </div>
+        <div class="bd" id="bd_bet">
+            <form autocomplete="off">
+                <div class="hdd">
+                    {{include 'tpl_preset'}}
+                </div>
+                <div class="bdd">
+                    <div class="s_4_2_1_1 mt10">
+                        {{each Data.OddsData as item i}}
+                            <div class="betgroup">
+                                <div class="bg bg-layer1">冠亚和 (冠军车号 + 亚军车号 = 和)</div>
+                                <div class="t">
+                                    <span class="name">号码</span>
+                                    <span class="odds">赔率</span>
+                                    <span class="stake">下注金额</span>
+                                    <span class="name">号码</span>
+                                    <span class="odds">赔率</span>
+                                    <span class="stake">下注金额</span>
+                                    <span class="name">号码</span>
+                                    <span class="odds">赔率</span>
+                                    <span class="stake">下注金额</span>
+                                    <span class="name">号码</span>
+                                    <span class="odds">赔率</span>
+                                    <span class="stake">下注金额</span>
+                                </div>
+                                {{each item as _item j}}
+                                    <div class="item {{if _item.IsPaused == 1}}status-stop{{/if}}" id="{{_item.BetNo}}" tabindex="-1">
+                                        <span class="name">{{#_item.BetNo | format_sufname}}</span>
+                                        <span class="odds"><span class="status1">{{_item.Odds}}</span><span class="status0">封盘</span></span>
+                                        <span class="stake">
+                                            <input type="text" class="item-betmoney" name="item-betmoney{{i}}_{{j}}" positivedigits="true" {{if !Data.Status || _item.IsPaused == 1}} disabled{{/if}}>
+                                        </span>
+                                    </div>
+                                    {{if j == 16}}
+                                        {{arr = [1,1,1]}}
+                                        {{each arr}}
+                                            <div class="item" name="empty" tabindex="-1">
+                                                <span class="name"></span>
+                                                <span class="odds"></span>
+                                                <span class="stake">
+                                                
+                                                </span>
+                                            </div>
+                                        {{/each}}
+                                    {{/if}}
+                                {{/each}}
+                            </div>
+                        {{/each}}
+                    </div>
+                </div>
+                {{include 'tpl_orderconfirm'}}
+            </form>
+            <div id="bd_historymodel">
+                {{include 'tpl_historymodel'}}
+            </div>
+        </div>
+        {{/if}}
+    </div>
+    <div id="bd_dragon">
+        {{if noShow }}
+        {{else}}
+            {{include 'tpl_dragon'}}
+        {{/if}}
+    </div>
+</div>

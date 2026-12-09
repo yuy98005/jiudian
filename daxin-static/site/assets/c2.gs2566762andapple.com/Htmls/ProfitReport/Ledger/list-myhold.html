@@ -1,0 +1,84 @@
+﻿<div class="m5">
+    <div name="module" id="report" class="report list" use="ProfitReport/report">
+        {{if Data.PathInfo}}
+            <div class="mb10">
+                {{Data.PathInfo.ReportName}}
+                {{each Data.PathInfo.NodeList as item i}}
+                    -
+                    {{item.NodeLevel | format_level_name}} [
+                        {{if item.IsLink}}
+                            <a href="javascript:///" class="fn-view-myhold" param='{"parentid":{{item.NodeId}},"childtype":{{item.ChildType}},"childlevel":"{{Data.NodeLevel}}","startDate":"{{Param.start}}","endDate":"{{Param.end}}"{{if i==0}},"SourceBackendId":0{{/if}}}'>{{item.NodeName}}</a>
+                        {{else}}
+                            {{item.NodeName}}
+                        {{/if}}
+                    ]
+                {{/each}}
+                {{Param.startDate}}
+                -
+                {{Param.endDate}}
+                <input type="button" class="btn fn-path-back" name="report" value="返回" />
+            </div>
+        {{/if}}
+        {{var LowerLevel = Data.ChildLevel}}
+        <table class="t-1 tr">
+            <thead>
+                <tr class="bg1">
+                    <td>序号</td>
+                    <td>{{Data.ChildLevel | format_level_name}}</td>
+                    <td>名称</td>
+                    <td>注数</td>
+                    <td>下注金额</td>
+                    <td>会员奖金</td>
+                    <td>会员退水</td>
+                    <td>会员盈亏</td>
+                    <td>我的占成%</td>
+                    <td>我的占成</td>
+                    {{if Data.IsOddsDiff}}
+                        <td>{{Data.ParentLevel | format_level_name}}赔率差</td>
+                    {{/if}}
+                    <td>我的盈亏</td>
+                </tr>
+            </thead>
+            <tbody class="bold hover">
+                {{if !Data.DataList || Data.DataList.length == 0}}
+                <tr>
+                    <td colspan="20" class="tc">暂无数据</td>
+                </tr>
+                {{else}}
+                    {{var len = Data.DataList.length;}}
+                    {{each Data.DataList as item i}}
+                    {{var hideSell = (item.ChildType==3);}}
+                    {{var hideLast = (i>=len-2);}}
+                    {{var hideSellAndLast = (hideSell || hideLast)}}
+                    {{if i>=len-2}}
+                    {{var showName=(i==len-1) ? "总计" : "小计" }}
+                    {{else}}
+                    {{var showName = item.ChildNickname }}
+                    {{/if}}
+                    <tr class="{{if i + 1 >= len-1}}bg-gray{{/if}}">
+                        <td>
+                            {{i < Data.DataList.length - 2? (Data.PageIndex -1) * Data.PageSize + (i+1) : ''}}
+                        </td>
+                        <td>
+                            <a href="javascript:///" class="fn-view-myhold" param='{"parentid":{{item.ChildId}},"childtype":{{item.ChildType}},"childlevel":{{Data.ChildLevel}},"RecordCount":"{{item.BetCount}}"}'>{{item.ChildAccount}}</a>
+                        </td>
+                        <td>{{showName}}</td>
+                        <td>{{#item.BetCount | format_value_general}}</td>
+                        <td>{{#item.BetMoney | format_value_general}}</td>
+                        <td>{{#item.MemberResultMoney | format_value_general}}</td>
+                        <td>{{#item.MemberWaterMoney | format_value_general}}</td>
+                        <td>{{#item.MemberProfitMoney | format_value_general}}</td>
+                        <td>{{#item.ParentHoldMoneyRate | format_value_general:-2,hideLast}}</td>
+                        <td>{{#item.ParentHoldMoney | format_value_general}}</td>
+                        {{if Data.IsOddsDiff}}
+                        <td>{{#item.ParentOddsDiffMoney | format_value_general}}</td>
+                        {{/if}}
+                        <td>{{#item.ParentProfitMoney | format_value_general}}</td>
+                    </tr>
+                    {{/each}}
+                {{/if}}
+            </tbody>
+        </table>
+        <div id="myhold_pager" class="mt10 tc"></div>
+    </div>
+</div>

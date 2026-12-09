@@ -1,0 +1,63 @@
+{
+ "Data": {
+  "LimitDays": 45,
+  "Games": [
+   {
+    "GameId": 2001,
+    "GameName": "英国赛车",
+    "BalanceGroup": 1
+   },
+   {
+    "GameId": 2002,
+    "GameName": "英国极速赛车",
+    "BalanceGroup": 1
+   },
+   {
+    "GameId": 2003,
+    "GameName": "英国飞艇",
+    "BalanceGroup": 1
+   },
+   {
+    "GameId": 2102,
+    "GameName": "英国时时彩",
+    "BalanceGroup": 1
+   },
+   {
+    "GameId": 2103,
+    "GameName": "英国极速时时彩",
+    "BalanceGroup": 1
+   },
+   {
+    "GameId": 2202,
+    "GameName": "英国快乐彩",
+    "BalanceGroup": 1
+   },
+   {
+    "GameId": 2203,
+    "GameName": "英国极速快乐彩",
+    "BalanceGroup": 1
+   },
+   {
+    "GameId": 2300,
+    "GameName": "英国快三",
+    "BalanceGroup": 1
+   },
+   {
+    "GameId": 2301,
+    "GameName": "英国极速快三",
+    "BalanceGroup": 1
+   }
+  ],
+  "Last3Months": [
+   "2026/09",
+   "2026/10",
+   "2026/11"
+  ],
+  "IsTradingBackendFieldsVisible": false,
+  "IsEnabledOddsRecudeFieldsVisible": false,
+  "IsAllowHoldMoneyDiscountReport": false,
+  "IsTradingBackendCompany": false,
+  "EnabledProfitReportStatus": 0
+ },
+ "Status": 1
+}

@@ -1,0 +1,64 @@
+<div class="module">
+    <div name="module" id="bet" class="bet pk10 {{if !Data.Status}}handicap-closed{{/if}}" use="Bet/bet">
+        {{var noShow = false}}
+        {{if noShow}}
+        未开盘
+        {{else}}
+        <div id="bd_periodinfo">
+            {{include 'tpl_periodinfo'}}
+        </div>
+
+        <div id="bd_historyresult" class="hide">
+            {{include 'tpl_historyresult'}}
+        </div>
+
+        <div class="bd" id="bd_bet">
+            <form autocomplete="off">
+                <div class="hdd">
+                    {{include 'tpl_preset'}}
+                </div>
+                <div class="bdd">
+                    {{each Data.OddsData as item i}}
+                        {{if i == 0}}
+                            <div class="s_4_2_1_1 mt10">
+                        {{else if i == 1}}
+                            <div class="s_5_1_1 mt10">
+                        {{/if}}
+                        <div class="betgroup">
+                            {{if i == 0}}
+                                <div class="bg">冠亚和</div>
+                            {{else}}
+                                <div class="bg">{{item[0].BetNo | format_prename}}</div>    
+                            {{/if}}
+                            
+                            {{each item as _item j}}
+                            <div class="item {{if _item.IsPaused == 1}}status-stop{{/if}}" id="{{_item.BetNo}}" tabindex="-1">
+                                <span class="name">{{#_item.BetNo | format_sufname:1}}</span>
+                                <span class="odds"><span class="status1">{{_item.Odds}}</span><span class="status0">封盘</span></span>
+                                <span class="stake">
+                                    <input type="text" class="item-betmoney" name="item-betmoney{{i}}_{{j}}" positivedigits="true" {{if !Data.Status || _item.IsPaused == 1}} disabled{{/if}}>
+                                </span>
+                            </div>
+                            {{/each}}
+                        {{if i == 0 || i == 10}}
+                            </div>
+                        {{/if}}
+                    </div>
+                    {{/each}}
+                </div>
+                {{include 'tpl_orderconfirm'}}
+            </form>
+            <div id="bd_historymodel">
+                {{include 'tpl_historymodel'}}
+            </div>
+        </div>
+        {{/if}}
+    </div>
+    <div id="bd_dragon">
+        <!-- 有noshow的情况 -->
+        {{if noShow }}
+        {{else}}
+            {{include 'tpl_dragon'}}
+        {{/if}}
+    </div>
+</div>

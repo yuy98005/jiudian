@@ -1,0 +1,17 @@
+{
+ "Data": {
+  "MemberList": [
+   {
+    "MemberId": 2141,
+    "Account": "bh3577",
+    "MemberLevel": 1,
+    "Nickname": "526"
+   }
+  ],
+  "PageIndex": 1,
+  "PageSize": 20,
+  "RecordCount": 1,
+  "PageCount": 1
+ },
+ "Status": 1
+}

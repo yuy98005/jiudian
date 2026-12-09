@@ -1,0 +1,251 @@
+{
+ "Data": {
+  "Details": [
+   {
+    "Id": 12719,
+    "SubCompanyId": 2141,
+    "Account": "bb33bb",
+    "SystemName": "kk669",
+    "SafeCode": "wkk669",
+    "SafeCodeType": "1,2"
+   },
+   {
+    "Id": 17910,
+    "SubCompanyId": 2141,
+    "Account": "cv562",
+    "SystemName": "g752",
+    "SafeCode": "gf7788",
+    "SafeCodeType": "1,2"
+   },
+   {
+    "Id": 17911,
+    "SubCompanyId": 2141,
+    "Account": "fc542",
+    "SystemName": "ggh",
+    "SafeCode": "ss6790",
+    "SafeCodeType": "1,2"
+   },
+   {
+    "Id": 17912,
+    "SubCompanyId": 2141,
+    "Account": "fg2861",
+    "SystemName": "gh",
+    "SafeCode": "zx5655",
+    "SafeCodeType": "1,2"
+   },
+   {
+    "Id": 17913,
+    "SubCompanyId": 2141,
+    "Account": "fg5536",
+    "SystemName": "kgc",
+    "SafeCode": "gv5154",
+    "SafeCodeType": "1,2"
+   },
+   {
+    "Id": 17914,
+    "SubCompanyId": 2141,
+    "Account": "fg5655",
+    "SystemName": "gh22",
+    "SafeCode": "zs1178",
+    "SafeCodeType": "1,2"
+   },
+   {
+    "Id": 17915,
+    "SubCompanyId": 2141,
+    "Account": "fg5666",
+    "SystemName": "ggj",
+    "SafeCode": "ssa779",
+    "SafeCodeType": "1,2"
+   },
+   {
+    "Id": 17916,
+    "SubCompanyId": 2141,
+    "Account": "gf563",
+    "SystemName": "ggs",
+    "SafeCode": "ccg799",
+    "SafeCodeType": "1,2"
+   },
+   {
+    "Id": 18229,
+    "SubCompanyId": 2141,
+    "Account": "gfc667",
+    "SystemName": "hgs76",
+    "SafeCode": "ggv556",
+    "SafeCodeType": "1,2"
+   },
+   {
+    "Id": 18223,
+    "SubCompanyId": 2141,
+    "Account": "gg6527",
+    "SystemName": "bn77",
+    "SafeCode": "gg6527",
+    "SafeCodeType": "1,2"
+   },
+   {
+    "Id": 18123,
+    "SubCompanyId": 2141,
+    "Account": "gh27663",
+    "SystemName": "k866",
+    "SafeCode": "ff1111",
+    "SafeCodeType": "1,2"
+   },
+   {
+    "Id": 17917,
+    "SubCompanyId": 2141,
+    "Account": "gh3755",
+    "SystemName": "ygs",
+    "SafeCode": "hcc679",
+    "SafeCodeType": "1,2"
+   },
+   {
+    "Id": 17918,
+    "SubCompanyId": 2141,
+    "Account": "gh6555",
+    "SystemName": "gsg",
+    "SafeCode": "xxc790",
+    "SafeCodeType": "1,2"
+   },
+   {
+    "Id": 17919,
+    "SubCompanyId": 2141,
+    "Account": "gh6737",
+    "SystemName": "ggi",
+    "SafeCode": "hhg233",
+    "SafeCodeType": "1,2"
+   },
+   {
+    "Id": 17920,
+    "SubCompanyId": 2141,
+    "Account": "gh6892",
+    "SystemName": "ghg",
+    "SafeCode": "hhj323",
+    "SafeCodeType": "1,2"
+   },
+   {
+    "Id": 18163,
+    "SubCompanyId": 2141,
+    "Account": "gh9627",
+    "SystemName": "dj977",
+    "SafeCode": "gvb567",
+    "SafeCodeType": "1,2"
+   },
+   {
+    "Id": 18030,
+    "SubCompanyId": 2141,
+    "Account": "ghz254",
+    "SystemName": "hbb83",
+    "SafeCode": "ghj667",
+    "SafeCodeType": "1,2"
+   },
+   {
+    "Id": 17921,
+    "SubCompanyId": 2141,
+    "Account": "go7800",
+    "SystemName": "hjj",
+    "SafeCode": "kky447",
+    "SafeCodeType": "1,2"
+   },
+   {
+    "Id": 17922,
+    "SubCompanyId": 2141,
+    "Account": "gv5655",
+    "SystemName": "gvb",
+    "SafeCode": "ssa333",
+    "SafeCodeType": "1,2"
+   },
+   {
+    "Id": 17923,
+    "SubCompanyId": 2141,
+    "Account": "hg667",
+    "SystemName": "hdh",
+    "SafeCode": "vvb799",
+    "SafeCodeType": "1,2"
+   },
+   {
+    "Id": 17924,
+    "SubCompanyId": 2141,
+    "Account": "hjj6677",
+    "SystemName": "dcc",
+    "SafeCode": "cdd736",
+    "SafeCodeType": "1,2"
+   },
+   {
+    "Id": 17944,
+    "SubCompanyId": 2141,
+    "Account": "jjkk801",
+    "SystemName": "CAB",
+    "SafeCode": "aa22aa",
+    "SafeCodeType": "1,2"
+   },
+   {
+    "Id": 17945,
+    "SubCompanyId": 2141,
+    "Account": "jjkk801a",
+    "SystemName": "JBL",
+    "SafeCode": "333jjj",
+    "SafeCodeType": "1,2"
+   },
+   {
+    "Id": 17948,
+    "SubCompanyId": 2141,
+    "Account": "jjkk802",
+    "SystemName": "F11.",
+    "SafeCode": "kkk147",
+    "SafeCodeType": "1,2"
+   },
+   {
+    "Id": 17949,
+    "SubCompanyId": 2141,
+    "Account": "jjkk802a",
+    "SystemName": "ajhk",
+    "SafeCode": "nba774",
+    "SafeCodeType": "1,2"
+   },
+   {
+    "Id": 17950,
+    "SubCompanyId": 2141,
+    "Account": "jjkk802b",
+    "SystemName": "T89",
+    "SafeCode": "258eer",
+    "SafeCodeType": "1,2"
+   },
+   {
+    "Id": 17962,
+    "SubCompanyId": 2141,
+    "Account": "jjkk802c",
+    "SystemName": "lg.",
+    "SafeCode": "11cc11",
+    "SafeCodeType": "1,2"
+   },
+   {
+    "Id": 17976,
+    "SubCompanyId": 2141,
+    "Account": "jjkk802d",
+    "SystemName": "信达",
+    "SafeCode": "pp58pp",
+    "SafeCodeType": "1,2"
+   },
+   {
+    "Id": 18008,
+    "SubCompanyId": 2141,
+    "Account": "jjkk802e",
+    "SystemName": "dfa",
+    "SafeCode": "fafa44",
+    "SafeCodeType": "1,2"
+   },
+   {
+    "Id": 17951,
+    "SubCompanyId": 2141,
+    "Account": "jjkk803",
+    "SystemName": "awfe",
+    "SafeCode": "gg77kk",
+    "SafeCodeType": "1,2"
+   }
+  ],
+  "PageIndex": 1,
+  "PageSize": 30,
+  "RecordCount": 111,
+  "PageCount": 4
+ },
+ "Status": 1
+}

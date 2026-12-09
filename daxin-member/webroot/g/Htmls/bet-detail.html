@@ -1,0 +1,261 @@
+<div name="module" id="result" use="Result/betdetail" class="result m5">
+
+    <div class="hd">
+        <div class="fl">
+            <form autocomplete="off">
+                <label class="mr20"><input type="radio" name="betstatus" value="0" checked /> 更新成功</label>
+                <label><input type="radio" name="betstatus" value="1" /> 不成功</label>
+            </form>
+        </div>
+        <div class="fr">
+            <div id="page_betdetail"></div>
+        </div>
+        <div class="clearfix"></div>
+    </div>
+
+    <div class="game_list mt10" id="game_list">
+        {{each ENABLE_GAMES as item}}
+        <span id="{{item.GameId}}" class="item {{if GameId == item.GameId}}active{{/if}}">{{item.GameName}}</span>
+        {{/each}}
+    </div>
+    
+    <div class="bd mt5" id="tbody">
+    </div>
+
+</div>
+
+<script type="text/html" id="tpl_0">
+    <table class="t-1 tc">
+        <thead>
+            <tr class="bg1">
+                <th>注单号</th>
+                <th>时间</th>
+                <th>游戏</th>
+                {{var isCompetition = false}}
+                {{each Data.BetDetails as item i}}
+                {{if item.GameId >= 2600 && item.GameId < 2700 }}
+                {{isCompetition = true}}
+                {{/if}}
+                {{/each}}
+              
+                <th>玩法</th>
+                <th>投注选项</th>
+                <th>盘口</th>
+                <th>下注金额</th>
+                <th>退水(%)</th>
+                <th>可赢金额</th>
+                <th>下注状况</th>
+                {{var isSevenStar = false}}
+                {{each Data.BetDetails as item i}}
+                {{if item.GameId >= 2500 && item.GameId < 2600 }}
+                {{isSevenStar = true}}
+                {{/if}}
+                {{/each}}
+            </tr>
+        </thead>
+        <tbody class="hover" id="dataListTbody">
+            {{if !Data.BetDetails.length}}
+            <tr>
+                <td colspan="15" class="tc">暂无数据!</td>
+            </tr>
+            {{else}}
+            {{each Data.BetDetails as item i}}
+        <tr class="{{if item.IsCancel == 1}}cancel{{/if}} {{if item.OddsStatus}}bg-yellow {{/if}}" {{if item.PackageCount>0}} packagecount="{{item.PackageCount}}" {{/if}} serialno="{{item.SerialNo}}" periodno="{{item.PeriodNo}}" gameid="{{item.GameId}}" isprint="{{item.IsPrint}}">
+            <td>
+                {{if item.IsCancel == 1}}<del>{{/if}}
+                    {{if item.GameId >= 2500 && item.GameId < 2600 }}
+                        {{item.SerialNo}}
+                    {{else}}
+                        {{item.BetId}}
+                    {{/if}}
+                {{if item.IsCancel == 1}}</del>{{/if}}
+            </td>
+            <td>
+                {{if item.IsCancel == 1}}<del>{{item.BetTime}}</del>{{else}}{{item.BetTime}}{{/if}}
+            </td>
+            <td>
+                {{if item.IsCancel == 1}}<del>{{item.GameName}}</del><br /><del>{{isCompetition ? item.EventName : item.PeriodNo}}</del>{{else}}{{item.GameName}}<br />{{isCompetition ? item.EventName : item.PeriodNo}}{{/if}}
+            </td>
+         
+            <td>
+                {{if item.IsCancel == 1}}
+                    <del>{{item.MarketTypeName}}</del>
+                {{else}}
+                    {{item.MarketTypeName}}
+                {{/if}}
+            </td>
+            <td class="{{if item.PackageCount > 0}} openPackageDetail {{/if}}">
+                {{if item.OddsStr != null}}
+                    {{if item.IsCancel == 1}}
+                        <del><span class="blue">{{item.BetNoName}} </span>@<span class="bold red">{{item.OddsStr}}</span></del>
+                    {{else}}
+                        <span class="blue">{{item.BetNoName}} </span>@<span class="bold red">{{item.OddsStr}}</span>
+                    {{/if}}
+                {{else}}
+                    {{if item.IsCancel == 1}}
+                        <del><span class="blue">{{item.BetNoName}}</span>@<span class="bold red">{{item.Odds}}</span></del>
+                    {{else}}
+                        <span class="blue">{{item.BetNoName}}</span>@<span class="bold red">{{item.Odds}}</span>
+                    {{/if}}
+                {{/if}}
+
+                {{if item.OddsExtend}}
+                {{if item.IsCancel == 1}}
+                <del><br /><span class="blue">开两骰</span> @ <span class="bold red">{{item.OddsExtend.split(",")[0]}}</span></del>
+                <del><br /><span class="blue">开叄骰</span> @ <span class="bold red">{{item.OddsExtend.split(",")[1]}}</span></del>
+                {{else}}
+                <br /><span class="blue">开两骰</span> @ <span class="bold red">{{item.OddsExtend.split(",")[0]}}</span>
+                <br /><span class="blue">开叄骰</span> @ <span class="bold red">{{item.OddsExtend.split(",")[1]}}</span>
+                {{/if}}
+                {{/if}}
+            </td>
+            <td>
+                {{if item.IsCancel == 1}}<del>{{item.HandicapName}}</del>{{else}}{{item.HandicapName}}{{/if}}
+            </td>
+            <td>
+                {{if item.IsCancel == 1}}<del>{{item.BetMoney.toFixed1(3)}}</del>{{else}}{{item.BetMoney.toFixed1(3)}}{{/if}}
+            </td>
+            <td>
+                {{if item.IsCancel == 1}}<del>{{item.MemberReturnWaterRate.mul(100)}}%</del>{{else}}{{item.MemberReturnWaterRate.mul(100)}}%{{/if}}
+            </td>
+            <td>
+                {{if isSevenStar}}
+                    {{if item.IsCancel == 1}}<del>{{item.MemberResultMoneyPossible.toFixed(2)}}</del>{{else}}{{item.MemberResultMoneyPossible.toFixed(2)}}{{/if}}
+                {{else}}
+                    {{if item.IsCancel == 1}}<del>{{item.MemberProfitMoney.toFixed(2)}}</del>{{else}}{{item.MemberProfitMoney.toFixed(2)}}{{/if}}
+                {{/if}}
+            </td>
+            <td>
+                {{if item.IsCancel == 1}}
+                <del>
+                    {{if isSevenStar}}
+                        {{item.BetStatus}}
+                    {{else}}
+                        {{if item.BetStatus == 1}}已注销{{else}}{{item.FailReason}}{{/if}}
+                    {{/if}}
+                </del>
+                {{else}}
+                    {{if isSevenStar}}
+                        {{item.BetStatus}}
+                    {{else}}
+                        {{if item.BetStatus == 1}}已确定{{else}}{{item.FailReason}}{{/if}}
+                    {{/if}}
+                {{/if}}
+            </td>
+        </tr>
+            {{/each}}
+            {{/if}}
+        </tbody>
+        <tfoot>
+            <tr>
+                <td></td>
+                <td></td>
+                <td></td>
+                <td></td>
+                <td></td>
+                <td>总计</td>
+                <td>{{Data.TotalBetMoney}}</td>
+                <td></td>
+                <td>
+                    {{if isSevenStar}}
+                        {{Data.TotalMemberResultMoneyPossible}}
+                    {{else}}
+                        {{Data.TotalProfitMoney.toFixed(2)}}
+                    {{/if}}
+                </td>
+                <td></td>
+            </tr>
+        </tfoot>
+    </table>
+</script>
+
+<script type="text/html" id="tpl_1">
+    <table class="t-1 tc">
+        <thead>
+            <tr class="bg1">
+                <th>注单号</th>
+                <th>时间</th>
+                <th>游戏</th>
+                <th>玩法</th>
+                <th>投注选项</th>
+                <th>盘口</th>
+                <th>下注金额</th>
+                <th>原因</th>
+            </tr>
+        </thead>
+        <tbody class="hover">
+            {{if !Data.BetDetails.length}}
+            <tr>
+                <td colspan="15" class="tc">暂无数据!</td>
+            </tr>
+            {{else}}
+            {{each Data.BetDetails as item i}}
+            <tr>
+                <td>
+                    {{if item.GameId >= 2500 && item.GameId < 2600 }}
+                        {{item.SerialNo}}
+                    {{else}}
+                        {{item.BetId}}
+                    {{/if}}
+                </td>
+                <td>
+                    {{item.BetTime}}
+                </td>
+                <td>
+					{{item.GameName}}
+                </td>
+                <td>
+                    {{item.MarketTypeName}}
+                </td>
+                <td>
+                    <span class="blue">{{item.BetNoFullName}}</span> @ <span class="bold red">{{item.Odds}}</span>
+                </td>
+                <td>
+                    {{item.HandicapName}}
+                </td>
+                <td>
+                    {{item.BetMoney.toFixed1(3)}}
+                </td>
+                <td>
+                    {{if GameId >= 2500 && GameId < 2600}}
+                        -
+                    {{else}}
+                        {{item.FailReason}}
+                    {{/if}}
+                </td>
+            </tr>
+            {{/each}}
+            {{/if}}
+        </tbody>
+    </table>
+</script>
+
+<script type="text/html" id="tpl_serial">
+    <div class="serial_list m5">
+        <div class="bold">{{Data.BetNoName}} {{Data.ChildItem}}</div>
+        <div class="mt5 bold">
+            <span class="mr20">
+                组合数：<span class="red">{{Data.BetCount}}</span>
+            </span>
+            <span>
+                总金额：<span class="red">{{Data.TotalMoney}}</span>
+            </span>
+        </div>
+        <table class="t-1 mt5"><tr class="bg1"><td>组合清单</td></tr></table>
+        <div style="max-height:210px; overflow:auto">
+            <table class="t-1 tc">
+                {{each Data.ChildDatas as item i}}
+                {{if i % 5 == 0}}
+                <tr>
+                    {{/if}}
+                    <td>
+                        <span class="gray">{{item.BetNoName}}</span><br />
+                        {{item.ChildItem}}<br />
+                        ({{item.Odds}})<br />
+                        <span class="red">{{item.BetMoney.toFixed1(3)}}</span>
+                    </td>
+                    {{/each}}
+            </table>
+        </div>
+    </div>
+</script>

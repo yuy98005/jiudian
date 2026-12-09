@@ -1,0 +1,25 @@
+{
+  "Data": {
+  "GameName": "英国极速赛车",
+  "PeriodNo": 202612070610,
+  "Ball1": 5,
+  "Ball2": 2,
+  "Ball3": 4,
+  "Ball4": 8,
+  "Ball5": 3,
+  "Ball6": 6,
+  "Ball7": 7,
+  "Ball8": 1,
+  "Ball9": 9,
+  "Ball10": 10,
+  "SumValue": 7,
+  "BigSmall": "冠亚小",
+  "SingleDouble": "冠亚单",
+  "Code1DragonTiger": "虎",
+  "Code2DragonTiger": "虎",
+  "Code3DragonTiger": "龙",
+  "Code4DragonTiger": "龙",
+  "Code5DragonTiger": "虎"
+},
+  "Status": 1
+}

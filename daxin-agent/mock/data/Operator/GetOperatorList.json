@@ -1,0 +1,30 @@
+{
+ "Data": {
+  "MemberLevel": 2,
+  "Data": [
+   {
+    "MemberId": 4327790,
+    "Account": "zzkk68888",
+    "IsCustomAccount": true,
+    "OperatorName": "a a",
+    "HideDigits": 0,
+    "IsDisabled": false,
+    "IsLocked": false,
+    "IsOnline": true,
+    "IsBindingIp": false,
+    "IsBindingOtp": false,
+    "GroupName": "1",
+    "UpdatedTime": "2026-12-07 04:29:45",
+    "LastLoginTime": "2026-12-09 00:56:37",
+    "IsCanDelete": false,
+    "ViewCompany": null
+   }
+  ],
+  "IsCanUpdateViewCompany": false,
+  "PageIndex": 1,
+  "PageSize": 30,
+  "RecordCount": 1,
+  "PageCount": 1
+ },
+ "Status": 1
+}

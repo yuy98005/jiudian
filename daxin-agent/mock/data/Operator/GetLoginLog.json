@@ -1,0 +1,191 @@
+{
+ "Data": {
+  "Data": [
+   {
+    "LoginTime": "2026-12-09 00:56:37",
+    "ClientIp": "0.0.0.0",
+    "LogoutTime": "",
+    "LogoutReason": ""
+   },
+   {
+    "LoginTime": "2026-12-09 00:56:13",
+    "ClientIp": "0.0.0.0",
+    "LogoutTime": "2026-12-09 00:56:37",
+    "LogoutReason": "重复登录"
+   },
+   {
+    "LoginTime": "2026-12-09 00:49:18",
+    "ClientIp": "0.0.0.0",
+    "LogoutTime": "2026-12-09 00:50:03",
+    "LogoutReason": "手动退出"
+   },
+   {
+    "LoginTime": "2026-12-09 00:48:58",
+    "ClientIp": "0.0.0.0",
+    "LogoutTime": "2026-12-09 00:49:17",
+    "LogoutReason": "手动退出"
+   },
+   {
+    "LoginTime": "2026-12-09 00:47:19",
+    "ClientIp": "0.0.0.0",
+    "LogoutTime": "2026-12-09 00:47:50",
+    "LogoutReason": "手动退出"
+   },
+   {
+    "LoginTime": "2026-12-09 00:46:22",
+    "ClientIp": "0.0.0.0",
+    "LogoutTime": "2026-12-09 00:46:48",
+    "LogoutReason": "手动退出"
+   },
+   {
+    "LoginTime": "2026-12-09 00:43:31",
+    "ClientIp": "0.0.0.0",
+    "LogoutTime": "2026-12-09 00:44:46",
+    "LogoutReason": "手动退出"
+   },
+   {
+    "LoginTime": "2026-12-09 00:37:59",
+    "ClientIp": "0.0.0.0",
+    "LogoutTime": "2026-12-09 00:38:33",
+    "LogoutReason": "手动退出"
+   },
+   {
+    "LoginTime": "2026-12-09 00:35:28",
+    "ClientIp": "0.0.0.0",
+    "LogoutTime": "2026-12-09 00:36:02",
+    "LogoutReason": "手动退出"
+   },
+   {
+    "LoginTime": "2026-12-09 00:34:46",
+    "ClientIp": "0.0.0.0",
+    "LogoutTime": "2026-12-09 00:35:18",
+    "LogoutReason": "手动退出"
+   },
+   {
+    "LoginTime": "2026-12-09 00:34:24",
+    "ClientIp": "0.0.0.0",
+    "LogoutTime": "2026-12-09 00:34:46",
+    "LogoutReason": "重复登录"
+   },
+   {
+    "LoginTime": "2026-12-09 00:34:22",
+    "ClientIp": "0.0.0.0",
+    "LogoutTime": "2026-12-09 00:34:24",
+    "LogoutReason": "重复登录"
+   },
+   {
+    "LoginTime": "2026-12-08 23:35:30",
+    "ClientIp": "0.0.0.0",
+    "LogoutTime": "2026-12-08 23:40:45",
+    "LogoutReason": "手动退出"
+   },
+   {
+    "LoginTime": "2026-12-08 23:23:07",
+    "ClientIp": "0.0.0.0",
+    "LogoutTime": "2026-12-08 23:28:19",
+    "LogoutReason": "手动退出"
+   },
+   {
+    "LoginTime": "2026-12-08 23:16:10",
+    "ClientIp": "0.0.0.0",
+    "LogoutTime": "2026-12-08 23:23:07",
+    "LogoutReason": "重复登录"
+   },
+   {
+    "LoginTime": "2026-12-08 23:13:37",
+    "ClientIp": "0.0.0.0",
+    "LogoutTime": "2026-12-08 23:13:58",
+    "LogoutReason": "手动退出"
+   },
+   {
+    "LoginTime": "2026-12-08 23:11:55",
+    "ClientIp": "0.0.0.0",
+    "LogoutTime": "2026-12-08 23:12:24",
+    "LogoutReason": "手动退出"
+   },
+   {
+    "LoginTime": "2026-12-08 22:18:22",
+    "ClientIp": "0.0.0.0",
+    "LogoutTime": "2026-12-08 22:18:48",
+    "LogoutReason": "手动退出"
+   },
+   {
+    "LoginTime": "2026-12-08 21:42:27",
+    "ClientIp": "0.0.0.0",
+    "LogoutTime": "2026-12-08 21:43:36",
+    "LogoutReason": "手动退出"
+   },
+   {
+    "LoginTime": "2026-12-08 21:40:31",
+    "ClientIp": "0.0.0.0",
+    "LogoutTime": "2026-12-08 21:41:38",
+    "LogoutReason": "手动退出"
+   },
+   {
+    "LoginTime": "2026-12-08 21:37:23",
+    "ClientIp": "0.0.0.0",
+    "LogoutTime": "2026-12-08 21:38:01",
+    "LogoutReason": "手动退出"
+   },
+   {
+    "LoginTime": "2026-12-08 21:34:36",
+    "ClientIp": "0.0.0.0",
+    "LogoutTime": "2026-12-08 21:35:51",
+    "LogoutReason": "手动退出"
+   },
+   {
+    "LoginTime": "2026-12-08 21:31:12",
+    "ClientIp": "0.0.0.0",
+    "LogoutTime": "2026-12-08 21:32:28",
+    "LogoutReason": "手动退出"
+   },
+   {
+    "LoginTime": "2026-12-08 21:29:24",
+    "ClientIp": "0.0.0.0",
+    "LogoutTime": "2026-12-08 21:30:15",
+    "LogoutReason": "手动退出"
+   },
+   {
+    "LoginTime": "2026-12-08 21:07:30",
+    "ClientIp": "0.0.0.0",
+    "LogoutTime": "2026-12-08 21:08:02",
+    "LogoutReason": "手动退出"
+   },
+   {
+    "LoginTime": "2026-12-08 21:06:42",
+    "ClientIp": "0.0.0.0",
+    "LogoutTime": "2026-12-08 21:07:09",
+    "LogoutReason": "手动退出"
+   },
+   {
+    "LoginTime": "2026-12-08 20:39:12",
+    "ClientIp": "0.0.0.0",
+    "LogoutTime": "2026-12-08 20:39:43",
+    "LogoutReason": "手动退出"
+   },
+   {
+    "LoginTime": "2026-12-08 20:35:42",
+    "ClientIp": "0.0.0.0",
+    "LogoutTime": "2026-12-08 20:36:14",
+    "LogoutReason": "手动退出"
+   },
+   {
+    "LoginTime": "2026-12-08 20:28:36",
+    "ClientIp": "0.0.0.0",
+    "LogoutTime": "2026-12-08 20:29:01",
+    "LogoutReason": "手动退出"
+   },
+   {
+    "LoginTime": "2026-12-08 20:27:51",
+    "ClientIp": "0.0.0.0",
+    "LogoutTime": "2026-12-08 20:27:59",
+    "LogoutReason": "手动退出"
+   }
+  ],
+  "PageIndex": 1,
+  "PageSize": 30,
+  "RecordCount": 90,
+  "PageCount": 3
+ },
+ "Status": 1
+}

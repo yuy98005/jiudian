@@ -1,0 +1,240 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="X-UA-Compatible" content="ie=edge">
+    <title></title>
+    <link id="main_link" rel="stylesheet" href="/g/Styles/default.css?v=261028135748fzd">
+    <script type="text/javascript" src="/g/Scripts/App/Libs/jquery.js?v=261028140020fzd"></script>
+    <!--[if LTE IE 7]>
+        <script type="text/javascript" src="/g/Scripts/App/Libs/json2.js"></script>
+    <![endif]-->
+    <script type="text/javascript">
+       var arr_domain = location.hostname.split(".");
+
+        var SID = "(S(mock))";
+        var VERSION = "261028135746fzd";
+
+        if (location.href.indexOf("App/Status") === -1) {
+            var href = location.href;
+            href = href.indexOf('#') > -1 ? href.substring(0, href.indexOf('#')) : href;
+            parent.doc && parent.doc.triggerHandler("pageready", href);
+        }
+    </script>
+</head>
+<body>
+    
+<script type="text/javascript">
+    if (!window.parent.Global) {
+        window.parent.Global = {
+            Level: 3, LevelLimit: 10, IsSubAccount: false,
+            Privileges: {IsAllowAutoReduceOdds: 0, IsAllowSell: 1},
+            ENABLE_GAMES: [{GameId: 2001, GameName: "英国赛车", GameType: 1, BalanceGroup: 1, IsDisplay: true}],
+            SEVENSTAR_URLS: {}, TOKEN: "", Account: "mock", Nickname: "mock"
+        };
+    }
+</script>
+<script type="text/javascript">
+    var Global = {
+        GameId: 2202,
+        GameType: 3,
+        BalanceGroup: 1,
+        Level: 2,
+        Privileges: parent.Global.Privileges,
+
+        IsAllowAutoReduceOdds: 1,
+        IsAllowSell: 0,
+        IsIndividualOdds: 0,
+        IsAllowExtraMenu: 1,
+
+        UseSafePassword: false,
+        AccountListSwitchOpen: false,
+        ENABLE_GAMES: parent.Global.ENABLE_GAMES,
+        SEVENSTAR_URLS: parent.Global ? parent.Global.SEVENSTAR_URLS : window.opener.Global.SEVENSTAR_URLS,
+        TOKEN: parent.Global ? parent.Global.TOKEN : window.opener.Global.TOKEN
+    };
+</script>
+
+<div class="header hide" name="module" id="header" use="Common/header">
+</div>
+
+<div class="main" id="main">
+
+</div>
+
+<script type="text/html" id="tpl_periodinfo">
+    <div name="module" id="handicaptime" timespan="{{defaultTimespan || 10}}" {{if currentModule}} data-parent="{{currentModule}}" {{/if}} use="Monitor/handicap-time">
+        <div class="fl">
+            <span class="bold ml10 mr50">今日输嬴: <span class="bold  {{if Data.MainData.TodayProfit < 0}}red{{/if}}" id="TodayProfit">{{Data.MainData.TodayProfit | format_mathround}}</span> </span>
+
+            <span class="mr50">【<span class="green bold" id="PeriodId">{{Data.MainData.CurrentPeriod.PeriodNo}}</span>】 <span class="gray">期</span></span>
+
+            {{if !Data.is_sell_detail}}
+            <span class="bold  mr50"><span class="black">距离封盘:</span> <span class="blue" id="CloseTime"></span></span>
+            <span class="bold  mr50"><span class="black">距离开奖:</span> <span class="red" id="DrawTime"></span></span>
+            <span class="bd-sound">
+                <input type="button" value="提醒" class="btn fn-opensound">
+                <div id="sound" class="sound hide">
+                    <div class="sound-bd">
+                        <table class="t-1">
+                            <thead>
+                                <tr class="bg1">
+                                    <td colspan="3" class="tc">提醒音效</td>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>
+                                        <input type="radio" name="audio" value="0" />
+                                    </td>
+                                    <td>静音</td>
+                                    <td>&nbsp;</td>
+                                </tr>
+                                <tr>
+                                    <td>
+                                        <input type="radio" name="audio" value="1" />
+                                    </td>
+                                    <td>音效1</td>
+                                    <td>
+                                        <i class="ico ico-audio" value="1"></i>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td>
+                                        <input type="radio" name="audio" value="2" />
+                                    </td>
+                                    <td>音效2</td>
+                                    <td>
+                                        <i class="ico ico-audio" value="2"></i>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td>
+                                        <input type="radio" name="audio" value="3" />
+                                    </td>
+                                    <td>音效3</td>
+                                    <td>
+                                        <i class="ico ico-audio" value="3"></i>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td>
+                                        <input type="radio" name="audio" value="4" />
+                                    </td>
+                                    <td>音效4</td>
+                                    <td>
+                                        <i class="ico ico-audio" value="4"></i>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td>
+                                        <input type="radio" name="audio" value="5" />
+                                    </td>
+                                    <td>音效5</td>
+                                    <td>
+                                        <i class="ico ico-audio" value="5"></i>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td colspan="2">提醒时间</td>
+                                    <td>
+                                        <select id="remindtime">
+                                            <option value="10">封盘前10秒</option>
+                                            <option value="20">封盘前20秒</option>
+                                            <option value="30">封盘前30秒</option>
+                                            <option value="60">封盘前60秒</option>
+                                            <option value="90">封盘前90秒</option>
+                                            <option value="120">封盘前120秒</option>
+                                            <option value="180">封盘前180秒</option>
+                                        </select>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td colspan="3" class="tc">
+                                        <input type="button" value="更新" class="fn-update" />
+                                        <input type="button" value="关闭" class="fn-close" />
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </span>
+            {{/if}}
+        </div>
+        <div class="fr">
+
+            {{if !Data.is_sell_detail}}
+            <span class="mr10 bold">【<span class="blue">{{Data.PrevPeriod.PeriodNo}}</span>】<span class="gray">期</span></span>
+            <span>
+                开奖号码：
+                {{each Data.PrevPeriod.DrawNumber as item i}}
+                {{if i < 10}}
+                <i class="ball-klsf ball-{{item}}"></i>
+                {{/if}}
+                {{/each}}
+            </span>
+            {{/if}}
+        </div>
+        <div class="clearfix"></div>
+    </div>
+</script>
+
+<script type="text/html" id="oddslog_record_types">
+    <select id="RecordType">
+        <option value="1">赔率变化</option>
+        <option value="2">停押记录</option>
+        <option value="3">账号管理</option>
+        <option value="4">开关盘记录</option>
+        <option value="5">开奖结果</option>
+        <option value="6">系统设定</option>
+        
+        <option value="9">快速调赔</option>
+    </select>
+</script>
+
+<script type="text/html" id="tpl_safepassword">
+    <div class="module m5">
+        <div name="module" id="usesafepassword" use="Setting/usesafepassword">
+            <form autocomplete="off">
+                <table class="t-1">
+                    <thead>
+                        <tr class="bg1"><td colspan="2">&nbsp;</td></tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td class="name" width="80">密码：</td>
+                            <td>
+                                <input type="password" class="w120" name="infos" autofocus required />
+                            </td>
+                        </tr>
+                    </tbody>
+                    <tfoot>
+                        <tr>
+                            <td colspan="2" class="tc">
+                                <input type="submit" value="确定" class="btn" />
+                                <input type="button" value="取消" class="btn btn-cancel" />
+                            </td>
+                        </tr>
+                    </tfoot>
+                </table>
+            </form>
+        </div>
+    </div>
+</script>
+
+
+            <script type="text/javascript" src="/g/Scripts/app.js?v=261028140020fzd"></script>
+
+
+            <script type="text/javascript" src="/g/Scripts/module.js?v=261028140020fzd"></script>
+
+</body>
+</html>
+<script type="text/javascript">
+    if (location.href.indexOf("App/Status") > -1) {
+        $("body").addClass('status');
+    }
+</script>

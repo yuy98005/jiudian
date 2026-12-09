@@ -1,0 +1,21 @@
+{
+  "Data": {
+  "GameName": "英国极速时时彩",
+  "PeriodNo": 202612070610,
+  "Ball1": 1,
+  "Ball2": 0,
+  "Ball3": 1,
+  "Ball4": 1,
+  "Ball5": 0,
+  "SumValue": 3,
+  "BigSmall": "总小",
+  "SingleDouble": "总单",
+  "DragonTiger": "龙",
+  "FrontThree": "对子",
+  "MiddleThree": "对子",
+  "BackThree": "对子",
+  "SiJi": "春",
+  "WuXing": "金"
+},
+  "Status": 1
+}

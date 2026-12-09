@@ -1,0 +1,8430 @@
+# -*- coding: utf-8 -*-
+"""
+三端共享仿真引擎 —— 让 mock 平台"活"起来
+期号滚动 / 自动开奖 / 赔率基线 / 注单流水 / 余额记账
+三端 server 各自 import 本模块；全局一致性靠"期号种子确定性伪随机"，
+只有注单/余额/开闭盘状态走共享文件。
+"""
+import json, os, time, random, threading, datetime, hashlib, re, ipaddress, io
+try:
+    from urllib.parse import unquote
+except ImportError:
+    from urllib import unquote
+from cryptography.hazmat.primitives import serialization
+from cryptography.hazmat.primitives.asymmetric import padding
+
+BASE = os.path.dirname(os.path.abspath(__file__))
+import sim_isolation
+STATE_FILE, BETS_FILE, STATE_ISOLATED = sim_isolation.default_state_paths()
+SHARED_STATE_FILE = sim_isolation.SHARED_STATE_FILE
+SHARED_BETS_FILE = sim_isolation.SHARED_BETS_FILE
+BASE_ODDS_FILE = os.path.join(BASE, 'base_odds.json')
+
+DAY_START_HOUR = 0          # 每天 0 点起算
+GAME_ID = 2001
+GAME_NAME = '英国赛车'
+
+# 会员端真实启用游戏清单（来自会员 shell 抓取）。
+# implemented=True 表示当前已有对应游戏类型的真实前端模板；其它类型先建数据模型，
+# 不用赛车模板冒充，待补抓对应游戏域原始页后再开放。
+GAME_CONFIGS = {
+    2001: {'GameId': 2001, 'GameName': '英国赛车', 'GameType': 1, 'GameTypeName': '赛车', 'PeriodSeconds': 180, 'OpenPhase': 70, 'CloseBeforeDraw': 27, 'PeriodDigits': 3, 'PeriodsPerDay': 480, 'BusinessDayPeriods': 380, 'implemented': True},
+    2002: {'GameId': 2002, 'GameName': '英国极速赛车', 'GameType': 1, 'GameTypeName': '赛车', 'PeriodSeconds': 75, 'OpenPhase': -15, 'CloseBeforeDraw': 16, 'PeriodDigits': 4, 'PeriodsPerDay': 1152, 'BusinessDayPeriods': 912, 'implemented': True},
+    2003: {'GameId': 2003, 'GameName': '英国飞艇', 'GameType': 1, 'GameTypeName': '赛车', 'PeriodSeconds': 300, 'OpenPhase': 190, 'CloseBeforeDraw': 75, 'PeriodDigits': 3, 'PeriodsPerDay': 288, 'BusinessDayPeriods': 229, 'implemented': True},
+    2102: {'GameId': 2102, 'GameName': '英国时时彩', 'GameType': 2, 'GameTypeName': '时时彩', 'PeriodSeconds': 180, 'OpenPhase': 10, 'CloseBeforeDraw': 27, 'PeriodDigits': 3, 'PeriodsPerDay': 480, 'BusinessDayPeriods': 380, 'implemented': True},
+    2103: {'GameId': 2103, 'GameName': '英国极速时时彩', 'GameType': 2, 'GameTypeName': '时时彩', 'PeriodSeconds': 75, 'OpenPhase': -45, 'CloseBeforeDraw': 16, 'PeriodDigits': 4, 'PeriodsPerDay': 1152, 'BusinessDayPeriods': 912, 'implemented': True},
+    2202: {'GameId': 2202, 'GameName': '英国快乐彩', 'GameType': 3, 'GameTypeName': '快乐彩', 'PeriodSeconds': 180, 'OpenPhase': 10, 'CloseBeforeDraw': 35, 'PeriodDigits': 3, 'PeriodsPerDay': 480, 'BusinessDayPeriods': 380, 'implemented': True},
+    2203: {'GameId': 2203, 'GameName': '英国极速快乐彩', 'GameType': 3, 'GameTypeName': '快乐彩', 'PeriodSeconds': 75, 'OpenPhase': -45, 'CloseBeforeDraw': 22, 'PeriodDigits': 4, 'PeriodsPerDay': 1152, 'BusinessDayPeriods': 912, 'implemented': True},
+    2300: {'GameId': 2300, 'GameName': '英国快三', 'GameType': 4, 'GameTypeName': '快三', 'PeriodSeconds': 180, 'OpenPhase': 10, 'CloseBeforeDraw': 35, 'PeriodDigits': 3, 'PeriodsPerDay': 480, 'BusinessDayPeriods': 380, 'implemented': True},
+    2301: {'GameId': 2301, 'GameName': '英国极速快三', 'GameType': 4, 'GameTypeName': '快三', 'PeriodSeconds': 75, 'OpenPhase': -45, 'CloseBeforeDraw': 22, 'PeriodDigits': 4, 'PeriodsPerDay': 1152, 'BusinessDayPeriods': 912, 'implemented': True},
+}
+# 兼容旧常量：未传 game_id 时仍按 2001/英国赛车处理，避免破坏既有测试与后台 monitor。
+PERIOD_SECONDS = GAME_CONFIGS[GAME_ID]['PeriodSeconds']
+CLOSE_BEFORE_DRAW = GAME_CONFIGS[GAME_ID]['CloseBeforeDraw']
+
+# 开奖结果列表的真实营业首条期号索引（由既有 2026-12-07 真实响应逐游戏核对）。
+RESULT_OPENING_INDEX = {
+    2001: 181, 2002: 434, 2003: 108,
+    2102: 181, 2103: 433,
+    2202: 181, 2203: 434,
+    2300: 181, 2301: 433,
+}
+
+_lock = threading.RLock()
+
+
+def game_config(game_id=None):
+    try:
+        gid = int(game_id or GAME_ID)
+    except Exception:
+        gid = GAME_ID
+    return dict(GAME_CONFIGS.get(gid, GAME_CONFIGS[GAME_ID]))
+
+
+def game_id_from_sources(*sources):
+    for src in sources:
+        if not src:
+            continue
+        for key in ('GameId', 'gameid', 'gameId'):
+            v = src.get(key) if isinstance(src, dict) else None
+            if isinstance(v, list):
+                v = v[0] if v else None
+            if v not in (None, ''):
+                try:
+                    gid = int(v)
+                    if gid in GAME_CONFIGS:
+                        return gid
+                except Exception:
+                    pass
+    return GAME_ID
+
+# ---------- 基础读写 ----------
+def _load_json(fp, default):
+    try:
+        with io.open(fp, encoding='utf-8') as f:
+            return json.load(f)
+    except Exception:
+        return default
+
+def _save_json(fp, obj):
+    tmp = fp + '.%s.%s.tmp' % (os.getpid(), threading.get_ident())
+    with io.open(tmp, 'w', encoding='utf-8') as f:
+        json.dump(obj, f, ensure_ascii=False)
+    if hasattr(os, 'replace'):
+        os.replace(tmp, fp)
+    else:
+        os.rename(tmp, fp)
+
+def _credit_daily_reset(s):
+    """信用模式每日重置（用户定案 2026-12-09）：跨自然日首次访问时，
+    信用模式(MoneyType=1)账户 Balance 重置为 Credit 额度；现金模式(MoneyType=2)不重置。
+    首次无 credit_reset_day 字段时只初始化日期、不重置（避免污染既有余额/测试种子）。"""
+    today = time.strftime('%Y%m%d')
+    last = s.get('credit_reset_day')
+    if last is None:
+        s['credit_reset_day'] = today
+        _save_json(STATE_FILE, s)
+        return s
+    if last == today:
+        return s
+    for row in s.get('agent_accounts') or []:
+        if int(row.get('MoneyType') or 1) == 1:
+            row['Balance'] = float(row.get('Credit') or 100000.0)
+    s['credit_reset_day'] = today
+    _save_json(STATE_FILE, s)
+    return s
+
+
+def _state():
+    s = _load_json(STATE_FILE, None)
+    if not s:
+        s = {'open': True, 'paused': False, 'balance': 98500.0, 'credit': 100000.0,
+             'adjust': {}}
+        _save_json(STATE_FILE, s)
+    return _credit_daily_reset(s)
+
+def _bets():
+    return _load_json(BETS_FILE, [])
+
+_BASE_ODDS = None
+def base_odds():
+    global _BASE_ODDS
+    if _BASE_ODDS is None:
+        _BASE_ODDS = _load_json(BASE_ODDS_FILE, [])
+    return _BASE_ODDS
+
+# ---------- 期号 ----------
+BUSINESS_OPEN_HOUR = 9
+BUSINESS_CLOSE_HOUR = 4
+
+
+def is_business_open(ts=None):
+    """真实营业约束：09:00（含）至次日 04:00（不含）可投注。"""
+    lt = time.localtime(ts or time.time())
+    return lt.tm_hour >= BUSINESS_OPEN_HOUR or lt.tm_hour < BUSINESS_CLOSE_HOUR
+
+
+def _parse_sim_ts(value):
+    if isinstance(value, list):
+        value = value[0] if value else ''
+    if value in (None, ''):
+        return None
+    try:
+        return float(value)
+    except Exception:
+        pass
+    text = str(value).strip()
+    for fmt in ('%Y-%m-%d %H:%M:%S', '%Y-%m-%dT%H:%M:%S'):
+        try:
+            return time.mktime(time.strptime(text, fmt))
+        except Exception:
+            pass
+    return None
+
+
+def sim_time_from_sources(*sources):
+    """本地仿真测试时间注入；真实前端不会携带该参数，线上默认仍用系统时间。"""
+    for src in sources:
+        if not isinstance(src, dict):
+            continue
+        for key in ('_sim_ts', 'sim_ts', 'SimTs'):
+            if key in src:
+                ts = _parse_sim_ts(src.get(key))
+                if ts is not None:
+                    return ts
+    return None
+
+
+def periods_per_day(cfg):
+    seconds = int(cfg['PeriodSeconds'])
+    return int(cfg.get('PeriodsPerDay') or int(86400 // seconds))
+
+
+def format_period_no(day_start, idx, digits):
+    return ('%s%0' + str(digits) + 'd') % (time.strftime('%Y%m%d', time.localtime(day_start)), int(idx))
+
+
+def _sim_now(game_id=None, context=None):
+    """仿真时钟：默认真实 time.time()；state 注入 time_freeze_by_game/time_freeze_ts/
+    time_offset_seconds 时按注入值走，用于把本地视觉/业务状态冻结到真实取证时刻。
+
+    context 为路由族（result/wildcard 等）：优先用 time_freeze_by_game_route['<gid>:<ctx>']，
+    因为同一游戏不同路由在真实站的截图时刻不同（极速游戏周期短，状态会翻转）。
+    """
+    try:
+        st = _state()
+        if game_id is not None and context:
+            v = (st.get('time_freeze_by_game_route') or {}).get('%s:%s' % (game_id, context))
+            if v:
+                return float(v)
+        if game_id is not None:
+            v = (st.get('time_freeze_by_game') or {}).get(str(game_id))
+            if v:
+                return float(v)
+        v = st.get('time_freeze_ts')
+        if v:
+            return float(v)
+        off = st.get('time_offset_seconds')
+        if off:
+            return time.time() + float(off)
+    except Exception:
+        pass
+    return time.time()
+
+
+def period_info(ts=None, game_id=None):
+    """返回指定游戏当前期信息：期号/开奖时间/封盘剩余/开奖剩余/上一期。"""
+    cfg = game_config(game_id)
+    seconds = int(cfg['PeriodSeconds'])
+    close_before = int(cfg['CloseBeforeDraw'])
+    open_phase = int(cfg.get('OpenPhase', 0))
+    digits = int(cfg.get('PeriodDigits', 3))
+    per_day = periods_per_day(cfg)
+    ts = ts or _sim_now(game_id)
+    lt = time.localtime(ts)
+    day_start = time.mktime((lt.tm_year, lt.tm_mon, lt.tm_mday, DAY_START_HOUR, 0, 0, 0, 0, -1))
+    raw_idx = int((ts - day_start - open_phase) // seconds) + 1
+    idx = raw_idx
+    period_day_start = day_start
+    while idx < 1:
+        idx += per_day
+        period_day_start -= 86400
+    while idx > per_day:
+        idx -= per_day
+        period_day_start += 86400
+    date_str = time.strftime('%Y%m%d', time.localtime(period_day_start))
+    period_no = format_period_no(period_day_start, idx, digits)
+    period_start = period_day_start + open_phase + (idx - 1) * seconds
+    draw_ts = period_start + seconds                   # 开奖时刻=本期结束
+    close_ts = draw_ts - close_before                  # 封盘时刻
+    close_cd = max(0, int(close_ts - ts))
+    draw_cd = max(0, int(draw_ts - ts))
+    if idx > 1:
+        prev_no = format_period_no(period_day_start, idx - 1, digits)
+    else:
+        prev_no = format_period_no(period_day_start - 86400, per_day, digits)
+    return {
+        'period_no': period_no, 'prev_no': prev_no, 'index': idx,
+        'close_cd': close_cd, 'draw_cd': draw_cd,
+        'draw_ts': draw_ts, 'close_ts': close_ts, 'period_start': period_start,
+        'is_closed': ts >= close_ts,
+        'game_id': cfg['GameId'], 'game_name': cfg['GameName'], 'game_type': cfg['GameType'],
+        'period_day_start': period_day_start, 'raw_index': raw_idx,
+    }
+
+
+def period_no_to_ts(period_no, game_id=None):
+    """期号 -> 指定游戏开奖时间戳。"""
+    cfg = game_config(game_id)
+    date_part, idx = period_no[:8], int(period_no[8:])
+    lt = time.strptime(date_part, '%Y%m%d')
+    day_start = time.mktime(lt[:3] + (0, 0, 0, 0, 0, -1))
+    return day_start + int(cfg.get('OpenPhase', 0)) + idx * int(cfg['PeriodSeconds'])
+
+# ---------- 确定性伪随机 ----------
+def _rng(*seed_parts):
+    s = '|'.join(str(x) for x in seed_parts)
+    h = hashlib.md5(s.encode()).hexdigest()
+    return random.Random(int(h[:12], 16))
+
+# ---------- 开奖 ----------
+def draw_numbers(period_no, game_id=None):
+    """某游戏某期的开奖号码（游戏+期号种子决定，三端一致），球型按真实游戏类型分开。
+
+    本地仿真验收可用 state.draw_overrides['<game>:<period>'] 注入可控号码；
+    未注入时仍走确定性伪随机，不破坏三端一致性。
+    """
+    cfg = game_config(game_id)
+    try:
+        overrides = (_state().get('draw_overrides') or {})
+        raw = overrides.get('%s:%s' % (cfg['GameId'], period_no))
+        if isinstance(raw, str):
+            raw = [int(x) for x in re.split(r'[,\s]+', raw.strip()) if x]
+        if isinstance(raw, list) and raw:
+            nums = [int(x) for x in raw]
+            expected = {1: 10, 2: 5, 3: 8, 4: 3}.get(int(cfg['GameType']), 5)
+            if len(nums) == expected:
+                return nums
+    except Exception:
+        pass
+    r = _rng('draw', cfg['GameId'], period_no)
+    gt = int(cfg['GameType'])
+    if gt == 1:       # 赛车/飞艇：1-10 不重复排列
+        nums = list(range(1, 11)); r.shuffle(nums); return nums
+    if gt == 2:       # 时时彩：5 个 0-9，可重复
+        return [r.randrange(10) for _ in range(5)]
+    if gt == 3:       # 快乐彩：1-20 取 8 个不重复
+        nums = list(range(1, 21)); r.shuffle(nums); return nums[:8]
+    if gt == 4:       # 快三：3 个 1-6 骰子
+        return [r.randrange(1, 7) for _ in range(3)]
+    return [r.randrange(10) for _ in range(5)]
+
+
+def draw_info(period_no, game_id=None):
+    cfg = game_config(game_id)
+    nums = draw_numbers(period_no, cfg['GameId'])
+    gy_sum = (nums[0] + nums[1]) if int(cfg['GameType']) == 1 else sum(nums)   # 赛车冠亚和；其它游戏总和
+    draw_ts = period_no_to_ts(period_no, cfg['GameId'])
+    return {
+        'PeriodNo': period_no,
+        'GameId': cfg['GameId'], 'GameName': cfg['GameName'], 'GameType': cfg['GameType'],
+        'DrawTime': time.strftime('%Y-%m-%d %H:%M:%S', time.localtime(draw_ts)),
+        'Number': ','.join('%02d' % n for n in nums),
+        'numbers': nums,
+        'SumValue': gy_sum,
+        'BigSmall': '大' if gy_sum > 11 else ('和' if gy_sum == 11 else '小'),
+        'SingleDouble': '双' if gy_sum % 2 == 0 else '单',
+    }
+
+
+def recent_draws(count=8, game_id=None, ts=None):
+    """近期开奖：指定游戏当前期之前已开奖的期，跨日时继续回溯前一天。"""
+    cfg = game_config(game_id)
+    info = period_info(ts, game_id=cfg['GameId'])
+    out = []
+    idx = info['index'] - 1
+    day = datetime.datetime.strptime(str(info['period_no'])[:8], '%Y%m%d').date()
+    per_day = max(1, periods_per_day(cfg))
+    digits = int(cfg.get('PeriodDigits', 3))
+    while len(out) < count:
+        if idx < 1:
+            day -= datetime.timedelta(days=1)
+            idx = per_day
+        pno = ('%s%0' + str(digits) + 'd') % (day.strftime('%Y%m%d'), idx)
+        out.append(draw_info(pno, cfg['GameId']))
+        idx -= 1
+    return out
+
+
+def dragon_list(game_id=None):
+    """两面长龙：{BetNo, Name, CountNo} 对齐真实格式。
+
+    不同游戏的球数/盘口规则差异很大，不能用赛车 10 名算法套时时彩、快乐彩、快三。
+    本地优先使用对应游戏真实 GetBetData 蓝图中的 DoubleDragons 结构；蓝图缺失时
+    才走赛车兼容计算，并按实际开奖球数截断，避免越界后被 server 回退成 type1 mock。
+    """
+    gid = game_id_from_sources({'GameId': game_id} if game_id else None)
+    injected = (_state().get('dragon_overrides') or {}).get(str(gid))
+    if isinstance(injected, list) and injected:
+        return json.loads(json.dumps(injected, ensure_ascii=False))
+    bp = game_blueprint(gid, 'GetBetData')
+    if bp and isinstance(bp.get('Data'), dict) and isinstance(bp['Data'].get('DoubleDragons'), list):
+        return json.loads(json.dumps(bp['Data']['DoubleDragons'], ensure_ascii=False))
+    draws = recent_draws(30, gid)
+    if len(draws) < 3:
+        return []
+    result = []
+    pos_names = ['冠军', '亚军', '第三名', '第四名', '第五名', '第六名', '第七名', '第八名', '第九名', '第十名']
+    # BetNo 规则：名次大小单双龙虎 201xxy —— 近似映射（视觉对齐即可）
+    ball_count = min(10, min(len(d.get('numbers') or []) for d in draws))
+    for pos in range(ball_count):
+        for kind, label, suffix in [(lambda n: n >= 6, '大', 1), (lambda n: n <= 5, '小', 2),
+                                    (lambda n: n % 2 == 1, '单', 3), (lambda n: n % 2 == 0, '双', 4)]:
+            cnt = 0
+            for d in draws:
+                if kind(d['numbers'][pos]):
+                    cnt += 1
+                else:
+                    break
+            if cnt >= 3:
+                result.append({'BetNo': int('20%d2%02d' % (pos + 1, suffix)), 'Name': '%s %s' % (pos_names[pos], label), 'CountNo': cnt})
+    # 冠亚和大小单双
+    for kind, label, suffix in [(lambda s: s > 11, '大', 1), (lambda s: s < 11, '小', 2),
+                            (lambda s: s % 2 == 1, '单', 3), (lambda s: s % 2 == 0, '双', 4)]:
+        cnt = 0
+        for d in draws:
+            if kind(d['SumValue']):
+                cnt += 1
+            else:
+                break
+        if cnt >= 3:
+            result.append({'BetNo': int('2002%02d' % suffix), 'Name': '冠亚和 %s' % label, 'CountNo': cnt})
+    result.sort(key=lambda x: -x['CountNo'])
+    return result[:14]
+
+# ---------- 赔率 ----------
+def current_odds(period_no=None, game_id=None):
+    """指定游戏当前赔率：真实证据不支持随机波动；基准赔率 + 人工调赔覆盖。"""
+    cfg = game_config(game_id)
+    st = _state()
+    out = []
+    for row in base_odds():
+        base = row['Odds']
+        adjust = st.get('adjust', {})
+        adj = adjust.get('%s:%s' % (cfg['GameId'], row['BetNo']), adjust.get(str(row['BetNo'])))
+        odds = round(adj if adj else base, 4)
+        out.append({
+            'BetNo': row['BetNo'], 'MarketTypeId': row.get('MarketTypeId', 2001),
+            'Odds': odds, 'IsPaused': row.get('IsPaused', 0),
+        })
+    return out
+
+# ---------- 注单 ----------
+def betno_name(bn):
+    """BetNo → 中文名。6位规则：AAA B CC。AAA: 200=冠亚和 201=冠军 202=亚军 ... 210=第十名；B: 2=大小 3=单双 4=龙虎；CC: 01/02"""
+    try:
+        bn = int(bn)
+    except Exception:
+        return str(bn)
+    groups = {200: '冠亚和', 201: '冠军', 202: '亚军', 203: '第三名', 204: '第四名',
+              205: '第五名', 206: '第六名', 207: '第七名', 208: '第八名', 209: '第九名', 210: '第十名'}
+    head = bn // 1000
+    grp = bn // 100 % 10
+    tail = bn % 100
+    name = groups.get(head, str(head))
+    kinds = {2: {1: '大', 2: '小'}, 3: {1: '单', 2: '双'}, 4: {1: '龙', 2: '虎'}}
+    return name + ' ' + kinds.get(grp, {}).get(tail, str(tail))
+
+def _to_float(value, default=None):
+    try:
+        if value is None or value == '':
+            return default
+        v = float(value)
+        if v != v or v in (float('inf'), float('-inf')):
+            return default
+        return v
+    except Exception:
+        return default
+
+
+def _bet_sub_items(item):
+    """统一 PC 的 SubBetItem 与 H5 的 ChildItems；连码每组算一个子注。"""
+    vals = item.get('SubBetItem')
+    if vals in (None, '', []):
+        vals = item.get('ChildItems')
+    if isinstance(vals, str):
+        vals = [x for x in re.split(r'[;|]\s*', vals) if x]
+    if not isinstance(vals, list):
+        vals = []
+    return [str(x) for x in vals if str(x)]
+
+
+def _current_odds_map(game_id, ts=None):
+    """用户当前可见赔率。下注校验必须以下注页展示赔率为准，而不是内部基础赔率。"""
+    query = {"_sim_ts": [str(int(ts))]} if ts is not None else {}
+    payload = api_bet_data(query, {}, game_id)
+    data = payload.get('Data') if isinstance(payload, dict) else {}
+    rows = (data or {}).get('OddsDatas') or []
+    out = {}
+    for row in rows:
+        try:
+            out[str(int(row.get('BetNo')))] = row
+        except Exception:
+            continue
+    return out, data
+
+
+def _member_account_row(account):
+    a = str(account or '').strip().lower()
+    for row in _agent_account_rows():
+        if a and a in (str(row.get('Account') or '').lower(), str(row.get('CustomAccount') or '').lower()):
+            return row
+    return None
+
+
+def _bet_hierarchy_fields(row):
+    out = {'MemberId': 0, 'Lv2Account': '', 'Lv3Account': '', 'Lv4Account': '', 'Lv5Account': '',
+           'Lv6Account': '', 'Lv7Account': '', 'Lv8Account': '', 'Lv9Account': '', 'Lv10Account': ''}
+    if not row:
+        return out
+    out['MemberId'] = int(row.get('MemberId') or 0)
+    parent = _agent_account_find(row.get('ParentId'))
+    while parent:
+        lv = int(parent.get('MemberLevel') or 0)
+        if 2 <= lv <= 10:
+            out['Lv%dAccount' % lv] = parent.get('CustomAccount') or parent.get('Account') or ''
+        pid = parent.get('ParentId')
+        parent = _agent_account_find(pid) if pid and int(pid or 0) != int(parent.get('MemberId') or 0) else None
+    return out
+
+
+def _current_member_account(default='huiyuan111'):
+    try:
+        acc = (_state().get('member_login_account') or '').strip()
+        return acc or default
+    except Exception:
+        return default
+
+
+# ---------- F2 资金快照基础 ----------
+def _finance_float(v, default=0.0):
+    try:
+        if v in (None, ''):
+            return default
+        return float(v)
+    except Exception:
+        return default
+
+
+def _finance_chain_rows(member_row):
+    """自下而上返回会员/代理链 [member, parent, ..., level2]，防环。"""
+    chain = []
+    cur = member_row
+    seen = set()
+    while cur:
+        try:
+            mid = int(cur.get('MemberId') or 0)
+        except Exception:
+            break
+        if not mid or mid in seen:
+            break
+        seen.add(mid)
+        chain.append(cur)
+        pid = cur.get('ParentId')
+        if not pid:
+            break
+        cur = _agent_account_find(pid)
+    return chain
+
+
+def _account_chain_status(row):
+    """账号及上级链状态。F4 真实证据用该链判断登录/下注传播，防环逻辑复用资金链。"""
+    rows = _finance_chain_rows(row) if row else []
+    return {
+        'disabled': any(bool(x.get('IsDisabled')) for x in rows),
+        # 2026-12-09 层级实测：上级停用/停押会传播到下级；上级锁定只锁定本人，不阻断下级新登录。
+        'locked': bool((row or {}).get('IsLocked')),
+        'paused': any(bool(x.get('IsPaused')) for x in rows),
+        'own_disabled': bool((row or {}).get('IsDisabled')),
+        'own_locked': bool((row or {}).get('IsLocked')),
+        'own_paused': bool((row or {}).get('IsPaused')),
+    }
+
+
+def _account_login_status_error(row):
+    """F4 真实 DoLogin 文案：禁用/锁定阻断登录；停押不阻断登录。"""
+    st = _account_chain_status(row)
+    if st['disabled']:
+        return '您的账号已经被禁用'
+    if st['locked']:
+        return '您的账号已经被锁定'
+    return None
+
+
+def _finance_hold_rate_percent(row, game_id):
+    """账号对某游戏的合同占成率（百分数）：逐游戏 HoldSetting 优先，其次 TotalHoldRate。"""
+    if not row:
+        return 0.0
+    try:
+        gid = int(game_id)
+    except Exception:
+        gid = GAME_ID
+    for item in row.get('HoldSetting') or []:
+        if not isinstance(item, dict):
+            continue
+        try:
+            if int(item.get('GameId') or 0) == gid:
+                return max(0.0, min(100.0, _finance_float(item.get('HoldRate'), 0.0)))
+        except Exception:
+            pass
+    return max(0.0, min(100.0, _finance_float(row.get('TotalHoldRate'), 0.0)))
+
+
+def _finance_limit_water_rate_percent(row, game_id, market_type=None, handicap=None):
+    """账号显式退水率（百分数）。无设置返回 None，便于层级继承。"""
+    if not row or not isinstance(row.get('LimitWaterSettings'), dict):
+        return None
+    try:
+        gid = int(game_id)
+    except Exception:
+        gid = GAME_ID
+    payload = row['LimitWaterSettings'].get(str(gid)) or row['LimitWaterSettings'].get(gid)
+    if not isinstance(payload, dict):
+        return None
+    groups = payload.get('LimitWaterSetting')
+    if not isinstance(groups, list) or not groups:
+        return None
+    try:
+        mt = int(market_type or 0)
+    except Exception:
+        mt = 0
+    group = None
+    if mt:
+        group = next((x for x in groups if isinstance(x, dict) and int(x.get('MarketTypeId') or 0) == mt), None)
+    if group is None:
+        group = groups[0] if isinstance(groups[0], dict) else None
+    if not group:
+        return None
+    rows = [x for x in group.get('WaterSetting') or [] if isinstance(x, dict)]
+    if not rows:
+        return None
+    if handicap not in (None, ''):
+        hs = str(handicap)
+        hit = next((x for x in rows if str(x.get('HandicapId') or '') == hs), None)
+        if hit:
+            rows = [hit]
+    return _finance_float(rows[0].get('WaterRate'), 0.0)
+
+
+def _finance_default_member_water_rate():
+    st = _state()
+    fin = st.get('finance') if isinstance(st.get('finance'), dict) else {}
+    for key in ('report_member_water_rate', 'default_member_water_rate'):
+        if key in fin:
+            return max(0.0, _finance_float(fin.get(key), 0.0))
+    return 0.0
+
+
+def _finance_market_type_for_bet(bet):
+    try:
+        mt = int(bet.get('MarketTypeId') or 0)
+        if mt:
+            return mt
+    except Exception:
+        pass
+    try:
+        gid = int(bet.get('GameId') or GAME_ID)
+        bn = int(bet.get('BetNo') or 0)
+    except Exception:
+        return 0
+    for row in _stat_game_odds(gid):
+        try:
+            if int(row.get('BetNo') or 0) == bn:
+                return int(row.get('MarketTypeId') or 0)
+        except Exception:
+            pass
+    return 0
+
+
+def _finance_bet_member_row(bet):
+    row = _agent_account_find((bet or {}).get('MemberId'))
+    if row:
+        return row
+    return _member_account_row((bet or {}).get('Account'))
+
+
+def _finance_bet_water_rate(bet):
+    """注单会员退水率：下注快照优先；旧注单按当前会员设置/显式默认值推断。"""
+    for key in ('MemberReturnWaterRate', 'ReturnWaterRate', 'MemberWaterRate', 'WaterRate'):
+        if key in bet and bet.get(key) not in (None, ''):
+            return max(0.0, _finance_float(bet.get(key), 0.0))
+    row = _finance_bet_member_row(bet)
+    mt = _finance_market_type_for_bet(bet)
+    rate = _finance_limit_water_rate_percent(row, bet.get('GameId') or GAME_ID, mt, bet.get('HandicapId'))
+    if rate is not None:
+        return max(0.0, rate)
+    account = str((row or {}).get('Account') or bet.get('Account') or '').lower()
+    if account == 'huiyuan111':
+        return 0.865
+    return _finance_default_member_water_rate()
+
+
+def _bet_finance_snapshot(member_row, game_id, market_type, handicap=None):
+    """下注时固化层级占成/退水参数，避免后续改配置污染历史注单。"""
+    out = {}
+    if not member_row:
+        return out
+    chain = _finance_chain_rows(member_row)
+    member_rate = _finance_limit_water_rate_percent(member_row, game_id, market_type, handicap)
+    if member_rate is None:
+        member_rate = _finance_default_member_water_rate()
+        if str((member_row or {}).get('Account') or '').lower() == 'huiyuan111' and not member_rate:
+            member_rate = 0.865
+    out['MemberReturnWaterRate'] = member_rate
+    out['MemberWaterRate'] = member_rate
+    for row in chain[1:]:
+        try:
+            lv = int(row.get('MemberLevel') or 0)
+        except Exception:
+            continue
+        if not (2 <= lv <= 10):
+            continue
+        out['Lv%dId' % lv] = int(row.get('MemberId') or 0)
+        out['Lv%dAccount' % lv] = row.get('CustomAccount') or row.get('Account') or ''
+        out['Lv%dHoldRate' % lv] = _finance_hold_rate_percent(row, game_id)
+        out['Lv%dWaterRate' % lv] = _finance_limit_water_rate_percent(row, game_id, market_type, handicap)
+    return out
+
+
+def _json_money(value):
+    try:
+        num = float(value or 0)
+    except Exception:
+        return value
+    return int(num) if num.is_integer() else num
+
+
+def place_bet(bet_items, account='huiyuan111', game_id=None, ts=None):
+    """指定游戏下注记账，并按 PC/H5 前端契约返回逐项结果。
+
+    2026-12-09 真实成功响应已取证；PC/H5 均要求 `Data.BetItems[].Status/FailReason`，
+    本地按真实 2001/200201 单笔契约返回逐项结果，不能返回字符串假成功。
+    """
+    cfg = game_config(game_id)
+    with _lock:
+        st = _state()
+        now_ts = ts or time.time()
+        info = period_info(now_ts, game_id=cfg['GameId'])
+        if not cfg.get('implemented'):
+            return {'Status': 2, 'Data': '该游戏本地模板尚未补抓，暂未开放'}
+        if not is_business_open(now_ts):
+            return {'Status': 2, 'Data': '休市中，停止投注'}
+        if st.get('paused') or not st.get('open') or info['is_closed']:
+            return {'Status': 2, 'Data': '已封盘，停止投注'}
+
+        odds_map, bet_data = _current_odds_map(cfg['GameId'], now_ts)
+        bets = _bets()
+        now = time.strftime('%Y-%m-%d %H:%M:%S')
+        max_id = max([int(b.get('BetId', 900000) or 900000) for b in bets] + [900000])
+        member_row = _member_account_row(account)
+        if member_row and _account_chain_status(member_row)['paused']:
+            return {'Status': 2, 'Data': '用户当前账号已被停押'}
+        use_member_wallet = bool(member_row and str(account or '').lower() != 'huiyuan111')
+        available = float(member_row.get('Balance') or 0) if use_member_wallet else float(st.get('balance', 98500) or 0)
+        hierarchy = _bet_hierarchy_fields(member_row)
+        result_items = []
+        inserted = []
+        total_money = 0.0
+
+        for item in bet_items:
+            bn_raw = item.get('BetNo')
+            try:
+                bn_key = str(int(bn_raw))
+            except Exception:
+                bn_key = str(bn_raw or '')
+            money = _to_float(item.get('BetMoney'), 0.0) or 0.0
+            odds = _to_float(item.get('Odds'), 0.0) or 0.0
+            sub_items = _bet_sub_items(item)
+            units = max(1, len(sub_items))
+            effective_money = round(money * units, 2)
+            current = odds_map.get(bn_key)
+            status = 1
+            fail_reason = ''
+            current_odds = _to_float((current or {}).get('Odds'), odds) or odds
+
+            if not bn_key or current is None:
+                status, fail_reason = 3, '投注项不存在'
+            elif money <= 0:
+                status, fail_reason = 3, '请输入正确的下注金额'
+            elif odds <= 0:
+                status, fail_reason = 3, '赔率参数错误'
+            elif int((current or {}).get('IsPaused') or 0) != 0:
+                status, fail_reason = 3, '该投注项已停押'
+            elif abs(current_odds - odds) > 0.000051:
+                status, fail_reason = 3, '赔率已变动，请确认后重新投注'
+            elif effective_money > available + 0.000001:
+                status, fail_reason = 3, '余额不足'
+
+            display_name = item.get('BetNoFullName') or item.get('Name') or betno_name(bn_raw)
+            out = {
+                'BetId': 0,
+                'SerialNo': 0,
+                'BetNo': int(bn_key) if bn_key.isdigit() else bn_raw,
+                'Odds': current_odds,
+                'BetMoney': _json_money(money),
+                'BetTime': now,
+                'Status': status,
+                'FailStatus': 0 if status == 1 else status,
+                'FailReason': '已确定' if status == 1 else fail_reason,
+                # 2026-12-09 真实证据：SupposeWinMoney 是可赢额/净盈利，不是含本金总赔付。
+                'SupposeWinMoney': round(effective_money * (current_odds - 1), 4) if status == 1 else 0,
+                'CompareNumber': item.get('Compare') if item.get('Compare') not in (None, '') else None,
+                'ChildItem': item.get('ChildItem') if item.get('ChildItem') not in (None, '') else None,
+                'ChildItems': sub_items if sub_items else None,
+                'RefBetId': 0,
+                'TargetBetId': 0,
+                'SplitSerialNo': 0,
+                'TargetBackendId': 0,
+                'TargetCompanyId': 0,
+                'FollowBetSettingId': 0,
+                'WayBetPkId': int(item.get('WayBetPkId') or item.get('WayBetSettingId') or 0),
+                'WayBetMoney': _json_money(item.get('WayBetMoney') or (effective_money if item.get('WayBetPkId') or item.get('WayBetSettingId') else 0)),
+            }
+
+            if status == 1:
+                max_id += 1
+                serial_no = int(time.time() * 1000) * 10000 + (int(max_id) % 10000)
+                out['BetId'] = max_id
+                out['SerialNo'] = serial_no
+                available = round(available - effective_money, 2)
+                total_money = round(total_money + effective_money, 2)
+                market_type = int((current or {}).get('MarketTypeId') or 0)
+                finance_snapshot = _bet_finance_snapshot(member_row, cfg['GameId'], market_type, item.get('HandicapId'))
+                bet_row = {
+                    'BetId': max_id, 'SerialNo': serial_no, 'GameId': cfg['GameId'], 'GameName': cfg['GameName'],
+                    'EventName': cfg['GameName'], 'HandicapName': info['period_no'] + '期',
+                    'PeriodNo': info['period_no'],
+                    'BetNo': out['BetNo'], 'BetNoFullName': display_name,
+                    'BetNoName': display_name,
+                    'Odds': current_odds, 'BetMoney': money,
+                    'BetUnitCount': units, 'TotalBetMoney': effective_money,
+                    'BetTime': now,
+                    'BetStatus': 1, 'IsCancel': False, 'IsPrint': False,
+                    'FailReason': '', 'ChildItem': item.get('ChildItem') or [],
+                    'SubBetItem': sub_items, 'ChildItems': sub_items,
+                    'ResultMoney': 0,
+                    'MarketTypeId': market_type,
+                    # huiyuan111 真实 2026-12-09 注单退水为 0.865%；动态会员设置/资金快照优先。
+                    'MemberReturnWaterRate': 0.865,
+                    'WayBetPkId': int(item.get('WayBetPkId') or item.get('WayBetSettingId') or 0),
+                    'WayBetMoney': float(item.get('WayBetMoney') or (effective_money if item.get('WayBetPkId') or item.get('WayBetSettingId') else 0) or 0),
+                    'IsWayBet': bool(item.get('WayBetPkId') or item.get('WayBetSettingId')),
+                    'Account': account,
+                }
+                bet_row.update(hierarchy)
+                bet_row.update(finance_snapshot)
+                inserted.append(bet_row)
+            result_items.append(out)
+
+        if inserted:
+            # 先扣源单金额，再以扣后余额判断跟投会员是否足额，避免同一账户透支。
+            if use_member_wallet:
+                member_row['Balance'] = round(float(member_row.get('Balance') or 0) - total_money, 2)
+                _agent_account_replace(member_row)
+                st['agent_accounts'] = _agent_account_rows()
+            else:
+                st['balance'] = round(float(st.get('balance', 98500) or 0) - total_money, 2)
+            all_inserted = list(inserted)
+            for source_row in list(inserted):
+                follow_rows, max_id = followbet_copies_for_source(source_row, st, odds_map, max_id)
+                all_inserted.extend(follow_rows)
+            for row in reversed(all_inserted):
+                bets.insert(0, row)
+            _save_json(BETS_FILE, bets[:500])   # 只留最近 500 条
+            _save_json(STATE_FILE, st)
+
+        return resp({
+            'BetWay': 1,
+            'PeriodNo': int((bet_data or {}).get('PeriodNo') or info['period_no']),
+            'BetItems': result_items,
+            'UseLastOdds': 0,
+            'HandicapId': 1,
+            'ThewaySettingId': 0,
+            'ThewayTypeId': 0,
+            'ThewayTypePkId': 0,
+            'ThewayTypePkIds': None,
+            'PostTicks': 0,
+        })
+
+
+# ---------- 真实接口蓝本 ----------
+_BLUEPRINT_CACHE = {}
+def game_blueprint(game_id, leaf):
+    """读取无头抓包保存的真实接口样本，作为本地响应结构蓝本。"""
+    key = (int(game_id), leaf)
+    if key in _BLUEPRINT_CACHE:
+        return json.loads(json.dumps(_BLUEPRINT_CACHE[key], ensure_ascii=False))
+    fp = os.path.join(BASE, 'game-blueprints', 'game%d_%s.json' % (int(game_id), leaf))
+    obj = _load_json(fp, None)
+    if obj is not None:
+        _BLUEPRINT_CACHE[key] = obj
+        return json.loads(json.dumps(obj, ensure_ascii=False))
+    return None
+
+# ---------- 接口生成 ----------
+def resp(data):
+    return {'Status': 1, 'Data': data}
+
+def quick_selects():
+    """真实站内置 16 项快选：1-14 固定两面，23021/23022 为长龙追同/追反。"""
+    names = ['冠, 亚+冠亚和-小', '冠, 亚+冠亚和-大', '冠, 亚+冠亚和-单', '冠, 亚+冠亚和-双',
+             '1-5名小', '1-5名大', '1-5名单', '1-5名双',
+             '1-5名龙', '1-5名虎',
+             '6-10名小', '6-10名大', '6-10名单', '6-10名双',
+             '长龙>=2 追同', '长龙>=2 追反']
+    ids = list(range(1, 15)) + [23021, 23022]
+    return [{'QuickSelectId': qid, 'Name': n, 'IsSelected': 0, 'IsDefault': 1, 'IsFixedNo': 1, 'SortNo': 0}
+            for qid, n in zip(ids, names)]
+
+def history_stats(game_id=None):
+    """两面历史统计：各市场近期走势（简化生成，格式对齐）"""
+    draws = recent_draws(25, game_id)
+    if not draws:
+        return []
+    # 冠亚和值走势
+    vals = []
+    for d in draws:
+        gy = d['SumValue']
+        vals.append(str(gy))
+    return [{'MarketTypeId': '2001', 'StatHistoryData': vals}]
+
+def api_bet_data(query, body=None, game_id=None):
+    """会员端核心：Bet/GetBetData —— 字段对齐真实站结构；游戏上下文由本地游戏域传入。"""
+    gid = game_id_from_sources(query, body, {'GameId': game_id} if game_id else None)
+    cfg = game_config(gid)
+    sim_ts = sim_time_from_sources(query or {}, body or {})
+    settle_due_bets(sim_ts)
+    if 'run_waybet_engine' in globals():
+        run_waybet_engine(gid, sim_ts)
+    info = period_info(sim_ts, game_id=gid)
+    st = _state()
+    paused = bool(st.get('paused')) or not st.get('open')
+    draws = recent_draws(6, gid, sim_ts)
+    prev = draw_info(info['prev_no'], gid)
+    # MarketTypeIds 过滤（两面/冠亚/名次视图）。GET 在 query，POST 才在 body。
+    mt_filter = None
+    link = str(_query_value(query, 'Link', '') or '').lower()
+    mt_raw = _query_value(query, 'MarketTypeIds', '')
+    if not mt_raw and body:
+        mt = body.get('MarketTypeIds')
+        if isinstance(mt, list) and mt:
+            mt = mt[0]
+        mt_raw = mt if isinstance(mt, str) else ''
+    if isinstance(mt_raw, str) and mt_raw:
+        try:
+            mt_filter = set(int(x) for x in json.loads(mt_raw))
+        except Exception:
+            mt_filter = None
+    # 真实 2102/2103 证据：zongh/sebo/guoguan 视图接口本身返回业务错误，
+    # 本地不能伪造成功赔率让模板继续渲染坏数据。
+    type2_error_mts = {1001, 1800, 1810, 1820, 1110, 1120, 1130, 1140, 1830, 1832, 1833, 1834, 1835, 1836, 1837, 1838, 1839}
+    if int(cfg.get('GameType', 0)) == 2 and (link in ('zongh', 'sebo', 'guoguan') or (mt_filter and type2_error_mts & mt_filter)):
+        return {'Status': 2, 'Data': '获取号码赔率错误'}
+    rows = current_odds(info['period_no'], gid) if cfg.get('implemented') else []
+    # 期号 int 型；CloseTime=距开奖、ActualCloseTime=距封盘（浮点秒）
+    is_closed = info['is_closed'] or paused or not is_business_open(sim_ts)
+    account_paused = _account_chain_status(_member_account_row(_current_member_account()))['paused']
+    # 优先使用真实抓包蓝本：各游戏类型字段、OddsDatas、快选、统计结构不混用。
+    # 注意：赛车蓝本已补齐 171 项；仍保留基础盘口合并作为旧蓝图/个别缺行兜底，
+    # 重复 BetNo 以真实蓝本赔率覆盖基础占位赔率。
+    bp = game_blueprint(gid, 'GetBetData')
+    if bp and isinstance(bp.get('Data'), dict):
+        data = json.loads(json.dumps(bp['Data'], ensure_ascii=False))
+        odds_rows = data.get('OddsDatas') if isinstance(data.get('OddsDatas'), list) else []
+        if int(cfg.get('GameType', 1)) == 1:
+            merged = {}
+            order = []
+            for row in list(rows) + list(odds_rows):
+                try:
+                    bn = int(row.get('BetNo'))
+                except Exception:
+                    continue
+                if bn not in merged:
+                    order.append(bn)
+                merged[bn] = dict(row)
+            odds_rows = [merged[bn] for bn in order]
+        if mt_filter:
+            odds_rows = [r for r in odds_rows if int(r.get('MarketTypeId', 0)) in mt_filter]
+        data['OddsDatas'] = odds_rows
+        data['PeriodNo'] = int(info['period_no'])
+        data['PrevPeriodNo'] = int(info['prev_no'])
+        data['CloseTime'] = float(info['draw_cd'])
+        data['ActualCloseTime'] = 0.0 if is_closed else float(info['close_cd'])
+        data['IsPaused'] = 1 if (is_closed or account_paused) else 0
+        data['EnabledStatus'] = 0 if is_closed else 1
+        data['PrevDrawNumbers'] = prev['numbers']
+        data['SumValue'] = prev['SumValue']
+        # 真实取证注入的长龙必须覆盖蓝图静态值（H5 长龙页直接读 GetBetData.DoubleDragons）。
+        inj_dd = (_state().get('dragon_overrides') or {}).get(str(gid))
+        if isinstance(inj_dd, list) and inj_dd:
+            data['DoubleDragons'] = json.loads(json.dumps(inj_dd, ensure_ascii=False))
+        if isinstance(data.get('OddsDatas'), list):
+            for row in data['OddsDatas']:
+                row['IsPaused'] = 1 if is_closed else 0
+        return resp(data)
+    if mt_filter:
+        rows = [r for r in rows if r['MarketTypeId'] in mt_filter]
+    return resp({
+        'OddsDatas': [{'BetNo': r['BetNo'], 'Odds': r['Odds'], 'MarketTypeId': r['MarketTypeId'], 'IsPaused': 1 if (is_closed or r['IsPaused']) else 0} for r in rows],
+        'PeriodNo': int(info['period_no']),
+        'PrevPeriodNo': int(info['prev_no']),
+        'CloseTime': float(info['draw_cd']),
+        'ActualCloseTime': float(info['close_cd']),
+        'DrawPeriodId': int(info['prev_no']),
+        'TodayProfit': 1,
+        'HistoryStats': history_stats(gid) if cfg.get('implemented') else [],
+        'HistoryModel': [],
+        'RecentDraws': [{
+            'PeriodNo': int(d['PeriodNo']), 'PeriodLogicDay': int(d['PeriodNo'][:8]),
+            'OpenTime': d['DrawTime'], 'ActualOpenTime': d['DrawTime'],
+            'CloseTime': d['DrawTime'], 'ActualCloseTime': d['DrawTime'],
+            'DrawTime': d['DrawTime'], 'ActualDrawTime': d['DrawTime'],
+            'PeriodStatus': 4, 'ResultNumber': d['Number'],
+        } for d in draws],
+        'PrevDrawNumbers': prev['numbers'],
+        'SumValue': prev['SumValue'],
+        'DoubleDragons': dragon_list(gid) if cfg.get('implemented') else [],
+        'QuickSelects': quick_selects() if cfg.get('implemented') else [],
+        'IsMultipleBet': 1,
+        'FantanCode': 0, 'FantanSum': 0,
+        'Status': 2 if is_closed else 1,
+        'EnabledStatus': 0 if is_closed else 1,
+        'IsPaused': 1 if (is_closed or account_paused) else 0,
+    })
+
+def _query_value(query, name, default=''):
+    v = query.get(name) or query.get(name.lower()) or query.get(name.capitalize()) or default
+    if isinstance(v, list):
+        v = v[0] if v else default
+    return v
+
+
+def _query_int(query, name, default):
+    try:
+        return max(1, int(_query_value(query, name, default)))
+    except Exception:
+        return default
+
+
+def betno_win(bet_no, numbers):
+    """按 PK10 规则判断 BetNo 是否中奖。numbers 为 1-10 的名次排列。"""
+    try:
+        bn = int(bet_no)
+    except Exception:
+        return False
+    head = bn // 1000
+    grp = bn // 100 % 10
+    tail = bn % 100
+    if head == 200:
+        total = numbers[0] + numbers[1]
+        if grp == 1:
+            return total == tail
+        if grp == 2:
+            return False if total == 11 else ((total > 11) if tail == 1 else (total < 11))
+        if grp == 3:
+            if total == 11:
+                return False
+            return (total % 2 == 1) if tail == 1 else (total % 2 == 0)
+        return False
+    pos = head - 201
+    if not (0 <= pos < 10):
+        return False
+    n = numbers[pos]
+    if grp == 1:
+        return n == tail
+    if grp == 2:
+        return (n >= 6) if tail == 1 else (n <= 5)
+    if grp == 3:
+        return (n % 2 == 1) if tail == 1 else (n % 2 == 0)
+    if grp == 4 and pos < 5:
+        dragon = numbers[pos] > numbers[9 - pos]
+        return dragon if tail == 1 else not dragon
+    return False
+
+
+def _betno_result_typed(bet_no, numbers, game_id):
+    """方式投覆盖到的标准位置/两面盘口结算。
+
+    type2/3/4 的非标准特色盘口（三五组合、连码、鱼虾蟹等）不在本函数扩展；
+    这些盘口未被自动策略的标准映射生成。和局口径：赛车冠亚和 11、快乐彩总和 84、
+    时时彩龙虎相等退本金。
+    """
+    try:
+        bn = int(bet_no)
+        gt = int(game_config(game_id)['GameType'])
+    except Exception:
+        return 'lose'
+    try:
+        if gt == 1:
+            if bn // 1000 == 200 and (bn // 100 % 10) in (2, 3) and numbers[0] + numbers[1] == 11:
+                return 'tie'
+            return 'win' if betno_win(bn, numbers) else 'lose'
+        mt = bn // 100
+        tail = bn % 100
+        if gt == 2:
+            if mt == 1002:
+                return 'win' if ((sum(numbers[:5]) >= 23) == (tail == 1)) else 'lose'
+            if mt == 1003:
+                return 'win' if ((sum(numbers[:5]) % 2 == 1) == (tail == 1)) else 'lose'
+            pos_group = mt // 10 - 100
+            kind = mt % 10
+            if not 1 <= pos_group <= 5:
+                return 'lose'
+            n = numbers[pos_group - 1]
+            if kind == 1:
+                return 'win' if n == tail else 'lose'
+            if kind == 2:
+                return 'win' if ((n >= 5) == (tail == 1)) else 'lose'
+            if kind == 3:
+                return 'win' if ((n % 2 == 1) == (tail == 1)) else 'lose'
+            if kind == 4 and pos_group == 1:
+                a, b = numbers[0], numbers[4]
+                if a == b:
+                    return 'tie' if tail == 3 else 'lose'
+                return 'win' if ((a > b) == (tail == 1)) else 'lose'
+        elif gt == 3:
+            if mt in (4002, 4003, 4006):
+                total = sum(numbers[:8])
+                if mt == 4002:
+                    if total == 84:
+                        return 'tie'
+                    return 'win' if ((total > 84) == (tail == 1)) else 'lose'
+                if mt == 4003:
+                    return 'win' if ((total % 2 == 1) == (tail == 1)) else 'lose'
+                return 'win' if ((total % 10 >= 5) == (tail == 1)) else 'lose'
+            pos_group = mt // 10 - 400
+            kind = mt % 10
+            if not 1 <= pos_group <= 8:
+                return 'lose'
+            n = numbers[pos_group - 1]
+            if kind == 1:
+                return 'win' if n == tail else 'lose'
+            if kind == 2:
+                return 'win' if ((n >= 11) == (tail == 1)) else 'lose'
+            if kind == 3:
+                return 'win' if ((n % 2 == 1) == (tail == 1)) else 'lose'
+            if kind == 4 and pos_group <= 4:
+                a, b = numbers[pos_group - 1], numbers[8 - pos_group]
+                if a == b:
+                    return 'tie'
+                return 'win' if ((a > b) == (tail == 1)) else 'lose'
+            if kind == 6:
+                return 'win' if ((n % 10 >= 5) == (tail == 1)) else 'lose'
+            if kind == 7:
+                return 'win' if ((((n // 10) + (n % 10)) % 2 == 1) == (tail == 1)) else 'lose'
+        elif gt == 4:
+            total = sum(numbers[:3])
+            if mt == 13002:
+                return 'win' if ((total >= 11) == (tail == 1)) else 'lose'
+            if mt == 13003:
+                return 'win' if ((total % 2 == 1) == (tail == 1)) else 'lose'
+    except Exception:
+        return 'lose'
+    return 'lose'
+
+
+def betno_result(bet_no, numbers, game_id=None):
+    """返回 win/lose/tie；按游戏类型结算标准盘口，赛车口径保持原有实现。"""
+    if game_id is not None:
+        return _betno_result_typed(bet_no, numbers, game_id)
+    try:
+        bn = int(bet_no)
+    except Exception:
+        return 'lose'
+    if bn // 1000 == 200 and (bn // 100 % 10) in (2, 3):
+        if numbers[0] + numbers[1] == 11:
+            return 'tie'
+    return 'win' if betno_win(bet_no, numbers) else 'lose'
+
+
+def settle_due_bets(ts=None):
+    """结算所有已到开奖时刻的未结算注单；幂等，可重复调用。
+
+    F2 口径：组合/连码按 TotalBetMoney 结算；派彩不含会员退水，退水作为独立金额
+    与派彩一起入账。MemberProfitMoney 仍是输赢净额（不含退水），
+    MemberNetProfitMoney=MemberProfitMoney+MemberWaterMoney，供资金链对账。
+    """
+    now = ts or time.time()
+    with _lock:
+        bets = _bets()
+        st = _state()
+        changed = False
+        state_changed_box = [False]
+        credit_box = [0.0]
+        wallet_credits = {}
+
+        def queue_credit(bet, amount):
+            amount = round(float(amount or 0), 2)
+            if not amount:
+                return
+            account = str(bet.get('Account') or '')
+            if bet.get('IsFollowBet') and account != 'huiyuan111':
+                acc = _followbet_member_account(st, account)
+                acc['Balance'] = round(float(acc.get('Balance') or 0) + amount, 2)
+                state_changed_box[0] = True
+                return
+            row = _finance_bet_member_row(bet)
+            if row and account.lower() != 'huiyuan111':
+                mid = int(row.get('MemberId') or 0)
+                wallet_credits[mid] = round(wallet_credits.get(mid, 0.0) + amount, 2)
+                state_changed_box[0] = True
+            else:
+                credit_box[0] += amount
+
+        for bet in bets:
+            money = _bet_effective_money(bet)
+            if bet.get('IsCancel'):
+                if int(bet.get('SettleStatus') or 0) == 0:
+                    # 注销单退回本金，不退水；ResultMoney 沿用“派彩/退款金额（含本金）”口径。
+                    refund = round(money, 2)
+                    bet['SettleStatus'] = 2
+                    bet['SettleTime'] = time.strftime('%Y-%m-%d %H:%M:%S', time.localtime(now))
+                    bet['ResultStatus'] = '注销'
+                    bet['ResultMoney'] = refund
+                    bet['MemberProfitMoney'] = 0.0
+                    bet['MemberWaterMoney'] = 0.0
+                    bet['MemberNetProfitMoney'] = 0.0
+                    queue_credit(bet, refund)
+                    changed = True
+                continue
+            if int(bet.get('SettleStatus') or 0) != 0:
+                continue
+            period_no = str(bet.get('PeriodNo') or '')
+            bet_game_id = bet.get('GameId') or GAME_ID
+            try:
+                draw_ts = period_no_to_ts(period_no, bet_game_id)
+            except Exception:
+                continue
+            if draw_ts > now:
+                continue
+            try:
+                odds = float(bet.get('Odds') or 0)
+            except Exception:
+                odds = 0.0
+            result = betno_result(bet.get('BetNo'), draw_numbers(period_no, bet_game_id), bet_game_id)
+            if result == 'win':
+                profit = round(money * (odds - 1), 2)
+                payout = round(money * odds, 2)
+                status_text = '赢'
+            elif result == 'tie':
+                profit = 0.0
+                payout = round(money, 2)
+                status_text = '和'
+            else:
+                profit = round(-money, 2)
+                payout = 0.0
+                status_text = '输'
+            water_rate = _finance_bet_water_rate(bet)
+            water = round(money * water_rate / 100.0, 2)
+            bet['SettleStatus'] = 1
+            bet['SettleTime'] = time.strftime('%Y-%m-%d %H:%M:%S', time.localtime(now))
+            bet['ResultStatus'] = status_text
+            bet['MemberProfitMoney'] = profit
+            bet['MemberWaterMoney'] = water
+            bet['MemberNetProfitMoney'] = round(profit + water, 2)
+            bet['ResultMoney'] = payout
+            if '_waybet_note_settled_bet' in globals() and _waybet_note_settled_bet(st, bet):
+                state_changed_box[0] = True
+            credit_amount = round(payout + water, 2)
+            if bet.get('IsFollowBet') and str(bet.get('Account') or '') != 'huiyuan111':
+                acc = _followbet_member_account(st, str(bet.get('Account') or ''))
+                acc['Profit'] = round(float(acc.get('Profit') or 0) + profit + water, 2)
+                state_changed_box[0] = True
+            queue_credit(bet, credit_amount)
+            changed = True
+        if changed:
+            if wallet_credits:
+                rows = _agent_account_rows()
+                by_id = {int(x.get('MemberId') or 0): x for x in rows}
+                for mid, amount in wallet_credits.items():
+                    row = by_id.get(int(mid))
+                    if row:
+                        row['Balance'] = round(float(row.get('Balance') or 0) + amount, 2)
+                st['agent_accounts'] = rows
+                state_changed_box[0] = True
+            if credit_box[0]:
+                st['balance'] = round(float(st.get('balance', 98500)) + credit_box[0], 2)
+            if credit_box[0] or state_changed_box[0]:
+                _save_json(STATE_FILE, st)
+            _save_json(BETS_FILE, bets)
+        return changed
+
+def _bets_after_settlement():
+    settle_due_bets()
+    return _bets()
+
+
+def _type1_market_type_name(bet_no, fallback=''):
+    """2001 注单详情 MarketTypeName；按真实冠亚和大小证据反推同类两面命名。"""
+    try:
+        bn = int(bet_no)
+    except Exception:
+        return fallback
+    if bn // 1000 == 200 and bn % 100 in (1, 2):
+        return '冠亚和大小'
+    if bn // 1000 == 200 and bn % 100 in (3, 4):
+        return '冠亚和单双'
+    pos = bn // 1000
+    suffix = (bn // 100) % 10
+    names = {201: '冠军', 202: '亚军', 203: '第三名', 204: '第四名', 205: '第五名',
+             206: '第六名', 207: '第七名', 208: '第八名', 209: '第九名', 210: '第十名'}
+    base = names.get(pos)
+    if not base:
+        return fallback
+    if suffix == 2:
+        return base + '大小'
+    if suffix == 3:
+        return base + '单双'
+    if suffix == 4:
+        return base + '龙虎'
+    return base
+
+
+def _display_water_rate(value):
+    """内部流水水率为百分比；会员注单详情真实 API 用小数率（0.00865）。"""
+    try:
+        rate = float(value or 0)
+    except Exception:
+        return 0
+    return round(rate / 100.0, 6) if rate > 0.1 else rate
+
+
+def _decorate_bet_row(row):
+    """补齐会员注单模板字段；不改动共享文件中的原始行。"""
+    b = dict(row)
+    try:
+        money = float(b.get('BetMoney') or 0)
+    except Exception:
+        money = 0.0
+    try:
+        odds = float(b.get('Odds') or 0)
+    except Exception:
+        odds = 0.0
+    potential_profit = round(money * (odds - 1), 4) if odds else 0
+    possible = round(money * odds, 2) if odds else 0
+    settled = int(b.get('SettleStatus') or 0) == 1
+    if settled:
+        try:
+            profit = float(b.get('MemberProfitMoney'))
+        except Exception:
+            profit = potential_profit if str(b.get('ResultStatus')) == '赢' else round(-money, 2)
+    else:
+        profit = potential_profit
+    b['BetMoney'] = money
+    b['Odds'] = odds
+    b['ChildDatas'] = b.get('ChildDatas', [])
+    b['MarketTypeName'] = betno_name(b.get('BetNo')).split(' ')[0]
+    b['MemberReturnWaterRate'] = b.get('MemberReturnWaterRate', 0)
+    b['MemberWaterRate'] = b.get('MemberWaterRate', b['MemberReturnWaterRate'])
+    b['MemberProfitMoney'] = round(profit, 4)
+    b['MemberResultMoneyPossible'] = possible
+    b['ResultStatus'] = b.get('ResultStatus') or '-'
+    b['SettleStatus'] = int(b.get('SettleStatus') or 0)
+    b['HandicapId'] = b.get('HandicapId', 1)
+    b['PackageCount'] = b.get('PackageCount', 0)
+    b['SerialNo'] = b.get('SerialNo', b.get('BetId'))
+    b['OddsStr'] = b.get('OddsStr')
+    b['OddsStatus'] = b.get('OddsStatus', 0)
+    b['PrintTime'] = b.get('PrintTime')
+    return b
+
+
+def api_member_info(game_id=None):
+    settle_due_bets()
+    gid = game_id_from_sources({'GameId': game_id} if game_id else None)
+    st = _state()
+    account = _current_member_account()
+    all_bets = [b for b in _bets() if b.get('Account') == account and int(b.get('GameId') or GAME_ID) == gid]
+    latest = all_bets[:5]
+    active = [b for b in all_bets if int(b.get('SettleStatus') or 0) == 0 and not b.get('IsCancel')]
+    return resp({
+        'Credit': st.get('credit', 100000), 'Balance': st.get('balance', 98500),
+        'BetMoney': round(sum(float(b.get('BetMoney') or 0) for b in active), 2),
+        'IsPaused': 1 if (st.get('paused') or _account_chain_status(_member_account_row(account))['paused']) else 0,
+        'BetData': [
+            {'BetNoFullName': b['BetNoFullName'], 'Odds': b['Odds'],
+             'BetMoney': b['BetMoney'], 'BetTime': b['BetTime']} for b in latest
+        ],
+    })
+
+def _bet_detail_api_row(raw):
+    """/App/GetBetDetails 行 schema；以 2026-12-09 真实成功行做白名单。"""
+    b = _decorate_bet_row(raw)
+    odds = float(b.get('Odds') or 0)
+    return {
+        'GameId': int(b.get('GameId') or 0),
+        'BetId': b.get('BetId'),
+        'PeriodNo': int(b.get('PeriodNo') or 0) if str(b.get('PeriodNo') or '').isdigit() else b.get('PeriodNo'),
+        'GameName': b.get('GameName') or '',
+        'HandicapName': 'A盘',
+        'BetTime': b.get('BetTime') or '',
+        'MarketTypeName': _type1_market_type_name(b.get('BetNo'), b.get('MarketTypeName') or ''),
+        'BetNoFullName': None,
+        'Odds': odds,
+        'OddsExtend': b.get('OddsExtend'),
+        'OddsStr': b.get('OddsStr') if b.get('OddsStr') not in (None, '') else ('%s' % odds).rstrip('0').rstrip('.') if '.' in ('%s' % odds) else ('%s' % odds),
+        'BetMoney': _json_money(b.get('BetMoney') or 0),
+        'MemberReturnWaterRate': _display_water_rate(b.get('MemberReturnWaterRate')),
+        'MemberProfitMoney': round(float(b.get('MemberProfitMoney') or 0), 4),
+        'MemberResultMoneyPossible': 0 if int(b.get('SettleStatus') or 0) == 0 else round(float(b.get('MemberResultMoneyPossible') or 0), 2),
+        'BetStatus': str(b.get('BetStatus') if b.get('BetStatus') not in (None, '') else '1'),
+        'FailReason': b.get('FailReason') or None,
+        'IsSerial': int(b.get('IsSerial') or 0),
+        'BetNo': int(b.get('BetNo') or 0) if str(b.get('BetNo') or '').isdigit() else b.get('BetNo'),
+        'BetNoName': b.get('BetNoName') or b.get('BetNoFullName') or betno_name(b.get('BetNo')),
+        'IsCancel': 1 if b.get('IsCancel') else 0,
+        'CanCancel': False,
+        'SerialNo': b.get('SerialNo') or b.get('BetId'),
+        'IsPrint': 1 if b.get('IsPrint') else 0,
+        'PrintTime': b.get('PrintTime'),
+        'PackageCount': int(b.get('PackageCount') or 0),
+        'OddsStatus': int(b.get('OddsStatus') or 0),
+        'EventId': int(b.get('EventId') or 0),
+        'EventName': b.get('EventName') or '',
+    }
+
+
+def api_bet_details(query):
+    """会员端下注状况：按 pageindex/pagesize 返回真实分页字段。"""
+    page_index = _query_int(query, 'pageindex', 1)
+    page_size = _query_int(query, 'pagesize', 30)
+    fail = str(_query_value(query, 'fail', '0'))
+    game_id = str(_query_value(query, 'gameid', ''))
+    account = _current_member_account()
+    bets = [dict(b) for b in _bets_after_settlement() if b.get('Account') == account]
+    if game_id and game_id != '0':
+        bets = [b for b in bets if str(b.get('GameId', '')) == game_id]
+    if fail == '1':
+        bets = [b for b in bets if b.get('IsCancel') or b.get('FailReason')]
+    else:
+        # 真实“下注状况”只保留未结算成功注单：2026-12-09 2002 方式投跨期证据中，
+        # 上一期注单结算后立即从列表消失，下一期新注单成为唯一可见行。
+        bets = [b for b in bets if not b.get('IsCancel') and not b.get('FailReason') and int(b.get('SettleStatus') or 0) == 0]
+    total_profit = 0.0
+    total_possible = 0.0
+    decorated = []
+    for raw in bets:
+        b = _bet_detail_api_row(raw)
+        total_profit += float(b.get('MemberProfitMoney') or 0)
+        total_possible += float(b.get('MemberResultMoneyPossible') or 0)
+        decorated.append(b)
+    bets = decorated
+    record_count = len(bets)
+    start = (page_index - 1) * page_size
+    page_rows = bets[start:start + page_size]
+    total_money = round(sum(float(b.get('BetMoney') or 0) for b in bets), 2)
+    return resp({
+        'BetDetails': page_rows,
+        'TotalBetMoney': _json_money(total_money),
+        'TotalProfitMoney': round(total_profit, 4),
+        'TotalMemberResultMoneyPossible': round(total_possible, 2),
+        'WaterMode': 0,
+        'IsEnablePackage': 0,
+        'PageIndex': page_index,
+        'PageSize': page_size,
+        'RecordCount': record_count,
+        'PageCount': int((record_count + page_size - 1) // page_size),
+    })
+
+def _three_kind(vals):
+    """时时彩三位形态：豹子/对子/顺子/半顺/杂六。"""
+    vals=sorted(vals)
+    if len(set(vals))==1: return '豹子'
+    if len(set(vals))==2: return '对子'
+    def linked(a, b):
+        return (a - b) % 10 in (1, 9)
+    for center in vals:
+        others=[x for x in vals if x != center]
+        if len(others)==2 and linked(center, others[0]) and linked(center, others[1]):
+            return '顺子'
+    if any(linked(a, b) for i, a in enumerate(vals) for b in vals[i + 1:]):
+        return '半顺'
+    return '杂六'
+
+
+def _type_draw_fields(nums, game_type):
+    """按游戏类型生成真实开奖字段。"""
+    out={}
+    for i,n in enumerate(nums): out['Ball%d'%(i+1)]=n
+    total=sum(nums)
+    out['SumValue']=total
+    if game_type==1:
+        gy=nums[0]+nums[1]; out['SumValue']=gy
+        out['BigSmall']='冠亚大' if gy>11 else '冠亚小'
+        out['SingleDouble']='冠亚单' if gy%2 else '冠亚双'
+        for i in range(5): out['Code%dDragonTiger'%(i+1)]='龙' if nums[i]>nums[9-i] else '虎'
+    elif game_type==2:
+        out['BigSmall']='总大' if total>=23 else '总小'
+        out['SingleDouble']='总单' if total%2 else '总双'
+        out['DragonTiger']='龙' if nums[0]>nums[-1] else ('虎' if nums[0]<nums[-1] else '和')
+        out['FrontThree']=_three_kind(nums[:3]); out['MiddleThree']=_three_kind(nums[1:4]); out['BackThree']=_three_kind(nums[2:5])
+        out['SiJi']=['春','夏','秋','冬'][total%4]; out['WuXing']=['金','木','水','火','土'][total%5]
+        low_special={3:('春','金'),4:('春','金'),6:('春','木'),7:('夏','水')}
+        if total in low_special:
+            out['SiJi'],out['WuXing']=low_special[total]
+    elif game_type==3:
+        out['BigSmall']='总和大' if total>84 else ('总和和' if total==84 else '总和小')
+        out['SingleDouble']='总和单' if total%2 else '总和双'
+        out['TailBigSmall']='总尾大' if total%10>=5 else '总尾小'
+        for i in range(4): out['Code%dDragonTiger'%(i+1)]='龙' if nums[i]>nums[7-i] else '虎'
+    elif game_type==4:
+        out['BigSmall']='大' if total>=11 else '小'
+        out['SingleDouble']='单' if total%2 else '双'
+    return out
+
+
+def _draw_result_row(draw, game_type):
+    fields=_type_draw_fields(draw['numbers'], game_type)
+    row={'PeriodNo': int(draw['PeriodNo']), 'DrawTime': draw['DrawTime']}
+    ball_count=len([k for k in fields if k.startswith('Ball')])
+    keys=['Ball%d' % i for i in range(1, ball_count + 1)]
+    if game_type==1:
+        keys += ['SumValue','BigSmall','SingleDouble'] + ['Code%dDragonTiger' % i for i in range(1, 6)]
+    elif game_type==2:
+        keys += ['SumValue','BigSmall','SingleDouble','DragonTiger','FrontThree','MiddleThree','BackThree']
+        for key in keys:
+            row[key]=fields[key]
+        total=int(fields.get('SumValue') or 0)
+        row['FantanSum']=0
+        row['FantanCode']=0
+        row['SeBo']=total % 3 + 1
+        row['SiJi']=fields['SiJi']
+        row['WuXing']=fields['WuXing']
+        return row
+    elif game_type==3:
+        keys += ['SumValue','BigSmall','SingleDouble','TailBigSmall'] + ['Code%dDragonTiger' % i for i in range(1, 5)]
+    else:
+        keys += ['SumValue','BigSmall','SingleDouble']
+    for key in keys:
+        row[key]=fields[key]
+    return row
+
+
+def api_draw_results(query, game_id=None):
+    query=query or {}
+    gid = game_id_from_sources(query, {'GameId': game_id} if game_id else None)
+    cfg=game_config(gid)
+    seconds=int(cfg['PeriodSeconds'])
+    open_phase=int(cfg.get('OpenPhase', 0))
+    digits=int(cfg.get('PeriodDigits', 3))
+    now=_sim_now(gid, 'result')
+    today_dt=datetime.date.fromtimestamp(now)
+    date_s=str(_query_value(query, 'Date', '') or time.strftime('%Y-%m-%d', time.localtime(now)))
+    try:
+        day_dt=datetime.datetime.strptime(date_s, '%Y-%m-%d').date()
+    except Exception:
+        try:
+            day_dt=datetime.datetime.strptime(date_s, '%Y%m%d').date()
+            date_s=day_dt.isoformat()
+        except Exception:
+            day_dt=today_dt
+            date_s=day_dt.isoformat()
+    first_idx=int(RESULT_OPENING_INDEX.get(cfg['GameId'], 1))
+    if day_dt == today_dt:
+        info=period_info(game_id=gid)
+        prev_no=str(info['prev_no'])
+        last_idx=int(prev_no[8:]) if prev_no[:8] == day_dt.strftime('%Y%m%d') else 0
+    elif day_dt < today_dt:
+        last_idx=int((86400 - open_phase - 1) // seconds) + 1
+    else:
+        last_idx=0
+    details=[]
+    if last_idx >= first_idx:
+        date_part=day_dt.strftime('%Y%m%d')
+        for idx in range(last_idx, first_idx - 1, -1):
+            pno=('%s%0' + str(digits) + 'd') % (date_part, idx)
+            details.append(_draw_result_row(draw_info(pno, gid), int(cfg['GameType'])))
+    period_filter=str(_query_value(query, 'PeriodNo', '') or '').strip()
+    if period_filter:
+        details=[r for r in details if str(r.get('PeriodNo')) == period_filter]
+    return resp({'Details': details})
+
+
+def api_latest_draw(query=None, game_id=None):
+    """顶部开奖 iframe 的 Ajax 数据：字段按游戏类型对齐真实 GetLatestDrawResult。"""
+    gid = game_id_from_sources(query or {}, {'GameId': game_id} if game_id else None)
+    cfg=game_config(gid)
+    info = period_info(game_id=gid)
+    d = draw_info(info['prev_no'], gid)
+    nums = d['numbers']
+    data = {
+        'GameName': cfg['GameName'], 'PeriodNo': int(d['PeriodNo']), 'GameType': int(cfg['GameType']),
+    }
+    data.update(_type_draw_fields(nums,int(cfg['GameType'])))
+    return resp(data)
+
+def _bet_date(row):
+    """注单业务日期：真实站按业务日（04:00 边界）归集，00:00-04:00 属前一日期。
+
+    真实证据（h5-visual-real-e5-20261209）：BetTime 2026-12-09 03:08/03:25 的两笔注单，
+    真实站 weekstat/detail 均归在 2026-12-08。
+    """
+    raw = str(row.get('BetTime') or '')
+    try:
+        dt = datetime.datetime.strptime(raw[:19], '%Y-%m-%d %H:%M:%S')
+        if dt.hour < BUSINESS_CLOSE_HOUR:
+            dt = dt - datetime.timedelta(days=1)
+        return dt.strftime('%Y-%m-%d')
+    except Exception:
+        return raw[:10]
+
+
+def _member_rows():
+    return [_decorate_bet_row(b) for b in _bets_after_settlement() if b.get('Account') == 'huiyuan111']
+
+
+def _sum_money(rows, key):
+    return round(sum(float(r.get(key) or 0) for r in rows), 2)
+
+
+def _actual_profit(row):
+    if int(row.get('SettleStatus') or 0) != 1:
+        return 0.0
+    try:
+        return float(row.get('MemberProfitMoney') or 0)
+    except Exception:
+        return 0.0
+
+
+def _member_rows_for_game(rows, query):
+    """账户历史游戏过滤；前端“全部”会显式传 gameid=0。"""
+    game_id = str(_query_value(query or {}, 'gameid', '')).strip()
+    if not game_id or game_id == '0':
+        return list(rows)
+    return [r for r in rows if str(r.get('GameId') or '') == game_id]
+
+
+def api_history(query=None):
+    """会员账户历史首页：上周/本周按日汇总。"""
+    rows = _member_rows_for_game(_member_rows(), query or {})
+    lt = time.localtime(_sim_now())
+    today = datetime.date(lt.tm_year, lt.tm_mon, lt.tm_mday)
+    current_monday = today - datetime.timedelta(days=today.weekday())
+    week_names = ['星期一', '星期二', '星期三', '星期四', '星期五', '星期六', '星期日']
+    out = []
+    for label, monday in [('上周', current_monday - datetime.timedelta(days=7)), ('本周', current_monday)]:
+        total = {'BetCount': 0, 'BetMoney': 0.0, 'WaterMoney': 0.0, 'ProfitMoney': 0.0}
+        for i in range(7):
+            day = monday + datetime.timedelta(days=i)
+            ds = day.isoformat()
+            day_rows = [r for r in rows if _bet_date(r) == ds]
+            item = {
+                'Date': ds, 'WeekDayName': week_names[i],
+                'BetCount': len(day_rows),
+                'BetMoney': _sum_money(day_rows, 'BetMoney'),
+                'WaterMoney': _sum_money(day_rows, 'MemberWaterMoney'),
+                'ProfitMoney': round(sum(_actual_profit(r) for r in day_rows), 2),
+            }
+            for key in total:
+                total[key] += item[key]
+            out.append(item)
+        out.append({
+            'Date': None, 'WeekDayName': label,
+            'BetCount': total['BetCount'], 'BetMoney': round(total['BetMoney'], 2),
+            'WaterMoney': round(total['WaterMoney'], 2), 'ProfitMoney': round(total['ProfitMoney'], 2),
+        })
+    return resp({'BetHistory': out})
+
+
+def api_bet_date_summary(query):
+    """账户历史-当天汇总：按结算状态与游戏分组，格式由前端 G.format.history_date 二次分组。"""
+    if not str(_query_value(query, 'date', '')):
+        return {'Status': 2, 'Data': '参数错误(C1)'}
+    date = str(_query_value(query, 'date', time.strftime('%Y-%m-%d')))
+    rows = [r for r in _member_rows_for_game(_member_rows(), query) if _bet_date(r) == date]
+    grouped = {}
+    for r in rows:
+        key = (int(r.get('SettleStatus') or 0), int(r.get('GameId') or 0))
+        grouped.setdefault(key, []).append(r)
+    data = []
+    for (settle_status, game_id), items in sorted(grouped.items(), key=lambda x: (x[0][0], x[0][1])):
+        data.append({
+            'SettleStatus': settle_status, 'GameId': game_id,
+            'BetCount': len(items), 'BetMoney': _sum_money(items, 'BetMoney'),
+            'ResultMoney': _sum_money(items, 'ResultMoney'), 'WaterMoney': _sum_money(items, 'MemberWaterMoney'),
+            'ProfitMoney': round(sum(_actual_profit(r) for r in items), 2),
+        })
+    return resp({'TimeName': date, 'Data': data})
+
+
+def api_bet_period_summary(query):
+    """账户历史-按期数查看。"""
+    if not str(_query_value(query, 'date', '')):
+        return {'Status': 2, 'Data': '参数错误(C1)'}
+    date = str(_query_value(query, 'date', time.strftime('%Y-%m-%d')))
+    game_id = str(_query_value(query, 'gameid', ''))
+    settle_status = int(_query_value(query, 'SettleStatus', _query_value(query, 'settlestatus', '1')) or 0)
+    rows = [r for r in _member_rows() if _bet_date(r) == date and int(r.get('SettleStatus') or 0) == settle_status]
+    if game_id and game_id != '0':
+        rows = [r for r in rows if str(r.get('GameId', '')) == game_id]
+    grouped = {}
+    for r in rows:
+        grouped.setdefault(str(r.get('PeriodNo') or ''), []).append(r)
+    grouped_rows = []
+    for period_no, items in grouped.items():
+        grouped_rows.append({
+            'PeriodNo': period_no, 'BetCount': len(items),
+            'BetMoney': _sum_money(items, 'BetMoney'),
+            'ProfitMoney': round(sum(_actual_profit(r) for r in items), 2),
+        })
+    grouped_rows.sort(key=lambda x: x['PeriodNo'], reverse=True)
+    page_index = _query_int(query, 'pageindex', 1)
+    page_size = _query_int(query, 'pagesize', 30)
+    record_count = len(grouped_rows)
+    start = (page_index - 1) * page_size
+    page_rows = grouped_rows[start:start + page_size]
+    return resp({
+        'TimeName': date, 'Data': page_rows,
+        'RecordCount': record_count, 'PageIndex': page_index, 'PageSize': page_size,
+        'PageCount': int((record_count + page_size - 1) // page_size),
+        'SubTotalBetMoney': _sum_money(page_rows, 'BetMoney'),
+        'SubTotalMemberProfitMoney': _sum_money(page_rows, 'ProfitMoney'),
+        'TotalBetMoney': _sum_money(grouped_rows, 'BetMoney'),
+        'TotalMemberProfitMoney': _sum_money(grouped_rows, 'ProfitMoney'),
+    })
+
+
+def api_bet_date_detail(query):
+    """账户历史-注单明细；DataList 末尾按模板约定追加小计/总计两行。"""
+    date = str(_query_value(query, 'date', time.strftime('%Y-%m-%d')))
+    game_id = str(_query_value(query, 'gameid', ''))
+    period_no = str(_query_value(query, 'period', ''))
+    settle_status = int(_query_value(query, 'SettleStatus', _query_value(query, 'settlestatus', '1')) or 0)
+    winlose = str(_query_value(query, 'WinLoseStatus', _query_value(query, 'winlosestatus', '')))
+    rows = [r for r in _member_rows() if _bet_date(r) == date and int(r.get('SettleStatus') or 0) == settle_status]
+    if game_id and game_id != '0':
+        rows = [r for r in rows if str(r.get('GameId', '')) == game_id]
+    if period_no:
+        rows = [r for r in rows if str(r.get('PeriodNo') or '') == period_no]
+    if winlose in ('1', '-1', '0'):
+        def hit(r):
+            profit = _actual_profit(r)
+            return (profit > 0) if winlose == '1' else ((profit < 0) if winlose == '-1' else (profit == 0))
+        rows = [r for r in rows if hit(r)]
+    page_index = _query_int(query, 'pageindex', 1)
+    page_size = _query_int(query, 'pagesize', 30)
+    record_count = len(rows)
+    start = (page_index - 1) * page_size
+    page_rows = [dict(r) for r in rows[start:start + page_size]]
+
+    def aggregate(items):
+        return {
+            'GameId': 0, 'BetId': 0, 'BetTime': '', 'PeriodNo': '', 'BetNoName': '',
+            'Odds': 0, 'HandicapId': 0, 'BetMoney': _sum_money(items, 'BetMoney'),
+            'MemberWaterRate': 0, 'ResultStatus': '-',
+            'MemberProfitMoney': round(sum(_actual_profit(r) for r in items), 2),
+            'MemberResultMoneyPossible': 0, 'SettleStatus': settle_status,
+            'IsCancel': False, 'PackageCount': 0,
+        }
+
+    if page_rows:
+        page_rows.append(aggregate(page_rows))
+        page_rows.append(aggregate(rows))
+    return resp({
+        'PageIndex': page_index,
+        'PageCount': int((record_count + page_size - 1) // page_size),
+        'PageSize': page_size, 'RecordCount': record_count,
+        'LevelLow': 0, 'LevelHigh': 0, 'DataList': page_rows,
+        'PathInfo': None, 'WaterMode': 0, 'IsEnablePackage': 0,
+        'GameList': None, 'CurrentGameId': int(game_id or 0),
+    })
+
+
+def _monitor_category_sets():
+    """monitor 四个顶部汇总的 MarketTypeId 集合，对齐游戏域 app.js 的 G.marketTypeId。"""
+    guanyh = {2001, 2002, 2003}
+    lm_pairs = set()
+    for pos in range(201, 211):
+        lm_pairs.add(pos * 10 + 2)
+        lm_pairs.add(pos * 10 + 3)
+    liangm = lm_pairs | {2002, 2003} | {pos * 10 + 4 for pos in range(201, 206)}
+    first5 = set()
+    for pos in range(201, 206):
+        first5.update(pos * 10 + x for x in (1, 2, 3, 4))
+    last5 = set()
+    for pos in range(206, 211):
+        last5.update(pos * 10 + x for x in (1, 2, 3))
+    return guanyh, liangm, first5, last5
+
+
+def _current_period_bet_stats(period_no, game_id=None):
+    """当前期注单聚合：注额按 BetNo/MarketTypeId 汇总，并按游戏隔离。"""
+    gid = game_id_from_sources({'GameId': game_id} if game_id else None)
+    bet_meta = {int(r['BetNo']): r for r in _monitor_game_odds(None, gid)}
+    stake_by_betno = {}
+    stake_by_market = {}
+    total_stake = 0.0
+    for bet in _bets():
+        if str(bet.get('PeriodNo')) != str(period_no) or bet.get('IsCancel'):
+            continue
+        if int(bet.get('GameId') or GAME_ID) != gid:
+            continue
+        try:
+            bet_no = int(bet.get('BetNo'))
+            money = float(bet.get('BetMoney') or 0)
+        except Exception:
+            continue
+        if money <= 0 or bet_no not in bet_meta:
+            continue
+        market_type = int(bet_meta[bet_no].get('MarketTypeId', 2001))
+        stake_by_betno[bet_no] = round(stake_by_betno.get(bet_no, 0.0) + money, 2)
+        stake_by_market[market_type] = round(stake_by_market.get(market_type, 0.0) + money, 2)
+        total_stake += money
+    return bet_meta, stake_by_betno, stake_by_market, round(total_stake, 2)
+
+
+def _monitor_total_stat_data(base_rows, bet_meta, stake_by_betno):
+    """右侧总计表：名次行聚合该名次全部玩法；冠亚和三行按 MarketTypeId 精确聚合。"""
+    out = []
+    for row in base_rows:
+        item = dict(row)
+        mt = int(row.get('MarketTypeId', 0))
+        total = 0.0
+        for bet_no, money in stake_by_betno.items():
+            row_mt = int(bet_meta.get(bet_no, {}).get('MarketTypeId', 0))
+            if mt in (2001, 2002, 2003):
+                hit = row_mt == mt
+            else:
+                hit = bet_no // 1000 == mt
+            if hit:
+                total += money
+        item['SumMoney'] = round(total, 2)
+        out.append(item)
+    return out
+
+
+def _monitor_game_odds(period_no, game_id):
+    """monitor 使用的游戏赔率行：优先真实 GetPageInit 蓝图，其次会员 GetBetData 蓝图。
+
+    type1 会员蓝图只覆盖两面盘等常见玩法，赛车 monitor 还需要 base_odds 里的
+    冠亚和/名次数字玩法；非 type1 不能混入赛车 base_odds。
+    """
+    direct_rows = []
+    mon_bp = game_blueprint(game_id, 'GetPageInit')
+    if mon_bp and isinstance(mon_bp.get('Data'), dict):
+        direct_rows = (((mon_bp['Data'].get('MainData') or {}).get('OddsData')) or [])
+    if direct_rows:
+        rows = [dict(x) for x in direct_rows]
+        gtype = int(game_config(game_id).get('GameType', 1))
+        if gtype in (1, 3):
+            # 真实 GetPageInit 只返回当前首标签视图：2003 仅冠亚和 21 行、2203 仅正码 26 行。
+            # monitor 切玩法时不能直接拿首标签蓝图冒充全量盘口；必须并入该游戏完整赔率行，
+            # 其中 type1 还要补 base_odds 的冠亚和/名次数字玩法，type3 用 A1 已补齐的 320 行。
+            merged = {}
+            order = []
+            source_rows = list(rows)
+            if gtype == 1:
+                source_rows = list(base_odds()) + list(game_odds_rows(game_id)) + source_rows
+            else:
+                source_rows = list(game_odds_rows(game_id)) + source_rows
+            for row in source_rows:
+                try:
+                    bn = int(row.get('BetNo'))
+                except Exception:
+                    continue
+                if bn not in merged:
+                    order.append(bn)
+                merged[bn] = row
+            rows = [merged[bn] for bn in order]
+    else:
+        bp_rows = game_odds_rows(game_id)
+        if int(game_config(game_id).get('GameType', 1)) == 1:
+            merged = {}
+            order = []
+            for row in list(base_odds()) + list(bp_rows):
+                try:
+                    bn = int(row.get('BetNo'))
+                except Exception:
+                    continue
+                if bn not in merged:
+                    order.append(bn)
+                merged[bn] = row
+            rows = [merged[bn] for bn in order]
+        else:
+            rows = bp_rows
+    st = _state()
+    adjust = st.get('adjust', {})
+    out = []
+    for row in rows:
+        item = dict(row)
+        try:
+            bet_no = int(item.get('BetNo'))
+        except Exception:
+            continue
+        adj = adjust.get('%s:%s' % (game_id, bet_no), adjust.get(str(bet_no)))
+        if adj:
+            item['Odds'] = adj
+        # 会员蓝图字段叫 OddsExtend；代理/管理 monitor 字段叫 OddsExtension。
+        if 'OddsExtension' not in item and 'OddsExtend' in item:
+            item['OddsExtension'] = item.get('OddsExtend')
+        out.append(item)
+    return out
+
+
+def _sum_mts(stake_by_market, mts):
+    return round(sum(v for mt, v in stake_by_market.items() if mt in mts), 2)
+
+
+def _type2_monitor_total_stat_data(stake_by_market):
+    """时时彩 monitor 右侧汇总行，结构对齐 2103 真实 GetPageInit 蓝图。
+
+    聚合为推断：第一球=该球全部玩法(1011-1014)，总和-龙虎和=总和大小单双+各球龙虎和。
+    """
+    def ball(n):
+        return _sum_mts(stake_by_market, {n * 10 + x for x in (1, 2, 3, 4)})
+    rows = [
+        (101, '第一球', ball(101)), (102, '第二球', ball(102)), (103, '第三球', ball(103)),
+        (104, '第四球', ball(104)), (105, '第五球', ball(105)),
+        (1004, '总和-龙虎和', _sum_mts(stake_by_market, {1002, 1003, 1014, 1024, 1034, 1044, 1125, 1135, 1145})),
+        (1125, '前三', stake_by_market.get(1125, 0.0)),
+        (1135, '中三', stake_by_market.get(1135, 0.0)),
+        (1145, '后三', stake_by_market.get(1145, 0.0)),
+    ]
+    return [
+        {'MarketTypeId': mt, 'MarketTypeName': name, 'SumMoney': round(val, 2)}
+        for mt, name, val in rows
+    ]
+
+
+# type3 快乐彩 monitor 标签分组，照抄真实前端 type3 G.marketTypeId。
+_TYPE3_MONITOR_GROUPS = {
+    'zhengm': [{4201}, {4002, 4003, 4006}],
+    'liangm': [{4012, 4013, 4016, 4017}, {4032, 4033, 4036, 4037}, {4052, 4053, 4056, 4057},
+               {4072, 4073, 4076, 4077}, {4022, 4023, 4026, 4027}, {4042, 4043, 4046, 4047},
+               {4062, 4063, 4066, 4067}, {4082, 4083, 4086, 4087}, {4002, 4003, 4006, 4014, 4024, 4034, 4044}],
+    'first': [{4011}, {4012, 4013, 4016, 4017, 4018, 4019, 4014}],
+    'second': [{4021}, {4022, 4023, 4026, 4027, 4028, 4029, 4024}],
+    'third': [{4031}, {4032, 4033, 4036, 4037, 4038, 4039, 4034}],
+    'fourth': [{4041}, {4042, 4043, 4046, 4047, 4048, 4049, 4044}],
+    'fifth': [{4051}, {4052, 4053, 4056, 4057, 4058, 4059}],
+    'sixth': [{4061}, {4062, 4063, 4066, 4067, 4068, 4069}],
+    'seventh': [{4071}, {4072, 4073, 4076, 4077, 4078, 4079}],
+    'eighth': [{4081}, {4082, 4083, 4086, 4087, 4088, 4089}],
+    'other': [{4310, 4330, 4350, 4360, 4320, 4340}],
+}
+_TYPE3_TAB_ORDER = ['zhengm', 'liangm', 'first', 'second', 'third', 'fourth', 'fifth', 'sixth', 'seventh', 'eighth', 'other']
+
+
+def _type3_group_market_types(tab):
+    mts = set()
+    for g in _TYPE3_MONITOR_GROUPS[tab]:
+        mts |= g
+    return mts
+
+
+def _type3_group_stake(stake_by_market, tab):
+    return _sum_mts(stake_by_market, _type3_group_market_types(tab))
+
+
+def _type3_monitor_total_stat_data(stake_by_market):
+    """快乐彩 monitor 右侧汇总行，结构对齐 2203 真实 GetPageInit 蓝图。聚合为推断。"""
+    def ball(n):
+        # 第 N 球 stat(401-408)聚合该球全部玩法(4011-4019 段)
+        base = 400 + n
+        mts = {base * 10 + x for x in range(1, 10)}
+        return _sum_mts(stake_by_market, mts)
+    rows = [(400 + n, '第%s球' % '一二三四五六七八'[n - 1], ball(n)) for n in range(1, 9)]
+    rows += [
+        (4002, '总数大小', stake_by_market.get(4002, 0.0)),
+        (4003, '总数单双', stake_by_market.get(4003, 0.0)),
+        (4006, '总数尾大小', stake_by_market.get(4006, 0.0)),
+        (4201, '正码', stake_by_market.get(4201, 0.0)),
+        (4310, '任选二', stake_by_market.get(4310, 0.0)),
+        (4320, '任选二连组', stake_by_market.get(4320, 0.0)),
+        (4330, '任选三', stake_by_market.get(4330, 0.0)),
+        (4340, '选三前组', stake_by_market.get(4340, 0.0)),
+        (4350, '任选四', stake_by_market.get(4350, 0.0)),
+        (4360, '任选五', stake_by_market.get(4360, 0.0)),
+    ]
+    return [
+        {'MarketTypeId': mt, 'MarketTypeName': name, 'SumMoney': round(val, 2)}
+        for mt, name, val in rows
+    ]
+
+
+def _type4_monitor_total_stat_data(stake_by_market):
+    """快三 monitor 右侧汇总行，顺序和名称对齐 2300 真实 GetPageInit。"""
+    rows = [
+        (13001, '点数'), (13002, '大小'), (13003, '单双'), (13010, '全骰'),
+        (13011, '围骰'), (13021, '三军/鱼虾蟹'), (13030, '长牌'), (13037, '短牌'),
+    ]
+    return [
+        {'MarketTypeId': mt, 'MarketTypeName': name, 'SumMoney': round(stake_by_market.get(mt, 0.0), 2)}
+        for mt, name in rows
+    ]
+
+
+def _type4_recent_draw_result_data(game_id):
+    """快三 monitor 右侧近期开奖结果，字段对齐真实 RecentDrawResultData。"""
+    out = []
+    for row in recent_draws(20, game_id):
+        nums = row.get('numbers') or []
+        if len(nums) < 3:
+            continue
+        out.append({
+            'PeriodNo': int(row['PeriodNo']), 'Ball1': nums[0], 'Ball2': nums[1], 'Ball3': nums[2],
+            'SumValue': row.get('SumValue'), 'BigSmall': row.get('BigSmall'), 'SingleDouble': row.get('SingleDouble'),
+        })
+    return out
+
+
+# ---------- 代理端盈亏统计（stat） ----------
+STAT_DEFAULT_SHARE_RATE = 0.05
+
+
+def _round_money(v):
+    # 财务报表面向分位结算：先消除二进制浮点尾差，再按商业口径半入（远离零）。
+    from decimal import Decimal, ROUND_HALF_UP
+    x = round(float(v or 0), 8)
+    out = float(Decimal(str(x)).quantize(Decimal('0.01'), rounding=ROUND_HALF_UP))
+    return 0.0 if out == -0.0 else out
+
+
+def _bet_effective_money(row):
+    """注单实际计额。组合/多倍注单优先用 TotalBetMoney；旧数据只有单注金额。"""
+    try:
+        total = float(row.get('TotalBetMoney') or 0)
+        if total > 0:
+            return total
+    except Exception:
+        pass
+    try:
+        money = float(row.get('BetMoney') or 0)
+    except Exception:
+        return 0.0
+    try:
+        units = int(row.get('BetUnitCount') or 1)
+    except Exception:
+        units = 1
+    return money * max(1, units)
+
+
+def _stat_share_rate():
+    """本地盈亏统计占成率。
+
+    早期非空 schema 样本可反推出 RiskMoney=BetMoney*5%。当前共享注单尚未记录
+    层级占成，先用该证据推断值；F2 完成层级资金模型后可经 state.finance 覆盖。
+    """
+    st = _state()
+    fin = st.get('finance') if isinstance(st.get('finance'), dict) else {}
+    for v in (fin.get('stat_share_rate'), st.get('stat_share_rate')):
+        try:
+            rate = float(v)
+            if 0 <= rate <= 1:
+                return rate
+        except Exception:
+            pass
+    return STAT_DEFAULT_SHARE_RATE
+
+
+def _stat_game_odds(game_id):
+    """stat 使用的完整赔率元数据；type1 合并基础盘口，非 type1 不串赛车。"""
+    rows = [dict(x) for x in game_odds_rows(game_id)]
+    if int(game_config(game_id).get('GameType', 1)) == 1:
+        merged = {}
+        order = []
+        for row in list(base_odds()) + rows:
+            try:
+                bn = int(row.get('BetNo'))
+            except Exception:
+                continue
+            if bn not in merged:
+                order.append(bn)
+            merged[bn] = dict(row)
+        rows = [merged[bn] for bn in order]
+    st = _state()
+    adjust = st.get('adjust', {}) if isinstance(st.get('adjust'), dict) else {}
+    out = []
+    for row in rows:
+        try:
+            bn = int(row.get('BetNo'))
+            mt = int(row.get('MarketTypeId'))
+        except Exception:
+            continue
+        item = dict(row)
+        adj = adjust.get('%s:%s' % (game_id, bn), adjust.get(str(bn)))
+        if adj:
+            item['Odds'] = adj
+        item['BetNo'] = bn
+        item['MarketTypeId'] = mt
+        out.append(item)
+    return out
+
+
+def _stat_market_groups(game_type):
+    """stat 顶部“货量”分组，按各游戏真实 stat.html 标签。"""
+    if int(game_type) == 2:
+        return [
+            {n * 10 + 1 for n in range(101, 106)},
+            {1002, 1003} | {n * 10 + x for n in range(101, 106) for x in (2, 3)},
+            {n * 10 + 4 for n in range(101, 106)},
+            {1125}, {1135}, {1145},
+        ]
+    if int(game_type) == 3:
+        return [
+            {n * 10 + 1 for n in range(401, 409)},
+            {4201},
+            {4002, 4003, 4006} | {n * 10 + x for n in range(401, 409) for x in (2, 3, 6, 7)},
+            {n * 10 + 9 for n in range(401, 409)},
+            {n * 10 + 8 for n in range(401, 409)},
+            {n * 10 + 4 for n in range(401, 405)},
+            {4310, 4320, 4330, 4340, 4350, 4360},
+        ]
+    if int(game_type) == 4:
+        return [
+            {13001}, {13002, 13003}, {13010, 13011}, {13021, 13041}, {13030, 13037},
+        ]
+    return [
+        {n * 10 + 1 for n in range(201, 211)},
+        {n * 10 + x for n in range(201, 211) for x in (2, 3, 4)},
+        {2001, 2002, 2003},
+    ]
+
+
+def _stat_default_market_types(game_type):
+    return {2: '1011', 3: '4011', 4: '13001'}.get(int(game_type), '2011')
+
+
+def _parse_stat_market_filter(query, game_type):
+    raw = str(_query_value(query, 'marketTypeIds', _query_value(query, 'MarketTypeIds', '')) or '').strip()
+    if not raw:
+        raw = _stat_default_market_types(game_type)
+    out = set()
+    for part in raw.replace('[', '').replace(']', '').replace('"', '').split(','):
+        try:
+            out.add(int(part.strip()))
+        except Exception:
+            pass
+    return out or {int(_stat_default_market_types(game_type))}
+
+
+def _bet_water_rate(row):
+    for key in ('MemberReturnWaterRate', 'ReturnWaterRate', 'WaterRate'):
+        try:
+            rate = float(row.get(key) or 0)
+            if rate:
+                return rate
+        except Exception:
+            pass
+    return 0.0
+
+
+def _current_bet_rows_for_stat(period_no, game_id):
+    rows = []
+    meta_rows = _stat_game_odds(game_id)
+    meta = {int(r['BetNo']): r for r in meta_rows}
+    for bet in _bets():
+        try:
+            if int(bet.get('GameId') or GAME_ID) != int(game_id):
+                continue
+            if str(bet.get('PeriodNo') or '') != str(period_no):
+                continue
+            if bet.get('IsCancel') or bet.get('IsSell') or bet.get('IsCompanyOuterBet'):
+                continue
+            bet_no = int(bet.get('BetNo'))
+        except Exception:
+            continue
+        money = _bet_effective_money(bet)
+        if money <= 0 or bet_no not in meta:
+            continue
+        rows.append((bet, bet_no, money, meta[bet_no]))
+    return rows, meta_rows
+
+
+def _bet_display_name(bet, bet_no, game_id):
+    name = (bet.get('BetNoFullName') or bet.get('BetNoName') or '') if isinstance(bet, dict) else ''
+    if name:
+        return name
+    if int(game_config(game_id).get('GameType', 1)) == 1:
+        return betno_name(bet_no)
+    return str(bet_no)
+
+
+def api_stat_get_bet_data(query, game_id=None):
+    """代理端 Stat/GetBetData：真实 schema + 共享注单动态货量/盈亏。
+
+    非空行计算口径（由早期非空 schema 样本反推，F2 后续接层级资金）：
+    RiskMoney=下注金额*占成率；AvgOdds=注额加权平均赔率；
+    MaxLoss=RiskMoney*AvgOdds；ProfitMoney=RiskMoney-MaxLoss；
+    PreProfitMoney=同 MarketType 总占成+总退水-本项 MaxLoss-DiffMaxLoss。
+    当前本地无赔率历史差与补货，DiffMaxLoss/AllSellMoney 为 0。
+    """
+    gid = game_id_from_sources(query, {'GameId': game_id} if game_id else None)
+    cfg = game_config(gid)
+    gtype = int(cfg.get('GameType', 1))
+    info = period_info(game_id=gid)
+    prev = draw_info(info['prev_no'], gid)
+    st = _state()
+    closed = bool(info['is_closed'] or st.get('paused'))
+    mt_filter = _parse_stat_market_filter(query, gtype)
+    bet_rows, meta_rows = _current_bet_rows_for_stat(info['period_no'], gid)
+    meta_by_no = {int(r['BetNo']): r for r in meta_rows}
+    share_rate = _stat_share_rate()
+
+    # 顶部货量不受当前 radio 过滤影响；按 stat.html 各分组统计原始计额。
+    stake_by_market = {}
+    for _bet, _bn, money, meta in bet_rows:
+        mt = int(meta.get('MarketTypeId') or 0)
+        stake_by_market[mt] = round(stake_by_market.get(mt, 0.0) + money, 2)
+    sum_money = [_round_money(sum(v for mt, v in stake_by_market.items() if mt in group))
+                 for group in _stat_market_groups(gtype)]
+
+    # 每个 MarketTypeId 是互斥盘口；预计盈亏要用同盘口全部注单对冲。
+    market_totals = {}
+    for bet, bn, money, meta in bet_rows:
+        mt = int(meta.get('MarketTypeId') or 0)
+        odds = float(bet.get('Odds') or meta.get('Odds') or 0)
+        water = -money * _bet_water_rate(bet) / 100.0
+        cur = market_totals.setdefault(mt, {'risk': 0.0, 'water': 0.0})
+        cur['risk'] += money * share_rate
+        cur['water'] += water
+
+    grouped = {}
+    order = []
+    for bet, bn, money, meta in bet_rows:
+        mt = int(meta.get('MarketTypeId') or 0)
+        if mt not in mt_filter:
+            continue
+        if bn not in grouped:
+            order.append(bn)
+            grouped[bn] = {'count': 0, 'money': 0.0, 'weighted': 0.0, 'water': 0.0,
+                           'names': [], 'meta': meta, 'bets': []}
+        g = grouped[bn]
+        odds = float(bet.get('Odds') or meta.get('Odds') or 0)
+        g['count'] += 1
+        g['money'] += money
+        g['weighted'] += money * odds
+        g['water'] += -money * _bet_water_rate(bet) / 100.0
+        g['names'].append(_bet_display_name(bet, bn, gid))
+        g['bets'].append(bet)
+
+    datas = []
+    for idx, bn in enumerate(order, 1):
+        g = grouped[bn]
+        meta = g['meta']
+        mt = int(meta.get('MarketTypeId') or 0)
+        money = g['money']
+        avg_odds = (g['weighted'] / money) if money else 0.0
+        risk = money * share_rate
+        max_loss = risk * avg_odds
+        profit = risk - max_loss
+        totals = market_totals.get(mt, {'risk': 0.0, 'water': 0.0})
+        diff_max_loss = 0.0
+        pre_profit = totals['risk'] + totals['water'] - max_loss - diff_max_loss
+        first_bet = g['bets'][0] if g['bets'] else {}
+        datas.append({
+            'SerialNumber': idx,
+            'MarketTypeId': mt,
+            'BetNo': bn,
+            'BetNoFullName': g['names'][0] if g['names'] else str(bn),
+            'BetCount': g['count'],
+            'BetMoney': _round_money(money),
+            'RiskMoney': _round_money(risk),
+            'WaterMoney': _round_money(g['water']),
+            'AvgOdds': round(avg_odds, 9),
+            'Odds': float(meta_by_no.get(bn, meta).get('Odds') or 0),
+            'MaxLoss': _round_money(max_loss),
+            'DiffMaxLoss': _round_money(diff_max_loss),
+            'ProfitMoney': _round_money(profit),
+            'PreProfitMoney': _round_money(pre_profit),
+            'AllSellMoney': 0,
+            'SellCompanyOdds': [],
+            'SettingValue': 0,
+            'BetChildIds': first_bet.get('BetChildIds') or first_bet.get('ChildItem') or '',
+        })
+
+    # 今日盈亏按已结算注单反推代理侧收益；未结算不进今日已实现盈亏。
+    today_profit = 0.0
+    today = time.strftime('%Y-%m-%d')
+    for bet in _bets():
+        try:
+            if int(bet.get('GameId') or GAME_ID) != gid or int(bet.get('SettleStatus') or 0) != 1:
+                continue
+        except Exception:
+            continue
+        if str(bet.get('SettleTime') or bet.get('BetTime') or '')[:10] != today:
+            continue
+        money = _bet_effective_money(bet)
+        try:
+            result_money = float(bet.get('ResultMoney') or 0)
+        except Exception:
+            result_money = 0.0
+        today_profit += (money - result_money) * share_rate
+
+    cur = {
+        'PeriodNo': int(info['period_no']), 'PeriodStatus': 2 if closed else 1,
+        'IsOpened': True, 'IsClosed': closed, 'IsDrawed': False, 'IsSettled': False,
+        'DrawNumber': None, 'CloseCountDown': int(info['close_cd']), 'DrawCountDown': int(info['draw_cd']),
+    }
+    data = {
+        'Level': 2,
+        'TodayProfit': _round_money(today_profit),
+        'IsReadOnly': False,
+        'IsOpenSellCompanyFunction': False,
+        'IsAllowSell': False,
+        'HandicapIds': [1, 2, 3, 4, 5, 6, 7, 8, 9],
+        'CurrentPeriodNo': int(info['period_no']),
+        'CurrentPeriod': cur,
+        'LastDrawPeriodNo': int(info['prev_no']),
+        'LastDrawNumbers': prev['numbers'],
+        'ProxyList': None,
+    }
+    if gtype == 4:
+        data['RecentDrawResultData'] = _type4_recent_draw_result_data(gid)
+    else:
+        data['DoubleDragon'] = dragon_list(gid)
+        if gtype in (2, 3):
+            data['RecentDrawResult'] = None
+    data.update({
+        'SellCompanyNames': None,
+        'SumMoney': sum_money,
+        'Datas': datas,
+    })
+    return resp(data)
+
+
+def _stat_market_category_rows(game_id):
+    rows = []
+    seen = set()
+    for row in _stat_game_odds(game_id):
+        mt = int(row.get('MarketTypeId') or 0)
+        if not mt or mt in seen:
+            continue
+        seen.add(mt)
+        rows.append({'MarketCategoryId': mt, 'CategoryName': str(mt)})
+    return rows
+
+
+def api_stat_sell_detail_initial(query, game_id=None):
+    """代理端 Stat/SellDetailInitial。
+
+    真实裸调证据：Status=2「传入的期号错误：0」。本地普通会员注单不是补货，
+    只有显式 IsSell/IsCompanyOuterBet 的共享注单才进入补货明细，避免伪造业务。
+    """
+    gid = game_id_from_sources(query, {'GameId': game_id} if game_id else None)
+    raw_period = _query_value(query, 'periodNo', _query_value(query, 'PeriodNo', '0'))
+    try:
+        period_no = int(str(raw_period or '0'))
+    except Exception:
+        period_no = 0
+    if not period_no:
+        return {'Status': 2, 'Data': '传入的期号错误：0'}
+    mt_filter = _parse_stat_market_filter(query, int(game_config(gid).get('GameType', 1)))
+    mc_raw = str(_query_value(query, 'marketCategoryIds', '') or '').strip()
+    try:
+        mc_filter = int(mc_raw) if mc_raw else 0
+    except Exception:
+        mc_filter = 0
+    meta = {int(r['BetNo']): r for r in _stat_game_odds(gid)}
+    rows = []
+    periods = set()
+    for bet in _bets():
+        try:
+            if int(bet.get('GameId') or GAME_ID) != gid:
+                continue
+            pno = int(bet.get('PeriodNo') or 0)
+            bn = int(bet.get('BetNo'))
+        except Exception:
+            continue
+        if pno:
+            periods.add(pno)
+        if pno != period_no:
+            continue
+        if not (bet.get('IsSell') or bet.get('IsCompanyOuterBet')):
+            continue
+        mt = int((meta.get(bn) or {}).get('MarketTypeId') or bet.get('MarketTypeId') or 0)
+        if mt not in mt_filter and not mc_filter:
+            continue
+        if mc_filter and mt != mc_filter:
+            continue
+        money = _bet_effective_money(bet)
+        rows.append({
+            'BetId': bet.get('BetId'), 'BetWayName': bet.get('BetWayName') or '补货',
+            'BetNo': bn, 'BetNoFullName': _bet_display_name(bet, bn, gid),
+            'BetChildIds': bet.get('BetChildIds') or '', 'BetTime': bet.get('BetTime') or '',
+            'OperatorAccount': bet.get('OperatorAccount') or bet.get('Account') or '',
+            'SellCompanySystemName': bet.get('SellCompanySystemName') or '',
+            'SellAccount': bet.get('SellAccount') or '',
+            'BetMoney': _round_money(money), 'HandicapName': bet.get('HandicapName') or 'A',
+            'Odds': float(bet.get('Odds') or 0), 'MemberReturnWaterRate': _bet_water_rate(bet),
+            'IsCancel': 1 if bet.get('IsCancel') else 0,
+            'SettleStatus': int(bet.get('SettleStatus') or 0),
+            'IsDisplayActionButton': bool(bet.get('IsDisplayActionButton')),
+            'LogicDate': str(bet.get('LogicDate') or str(bet.get('BetTime') or '')[:10].replace('-', '')),
+            'PeriodNo': pno, 'MarketCategoryId': mt,
+        })
+    if period_no not in periods:
+        periods.add(period_no)
+    return resp({
+        'PeriodNo': period_no,
+        'MarketCategorys': _stat_market_category_rows(gid),
+        'Periods': sorted(periods, reverse=True),
+        'Datas': rows,
+        'Details': [],
+        'SellDetails': [],
+    })
+
+
+def api_monitor_bet_list(query, game_id=None):
+    """代理 monitor 行内注单明细 dialog。
+
+    真实裸调证据为 Status:2 参数错误bl1；带 betNo 的成功 schema 由
+    betdetail 模板契约和已有真实响应结构确定。行数据只取当前游戏本地注单，
+    没有注单时返回合法空列表，不借用其它游戏的演示行。
+    """
+    gid = game_id_from_sources(query, {'GameId': game_id} if game_id else None)
+    bet_no_raw = str(_query_value(query, 'betNo', '') or '').strip()
+    if not bet_no_raw:
+        return {'Status': 2, 'Data': '参数错误bl1'}
+    try:
+        want_bet_no = int(bet_no_raw)
+    except Exception:
+        return {'Status': 2, 'Data': '参数错误bl1'}
+    cfg = game_config(gid)
+    page_index = _query_int(query, 'pageIndex', 1)
+    page_size = _query_int(query, 'pageSize', 20)
+    # 即时注单详情是 monitor 行内弹窗：前端只传 betNo/subCompanyId，按期号语义推断
+    # 服务端只看当前期、且只回该投注项的注单。早期本地实现忽略 betNo 直接回全量，
+    # 导致“冠亚和 3”的弹窗里出现“第三名 龙”，属已确认的仿真缺陷。
+    cur_period = str(period_info(game_id=gid)['period_no'])
+    all_rows = []
+    for b in _bets():
+        try:
+            if int(b.get('GameId')) != int(gid):
+                continue
+            if int(b.get('BetNo')) != want_bet_no:
+                continue
+        except Exception:
+            continue
+        if str(b.get('PeriodNo') or '') != cur_period:
+            continue
+        money = float(b.get('BetMoney') or 0)
+        all_rows.append({
+            'BetId': b.get('BetId'), 'HandicapName': b.get('HandicapName') or 'A',
+            'BetNoFullName': b.get('BetNoFullName') or b.get('BetNoName') or '',
+            'BetTime': b.get('BetTime') or '', 'MemberAccount': b.get('Account') or '',
+            'BetMoney': money, 'Odds': b.get('Odds') or 0,
+            'ReturnWaterRate': 0.5, 'OddsExtension': '',
+            'Lv2Account': b.get('Lv2Account', ''), 'Lv3Account': b.get('Lv3Account', ''), 'Lv4Account': b.get('Lv4Account', ''), 'Lv5Account': b.get('Lv5Account', ''),
+            'Lv6Account': b.get('Lv6Account', ''), 'Lv7Account': b.get('Lv7Account', ''), 'Lv8Account': b.get('Lv8Account', ''), 'Lv9Account': b.get('Lv9Account', ''), 'Lv10Account': b.get('Lv10Account', ''),
+            'HoldMoney': money, 'SellStatus': '-',
+            'BetStatus': b.get('ResultStatus') or '未结算',
+        })
+    start = max(0, (page_index - 1) * page_size)
+    rows = all_rows[start:start + page_size]
+    page_count = max(1, (len(all_rows) + page_size - 1) // page_size)
+    total_money = round(sum(float(x['BetMoney']) for x in all_rows), 2)
+    return resp({
+        'BetList': rows,
+        'GameList': [{'GameId': cfg['GameId'], 'GameName': cfg['GameName']}],
+        'Details': [],
+        'RecordCount': len(all_rows),
+        'PageCount': page_count,
+        'Condition': {
+            'PageIndex': page_index, 'PageSize': page_size,
+            'RecordCount': len(all_rows), 'PageCount': page_count,
+        },
+        'CurrentMemberLevel': 2,
+        'TotalBetMoney': total_money,
+        'TotalHoldMoney': total_money,
+    })
+
+
+def api_monitor_real_bet_list(query, game_id=None):
+    """代理 monitor 注单列表滚动页。
+
+    真实成功响应只有空列表证据；因此这里精确复刻其外层 schema，
+    当前游戏/勾选状态/查询条件按上下文动态生成，不用旧假注单冒充真实行结构。
+    """
+    gid = game_id_from_sources(query, {'GameId': game_id} if game_id else None)
+    raw_ids = str(_query_value(query, 'GameIds', '') or '').strip()
+    ids = []
+    for part in raw_ids.split(','):
+        try:
+            val = int(part)
+        except Exception:
+            continue
+        if val in GAME_CONFIGS and val not in ids:
+            ids.append(val)
+    if not ids:
+        ids = [gid]
+    page_index = _query_int(query, 'pageindex', 1)
+    page_size = _query_int(query, 'pagesize', 30)
+    try:
+        bet_money = float(str(_query_value(query, 'betMoney', '0') or 0))
+    except Exception:
+        bet_money = 0.0
+    game_list = []
+    for cfg_gid in sorted(GAME_CONFIGS):
+        cfg = GAME_CONFIGS[cfg_gid]
+        game_list.append({
+            'GameId': cfg['GameId'],
+            'GameName': cfg['GameName'],
+            'IsChecked': cfg['GameId'] in ids,
+        })
+    return resp({
+        'CurrentGameId': gid,
+        'GameList': game_list,
+        'Condition': {
+            'GameIds': ids,
+            'SubCompanyId': int(_query_value(query, 'SubCompanyId', 0) or 0),
+            'Account': str(_query_value(query, 'Account', '') or ''),
+            'BetMoney': bet_money,
+            'IsRefresh': int(_query_value(query, 'IsRefresh', 0) or 0),
+            'PageIndex': page_index,
+            'PageSize': page_size,
+            'RecordCount': 0,
+            'PageCount': 1,
+        },
+        'BetList': [],
+    })
+
+
+def api_monitor_init(query, game_id=None):
+    """管理/代理端即时注单：结构对齐真实接口，注额/盈亏/汇总由共享注单实时聚合。"""
+    gid = game_id_from_sources(query, {'GameId': game_id} if game_id else None)
+    st = _state()
+    info = period_info(game_id=gid)
+    prev = draw_info(info['prev_no'], gid)
+    odds = _monitor_game_odds(info['period_no'], gid)
+    gtype = int(game_config(gid).get('GameType', 1))
+    # 真实前端按当前 monitor 视图传 MarketTypeIds；非空时必须过滤。
+    # type3 未显式传 MarketTypeIds 时不能暴露 320 行全量盘口：裸调/缺省视图按首标签
+    # zhengm，只有 Link 且无 MarketTypeIds 时按 Link 对应玩法；显式空数组保留旧的全量语义。
+    try:
+        mt_raw = _query_value(query, 'MarketTypeIds', '')
+        mt_filter = set(int(x) for x in json.loads(mt_raw)) if mt_raw else set()
+    except Exception:
+        mt_raw = ''
+        mt_filter = set()
+    if mt_filter:
+        odds = [r for r in odds if int(r.get('MarketTypeId') or 0) in mt_filter]
+    elif gtype == 3 and not mt_raw:
+        link = str(_query_value(query, 'Link', '') or '').lower()
+        tab = link if link in _TYPE3_MONITOR_GROUPS else 'zhengm'
+        type3_filter = _type3_group_market_types(tab)
+        odds = [r for r in odds if int(r.get('MarketTypeId') or 0) in type3_filter]
+    closed = info['is_closed'] or st.get('paused')
+    dd = dragon_list(gid)
+    # 结构基线（照抄真实抓取结构，动态字段用引擎值覆盖）
+    base = _load_json(os.path.join(os.path.dirname(__file__), 'monitor_base.json'), {})
+    bet_meta, stake_by_betno, stake_by_market, total_stake = _current_period_bet_stats(info['period_no'], gid)
+    guanyh, liangm, first5, last5 = _monitor_category_sets()
+    sum_money = [
+        round(sum(money for mt, money in stake_by_market.items() if mt in guanyh), 2),
+        round(sum(money for mt, money in stake_by_market.items() if mt in liangm), 2),
+        round(sum(money for mt, money in stake_by_market.items() if mt in first5), 2),
+        round(sum(money for mt, money in stake_by_market.items() if mt in last5), 2),
+    ]
+    gtype = int(game_config(gid).get('GameType', 1))
+    if gtype == 4:
+        sum_money = [total_stake]
+        total_stat = _type4_monitor_total_stat_data(stake_by_market)
+    elif gtype == 2:
+        # 时时彩：真实蓝图 SumMoney len=1（只有一个“整合”标签）
+        sum_money = [total_stake]
+        total_stat = _type2_monitor_total_stat_data(stake_by_market)
+    elif gtype == 3:
+        # 快乐彩：真实蓝图 SumMoney len=11（正码/两面盘/第一~八球/其他）
+        sum_money = [_type3_group_stake(stake_by_market, tab) for tab in _TYPE3_TAB_ORDER]
+        total_stat = _type3_monitor_total_stat_data(stake_by_market)
+    else:
+        total_stat = _monitor_total_stat_data(base.get('TotalStatData', []), bet_meta, stake_by_betno)
+    cur = {
+        'PeriodNo': int(info['period_no']), 'PeriodStatus': 2 if closed else 1,
+        'IsOpened': True, 'IsClosed': bool(closed), 'IsDrawed': False, 'IsSettled': False,
+        'DrawNumber': None,
+        'CloseCountDown': int(info['close_cd']), 'DrawCountDown': int(info['draw_cd']),
+    }
+    prev_p = {
+        'PeriodNo': int(info['prev_no']), 'PeriodStatus': 4, 'IsOpened': False, 'IsClosed': True,
+        'IsDrawed': True, 'IsSettled': True, 'DrawNumber': prev['numbers'],
+        'CloseCountDown': 0, 'DrawCountDown': 0,
+    }
+    odds_data = []
+    for r in odds:
+        bet_no = int(r['BetNo'])
+        market_type = int(r['MarketTypeId'])
+        total_money = round(stake_by_betno.get(bet_no, 0.0), 2)
+        group_total = round(stake_by_market.get(market_type, 0.0), 2)
+        # 仿真盈亏：若该 BetNo 中奖，公司净盈亏 = 盘口总进账 - 该项总赔付。
+        # 赔率在业务上按含本赔付理解；无注单时恒为 0。
+        hold_money = round(group_total - total_money * float(r['Odds']), 2) if group_total else 0
+        odds_data.append({
+            'MarketTypeId': market_type, 'BetNo': bet_no, 'Odds': r['Odds'],
+            'IsPaused': bool(closed), 'TotalMoney': total_money,
+            'HoldMoney': hold_money, 'RiskMoney': 0, 'MaxLoss': 0,
+        })
+    is_type4 = int(game_config(gid).get('GameType', 1)) == 4
+    data = {
+        'Level': base.get('Level', 1), 'IsReadOnly': base.get('IsReadOnly', False),
+        'IsUseQuickOdds': base.get('IsUseQuickOdds', True), 'IsAllowSell': base.get('IsAllowSell', 1),
+        'HoldSellMoney': base.get('HoldSellMoney', 0), 'HandicapIds': base.get('HandicapIds', [1, 2, 3]),
+        'PrevPeriod': prev_p, 'ProxyList': base.get('ProxyList', []),
+        'RecentDrawResultData': _type4_recent_draw_result_data(gid) if is_type4 else None,
+        'DoubleDragonData': dd, 'FantanData': None,
+        'MainData': {
+            'LastDrawPeriodNo': int(info['prev_no']), 'CurrentPeriod': cur,
+            'SumMoney': sum_money, 'TotalStatData': total_stat,
+            'OddsData': odds_data,
+            'TodayProfit': base.get('TodayProfit', 0),
+        },
+    }
+    return resp(data)
+
+def api_fast_openclose(is_open):
+    with _lock:
+        st = _state()
+        st['open'] = is_open
+        st['paused'] = not is_open
+        _save_json(STATE_FILE, st)
+    return resp('操作成功')
+
+# ---------- 代理调赔与调赔记录 ----------
+_BETNO_MAPPING_CACHE = {}
+
+
+def _betno_mapping(game_id):
+    """从代理端真实游戏 app.js 提取 betnoMapping，供日志行显示中文投注选项。"""
+    gtype = int(game_config(game_id).get('GameType', 1))
+    if gtype in _BETNO_MAPPING_CACHE:
+        return dict(_BETNO_MAPPING_CACHE[gtype])
+    fp = os.path.normpath(os.path.join(BASE, '..', 'daxin-agent', 'webroot', 'game-assets', 'type%d' % gtype, 'Scripts', 'app.js'))
+    mapping = {}
+    try:
+        with io.open(fp, encoding='utf-8', errors='replace') as f:
+            text = f.read()
+        start = text.find('betnoMapping={')
+        end = text.find('},G.monitorControlSelectedBet', start)
+        if start >= 0 and end > start:
+            chunk = text[start:end]
+            for key, pre, suf in re.findall(r'([0-9A-Za-z]+):\["((?:[^"\\]|\\.)*)","((?:[^"\\]|\\.)*)"\]', chunk):
+                try:
+                    mapping[int(key)] = (pre, suf)
+                except Exception:
+                    # type4 有 1301e3 这类前端压缩 key；不是数值 BetNo，日志映射可跳过。
+                    pass
+    except Exception:
+        pass
+    _BETNO_MAPPING_CACHE[gtype] = mapping
+    return dict(mapping)
+
+
+def _betno_display_name(bet_no, game_id):
+    try:
+        bn = int(bet_no)
+    except Exception:
+        return str(bet_no)
+    pair = _betno_mapping(game_id).get(bn)
+    if pair:
+        return ('%s %s' % (pair[0], pair[1])).strip()
+    return betno_name(bn)
+
+
+def api_systemlog_playtypes(game_id=None):
+    """SystemLog/GetPlayTypes：type1/type3 用真实成功 schema；type2/type4 暂按盘口结构推断。"""
+    cfg = game_config(game_id)
+    obj = _load_json(os.path.join(BASE, 'systemlog_playtypes.json'), {})
+    rows = ((obj.get('types') or {}).get(str(int(cfg.get('GameType', 1)))) or [])
+    return resp({'List': json.loads(json.dumps(rows, ensure_ascii=False))})
+
+
+def _period_no_for_date(day_ts, idx, digits):
+    return ('%s%0' + str(digits) + 'd') % (time.strftime('%Y%m%d', time.localtime(day_ts)), int(idx))
+
+
+def api_systemlog_data_periods(query, game_id=None):
+    """SystemLog/GetDataPeriods：按真实口径返回当天 09:00 营业开始后的期号倒序。"""
+    cfg = game_config(game_id)
+    seconds = int(cfg['PeriodSeconds'])
+    open_phase = int(cfg.get('OpenPhase', 0))
+    digits = int(cfg.get('PeriodDigits', 3))
+    date_s = str(_query_value(query or {}, 'Date', '') or time.strftime('%Y-%m-%d'))
+    try:
+        day_ts = time.mktime(time.strptime(date_s, '%Y-%m-%d'))
+    except Exception:
+        date_s = time.strftime('%Y-%m-%d')
+        day_ts = time.mktime(time.strptime(date_s, '%Y-%m-%d'))
+    today_s = time.strftime('%Y-%m-%d')
+    open_offset = 9 * 3600
+    first_idx = int((open_offset - open_phase + seconds - 1) // seconds) + 1
+    if date_s == today_s:
+        current = period_info(game_id=cfg['GameId'])
+        last_idx = int(current['index'])
+        # 跨午夜后期号已从 1 重新编号；凌晨 00:00-09:00 不能把当天 09:00 才开始的
+        # 181 期当作起点。真实证据只覆盖营业主时段（181 起），凌晨口径按自然日期号模型推断。
+        if last_idx < first_idx:
+            first_idx = 1
+    else:
+        # 非当天查询时给出该自然日营业时段内全部期号；跨日收尾口径未取证，按本地期号模型推断。
+        last_idx = int((86400 - open_phase - 1) // seconds) + 1
+    if last_idx < first_idx:
+        first_idx = max(1, last_idx)
+    periods = [int(_period_no_for_date(day_ts, idx, digits)) for idx in range(last_idx, first_idx - 1, -1)]
+    return resp({'Periods': periods})
+
+
+def _oddslog_operator_account(st):
+    rows = st.get('agent_accounts') or []
+    row = next((x for x in rows if int(x.get('MemberLevel') or 0) == 2), rows[0] if rows else {})
+    return row.get('CustomAccount') or row.get('Account') or 'zzkk688888'
+
+
+def _oddslog_handicap_belong(sub_company_id, st):
+    try:
+        sid = int(sub_company_id or 0)
+    except Exception:
+        sid = 0
+    if sid == 0:
+        return '公司后台'
+    base = _load_json(os.path.join(BASE, 'monitor_base.json'), {})
+    for row in base.get('ProxyList') or []:
+        if int(row.get('Key') or 0) == sid:
+            return row.get('Value') or str(sid)
+    for row in st.get('agent_accounts') or []:
+        if int(row.get('MemberId') or 0) == sid:
+            return row.get('CustomAccount') or row.get('Account') or str(sid)
+    return str(sid)
+
+
+def api_subcompany_adjust_odds_data(query, game_id=None):
+    """systemLog/GetSubCompanyAdjustOddsData：空态 schema 有真实证据，非空行字段按前端契约推断。"""
+    gid = game_id_from_sources(query, {'GameId': game_id} if game_id else None)
+    date_s = str(_query_value(query or {}, 'Date', '') or '')
+    period = str(_query_value(query or {}, 'Period', '') or '')
+    market_type = str(_query_value(query or {}, 'MarketType', '') or '')
+    page_index = _query_int(query or {}, 'pageindex', 1)
+    try:
+        page_size = int(_query_value(query or {}, 'pagesize', 30) or 30)
+    except Exception:
+        page_size = 30
+    page_size = max(1, page_size)
+    st = _state()
+    rows = [dict(x) for x in (st.get('odds_adjust_logs') or []) if int(x.get('GameId') or 0) == int(gid)]
+    if date_s:
+        rows = [x for x in rows if str(x.get('CreatedTimeString') or '').startswith(date_s)]
+    if period and period != '0':
+        rows = [x for x in rows if str(x.get('PeriodNo') or '') == period]
+    if market_type and market_type != '0':
+        rows = [x for x in rows if str(x.get('MarketTypeId') or '') == market_type]
+    rows.sort(key=lambda x: (int(x.get('Id') or 0), str(x.get('CreatedTimeString') or '')), reverse=True)
+    record_count = len(rows)
+    page_count = max(1, (record_count + page_size - 1) // page_size)
+    page_index = min(page_index, page_count)
+    start = (page_index - 1) * page_size
+    return resp({
+        'Details': rows[start:start + page_size],
+        'PageIndex': page_index,
+        'PageSize': page_size,
+        'RecordCount': record_count,
+        'PageCount': page_count,
+    })
+
+
+def api_update_odds(body, game_id=None):
+    """代理 monitor 调赔：真实前端契约是 oddsDelta + betNos(JSON array) + subCompanyId/periodNo。
+
+    真实站写成功 schema 尚未取证；这里只闭合本地仿真，不冒充真实写响应。
+    """
+    gid = game_id_from_sources(body, {'GameId': game_id} if game_id else None)
+    try:
+        delta = float(_query_value(body or {}, 'oddsDelta', 0) or 0)
+    except Exception:
+        delta = 0.0
+    raw_betnos = _query_value(body or {}, 'betNos', '')
+    try:
+        betnos = json.loads(raw_betnos) if isinstance(raw_betnos, str) else raw_betnos
+    except Exception:
+        betnos = []
+    if not isinstance(betnos, list):
+        betnos = [betnos]
+    betnos = [int(x) for x in betnos if str(x).isdigit()]
+    if not betnos or abs(delta) < 0.0000001:
+        return {'Status': 2, 'Data': '调赔参数错误'}
+
+    rows = {int(r['BetNo']): r for r in _monitor_game_odds(None, gid) if str(r.get('BetNo', '')).isdigit()}
+    valid = [bn for bn in betnos if bn in rows]
+    if not valid:
+        return {'Status': 2, 'Data': '投注项不存在'}
+    now = time.time()
+    now_s = time.strftime('%Y-%m-%d %H:%M:%S', time.localtime(now))
+    period_no = str(_query_value(body or {}, 'periodNo', '') or period_info(game_id=gid)['period_no'])
+    sub_company_id = _query_value(body or {}, 'subCompanyId', 0)
+    with _lock:
+        st = _state()
+        adjust = st.setdefault('adjust', {})
+        logs = st.setdefault('odds_adjust_logs', [])
+        next_id = max([int(x.get('Id') or 0) for x in logs] + [0]) + 1
+        operator = _oddslog_operator_account(st)
+        belong = _oddslog_handicap_belong(sub_company_id, st)
+        for bn in valid:
+            before = float(rows[bn].get('Odds') or 0)
+            after = round(before + delta, 4)
+            if after <= 0:
+                continue
+            adjust['%s:%s' % (gid, bn)] = after
+            logs.append({
+                'Id': next_id,
+                'GameId': int(gid),
+                'GameName': game_config(gid).get('GameName'),
+                'CreatedTime': round(now, 3),
+                'CreatedTimeString': now_s,
+                'CreatedDate': now_s[:10],
+                'PeriodNo': int(period_no),
+                'HandicapBelong': belong,
+                'OperatorAccount': operator,
+                'HandicapName': 'A',
+                'HandicapId': 1,
+                'MarketTypeId': int(rows[bn].get('MarketTypeId') or 0),
+                'BetNo': int(bn),
+                'BetNoName': _betno_display_name(bn, gid),
+                'BeforeValue': round(before, 4),
+                'AfterValue': round(after, 4),
+                'ChangeValue': round(delta, 4),
+                'SubCompanyId': int(sub_company_id or 0),
+            })
+            next_id += 1
+            rows[bn]['Odds'] = after
+        st['odds_adjust_logs'] = logs[-1000:]
+        _save_json(STATE_FILE, st)
+    return resp('调赔成功')
+
+def api_do_bet(body, raw='', game_id=None):
+    """会员端下注：解析 PC/H5 真实提交格式；游戏上下文来自本地游戏域。"""
+    items = []
+    parsed_payload = {}
+    raw_items = None
+    # 真实格式优先：betParams={"BetItems":[...],"PeriodNo":"..."}
+    bp = (body or {}).get('betParams')
+    if isinstance(bp, list) and bp:
+        bp = bp[0]
+    if isinstance(bp, str) and bp.strip().startswith('{'):
+        try:
+            parsed_payload = json.loads(bp)
+            raw_items = parsed_payload.get('BetItems') or []
+        except Exception:
+            parsed_payload = {}
+            raw_items = None
+    elif isinstance(bp, dict):
+        parsed_payload = bp
+        raw_items = bp.get('BetItems') or []
+
+    # 其他容错格式只用于本地调试；不能解析时必须返回业务错误，不能假成功。
+    if raw_items is None:
+        for key in ('BetData', 'betData', 'Bets', 'data', 'Info'):
+            v = (body or {}).get(key)
+            if isinstance(v, list) and v:
+                v = v[0]
+            if isinstance(v, str) and v.strip().startswith('['):
+                try:
+                    raw_items = json.loads(v)
+                    break
+                except Exception:
+                    pass
+    if raw_items is None and raw:
+        try:
+            raw_items = json.loads(raw)
+            if isinstance(raw_items, dict):
+                parsed_payload = raw_items
+                raw_items = raw_items.get('BetItems') or raw_items.get('Bets') or raw_items.get('BetData') or []
+        except Exception:
+            raw_items = None
+
+    if not isinstance(raw_items, list):
+        return {'Status': 2, 'Data': '投注参数错误'}
+
+    for it in raw_items:
+        if isinstance(it, dict):
+            bn = it.get('BetNo')
+            items.append({
+                'BetNo': bn,
+                'BetNoFullName': it.get('BetNoFullName') or it.get('Name') or betno_name(bn),
+                'Odds': it.get('Odds', 0),
+                'BetMoney': it.get('BetMoney') if it.get('BetMoney') not in (None, '') else it.get('Money', 0),
+                'SubBetItem': it.get('SubBetItem'),
+                'ChildItem': it.get('ChildItem'),
+                'ChildItems': it.get('ChildItems'),
+                'Compare': it.get('Compare'),
+                'BetOptions': it.get('BetOptions'),
+                'WayBetPkId': it.get('WayBetPkId') or it.get('WayBetSettingId'),
+                'WayBetMoney': it.get('WayBetMoney'),
+            })
+    if not items:
+        return {'Status': 2, 'Data': '投注参数错误'}
+
+    submit_period = parsed_payload.get('PeriodNo')
+    if submit_period in (None, ''):
+        submit_period = (body or {}).get('PeriodNo')
+        if isinstance(submit_period, list) and submit_period:
+            submit_period = submit_period[0]
+    sim_ts = sim_time_from_sources(body or {}, parsed_payload)
+    current_period = str(period_info(sim_ts, game_id=game_id)['period_no'])
+    if submit_period not in (None, '') and str(submit_period) != current_period:
+        return {'Status': 2, 'Data': '期数参数不正确'}
+    return place_bet(items, account=_current_member_account(), game_id=game_id, ts=sim_ts)
+
+def game_odds_rows(game_id):
+    """当前游戏赔率行：优先真实 GetBetData 蓝本，避免非赛车快选回退到赛车赔率。"""
+    bp = game_blueprint(game_id, 'GetBetData')
+    if bp and isinstance(bp.get('Data'), dict) and isinstance(bp['Data'].get('OddsDatas'), list):
+        return bp['Data']['OddsDatas']
+    info = period_info(game_id=game_id)
+    return current_odds(info['period_no'], game_id)
+
+
+def quickselect_betnos(qid, game_id):
+    """按游戏类型计算快选 BetNo。固定快选为确定映射；追同/追反按上一期结果动态选择。"""
+    cfg = game_config(game_id)
+    gtype = cfg.get('GameType')
+    qid = str(qid)
+    # 赛车类沿用真实抓包反推的 1-14 固定映射；23021/23022 按当前 DoubleDragons 动态展开。
+    if gtype == 1:
+        if qid in ('23021', '23022'):
+            data = api_bet_data({}, {}, game_id).get('Data') or {}
+            out = []
+            for dragon in data.get('DoubleDragons') or []:
+                try:
+                    bn = int(dragon.get('BetNo'))
+                except Exception:
+                    continue
+                if qid == '23022':
+                    tail = bn % 100
+                    if tail == 1:
+                        bn += 1
+                    elif tail == 2:
+                        bn -= 1
+                    else:
+                        continue
+                out.append(bn)
+            return out
+        try:
+            with open(os.path.join(os.path.dirname(__file__), 'quickselect_map.json')) as f:
+                mapping = json.load(f)
+        except Exception:
+            mapping = {}
+        v = mapping.get(qid) or []
+        return [int(x) for x in v] if isinstance(v, list) else []
+    # 时时彩：每个球市场头为 101/102/103/104/105；x02=大小、x03=单双。
+    if gtype == 2:
+        heads = [101, 102, 103, 104, 105]
+        fixed = {
+            '1': [h * 100 + 201 % 100 for h in heads],
+            '2': [h * 100 + 202 % 100 for h in heads],
+            '3': [h * 100 + 301 % 100 for h in heads],
+            '4': [h * 100 + 302 % 100 for h in heads],
+        }
+        # 上面的表达式保持 BetNo 规则：101201/102201/...，直接显式修正更可靠。
+        fixed = {
+            '1': [h * 100 + 1 for h in heads],
+            '2': [h * 100 + 2 for h in heads],
+            '3': [h * 100 + 101 for h in heads],
+            '4': [h * 100 + 102 for h in heads],
+        }
+        # 实际 BetNo 是 MarketTypeId*100+两位子项：101201 应写为 1012*100+1。
+        fixed = {
+            '1': [(h * 10 + 2) * 100 + 1 for h in heads],
+            '2': [(h * 10 + 2) * 100 + 2 for h in heads],
+            '3': [(h * 10 + 3) * 100 + 1 for h in heads],
+            '4': [(h * 10 + 3) * 100 + 2 for h in heads],
+        }
+        if qid in fixed:
+            return fixed[qid]
+        prev = draw_info(period_info(game_id=game_id)['prev_no'], game_id)['numbers']
+        if len(prev) >= 5:
+            big = [1 if n >= 5 else 2 for n in prev[:5]]
+            odd = [1 if n % 2 else 2 for n in prev[:5]]
+            if qid == '11021':
+                return [(heads[i] * 10 + 2) * 100 + big[i] for i in range(5)]
+            if qid == '11022':
+                return [(heads[i] * 10 + 2) * 100 + (3 - big[i]) for i in range(5)]
+            if qid == '11031':
+                return [(heads[i] * 10 + 3) * 100 + odd[i] for i in range(5)]
+            if qid == '11032':
+                return [(heads[i] * 10 + 3) * 100 + (3 - odd[i]) for i in range(5)]
+        # 长龙追同/追反需要历史长龙口径；先用两面大小/单双首球近似，避免空响应。
+        if qid in ('13021', '13022') and len(prev) >= 1:
+            n = prev[0]
+            side = 1 if n >= 5 else 2
+            if qid == '13022':
+                side = 3 - side
+            return [(101 * 10 + 2) * 100 + side]
+        return []
+    # 快乐彩：球位市场头 401..408；x02大小、x03单双、x06尾大小、x07合单双、x04龙虎。
+    if gtype == 3:
+        heads = [401, 402, 403, 404, 405, 406, 407, 408]
+        def bn(pos, kind, tail):
+            return ((heads[pos] * 10 + kind) * 100 + tail)
+        fixed = {
+            '1': [bn(i, 2, 1) for i in range(8)],
+            '2': [bn(i, 2, 2) for i in range(8)],
+            '3': [bn(i, 3, 1) for i in range(8)],
+            '4': [bn(i, 3, 2) for i in range(8)],
+            '5': [bn(i, 6, 1) for i in range(8)],
+            '6': [bn(i, 6, 2) for i in range(8)],
+            '7': [bn(i, 7, 1) for i in range(8)],
+            '8': [bn(i, 7, 2) for i in range(8)],
+            '9': [bn(i, 4, 1) for i in range(4)],
+            '10': [bn(i, 4, 2) for i in range(4)],
+        }
+        if qid in fixed:
+            return fixed[qid]
+        prev = draw_info(period_info(game_id=game_id)['prev_no'], game_id)['numbers']
+        if len(prev) >= 8:
+            big = [1 if n >= 11 else 2 for n in prev[:8]]
+            odd = [1 if n % 2 else 2 for n in prev[:8]]
+            tailbig = [1 if n % 10 >= 5 else 2 for n in prev[:8]]
+            digit_sum_odd = [1 if ((n // 10 + n % 10) % 2) else 2 for n in prev[:8]]
+            series = {
+                '41021': (2, big, False), '41022': (2, big, True),
+                '41031': (3, odd, False), '41032': (3, odd, True),
+                '41061': (6, tailbig, False), '41062': (6, tailbig, True),
+                '41071': (7, digit_sum_odd, False), '41072': (7, digit_sum_odd, True),
+            }
+            if qid in series:
+                kind, arr, rev = series[qid]
+                return [bn(i, kind, (3 - arr[i]) if rev else arr[i]) for i in range(8)]
+            if qid in ('43021', '43022'):
+                side = big[0]
+                if qid == '43022':
+                    side = 3 - side
+                return [bn(0, 2, side)]
+        return []
+    # 快三真实 GetBetData 本身没有 QuickSelects，空列表是正确行为。
+    return []
+
+
+def api_quickselect(query, game_id=None):
+    """快选 → 投注项列表（真实结构：{Data:{BetNoOddsData:[{MarketTypeId,BetNo,Odds,IsPaused}]},Status:1}）"""
+    gid = game_id_from_sources(query, {'GameId': game_id} if game_id else None)
+    qv = query.get('quickSelectId') or query.get('quickSelectId[]') or ''
+    if isinstance(qv, list):
+        qv = qv[0] if qv else ''
+    qid = str(qv).strip()
+    try:
+        qid = str(int(qid))
+    except Exception:
+        return resp({'BetNoOddsData': []})
+    betnos = quickselect_betnos(qid, gid)
+    info = period_info(game_id=gid)
+    rows = {int(r['BetNo']): r for r in game_odds_rows(gid)}
+    paused = info['is_closed'] or _state().get('paused')
+    return resp({'BetNoOddsData': [
+        {'MarketTypeId': rows.get(int(b), {}).get('MarketTypeId', 0), 'BetNo': int(b), 'Odds': rows.get(int(b), {}).get('Odds', 1.95), 'IsPaused': 1 if paused else 0}
+        for b in betnos
+    ]})
+
+
+def api_update_member_quickselect(body, game_id=None):
+    """保存会员启用的快选方案，并按当前游戏校验可用 QuickSelectId。"""
+    gid = game_id_from_sources(body, {'GameId': game_id} if game_id else None)
+    v = (body or {}).get('QuickSelectIds', '')
+    if isinstance(v, list):
+        v = v[0] if v else ''
+    raw_ids = [x.strip() for x in str(v).split(',') if x.strip()]
+    ids = []
+    for x in raw_ids:
+        try:
+            n = int(x)
+            if n not in ids:
+                ids.append(n)
+        except Exception:
+            return {'Status': 2, 'Data': '参数错误'}
+    data = api_bet_data({}, {}, gid).get('Data') or {}
+    valid = {int(x.get('QuickSelectId') or 0) for x in (data.get('QuickSelects') or [])}
+    if valid and any(x not in valid for x in ids):
+        return {'Status': 2, 'Data': '参数错误'}
+    if not valid and ids:
+        return {'Status': 2, 'Data': '参数错误'}
+    st = _state()
+    q = st.setdefault('quickselect_enabled', {})
+    q[str(gid)] = [str(x) for x in ids]
+    _save_json(STATE_FILE, st)
+    return {'Status': 1, 'Data': '保存成功'}
+
+
+def api_personal_info(game_id=None):
+    """会员个人资讯：以真实 grab3 响应为蓝本，补当前安全模板需要的 BindIp。"""
+    fp = os.path.normpath(os.path.join(BASE, '..', 'daxin-member', 'mock', 'data', 'App', 'GetPersonalInfo.json'))
+    obj = _load_json(fp, None) or {'Status': 1, 'Data': {}}
+    data = obj.setdefault('Data', {})
+    st = _state()
+    cfg = game_config(game_id)
+    data['Credit'] = st.get('credit', 100000.0)
+    data['Balance'] = st.get('balance', 98500.0)
+    data['IsPaused'] = bool(st.get('paused'))
+    data['GameType'] = cfg.get('GameType', data.get('GameType', 1))
+    data['BindIp'] = st.get('binding_ips', [])
+    lw = (st.get('personal_info_limit_waters') or {}).get(str(cfg['GameId']))
+    if isinstance(lw, list) and lw:
+        data['LimitWaters'] = lw
+    injected = (st.get('personal_info_quickselect_list') or {}).get(str(cfg['GameId']))
+    if isinstance(injected, list) and injected:
+        data['MemberQuickSelectList'] = [dict(x) for x in injected]
+    enabled = set((st.get('quickselect_enabled') or {}).get(str(cfg['GameId']), []))
+    if isinstance(data.get('MemberQuickSelectList'), list):
+        for row in data['MemberQuickSelectList']:
+            if isinstance(row, dict) and 'QuickSelectId' in row:
+                row['IsSelected'] = str(int(row.get('QuickSelectId') or 0)) in enabled
+    return obj
+
+
+def api_member_binding_ip():
+    return resp({'BindIp': _state().get('binding_ips', [])})
+
+
+def api_add_member_binding_ips(body):
+    raw = (body or {}).get('BindingIps', '')
+    if isinstance(raw, list):
+        raw = raw[0] if raw else ''
+    vals = []
+    for x in re.split(r'[,\s]+', str(raw)):
+        x = x.strip()
+        if x and x not in vals:
+            vals.append(x)
+    if not vals:
+        return {'Status': 2, 'Data': '請填寫IP'}
+    for x in vals:
+        try:
+            ipaddress.ip_address(x)
+        except Exception:
+            return {'Status': 2, 'Data': 'IP格式错误'}
+    st = _state()
+    cur = st.setdefault('binding_ips', [])
+    merged = list(cur)
+    for x in vals:
+        if x not in merged:
+            merged.append(x)
+    if len(merged) > 3:
+        return {'Status': 2, 'Data': '最多只能绑定3个IP'}
+    st['binding_ips'] = merged
+    _save_json(STATE_FILE, st)
+    return {'Status': 1, 'Data': '保存成功'}
+
+
+def api_delete_member_binding_ip(body):
+    raw = (body or {}).get('BindingIp', '')
+    if isinstance(raw, list):
+        raw = raw[0] if raw else ''
+    raw = str(raw).strip()
+    if not raw:
+        return {'Status': 2, 'Data': '参数错误'}
+    st = _state()
+    cur = list(st.get('binding_ips', []))
+    if raw not in cur:
+        return {'Status': 2, 'Data': '绑定IP不存在'}
+    st['binding_ips'] = [x for x in cur if x != raw]
+    _save_json(STATE_FILE, st)
+    return {'Status': 1, 'Data': '保存成功'}
+
+
+def api_ga_qrcode():
+    # 本地仿真不提供真实 OTP 密钥；结构对齐前端模板，二维码使用本地图片路由。
+    return resp({'QrCodeUrl': '/captcha.png', 'ManualEntryKey': 'MOCK2FAKEY234567'})
+
+
+def api_member_change_password(body):
+    """会员 PC 修改密码本地闭环；真实写成功/失败文案未取证，错误文案为本地推断。"""
+    try:
+        oldpwd, newpwd = _split_secret_info(_case_value(body or {}, 'Info', 'info'), 2)
+    except Exception:
+        return {'Status': 2, 'Data': '加密参数错误'}
+    if not newpwd or len(newpwd) < 6:
+        return {'Status': 2, 'Data': '新密码格式错误'}
+    st = _state()
+    old_hash = st.get('member_pc_password_hash') or _hash_local_password('x')
+    if old_hash != _hash_local_password(oldpwd):
+        return {'Status': 2, 'Data': '旧密码错误'}
+    st['member_pc_password_hash'] = _hash_local_password(newpwd)
+    _save_json(STATE_FILE, st)
+    return {'Status': 1, 'Data': None}
+
+
+def api_member_bind_ga_otp(body):
+    """会员 PC OTP 绑定本地闭环；未伪造真实 Google Authenticator 服务端算法。"""
+    key = str(_case_value(body or {}, 'Google2faKey', 'google2fakey') or '').strip()
+    code = str(_case_value(body or {}, 'GaOtpCode', 'gaotpcode') or '').strip()
+    expected = api_ga_qrcode()['Data']['ManualEntryKey']
+    if key != expected:
+        return {'Status': 2, 'Data': '密钥错误'}
+    if not re.match(r'^\d{6}$', code):
+        return {'Status': 2, 'Data': '验证码错误'}
+    st = _state()
+    st['member_otp_bound'] = True
+    st['member_otp_key'] = key
+    _save_json(STATE_FILE, st)
+    return {'Status': 1, 'Data': None}
+
+
+# ---------- 代理个人中心 / 密码 / 安全码（C7；错误文案除已证上游外均标注为本地推断） ----------
+# 本地演示主号的初始密码/安全码只用于仿真验证，不对应真实站凭据；状态里只保存 sha256。
+AGENT_LOCAL_DEMO_PASSWORD = 'pw123456'
+AGENT_LOCAL_DEMO_SAFE_CODE = 'safe123'
+
+
+def _agent_current_or_main(query=None):
+    row = _agent_account_find(_query_value(query or {}, '_local_memberid', ''))
+    return row or _agent_account_find(4327465)
+
+
+def _agent_row_password_hash(row):
+    if not row:
+        return ''
+    if row.get('PasswordHash'):
+        return row.get('PasswordHash')
+    if int(row.get('MemberId') or 0) == 4327465:
+        return _hash_local_password(AGENT_LOCAL_DEMO_PASSWORD)
+    return ''
+
+
+def _agent_row_safe_hash(row):
+    if not row:
+        return ''
+    if row.get('SafeCodeHash'):
+        return row.get('SafeCodeHash')
+    if int(row.get('MemberId') or 0) == 4327465 and row.get('IsSafeCode'):
+        return _hash_local_password(AGENT_LOCAL_DEMO_SAFE_CODE)
+    return ''
+
+
+def _decrypt_safe_code_value(value):
+    plain = decrypt_info(value)
+    # shell 端会把 nonce 拼成 code,N:nonce；真实 nonce 当前证据为空串。
+    if ',N:' in plain:
+        plain = plain.split(',N:', 1)[0]
+    elif ',' in plain:
+        plain = plain.split(',', 1)[0]
+    return unquote(plain).strip()
+
+
+def api_agent_change_password(body, query=None):
+    """代理 shell 修改密码。前端契约：Info=RSA(encodeURIComponent(old),encodeURIComponent(new))。"""
+    try:
+        oldpwd, newpwd = _split_secret_info(_case_value(body or {}, 'Info', 'info'), 2)
+    except Exception:
+        return {'Status': 2, 'Data': '加密参数错误'}
+    if not newpwd:
+        return {'Status': 2, 'Data': '密码不能为空'}
+    row = _agent_current_or_main(query)
+    if not row:
+        return {'Status': 2, 'Data': '账号不存在'}
+    if _agent_row_password_hash(row) != _hash_local_password(oldpwd):
+        return {'Status': 2, 'Data': '旧密码错误'}
+    row['PasswordHash'] = _hash_local_password(newpwd)
+    row['UpdatedTime'] = time.strftime('%Y-%m-%d %H:%M:%S')
+    _agent_account_replace(row)
+    return {'Status': 1, 'Data': None}
+
+
+def api_agent_member_security_info(query=None):
+    row = _agent_current_or_main(query)
+    return resp({'IsBindingOtp': bool((row or {}).get('IsBindingOtp'))})
+
+
+def api_agent_safe_code_nonce():
+    # 真实证据（2026-12-08 多次安全码流程）Data 为空字符串，不是对象。
+    return {'Status': 1, 'Data': ''}
+
+
+def api_agent_set_safe_code(body, query=None):
+    raw = _case_value(body or {}, 'InfoS', 'infos')
+    try:
+        code = _decrypt_safe_code_value(raw)
+    except Exception:
+        return {'Status': 2, 'Data': '加密参数错误'}
+    if not code:
+        return {'Status': 2, 'Data': '安全设置密码不能为空'}
+    row = _agent_current_or_main(query)
+    if not row:
+        return {'Status': 2, 'Data': '账号不存在'}
+    row['SafeCodeHash'] = _hash_local_password(code)
+    row['IsSafeCode'] = True
+    row['SafeCodeSkipped'] = False
+    row['UpdatedTime'] = time.strftime('%Y-%m-%d %H:%M:%S')
+    _agent_account_replace(row)
+    return {'Status': 1, 'Data': None}
+
+
+def api_agent_skip_safe_code(body=None, query=None):
+    row = _agent_current_or_main(query)
+    if row:
+        row['SafeCodeSkipped'] = True
+        row['UpdatedTime'] = time.strftime('%Y-%m-%d %H:%M:%S')
+        _agent_account_replace(row)
+    return {'Status': 1, 'Data': None}
+
+
+def api_agent_check_safe_code(body, query=None):
+    """安全码两段式守卫：无码未跳过→8；有码未带→7；带错→2；正确→None。
+
+    只用于代理端写操作。前端 shell 的 Status=8 由 G.post 统一打开
+    SetUserSafePassword；Status=7 由各写操作自己的 success 分支打开 usesafepassword。
+    """
+    row = _agent_current_or_main(query)
+    if not row:
+        return {'Status': 2, 'Data': '账号不存在'}
+    raw = _case_value(body or {}, 'InfoS', 'infos')
+    if raw:
+        try:
+            code = _decrypt_safe_code_value(raw)
+        except Exception:
+            return {'Status': 2, 'Data': '安全设置密码错误'}
+        if _agent_row_safe_hash(row) and _agent_row_safe_hash(row) == _hash_local_password(code):
+            return None
+        return {'Status': 2, 'Data': '安全设置密码错误'}
+    if row.get('IsSafeCode') or row.get('SafeCodeHash'):
+        return {'Status': 7, 'Data': ''}
+    if row.get('SafeCodeSkipped'):
+        return None
+    return {'Status': 8, 'Data': ''}
+
+
+def api_agent_reset_safe_code(query, body):
+    raw = _case_value(body or {}, 'MemberId', 'memberid') or _query_value(query or {}, 'memberid', _query_value(query or {}, 'MemberId', ''))
+    row = _agent_account_find(raw)
+    if not row:
+        return {'Status': 2, 'Data': '账号不存在'}
+    row.pop('SafeCodeHash', None)
+    row['IsSafeCode'] = False
+    row['SafeCodeSkipped'] = False
+    row['UpdatedTime'] = time.strftime('%Y-%m-%d %H:%M:%S')
+    _agent_account_replace(row)
+    return {'Status': 1, 'Data': None}
+
+
+
+# ---------- C6 审计日志：系统/会员登录/会员管理/管理员登录 ----------
+def _audit_now():
+    return time.strftime('%Y-%m-%d %H:%M:%S')
+
+
+def _audit_rows_from_state(st, key):
+    rows = st.get(key)
+    return rows if isinstance(rows, list) else []
+
+
+def _audit_append(key, row, cap=1000):
+    """追加一条审计日志（新行在前），只记录业务字段，不记录密码/安全码。"""
+    st = _state()
+    rows = list(_audit_rows_from_state(st, key))
+    row = dict(row)
+    row['Id'] = max([int(x.get('Id') or 0) for x in rows] + [0]) + 1
+    rows.insert(0, row)
+    st[key] = rows[:cap]
+    _save_json(STATE_FILE, st)
+    return dict(row)
+
+
+def _audit_page(rows, query, list_key):
+    try:
+        page_size = int(_query_value(query or {}, 'pagesize', '30') or 30)
+    except Exception:
+        page_size = 30
+    page_size = max(1, page_size)
+    try:
+        page_index = int(_query_value(query or {}, 'pageindex', '1') or 1)
+    except Exception:
+        page_index = 1
+    page_index = max(1, page_index)
+    total = len(rows)
+    page_count = max(1, (total + page_size - 1) // page_size)
+    page_index = min(page_index, page_count)
+    start = (page_index - 1) * page_size
+    return {
+        list_key: rows[start:start + page_size],
+        'PageIndex': page_index,
+        'PageSize': page_size,
+        'RecordCount': total,
+        'PageCount': page_count,
+    }
+
+
+def _audit_int_query(query, name):
+    try:
+        return int(_query_value(query or {}, name, _query_value(query or {}, name.lower(), '0')) or 0)
+    except Exception:
+        return 0
+
+
+def _audit_public(row, keys):
+    return dict((k, row.get(k) or '') for k in keys)
+
+
+def _audit_login_public(rows, mask_ip=False):
+    keys = ('LoginTime', 'ClientIp', 'LogoutTime', 'LogoutReason')
+    out = []
+    for row in rows:
+        item = _audit_public(row, keys)
+        if mask_ip:
+            item['ClientIp'] = ''
+        out.append(item)
+    return out
+
+
+def _audit_manage_public(rows):
+    keys = ('Description', 'BeforeDescription', 'AfterDescription', 'OperatorAccount',
+            'OperatorLevel', 'CreatedIp', 'CreatedTime')
+    out = []
+    for row in rows:
+        item = _audit_public(row, keys)
+        item['OperatorLevel'] = int(row.get('OperatorLevel') or 0)
+        out.append(item)
+    return out
+
+
+def _audit_notice_public(rows):
+    keys = ('CreatedTime', 'CreatedAccount', 'Operation', 'UpdateItem', 'BeforeValue', 'AfterValue')
+    return [_audit_public(x, keys) for x in rows]
+
+
+def _audit_filter_member(rows, query):
+    mid = _audit_int_query(query or {}, 'memberid')
+    if not mid:
+        return []
+    return [x for x in rows if int(x.get('MemberId') or 0) == mid]
+
+
+def _audit_filter_date(rows, query, field):
+    date_s = str(_query_value(query or {}, 'Date', '') or '').strip()
+    if date_s:
+        rows = [x for x in rows if str(x.get(field) or '').startswith(date_s)]
+    return rows
+
+
+def _audit_actor():
+    """当前本地代理 persona；写日志不泄露密码，Level 对齐一级代理=2。"""
+    try:
+        rows = _agent_account_rows()
+        row = next((x for x in rows if int(x.get('MemberLevel') or 0) == 2), rows[0] if rows else {})
+        return (row.get('CustomAccount') or row.get('Account') or 'zzkk688888',
+                int(row.get('MemberLevel') or 2))
+    except Exception:
+        return ('zzkk688888', 2)
+
+
+def _append_member_manage_log(member_id, description, before='', after='', game_id=None, operator=None):
+    try:
+        mid = int(member_id or 0)
+    except Exception:
+        mid = 0
+    if not mid:
+        return None
+    account, level = operator or _audit_actor()
+    row = {
+        'MemberId': mid,
+        'GameId': int(game_id or 0),
+        'Description': description,
+        'BeforeDescription': before,
+        'AfterDescription': after,
+        'OperatorAccount': account,
+        'OperatorLevel': level,
+        'CreatedIp': '',
+        'CreatedTime': _audit_now(),
+    }
+    return _audit_append('member_manage_logs', row)
+
+
+def _append_system_notice_log(operation, update_item, before_value='', after_value=''):
+    account, _level = _audit_actor()
+    row = {
+        'CreatedTime': _audit_now(),
+        'CreatedAccount': account,
+        'Operation': operation,
+        'UpdateItem': update_item,
+        'BeforeValue': before_value,
+        'AfterValue': after_value,
+    }
+    return _audit_append('system_notice_logs', row)
+
+
+def _append_login_log(kind, member_id, account, client_ip=''):
+    try:
+        mid = int(member_id or 0)
+    except Exception:
+        mid = 0
+    if not mid:
+        return None
+    key = 'operator_login_logs' if kind == 'operator' else 'member_login_logs'
+    now = _audit_now()
+    if kind == 'operator':
+        # 真实 operator 日志：同一管理员重复登录时，前一条未登出记录在新登录同一时间以“重复登录”闭合。
+        st = _state()
+        rows = list(_audit_rows_from_state(st, key))
+        changed = False
+        for old in rows:
+            if int(old.get('MemberId') or 0) == mid and not old.get('LogoutTime'):
+                old['LogoutTime'] = now
+                old['LogoutReason'] = u'重复登录'
+                changed = True
+        if changed:
+            st[key] = rows
+            _save_json(STATE_FILE, st)
+    row = {
+        'MemberId': mid,
+        'Account': account or '',
+        'LoginTime': now,
+        'ClientIp': client_ip or '0.0.0.0',
+        'LogoutTime': '',
+        'LogoutReason': '',
+    }
+    return _audit_append(key, row)
+
+
+def _close_login_log(member_id):
+    """登出闭环：会员沿用 C6 既有口径；operator 按真实证据写“手动退出”。"""
+    try:
+        mid = int(member_id or 0)
+    except Exception:
+        mid = 0
+    if not mid:
+        return False
+    closed = False
+    st = _state()
+    now = _audit_now()
+    for key, reason in (('member_login_logs', u'手动退出'), ('operator_login_logs', u'手动退出')):
+        rows = list(_audit_rows_from_state(st, key))
+        for row in rows:
+            if int(row.get('MemberId') or 0) == mid and not row.get('LogoutTime'):
+                row['LogoutTime'] = now
+                row['LogoutReason'] = reason
+                closed = True
+                break
+        st[key] = rows
+    if closed:
+        _save_json(STATE_FILE, st)
+    return closed
+
+
+def api_member_login_log(query):
+    rows = _audit_filter_member(_audit_rows_from_state(_state(), 'member_login_logs'), query or {})
+    rows = _audit_filter_date(rows, query or {}, 'LoginTime')
+    rows.sort(key=lambda x: (str(x.get('LoginTime') or ''), int(x.get('Id') or 0)), reverse=True)
+    return resp(_audit_page(_audit_login_public(rows, mask_ip=True), query or {}, 'Data'))
+
+
+def _api_operator_login_log_state(query):
+    rows = _audit_filter_member(_audit_rows_from_state(_state(), 'operator_login_logs'), query or {})
+    rows = _audit_filter_date(rows, query or {}, 'LoginTime')
+    rows.sort(key=lambda x: (str(x.get('LoginTime') or ''), int(x.get('Id') or 0)), reverse=True)
+    return resp(_audit_page(_audit_login_public(rows), query or {}, 'Data'))
+
+
+def api_member_manage_log(query):
+    rows = _audit_filter_member(_audit_rows_from_state(_state(), 'member_manage_logs'), query or {})
+    gid = _audit_int_query(query or {}, 'gameid')
+    if gid:
+        rows = [x for x in rows if not int(x.get('GameId') or 0) or int(x.get('GameId') or 0) == gid]
+    rows = _audit_filter_date(rows, query or {}, 'CreatedTime')
+    rows.sort(key=lambda x: (str(x.get('CreatedTime') or ''), int(x.get('Id') or 0)), reverse=True)
+    return resp(_audit_page(_audit_manage_public(rows), query or {}, 'Details'))
+
+
+def api_system_notice_logs(query):
+    # 2026-12-09 真实 zzk688/一级代理证据：Status=2/Data=对不起，您没有操作权限。
+    # 本地授权管理上下文需显式打开开关；默认不伪造可读系统日志。
+    if not _state().get('agent_system_notice_log_view_enabled'):
+        return {'Status': 2, 'Data': '对不起，您没有操作权限。'}
+    rows = list(_audit_rows_from_state(_state(), 'system_notice_logs'))
+    rows = _audit_filter_date(rows, query or {}, 'CreatedTime')
+    rows.sort(key=lambda x: (str(x.get('CreatedTime') or ''), int(x.get('Id') or 0)), reverse=True)
+    return resp(_audit_page(_audit_notice_public(rows), query or {}, 'Details'))
+
+
+def api_agent_logout(query, body=None):
+    mid = _audit_int_query(query or {}, '_local_memberid')
+    _close_login_log(mid)
+    # 本地三端共用壳：空 Data 让前端按默认登录页跳转；日志闭环是本接口的业务效果。
+    return {'Status': 1, 'Data': ''}
+
+
+def _notice_log_value(v):
+    if isinstance(v, bool):
+        return u'启用' if v else u'停用'
+    return str(v)
+
+
+def _notice_diff_parts(old, new):
+    labels = [
+        ('NoticeContent', u'公告内容'), ('IsUsed', u'是否启用'), ('ShowOrder', u'显示次序'),
+        ('IsOperatorEnabled', u'代理可见'), ('IsMemberEnabled', u'会员可见'),
+    ]
+    for i in range(1, 10):
+        labels.append(('IsLv%dEnabled' % i, u'Lv%d可见' % i))
+    items = []
+    before = []
+    after = []
+    for key, label in labels:
+        ov = (old or {}).get(key)
+        nv = (new or {}).get(key)
+        if ov != nv:
+            items.append(label)
+            before.append(u'%s=%s' % (label, _notice_log_value(ov)))
+            after.append(u'%s=%s' % (label, _notice_log_value(nv)))
+    return items, before, after
+
+_AGENT_NOTICE_BASELINE = None
+
+
+def _agent_notice_baseline_rows():
+    """读取代理端静态公告基线；写操作会在此基础上持久化到 shared/state.json。"""
+    global _AGENT_NOTICE_BASELINE
+    if _AGENT_NOTICE_BASELINE is not None:
+        return json.loads(json.dumps(_AGENT_NOTICE_BASELINE, ensure_ascii=False))
+    fp = os.path.join(os.path.dirname(BASE), 'daxin-agent', 'mock', 'data', 'Notice', 'GetNoticeList.json')
+    try:
+        with io.open(fp, encoding='utf-8') as f:
+            rows = (((json.load(f) or {}).get('Data') or {}).get('Details') or [])
+    except Exception:
+        rows = []
+    _AGENT_NOTICE_BASELINE = rows
+    return json.loads(json.dumps(rows, ensure_ascii=False))
+
+
+def _agent_notice_rows(create=False):
+    st = _state()
+    rows = st.get('agent_notices')
+    if not isinstance(rows, list):
+        rows = _agent_notice_baseline_rows()
+        if create:
+            st['agent_notices'] = rows
+            _save_json(STATE_FILE, st)
+    return json.loads(json.dumps(rows, ensure_ascii=False))
+
+
+def _save_agent_notice_rows(rows):
+    st = _state()
+    st['agent_notices'] = rows
+    _save_json(STATE_FILE, st)
+
+
+def _case_value(mapping, *names):
+    if not isinstance(mapping, dict):
+        return ''
+    lower = {str(k).lower(): v for k, v in mapping.items()}
+    for name in names:
+        v = lower.get(str(name).lower())
+        if isinstance(v, list):
+            return v[0] if v else ''
+        if v not in (None, ''):
+            return v
+    return ''
+
+
+def _boolish(v):
+    if isinstance(v, bool):
+        return v
+    return str(v).lower() in ('1', 'true', 'yes', 'on')
+
+
+def _notice_from_payload(raw):
+    if not isinstance(raw, dict):
+        return None, '参数错误'
+    content = str(raw.get('NoticeContent') or '').strip()
+    if not content:
+        return None, '请输入公告内容'
+    try:
+        show_order = int(raw.get('ShowOrder') or 0)
+    except Exception:
+        return None, '显示次序错误'
+    row = {
+        'NoticeId': int(raw.get('NoticeId') or 0),
+        'CreatedTime': str(raw.get('CreatedTime') or time.strftime('%Y-%m-%d %H:%M:%S')),
+        'NoticeContent': content[:1024],
+        'IsUsed': _boolish(raw.get('IsUsed')),
+        'ShowOrder': show_order,
+        'IsOperatorEnabled': _boolish(raw.get('IsOperatorEnabled')),
+        'IsMemberEnabled': _boolish(raw.get('IsMemberEnabled')),
+    }
+    for i in range(1, 10):
+        row['IsLv%dEnabled' % i] = _boolish(raw.get('IsLv%dEnabled' % i))
+    return row, None
+
+
+def _sorted_notice_rows(rows):
+    """公告排序：显示次序大者靠前；同次序按公告编号倒序。
+
+    真实基线全部为 ShowOrder=0，无法从上游证据区分升降序；此处按后台
+    “显示次序”通常语义实现为本地结构推断，并在测试中固定行为。
+    """
+    return sorted(rows, key=lambda x: (-int(x.get('ShowOrder') or 0), -int(x.get('NoticeId') or 0)))
+
+
+def api_agent_notice_list(query):
+    # 真实 zzk688/一级代理只读取证（2026-12-09）：GetNoticeList 返回
+    # Status=2/Data=对不起，您没有操作权限。授权管理上下文必须显式打开本地开关。
+    if not _agent_notice_write_allowed():
+        return {'Status': 2, 'Data': '对不起，您没有操作权限。'}
+    rows = _sorted_notice_rows(_agent_notice_rows())
+    page_size = 30
+    try:
+        page_index = max(1, int(_query_value(query, 'PageIndex', '1') or 1))
+    except Exception:
+        page_index = 1
+    start = (page_index - 1) * page_size
+    details = rows[start:start + page_size]
+    return resp({
+        'Details': details,
+        'IsTradingBackendCompany': False,
+        'PageIndex': page_index,
+        'PageSize': page_size,
+        'RecordCount': len(rows),
+        'PageCount': max(1, (len(rows) + page_size - 1) // page_size),
+    })
+
+
+def api_agent_notice_data(query):
+    if not _agent_notice_write_allowed():
+        return {'Status': 2, 'Data': '对不起，您没有操作权限。'}
+    raw_id = _query_value(query, 'NoticeId', '') or _query_value(query, 'noticeid', '')
+    try:
+        nid = int(raw_id or 0)
+    except Exception:
+        nid = 0
+    if not nid:
+        return {'Status': 2, 'Data': '参数错误'}
+    row = next((x for x in _agent_notice_rows() if int(x.get('NoticeId') or 0) == nid), None)
+    if not row:
+        return {'Status': 2, 'Data': '公告不存在'}
+    return resp(row)
+
+
+def _agent_notice_write_allowed():
+    # 当前本地代理 persona 对齐真实 zzk688/一级代理：Global.Privileges 无 NotifyUpdate。
+    # 授权公司/上级场景的公告管理引擎保留，但必须显式打开该本地仿真开关，不能默认假放权。
+    return bool((_state().get('agent_notice_write_enabled')))
+
+
+def agent_notice_write_enabled():
+    """代理 server 渲染 shell 权限时读取的公开开关。"""
+    return _agent_notice_write_allowed()
+
+
+def api_agent_notice_save(body, create=True):
+    if not _agent_notice_write_allowed():
+        return {'Status': 2, 'Data': '未授权的操作'}
+    raw = _case_value(body or {}, 'data', 'Data')
+    try:
+        payload = json.loads(raw) if isinstance(raw, str) else raw
+    except Exception:
+        payload = None
+    row, err = _notice_from_payload(payload)
+    if err:
+        return {'Status': 2, 'Data': err}
+    rows = _agent_notice_rows(create=True)
+    if create:
+        if row['NoticeId']:
+            return {'Status': 2, 'Data': '参数错误'}
+        row['NoticeId'] = max([int(x.get('NoticeId') or 0) for x in rows] or [0]) + 1
+        row['CreatedTime'] = time.strftime('%Y-%m-%d %H:%M:%S')
+        rows.insert(0, row)
+    else:
+        nid = int(row['NoticeId'] or 0)
+        if not nid:
+            return {'Status': 2, 'Data': '参数错误'}
+        idx = next((i for i, x in enumerate(rows) if int(x.get('NoticeId') or 0) == nid), -1)
+        if idx < 0:
+            return {'Status': 2, 'Data': '公告不存在'}
+        old_row = dict(rows[idx])
+        row['CreatedTime'] = rows[idx].get('CreatedTime') or row['CreatedTime']
+        rows[idx] = row
+    _save_agent_notice_rows(rows)
+    if create:
+        _append_system_notice_log(u'新增公告', u'公告内容', '', row.get('NoticeContent') or '')
+    else:
+        items, before, after = _notice_diff_parts(old_row, row)
+        _append_system_notice_log(u'修改公告', u'、'.join(items) if items else u'无变化',
+                                  u'；'.join(before), u'；'.join(after))
+    return {'Status': 1, 'Data': '保存成功'}
+
+
+def api_agent_notice_delete(body):
+    if not _agent_notice_write_allowed():
+        return {'Status': 2, 'Data': '未授权的操作'}
+    raw_id = _case_value(body or {}, 'NoticeId', 'noticeid')
+    try:
+        nid = int(raw_id or 0)
+    except Exception:
+        nid = 0
+    if not nid:
+        return {'Status': 2, 'Data': '参数错误'}
+    rows = _agent_notice_rows(create=True)
+    doomed = next((x for x in rows if int(x.get('NoticeId') or 0) == nid), None)
+    keep = [x for x in rows if int(x.get('NoticeId') or 0) != nid]
+    if len(keep) == len(rows):
+        return {'Status': 2, 'Data': '公告不存在'}
+    _save_agent_notice_rows(keep)
+    _append_system_notice_log(u'删除公告', u'公告内容', (doomed or {}).get('NoticeContent') or '', '')
+    return {'Status': 1, 'Data': '删除成功'}
+
+
+def _notice_visible_for_audience(row, audience='member'):
+    """公告受众过滤。
+
+    当前代理 persona 是一级代理（页面 Level=2），对应公告字段 IsLv1Enabled；
+    会员端对应 IsMemberEnabled；公司/管理端对应 IsOperatorEnabled。
+    管理列表不过滤，受众过滤只作用于 GetLatestNotices/GetUpdateData。
+    """
+    if not row.get('IsUsed'):
+        return False
+    audience = (audience or 'member').lower()
+    if audience in ('agent', 'proxy', 'lv1'):
+        return bool(row.get('IsLv1Enabled'))
+    if audience in ('admin', 'operator', 'company'):
+        return bool(row.get('IsOperatorEnabled'))
+    return bool(row.get('IsMemberEnabled'))
+
+
+def notice_rows(limit=4, audience='member'):
+    # 会员/代理/管理端公告同源，但按受众字段过滤；无匹配时保持真实空列表语义，
+    # 不回退演示公告，否则“取消会员可见”会错误地重新显示旧公告。
+    rows = []
+    try:
+        for x in _sorted_notice_rows(_agent_notice_rows()):
+            if _notice_visible_for_audience(x, audience):
+                rows.append({'CreatedTime': x.get('CreatedTime'), 'NoticeContent': x.get('NoticeContent')})
+    except Exception:
+        rows = []
+    try:
+        n = max(1, int(limit))
+    except Exception:
+        n = 4
+    return rows[:n]
+
+
+def api_latest_notices(query, audience='member'):
+    lim = _query_value(query, 'DataLimit', '1')
+    return resp({'Details': notice_rows(lim, audience)})
+
+
+def api_notice_update(query, audience='member'):
+    now = time.strftime('%Y-%m-%d %H:%M:%S')
+    begin = _query_value(query, 'BeginTime', '')
+    details = []
+    if begin:
+        # 首次调用不带 BeginTime，只建立服务端时间基线；后续轮询返回该时间之后
+        # 新发布且对当前受众可见的公告。日期格式固定为 Y-m-d H:i:s，可直接按字符串比较。
+        for x in notice_rows(1000, audience):
+            if str(x.get('CreatedTime') or '') > str(begin):
+                details.append(x)
+    # 与真实捕获一致：即使无增量也带通用分页/状态字段。
+    return resp({'Details': details, 'DataTime': now, 'IsPaused': False, 'Data': None,
+                 'PageIndex': 1, 'PageSize': 30, 'RecordCount': len(details), 'PageCount': 1})
+
+# ---------- 方式投 ----------
+WAYBET_NAMES = {1: '指定位置投注', 2: '跟上期两面', 3: '长龙投注', 4: '开某投某', 5: '追号'}
+
+
+def _first(mapping, key, default=''):
+    v = (mapping or {}).get(key, default)
+    if isinstance(v, list):
+        v = v[0] if v else default
+    return default if v is None else v
+
+
+def _json_arg(value, default=None):
+    if isinstance(value, list):
+        value = value[0] if value else ''
+    try:
+        return json.loads(value)
+    except Exception:
+        return default
+
+
+def _waybet_store():
+    st = _state()
+    wb = st.setdefault('waybet', {})
+    return st, wb
+
+
+def _waybet_rows(game_id=None):
+    st, wb = _waybet_store()
+    rows = []
+    for gid, items in wb.items():
+        try:
+            gid_int = int(gid)
+        except Exception:
+            continue
+        if game_id and gid_int != int(game_id):
+            continue
+        for item in items:
+            row = dict(item)
+            row.setdefault('GameId', gid_int)
+            row.setdefault('GameName', game_config(gid_int)['GameName'])
+            rows.append(row)
+    rows.sort(key=lambda x: int(x.get('SettingId') or 0))
+    return rows
+
+
+def _waybet_save_rows(game_id, rows):
+    st, wb = _waybet_store()
+    wb[str(int(game_id))] = rows
+    _save_json(STATE_FILE, st)
+
+
+def _waybet_display_bet_money(data):
+    vals = str(data.get('MoneyBetList') or '').split(',')
+    try:
+        return float(vals[0]) if vals and vals[0] else 0
+    except Exception:
+        return vals[0] if vals else 0
+
+
+def _waybet_normalize(data, game_id, setting_id=None):
+    try:
+        way_id = int(data.get('WayBetId') or data.get('Type') or data.get('type') or 1)
+    except Exception:
+        way_id = 1
+    # 前端 payload 不直接带 WayBetId 时，由调用端根据 Create/Update 路径补齐。
+    row = dict(data)
+    row['SettingId'] = int(setting_id or row.get('SettingId') or 0)
+    row['GameId'] = int(game_id)
+    row['GameName'] = game_config(game_id)['GameName']
+    row['WayBetId'] = way_id
+    row['WayBetName'] = WAYBET_NAMES.get(way_id, WAYBET_NAMES[1])
+    row['SettingName'] = row.get('SettingName') or row['WayBetName']
+    row['BetMoney'] = _waybet_display_bet_money(row)
+    row['MaxWinMoney'] = float(row.get('MaxWinMoney') or 0)
+    row['MaxLoseMoney'] = float(row.get('MaxLoseMoney') or 0)
+    row['TodayProfitMoney'] = float(row.get('TodayProfitMoney') or 0)
+    row['IsEnabled'] = int(row.get('IsEnabled') or 0)
+    if way_id == 3 and row.get('IsPositiveBet') in (None, '') and row.get('IsBetSame') not in (None, ''):
+        row['IsPositiveBet'] = str(row.get('IsBetSame')).lower() in ('1', 'true', 'yes')
+    return row
+
+
+WAYBET_POSITION_TITLES = {
+    1: ['冠军', '亚军', '第三名', '第四名', '第五名', '第六名', '第七名', '第八名', '第九名', '第十名', '冠亚'],
+    2: ['第一球', '第二球', '第三球', '第四球', '第五球', '总和'],
+    3: ['第一球', '第二球', '第三球', '第四球', '第五球', '第六球', '第七球', '第八球', '总和'],
+    4: ['第一球', '第二球', '第三球', '总和'],
+}
+WAYBET_OPTION_NAMES = {'11': '大', '12': '小', '13': '单', '14': '双', '15': '龙', '16': '虎'}
+
+
+def _waybet_position_name(game_id, pos):
+    try:
+        idx = int(pos) - 1
+    except Exception:
+        return str(pos)
+    gt = int(game_config(game_id)['GameType'])
+    titles = WAYBET_POSITION_TITLES.get(gt, WAYBET_POSITION_TITLES[1])
+    return titles[idx] if 0 <= idx < len(titles) else str(pos)
+
+
+def _waybet_option_name(value):
+    v = str(value)
+    return WAYBET_OPTION_NAMES.get(v, v)
+
+
+# ---------- 方式投自动策略引擎（本地结构推断；说明文案来自真实前端模板） ----------
+_WAYBET_ENGINE_RUNNING = False
+
+
+def _waybet_ladder(row):
+    vals = []
+    for x in str(row.get('MoneyBetList') or '').split(','):
+        try:
+            v = float(str(x).strip())
+            if v > 0:
+                vals.append(v)
+        except Exception:
+            pass
+    return vals[:20] or [0.0]
+
+
+def _waybet_runtime(st):
+    rt = st.setdefault('waybet_runtime', {})
+    rt.setdefault('progress', {})
+    rt.setdefault('evaluated', {})
+    return rt
+
+
+def _waybet_progress_key(setting_id, bet_no):
+    return '%s:%s' % (int(setting_id or 0), int(bet_no or 0))
+
+
+def _waybet_amount(row, st, bet_no):
+    ladder = _waybet_ladder(row)
+    rt = _waybet_runtime(st)
+    key = _waybet_progress_key(row.get('SettingId'), bet_no)
+    try:
+        idx = int((rt.get('progress') or {}).get(key) or 0)
+    except Exception:
+        idx = 0
+    idx = max(0, min(idx, len(ladder) - 1))
+    return ladder[idx]
+
+
+def _waybet_note_settled_bet(st, bet):
+    """按真实说明按单个投注项推进翻倍层级。
+
+    MoneyMode=1 中翻倍；=2 不中翻倍。触发反向结果后 MoneyReturnMode=1 回第一个，
+    -1 回上一个。和局不推进。该状态机是依据真实页面说明实现的本地推断。
+    """
+    try:
+        sid = int(bet.get('WayBetPkId') or 0)
+    except Exception:
+        sid = 0
+    if not sid:
+        return False
+    row = _waybet_find(sid, bet.get('GameId'))
+    if not row:
+        return False
+    try:
+        mode = int(row.get('MoneyMode') or 0)
+    except Exception:
+        mode = 0
+    if mode not in (1, 2):
+        return False
+    status = str(bet.get('ResultStatus') or '')
+    if status == '和':
+        return False
+    won = status == '赢'
+    trigger = won if mode == 1 else not won
+    rt = _waybet_runtime(st)
+    key = _waybet_progress_key(sid, bet.get('BetNo'))
+    try:
+        idx = int((rt.get('progress') or {}).get(key) or 0)
+    except Exception:
+        idx = 0
+    ladder_len = max(1, len(_waybet_ladder(row)))
+    if trigger:
+        idx = min(idx + 1, ladder_len - 1)
+    else:
+        try:
+            ret = int(row.get('MoneyReturnMode') or 1)
+        except Exception:
+            ret = 1
+        idx = max(0, idx - 1) if ret == -1 else 0
+    if int((rt.get('progress') or {}).get(key) or 0) == idx:
+        return False
+    rt['progress'][key] = idx
+    return True
+
+
+def _waybet_type1_betno(pos, opt):
+    pos = int(pos); opt = int(opt)
+    if pos == 11:
+        if opt in (11, 12):
+            return 200200 + (opt - 10)
+        if opt in (13, 14):
+            return 200300 + (opt - 12)
+        if 3 <= opt <= 19:
+            return 200100 + opt
+        return None
+    if not 1 <= pos <= 10:
+        return None
+    base = (200 + pos) * 1000
+    if opt in (11, 12):
+        return base + 200 + (opt - 10)
+    if opt in (13, 14):
+        return base + 300 + (opt - 12)
+    if opt in (15, 16) and pos <= 5:
+        return base + 400 + (opt - 14)
+    if 1 <= opt <= 10:
+        return base + 100 + opt
+    return None
+
+
+def _waybet_type2_betno(pos, opt):
+    pos = int(pos); opt = int(opt)
+    if pos == 6:
+        if opt in (11, 12):
+            return 100200 + (opt - 10)
+        if opt in (13, 14):
+            return 100300 + (opt - 12)
+        return None
+    if not 1 <= pos <= 5:
+        return None
+    head = (100 + pos) * 10
+    if opt in (11, 12):
+        return (head + 2) * 100 + (opt - 10)
+    if opt in (13, 14):
+        return (head + 3) * 100 + (opt - 12)
+    if opt in (15, 16, 17) and pos == 1:
+        return (head + 4) * 100 + (opt - 14)
+    if 0 <= opt <= 9:
+        return (head + 1) * 100 + opt
+    return None
+
+
+def _waybet_position_betno(game_id, pos, opt):
+    """位置玩法 BetNo。type1/type2 使用前端抽象选项；type3/type4 payload 本身即完整 BetNo。"""
+    gt = int(game_config(game_id)['GameType'])
+    try:
+        opt_int = int(opt)
+    except Exception:
+        return None
+    if gt == 1:
+        return _waybet_type1_betno(pos, opt_int)
+    if gt == 2:
+        return _waybet_type2_betno(pos, opt_int)
+    # 快乐彩/快三模板直接提交完整 BetNo；只接受当前赔率表中存在的项。
+    if opt_int >= 10000 or (gt == 3 and opt_int >= 400000):
+        return opt_int
+    return opt_int if opt_int >= 100000 else None
+
+
+
+def _waybet_double_cat(value):
+    """跟上期/长龙的两面类型归一。
+
+    真实模板提交 1/2/3...；早期本地 CRUD 回归沿用抽象 BetOption 11/13/15。
+    引擎兼容后者：11/12→大小，13/14→单双，15/16→龙虎。
+    """
+    try:
+        v = int(value)
+    except Exception:
+        return 0
+    if v in (11, 12):
+        return 1
+    if v in (13, 14):
+        return 2
+    if v in (15, 16):
+        return 3
+    return v
+
+
+def _waybet_group_outcome(game_id, pos, cat, nums):
+    """两面组上期结果：1=大/单/龙/尾大/合单，2=小/双/虎/尾小/合双，3=和。"""
+    gt = int(game_config(game_id)['GameType'])
+    pos = int(pos); cat = int(cat)
+    try:
+        if gt == 1:
+            if pos in (0, 11):
+                total = nums[0] + nums[1]
+                if cat in (1, 4):
+                    return None if total == 11 else (1 if total > 11 else 2)
+                if cat in (2, 5):
+                    return None if total == 11 else (1 if total % 2 else 2)
+                return None
+            n = nums[pos - 1]
+            if cat == 1:
+                return 1 if n >= 6 else 2
+            if cat == 2:
+                return 1 if n % 2 else 2
+            if cat == 3 and pos <= 5:
+                a, b = nums[pos - 1], nums[10 - pos]
+                return 1 if a > b else (2 if a < b else 3)
+        elif gt == 2:
+            if pos == 6:
+                total = sum(nums[:5])
+                if cat in (1, 4):
+                    return 1 if total >= 23 else 2
+                if cat in (2, 5):
+                    return 1 if total % 2 else 2
+                return None
+            n = nums[pos - 1]
+            if cat == 1:
+                return 1 if n >= 5 else 2
+            if cat == 2:
+                return 1 if n % 2 else 2
+            if cat == 3 and pos == 1:
+                a, b = nums[0], nums[4]
+                return 1 if a > b else (2 if a < b else 3)
+        elif gt == 3:
+            if pos == 0:
+                total = sum(nums[:8])
+                if cat in (1, 6):
+                    return None if total == 84 else (1 if total > 84 else 2)
+                if cat in (2, 7):
+                    return 1 if total % 2 else 2
+                if cat in (4, 8):
+                    return 1 if total % 10 >= 5 else 2
+                return None
+            n = nums[pos - 1]
+            if cat == 1:
+                return 1 if n >= 11 else 2
+            if cat == 2:
+                return 1 if n % 2 else 2
+            if cat == 3 and pos <= 4:
+                a, b = nums[pos - 1], nums[8 - pos]
+                return 1 if a > b else (2 if a < b else 3)
+            if cat == 4:
+                return 1 if n % 10 >= 5 else 2
+            if cat == 5:
+                return 1 if ((n // 10 + n % 10) % 2) else 2
+        elif gt == 4:
+            total = sum(nums[:3])
+            if cat == 1:
+                return 1 if total >= 11 else 2
+            if cat == 2:
+                return 1 if total % 2 else 2
+    except Exception:
+        return None
+    return None
+
+
+def _waybet_group_betno(game_id, pos, cat, side):
+    gt = int(game_config(game_id)['GameType'])
+    pos = int(pos); cat = int(cat); side = int(side)
+    if side not in (1, 2):
+        return None
+    if gt == 1:
+        if pos in (0, 11):
+            if cat in (1, 4):
+                return 200200 + side
+            if cat in (2, 5):
+                return 200300 + side
+            return None
+        base = (200 + pos) * 1000
+        kind = {1: 2, 2: 3, 3: 4}.get(cat)
+        return base + kind * 100 + side if kind and (cat != 3 or pos <= 5) else None
+    if gt == 2:
+        if pos == 6:
+            if cat in (1, 4):
+                return 100200 + side
+            if cat in (2, 5):
+                return 100300 + side
+            return None
+        head = (100 + pos) * 10
+        kind = {1: 2, 2: 3, 3: 4}.get(cat)
+        if not kind or (cat == 3 and pos != 1):
+            return None
+        return (head + kind) * 100 + side
+    if gt == 3:
+        if pos == 0:
+            if cat in (1, 6):
+                return 400200 + side
+            if cat in (2, 7):
+                return 400300 + side
+            if cat in (4, 8):
+                return 400600 + side
+            return None
+        head = (400 + pos) * 10
+        kind = {1: 2, 2: 3, 3: 4, 4: 6, 5: 7}.get(cat)
+        if not kind or (cat == 3 and pos > 4):
+            return None
+        return (head + kind) * 100 + side
+    if gt == 4:
+        if cat == 1:
+            return 1300200 + side
+        if cat == 2:
+            return 1300300 + side
+    return None
+
+
+def _waybet_draw_matches(game_id, pos, draw_result, nums):
+    try:
+        val = int(draw_result)
+    except Exception:
+        return False
+    mapping = {11: (1, 1), 12: (1, 2), 13: (2, 1), 14: (2, 2), 15: (3, 1), 16: (3, 2), 17: (3, 3)}
+    if val in mapping:
+        cat, side = mapping[val]
+        return _waybet_group_outcome(game_id, pos, cat, nums) == side
+    try:
+        return nums[int(pos) - 1] == val
+    except Exception:
+        return False
+
+
+def _waybet_dragon_positions(game_id, cat):
+    gt = int(game_config(game_id)['GameType'])
+    cat = int(cat)
+    if gt == 1:
+        if cat in (1, 2):
+            return list(range(1, 11))
+        if cat == 3:
+            return list(range(1, 6))
+        if cat in (4, 5):
+            return [11]
+    elif gt == 2:
+        if cat in (1, 2):
+            return list(range(1, 6))
+        if cat == 3:
+            return [1]
+        if cat in (4, 5):
+            return [6]
+    elif gt == 3:
+        if cat in (1, 2, 4, 5):
+            return list(range(1, 9))
+        if cat == 3:
+            return list(range(1, 5))
+        if cat in (6, 7, 8):
+            return [0]
+    elif gt == 4 and cat in (1, 2):
+        return [1]
+    return []
+
+
+def _waybet_dragon_streak(game_id, pos, cat, ts=None):
+    draws = recent_draws(30, game_id, ts)
+    last = None
+    count = 0
+    for draw in draws:
+        side = _waybet_group_outcome(game_id, pos, cat, draw['numbers'])
+        if side not in (1, 2):
+            break
+        if last is None:
+            last = side
+            count = 1
+        elif side == last:
+            count += 1
+        else:
+            break
+    return last, count
+
+
+def _waybet_target_betnos(row, ts=None):
+    """按五类真实前端说明计算本期目标 BetNo；无法支持的项返回空而不是伪造。"""
+    gid = int(row.get('GameId') or GAME_ID)
+    info = period_info(ts, game_id=gid)
+    nums = draw_info(info['prev_no'], gid)['numbers']
+    way = int(row.get('WayBetId') or 1)
+    out = []
+    if way == 1:
+        for detail in row.get('Details') or []:
+            for opt in detail.get('BetOption') or []:
+                bn = _waybet_position_betno(gid, detail.get('Position'), opt)
+                if bn:
+                    out.append(bn)
+    elif way == 2:
+        for detail in row.get('Details') or []:
+            pos = int(detail.get('Position') or 0)
+            positive = str(detail.get('IsPositiveBet')).lower() in ('1', 'true', 'yes')
+            for cat in detail.get('BetOption') or []:
+                cat = _waybet_double_cat(cat)
+                side = _waybet_group_outcome(gid, pos, cat, nums)
+                if side in (1, 2):
+                    if not positive:
+                        side = 3 - side
+                    bn = _waybet_group_betno(gid, pos, cat, side)
+                    if bn:
+                        out.append(bn)
+    elif way == 3:
+        try:
+            min_len = int(row.get('MinLength') or 2)
+            length_type = int(row.get('LengthType') or 1)
+        except Exception:
+            min_len, length_type = 2, 1
+        positive = bool(row.get('IsPositiveBet')) or str(row.get('IsPositiveBet')).lower() in ('1', 'true')
+        cats = row.get('DoubleType') or []
+        if not isinstance(cats, list):
+            cats = [cats]
+        for cat in cats:
+            cat = _waybet_double_cat(cat)
+            for pos in _waybet_dragon_positions(gid, cat):
+                side, count = _waybet_dragon_streak(gid, pos, cat, ts)
+                if side not in (1, 2):
+                    continue
+                matched = count == min_len if length_type == 1 else count >= min_len
+                if not matched:
+                    continue
+                if not positive:
+                    side = 3 - side
+                bn = _waybet_group_betno(gid, pos, cat, side)
+                if bn:
+                    out.append(bn)
+    elif way == 4:
+        pos = row.get('Position')
+        if pos and _waybet_draw_matches(gid, pos, row.get('DrawResult'), nums):
+            for opt in row.get('BetOption') or []:
+                bn = _waybet_position_betno(gid, pos, opt)
+                if bn:
+                    out.append(bn)
+    elif way == 5:
+        if int(game_config(gid)['GameType']) == 1:
+            try:
+                car = int(row.get('CarNo') or 0)
+                pos = nums.index(car) + 1
+            except Exception:
+                pos = 0
+            if pos:
+                for opt in row.get('BetOption') or []:
+                    bn = _waybet_type1_betno(pos, opt)
+                    if bn:
+                        out.append(bn)
+    # 去重但保持顺序；同一投注项只下一笔，金额层级按投注项独立推进。
+    seen = set()
+    uniq = []
+    for bn in out:
+        try:
+            bn = int(bn)
+        except Exception:
+            continue
+        if bn not in seen:
+            seen.add(bn)
+            uniq.append(bn)
+    return uniq
+
+
+def _waybet_stop_for_profit(row):
+    stats = _waybet_linked_stats(row.get('SettingId'))
+    profit = float(stats.get('profit') or 0)
+    try:
+        max_win = float(row.get('MaxWinMoney') or 0)
+        max_lose = float(row.get('MaxLoseMoney') or 0)
+    except Exception:
+        max_win = max_lose = 0
+    return (max_win > 0 and profit >= max_win) or (max_lose > 0 and profit <= -max_lose)
+
+
+def run_waybet_engine(game_id=None, ts=None):
+    """执行启用方式投的当前期自动投注；幂等、按方案/期号只评估一次。
+
+    触发时机：本地仿真无独立后台守护进程，因此挂在会员投注资料轮询与结算路径上；
+    这等价于本地调度器.tick。生成规则来自真实页面“设置说明”，具体阈值/反向结果
+    仍属本地结构推断，测试也把该边界写明。
+    """
+    global _WAYBET_ENGINE_RUNNING
+    if _WAYBET_ENGINE_RUNNING:
+        return {'running': True, 'generated': 0, 'evaluated': 0}
+    _WAYBET_ENGINE_RUNNING = True
+    generated = 0
+    evaluated = 0
+    try:
+        st, wb = _waybet_store()
+        rt = _waybet_runtime(st)
+        changed = False
+        rows_to_run = []
+        for gid_key, rows in list(wb.items()):
+            try:
+                gid = int(gid_key)
+            except Exception:
+                continue
+            if game_id and gid != int(game_id):
+                continue
+            for row in rows:
+                if not int(row.get('IsEnabled') or 0):
+                    continue
+                if _waybet_stop_for_profit(row):
+                    row['IsEnabled'] = 0
+                    row['StoppedReason'] = '达到当日止盈/止损金额'
+                    changed = True
+                    continue
+                rows_to_run.append((gid, row))
+        if changed:
+            _save_json(STATE_FILE, st)
+        for gid, row in rows_to_run:
+            info = period_info(ts, game_id=gid)
+            if info.get('is_closed') or not st.get('open', True) or st.get('paused'):
+                continue
+            sid = int(row.get('SettingId') or 0)
+            eval_key = '%s:%s:%s' % (sid, gid, info['period_no'])
+            if eval_key in (rt.get('evaluated') or {}):
+                continue
+            betnos = _waybet_target_betnos(row, ts)
+            odds_rows = {int(x.get('BetNo') or 0): x for x in game_odds_rows(gid)}
+            items = []
+            for bn in betnos:
+                odds_row = odds_rows.get(int(bn))
+                if not odds_row or int(odds_row.get('IsPaused') or 0):
+                    continue
+                money = _waybet_amount(row, st, bn)
+                if money <= 0:
+                    continue
+                items.append({
+                    'BetNo': int(bn), 'Odds': float(odds_row.get('Odds') or 0), 'BetMoney': money,
+                    'WayBetPkId': sid, 'WayBetMoney': money,
+                })
+            evaluated += 1
+            rt['evaluated'][eval_key] = {'time': time.strftime('%Y-%m-%d %H:%M:%S'), 'planned': len(items), 'created': 0}
+            # 先持久化评估锁，再下注，避免 place_bet 内保存 state 时覆盖 runtime。
+            st['waybet_runtime'] = rt
+            _save_json(STATE_FILE, st)
+            created = 0
+            error = ''
+            if items:
+                result = place_bet(items, account=_current_member_account(), game_id=gid, ts=ts)
+                if int(result.get('Status') or 0) == 1:
+                    created = sum(1 for x in (result.get('Data') or {}).get('BetItems') or [] if int(x.get('Status') or 0) == 1)
+                else:
+                    error = str(result.get('Data') or '')
+            generated += created
+            st2 = _state()
+            rt2 = _waybet_runtime(st2)
+            rt2['evaluated'][eval_key] = {
+                'time': time.strftime('%Y-%m-%d %H:%M:%S'),
+                'period_no': info['period_no'], 'planned': len(items), 'created': created,
+                'error': error, 'betnos': [x['BetNo'] for x in items],
+            }
+            # 控制状态文件大小，只保留最近 1000 个评估键。
+            if len(rt2['evaluated']) > 1000:
+                for old_key in list(rt2['evaluated'].keys())[:-1000]:
+                    rt2['evaluated'].pop(old_key, None)
+            st2['waybet_runtime'] = rt2
+            _save_json(STATE_FILE, st2)
+        return {'running': False, 'generated': generated, 'evaluated': evaluated}
+    finally:
+        _WAYBET_ENGINE_RUNNING = False
+
+
+def _waybet_linked_stats(setting_id):
+    """方式投列表数值与注单联动：按本日已结算联动注单聚合投注额/净盈亏。
+
+    2026-12-09 2002 真实跨期证据确认：未结算注单不进入 TodayProfitMoney，
+    结算后该字段会随输赢变化；但样本首亏后赢的合计接近 0，尚不足以区分
+    是否包含退水或是否存在取整。精确小数聚合仍属本地结构推断；注单上的
+    WayBetPkId/WayBetMoney 联结字段也未在真实响应中出现。
+    """
+    try:
+        sid = int(setting_id or 0)
+    except Exception:
+        sid = 0
+    today = time.strftime('%Y-%m-%d')
+    money = 0.0
+    profit = 0.0
+    count = 0
+    for bet in _bets():
+        if int(bet.get('WayBetPkId') or 0) != sid:
+            continue
+        if str(bet.get('BetTime') or '')[:10] != today:
+            continue
+        count += 1
+        money += float(bet.get('WayBetMoney') or bet.get('TotalBetMoney') or bet.get('BetMoney') or 0)
+        if int(bet.get('SettleStatus') or 0) == 1:
+            if bet.get('MemberNetProfitMoney') is not None:
+                profit += float(bet.get('MemberNetProfitMoney') or 0)
+            else:
+                profit += float(bet.get('MemberProfitMoney') or 0) + float(bet.get('MemberWaterMoney') or 0)
+    return {'count': count, 'money': round(money, 2), 'profit': round(profit, 2)}
+
+
+
+def _waybet_compact_money(value):
+    try:
+        num = float(value)
+        return str(int(num)) if num.is_integer() else str(num)
+    except Exception:
+        return str(value or '')
+
+
+def _waybet_api_list_row(row, all_games=False):
+    """/WayBet/List 输出行对齐 2026-12-09 真实非空证据。
+
+    真实游戏内 List 行：GameId=0/GameName=null/PlayTypeId=0，IsEnabled 是布尔，
+    BetMoney 是配置金额字符串，Details 已是“冠军/大”展示结构；成功写响应 Data=null。
+    AllList 需要 GameId/GameName 供前端跨游戏操作，保留实际值。
+    """
+    out = dict(row)
+    stats = _waybet_linked_stats(row.get('SettingId'))
+    if all_games:
+        out['GameId'] = int(row.get('GameId') or 0)
+        out['GameName'] = row.get('GameName') or game_config(out['GameId'])['GameName']
+    else:
+        out['GameId'] = 0
+        out['GameName'] = None
+    out['PlayTypeId'] = int(row.get('PlayTypeId') or 0)
+    # 真实证据确认 BetMoney 是配置金额字符串，不是当日累计投注额。
+    first_money = str(row.get('MoneyBetList') or '').split(',')[0]
+    out['BetMoney'] = _waybet_compact_money(first_money or row.get('BetMoney') or '0')
+    out['MaxWinMoney'] = _json_money(row.get('MaxWinMoney') or 0)
+    out['MaxLoseMoney'] = _json_money(row.get('MaxLoseMoney') or 0)
+    out['TodayProfitMoney'] = _json_money(stats['profit'] if stats['count'] else (row.get('TodayProfitMoney') or 0))
+    out['IsEnabled'] = bool(int(row.get('IsEnabled') or 0))
+    if int(row.get('WayBetId') or 0) == 1:
+        out['WayBetName'] = '指定位置'  # 真实非空 List 证据；编辑页标题仍是“指定位置投注”。
+    out['Details'] = _waybet_detail_text(row)
+    return out
+
+def api_waybet_list(query, body, game_id, all_games=False):
+    gid = None if all_games else int(game_id or GAME_ID)
+    rows = [_waybet_api_list_row(row, all_games) for row in _waybet_rows(gid)]
+    data = {'Settings': rows}
+    if not all_games:
+        data['GameId'] = int(gid)  # 真实抓包 List.json 包含当前游戏 id
+    return resp(data)
+
+
+def _waybet_find(row_id, game_id=None):
+    for row in _waybet_rows(game_id):
+        if int(row.get('SettingId') or 0) == int(row_id):
+            return row
+    return None
+
+
+def _waybet_detail_text(row):
+    details = row.get('Details')
+    out = []
+    if isinstance(details, list):
+        for item in details:
+            pos = item.get('Position')
+            opts = item.get('BetOption') or []
+            if not isinstance(opts, list):
+                opts = [opts]
+            out.append({'Position': _waybet_position_name(row.get('GameId') or GAME_ID, pos), 'Content': '、'.join(_waybet_option_name(x) for x in opts)})
+    elif row.get('Position'):
+        opts = row.get('BetOption') or []
+        if not isinstance(opts, list):
+            opts = [opts]
+        out.append({'Position': _waybet_position_name(row.get('GameId') or GAME_ID, row.get('Position')), 'Content': '、'.join(_waybet_option_name(x) for x in opts)})
+    elif row.get('CarNo'):
+        opts = row.get('BetOption') or []
+        if not isinstance(opts, list):
+            opts = [opts]
+        out.append({'Position': '车号 %s' % row.get('CarNo'), 'Content': '、'.join(_waybet_option_name(x) for x in opts)})
+    elif row.get('DoubleType'):
+        types = row.get('DoubleType') or []
+        if not isinstance(types, list):
+            types = [types]
+        out.append({'Position': '两面类型', 'Content': '、'.join(_waybet_option_name(x) for x in types)})
+    return out
+
+
+def api_waybet_detail(query, body, game_id):
+    rid = _first(query, 'Id', _first(query, 'id', _first(body, 'Id', '')))
+    if not str(rid or ''):
+        return {'Status': 2, 'Data': '参数错误(C1)'}
+    row = _waybet_find(rid, None)
+    if not row:
+        return {'Status': 2, 'Data': '方案不存在'}
+    return resp(_waybet_detail_text(row))
+
+
+def api_waybet_get_edit_detail(kind, query, body, game_id):
+    rid = _first(query, 'Id', _first(query, 'id', _first(body, 'Id', '')))
+    if not str(rid or ''):
+        return {'Status': 2, 'Data': '参数错误(C1)'}
+    row = _waybet_find(rid, game_id)
+    if not row:
+        return {'Status': 2, 'Data': '方案不存在'}
+    data = dict(row)
+    # 编辑页模板要求这些键始终存在，即使新建/空数据也不能 undefined。
+    data.setdefault('Details', [])
+    data.setdefault('DoubleType', [])
+    data.setdefault('BetOption', [])
+    return resp(data)
+
+
+def _waybet_list_value(value):
+    if isinstance(value, list):
+        return [x for x in value if str(x) != '']
+    if value in (None, ''):
+        return []
+    return [x.strip() for x in str(value).split(',') if x.strip()]
+
+
+def _waybet_validate_payload(kind, payload):
+    """按真实前端 beforeSend 的最小必填契约校验方式投保单。
+
+    真实服务端写响应尚未抓到；这些错误用于本地结构推断，不能当成真实站原文。
+    """
+    money_vals = _waybet_list_value(payload.get('MoneyBetList'))
+    money_nums = []
+    for x in money_vals:
+        try:
+            money_nums.append(float(x))
+        except Exception:
+            money_nums.append(0)
+    if not money_vals or len(money_vals) > 20 or any(x <= 0 for x in money_nums):
+        return '投注金额参数错误'
+    try:
+        money_mode = int(payload.get('MoneyMode') or 0)
+    except Exception:
+        money_mode = 0
+    if money_mode in (1, 2) and any(money_nums[i] >= money_nums[i + 1] for i in range(len(money_nums) - 1)):
+        return '翻倍金额必须递增且金额不能重复!!'
+    for key in ('MaxWinMoney', 'MaxLoseMoney'):
+        try:
+            if float(payload.get(key) or 0) > 5000000:
+                return '当日止盈金额与当日止损金额皆不得大于5,000,000!'
+        except Exception:
+            return '止盈止损金额参数错误'
+
+    details = payload.get('Details')
+    if kind == 'position':
+        if not isinstance(details, list) or not details:
+            return '请选择玩法!'
+        for item in details:
+            if not isinstance(item, dict) or not item.get('Position') or not _waybet_list_value(item.get('BetOption')):
+                return '请选择玩法!'
+    elif kind == 'double':
+        if not isinstance(details, list) or not details:
+            return '最少须选取一项玩法'
+        for item in details:
+            if not isinstance(item, dict) or not _waybet_list_value(item.get('BetOption')):
+                return '最少须选取一项玩法'
+            if item.get('IsPositiveBet') in (None, ''):
+                return '请选择正/反跟'
+    elif kind == 'dragon':
+        if not _waybet_list_value(payload.get('DoubleType')):
+            return '未选择任何两面类型!'
+        try:
+            if float(payload.get('MinLength') or 0) <= 0:
+                return '长龙期数参数错误'
+        except Exception:
+            return '长龙期数参数错误'
+    elif kind == 'draw':
+        if not payload.get('Position') or not payload.get('DrawResult') or not _waybet_list_value(payload.get('BetOption')):
+            return '未添加任何规则!'
+    elif kind == 'track':
+        if not payload.get('CarNo') or not _waybet_list_value(payload.get('BetOption')):
+            return '未添加任何规则!'
+    return None
+
+
+def api_waybet_save(kind, body, game_id, create=True):
+    payload = _json_arg(_first(body, 'data', _first(body, 'Data', '')), {})
+    if not isinstance(payload, dict) or not payload:
+        return {'Status': 2, 'Data': '参数错误'}
+    way_id = {'position': 1, 'double': 2, 'dragon': 3, 'draw': 4, 'track': 5}[kind]
+    invalid = _waybet_validate_payload(kind, payload)
+    if invalid:
+        return {'Status': 2, 'Data': invalid}
+    payload['WayBetId'] = way_id
+    gid = int(game_id or GAME_ID)
+    rows = _waybet_rows(gid)
+    if create:
+        all_ids = [int(x.get('SettingId') or 0) for x in _waybet_rows(None)]
+        sid = max(all_ids or [0]) + 1
+        row = _waybet_normalize(payload, gid, sid)
+        rows.append(row)
+    else:
+        sid = int(payload.get('SettingId') or 0)
+        old = None
+        for item in rows:
+            if int(item.get('SettingId') or 0) == sid:
+                old = item
+                break
+        if not old:
+            return {'Status': 2, 'Data': '方案不存在'}
+        enabled = int(old.get('IsEnabled') or 0)
+        merged = dict(old)
+        merged.update(payload)
+        merged['IsEnabled'] = enabled
+        row = _waybet_normalize(merged, gid, sid)
+        rows[rows.index(old)] = row
+    _waybet_save_rows(gid, rows)
+    return {'Status': 1, 'Data': None}
+
+
+def api_waybet_delete(body, game_id):
+    ids = _json_arg(_first(body, 'SettingIds', ''), [])
+    ids = set(int(x) for x in ids if str(x).isdigit())
+    if not ids:
+        return {'Status': 2, 'Data': '参数错误'}
+    matched = 0
+    for gid in list((_waybet_store()[1] or {}).keys()):
+        rows = _waybet_rows(int(gid))
+        matched += sum(1 for x in rows if int(x.get('SettingId') or 0) in ids)
+        rows = [x for x in rows if int(x.get('SettingId') or 0) not in ids]
+        _waybet_save_rows(int(gid), rows)
+    if not matched:
+        return {'Status': 2, 'Data': '方案不存在'}
+    return {'Status': 1, 'Data': None}
+
+
+def api_waybet_switch(body, game_id, all_games=False):
+    try:
+        status = int(_first(body, 'Status', '0'))
+    except Exception:
+        return {'Status': 2, 'Data': '参数错误'}
+    if status not in (0, 1):
+        return {'Status': 2, 'Data': '参数错误'}
+    if all_games:
+        data = _json_arg(_first(body, 'Data', ''), {})
+        wanted = set()
+        if isinstance(data, dict):
+            for vals in data.values():
+                if isinstance(vals, list):
+                    wanted.update(int(x) for x in vals if str(x).isdigit())
+    else:
+        vals = _json_arg(_first(body, 'SettingIds', ''), [])
+        wanted = set(int(x) for x in vals if str(x).isdigit())
+    if not wanted:
+        return {'Status': 2, 'Data': '参数错误'}
+    matched = 0
+    for gid in list((_waybet_store()[1] or {}).keys()):
+        rows = _waybet_rows(int(gid))
+        changed = False
+        for row in rows:
+            if int(row.get('SettingId') or 0) in wanted:
+                row['IsEnabled'] = status  # 前端 JS 已把“启动”换算成 Status=1，“停止”换算成 Status=0
+                matched += 1
+                changed = True
+        if changed:
+            _waybet_save_rows(int(gid), rows)
+    if not matched:
+        return {'Status': 2, 'Data': '方案不存在'}
+    return {'Status': 1, 'Data': None}
+
+
+# ---------- 代理端跟投 ----------
+def _followbet_rows():
+    st = _state()
+    rows = st.get('agent_followbets')
+    return json.loads(json.dumps(rows if isinstance(rows, list) else [], ensure_ascii=False))
+
+
+def _followbet_save_rows(rows):
+    st = _state()
+    st['agent_followbets'] = rows
+    _save_json(STATE_FILE, st)
+
+
+def _followbet_log_rows():
+    st = _state()
+    rows = st.get('agent_followbet_logs')
+    return json.loads(json.dumps(rows if isinstance(rows, list) else [], ensure_ascii=False))
+
+
+def _followbet_log_entry(row, before, after, desc, log_type='状态变化', game_id=0, extra=None):
+    item = {
+        'FollowBetSettingId': int(row.get('FollowBetSettingId') or 0),
+        'FollowBetName': row.get('FollowBetName') or '',
+        'LogType': log_type,
+        'BeforeStatus': before,
+        'AfterStatus': after,
+        'Description': desc,
+        'CreatedTime': time.strftime('%Y-%m-%d %H:%M:%S'),
+        'GameId': int(game_id or 0),
+    }
+    if extra:
+        item.update(extra)
+    return item
+
+
+def _followbet_add_log(row, before, after, desc, log_type='状态变化', game_id=0, extra=None):
+    st = _state()
+    rows = st.get('agent_followbet_logs')
+    if not isinstance(rows, list):
+        rows = []
+    rows.insert(0, _followbet_log_entry(row, before, after, desc, log_type, game_id, extra))
+    st['agent_followbet_logs'] = rows[:500]
+    _save_json(STATE_FILE, st)
+
+
+def _followbet_builtin_member():
+    # 真实 GetFollowBetDetail 证据里的原始会员账号；会员端本地下注也一直使用该账号。
+    return {
+        'MemberId': 4327489, 'ParentId': 4327465, 'ParentLevel': 2, 'MoneyType': 1,
+        'Account': 'huiyuan111', 'CustomAccount': '', 'IsCustomAccount': False,
+        'Nickname': 'A', 'AccountMemo': '', 'MemberLevel': 11,
+        'Amount': 100000, 'Balance': 100000, 'TotalHoldRate': 0,
+        'IsDisabled': False, 'IsPaused': False, 'IsLocked': False, 'IsOnline': False,
+        'IsBindingIp': False, 'IsBindingOtp': False, 'IsSafeCode': True,
+        'IsCanDelete': False, 'IsCanSaveDraw': False,
+        'ReturnWaterDone': True, 'OtpDone': True, 'CustomDone': True, 'AgreementDone': True,
+        'CreatedTime': '2026-12-07 04:00:00', 'UpdatedTime': '2026-12-07 04:00:00',
+    }
+
+
+def _followbet_targets():
+    """真实账号池结构：直属/下层级账号与会员，字段以 2026-12-09 真实成功响应为准。"""
+    rows = []
+    try:
+        source_rows = _agent_account_rows()
+    except Exception:
+        source_rows = []
+    if not any(str(x.get('Account') or '') == 'huiyuan111' for x in source_rows):
+        source_rows = list(source_rows) + [_followbet_builtin_member()]
+    for x in source_rows:
+        try:
+            level = int(x.get('MemberLevel') or 0)
+        except Exception:
+            continue
+        if level < 3:
+            continue
+        account = str(x.get('Account') or '')
+        nickname = x.get('Nickname') or ''
+        if account == 'huiyuan111':
+            # 2026-12-09 真实 Targets：huiyuan111 的 Nickname 是 A；不要使用本地演示昵称。
+            nickname = 'A'
+        rows.append({
+            'MemberId': int(x.get('MemberId') or 0),
+            'Nickname': nickname,
+            'Account': account,
+            'MemberLevel': level,
+            'IsPaused': bool(x.get('IsPaused')),
+            'IsDisabled': bool(x.get('IsDisabled')),
+        })
+    rows.sort(key=lambda x: (int(x.get('MemberLevel') or 0), int(x.get('MemberId') or 0)))
+    return rows
+
+
+def _followbet_target_map():
+    out = {}
+    for row in _followbet_targets():
+        out[str(row.get('Account') or '')] = int(row.get('MemberId') or 0)
+    return out
+
+
+def _followbet_match_target_ids(account):
+    """源注单账号命中的 target MemberId 集合。
+
+    推断规则（无真实证据）：target 为 level11 会员时只监听该会员本人的注单；
+    target 为 level3-10 代理时监听其下级账号（沿 ParentId 链）的注单。
+    账号直接命中始终生效。
+    """
+    out = set()
+    account = str(account or '')
+    direct = _followbet_target_map().get(account)
+    if direct:
+        out.add(int(direct))
+    try:
+        rows = _agent_account_rows()
+    except Exception:
+        rows = []
+    by_id = {}
+    src = None
+    for x in rows:
+        try:
+            by_id[int(x.get('MemberId') or 0)] = x
+        except Exception:
+            pass
+        if account and account in (str(x.get('Account') or ''), str(x.get('CustomAccount') or '')):
+            src = x
+    if src is not None:
+        try:
+            out.add(int(src.get('MemberId') or 0))
+        except Exception:
+            pass
+        seen = set()
+        try:
+            pid = int(src.get('ParentId') or 0)
+        except Exception:
+            pid = 0
+        while pid and pid not in seen and pid in by_id:
+            seen.add(pid)
+            out.add(pid)
+            try:
+                pid = int(by_id[pid].get('ParentId') or 0)
+            except Exception:
+                pid = 0
+    out.discard(0)
+    return out
+
+
+def _followbet_auth_state(st):
+    rec = st.setdefault('agent_followbet_auth', {})
+    if not isinstance(rec, dict):
+        rec = {}
+        st['agent_followbet_auth'] = rec
+    rec.setdefault('failures', 0)
+    return rec
+
+
+def _followbet_auth_disabled(st):
+    """真实 UI 明示：输入错误10次跟投功能禁用一天，隔日自动解除。"""
+    rec = _followbet_auth_state(st)
+    day = str(rec.get('disabled_date') or '')
+    if not day:
+        return False
+    today = time.strftime('%Y-%m-%d')
+    if day < today:
+        rec['disabled_date'] = ''
+        rec['failures'] = 0
+        return False
+    return True
+
+
+def _followbet_verify_credential(st, account, password):
+    """投注会员凭证验证（本地推断，无真实 schema 证据）。
+
+    state['followbet_member_credentials'] 显式登记的账号按登记密码验证；
+    代理账户体系中带 PasswordHash 的账号按本地哈希验证；其余账号本地无从验证，
+    按格式正确即接受（推断）。
+    """
+    account = str(account or '')
+    creds = st.get('followbet_member_credentials') or {}
+    if account in creds:
+        return str(creds.get(account)) == str(password)
+    try:
+        row = _agent_account_by_login(account)
+    except Exception:
+        row = None
+    if row and row.get('PasswordHash'):
+        return str(row.get('PasswordHash')) == _hash_local_password(password)
+    return True
+
+
+def _followbet_record_auth_failure(st):
+    rec = _followbet_auth_state(st)
+    rec['failures'] = int(rec.get('failures') or 0) + 1
+    if rec['failures'] >= 10:
+        rec['disabled_date'] = time.strftime('%Y-%m-%d')
+    return int(rec['failures'])
+
+
+def _followbet_secret_parts(info):
+    plain = decrypt_info(info)
+    arr = plain.split(',')
+    if len(arr) != 3:
+        raise ValueError('bad parts')
+    return [unquote(x) for x in arr]
+
+
+def _followbet_member_nickname(account):
+    account = str(account or '')
+    for row in _followbet_targets():
+        if str(row.get('Account') or '') == account:
+            return row.get('Nickname') or account
+    return account
+
+
+def _followbet_payload(body, existing_members=None):
+    raw = _case_value(body or {}, 'Data', 'data')
+    if isinstance(raw, list):
+        raw = raw[0] if raw else ''
+    try:
+        data = json.loads(raw) if isinstance(raw, str) else raw
+    except Exception:
+        data = None
+    if not isinstance(data, dict):
+        return None, '参数错误'
+    try:
+        fid = int(data.get('FollowBetSettingId') or 0)
+    except Exception:
+        return None, '参数错误'
+    name = str(data.get('FollowBetName') or '').strip()
+    if not name:
+        return None, '请输入组名'
+    targets = data.get('FollowBetTargetIds')
+    if isinstance(targets, str):
+        targets = [x for x in targets.split(',') if x.strip()]
+    if not isinstance(targets, list) or not targets:
+        return None, '请选择帐号'
+    games = data.get('GameIds')
+    if isinstance(games, str):
+        games = [x for x in games.split(',') if x.strip()]
+    try:
+        games = sorted({int(x) for x in (games or [])})
+    except Exception:
+        return None, '请选择游戏'
+    if not games or any(x not in GAME_CONFIGS for x in games):
+        return None, '请选择游戏'
+    try:
+        rate = float(data.get('FollowBetRate') or 0)
+    except Exception:
+        return None, '必须输入跟投比例'
+    if rate <= 0 or rate > 999999:
+        return None, '必须输入跟投比例'
+    try:
+        orientation = int(data.get('FollowBetOrientation') or 1)
+    except Exception:
+        orientation = 0
+    if orientation not in (1, 2):
+        return None, '参数错误'
+    members = data.get('FollowBetMembers')
+    if not isinstance(members, list) or not members:
+        return None, '请添加投注会员'
+    if len(members) > 5:
+        return None, '投注会员最多五个'
+    total = 0.0
+    clean_members = []
+    existing_members = existing_members if isinstance(existing_members, list) else []
+    valid_ids = {str(x['MemberId']) for x in _followbet_targets()}
+    if any(str(x) not in valid_ids for x in targets):
+        return None, '跟投帐号不存在'
+    for idx, item in enumerate(members, 1):
+        if not isinstance(item, dict):
+            return None, '投注会员参数错误'
+        try:
+            dispatch = float(item.get('DispatchRate') or 0)
+        except Exception:
+            return None, '投注会员 %d 分配比例不得为空' % idx
+        if dispatch <= 0 or dispatch > 100:
+            return None, '投注会员 %d 分配比例错误' % idx
+        info = str(item.get('Info') or '')
+        if not info.strip():
+            return None, '投注会员 %d 密码不得为空' % idx
+        try:
+            account, password, safe_code = _followbet_secret_parts(info)
+        except Exception:
+            return None, '投注会员 %d 帐号密码验证失败' % idx
+        old = existing_members[idx - 1] if idx - 1 < len(existing_members) else None
+        # 编辑回填只含掩码，密码留空代表“不修改请留空”；按序号沿用原加密凭据。
+        if not password and old and old.get('Info'):
+            info = str(old.get('Info') or '')
+            try:
+                account, password, safe_code = _followbet_secret_parts(info)
+            except Exception:
+                account = str(item.get('SystemName') or '')
+        elif not account or not password or not safe_code:
+            return None, '投注会员 %d 密码不得为空' % idx
+        else:
+            # 真实 UI 明示：保存时确认帐号密码，错误累计10次禁用跟投一天。
+            # 本地验证规则为推断（见 _followbet_verify_credential）；沿用旧凭证不重新验证。
+            st_cred = _state()
+            if not _followbet_verify_credential(st_cred, account, password):
+                _followbet_record_auth_failure(st_cred)
+                _save_json(STATE_FILE, st_cred)
+                return None, '投注会员 %d 帐号密码验证失败' % idx
+        total += dispatch
+        clean_members.append({
+            'SystemName': str(item.get('SystemName') or _followbet_member_nickname(account)),
+            'SafeCode': '******',
+            'Account': '******',
+            'DispatchRate': int(dispatch) if dispatch.is_integer() else dispatch,
+            'Info': info,
+        })
+    if abs(total - 100.0) > 0.0001:
+        return None, '投注会员分配比例总和不等于100'
+    return {
+        'FollowBetSettingId': fid,
+        'FollowBetName': name[:16],
+        'FollowBetTargetIds': [int(x) for x in targets],
+        'FollowBetRate': int(rate) if rate.is_integer() else rate,
+        'GameIds': games,
+        'FollowBetOrientation': orientation,
+        'FollowBetMembers': clean_members,
+        'UpdatedTime': time.strftime('%Y-%m-%d %H:%M:%S'),
+    }, None
+
+
+def _followbet_member_accounts(st):
+    rows = st.setdefault('agent_followbet_member_accounts', {})
+    if not isinstance(rows, dict):
+        rows = {}
+        st['agent_followbet_member_accounts'] = rows
+    return rows
+
+
+def _followbet_member_account(st, account):
+    account = str(account or '')
+    rows = _followbet_member_accounts(st)
+    if account not in rows:
+        rows[account] = {'Account': account, 'Credit': 100000.0, 'Balance': 100000.0, 'Profit': 0.0}
+    row = rows[account]
+    row.setdefault('Credit', 100000.0)
+    row.setdefault('Balance', 100000.0)
+    row.setdefault('Profit', 0.0)
+    # OneBetMax 默认 50000 为本地推断（会员常见单注限红默认量级）；可用 state 覆盖以测试拆单。
+    row.setdefault('OneBetMax', 50000.0)
+    row.setdefault('FollowBetDisabled', False)
+    return row
+
+
+def _followbet_member_account_name(member):
+    try:
+        account, _password, _safe = _followbet_secret_parts(member.get('Info'))
+        return account
+    except Exception:
+        return str(member.get('SystemName') or '')
+
+
+def _followbet_sync_member_accounts(row):
+    st = _state()
+    for member in row.get('FollowBetMembers') or []:
+        account = _followbet_member_account_name(member)
+        if account:
+            _followbet_member_account(st, account)
+    _save_json(STATE_FILE, st)
+
+
+def _followbet_target_money(row, st):
+    target_ids = {int(x) for x in (row.get('FollowBetTargetIds') or [])}
+    credit = balance = 0.0
+    for target in _followbet_targets():
+        if int(target.get('MemberId') or 0) not in target_ids:
+            continue
+        account = str(target.get('Account') or '')
+        if account == 'huiyuan111':
+            credit += float(st.get('credit', 100000.0) or 0)
+            balance += float(st.get('balance', 98500.0) or 0)
+            continue
+        acc = _agent_account_find(target.get('MemberId')) or {}
+        credit += float(acc.get('Amount') or 0)
+        balance += float(acc.get('Balance') or 0)
+    return credit, balance
+
+
+def _followbet_member_money(row, st):
+    credit = balance = profit = 0.0
+    for member in row.get('FollowBetMembers') or []:
+        account = _followbet_member_account_name(member)
+        if not account:
+            continue
+        if account == 'huiyuan111':
+            credit += float(st.get('credit', 100000.0) or 0)
+            balance += float(st.get('balance', 98500.0) or 0)
+            continue
+        acc = _followbet_member_account(st, account)
+        credit += float(acc.get('Credit') or 0)
+        balance += float(acc.get('Balance') or 0)
+        profit += float(acc.get('Profit') or 0)
+    return credit, balance, profit
+
+
+def _followbet_list_row(row):
+    st = _state()
+    target_credit, target_balance = _followbet_target_money(row, st)
+    member_credit, member_balance, member_profit = _followbet_member_money(row, st)
+    out = dict(row)
+    out.update({
+        'TargetCredit': round(target_credit, 2), 'TargetBalance': round(target_balance, 2),
+        'TargetCreditMarkSixTw': 0, 'TargetBalanceMarkSixTw': 0,
+        'MemberCredit': round(member_credit, 2), 'MemberBalance': round(member_balance, 2),
+        'MemberCreditMarkSixTw': 0, 'MemberBalanceMarkSixTw': 0,
+        'MemberProfit': round(member_profit, 2), 'SwitchingTime': 0,
+    })
+    out.pop('FollowBetMembers', None)
+    return out
+
+
+def api_followbet_list():
+    return resp({'Details': [_followbet_list_row(x) for x in _followbet_rows()]})
+
+
+def api_followbet_detail(query):
+    try:
+        fid = int(_query_value(query, 'followBetSettingId', '') or _query_value(query, 'FollowBetSettingId', '') or 0)
+    except Exception:
+        fid = 0
+    if fid == 0:
+        # 2026-12-09 真实成功响应：新增上下文使用 null/0，不是空串/空数组。
+        data = {
+            'FollowBetSettingId': 0, 'FollowBetName': None, 'FollowBetRate': 0,
+            'GameIds': None, 'FollowBetStatus': 0, 'FollowBetOrientation': 0,
+            'FollowBetTargetIds': None, 'Targets': _followbet_targets(),
+            'FollowBetMembers': None,
+        }
+        return resp(data)
+    row = next((x for x in _followbet_rows() if int(x.get('FollowBetSettingId') or 0) == fid), None)
+    if not row:
+        return {'Status': 2, 'Data': '跟投设置不存在'}
+    data = dict(row)
+    data['Targets'] = _followbet_targets()
+    target_by_id = {int(x.get('MemberId') or 0): x for x in data['Targets']}
+    # 编辑上下文前端契约字段；真实 id=0 新增响应不带这两项，非空编辑按模板需要推断补齐。
+    names = []
+    for tid in data.get('FollowBetTargetIds') or []:
+        target = target_by_id.get(int(tid))
+        if target:
+            names.append(str(target.get('Account') or ''))
+    data['TargetMemberNames'] = names
+    data['LotterySelected'] = {str(int(x)): True for x in (data.get('GameIds') or [])}
+    return resp(data)
+
+
+def api_followbet_save(body, create=True):
+    # 真实 UI 明示：错误10次禁用跟投功能一天，隔日自动解除；禁用期拒绝新增/修改（推断文案）。
+    st_auth = _state()
+    if _followbet_auth_disabled(st_auth):
+        return {'Status': 2, 'Data': '跟投功能已禁用，隔日自动解除'}
+    rows = _followbet_rows()
+    fid_probe = 0
+    try:
+        raw = _case_value(body or {}, 'Data', 'data')
+        if isinstance(raw, list):
+            raw = raw[0] if raw else ''
+        probe = json.loads(raw) if isinstance(raw, str) else raw
+        fid_probe = int((probe or {}).get('FollowBetSettingId') or 0) if isinstance(probe, dict) else 0
+    except Exception:
+        fid_probe = 0
+    old = next((x for x in rows if int(x.get('FollowBetSettingId') or 0) == fid_probe), None) if fid_probe else None
+    row, err = _followbet_payload(body, existing_members=(old or {}).get('FollowBetMembers'))
+    if err:
+        return {'Status': 2, 'Data': err}
+    fid = int(row['FollowBetSettingId'] or 0)
+    if create:
+        if fid:
+            return {'Status': 2, 'Data': '参数错误'}
+        if len(rows) >= 5:
+            return {'Status': 2, 'Data': '跟投配置最多增加五条'}
+        row['FollowBetSettingId'] = max([int(x.get('FollowBetSettingId') or 0) for x in rows] or [0]) + 1
+        row['FollowBetStatus'] = 0
+        row['CreatedTime'] = row['UpdatedTime']
+        rows.append(row)
+        _followbet_save_rows(rows)
+        _followbet_sync_member_accounts(row)
+        _followbet_add_log(row, '-', '未启动', '新增跟投设置', '设置')
+    else:
+        idx = next((i for i, x in enumerate(rows) if int(x.get('FollowBetSettingId') or 0) == fid), -1)
+        if idx < 0:
+            return {'Status': 2, 'Data': '跟投设置不存在'}
+        row['FollowBetStatus'] = rows[idx].get('FollowBetStatus', 0)
+        row['CreatedTime'] = rows[idx].get('CreatedTime') or row['UpdatedTime']
+        rows[idx] = row
+        _followbet_save_rows(rows)
+        _followbet_sync_member_accounts(row)
+        _followbet_add_log(row, row['FollowBetStatus'], row['FollowBetStatus'], '修改跟投设置', '设置')
+    # 保存成功清零凭证错误计数（推断：验证通过即重置）。
+    st_done = _state()
+    rec_done = _followbet_auth_state(st_done)
+    if rec_done.get('failures'):
+        rec_done['failures'] = 0
+        _save_json(STATE_FILE, st_done)
+    return {'Status': 1, 'Data': ''}
+
+
+def api_followbet_delete(body):
+    try:
+        fid = int(_case_value(body or {}, 'followBetSettingId', 'FollowBetSettingId') or 0)
+    except Exception:
+        fid = 0
+    if not fid:
+        return {'Status': 2, 'Data': '参数错误'}
+    rows = _followbet_rows()
+    row = next((x for x in rows if int(x.get('FollowBetSettingId') or 0) == fid), None)
+    if not row:
+        return {'Status': 2, 'Data': '跟投设置不存在'}
+    _followbet_save_rows([x for x in rows if int(x.get('FollowBetSettingId') or 0) != fid])
+    _followbet_add_log(row, row.get('FollowBetStatus', 0), '已删除', '删除跟投设置', '设置')
+    return {'Status': 1, 'Data': '操作成功'}
+
+
+def api_followbet_change_status(body):
+    try:
+        fid = int(_case_value(body or {}, 'followBetSettingId', 'FollowBetSettingId') or 0)
+        status = int(_case_value(body or {}, 'followBetStatus', 'FollowBetStatus'))
+    except Exception:
+        return {'Status': 2, 'Data': '参数错误'}
+    if status not in (0, 1):
+        return {'Status': 2, 'Data': '参数错误'}
+    rows = _followbet_rows()
+    row = next((x for x in rows if int(x.get('FollowBetSettingId') or 0) == fid), None)
+    if not row:
+        return {'Status': 2, 'Data': '跟投设置不存在'}
+    before = int(row.get('FollowBetStatus') or 0)
+    row['FollowBetStatus'] = status
+    row['UpdatedTime'] = time.strftime('%Y-%m-%d %H:%M:%S')
+    _followbet_save_rows(rows)
+    _followbet_add_log(row, before, status, '启用跟投' if status else '停止跟投')
+    return {'Status': 1, 'Data': '操作成功'}
+
+
+def api_followbet_log(query):
+    try:
+        fid = int(_query_value(query, 'FollowBetSettingId', '0') or _query_value(query, 'followBetSettingId', '0') or 0)
+    except Exception:
+        fid = 0
+    rows = _followbet_log_rows()
+    if fid:
+        rows = [x for x in rows if int(x.get('FollowBetSettingId') or 0) == fid]
+    log_date = str(_query_value(query, 'LogDate', '') or '').strip()
+    if log_date:
+        rows = [x for x in rows if str(x.get('CreatedTime') or '').startswith(log_date)]
+    try:
+        q_game = int(_query_value(query, 'GameId', '0') or 0)
+    except Exception:
+        q_game = 0
+    if q_game:
+        rows = [x for x in rows if int(x.get('GameId') or 0) == q_game]
+    else:
+        rows = [x for x in rows if int(x.get('GameId') or 0) == 0]
+    try:
+        page_size = max(1, int(_query_value(query, 'pagesize', '30') or 30))
+    except Exception:
+        page_size = 30
+    try:
+        page_index = max(1, int(_query_value(query, 'pageindex', '1') or 1))
+    except Exception:
+        page_index = 1
+    start = (page_index - 1) * page_size
+    data = rows[start:start + page_size]
+    return resp({
+        'FollowBetSettingId': fid,
+        'LogDate': log_date or time.strftime('%Y-%m-%d'),
+        'DataList': data,
+        'PageIndex': page_index,
+        'PageSize': page_size,
+        'RecordCount': len(rows),
+        'PageCount': max(1, (len(rows) + page_size - 1) // page_size),
+    })
+
+
+def followbet_reverse_betno(bet_no, game_id=None):
+    """两面玩法反向 BetNo；非两面/无对立项返回 None。
+
+    本地推断规则：MarketTypeId 个位 2/3/4/6/7 是大小、单双、龙虎、尾大小、合单双
+    等两面类市场；这些市场内 01/02 互为反向。指定号码、顺子、方向、点数等不反跟。
+    """
+    try:
+        bn = int(bet_no)
+    except Exception:
+        return None
+    row = next((x for x in game_odds_rows(game_id or GAME_ID) if int(x.get('BetNo') or 0) == bn), None)
+    if not row:
+        return None
+    try:
+        mt = int(row.get('MarketTypeId') or 0)
+    except Exception:
+        return None
+    if mt % 10 not in (2, 3, 4, 6, 7):
+        return None
+    tail = bn % 100
+    if tail == 1:
+        return bn + 1
+    if tail == 2:
+        return bn - 1
+    return None
+
+
+def followbet_copies_for_source(source, st, odds_map, max_id):
+    """按启用中的跟投配置为源注单生成跟投注单。
+
+    金额口径（本地推断）：源单 BetMoney × 跟投比例% × 投注会员分配比例%，
+    连码/子注按同一单注金额复制。跟投注单带 SourceBetId/FollowBetSettingId，
+    不会再次作为源单触发，避免递归。
+    """
+    if not source or source.get('IsFollowBet'):
+        return [], max_id
+    account = str(source.get('Account') or '')
+    matched_target_ids = _followbet_match_target_ids(account)
+    if not matched_target_ids:
+        return [], max_id
+    try:
+        gid = int(source.get('GameId') or GAME_ID)
+    except Exception:
+        gid = GAME_ID
+    rows = st.get('agent_followbets')
+    if not isinstance(rows, list):
+        return [], max_id
+    out = []
+    logs = st.get('agent_followbet_logs')
+    if not isinstance(logs, list):
+        logs = []
+    now = time.strftime('%Y-%m-%d %H:%M:%S')
+    for setting in rows:
+        try:
+            fid = int(setting.get('FollowBetSettingId') or 0)
+        except Exception:
+            continue
+        if int(setting.get('FollowBetStatus') or 0) != 1:
+            continue
+        setting_targets = {int(x) for x in (setting.get('FollowBetTargetIds') or [])}
+        if not (matched_target_ids & setting_targets):
+            continue
+        if gid not in [int(x) for x in (setting.get('GameIds') or [])]:
+            continue
+        orientation = int(setting.get('FollowBetOrientation') or 1)
+        bet_no = source.get('BetNo')
+        if orientation == 2:
+            bet_no = followbet_reverse_betno(bet_no, gid)
+            if not bet_no:
+                continue
+        try:
+            bet_no_int = int(bet_no)
+        except Exception:
+            continue
+        odds_row = odds_map.get(str(bet_no_int)) or {}
+        try:
+            odds = float(odds_row.get('Odds') or source.get('Odds') or 0)
+        except Exception:
+            odds = float(source.get('Odds') or 0)
+        if odds <= 0:
+            continue
+        for member in setting.get('FollowBetMembers') or []:
+            member_account = _followbet_member_account_name(member)
+            if not member_account:
+                continue
+            acc = _followbet_member_account(st, member_account)
+            # 该投注会员已被系统判定异常停止跟投（拆单超限）后不再生成 copy。
+            if acc.get('FollowBetDisabled'):
+                continue
+            try:
+                raw_money = float(source.get('BetMoney') or 0) * float(setting.get('FollowBetRate') or 0) / 100.0 * float(member.get('DispatchRate') or 0) / 100.0
+            except Exception:
+                raw_money = 0.0
+            # 金额舍入 half-up 两位（推断，博彩惯例）；无真实舍入证据。
+            money = int(raw_money * 100 + 0.5) / 100.0 if raw_money > 0 else 0.0
+            if money <= 0:
+                continue
+            try:
+                units = max(1, int(source.get('BetUnitCount') or 1))
+            except Exception:
+                units = 1
+            # 拆单（真实 UI 明示）：copy 单注金额超过投注会员单注限红时按限红拆多笔；
+            # 超过 100 笔系统判断异常，停止这个投注会员的跟投功能。
+            try:
+                one_bet_max = float(acc.get('OneBetMax') or 50000.0)
+            except Exception:
+                one_bet_max = 50000.0
+            if one_bet_max <= 0:
+                one_bet_max = 50000.0
+            money_cents = int(round(money * 100))
+            max_cents = max(1, int(round(one_bet_max * 100)))
+            split_count = (money_cents + max_cents - 1) // max_cents
+            if split_count > 100:
+                acc['FollowBetDisabled'] = True
+                logs.insert(0, _followbet_log_entry(setting, '跟投中', '跟投停止', '源注单 %s 需拆单 %d 笔超过100笔，系统判断异常，停止该投注会员跟投' % (source.get('BetId'), split_count), '跟投注单', gid, {'SourceBetId': source.get('BetId')}))
+                continue
+            amounts = []
+            remaining = money_cents
+            for _split_i in range(split_count):
+                per = min(max_cents, remaining)
+                amounts.append(per / 100.0)
+                remaining -= per
+            effective = round(money * units, 2)
+            insufficient = False
+            if member_account == 'huiyuan111':
+                if float(st.get('balance', 0) or 0) + 0.000001 < effective:
+                    insufficient = True
+                else:
+                    st['balance'] = round(float(st.get('balance', 0) or 0) - effective, 2)
+            else:
+                if float(acc.get('Balance') or 0) + 0.000001 < effective:
+                    insufficient = True
+                else:
+                    acc['Balance'] = round(float(acc.get('Balance') or 0) - effective, 2)
+            if insufficient:
+                logs.insert(0, _followbet_log_entry(setting, '跟投中', '余额不足', '源注单 %s 跟投失败：投注会员余额不足' % source.get('BetId'), '跟投注单', gid, {'SourceBetId': source.get('BetId')}))
+                continue
+            if orientation == 2:
+                name = _betno_display_name(bet_no_int, gid)
+            else:
+                name = source.get('BetNoFullName') or source.get('BetNoName') or _betno_display_name(bet_no_int, gid)
+            bet_ids = []
+            for per_money in amounts:
+                max_id += 1
+                copy_row = dict(source)
+                copy_row.update({
+                    'BetId': max_id,
+                    'BetNo': bet_no_int,
+                    'BetNoFullName': name,
+                    'BetNoName': name,
+                    'Odds': odds,
+                    'BetMoney': per_money,
+                    'TotalBetMoney': round(per_money * units, 2),
+                    'BetTime': now,
+                    'Account': member_account,
+                    'IsFollowBet': True,
+                    'FollowBetSettingId': fid,
+                    'FollowBetOrientation': orientation,
+                    'FollowBetSourceAccount': account,
+                    'SourceBetId': source.get('BetId'),
+                    'FollowBetSplitCount': split_count,
+                    'SettleStatus': 0,
+                    'ResultStatus': '未结算',
+                    'ResultMoney': 0,
+                })
+                out.append(copy_row)
+                bet_ids.append(str(max_id))
+            logs.insert(0, _followbet_log_entry(setting, '跟投中', '已下注', '源注单 %s 生成跟投注单 %s' % (source.get('BetId'), ','.join(bet_ids)), '跟投注单', gid, {'SourceBetId': source.get('BetId'), 'BetId': bet_ids[0]}))
+    st['agent_followbet_logs'] = logs[:500]
+    return out, max_id
+
+
+# ---------- 代理操作员 / 操作员组 / 游戏排序写操作 ----------
+_OPERATOR_GROUP_SEED_VERSION = 'c4-real-groups-20261209'
+_OPERATOR_SEED_VERSION = 'c4-real-operators-20261209'
+_OPERATOR_PRIVILEGE_FILE = os.path.join(BASE, '..', 'daxin-agent', 'mock', 'data', 'Operator', 'GetPrivilegeList.json')
+_OPERATOR_LIST_KEYS = ('MemberId', 'Account', 'IsCustomAccount', 'OperatorName', 'HideDigits', 'Telephone', 'IsDisabled', 'IsLocked', 'IsOnline', 'IsBindingIp', 'IsBindingOtp', 'GroupName', 'UpdatedTime', 'LastLoginTime', 'IsCanDelete', 'ViewCompany')
+_OPERATOR_DEFAULT_PRIVILEGES = {
+    'AccountView': True, 'AccountUpdate': True, 'AccountLog': True,
+    'MonitoringView': True, 'MonitoringUpdate': True, 'MonitoringQuickOdds': True, 'MonitoringSell': True,
+    'ProfitView': True, 'DrawNumView': True, 'DrawNumUpdate': True,
+    'SystemSettingView': True, 'SystemSettingUpdate': True,
+    'OperatorView': True, 'OperatorUpdate': True, 'OperatorLog': True,
+    'OperatorGroupView': True, 'OperatorGroupUpdate': True,
+    'FollowBetView': True, 'FollowBetUpdate': True,
+    'ReportAward': True, 'ReportAwardDetail': True,
+}
+
+
+def _json_data_payload(body):
+    raw = _case_value(body or {}, 'data', 'Data')
+    if isinstance(raw, list): raw = raw[0] if raw else ''
+    try: return json.loads(raw), None
+    except Exception: return None, '参数错误'
+
+
+def _operator_privilege_catalog():
+    data = _load_json(_OPERATOR_PRIVILEGE_FILE, {}).get('Data', {}).get('Privileges', [])
+    out = []
+    for row in data:
+        try:
+            out.append({
+                'PrivilegeId': int(row.get('PrivilegeId')),
+                'Name': row.get('Name') or '',
+                'CategoryName': row.get('CategoryName') or '',
+                'ShowOrder': int(row.get('ShowOrder') or 0),
+            })
+        except Exception:
+            pass
+    return out
+
+
+def _operator_privilege_ids():
+    return set(x['PrivilegeId'] for x in _operator_privilege_catalog())
+
+
+def _operator_group_seed():
+    fp = os.path.join(BASE, '..', 'daxin-agent', 'mock', 'data', 'Operator', 'GetOperatorGroupList.json')
+    rows = [dict(x) for x in _load_json(fp, {}).get('Data', {}).get('Data', [])]
+    # 2026-12-09 真实 zzk688 组 68665 在 GetPrivilegeList 中全量勾选。
+    all_ids = sorted(_operator_privilege_ids())
+    for row in rows:
+        row.setdefault('PrivilegeId', list(all_ids) if int(row.get('GroupId') or 0) == 68665 else [])
+    return rows
+
+
+def _operator_group_rows():
+    st = _state()
+    if st.get('operator_group_seed_version') != _OPERATOR_GROUP_SEED_VERSION:
+        st['operator_groups'] = _operator_group_seed()
+        st['operator_group_seed_version'] = _OPERATOR_GROUP_SEED_VERSION
+        _save_json(STATE_FILE, st)
+    if 'operator_groups' not in st:
+        st['operator_groups'] = _operator_group_seed()
+        _save_json(STATE_FILE, st)
+    return st['operator_groups']
+
+
+def _operator_group_save_rows(rows):
+    st = _state(); st['operator_groups'] = rows; _save_json(STATE_FILE, st)
+
+
+def _operator_group_find(gid):
+    try: gid = int(gid)
+    except Exception: return None
+    return next((x for x in _operator_group_rows() if int(x.get('GroupId') or 0) == gid), None)
+
+
+def _operator_session_row(query=None):
+    mid = _query_value(query or {}, '_local_memberid', '')
+    try: mid = int(mid)
+    except Exception: return None
+    return next((x for x in _operator_rows() if int(x.get('MemberId') or 0) == mid), None)
+
+
+def operator_privileges_for_member(member_id):
+    """按操作员所属管理员组推导本地会话权限；主代理/未知会话保持真实 zzk688 全权限。"""
+    try: member_id = int(member_id or 0)
+    except Exception: member_id = 0
+    row = next((x for x in _operator_rows() if int(x.get('MemberId') or 0) == member_id), None)
+    if not row:
+        return dict(_OPERATOR_DEFAULT_PRIVILEGES)
+    cur = dict((k, False) for k in _OPERATOR_DEFAULT_PRIVILEGES)
+    group = _operator_group_find(row.get('GroupId') or 0) or {}
+    ids = set(int(x) for x in (group.get('PrivilegeId') or []))
+    if 44 in ids:
+        cur['AccountView'] = True; cur['AccountUpdate'] = True; cur['AccountLog'] = True
+    if 45 in ids:
+        cur['MonitoringView'] = True; cur['MonitoringUpdate'] = True; cur['MonitoringQuickOdds'] = True; cur['MonitoringSell'] = True
+    if 46 in ids:
+        cur['ProfitView'] = True
+    if 48 in ids:
+        cur['ReportAward'] = True; cur['ReportAwardDetail'] = True
+    if 49 in ids:
+        cur['DrawNumView'] = True; cur['DrawNumUpdate'] = True
+    if 50 in ids:
+        cur['SystemSettingView'] = True; cur['SystemSettingUpdate'] = True
+    if 51 in ids:
+        cur['OperatorView'] = True; cur['OperatorUpdate'] = True; cur['OperatorLog'] = True
+    if 52 in ids:
+        cur['OperatorGroupView'] = True; cur['OperatorGroupUpdate'] = True
+    if 56 in ids:
+        cur['FollowBetView'] = True; cur['FollowBetUpdate'] = True
+    return cur
+
+
+def _operator_privileges_current(query=None):
+    st = _state()
+    override = st.get('operator_current_privileges') or {}
+    if isinstance(override, dict) and override:
+        cur = dict(_OPERATOR_DEFAULT_PRIVILEGES)
+        for key, val in override.items():
+            cur[key] = bool(val)
+        return cur
+    row = _operator_session_row(query)
+    if row:
+        return operator_privileges_for_member(row.get('MemberId'))
+    return dict(_OPERATOR_DEFAULT_PRIVILEGES)
+
+
+def _operator_privilege_allowed(key, query=None):
+    return bool(_operator_privileges_current(query).get(key))
+
+
+def _operator_group_privilege_id_set(group):
+    if not isinstance(group, dict):
+        return set()
+    out = set()
+    for x in (group.get('PrivilegeId') or []):
+        try: out.add(int(x))
+        except Exception: pass
+    return out
+
+
+def _operator_actor_catalog_ids(query=None):
+    """当前 actor 可分配的权限目录。主代理/未知会话为目录全集；子管理员仅为其所属组权限子集。"""
+    row = _operator_session_row(query)
+    if not row:
+        return _operator_privilege_ids()
+    return _operator_group_privilege_id_set(_operator_group_find(row.get('GroupId') or 0) or {})
+
+
+def _operator_privilege_scope_allowed(ids, query=None):
+    return set(int(x) for x in (ids or [])) <= _operator_actor_catalog_ids(query)
+
+
+def _operator_group_scope_allowed(group, query=None):
+    return _operator_privilege_scope_allowed(_operator_group_privilege_id_set(group), query)
+
+
+def _operator_target_scope_allowed(operator_row, query=None):
+    # 子管理员不能修改/删除权限范围超出自身的目标；主代理不受此限。
+    if not _operator_session_row(query):
+        return True
+    group = _operator_group_find((operator_row or {}).get('GroupId') or 0) or {}
+    return _operator_group_scope_allowed(group, query)
+
+
+def _operator_game_scope_allowed(games, query=None):
+    row = _operator_session_row(query)
+    if not row:
+        return True
+    allowed = set(int(x) for x in (row.get('GameIds') or []))
+    return set(int(x) for x in (games or [])) <= allowed
+
+
+def _operator_denied():
+    return {'Status': 2, 'Data': '未授权的操作'}
+
+
+def _operator_parse_privilege_ids(payload):
+    ids = payload.get('PrivilegeId') or []
+    if isinstance(ids, (str, int)): ids = [ids]
+    try:
+        ids = sorted(set(int(x) for x in ids if str(x).strip() != ''))
+    except Exception:
+        return None, '权限参数错误'
+    valid = _operator_privilege_ids()
+    if any(x not in valid for x in ids):
+        return None, '权限参数错误'
+    return ids, None
+
+
+def api_operator_group_list(query):
+    if not _operator_privilege_allowed('OperatorGroupView', query):
+        return _operator_denied()
+    rows = [{'GroupId': x.get('GroupId'), 'GroupName': x.get('GroupName'), 'UpdatedTime': x.get('UpdatedTime')} for x in _operator_group_rows()]
+    try: page_size = max(1, int(_query_value(query, 'pagesize', '30') or 30))
+    except Exception: page_size = 30
+    try: page_index = max(1, int(_query_value(query, 'pageindex', '1') or 1))
+    except Exception: page_index = 1
+    start = (page_index - 1) * page_size
+    return resp({'Data': rows[start:start + page_size], 'PageIndex': page_index, 'PageSize': page_size, 'RecordCount': len(rows), 'PageCount': max(1, (len(rows) + page_size - 1) // page_size)})
+
+
+def api_operator_group_data(query):
+    if not _operator_privilege_allowed('OperatorGroupView', query):
+        return _operator_denied()
+    gid = _query_value(query, 'GroupId', _query_value(query, 'groupid', '0'))
+    try: gid = int(gid)
+    except Exception: gid = 0
+    if not gid:
+        return resp({'GroupId': 0, 'GroupName': '', 'Remark': ''})
+    row = _operator_group_find(gid)
+    if not row: return {'Status': 2, 'Data': '管理员组不存在'}
+    return resp({'GroupId': row.get('GroupId'), 'GroupName': row.get('GroupName'), 'Remark': row.get('Remark') or ''})
+
+
+def api_operator_privilege_list(body=None, query=None):
+    if not _operator_privilege_allowed('OperatorGroupView', query):
+        return _operator_denied()
+    body = body or {}; query = query or {}
+    raw = _case_value(body, 'groupid', 'GroupId')
+    if raw in (None, ''): raw = _query_value(query, 'groupid', _query_value(query, 'GroupId', '0'))
+    if isinstance(raw, list): raw = raw[0] if raw else ''
+    try: gid = int(raw or 0)
+    except Exception: gid = 0
+    row = _operator_group_find(gid) if gid else None
+    checked = set(int(x) for x in (row.get('PrivilegeId') or [])) if row else set()
+    privileges = []
+    for item in _operator_privilege_catalog():
+        x = dict(item); x['IsChecked'] = x['PrivilegeId'] in checked; privileges.append(x)
+    return resp({'Privileges': privileges})
+
+
+def api_operator_group_save(body, create=True, query=None):
+    if not _operator_privilege_allowed('OperatorGroupUpdate', query):
+        return _operator_denied()
+    payload, err = _json_data_payload(body)
+    if err or not isinstance(payload, dict): return {'Status': 2, 'Data': '参数错误'}
+    name = str(payload.get('GroupName') or '').strip()
+    if not name: return {'Status': 2, 'Data': '请输入名称'}
+    if len(name) > 32: return {'Status': 2, 'Data': '名称长度不能超过32'}
+    ids, err = _operator_parse_privilege_ids(payload)
+    if err: return {'Status': 2, 'Data': err}
+    if not _operator_privilege_scope_allowed(ids, query):
+        return _operator_denied()
+    rows = _operator_group_rows()
+    now = time.strftime('%Y-%m-%d %H:%M:%S')
+    if create:
+        if str(payload.get('GroupId') or '') not in ('', '0', 'None'): return {'Status': 2, 'Data': '新增不允许带管理员组ID'}
+        nid = max([int(x.get('GroupId') or 0) for x in rows] + [0]) + 1
+        row = {'GroupId': nid, 'GroupName': name, 'Remark': str(payload.get('Remark') or ''), 'PrivilegeId': ids, 'UpdatedTime': now}
+        rows.append(row); _operator_group_save_rows(rows)
+        return {'Status': 1, 'Data': '保存成功'}
+    try: gid = int(payload.get('GroupId') or 0)
+    except Exception: gid = 0
+    row = next((x for x in rows if int(x.get('GroupId') or 0) == gid), None)
+    if not row: return {'Status': 2, 'Data': '管理员组不存在'}
+    if not _operator_group_scope_allowed(row, query):
+        return _operator_denied()
+    row['GroupName'] = name; row['Remark'] = str(payload.get('Remark') or ''); row['PrivilegeId'] = ids; row['UpdatedTime'] = now
+    _operator_group_save_rows(rows)
+    return {'Status': 1, 'Data': '保存成功'}
+
+
+def api_operator_group_delete(body, query=None):
+    if not _operator_privilege_allowed('OperatorGroupUpdate', query):
+        return _operator_denied()
+    raw = _case_value(body or {}, 'GroupId', 'groupid')
+    if isinstance(raw, list): raw = raw[0] if raw else ''
+    try: gid = int(raw)
+    except Exception: return {'Status': 2, 'Data': '参数错误'}
+    rows = _operator_group_rows(); row = _operator_group_find(gid)
+    if not row: return {'Status': 2, 'Data': '管理员组不存在'}
+    if not _operator_group_scope_allowed(row, query):
+        return _operator_denied()
+    if any(int(x.get('GroupId') or 0) == gid for x in _operator_rows()):
+        return {'Status': 2, 'Data': '管理员组已被使用'}
+    _operator_group_save_rows([x for x in rows if int(x.get('GroupId') or 0) != gid])
+    return {'Status': 1, 'Data': '删除成功'}
+
+
+def api_set_member_game_sort(body):
+    raw = _case_value(body or {}, 'GameSort', 'gamesort')
+    if isinstance(raw, list): raw = raw[0] if raw else ''
+    try: arr = json.loads(raw)
+    except Exception: return {'Status': 2, 'Data': '参数错误'}
+    if not isinstance(arr, list) or not arr: return {'Status': 2, 'Data': '至少选择一个游戏'}
+    out=[]; seen=set()
+    for item in arr:
+        if not isinstance(item, dict): return {'Status': 2, 'Data': '参数错误'}
+        try: gid=int(item.get('GameId') or 0); sort=int(item.get('Sort') or 0)
+        except Exception: return {'Status': 2, 'Data': '参数错误'}
+        if gid not in GAME_CONFIGS: return {'Status': 2, 'Data': '游戏不存在'}
+        if sort < 1 or gid in seen: return {'Status': 2, 'Data': '排序参数错误'}
+        seen.add(gid); out.append({'GameId':gid,'Sort':sort,'IsDisplay':bool(item.get('IsDisplay'))})
+    if not any(x['IsDisplay'] for x in out): return {'Status': 2, 'Data': '至少选择一个游戏'}
+    st=_state(); st['member_game_sort']=sorted(out,key=lambda x:x['Sort']); _save_json(STATE_FILE,st)
+    return {'Status': 1, 'Data': '保存成功'}
+
+
+def api_unset_member_game_sort():
+    st=_state(); st.pop('member_game_sort',None); _save_json(STATE_FILE,st)
+    return {'Status': 1, 'Data': '重置成功'}
+
+
+# ---------- 本地 RSA 加密写操作支持 ----------
+_RSA_PRIV = None
+def _rsa_private_key():
+    global _RSA_PRIV
+    if _RSA_PRIV is None:
+        fp = os.path.join(BASE, 'local_rsa_private.pem')
+        with open(fp, 'rb') as f:
+            _RSA_PRIV = serialization.load_pem_private_key(f.read(), password=None)
+    return _RSA_PRIV
+
+
+def decrypt_info(info):
+    """解密前端 callSecret/RSA PKCS1v15 的 Info；本地前端公钥已替换为本地密钥对。"""
+    if isinstance(info, list): info = info[0] if info else ''
+    info = str(info or '').strip()
+    if not info: raise ValueError('empty')
+    key = _rsa_private_key()
+    parts = []
+    for block in info.split():
+        raw = bytes.fromhex(block)
+        parts.append(key.decrypt(raw, padding.PKCS1v15()))
+    return b''.join(parts).decode('utf-8')
+
+
+def _split_secret_info(info, expect=2):
+    plain = decrypt_info(info)
+    arr = plain.split(',')
+    if len(arr) != expect or any(x == '' for x in arr): raise ValueError('bad parts')
+    return [unquote(x) for x in arr]
+
+
+def _operator_seed_rows():
+    fp = os.path.join(BASE, '..', 'daxin-agent', 'mock', 'data', 'Operator', 'GetOperatorList.json')
+    rows = [dict(x) for x in _load_json(fp, {}).get('Data', {}).get('Data', [])]
+    group = _operator_group_find(68665)
+    for row in rows:
+        name = str(row.get('OperatorName') or '')
+        parts = name.split(' ', 1)
+        row.setdefault('FirstName', parts[0])
+        row.setdefault('LastName', parts[1] if len(parts) > 1 else '')
+        row.setdefault('Remark', '')
+        row.setdefault('HideDigits', 0)
+        row.setdefault('PasswordSet', False)
+        row.setdefault('GameIds', sorted(GAME_CONFIGS.keys()))
+        if group and not row.get('GroupId'):
+            row['GroupId'] = group.get('GroupId')
+    return rows
+
+
+def _operator_rows():
+    st = _state()
+    if st.get('operator_seed_version') != _OPERATOR_SEED_VERSION:
+        st['operators'] = _operator_seed_rows()
+        st['operator_seed_version'] = _OPERATOR_SEED_VERSION
+        _save_json(STATE_FILE, st)
+    if 'operators' not in st:
+        st['operators'] = _operator_seed_rows()
+        _save_json(STATE_FILE, st)
+    return st['operators']
+
+
+def _operator_save_rows(rows):
+    st=_state(); st['operators']=rows; _save_json(STATE_FILE,st)
+
+
+def _list_values(v):
+    if v in (None,''): return []
+    if isinstance(v,list): return v
+    if isinstance(v,str):
+        try:
+            x=json.loads(v)
+            return x if isinstance(x,list) else [v]
+        except Exception: return [v]
+    return [v]
+
+
+def _operator_group_ids():
+    return set(str(x.get('GroupId')) for x in _operator_group_rows())
+
+
+def _operator_public_row(row):
+    return dict((k, row.get(k)) for k in _OPERATOR_LIST_KEYS if k in row)
+
+
+def api_operator_list(query):
+    if not _operator_privilege_allowed('OperatorView', query):
+        return _operator_denied()
+    rows=list(_operator_rows())
+    status = _query_value(query, 'status', '')
+    if status not in ('', None):
+        try:
+            stv = int(status)
+            # 前端契约：0=全部，1=启用，2=停用。
+            if stv == 1: rows = [x for x in rows if not x.get('IsDisabled')]
+            elif stv == 2: rows = [x for x in rows if x.get('IsDisabled')]
+        except Exception:
+            pass
+    keyword = str(_query_value(query, 'keyword', _query_value(query, 'Keyword', '')) or '').strip().lower()
+    if keyword:
+        rows = [x for x in rows if keyword in str(x.get('Account') or '').lower() or keyword in str(x.get('OperatorName') or '').lower()]
+    try: page_size=max(1,int(_query_value(query,'pagesize','30') or 30))
+    except Exception: page_size=30
+    try: page_index=max(1,int(_query_value(query,'pageindex','1') or 1))
+    except Exception: page_index=1
+    start=(page_index-1)*page_size
+    data=[_operator_public_row(x) for x in rows[start:start+page_size]]
+    return resp({'MemberLevel':2,'Data':data,'PageIndex':page_index,'PageSize':page_size,'RecordCount':len(rows),'PageCount':max(1,(len(rows)+page_size-1)//page_size),'IsCanUpdateViewCompany':False})
+
+
+def _operator_detail(row):
+    name=str(row.get('OperatorName') or '')
+    parts=name.split(' ',1)
+    groups=[]
+    rid=int(row.get('GroupId') or 0)
+    for g in _operator_group_rows():
+        groups.append({'GroupId':g.get('GroupId'),'GroupName':g.get('GroupName'),'IsChecked':int(g.get('GroupId') or 0)==rid or g.get('GroupName')==row.get('GroupName')})
+    # 真实一级代理(Level=2) 2026-12-09 响应中 Games 为 null；游戏/隐藏位表单不渲染。
+    games = None
+    return {'MemberId':row.get('MemberId'),'Account':row.get('Account',''),'FirstName':row.get('FirstName') or parts[0],'LastName':row.get('LastName') or (parts[1] if len(parts)>1 else ''),'Telephone':row.get('Telephone',''),'HideDigits':row.get('HideDigits',0),'Remark':row.get('Remark',''),'Groups':groups,'Games':games}
+
+
+def api_operator_data(query):
+    if not _operator_privilege_allowed('OperatorView', query):
+        return _operator_denied()
+    raw=_query_value(query,'MemberId',_query_value(query,'memberid','0'))
+    try: mid=int(raw)
+    except Exception: mid=0
+    if not mid:
+        return resp({'Account':'','FirstName':'','LastName':'','MemberId':0,'Telephone':'','Remark':'','HideDigits':0,'Games':None,'Groups':[{'GroupId':g.get('GroupId'),'GroupName':g.get('GroupName'),'IsChecked':False} for g in _operator_group_rows()]})
+    row=next((x for x in _operator_rows() if int(x.get('MemberId') or 0)==mid),None)
+    if not row: return {'Status':2,'Data':'管理员不存在'}
+    return resp(_operator_detail(row))
+
+
+def _operator_validate_games(payload, required=True):
+    games=[]
+    for x in _list_values(payload.get('GameId') if 'GameId' in payload else payload.get('game')):
+        try: games.append(int(x))
+        except Exception: pass
+    if required and not games: return None, '未选择任何游戏'
+    if any(g not in GAME_CONFIGS for g in games): return None, '未选择任何游戏'
+    return sorted(set(games)), None
+
+
+def api_operator_create(body, query=None):
+    if not _operator_privilege_allowed('OperatorUpdate', query):
+        return _operator_denied()
+    payload,err=_json_data_payload(body)
+    if err or not isinstance(payload,dict): return {'Status':2,'Data':'参数错误'}
+    groups=[str(x) for x in _list_values(payload.get('GroupId') if 'GroupId' in payload else payload.get('group'))]
+    if not groups or not set(groups) <= _operator_group_ids(): return {'Status':2,'Data':'未选择任何管理员组'}
+    games,err=_operator_validate_games(payload,True)
+    if err: return {'Status':2,'Data':err}
+    try: account,pwd=_split_secret_info(payload.get('Info'),2)
+    except Exception: return {'Status':2,'Data':'加密参数错误'}
+    account=str(account or '').strip()
+    if not account or not pwd: return {'Status':2,'Data':'账号或密码不能为空'}
+    if len(account) > 12 or len(pwd) > 12: return {'Status':2,'Data':'账号或密码长度不能超过12'}
+    rows=_operator_rows()
+    if any(str(x.get('Account','')).lower()==account.lower() for x in rows): return {'Status':2,'Data':'账号已存在'}
+    gid=groups[0]
+    group=next((x for x in _operator_group_rows() if str(x.get('GroupId'))==gid),{})
+    if not _operator_group_scope_allowed(group, query) or not _operator_game_scope_allowed(games, query):
+        return {'Status':2,'Data':'未授权的操作'}
+    mid=max([int(x.get('MemberId') or 0) for x in rows]+[0])+1
+    first=str(payload.get('FirstName') or '').strip(); last=str(payload.get('LastName') or '').strip()
+    now=time.strftime('%Y-%m-%d %H:%M:%S')
+    row={'MemberId':mid,'Account':account,'IsCustomAccount':True,'OperatorName':(first+' '+last).strip(),'FirstName':first,'LastName':last,'Telephone':str(payload.get('Telephone') or ''),'Remark':str(payload.get('Remark') or ''),'HideDigits':int(payload.get('HideDigits') or 0),'IsDisabled':str(payload.get('IsDisabled') or '').lower() in ('1','true','on'),'IsLocked':False,'IsOnline':False,'IsBindingIp':False,'IsBindingOtp':False,'GroupId':int(gid),'GroupName':group.get('GroupName',''),'GameIds':games,'UpdatedTime':now,'LastLoginTime':'','IsCanDelete':True,'ViewCompany':None,'PasswordSet':True,'PasswordHash':_hash_local_password(pwd)}
+    rows.append(row); _operator_save_rows(rows)
+    return {'Status':1,'Data':'保存成功'}
+
+
+def api_operator_update(body, query=None):
+    if not _operator_privilege_allowed('OperatorUpdate', query):
+        return _operator_denied()
+    payload,err=_json_data_payload(body)
+    if err or not isinstance(payload,dict): return {'Status':2,'Data':'参数错误'}
+    try: mid=int(payload.get('MemberId') or 0)
+    except Exception: mid=0
+    rows=_operator_rows(); row=next((x for x in rows if int(x.get('MemberId') or 0)==mid),None)
+    if not row: return {'Status':2,'Data':'管理员不存在'}
+    if not _operator_target_scope_allowed(row, query): return {'Status':2,'Data':'未授权的操作'}
+    first=str(payload.get('FirstName') or '').strip(); last=str(payload.get('LastName') or '').strip()
+    row.update({'FirstName':first,'LastName':last,'OperatorName':(first+' '+last).strip(),'Telephone':str(payload.get('Telephone') or ''),'Remark':str(payload.get('Remark') or ''),'UpdatedTime':time.strftime('%Y-%m-%d %H:%M:%S')})
+    if 'HideDigits' in payload:
+        try: row['HideDigits']=int(payload.get('HideDigits') or 0)
+        except Exception: pass
+    # 兼容旧调用：真实前端已拆到 UpdateOperatorGroupMapping；传入时才改，不再强制要求。
+    if payload.get('GroupId') not in (None, ''):
+        groups=[str(x) for x in _list_values(payload.get('GroupId'))]
+        if not groups or not set(groups) <= _operator_group_ids(): return {'Status':2,'Data':'未选择任何管理员组'}
+        gid=groups[0]; group=next((x for x in _operator_group_rows() if str(x.get('GroupId'))==gid),{})
+        if not _operator_group_scope_allowed(group, query): return {'Status':2,'Data':'未授权的操作'}
+        row['GroupId']=int(gid); row['GroupName']=group.get('GroupName','')
+    if payload.get('GameId') not in (None, ''):
+        games,err=_operator_validate_games(payload,True)
+        if err: return {'Status':2,'Data':err}
+        if not _operator_game_scope_allowed(games, query): return {'Status':2,'Data':'未授权的操作'}
+        row['GameIds']=games
+    _operator_save_rows(rows)
+    return {'Status':1,'Data':'保存成功'}
+
+
+def api_operator_update_group_mapping(body, query=None):
+    if not _operator_privilege_allowed('OperatorUpdate', query):
+        return _operator_denied()
+    payload,err=_json_data_payload(body)
+    if err or not isinstance(payload,dict): return {'Status':2,'Data':'参数错误'}
+    try: mid=int(payload.get('MemberId') or 0)
+    except Exception: mid=0
+    rows=_operator_rows(); row=next((x for x in rows if int(x.get('MemberId') or 0)==mid),None)
+    if not row: return {'Status':2,'Data':'管理员不存在'}
+    if not _operator_target_scope_allowed(row, query): return {'Status':2,'Data':'未授权的操作'}
+    groups=[str(x) for x in _list_values(payload.get('GroupId') if 'GroupId' in payload else payload.get('group'))]
+    if len(groups) != 1 or not set(groups) <= _operator_group_ids(): return {'Status':2,'Data':'未选择任何管理员组'}
+    gid=groups[0]; group=next((x for x in _operator_group_rows() if str(x.get('GroupId'))==gid),{})
+    if not _operator_group_scope_allowed(group, query): return {'Status':2,'Data':'未授权的操作'}
+    row['GroupId']=int(gid); row['GroupName']=group.get('GroupName','')
+    if payload.get('GameId') not in (None, ''):
+        games,err=_operator_validate_games(payload,False)
+        if err: return {'Status':2,'Data':err}
+        if games and not _operator_game_scope_allowed(games, query): return {'Status':2,'Data':'未授权的操作'}
+        if games: row['GameIds']=games
+    if payload.get('HideDigits') not in (None, ''):
+        try: row['HideDigits']=int(payload.get('HideDigits') or 0)
+        except Exception: pass
+    row['UpdatedTime']=time.strftime('%Y-%m-%d %H:%M:%S')
+    _operator_save_rows(rows)
+    return {'Status':1,'Data':'保存成功'}
+
+
+def api_operator_update_password(body, query=None):
+    if not _operator_privilege_allowed('OperatorUpdate', query):
+        return _operator_denied()
+    payload,err=_json_data_payload(body)
+    if err or not isinstance(payload,dict): return {'Status':2,'Data':'参数错误'}
+    try: mid_s,pwd=_split_secret_info(payload.get('Info'),2); mid=int(mid_s)
+    except Exception: return {'Status':2,'Data':'加密参数错误'}
+    if not pwd: return {'Status':2,'Data':'密码不能为空'}
+    if len(pwd) > 12: return {'Status':2,'Data':'密码长度不能超过12'}
+    rows=_operator_rows(); row=next((x for x in rows if int(x.get('MemberId') or 0)==mid),None)
+    if not row: return {'Status':2,'Data':'管理员不存在'}
+    if not _operator_target_scope_allowed(row, query): return {'Status':2,'Data':'未授权的操作'}
+    row['PasswordSet']=True; row['PasswordHash']=_hash_local_password(pwd); row['UpdatedTime']=time.strftime('%Y-%m-%d %H:%M:%S')
+    _operator_save_rows(rows)
+    return {'Status':1,'Data':'保存成功'}
+
+
+def _operator_member_id_from_body(body):
+    raw = _case_value(body or {}, 'memberid', 'MemberId')
+    if raw in (None, ''): raw = _case_value(body or {}, 'memberId', 'memberID')
+    if isinstance(raw, list): raw = raw[0] if raw else ''
+    try: return int(raw or 0)
+    except Exception: return 0
+
+
+def api_operator_status_write(body, field, value, query=None):
+    if not _operator_privilege_allowed('OperatorUpdate', query):
+        return _operator_denied()
+    mid = _operator_member_id_from_body(body)
+    rows = _operator_rows(); row = next((x for x in rows if int(x.get('MemberId') or 0) == mid), None)
+    if not row: return {'Status': 2, 'Data': '管理员不存在'}
+    if not _operator_target_scope_allowed(row, query): return {'Status': 2, 'Data': '未授权的操作'}
+    row[field] = bool(value); row['UpdatedTime'] = time.strftime('%Y-%m-%d %H:%M:%S')
+    _operator_save_rows(rows)
+    return {'Status': 1, 'Data': '保存成功'}
+
+
+def api_operator_reset_binding(body, field, query=None):
+    if not _operator_privilege_allowed('OperatorUpdate', query):
+        return _operator_denied()
+    mid = _operator_member_id_from_body(body)
+    rows = _operator_rows(); row = next((x for x in rows if int(x.get('MemberId') or 0) == mid), None)
+    if not row: return {'Status': 2, 'Data': '管理员不存在'}
+    if not _operator_target_scope_allowed(row, query): return {'Status': 2, 'Data': '未授权的操作'}
+    row[field] = False; row['UpdatedTime'] = time.strftime('%Y-%m-%d %H:%M:%S')
+    _operator_save_rows(rows)
+    return {'Status': 1, 'Data': '重置成功'}
+
+
+def api_operator_delete_member(body, query=None):
+    if not _operator_privilege_allowed('OperatorUpdate', query):
+        return _operator_denied()
+    mid = _operator_member_id_from_body(body)
+    rows = _operator_rows(); row = next((x for x in rows if int(x.get('MemberId') or 0) == mid), None)
+    if not row: return {'Status': 2, 'Data': '管理员不存在'}
+    if not _operator_target_scope_allowed(row, query): return {'Status': 2, 'Data': '未授权的操作'}
+    if not row.get('IsCanDelete'): return {'Status': 2, 'Data': '该管理员不允许删除'}
+    _operator_save_rows([x for x in rows if int(x.get('MemberId') or 0) != mid])
+    return {'Status': 1, 'Data': '删除成功'}
+
+
+def api_operator_login_log(query):
+    if not _operator_privilege_allowed('OperatorLog', query):
+        return _operator_denied()
+    return _api_operator_login_log_state(query)
+
+
+# ---------- 一级代理/子公司设置写操作 ----------
+def _subcompany_seed_rows():
+    fp = os.path.join(BASE, '..', 'daxin-agent', 'mock', 'data', 'SubCompany', 'GetSubCompanyList.json')
+    return [dict(x) for x in _load_json(fp, {}).get('Data', {}).get('Details', [])]
+
+
+def _subcompany_store():
+    st = _state()
+    if 'subcompanies' not in st:
+        st['subcompanies'] = _subcompany_seed_rows()
+    if 'subcompany_candidates' not in st:
+        # 真实抓取 GetNoSettingSubCompanies 为空：初始没有未设置一级代理。
+        # 删除本地设置后才把该 SubCompanyId 放回候选池。
+        st['subcompany_candidates'] = []
+    _save_json(STATE_FILE, st)
+    return st, st['subcompanies'], st['subcompany_candidates']
+
+
+def _subcompany_save(rows, candidates):
+    st=_state(); st['subcompanies']=rows; st['subcompany_candidates']=candidates; _save_json(STATE_FILE,st)
+
+
+def api_subcompany_list(query):
+    _, rows, _c = _subcompany_store()
+    keyword=str(_query_value(query,'keyword','') or '').strip().lower()
+    if keyword: rows=[x for x in rows if keyword in str(x.get('Account','')).lower()]
+    try: page_size=max(1,int(_query_value(query,'pagesize','30') or 30))
+    except Exception: page_size=30
+    try: page_index=max(1,int(_query_value(query,'pageindex','1') or 1))
+    except Exception: page_index=1
+    start=(page_index-1)*page_size
+    return resp({'Details':rows[start:start+page_size],'PageIndex':page_index,'PageSize':page_size,'RecordCount':len(rows),'PageCount':max(1,(len(rows)+page_size-1)//page_size)})
+
+
+def api_subcompany_no_setting(query):
+    _, _rows, candidates = _subcompany_store()
+    keyword=str(_query_value(query,'keyword','') or '').strip().lower()
+    rows=list(candidates)
+    if keyword: rows=[x for x in rows if keyword in str(x.get('Account','')).lower()]
+    return resp({'Details':rows,'Data':rows})
+
+
+def _valid_subcompany_payload(payload):
+    try: sid=int(payload.get('SubCompanyId') or 0)
+    except Exception: sid=0
+    name=str(payload.get('SystemName') or '').strip()
+    safe=str(payload.get('SafeCode') or '').strip()
+    stype=str(payload.get('SafeCodeType') or '').strip()
+    if not sid: return None,'一级代理参数错误'
+    if not name or len(name)>20: return None,'系统名称不能为空且不能超过20字'
+    if not re.fullmatch(r'[A-Za-z0-9]{6}',safe or ''): return None,'安全码必须为6个字母数字组成'
+    if not stype: return None,'安全码类型不能为空'
+    return {'SubCompanyId':sid,'SystemName':name,'SafeCode':safe,'SafeCodeType':stype},None
+
+
+def api_subcompany_create(body):
+    payload,err=_json_data_payload(body)
+    if err or not isinstance(payload,dict): return {'Status':2,'Data':'参数错误'}
+    valid,err=_valid_subcompany_payload(payload)
+    if err: return {'Status':2,'Data':err}
+    _, rows, candidates = _subcompany_store()
+    cand=next((x for x in candidates if int(x.get('SubCompanyId') or 0)==valid['SubCompanyId']),None)
+    if not cand: return {'Status':2,'Data':'该一级代理不可设置'}
+    nid=max([int(x.get('Id') or 0) for x in rows]+[0])+1
+    row={'Id':nid,'SubCompanyId':valid['SubCompanyId'],'Account':cand.get('Account',''),'SystemName':valid['SystemName'],'SafeCode':valid['SafeCode'],'SafeCodeType':valid['SafeCodeType']}
+    rows.append(row)
+    candidates=[x for x in candidates if int(x.get('SubCompanyId') or 0)!=valid['SubCompanyId']]
+    _subcompany_save(rows,candidates)
+    return {'Status':1,'Data':'添加成功'}
+
+
+def api_subcompany_update(body):
+    payload,err=_json_data_payload(body)
+    if err or not isinstance(payload,dict): return {'Status':2,'Data':'参数错误'}
+    valid,err=_valid_subcompany_payload(payload)
+    if err: return {'Status':2,'Data':err}
+    try: rid=int(payload.get('Id') or 0)
+    except Exception: rid=0
+    _, rows, candidates = _subcompany_store()
+    row=next((x for x in rows if int(x.get('Id') or 0)==rid),None)
+    if not row: return {'Status':2,'Data':'一级代理设置不存在'}
+    row.update({'SystemName':valid['SystemName'],'SafeCode':valid['SafeCode'],'SafeCodeType':valid['SafeCodeType']})
+    _subcompany_save(rows,candidates)
+    return {'Status':1,'Data':'保存成功'}
+
+
+def api_subcompany_delete(body):
+    raw=_case_value(body or {},'id','Id')
+    if isinstance(raw,list): raw=raw[0] if raw else ''
+    try: rid=int(raw)
+    except Exception: return {'Status':2,'Data':'参数错误'}
+    _, rows, candidates = _subcompany_store()
+    row=next((x for x in rows if int(x.get('Id') or 0)==rid),None)
+    if not row: return {'Status':2,'Data':'一级代理设置不存在'}
+    rows=[x for x in rows if int(x.get('Id') or 0)!=rid]
+    sid=int(row.get('SubCompanyId') or 0)
+    still_has_rows=any(int(x.get('SubCompanyId') or 0)==sid for x in rows)
+    already_candidate=any(int(x.get('SubCompanyId') or 0)==sid for x in candidates)
+    if (not still_has_rows) and (not already_candidate):
+        candidates.append({'Account':row.get('Account',''),'Nickname':'','SubCompanyId':row.get('SubCompanyId')})
+    _subcompany_save(rows,candidates)
+    return {'Status':1,'Data':'删除成功'}
+
+
+# ---------- 代理账户设置写操作（结构推断；真实非空 schema 未取证） ----------
+def _member_settings_store():
+    st=_state()
+    st.setdefault('member_settings',{})
+    st['member_settings'].setdefault('actual_hold_rate',{})
+    st['member_settings'].setdefault('hold_money_discount',{})
+    st['member_settings'].setdefault('odds_gap',{})
+    _save_json(STATE_FILE,st)
+    return st['member_settings']
+
+
+def _save_member_settings(ms):
+    st=_state(); st['member_settings']=ms; _save_json(STATE_FILE,st)
+
+
+def _positive_member_id(payload):
+    try: return int(payload.get('MemberId') or payload.get('memberid') or 0)
+    except Exception: return 0
+
+
+def _market_types_for_game(game_id):
+    rows=[]
+    seen=set()
+    for x in _load_json(BASE_ODDS_FILE,[]):
+        try: mt=int(x.get('MarketTypeId') or 0)
+        except Exception: continue
+        if not mt or mt in seen: continue
+        # base_odds 只覆盖当前 9 个游戏；type5 赔率差分无本地市场清单，更新接口仍按结构保存。
+        if str(game_id).startswith(str(mt)[0]) or int(game_id) in GAME_CONFIGS:
+            seen.add(mt)
+            rows.append({'MarketTypeId':mt,'MarketTypeName':betno_name(x.get('BetNo')).split(' ')[0] if x.get('BetNo') else str(mt),'DiscountRate':0})
+    return rows
+
+
+def api_member_get_actual_hold_rate(query):
+    ms=_member_settings_store(); mid=str(_query_value(query,'MemberId',_query_value(query,'memberid','0')) or 0)
+    rows=ms['actual_hold_rate'].get(mid)
+    if rows is None:
+        rows=[{'BalanceGroup':1,'BalanceGroupName':'高频彩','CompetitionId':0,'ActualHoldRate':0},{'BalanceGroup':2,'BalanceGroupName':'低频彩','CompetitionId':0,'ActualHoldRate':0}]
+    return resp({'ActualHoldRateSetting':rows,'Details':rows,'ActualHoldRate':0,'HoldRateList':rows})
+
+
+def api_member_update_actual_hold_rate(body):
+    payload,err=_json_data_payload(body)
+    if err or not isinstance(payload,dict): return {'Status':2,'Data':'参数错误'}
+    mid=_positive_member_id(payload)
+    if not mid: return {'Status':2,'Data':'账户参数错误'}
+    rows=payload.get('ActualHoldRateSetting')
+    if not isinstance(rows,list) or not rows: return {'Status':2,'Data':'占成设置不能为空'}
+    out=[]; seen=set()
+    for item in rows:
+        if not isinstance(item,dict): return {'Status':2,'Data':'占成设置格式错误'}
+        try:
+            bg=int(item.get('BalanceGroup')); comp=int(item.get('CompetitionId') or 0); rate=float(item.get('ActualHoldRate'))
+        except Exception: return {'Status':2,'Data':'占成设置格式错误'}
+        if rate<0 or rate>100 or rate!=int(rate): return {'Status':2,'Data':'占成比例必须为0-100的整数'}
+        key=(bg,comp)
+        if key in seen: return {'Status':2,'Data':'占成设置重复'}
+        seen.add(key)
+        out.append({'BalanceGroup':bg,'BalanceGroupName':{1:'高频彩',2:'低频彩'}.get(bg,'分组'+str(bg)),'CompetitionId':comp,'ActualHoldRate':int(rate)})
+    ms=_member_settings_store(); before_rows=ms['actual_hold_rate'].get(str(mid)) or []
+    ms['actual_hold_rate'][str(mid)]=out; _save_member_settings(ms)
+    _append_member_manage_log(mid, u'修改实际占成', json.dumps(before_rows, ensure_ascii=False),
+                              json.dumps(out, ensure_ascii=False))
+    return {'Status':1,'Data':'保存成功'}
+
+
+def api_member_get_hold_money_discount(query):
+    ms=_member_settings_store(); mid=str(_query_value(query,'MemberId',_query_value(query,'memberid','0')) or 0)
+    try: gid=int(_query_value(query,'GameId',_query_value(query,'gameid','2001')) or 2001)
+    except Exception: gid=2001
+    base=_market_types_for_game(gid)
+    saved={(int(x.get('MarketTypeId') or 0)):x for x in ms['hold_money_discount'].get(mid,{}).get(str(gid),[])}
+    rows=[]
+    for x in base:
+        y=dict(x); y.update(saved.get(x['MarketTypeId'],{})); rows.append(y)
+    for x in saved.values():
+        if not any(y['MarketTypeId']==int(x.get('MarketTypeId') or 0) for y in rows): rows.append(dict(x))
+    games=[{'GameId':gid0,'GameName':cfg['GameName']} for gid0,cfg in sorted(GAME_CONFIGS.items())]
+    return resp({'List':rows,'Games':games,'Details':rows,'DiscountList':rows})
+
+
+def api_member_update_hold_money_discount(body):
+    payload,err=_json_data_payload(body)
+    if err or not isinstance(payload,dict): return {'Status':2,'Data':'参数错误'}
+    mid=_positive_member_id(payload)
+    try: gid=int(payload.get('GameId') or 0)
+    except Exception: gid=0
+    if not mid: return {'Status':2,'Data':'账户参数错误'}
+    if gid not in GAME_CONFIGS: return {'Status':2,'Data':'游戏不存在'}
+    rows=payload.get('Data')
+    if not isinstance(rows,list) or not rows: return {'Status':2,'Data':'折扣设置不能为空'}
+    out=[]; seen=set()
+    for item in rows:
+        try: mt=int(item.get('MarketTypeId')); rate=float(item.get('DiscountRate'))
+        except Exception: return {'Status':2,'Data':'折扣设置格式错误'}
+        if mt<=0 or rate<0: return {'Status':2,'Data':'折扣必须为非负数'}
+        if mt in seen: return {'Status':2,'Data':'折扣玩法重复'}
+        seen.add(mt); out.append({'MarketTypeId':mt,'MarketTypeName':str(item.get('MarketTypeName') or mt),'DiscountRate':rate})
+    ms=_member_settings_store(); before_rows=ms['hold_money_discount'].get(str(mid),{}).get(str(gid),[])
+    ms['hold_money_discount'].setdefault(str(mid),{})[str(gid)]=out; _save_member_settings(ms)
+    _append_member_manage_log(mid, u'修改货量折扣', json.dumps(before_rows, ensure_ascii=False),
+                              json.dumps(out, ensure_ascii=False), game_id=gid)
+    return {'Status':1,'Data':'保存成功'}
+
+
+def api_member_get_odds_gap_setting(query):
+    ms=_member_settings_store(); mid=str(_query_value(query,'MemberId',_query_value(query,'memberid','0')) or 0)
+    try: gid=int(_query_value(query,'GameId',_query_value(query,'gameid','0')) or 0)
+    except Exception: gid=0
+    rows=ms['odds_gap'].get(mid,{}).get(str(gid),[])
+    return resp({'MemberLevel':2,'Account':'','GameId':gid,'OddsGapSetting':rows,'Details':rows,'OddsGapList':rows})
+
+
+def api_member_update_odds_gap_setting(body):
+    payload,err=_json_data_payload(body)
+    if err or not isinstance(payload,dict): return {'Status':2,'Data':'参数错误'}
+    mid=_positive_member_id(payload)
+    try: gid=int(payload.get('GameId') or 0)
+    except Exception: gid=0
+    if not mid: return {'Status':2,'Data':'账户参数错误'}
+    if not gid: return {'Status':2,'Data':'游戏参数错误'}
+    rows=payload.get('OddsGapSetting')
+    if not isinstance(rows,list) or not rows: return {'Status':2,'Data':'赔率差分设置不能为空'}
+    out=[]; seen=set()
+    for item in rows:
+        try: mt=int(item.get('MarketTypeId')); gap1=float(item.get('Gap1'))
+        except Exception: return {'Status':2,'Data':'赔率差分格式错误'}
+        gap2v=item.get('Gap2')
+        try: gap2=None if gap2v in (None,'') else float(gap2v)
+        except Exception: return {'Status':2,'Data':'赔率差分格式错误'}
+        if mt<=0 or gap1>0 or (gap2 is not None and gap2>0): return {'Status':2,'Data':'赔率差分不能大于0'}
+        if mt in seen: return {'Status':2,'Data':'赔率差分玩法重复'}
+        seen.add(mt)
+        out.append({'MarketTypeId':mt,'Gap1':gap1,'Gap2':gap2,'Remaining1':gap1,'Remaining2':gap2})
+    ms=_member_settings_store(); before_rows=ms['odds_gap'].get(str(mid),{}).get(str(gid),[])
+    ms['odds_gap'].setdefault(str(mid),{})[str(gid)]=out; _save_member_settings(ms)
+    _append_member_manage_log(mid, u'修改赔率差分设置', json.dumps(before_rows, ensure_ascii=False),
+                              json.dumps(out, ensure_ascii=False), game_id=gid)
+    return {'Status':1,'Data':'保存成功'}
+
+
+# ---------- 代理账户生命周期：开户/退水初始化/自定义账号 ----------
+def _hash_local_password(pw):
+    return hashlib.sha256(('daxin-local:' + str(pw or '')).encode('utf-8')).hexdigest()
+
+
+def _agent_balance_group(amount=0, balance=0):
+    return {
+        'BalanceGroup': 1, 'BalanceGroupName': '高频彩', 'Amount': amount, 'Balance': balance,
+        'MaxLostMoney': 0.0, 'PreAddMaxLose': 0.0, 'ProfitLimitRate': None,
+        'ParentAmount': 0, 'ParentBalance': 0, 'ParentMaxLostMoney': None,
+        'IsNextDayAmountEnabled': None, 'NextDayAmount': None,
+        'ParentHoldRateQuick': 0.0, 'TotalHoldRate': 90.0, 'MaxTotalHoldRate': 90.0,
+        'InterceptHoldRateQuick': 0.0, 'FixateHoldRate': None, 'MaxFixateHoldRate': None,
+        'IsFixateHoldRateChanged': None, 'BackendHoldRate': None, 'BackendCrossHoldRate': None,
+        'IsBackendHoldRateChanged': None, 'CompanyHoldRate': None, 'IsCompanyHoldRateChanged': None,
+        'IsCanUpdateOddsSetting': None,
+    }
+
+
+def _agent_hold_setting(rate=0):
+    return [{'GameId': gid, 'GameName': cfg['GameName'], 'BalanceGroup': 1,
+             'HoldRate': rate, 'InterceptHoldRate': 0, 'IsInterceptHold': False}
+            for gid, cfg in sorted(GAME_CONFIGS.items())]
+
+
+def _agent_account_seed_rows():
+    now = '2026-12-08 20:11:51'
+    return [
+        {
+            'MemberId': 4327465, 'ParentId': 0, 'ParentLevel': 1, 'MoneyType': 1,
+            'Account': 'zzk688', 'CustomAccount': 'zzkk688888', 'IsCustomAccount': True,
+            'Nickname': 'a a', 'AccountMemo': '', 'MemberLevel': 2,
+            'Amount': 500, 'Balance': 0, 'TotalHoldRate': 90,
+            'IsDisabled': False, 'IsPaused': False, 'IsLocked': False, 'IsOnline': False,
+            'IsBindingIp': False, 'IsBindingOtp': False, 'IsSafeCode': True,
+            'IsCanDelete': False, 'IsCanSaveDraw': False,
+            'ReturnWaterDone': True, 'OtpDone': True, 'CustomDone': True, 'AgreementDone': True,
+            'CreatedTime': '2026-12-07 04:00:00', 'UpdatedTime': now,
+        },
+        {
+            'MemberId': 4329962, 'ParentId': 4327465, 'ParentLevel': 2, 'MoneyType': 1,
+            'Account': 'dx78132730', 'CustomAccount': 'zk53790077', 'IsCustomAccount': True,
+            'Nickname': '本地仿真测试', 'AccountMemo': '', 'MemberLevel': 3,
+            'Amount': 0, 'Balance': 0, 'TotalHoldRate': 0,
+            'IsDisabled': False, 'IsPaused': False, 'IsLocked': False, 'IsOnline': False,
+            'IsBindingIp': False, 'IsBindingOtp': False, 'IsSafeCode': False,
+            'IsCanDelete': False, 'IsCanSaveDraw': False,
+            'ReturnWaterDone': True, 'OtpDone': True, 'CustomDone': True, 'AgreementDone': True,
+            'CreatedTime': now, 'UpdatedTime': now,
+        },
+        {
+            'MemberId': 4330039, 'ParentId': 4327465, 'ParentLevel': 2, 'MoneyType': 1,
+            'Account': 'dx84985991', 'CustomAccount': 'zk67028487', 'IsCustomAccount': True,
+            'Nickname': '本地仿真测试', 'AccountMemo': '', 'MemberLevel': 3,
+            'Amount': 0, 'Balance': 0, 'TotalHoldRate': 0,
+            'IsDisabled': False, 'IsPaused': False, 'IsLocked': False, 'IsOnline': False,
+            'IsBindingIp': False, 'IsBindingOtp': False, 'IsSafeCode': False,
+            'IsCanDelete': False, 'IsCanSaveDraw': False,
+            'ReturnWaterDone': True, 'OtpDone': True, 'CustomDone': True, 'AgreementDone': True,
+            'CreatedTime': '2026-12-08 21:07:00', 'UpdatedTime': '2026-12-08 21:09:00',
+        },
+        {
+            'MemberId': 4327489, 'ParentId': 4327465, 'ParentLevel': 2, 'MoneyType': 1,
+            'Account': 'huiyuan111', 'CustomAccount': 'huiyuan1111', 'IsCustomAccount': True,
+            'Nickname': '本地演示会员', 'AccountMemo': '', 'MemberLevel': 11,
+            'Amount': 100000, 'Balance': 98500, 'TotalHoldRate': 0,
+            'IsDisabled': False, 'IsPaused': False, 'IsLocked': False, 'IsOnline': False,
+            'IsBindingIp': False, 'IsBindingOtp': False, 'IsSafeCode': False,
+            'IsCanDelete': False, 'IsCanSaveDraw': False,
+            'ReturnWaterDone': True, 'OtpDone': True, 'CustomDone': True, 'AgreementDone': True,
+            'CreatedTime': '2026-12-07 04:00:00', 'UpdatedTime': now,
+        },
+    ]
+
+
+def _agent_account_rows():
+    st = _state()
+    if not isinstance(st.get('agent_accounts'), list) or not st.get('agent_accounts'):
+        st['agent_accounts'] = _agent_account_seed_rows()
+        _save_json(STATE_FILE, st)
+    elif not any(int(x.get('MemberId') or 0) == 4327489 for x in st['agent_accounts']):
+        seed = next((x for x in _agent_account_seed_rows() if int(x.get('MemberId') or 0) == 4327489), None)
+        if seed:
+            st['agent_accounts'].append(seed)
+            _save_json(STATE_FILE, st)
+    return st['agent_accounts']
+
+
+def _agent_account_save(rows):
+    st = _state(); st['agent_accounts'] = rows; _save_json(STATE_FILE, st)
+
+
+def _agent_account_find(member_id):
+    try: mid = int(member_id or 0)
+    except Exception: mid = 0
+    return next((x for x in _agent_account_rows() if int(x.get('MemberId') or 0) == mid), None)
+
+
+def _agent_account_replace(row):
+    rows = _agent_account_rows()
+    for i, x in enumerate(rows):
+        if int(x.get('MemberId') or 0) == int(row.get('MemberId') or 0):
+            rows[i] = row
+            break
+    _agent_account_save(rows)
+
+
+def _agent_account_by_login(account):
+    a = str(account or '').strip().lower()
+    return next((x for x in _agent_account_rows()
+                 if a and a in (str(x.get('Account') or '').lower(), str(x.get('CustomAccount') or '').lower())), None)
+
+
+def _agent_member_list_row(row):
+    amount = int(row.get('Amount') or 0); balance = int(row.get('Balance') or 0)
+    proxy = [{'MemberId': int(row.get('ParentId') or 0), 'MemberLevel': int(row.get('ParentLevel') or 0),
+              'Account': 'zzk688' if int(row.get('ParentId') or 0) == 4327465 else '',
+              'HoldRate': 0.9, 'Count': 0}]
+    for lv in range(int(row.get('MemberLevel') or 3), 11):
+        proxy.append({'MemberId': 0, 'MemberLevel': lv, 'Account': '', 'HoldRate': 0, 'Count': 0})
+    proxy.append({'MemberId': 0, 'MemberLevel': 11, 'Account': None, 'HoldRate': 0, 'Count': 0})
+    return {
+        'MemberId': row.get('MemberId'), 'ParentId': row.get('ParentId'), 'ParentLevel': row.get('ParentLevel'),
+        'MoneyType': row.get('MoneyType', 1), 'Account': row.get('Account'), 'Nickname': row.get('Nickname'),
+        'AccountMemo': row.get('AccountMemo') or '', 'TotalHoldRate': row.get('TotalHoldRate', 0),
+        'BalanceGroupInfo': [{'BalanceGroup': 1, 'Amount': amount, 'Balance': balance,
+                              'Handicap': 'A,B,C,D,E,F,G,H,I', 'IsHaveA1Handicap': False,
+                              'FixateHoldRate': 0, 'BackendHoldRate': 0, 'BackendCrossHoldRate': 0}],
+        'CompetitionInfo': None, 'IsFollowBet': bool(row.get('IsFollowBet')), 'IsWayBet': bool(row.get('IsWayBet')),
+        'CreatedTime': row.get('CreatedTime') or '', 'IsDisabled': bool(row.get('IsDisabled')),
+        'IsPaused': bool(row.get('IsPaused')), 'IsLocked': bool(row.get('IsLocked')),
+        'IsOnline': bool(row.get('IsOnline')), 'ProxyArray': proxy,
+        'IsCanSaveDraw': bool(row.get('IsCanSaveDraw')), 'IsCustomAccount': bool(row.get('IsCustomAccount')),
+        'IsBindingIp': bool(row.get('IsBindingIp')), 'IsBindingOtp': bool(row.get('IsBindingOtp')),
+        'IsCanDelete': bool(row.get('IsCanDelete')), 'IsSafeCode': bool(row.get('IsSafeCode')),
+        'IsCanOddsGapSetting': False, 'IsViewSummaryReport': False, 'IsAllowSell': False,
+        'IsCompanyHoldLeft': True, 'IsMaxLostMoneyEnabled': False, 'IsMaxLostMoneyLimited': False,
+        'HoldSetting': row.get('HoldSetting'), 'HoldType': row.get('HoldType', 0),
+        'OddsTypeName': row.get('OddsTypeName'), 'IsJointOdds': False, 'TradingBackendId': 0,
+    }
+
+
+def api_agent_lower_member_count(query):
+    # 层级树计数必须与动态账户体系一致：按 agent_accounts 实际 Level 分布统计，
+    # 不再使用静态 zzk 演示计数（249/393/...）。Level 3=二级代理 … Level 10=九级代理，11=会员。
+    rows = _agent_account_rows()
+    names = {3: '二级代理', 4: '三级代理', 5: '四级代理', 6: '五级代理', 7: '六级代理',
+             8: '七级代理', 9: '八级代理', 10: '九级代理', 11: '会员'}
+    counts = {}
+    for x in rows:
+        try: lv = int(x.get('MemberLevel') or 0)
+        except Exception: lv = 0
+        if lv in names:
+            counts[lv] = counts.get(lv, 0) + 1
+    return resp({
+        'MemberCountList': [{'Level': lv, 'LevelName': names[lv], 'MemberCount': counts.get(lv, 0)} for lv in sorted(names)],
+        'OnlineMemberCount': 0, 'OnlineMiddlemanCount': 0,
+        'OnlineMaxMemberCount': 0, 'OnlineMaxMiddlemanCount': 0,
+    })
+
+
+def api_agent_account_list(query):
+    # 真实浏览器账户列表初始加载就是不带参数的裸调，返回当前代理的直接下级；
+    # 早期“裸调回退静态 zzk 演示证据”导致列表页与动态账户体系完全脱节，已确认是错误口径。
+    rows = [x for x in _agent_account_rows() if int(x.get('MemberLevel') or 0) >= 3]
+    try: level = int(_query_value(query, 'MemberLevel', _query_value(query, 'memberlevel', '3')) or 3)
+    except Exception: level = 3
+    rows = [x for x in rows if int(x.get('MemberLevel') or 0) == level]
+    try: status = int(_query_value(query, 'status', '1') or 1)
+    except Exception: status = 1
+    if status == 1:
+        rows = [x for x in rows if not x.get('IsDisabled') and not x.get('IsPaused') and not x.get('IsLocked') and not x.get('IsMaxLostMoneyLimited')]
+    elif status == 2:
+        rows = [x for x in rows if x.get('IsPaused')]
+    elif status == 3:
+        rows = [x for x in rows if x.get('IsDisabled')]
+    elif status == 4:
+        rows = [x for x in rows if x.get('IsLocked')]
+    account = str(_query_value(query, 'account', '') or '').strip().lower()
+    if account:
+        rows = [x for x in rows if account in str(x.get('Account') or '').lower() or account in str(x.get('Nickname') or '').lower()]
+    try: page_size = max(1, int(_query_value(query, 'pagesize', '30') or 30))
+    except Exception: page_size = 30
+    try: page_index = max(1, int(_query_value(query, 'pageindex', '1') or 1))
+    except Exception: page_index = 1
+    start = (page_index - 1) * page_size
+    total_balance = sum(int(x.get('Balance') or 0) for x in rows)
+    return resp({
+        'SearchModel': {'MemberLevel': level, 'ParentId': 0, 'Status': status, 'MoneyType': 0, 'MemberType': 0,
+                         'Account': account or None, 'RecordCount': len(rows), 'PageIndex': page_index, 'PageSize': page_size},
+        'MemberList': [_agent_member_list_row(x) for x in rows[start:start + page_size]],
+        'BalanceGroupSummary': [{'BalanceGroup': 1, 'BalanceGroupName': '高频彩', 'TotalBalance': total_balance}],
+        'CompetitionSummary': None, 'IsSupportMiddleSell': True, 'IsSupportFollowBet': True,
+        'IsSupportWayBet': True, 'IsOnlySevenStarGame': None, 'IsEnableMaxLostLimit': True,
+        'MaxMemberLevel': max([int(x.get('MemberLevel') or 0) for x in _agent_account_rows()] + [level]),
+        'MemberLevelLimit': 10,
+    })
+
+
+def _agent_member_setting_template():
+    fp = os.path.join(BASE, '..', 'daxin-agent', 'mock', 'data', 'Member', 'GetMemberSetting.json')
+    x = _load_json(fp, {})
+    return json.loads(json.dumps(x.get('Data') or {}, ensure_ascii=False))
+
+
+def api_agent_member_setting(query):
+    data = _agent_member_setting_template()
+    try: mid = int(_query_value(query, 'memberid', _query_value(query, 'MemberId', '0')) or 0)
+    except Exception: mid = 0
+    row = _agent_account_find(mid) if mid else None
+    if row:
+        data['Account'] = row.get('Account')
+        data['Nickname'] = row.get('Nickname')
+        data['AccountMemo'] = row.get('AccountMemo') or ''
+        data['MoneyType'] = row.get('MoneyType', 1)
+        data['IsOverLevelSaveDraw'] = bool(row.get('IsOverLevelSaveDraw'))
+        bgs = data.get('BalanceGroupSetting') or [_agent_balance_group()]
+        if bgs:
+            bgs[0]['Amount'] = int(row.get('Amount') or 0)
+            bgs[0]['Balance'] = int(row.get('Balance') or 0)
+        data['BalanceGroupSetting'] = bgs
+        data['HoldSetting'] = row.get('HoldSetting') or _agent_hold_setting()
+    else:
+        data['Account'] = None; data['Nickname'] = None; data['AccountMemo'] = None
+        # 新增表单的上级可用额度必须按动态父级计算。type1 模板新增时直接用
+        # BalanceGroupSetting[0].Balance 作为 Amount 的 max；静态 mock 是编辑态证据，
+        # 若不修正会把新增额度上限锁成 0。Parent* 口径为本地按表单语义推断。
+        parent = _agent_account_find(4327465) or {}
+        bgs = data.get('BalanceGroupSetting') or []
+        if bgs:
+            bgs[0]['Amount'] = 0
+            bgs[0]['Balance'] = int(parent.get('Balance') or 0)
+            bgs[0]['ParentAmount'] = int(parent.get('Amount') or 0)
+            bgs[0]['ParentBalance'] = int(parent.get('Balance') or 0)
+        data['BalanceGroupSetting'] = bgs
+    return resp(data)
+
+
+def _agent_parse_data(body):
+    payload, err = _json_data_payload(body)
+    if err or not isinstance(payload, dict):
+        return None, '参数错误'
+    return payload, None
+
+
+def api_agent_create_member(body):
+    payload, err = _agent_parse_data(body)
+    if err: return {'Status': 2, 'Data': err}
+    try: account, pwd = _split_secret_info(payload.get('Info'), 2)
+    except Exception: return {'Status': 2, 'Data': '加密参数错误'}
+    account = str(account or '').strip()
+    if not account or len(account) > 12: return {'Status': 2, 'Data': '账号格式错误'}
+    rows = _agent_account_rows()
+    if any(account.lower() in (str(x.get('Account') or '').lower(), str(x.get('CustomAccount') or '').lower()) for x in rows):
+        return {'Status': 2, 'Data': '账号已存在'}
+    try: level = int(payload.get('MemberLevel') or 0)
+    except Exception: level = 0
+    if level < 3 or level > 11: return {'Status': 2, 'Data': '级别错误'}
+    try: amount = int((payload.get('BalanceGroupSetting') or [{}])[0].get('Amount') or payload.get('Amount') or 0)
+    except Exception: amount = 0
+    mid = max([int(x.get('MemberId') or 0) for x in rows] + [4329962]) + 1
+    now = time.strftime('%Y-%m-%d %H:%M:%S')
+    try: parent_id = int(payload.get('ParentId') or 4327465) or 4327465
+    except Exception: parent_id = 4327465
+    parent_row = _agent_account_find(parent_id) or _agent_account_find(4327465)
+    parent_level = int((parent_row or {}).get('MemberLevel') or (level - 1 if level < 11 else 10))
+    try: money_type = int(payload.get('MoneyType') or 1)
+    except Exception: money_type = 1
+    row = {
+        'MemberId': mid, 'ParentId': parent_id, 'ParentLevel': parent_level, 'MoneyType': money_type,
+        'Account': account, 'CustomAccount': '', 'IsCustomAccount': False,
+        'Nickname': str(payload.get('Nickname') or ''), 'AccountMemo': str(payload.get('AccountMemo') or ''),
+        'MemberLevel': level, 'Amount': amount, 'Balance': amount, 'TotalHoldRate': int(payload.get('TotalHoldRate') or 0),
+        'HoldSetting': payload.get('HoldSetting') or _agent_hold_setting(),
+        'IsMultipleBet': str(payload.get('IsMultipleBet')).lower() in ('1', 'true') or payload.get('IsMultipleBet') is True,
+        'IsDisabled': False, 'IsPaused': False, 'IsLocked': False, 'IsOnline': False,
+        'IsBindingIp': False, 'IsBindingOtp': False, 'IsSafeCode': False,
+        'IsCanDelete': True, 'IsCanSaveDraw': money_type == 2,
+        'IsOverLevelSaveDraw': str(payload.get('IsOverLevelSaveDraw')).lower() in ('1', 'true') or payload.get('IsOverLevelSaveDraw') is True,
+        'ReturnWaterDone': False, 'OtpDone': False, 'CustomDone': False, 'AgreementDone': False,
+        'PasswordHash': _hash_local_password(pwd), 'CreatedTime': now, 'UpdatedTime': now,
+    }
+    rows.append(row); _agent_account_save(rows)
+    desc = u'新增会员' if level == 11 else u'新增代理'
+    _append_member_manage_log(mid, desc, u'--', u'新建(名称:%s)' % (row.get('Nickname') or ''))
+    # 真实 2026-12-09 Level11 开户证据：开户同时按游戏写占成比例日志。
+    hold_rows = row.get('HoldSetting') if isinstance(row.get('HoldSetting'), list) else []
+    hold_map = {}
+    for item in hold_rows:
+        try:
+            hold_map[int(item.get('GameId') or 0)] = item.get('HoldRate')
+        except Exception:
+            pass
+    for gid in sorted(GAME_CONFIGS):
+        rate = hold_map.get(gid, 0)
+        _append_member_manage_log(mid, u'修改占成设定 - [%s] 占成比例' % GAME_CONFIGS[gid]['GameName'],
+                                  '', u'%s%%' % rate, game_id=gid)
+    return {'Status': 1, 'Data': str(mid)}
+
+
+def api_agent_update_member_setting(body):
+    payload, err = _agent_parse_data(body)
+    if err: return {'Status': 2, 'Data': err}
+    row = _agent_account_find(payload.get('MemberId'))
+    if not row: return {'Status': 2, 'Data': '账号不存在'}
+    before = json.loads(json.dumps(row, ensure_ascii=False))
+    password_changed = False
+    info = payload.get('Info')
+    if info not in (None, ''):
+        try: mid_s, pwd = _split_secret_info(info, 2)
+        except Exception: return {'Status': 2, 'Data': '加密参数错误'}
+        if int(mid_s) != int(row.get('MemberId')): return {'Status': 2, 'Data': '加密参数错误'}
+        if pwd:
+            row['PasswordHash'] = _hash_local_password(pwd)
+            password_changed = True
+    row['Nickname'] = str(payload.get('Nickname') or row.get('Nickname') or '')
+    row['AccountMemo'] = str(payload.get('AccountMemo') or row.get('AccountMemo') or '')
+    if 'IsOverLevelSaveDraw' in payload:
+        row['IsOverLevelSaveDraw'] = str(payload.get('IsOverLevelSaveDraw')).lower() in ('1', 'true') or payload.get('IsOverLevelSaveDraw') is True
+    bgs = payload.get('BalanceGroupSetting') or []
+    if bgs:
+        try:
+            new_amount = int(bgs[0].get('Amount') or row.get('Amount') or 0)
+            old_amount = int(row.get('Amount') or 0)
+            # 信用模式：上级改“信用额度”时，剩余额度同 delta 顺延（真实表单 min=max 公式即此语义）；
+            # 现金模式：余额只能通过 DoSaveDraw 存取，不能用编辑额度直接变钱包。
+            if int(row.get('MoneyType') or 1) == 1:
+                row['Balance'] = round(float(row.get('Balance') or 0) + (new_amount - old_amount), 2)
+            row['Amount'] = new_amount
+        except Exception:
+            pass
+    if isinstance(payload.get('HoldSetting'), list): row['HoldSetting'] = payload.get('HoldSetting')
+    row['UpdatedTime'] = time.strftime('%Y-%m-%d %H:%M:%S')
+    _agent_account_replace(row)
+    mid = int(row.get('MemberId') or 0)
+    if password_changed:
+        _append_member_manage_log(mid, u'修改密码', u'原密码不展示', u'密码已重置')
+    if int(before.get('Amount') or 0) != int(row.get('Amount') or 0):
+        _append_member_manage_log(mid, u'修改会员额度', u'额度 %s' % int(before.get('Amount') or 0),
+                                  u'额度 %s' % int(row.get('Amount') or 0))
+    if before.get('Nickname') != row.get('Nickname'):
+        _append_member_manage_log(mid, u'修改会员设置 - 名称变更(来自上级)',
+                                  before.get('Nickname') or '', row.get('Nickname') or '')
+    if before.get('AccountMemo') != row.get('AccountMemo') or before.get('HoldSetting') != row.get('HoldSetting'):
+        _append_member_manage_log(mid, u'修改会员资料',
+                                  before.get('AccountMemo') or '', row.get('AccountMemo') or '')
+    return {'Status': 1, 'Data': None}
+
+
+def _agent_returnwater_template():
+    fp = os.path.join(BASE, '..', 'daxin-agent', 'mock', 'data', 'Member', 'GetMemberQuickLimitWater.json')
+    x = _load_json(fp, {})
+    return json.loads(json.dumps(x.get('Data') or {}, ensure_ascii=False))
+
+
+def api_agent_member_quick_limit_water(query):
+    data = _agent_returnwater_template()
+    try: mid = int(_query_value(query, 'memberid', _query_value(query, 'MemberId', '0')) or 0)
+    except Exception: mid = 0
+    row = _agent_account_find(mid)
+    if not row:
+        # 2300/typeN 等静态目录保存了真实上游按游戏/参数返回的错误或数据结构。
+        # 本地不认识的 MemberId 不能硬编账号错误，应回退给这些证据文件。
+        return None
+    data['MemberId'] = mid
+    gid = game_id_from_sources(query)
+    data['GameId'] = gid
+    data['GameType'] = game_config(gid)['GameType']
+    # 已完成初始化后，优先回显本地保存的退水；未完成则给真实默认模板。
+    if isinstance(row.get('LimitWaterSettings'), dict) and str(gid) in row['LimitWaterSettings']:
+        saved = row['LimitWaterSettings'][str(gid)]
+        if isinstance(saved.get('LimitWaterSetting'), list): data['LimitWaterSetting'] = saved['LimitWaterSetting']
+    return resp(data)
+
+
+def api_agent_limit_water_setting(query):
+    data = _agent_returnwater_template()
+    try: mid = int(_query_value(query, 'MemberId', _query_value(query, 'memberid', '0')) or 0)
+    except Exception: mid = 0
+    if not _agent_account_find(mid): return {'Status': 2, 'Data': '账号不存在'}
+    gid = game_id_from_sources(query)
+    return resp({'MemberId': mid, 'GameId': gid, 'CompetitionId': 0,
+                 'LimitWaterSetting': data.get('LimitWaterSetting') or [],
+                 'EarnWaterHandicap': data.get('EarnWaterHandicap') or []})
+
+
+def _limit_water_log_num(v):
+    try:
+        f = float(v)
+        return str(int(f)) if f.is_integer() else str(f)
+    except Exception:
+        return str(v or '')
+
+
+def _limit_water_log_value(item):
+    if not isinstance(item, dict):
+        return ''
+    return u'单注下限[%s]\r\n单注上限[%s]\r\n单项上限[%s]\r\n' % (
+        _limit_water_log_num(item.get('OneBetMin')),
+        _limit_water_log_num(item.get('OneBetMax')),
+        _limit_water_log_num(item.get('OneItemMax')))
+
+
+def _limit_water_market_names():
+    """MarketTypeId -> 真实管理日志使用的市场名。type1 证据齐全；未知类型回退 ID。"""
+    out = {}
+    for row in (_agent_returnwater_template().get('LimitWaterSetting') or []):
+        try:
+            mtid = int(row.get('MarketTypeId') or 0)
+        except Exception:
+            continue
+        name = str(row.get('MarketTypeName') or '')
+        sub = str(row.get('MarketTypeSubName') or '')
+        if sub and sub not in name:
+            name += sub
+        out[mtid] = name or str(mtid)
+    return out
+
+
+def _limit_water_rate_text(v):
+    try:
+        f = float(v)
+        s = str(int(f)) if f.is_integer() else str(f).rstrip('0').rstrip('.')
+    except Exception:
+        s = str(v or '')
+    return s
+
+
+def _limit_water_market_label(item, names):
+    try:
+        mtid = int((item or {}).get('MarketTypeId') or 0)
+    except Exception:
+        mtid = 0
+    market = str((item or {}).get('MarketTypeName') or names.get(mtid) or mtid)
+    sub = str((item or {}).get('MarketTypeSubName') or '')
+    if sub and sub not in market:
+        market += sub
+    return market
+
+
+def _limit_water_summary_value(payload, names):
+    parts = []
+    for item in (payload or {}).get('LimitWaterSetting') or []:
+        market = _limit_water_market_label(item, names)
+        waters = item.get('WaterSetting') or item.get('WaterSettingList') or []
+        chosen = None
+        for w in waters:
+            if str(w.get('HandicapId') or '') == '1':
+                chosen = w; break
+        if chosen is None and waters:
+            chosen = waters[0]
+        rate = _limit_water_rate_text((chosen or {}).get('WaterRate', (chosen or {}).get('ReturnWaterRate', '')))
+        parts.append(u'%s[%s%%]' % (market, rate))
+    return u'\r\n'.join(parts) + (u'\r\n' if parts else '')
+
+
+def _append_limit_water_manage_logs(row, gid, payload, previous_payload):
+    names = _limit_water_market_names()
+    old_rows = {}
+    for old in ((previous_payload or {}).get('LimitWaterSetting') or []):
+        try:
+            old_rows[int(old.get('MarketTypeId') or 0)] = old
+        except Exception:
+            pass
+    for item in payload.get('LimitWaterSetting') or []:
+        try:
+            mtid = int(item.get('MarketTypeId') or 0)
+        except Exception:
+            mtid = 0
+        market = _limit_water_market_label(item, names)
+        desc = u'修改投注限制 - [%s] %s' % (game_config(gid)['GameName'], market)
+        before = _limit_water_log_value(old_rows.get(mtid)) if previous_payload else ''
+        after = _limit_water_log_value(item)
+        _append_member_manage_log(row.get('MemberId'), desc, before, after, game_id=gid)
+    before_water = _limit_water_summary_value(previous_payload, names) if previous_payload else ''
+    after_water = _limit_water_summary_value(payload, names)
+    _append_member_manage_log(row.get('MemberId'), u'修改退水设定 - [%s] A盘' % game_config(gid)['GameName'],
+                              before_water, after_water, game_id=gid)
+
+
+def api_agent_update_member_limit_water(body):
+    payload, err = _agent_parse_data(body)
+    if err: return {'Status': 2, 'Data': err}
+    row = _agent_account_find(payload.get('MemberId'))
+    if not row: return {'Status': 2, 'Data': '账号不存在'}
+    settings = payload.get('LimitWaterSetting')
+    if not isinstance(settings, list) or not settings:
+        return {'Status': 2, 'Data': '参数错误(UMLW16)'}
+    for item in settings:
+        if not isinstance(item, dict) or not isinstance(item.get('WaterSetting'), list) or not item.get('WaterSetting'):
+            return {'Status': 2, 'Data': '参数错误(UMLW16)'}
+    gid = int(payload.get('GameId') or GAME_ID)
+    if gid not in GAME_CONFIGS: return {'Status': 2, 'Data': '参数错误(UMLW16)'}
+    previous_payload = None
+    if isinstance(row.get('LimitWaterSettings'), dict) and str(gid) in row.get('LimitWaterSettings'):
+        previous_payload = row['LimitWaterSettings'][str(gid)]
+    row.setdefault('LimitWaterSettings', {})[str(gid)] = payload
+    row['ReturnWaterDone'] = True
+    row['UpdatedTime'] = time.strftime('%Y-%m-%d %H:%M:%S')
+    _agent_account_replace(row)
+    _append_limit_water_manage_logs(row, gid, payload, previous_payload)
+    return {'Status': 1, 'Data': None}
+
+
+def api_agent_lower_member(query):
+    """选择上级列表：Level11 开户可任取当前代理或其下级代理作为直属上级。"""
+    try: level = int(_query_value(query, 'MemberLevel', _query_value(query, 'memberlevel', '10')) or 10)
+    except Exception: level = 10
+    rows = []
+    for x in _agent_account_rows():
+        try: lv = int(x.get('MemberLevel') or 0)
+        except Exception: lv = 0
+        if lv == level and 2 <= lv <= 10 and not x.get('IsDisabled'):
+            rows.append({'MemberId': x.get('MemberId'), 'Account': x.get('Account'), 'Nickname': x.get('Nickname'),
+                         'MemberLevel': lv})
+    rows.sort(key=lambda x: int(x.get('MemberId') or 0))
+    return resp({'MemberList': rows, 'RecordCount': len(rows), 'PageIndex': 1, 'PageSize': 20, 'PageCount': 1})
+
+
+def _money_balance(row):
+    try:
+        return round(float((row or {}).get('Balance') or 0), 2)
+    except Exception:
+        return 0.0
+
+
+def _agent_current_operator_row(query=None):
+    """本地代理 shell 当前操作员；缺省为一级代理 zzk(4327465)，测试可用 _local_memberid 覆盖。"""
+    mid = _query_value(query or {}, '_local_memberid', '')
+    row = _agent_account_find(mid) if mid not in (None, '') else None
+    return row or _agent_account_find(4327465)
+
+
+def _agent_is_ancestor_row(ancestor, row):
+    cur = _agent_account_find((row or {}).get('ParentId'))
+    seen = set()
+    while cur:
+        try:
+            mid = int(cur.get('MemberId') or 0)
+        except Exception:
+            break
+        if not mid or mid in seen:
+            break
+        if ancestor and mid == int(ancestor.get('MemberId') or 0):
+            return True
+        seen.add(mid)
+        cur = _agent_account_find(cur.get('ParentId'))
+    return False
+
+
+def _savedraw_permission(row, operator):
+    """现金存取款权限：直属上级可操作；IsOverLevelSaveDraw=true 时上级链可跨层级操作。"""
+    if not row or not operator:
+        return False
+    try:
+        opid = int(operator.get('MemberId') or 0)
+        parent_id = int(row.get('ParentId') or 0)
+    except Exception:
+        return False
+    if opid == parent_id:
+        return True
+    return bool(row.get('IsOverLevelSaveDraw')) and _agent_is_ancestor_row(operator, row)
+
+
+def api_agent_get_save_draw(query):
+    try:
+        mid = int(_query_value(query or {}, 'memberid', _query_value(query or {}, 'MemberId', '0')) or 0)
+    except Exception:
+        mid = 0
+    row = _agent_account_find(mid)
+    operator = _agent_current_operator_row(query)
+    # 2026-12-09 真实信用账号探测：GetSaveDraw 返回 参数错误(GSD2)。现金/权限不满足时复用该边界。
+    if not row or int(row.get('MoneyType') or 1) != 2 or not row.get('IsCanSaveDraw') or not _savedraw_permission(row, operator):
+        return {'Status': 2, 'Data': '参数错误(GSD2)'}
+    parent = operator or _agent_account_find(row.get('ParentId')) or {}
+    token = '%x%x' % (mid, int(time.time() * 1000))
+    row['SaveDrawToken'] = token
+    _agent_account_replace(row)
+    return resp({
+        'SaveToken': token,
+        'ParentAccount': parent.get('CustomAccount') or parent.get('Account') or '',
+        'ParentLevel': int(parent.get('MemberLevel') or row.get('ParentLevel') or 0),
+        'MemberAccount': row.get('CustomAccount') or row.get('Account') or '',
+        'MemberLevel': int(row.get('MemberLevel') or 0),
+        'BalanceList': [{
+            'BalanceGroup': 1, 'BalanceGroupName': '高频彩',
+            'ParentBalance': _json_money(_money_balance(parent)),
+            'Balance': _json_money(_money_balance(row)),
+        }],
+    })
+
+
+def _savedraw_log_rows():
+    st = _state()
+    rows = st.setdefault('savedraw_logs', [])
+    return rows
+
+
+def api_agent_do_save_draw(query, body):
+    payload, err = _agent_parse_data(body)
+    if err:
+        return {'Status': 2, 'Data': err}
+    row = _agent_account_find(payload.get('MemberId'))
+    operator = _agent_current_operator_row(query)
+    if not row or int(row.get('MoneyType') or 1) != 2 or not row.get('IsCanSaveDraw') or not _savedraw_permission(row, operator):
+        return {'Status': 2, 'Data': '参数错误(DSD2)'}
+    token = str(payload.get('SaveToken') or '')
+    if row.get('SaveDrawToken') and token != row.get('SaveDrawToken'):
+        return {'Status': 2, 'Data': '参数错误(DSD3)'}
+    try:
+        save_type = int(payload.get('SaveDrawType') or 0)
+    except Exception:
+        save_type = 0
+    if save_type not in (1, 2):
+        return {'Status': 2, 'Data': '参数错误(DSD4)'}
+    # 现金存取是与实际操作上级结账；直属上级场景等价于 ParentId，跨层级场景使用跨层操作员。
+    parent = operator or _agent_account_find(row.get('ParentId'))
+    if not parent:
+        return {'Status': 2, 'Data': '参数错误(DSD5)'}
+    amounts = []
+    for item in payload.get('AmountList') or []:
+        if not isinstance(item, dict):
+            continue
+        try:
+            amount = round(float(item.get('Amount') or 0), 2)
+        except Exception:
+            amount = 0.0
+        if amount > 0:
+            amounts.append((int(item.get('BalanceGroup') or 1), amount))
+    if not amounts:
+        return {'Status': 2, 'Data': '金额至少有一个大于0'}
+    total = round(sum(x[1] for x in amounts), 2)
+    if save_type == 1:
+        if total > _money_balance(parent) + 0.000001:
+            return {'Status': 2, 'Data': '不得大于上级金额'}
+        parent['Balance'] = round(_money_balance(parent) - total, 2)
+        row['Balance'] = round(_money_balance(row) + total, 2)
+        op_type = '存'
+    else:
+        if total > _money_balance(row) + 0.000001:
+            return {'Status': 2, 'Data': '不得大于本级金额'}
+        row['Balance'] = round(_money_balance(row) - total, 2)
+        parent['Balance'] = round(_money_balance(parent) + total, 2)
+        op_type = '取'
+    now = _audit_now()
+    for bg, amount in amounts:
+        before_text = u'余额 %s' % _json_money(round((float(row.get('Balance') or 0) - amount) if save_type == 1 else (float(row.get('Balance') or 0) + amount), 2))
+        after_text = u'余额 %s' % _json_money(_money_balance(row))
+        _append_member_manage_log(row.get('MemberId'), u'现金%s款' % op_type, before_text, after_text)
+    rows = _savedraw_log_rows()
+    rows.insert(0, {
+        'Id': max([int(x.get('Id') or 0) for x in rows] + [0]) + 1,
+        'MemberId': int(row.get('MemberId') or 0), 'ParentId': int(parent.get('MemberId') or 0),
+        'OperatorAccount': operator.get('CustomAccount') or operator.get('Account') or '',
+        'Time': now, 'OperatorType': op_type,
+        'OperatorContent': u'%s %s' % (op_type, _json_money(total)),
+        'AfterBalance': _json_money(_money_balance(row)),
+        'MemberAccount': row.get('CustomAccount') or row.get('Account') or '',
+        'SaveDrawType': save_type, 'Amount': _json_money(total), 'BalanceGroup': 1,
+    })
+    _agent_account_replace(row)
+    _agent_account_replace(parent)
+    row.pop('SaveDrawToken', None)
+    _agent_account_replace(row)
+    # _state() 每次都重新读文件；必须先写账户余额，再基于最新文件写存取日志，避免旧快照回盖余额。
+    st = _state(); st['savedraw_logs'] = rows[:1000]
+    _save_json(STATE_FILE, st)
+    return {'Status': 1, 'Data': None}
+
+
+def api_agent_savedraw_log(query):
+    payload = {}
+    raw = _query_value(query or {}, 'Data', '')
+    if isinstance(raw, str) and raw.strip().startswith('{'):
+        try: payload = json.loads(raw)
+        except Exception: payload = {}
+    rows = list(_savedraw_log_rows())
+    page_index = _query_int(payload, 'PageIndex', 1)
+    page_size = _query_int(payload, 'PageSize', 20)
+    total = len(rows)
+    start = (page_index - 1) * page_size
+    page_rows = rows[start:start + page_size]
+    save_total = round(sum(float(x.get('Amount') or 0) for x in rows if int(x.get('SaveDrawType') or 0) == 1), 2)
+    draw_total = round(sum(float(x.get('Amount') or 0) for x in rows if int(x.get('SaveDrawType') or 0) == 2), 2)
+    return resp({
+        'ListData': page_rows, 'RecordCount': total, 'PageCount': max(1, (total + page_size - 1) // page_size),
+        'PageIndex': page_index, 'PageSize': page_size,
+        'SaveTotalMoney': _json_money(save_total), 'GetTotalMoney': _json_money(draw_total),
+    })
+
+
+def api_agent_recycle_balance(query, body):
+    payload, err = _agent_parse_data(body)
+    if err:
+        return {'Status': 2, 'Data': err}
+    row = _agent_account_find(payload.get('MemberId'))
+    operator = _agent_current_operator_row(query)
+    # 前端真实条件：仅公司 Level==0 可见“剩余额度回收”；一级代理 Level2 无该权限。
+    if not operator or int(operator.get('MemberLevel') or 0) != 0:
+        # 2026-12-09 真实 Level2 代理对 0 余额信用会员探测：参数错误(RB3)。
+        return {'Status': 2, 'Data': '参数错误(RB3)'}
+    if not row or int(row.get('MoneyType') or 1) != 1:
+        return {'Status': 2, 'Data': '参数错误(RB2)'}
+    amount = _money_balance(row)
+    if amount <= 0:
+        return {'Status': 2, 'Data': '参数错误(RB3)'}
+    parent = _agent_account_find(row.get('ParentId'))
+    row['Amount'] = round(float(row.get('Amount') or 0) - amount, 2)
+    row['Balance'] = 0
+    if parent:
+        parent['Balance'] = round(_money_balance(parent) + amount, 2)
+        _agent_account_replace(parent)
+    _agent_account_replace(row)
+    _append_member_manage_log(row.get('MemberId'), u'剩余额度回收', u'余额 %s' % _json_money(amount), u'余额 0')
+    return {'Status': 1, 'Data': None}
+
+
+def api_member_delete_dispatch(query, body):
+    """统一 /Member/DeleteMember：先识别操作员，再落入会员账号安全码删除流程。"""
+    mid = _operator_member_id_from_body(body)
+    if not mid:
+        raw = _query_value(query or {}, 'memberId', _query_value(query or {}, 'memberid', ''))
+        try: mid = int(raw or 0)
+        except Exception: mid = 0
+    if mid and any(int(x.get('MemberId') or 0) == mid for x in _operator_rows()):
+        return api_operator_delete_member(body or {'memberid': str(mid)}, query)
+    return _agent_safe_wrapped(query, body or {}, lambda: api_agent_delete_member(query, body or {}))
+
+
+def api_agent_delete_member(query, body):
+    raw = _case_value(body or {}, 'memberId', 'memberid') or _query_value(query, 'memberId', _query_value(query, 'memberid', ''))
+    if isinstance(raw, list): raw = raw[0] if raw else ''
+    row = _agent_account_find(raw)
+    if not row: return {'Status': 2, 'Data': '账号不存在'}
+    if not row.get('IsCanDelete'): return {'Status': 2, 'Data': '该账号不可删除'}
+    mid = int(row.get('MemberId') or 0)
+    if any(int(b.get('MemberId') or 0) == mid for b in _bets()):
+        return {'Status': 2, 'Data': '该账号已有注单，不可删除'}
+    rows = [x for x in _agent_account_rows() if int(x.get('MemberId') or 0) != mid]
+    _agent_account_save(rows)
+    _append_member_manage_log(mid, u'删除会员', row.get('Account') or '', u'已删除')
+    return {'Status': 1, 'Data': None}
+
+
+def api_agent_member_status_write(body, field, value):
+    """代理账号状态写操作。真实前端直接表单提交 MemberId/GameId/InfoS，成功响应 Data:null,Status:1。"""
+    mid = _case_value(body or {}, 'MemberId', 'memberid')
+    row = _agent_account_find(mid)
+    if not row:
+        return {'Status': 2, 'Data': '账号不存在'}
+    before_value = bool(row.get(field))
+    row[field] = bool(value)
+    row['UpdatedTime'] = time.strftime('%Y-%m-%d %H:%M:%S')
+    _agent_account_replace(row)
+    status_names = {
+        ('IsLocked', True): (u'锁定会员', u'正常', u'锁定'),
+        ('IsLocked', False): (u'解除锁定', u'锁定', u'正常'),
+        ('IsPaused', True): (u'停押会员', u'正常', u'停押'),
+        ('IsPaused', False): (u'恢复停押', u'停押', u'正常'),
+        ('IsDisabled', True): (u'停用会员', u'启用', u'停用'),
+        ('IsDisabled', False): (u'启用会员', u'停用', u'启用'),
+    }
+    desc, before_s, after_s = status_names.get((field, bool(value)), (u'修改会员状态', str(before_value), str(bool(value))))
+    gid = _case_value(body or {}, 'GameId', 'gameid') or 0
+    _append_member_manage_log(row.get('MemberId'), desc, before_s, after_s, game_id=gid)
+    return {'Status': 1, 'Data': None}
+
+
+def api_agent_uncustom_account(query, body):
+    raw = _case_value(body or {}, 'memberId', 'memberid') or _query_value(query, 'memberId', _query_value(query, 'memberid', ''))
+    if isinstance(raw, list): raw = raw[0] if raw else ''
+    row = _agent_account_find(raw)
+    if not row: return {'Status': 2, 'Data': '账号不存在'}
+    old_custom = row.get('CustomAccount') or row.get('Account') or ''
+    row['CustomAccount'] = ''; row['IsCustomAccount'] = False; row['CustomDone'] = False
+    row['UpdatedTime'] = time.strftime('%Y-%m-%d %H:%M:%S')
+    _agent_account_replace(row)
+    _append_member_manage_log(row.get('MemberId'), u'重置自定义账号', old_custom, u'待重新设置')
+    return {'Status': 1, 'Data': None}
+
+
+def _agent_first_pending_custom():
+    rows = sorted(_agent_account_rows(), key=lambda x: int(x.get('MemberId') or 0), reverse=True)
+    return next((x for x in rows if int(x.get('MemberLevel') or 0) >= 3 and not x.get('CustomDone')), None)
+
+
+def _operator_account_by_login(account):
+    account = str(account or '').lower()
+    for row in _operator_rows():
+        if str(row.get('Account') or '').lower() == account:
+            return row
+    return None
+
+
+def api_agent_do_login(query, body):
+    """代理端本地登录：识别原始/自定义账号，并按初始化状态决定是否允许进入。
+
+    真实登录 Info 是 RSA(账号,密码[,N:nonce])。本地已知账号有 hash 时校验密码；
+    种子账号不保存真实密码，为避免破坏本地视觉/回归，未知账号按演示主号会话处理。
+    成功登录会写会员/管理员登录日志；失败尝试没有确定身份，不伪造审计行。
+    """
+    info = _case_value(body or {}, 'Info', 'info') or _case_value(query or {}, 'Info', 'info')
+    try:
+        plain = decrypt_info(info)
+        arr = plain.split(',')
+        if len(arr) < 2:
+            raise ValueError('bad parts')
+        account = unquote(arr[0]); pwd = unquote(arr[1])
+    except Exception:
+        return {'Status': 2, 'Data': '加密参数错误'}
+    if not account or not pwd:
+        return {'Status': 2, 'Data': '您输入的用户名或密码不正确，请检查'}
+    client_ip = _query_value(query or {}, '_client_ip', '') or '0.0.0.0'
+
+    op = _operator_account_by_login(account)
+    if op:
+        if not op.get('PasswordHash') or op.get('PasswordHash') != _hash_local_password(pwd):
+            return {'Status': 2, 'Data': '您输入的用户名或密码不正确，请检查'}
+        if op.get('IsDisabled') or op.get('IsLocked'):
+            return {'Status': 2, 'Data': '您的账号已被停用或锁定'}
+        mid = int(op.get('MemberId') or 0)
+        _append_login_log('operator', mid, op.get('Account') or account, client_ip)
+        rows = _operator_rows()
+        for row in rows:
+            if int(row.get('MemberId') or 0) == mid:
+                row['LastLoginTime'] = _audit_now()
+                row['IsOnline'] = True
+        _operator_save_rows(rows)
+        return {'Status': 1, 'Data': None, '_local_memberid': mid}
+
+    row = _agent_account_by_login(account)
+    demo = False
+    if not row:
+        row = _agent_account_find(4327465)
+        demo = True
+    if not row:
+        return {'Status': 2, 'Data': '您输入的用户名或密码不正确，请检查'}
+    if not demo and row.get('PasswordHash') and row.get('PasswordHash') != _hash_local_password(pwd):
+        return {'Status': 2, 'Data': '您输入的用户名或密码不正确，请检查'}
+    if not demo:
+        status_error = _account_login_status_error(row)
+        if status_error:
+            return {'Status': 2, 'Data': status_error}
+    if int(row.get('MemberLevel') or 0) >= 3 and not row.get('ReturnWaterDone'):
+        return {'Status': 2, 'Data': '您的初始设置未完成，请联系上级'}
+    mid = int(row.get('MemberId') or 0)
+    _append_login_log('member', mid, row.get('CustomAccount') or row.get('Account') or account, client_ip)
+    row['IsOnline'] = True
+    row['LastLoginTime'] = _audit_now()
+    if int(row.get('MemberLevel') or 0) == 11:
+        row['IsCanDelete'] = False
+    _agent_account_replace(row)
+    if int(row.get('MemberLevel') or 0) == 11:
+        st = _state(); st['member_login_account'] = row.get('Account') or row.get('CustomAccount') or account
+        _save_json(STATE_FILE, st)
+    return {'Status': 1, 'Data': None, '_local_memberid': mid}
+
+def agent_initial_redirect(member_id):
+    """返回初始化强制页面；None 表示可进后台。"""
+    row = _agent_account_find(member_id)
+    if not row or int(row.get('MemberLevel') or 0) < 3:
+        return None
+    if not row.get('ReturnWaterDone'):
+        return None  # 未退水在 DoLogin 阶段已拦截
+    if not row.get('OtpDone'):
+        return '/Member/BindOtp'
+    if not row.get('CustomDone'):
+        return '/Member/ChangeCustomAccount'
+    return None
+
+
+def _agent_row_from_session(query):
+    mid = _query_value(query or {}, '_local_memberid', '')
+    row = _agent_account_find(mid)
+    return row or _agent_first_pending_custom()
+
+
+def member_initial_redirect(member_id):
+    """会员端初始化强制页：OTP -> 协议 -> 自定义账号。"""
+    row = _agent_account_find(member_id)
+    if not row or int(row.get('MemberLevel') or 0) != 11:
+        return agent_initial_redirect(member_id)
+    if not row.get('ReturnWaterDone'):
+        return None
+    if not row.get('OtpDone'):
+        return '/Member/BindOtp'
+    if not row.get('AgreementDone'):
+        return '/Member/GetAgreement'
+    if not row.get('CustomDone'):
+        return '/Member/ChangeCustomAccount'
+    return None
+
+
+def api_member_accept_agreement(query=None, body=None):
+    row = _agent_row_from_session(query or {})
+    if row:
+        row['AgreementDone'] = True
+        row['UpdatedTime'] = time.strftime('%Y-%m-%d %H:%M:%S')
+        _agent_account_replace(row)
+    return {'Status': 1, 'Data': None}
+
+
+# ---------- E1：会员 H5 登录/初始化状态机 ----------
+def h5_enabled_games():
+    """会员 H5 外层 ENABLE_GAMES 契约；顺序与真实 H5 Index 内嵌快照一致。"""
+    sort_map = {2001: 2, 2002: 3, 2003: 4, 2102: 7, 2103: 8, 2202: 16, 2203: 17, 2300: 21, 2301: 22}
+    rows = []
+    for gid in sorted(GAME_CONFIGS, key=lambda x: sort_map.get(x, 999)):
+        cfg = game_config(gid)
+        rows.append({
+            'GameType': cfg['GameType'], 'GameTypeName': cfg['GameTypeName'],
+            'GameId': cfg['GameId'], 'GameName': cfg['GameName'],
+            'Sort': sort_map.get(gid, 999), 'IsDisplay': True,
+            'BalanceGroup': 1, 'BalanceGroupName': '高频彩',
+        })
+    return rows
+
+
+def h5_session_id(member_id, game_id=None):
+    """本地 cookieless session 形状；按会员/游戏稳定生成，用于验证外层 game_sid 初始化。"""
+    seed = 'daxin-h5-session:%s:%s' % (member_id or 0, game_id or 0)
+    return '(S(%s))' % hashlib.md5(seed.encode('utf-8')).hexdigest()[:24]
+
+
+def h5_session_token(member_id):
+    seed = hashlib.sha256(('daxin-h5-token:%s' % (member_id or 0)).encode('utf-8')).hexdigest().upper()
+    return (seed * 4)[:224]
+
+
+def _h5_member_row_from_query(query):
+    mid = _query_value(query or {}, '_local_memberid', '')
+    row = _agent_account_find(mid)
+    if row and int(row.get('MemberLevel') or 0) == 11:
+        return row
+    return None
+
+
+def h5_initial_redirect(member_id):
+    """H5 初始化守卫；None 表示允许进入 H5 App/游戏 iframe。"""
+    row = _agent_account_find(member_id)
+    if not row or int(row.get('MemberLevel') or 0) != 11:
+        return '/H5/Member/Login'
+    if not row.get('ReturnWaterDone'):
+        return '/H5/Member/Login'
+    if not row.get('OtpDone'):
+        return '/Member/BindOtp'
+    if not row.get('AgreementDone'):
+        return '/H5/Member/GetAgreement'
+    if not row.get('CustomDone'):
+        return '/Member/ChangeCustomAccount'
+    return None
+
+
+def api_h5_get_login_nonce():
+    # 真实 2026-12-07/12-09 取证均为 Status=1/Data 空串；前端拿到空串后按无 nonce 提交。
+    return {'Status': 1, 'Data': ''}
+
+
+def api_h5_do_login(query, body):
+    """H5 真实登录初始化入口。
+
+    与代理/PC 演示登录不同，H5 不再接受任意 Info：必须能解密为 account,password，
+    且账号必须是本地动态账户体系中的 Level11 会员。无 PasswordHash 的演示会员
+    只接受本地约定演示密码 ``x``；真实密码不落地、不复制到仿真。
+    """
+    info = _case_value(body or {}, 'Info', 'info') or _case_value(query or {}, 'Info', 'info')
+    try:
+        plain = decrypt_info(info)
+        arr = plain.split(',')
+        if len(arr) < 2:
+            raise ValueError('bad parts')
+        account = unquote(arr[0]); pwd = unquote(arr[1])
+    except Exception:
+        return {'Status': 2, 'Data': '加密参数错误'}
+    if not account or not pwd:
+        return {'Status': 2, 'Data': '您输入的用户名或密码不正确，请检查'}
+
+    row = _agent_account_by_login(account)
+    if not row or int(row.get('MemberLevel') or 0) != 11:
+        return {'Status': 2, 'Data': '您输入的用户名或密码不正确，请检查'}
+    if row.get('PasswordHash'):
+        if row.get('PasswordHash') != _hash_local_password(pwd):
+            return {'Status': 2, 'Data': '您输入的用户名或密码不正确，请检查'}
+    elif pwd != 'x':
+        return {'Status': 2, 'Data': '您输入的用户名或密码不正确，请检查'}
+    status_error = _account_login_status_error(row)
+    if status_error:
+        return {'Status': 2, 'Data': status_error}
+    if not row.get('ReturnWaterDone'):
+        return {'Status': 2, 'Data': '您的初始设置未完成，请联系上级'}
+
+    mid = int(row.get('MemberId') or 0)
+    client_ip = _query_value(query or {}, '_client_ip', '') or '0.0.0.0'
+    _append_login_log('member', mid, row.get('CustomAccount') or row.get('Account') or account, client_ip)
+    row['IsOnline'] = True
+    row['LastLoginTime'] = _audit_now()
+    if int(row.get('MemberLevel') or 0) == 11:
+        row['IsCanDelete'] = False
+    _agent_account_replace(row)
+    st = _state(); st['member_login_account'] = row.get('Account') or row.get('CustomAccount') or account
+    _save_json(STATE_FILE, st)
+    return {'Status': 1, 'Data': None, '_local_memberid': mid}
+
+
+def api_h5_logout(query, body=None):
+    return api_agent_logout(query or {}, body or {})
+
+
+def api_agent_set_custom_account(body, query=None):
+    info = _case_value(body or {}, 'Info', 'info')
+    try: custom, newpwd, oldpwd = _split_secret_info(info, 3)
+    except Exception: return {'Status': 2, 'Data': '加密参数错误'}
+    row = _agent_row_from_session(query)
+    if not row: return {'Status': 2, 'Data': '无需设置自定义账号'}
+    custom = str(custom or '').strip()
+    if not custom or len(custom) > 15: return {'Status': 2, 'Data': '自定义账号格式错误'}
+    if any(custom.lower() in (str(x.get('Account') or '').lower(), str(x.get('CustomAccount') or '').lower()) for x in _agent_account_rows()):
+        return {'Status': 2, 'Data': '自定义账号已存在'}
+    # 本地开户时保存了密码 hash；老种子账号没有 hash 时不校验旧密码。
+    if row.get('PasswordHash') and row.get('PasswordHash') != _hash_local_password(oldpwd):
+        return {'Status': 2, 'Data': '密码错误'}
+    old_custom = row.get('CustomAccount') or row.get('Account') or ''
+    row['CustomAccount'] = custom; row['IsCustomAccount'] = True; row['CustomDone'] = True
+    row['PasswordHash'] = _hash_local_password(newpwd)
+    row['UpdatedTime'] = time.strftime('%Y-%m-%d %H:%M:%S')
+    _agent_account_replace(row)
+    _append_member_manage_log(row.get('MemberId'), u'设置自定义账号', u'--', u'--',
+                              operator=(row.get('Account') or '', int(row.get('MemberLevel') or 0)))
+    return {'Status': 1, 'Data': None}
+
+
+def api_agent_skip_otp(body=None, query=None):
+    row = _agent_row_from_session(query)
+    if row:
+        row['OtpDone'] = True; row['UpdatedTime'] = time.strftime('%Y-%m-%d %H:%M:%S')
+        _agent_account_replace(row)
+        _append_member_manage_log(row.get('MemberId'), u'变更安全登入绑定状态', u'待綁定', u'未綁定',
+                                  operator=(row.get('Account') or '', int(row.get('MemberLevel') or 0)))
+    return {'Status': 1, 'Data': None}
+
+
+def _agent_safe_wrapped(query, body, fn):
+    guard = api_agent_check_safe_code(body or {}, query)
+    if guard is not None:
+        return guard
+    return fn()
+
+
+# F7：前端契约确认需要安全码两段式的代理写端点（审计 evidence: /opt/ops/tmp/f7-callsite-audit*.json）。
+# 判定依据是各端点前端调用点存在 usesafepassword/Global.UseSafePassword + InfoS/Infos 传参
+# 或 Status==7 分支 + fn 重试回调。以下端点的前端没有这些处理，明确不加守卫：
+# FollowBet/*、Games/*GameSort、Member/AddMemberBindingIps、Member/DeleteMemberBindingIp、
+# Member/BindGaOtpCode、Member/SkipOtp、Member/ChangePassword、Member/SetCustomAccount、
+# Monitor/Update*、Period/FastOpen|FastClose、SettingSell/UpdateOneSettingSell、Stat/*OuterBet、
+# Member/SetSafeCode、Member/SkipSafeCode（安全码设置流程自身）、SettingExtra/SetSafePassword
+# （系统级安全密码，非个人安全码流程）、Member/Logout（非业务写）。
+AGENT_SAFE_GATED_ENDPOINTS = frozenset(x.lower() for x in (
+    '/Member/ChangeJointOdds',
+    '/Member/CreateMember',
+    '/Member/DeleteMember',
+    '/Member/DisableMember',
+    '/Member/LockMember',
+    '/Member/PauseMember',
+    '/Member/ResetMemberBindingIp',
+    '/Member/ResetMemberBindingOtp',
+    '/Member/ResetSafeCode',
+    '/Member/ResumeDisabledMember',
+    '/Member/ResumeLockedMember',
+    '/Member/ResumePausedMember',
+    '/Member/UnCustomAccount',
+    '/Member/UpdateActualHoldRate',
+    '/Member/UpdateHoldMoneyDiscount',
+    '/Member/UpdateMemberLimitWater',
+    '/Member/UpdateMemberSetting',
+    '/Member/UpdateOddsGapSetting',
+    '/Notice/CreateNoticeData',
+    '/Notice/DeleteNoticeData',
+    '/Notice/UpdateNoticeData',
+    '/Operator/CreateOperator',
+    '/Operator/CreateOperatorGroup',
+    '/Operator/DeleteOperatorGroup',
+    '/Operator/DisableOperator',
+    '/Operator/EnableOperator',
+    '/Operator/ResetMemberBindingIp',
+    '/Operator/ResetMemberBindingOtp',
+    '/Operator/UnlockOperator',
+    '/Operator/UpdateOperator',
+    '/Operator/UpdateOperatorCompanyMapping',
+    '/Operator/UpdateOperatorGroup',
+    '/Operator/UpdateOperatorGroupMapping',
+    '/Operator/UpdateOperatorPassword',
+    '/SettingBasic/UpdateBasicSetting',
+    '/SettingBetLimit/UpdateSetting',
+    '/SettingExtra/UpdateExtraSetting',
+    '/SettingOddsReduce/UpdateSettingOddsAutoReduce',
+    '/SettingOddsReduce/UpdateSettingOddsReduce',
+    '/SettingOddsWater/UpdateSettingOdds',
+    '/SettingSell/UpdateSettingSell',
+    '/SettingSubCompanyOddsReduce/UpdateSubCompanySettingOddsReduce',
+    '/SubCompany/CreateSubCompany',
+    '/SubCompany/Delete',
+    '/SubCompany/UpdateSubCompany',
+))
+
+
+def agent_safe_guard_for_path(path, end, query, body):
+    """F7 统一入口守卫：命中清单的代理写端点先过安全码两段式，再放行业务逻辑。
+
+    返回 None 表示放行（由调用方继续业务分发）；返回 dict 表示守卫拒绝（8/7/2）。
+    """
+    if end != 'agent':
+        return None
+    norm = (path or '').rstrip('/') or '/'
+    if norm.lower() not in AGENT_SAFE_GATED_ENDPOINTS:
+        return None
+    return api_agent_check_safe_code(body or {}, query)
+
+
+
+# ---------- 代理端盈亏报表（profit_report） ----------
+def _profit_rate(name, default):
+    st = _state()
+    fin = st.get('finance') if isinstance(st.get('finance'), dict) else {}
+    for v in (fin.get(name), st.get(name)):
+        try:
+            x = float(v)
+            if 0 <= x <= 100:
+                return x
+        except Exception:
+            pass
+    return default
+
+
+def _profit_hold_rate():
+    # 小数占成；缺省沿用 B10 反推值，state.finance.report_hold_rate 可覆盖。
+    try:
+        v = float((_state().get('finance') or {}).get('report_hold_rate'))
+        if 0 <= v <= 1:
+            return v
+    except Exception:
+        pass
+    return _stat_share_rate()
+
+
+def _profit_member_water_rate():
+    # 百分数退水；真实下注链未记录逐注退水前的本地显式模型，缺省 0.5%。
+    return _profit_rate('report_member_water_rate', 0.5)
+
+
+def _profit_member_id(bet):
+    for key in ('MemberId', 'MemberID'):
+        try:
+            mid = int(bet.get(key) or 0)
+            if mid:
+                return mid
+        except Exception:
+            pass
+    account = str(bet.get('Account') or '')
+    return 600000000 + (int(hashlib.md5(account.encode('utf-8')).hexdigest()[:8], 16) % 100000000)
+
+
+def _profit_day(text):
+    m = re.search(r'(20\d\d)[-/]?(\d\d)[-/]?(\d\d)', str(text or ''))
+    return '%s-%s-%s' % (m.group(1), m.group(2), m.group(3)) if m else ''
+
+
+PROFIT_CURRENT_AGENT_ID = 4327465
+
+
+def _profit_display_account(row):
+    return str((row or {}).get('CustomAccount') or (row or {}).get('Account') or '')
+
+
+def _profit_synthetic_member_row(bet):
+    account = str(bet.get('Account') or '')
+    return {'MemberId': _profit_member_id(bet), 'ParentId': PROFIT_CURRENT_AGENT_ID, 'ParentLevel': 2,
+            'Account': account, 'CustomAccount': '', 'Nickname': account, 'MemberLevel': 11,
+            'TotalHoldRate': 0, 'HoldSetting': []}
+
+
+def _profit_member_row_for_bet(bet):
+    row = _finance_bet_member_row(bet)
+    if row and int(row.get('MemberLevel') or 0) == 11:
+        return row
+    return _profit_synthetic_member_row(bet)
+
+
+def _profit_chain_topdown(bet):
+    """返回当前一级代理以下的层级链 [直属下级, ..., 会员]。链外/旧数据按直属会员兜底。"""
+    member = _profit_member_row_for_bet(bet)
+    bottom = _finance_chain_rows(member)  # [member, parent, ..., root]
+    root_index = -1
+    for i, row in enumerate(bottom):
+        if int(row.get('MemberId') or 0) == PROFIT_CURRENT_AGENT_ID:
+            root_index = i
+            break
+    if root_index >= 0:
+        below = bottom[:root_index]
+        return list(reversed(below)) if below else [member]
+    return [member]
+
+
+def _profit_current_agent():
+    return _agent_account_find(PROFIT_CURRENT_AGENT_ID) or {
+        'MemberId': PROFIT_CURRENT_AGENT_ID, 'MemberLevel': 2, 'Account': 'zzk688', 'CustomAccount': 'zzkk688888',
+        'TotalHoldRate': 90, 'HoldSetting': []}
+
+
+def _profit_parent_row(query):
+    try:
+        parentid = int(_query_value(query or {}, 'parentid', _query_value(query or {}, 'MemberId', 0)) or 0)
+    except Exception:
+        parentid = 0
+    return _agent_account_find(parentid) if parentid else _profit_current_agent()
+
+
+def _profit_bet_in_scope(bet, parent_row):
+    if not parent_row:
+        return True
+    try:
+        pid = int(parent_row.get('MemberId') or 0)
+    except Exception:
+        return True
+    if not pid or pid == PROFIT_CURRENT_AGENT_ID:
+        return True
+    if int(parent_row.get('MemberLevel') or 0) == 11:
+        return _profit_member_id(bet) == pid
+    chain = _profit_chain_topdown(bet)
+    return any(int(x.get('MemberId') or 0) == pid for x in chain)
+
+
+def _profit_filter_by_parent(rows, parent_row):
+    return [x for x in rows if _profit_bet_in_scope(x, parent_row)]
+
+
+def _profit_direct_child_for_bet(bet, parent_row):
+    chain = _profit_chain_topdown(bet)
+    member = _profit_member_row_for_bet(bet)
+    try:
+        pid = int((parent_row or {}).get('MemberId') or PROFIT_CURRENT_AGENT_ID)
+    except Exception:
+        pid = PROFIT_CURRENT_AGENT_ID
+    if pid == PROFIT_CURRENT_AGENT_ID:
+        return chain[0] if chain else member
+    for i, row in enumerate(chain):
+        if int(row.get('MemberId') or 0) == pid:
+            if i + 1 < len(chain):
+                return chain[i + 1]
+            return member
+    return member
+
+
+def _profit_group_by_child(rows, parent_row):
+    groups = {}
+    for bet in rows:
+        child = _profit_direct_child_for_bet(bet, parent_row)
+        cid = int(child.get('MemberId') or _profit_member_id(bet))
+        if cid not in groups:
+            account = _profit_display_account(child) or str(bet.get('Account') or '')
+            groups[cid] = {'id': cid, 'account': account, 'row': child, 'rows': []}
+        groups[cid]['rows'].append(bet)
+    return [groups[k] for k in sorted(groups, key=lambda x: groups[x]['account'])]
+
+
+def _profit_rate_override():
+    try:
+        v = float((_state().get('finance') or {}).get('report_hold_rate'))
+        if 0 <= v <= 1:
+            return v
+    except Exception:
+        pass
+    return None
+
+
+def _profit_level_hold_rate(bet, row, level, parent=False):
+    key = 'Lv%dHoldRate' % int(level)
+    if key in bet and bet.get(key) not in (None, ''):
+        return max(0.0, min(1.0, _finance_float(bet.get(key), 0.0) / 100.0))
+    if parent:
+        override = _profit_rate_override()
+        if override is not None:
+            return override
+    if row:
+        return max(0.0, min(1.0, _finance_hold_rate_percent(row, bet.get('GameId') or GAME_ID) / 100.0))
+    return 0.0
+
+
+def _profit_level_water_rate(bet, row, level):
+    key = 'Lv%dWaterRate' % int(level)
+    if key in bet and bet.get(key) not in (None, ''):
+        return max(0.0, _finance_float(bet.get(key), 0.0) / 100.0)
+    if row:
+        mt = _finance_market_type_for_bet(bet)
+        rate = _finance_limit_water_rate_percent(row, bet.get('GameId') or GAME_ID, mt, bet.get('HandicapId'))
+        if rate is not None:
+            return max(0.0, rate / 100.0)
+    return None
+
+
+def _profit_query_dates(query):
+    today = time.strftime('%Y-%m-%d')
+    start = str(_query_value(query or {}, 'startDate', _query_value(query or {}, 'start', today)) or today)
+    end = str(_query_value(query or {}, 'endDate', _query_value(query or {}, 'end', start)) or start)
+    return start[:10], end[:10]
+
+
+def _profit_game_ids(query):
+    raw = str(_query_value(query or {}, 'gameIds', _query_value(query or {}, 'gameId', '')) or '')
+    ids = []
+    for part in raw.replace('[', '').replace(']', '').replace('"', '').split(','):
+        try:
+            gid = int(part.strip())
+            if gid in GAME_CONFIGS:
+                ids.append(gid)
+        except Exception:
+            pass
+    return ids or sorted(GAME_CONFIGS)
+
+
+def _profit_bet_member_profit(bet):
+    money = _bet_effective_money(bet)
+    try:
+        if bet.get('MemberProfitMoney') not in (None, ''):
+            return float(bet.get('MemberProfitMoney') or 0)
+    except Exception:
+        pass
+    try:
+        return float(bet.get('ResultMoney') or 0) - money
+    except Exception:
+        return 0.0
+
+
+def _profit_filtered_bets(query):
+    settle_due_bets()
+    start, end = _profit_query_dates(query)
+    ids = set(_profit_game_ids(query))
+    try:
+        settle_status = int(_query_value(query or {}, 'settleStatus', 1) or 1)
+    except Exception:
+        settle_status = 1
+    out = []
+    for bet in _bets():
+        try:
+            gid = int(bet.get('GameId') or GAME_ID)
+        except Exception:
+            gid = GAME_ID
+        day = _profit_day(bet.get('BetTime') or bet.get('SettleTime'))
+        if gid not in ids or not day or day < start or day > end:
+            continue
+        if settle_status == 1 and int(bet.get('SettleStatus') or 0) != 1:
+            continue
+        if settle_status != 1 and int(bet.get('SettleStatus') or 0) == 1:
+            continue
+        out.append(dict(bet))
+    return out
+
+
+def _profit_metrics(rows, parent_row=None, child_row=None):
+    """按层级合同占成/退水差聚合。金额均为内部可复算口径：
+
+    G=-会员输赢净额；下级自留 G*child_rate，当前层自留 G*(parent_rate-child_rate)，
+    上缴公司/上级 G*(1-parent_rate)。退水差只在上级显式退水率高于下级时产生，
+    无配置时继承下级且不伪造佣金差。
+    """
+    parent_row = parent_row or _profit_current_agent()
+    money = 0.0; member_profit = 0.0; payout = 0.0; water = 0.0
+    child_hold_money = child_profit = hold_money = hold_profit = 0.0
+    pay_profit = lower_pay_profit = water_diff = 0.0
+    for bet in rows:
+        bm = _bet_effective_money(bet)
+        mp = _profit_bet_member_profit(bet)
+        gross = -mp
+        money += bm; member_profit += mp
+        try:
+            payout += float(bet.get('ResultMoney') or 0)
+        except Exception:
+            pass
+        member_wr = _finance_bet_water_rate(bet) / 100.0
+        water += bm * member_wr
+        child = child_row or _profit_direct_child_for_bet(bet, parent_row)
+        try:
+            plevel = int(parent_row.get('MemberLevel') or 2)
+        except Exception:
+            plevel = 2
+        try:
+            clevel = int((child or {}).get('MemberLevel') or 11)
+        except Exception:
+            clevel = 11
+        pr = _profit_level_hold_rate(bet, parent_row, plevel, parent=True)
+        cr = 0.0
+        if child and 2 <= clevel <= 10:
+            cr = _profit_level_hold_rate(bet, child, clevel, parent=False)
+        cr = max(0.0, min(cr, pr))
+        residual = max(0.0, pr - cr)
+        child_hold_money += bm * cr
+        child_profit += gross * cr
+        hold_money += bm * residual
+        hold_profit += gross * residual
+        pay_profit += gross * max(0.0, 1.0 - pr)
+        lower_pay_profit += gross * max(0.0, 1.0 - cr)
+
+        if clevel == 11:
+            child_wr = member_wr
+        else:
+            child_wr = _profit_level_water_rate(bet, child, clevel)
+            if child_wr is None:
+                child_wr = member_wr
+        parent_wr = _profit_level_water_rate(bet, parent_row, plevel)
+        if parent_wr is None:
+            parent_wr = child_wr
+        water_diff += bm * max(0.0, parent_wr - child_wr)
+    agent_profit = -member_profit
+    return {
+        'BetCount': len(rows), 'BetMoney': _round_money(money),
+        'MemberProfitMoney': _round_money(member_profit), 'MemberResultMoney': _round_money(payout),
+        'MemberWaterMoney': _round_money(water), 'MemberDiffOddsAward': 0.0,
+        'AgentProfitMoney': _round_money(agent_profit),
+        'HoldRate': (hold_money / money) if money else 0.0,
+        'ChildHoldRate': (child_hold_money / money) if money else 0.0,
+        'ChildHoldMoney': _round_money(child_hold_money), 'ChildProfitMoney': _round_money(child_profit),
+        'HoldMoney': _round_money(hold_money), 'HoldProfitMoney': _round_money(hold_profit),
+        'PayProfitMoney': _round_money(pay_profit), 'LowerPayProfitMoney': _round_money(lower_pay_profit),
+        'ParentDiffWaterMoney': _round_money(water_diff),
+    }
+
+
+def _profit_group_by_member(rows):
+    groups = {}
+    for bet in rows:
+        member = _profit_member_row_for_bet(bet)
+        mid = int(member.get('MemberId') or _profit_member_id(bet))
+        account = _profit_display_account(member) or str(bet.get('Account') or '')
+        item = groups.setdefault(mid, {'id': mid, 'account': account, 'row': member, 'rows': []})
+        item['rows'].append(bet)
+    return [groups[k] for k in sorted(groups, key=lambda x: groups[x]['account'])]
+
+
+def _profit_modern_money_fields(m):
+    """新 ProfitReport 模板字段。未建模的赔率差/中间商字段显式为 0，不用旧 mock 伪造。"""
+    agent = m['AgentProfitMoney']; hold_p = m['HoldProfitMoney']; pay_p = m['PayProfitMoney']
+    return {
+        'BetCount': m['BetCount'], 'BetMoney': m['BetMoney'],
+        'MemberDiffOddsAward': 0.0, 'MemberProfitMoney': m['MemberProfitMoney'],
+        'LowerPayDiffOddsAward': 0.0, 'LowerPayProfitMoney': m['LowerPayProfitMoney'],
+        'SelfHoldDiffOddsAward': 0.0, 'SelfHoldProfitMoney': hold_p,
+        'SelfPayDiffOddsAward': 0.0, 'SelfPayProfitMoney': pay_p,
+        'SelfMiddleHoldDiffOddsTotalMoney': 0.0, 'SelfMiddleHoldProfitTotalMoney': 0.0,
+        'LowerPercentPayDiffOddsMoney': 0.0, 'LowerPercentPayProfitMoney': 0.0,
+        'SelfPercentPayDiffOddsMoney': 0.0, 'SelfPercentPayProfitMoney': 0.0,
+        'SelfHoldMoney': m['HoldMoney'], 'SelfDiffOddsMoney': 0.0, 'SelfProfitMoney': agent,
+        'HigherInitialDiffOddsMoney': 0.0, 'HigherInitialProfitMoney': 0.0,
+        'HigherDiffOddsPercent': 0.0, 'HigherProfitPercent': 0.0,
+        'HigherDiffOddsMoney': 0.0, 'HigherProfitMoney': 0.0,
+        'SelfInitialDiffOddsMoney': 0.0, 'SelfInitialProfitMoney': 0.0,
+        'SelfDiffOddsPercent': 0.0, 'SelfProfitPercent': 0.0,
+    }
+
+
+def _profit_member_summary_row(group, parent_row=None):
+    parent_row = parent_row or _profit_current_agent()
+    node = group.get('row') or {}
+    level = int(node.get('MemberLevel') or 11)
+    childtype = 6 if level == 11 else 1
+    account = group.get('account') or _profit_display_account(node)
+    nickname = str(node.get('Nickname') or account)
+    m = _profit_metrics(group['rows'], parent_row, node)
+    row = _profit_modern_money_fields(m)
+    row.update({
+        'NodeId': group['id'], 'NodeLevel': level, 'NodeName': account,
+        'ChildId': group['id'], 'ChildType': childtype, 'ChildLevel': level,
+        'ChildAccount': account, 'ChildNickname': nickname,
+        'IsLink': True, 'BackendId': 0, 'TradingBackendId': 0, 'SourceBackendName': '',
+        'MemberResultMoney': m['MemberResultMoney'], 'MemberWaterMoney': m['MemberWaterMoney'],
+        'ParentHoldMoneyRate': m['HoldRate'], 'ParentHoldMoney': m['HoldMoney'],
+        'ParentOddsDiffMoney': 0.0, 'ParentProfitMoney': m['HoldProfitMoney'],
+        'ParentDiffWaterMoney': m['ParentDiffWaterMoney'],
+        'ChildHoldMoney': m['ChildHoldMoney'], 'ChildProfitMoney': m['ChildProfitMoney'],
+        'ChildHoldMoneyTurnOver': m['ChildHoldMoney'], 'ChildProfitMoneyTurnOver': m['ChildProfitMoney'],
+    })
+    return row
+
+
+def _profit_subtotal_rows(rows, parent_row=None):
+    parent_row = parent_row or _profit_current_agent()
+    m = _profit_metrics(rows, parent_row, None)
+    base = _profit_modern_money_fields(m)
+    a = dict(base); b = dict(base)
+    for row in (a, b):
+        row.update({'NodeId': 0, 'NodeLevel': 0, 'NodeName': '', 'ChildId': 0, 'ChildType': 0,
+                    'ChildAccount': '', 'ChildNickname': '', 'IsLink': False, 'BackendId': 0, 'TradingBackendId': 0,
+                    'MemberResultMoney': m['MemberResultMoney'], 'MemberWaterMoney': m['MemberWaterMoney'],
+                    'ParentHoldMoneyRate': m['HoldRate'], 'ParentHoldMoney': m['HoldMoney'],
+                    'ParentOddsDiffMoney': 0.0, 'ParentProfitMoney': m['HoldProfitMoney'],
+                    'ParentDiffWaterMoney': m['ParentDiffWaterMoney']})
+    return [a, b]
+
+
+def _profit_path(query, rows, report_name='总账'):
+    nodes = []
+    parent = _profit_parent_row(query)
+    try:
+        pid = int((parent or {}).get('MemberId') or 0)
+    except Exception:
+        pid = 0
+    if parent and pid and pid != PROFIT_CURRENT_AGENT_ID:
+        bottom = _finance_chain_rows(parent)
+        chain = list(reversed(bottom))
+        for i, row in enumerate(chain):
+            if int(row.get('MemberId') or 0) == PROFIT_CURRENT_AGENT_ID:
+                continue
+            level = int(row.get('MemberLevel') or 0)
+            nodes.append({'NodeId': int(row.get('MemberId') or 0), 'NodeLevel': level,
+                          'NodeName': _profit_display_account(row), 'ChildType': 6 if level == 11 else 1,
+                          'IsLink': i < len(chain) - 1})
+    return {'NodeList': nodes, 'ReportName': report_name}
+
+
+def api_profit_report_init(query=None):
+    now = datetime.date.today()
+    months = []
+    y, m = now.year, now.month
+    for _ in range(3):
+        m -= 1
+        if m == 0:
+            y -= 1; m = 12
+        months.append('%04d/%02d' % (y, m))
+    return resp({
+        'LimitDays': 30,
+        'Games': [{'GameId': gid, 'GameName': GAME_CONFIGS[gid]['GameName'], 'BalanceGroup': 1} for gid in sorted(GAME_CONFIGS)],
+        'Last3Months': months,
+        'IsTradingBackendFieldsVisible': False,
+        'IsEnabledOddsRecudeFieldsVisible': False,
+        'IsAllowHoldMoneyDiscountReport': False,
+        'IsTradingBackendCompany': False,
+        'EnabledProfitReportStatus': 0,
+    })
+
+
+def api_profit_report_period_data(query):
+    try:
+        data = json.loads(str(_query_value(query or {}, 'Data', '{}') or '{}'))
+    except Exception:
+        data = query or {}
+    rows = _profit_filtered_bets(data)
+    groups = {}
+    for bet in rows:
+        groups.setdefault(str(bet.get('PeriodNo') or ''), []).append(bet)
+    out = []
+    for period in sorted(groups, reverse=True):
+        m = _profit_metrics(groups[period])
+        day = _profit_day(groups[period][0].get('BetTime'))
+        out.append({'PeriodNo': period, 'LogicDate': day, 'BetCount': m['BetCount'], 'BetMoney': m['BetMoney'],
+                    'HoldMoney': m['HoldMoney'], 'MemberResultMoney': m['MemberResultMoney'],
+                    'WaterMoney': m['MemberWaterMoney'], 'ProfitMoney': m['AgentProfitMoney']})
+    return resp({'DataList': out, 'Details': []})
+
+
+def api_profit_report_summary(query):
+    parent = _profit_parent_row(query)
+    rows = _profit_filter_by_parent(_profit_filtered_bets(query), parent)
+    groups = _profit_group_by_child(rows, parent)
+    data_rows = [_profit_member_summary_row(g, parent) for g in groups]
+    all_rows = data_rows + _profit_subtotal_rows(rows, parent) if data_rows else []
+    pageindex = _query_int(query or {}, 'pageindex', 1); pagesize = _query_int(query or {}, 'pagesize', 100)
+    child_levels = [int((g.get('row') or {}).get('MemberLevel') or 11) for g in groups]
+    child_level = min(child_levels) if child_levels else 11
+    return resp({'DataList': all_rows, 'PathInfo': _profit_path(query, rows),
+                 'ParentLevel': int((parent or {}).get('MemberLevel') or 2), 'ChildLevel': child_level, 'NodeLevel': 1,
+                 'PageIndex': pageindex, 'PageSize': pagesize,
+                 'PageCount': 1 if all_rows else 0, 'RecordCount': len(data_rows)})
+
+
+def _profit_category(bet):
+    name = str(bet.get('BetNoFullName') or bet.get('BetNoName') or '')
+    if ' ' in name:
+        return name.split(' ', 1)[0]
+    try:
+        bn = int(bet.get('BetNo') or 0)
+        if 2001 <= bn <= 2003:
+            return '冠亚和'
+        pos = (bn // 100) % 100
+        names = ['冠军', '亚军', '第三名', '第四名', '第五名', '第六名', '第七名', '第八名', '第九名', '第十名']
+        if 1 <= pos <= 10:
+            return names[pos - 1]
+    except Exception:
+        pass
+    return '其它'
+
+
+def _profit_ledger_row(name, rows, category_id=0, bet_no=0, childtype=10, last=False):
+    m = _profit_metrics(rows); row = _profit_modern_money_fields(m)
+    row.update({'NodeId': category_id or bet_no, 'NodeLevel': 1, 'NodeName': name, 'CategoryName': name,
+                'MarketCategoryId': category_id, 'BetNo': bet_no, 'GameId': int(rows[0].get('GameId') or GAME_ID) if rows else GAME_ID,
+                'ChildType': childtype, 'IsLink': not last, 'IsLastLayer': last,
+                'SelfMiddleHoldDiffOddsTotalMone': 0.0})
+    return row
+
+
+def api_profit_ledger_summary(query):
+    parent = _profit_parent_row(query)
+    rows = _profit_filter_by_parent(_profit_filtered_bets(query), parent)
+    report_type = int(_query_value(query or {}, 'reportType', 1) or 1)
+    larger_id = str(_query_value(query or {}, 'ledgerlargerid', '') or '')
+    # larger 是同 endpoint 的片段口径：按当前节点的直属下级列出层级占成/上缴/佣金差。
+    if report_type == 2 or larger_id:
+        out = []
+        for g in _profit_group_by_child(rows, parent):
+            m = _profit_metrics(g['rows'], parent, g.get('row'))
+            nickname = str((g.get('row') or {}).get('Nickname') or g['account'])
+            out.append({'ParentAccount': g['account'], 'ParentNickname': nickname, 'BetCount': m['BetCount'],
+                        'BetMoney': m['BetMoney'], 'MemberResultMoney': m['MemberResultMoney'],
+                        'MemberWaterMoney': m['MemberWaterMoney'], 'MemberProfitMoney': m['MemberProfitMoney'],
+                        'ChildProfitMoney': m['ChildProfitMoney'], 'ChildHoldMoneyTurnOver': m['ChildHoldMoney'],
+                        'ChildProfitMoneyTurnOver': m['ChildProfitMoney'], 'ParentHoldMoneyRate': m['HoldRate'],
+                        'ParentHoldMoney': m['HoldMoney'], 'ParentDiffWaterMoney': m['ParentDiffWaterMoney'],
+                        'ParentProfitMoney': m['HoldProfitMoney'], 'ParentHoldMoneyTurnOver': m['HoldMoney'],
+                        'ParentProfitMoneyTurnOver': m['HoldProfitMoney']})
+        if out:
+            m = _profit_metrics(rows, parent, None)
+            total = dict(out[0])
+            total.update({'ParentAccount': '', 'ParentNickname': '', 'BetCount': m['BetCount'], 'BetMoney': m['BetMoney'],
+                          'MemberResultMoney': m['MemberResultMoney'], 'MemberWaterMoney': m['MemberWaterMoney'],
+                          'MemberProfitMoney': m['MemberProfitMoney'], 'ChildProfitMoney': m['AgentProfitMoney'],
+                          'ChildHoldMoneyTurnOver': m['HoldMoney'], 'ChildProfitMoneyTurnOver': m['HoldProfitMoney'],
+                          'ParentHoldMoney': m['HoldMoney'], 'ParentDiffWaterMoney': m['MemberWaterMoney'],
+                          'ParentProfitMoney': m['HoldProfitMoney'], 'ParentHoldMoneyTurnOver': m['HoldMoney'],
+                          'ParentProfitMoneyTurnOver': m['HoldProfitMoney']})
+            out += [dict(total), dict(total)]
+        return resp({'DataList': out, 'ChildLevel': 11, 'CurrentLevel': 2, 'PageIndex': 1, 'PageSize': 100})
+    try:
+        cat_filter = int(_query_value(query or {}, 'marketcategoryid', 0) or 0)
+    except Exception:
+        cat_filter = 0
+    cats = {}
+    for bet in rows:
+        cats.setdefault(_profit_category(bet), []).append(bet)
+    names = sorted(cats)
+    if cat_filter:
+        pick = names[(cat_filter - 1) % len(names)] if names else ''
+        detail = {}
+        for bet in cats.get(pick, []):
+            detail.setdefault(str(bet.get('BetNo') or ''), []).append(bet)
+        data_rows = []
+        for bn in sorted(detail):
+            try:
+                bid = int(bn)
+            except Exception:
+                bid = 0
+            data_rows.append(_profit_ledger_row(pick, detail[bn], cat_filter, bid, 12, False))
+    else:
+        data_rows = [_profit_ledger_row(name, cats[name], i + 1, 0, 10, False) for i, name in enumerate(names)]
+    all_rows = data_rows + _profit_subtotal_rows(rows, parent) if data_rows else []
+    return resp({'DataList': all_rows, 'PathInfo': _profit_path(query, rows, '分类账'), 'CurrentLevel': 2,
+                 'NodeLevel': 1, 'PageIndex': _query_int(query or {}, 'pageindex', 1),
+                 'PageSize': _query_int(query or {}, 'pagesize', 100), 'PageCount': 1 if all_rows else 0,
+                 'RecordCount': len(data_rows)})
+
+
+def api_profit_member_summary(query):
+    parent = _profit_parent_row(query)
+    rows = _profit_filter_by_parent(_profit_filtered_bets(query), parent)
+    groups = {}
+    for bet in rows:
+        groups.setdefault(_profit_day(bet.get('BetTime')), []).append(bet)
+    out = []
+    for day in sorted(groups, reverse=True):
+        m = _profit_metrics(groups[day])
+        out.append({'NodeId': 0, 'NodeLevel': 11, 'NodeName': '', 'ReportDay': day, 'PeriodNo': '',
+                    'BetCount': m['BetCount'], 'BetMoney': m['BetMoney'], 'MemberDiffOddsAward': 0.0,
+                    'MemberProfitMoney': m['MemberProfitMoney'], 'ChildType': 5, 'IsLink': True})
+    if out:
+        m = _profit_metrics(rows)
+        total = {'NodeId': 0, 'NodeLevel': 11, 'NodeName': '', 'ReportDay': '', 'PeriodNo': '',
+                 'BetCount': m['BetCount'], 'BetMoney': m['BetMoney'], 'MemberDiffOddsAward': 0.0,
+                 'MemberProfitMoney': m['MemberProfitMoney'], 'ChildType': 0, 'IsLink': False}
+        out += [dict(total), dict(total)]
+    return resp({'DataList': out, 'PathInfo': _profit_path(query, rows), 'ChildLevel': 11, 'NodeLevel': 1,
+                 'PageIndex': 1, 'PageCount': 1 if out else 0, 'RecordCount': max(0, len(out) - 2)})
+
+
+def _profit_detail_parent_entries(bet):
+    """detail 动态层级列：按模板 LevelLow=11 到 LevelHigh=2 的顺序输出。
+    当前没有赔率差引擎时各层 Odds 先回显会员成交赔率，不伪造差额。
+    """
+    member = _profit_member_row_for_bet(bet)
+    chain = _finance_chain_rows(member)
+    by_level = {}
+    for row in chain:
+        try:
+            by_level[int(row.get('MemberLevel') or 0)] = row
+        except Exception:
+            pass
+    odds = float(bet.get('Odds') or 0)
+    member_water = _finance_bet_water_rate(bet)
+    out = []
+    child_water = member_water
+    for lv in range(11, 1, -1):
+        row = by_level.get(lv)
+        if not row:
+            out.append({'Id': 0, 'HoldRate': 0, 'WaterRate': 0, 'Odds': odds})
+            continue
+        if lv == 11:
+            hold = 0.0; water = member_water
+        else:
+            hold = _profit_level_hold_rate(bet, row, lv, parent=False) * 100.0
+            wr = _profit_level_water_rate(bet, row, lv)
+            water = (wr * 100.0) if wr is not None else child_water
+        child_water = water
+        out.append({'Id': int(row.get('MemberId') or 0), 'HoldRate': round(hold, 4),
+                    'WaterRate': round(water, 4), 'Odds': odds})
+    return out
+
+
+def api_profit_bet_detail(query):
+    parent = _profit_parent_row(query)
+    rows = _profit_filter_by_parent(_profit_filtered_bets(query), parent)
+    gid_filter = str(_query_value(query or {}, 'gameId', '') or '')
+    if gid_filter:
+        rows = [x for x in rows if str(int(x.get('GameId') or 0)) == gid_filter]
+    period = str(_query_value(query or {}, 'periodNo', '') or '')
+    if period and period != '0':
+        rows = [x for x in rows if str(x.get('PeriodNo') or '') == period]
+    result_type = int(_query_value(query or {}, 'reportResult', 0) or 0)
+    if result_type == 1:
+        rows = [x for x in rows if _profit_bet_member_profit(x) > 0]
+    elif result_type == 2:
+        rows = [x for x in rows if _profit_bet_member_profit(x) < 0]
+    elif result_type == 3:
+        rows = [x for x in rows if _profit_bet_member_profit(x) == 0]
+    elif result_type == 4:
+        rows = [x for x in rows if x.get('IsCancel')]
+    rows.sort(key=lambda x: str(x.get('BetTime') or ''), reverse=True)
+    out = []
+    for bet in rows:
+        money = _bet_effective_money(bet); mp = _profit_bet_member_profit(bet)
+        out.append({'BetId': bet.get('BetId'), 'GameId': bet.get('GameId'), 'GameName': bet.get('GameName') or game_config(bet.get('GameId')).get('GameName'),
+                    'PeriodNo': bet.get('PeriodNo'), 'SerialNo': bet.get('SerialNo', 0), 'HandicapId': bet.get('HandicapId', 'A'),
+                    'BetNo': bet.get('BetNo'), 'BetNoName': bet.get('BetNoFullName') or bet.get('BetNoName') or '',
+                    'BetTime': bet.get('BetTime'), 'Odds': bet.get('Odds'), 'Odds1': bet.get('Odds'), 'Odds2': 0,
+                    'BetMoney': _round_money(money), 'MemberWaterRate': _finance_bet_water_rate(bet),
+                    'MemberDiffOddsAward': 0.0, 'MemberProfitMoney': _round_money(mp),
+                    'IsWin': 1 if mp > 0 else (2 if mp < 0 else 3), 'ResultStatus': bet.get('ResultStatus') or '',
+                    'IsCancel': bool(bet.get('IsCancel')), 'SettleStatus': int(bet.get('SettleStatus') or 0),
+                    'IsPrint': bool(bet.get('IsPrint')), 'IsSerial': 0, 'PackageCount': 0, 'ChildItem': bet.get('ChildItem') or [],
+                    'Parents': _profit_detail_parent_entries(bet), 'Parent': []})
+    if out:
+        m = _profit_metrics(rows)
+        total = {k: 0 for k in ('BetMoney', 'MemberDiffOddsAward', 'MemberProfitMoney')}
+        total.update({'BetMoney': m['BetMoney'], 'MemberProfitMoney': m['MemberProfitMoney'],
+                      'HandicapId': '', 'BetNoName': '', 'BetTime': '', 'Odds': '', 'IsCancel': False, 'ChildItem': []})
+        out += [dict(total), dict(total)]
+    games = [{'GameId': gid, 'GameName': GAME_CONFIGS[gid]['GameName']} for gid in _profit_game_ids(query)]
+    current_gid = int(gid_filter) if gid_filter else (games[0]['GameId'] if games else GAME_ID)
+    return resp({'DataList': out, 'GameList': games, 'CurrentGameId': current_gid,
+                 'PathInfo': _profit_path(query, rows), 'LevelLow': 11, 'LevelHigh': 2,
+                 'ChildLevel': 11, 'NodeLevel': 1, 'BetCount': len(rows), 'TotalMoney': _profit_metrics(rows)['BetMoney'],
+                 'PageIndex': 1, 'PageCount': 1 if out else 0, 'RecordCount': len(rows), 'Details': []})
+
+
+def api_profit_contribution(query):
+    parent = _profit_parent_row(query)
+    rows = _profit_filter_by_parent(_profit_filtered_bets(query), parent)
+    groups = _profit_group_by_child(rows, parent)
+    base = [_profit_member_summary_row(g, parent) for g in groups]
+    total_money = sum(float(x.get('BetMoney') or 0) for x in base)
+    total_profit = sum(float(x.get('SelfHoldProfitMoney') or 0) for x in base)
+    out = []
+    for row in base:
+        hold = float(row.get('SelfHoldMoney') or 0); profit = float(row.get('SelfHoldProfitMoney') or 0)
+        item = dict(row)
+        item.update({'HoldMoney': row['SelfHoldMoney'], 'TotalHoldMoney': row['BetMoney'],
+                     'TotalProfitMoney': row['SelfProfitMoney'], 'ContributionProfitMoney': profit,
+                     'ContributionProfitPercent': _round_money((profit / total_profit * 100.0) if total_profit else 0.0),
+                     'ContributionPercent': round((float(row['BetMoney']) / total_money * 100.0) if total_money else 0.0, 2)})
+        out.append(item)
+    if out:
+        m = _profit_metrics(rows, parent, None)
+        sub = {'NodeId': 0, 'NodeLevel': 0, 'NodeName': '', 'ChildId': 0, 'ChildType': 0, 'ChildLevel': 0,
+               'ChildAccount': '', 'ChildNickname': '', 'BetCount': m['BetCount'], 'HoldMoney': m['HoldMoney'],
+               'TotalHoldMoney': m['BetMoney'], 'TotalProfitMoney': m['AgentProfitMoney'],
+               'ContributionProfitMoney': m['HoldProfitMoney'], 'ContributionProfitPercent': 100.0 if m['HoldProfitMoney'] else 0.0,
+               'ContributionPercent': 100.0 if m['BetMoney'] else 0.0, 'IsLink': False}
+        out += [dict(sub), dict(sub)]
+    return resp({'DataList': out, 'PathInfo': _profit_path(query, rows), 'ChildLevel': 11, 'NodeLevel': 1,
+                 'PageIndex': 1, 'PageSize': 100, 'PageCount': 1 if out else 0, 'RecordCount': len(groups)})
+
+# ---------- 路由 ----------
+def handle(path, query, body, raw_body='', game_id=None, end='member'):
+    """返回 dict 则由此引擎接管；返回 None 回退静态 mock。path 不含 session 前缀与 /g。"""
+    p = path
+    if p.startswith('/g/'):
+        p = p[2:]
+    gid = game_id_from_sources(query, body, {'GameId': game_id} if game_id else None)
+    safe_guard = agent_safe_guard_for_path(p, end, query, body or {})
+    if safe_guard is not None:
+        return safe_guard
+    if p == '/Bet/GetBetData':
+        return api_bet_data(query, body, gid)
+    if p == '/Bet/DoBet':
+        return api_do_bet(body or {}, raw_body, gid)
+    if p == '/Member/GetQuickSelectBetOddsData':
+        return api_quickselect(query, gid)
+    if p == '/Member/UpdateMemberQuickSelect':
+        return api_update_member_quickselect(body or {}, gid)
+    if p == '/Member/MemberInfo':
+        return api_member_info(gid)
+    if p == '/App/GetPersonalInfo':
+        return api_personal_info(gid)
+    if p in ('/Member/GetMemberBindingIp', '/Member/GetMemberBindingIp/'):
+        return api_member_binding_ip()
+    if p == '/Member/AddMemberBindingIps':
+        return api_add_member_binding_ips(body or {})
+    if p == '/Member/DeleteMemberBindingIp':
+        return api_delete_member_binding_ip(body or {})
+    if p == '/Member/ChangePassword':
+        if end == 'agent':
+            return api_agent_change_password(body or {}, query)
+        return api_member_change_password(body or {})
+    if p == '/Member/BindGaOtpCode':
+        return api_member_bind_ga_otp(body or {})
+    if end == 'agent' and p == '/Member/GetMemberSecurityInfo':
+        return api_agent_member_security_info(query)
+    if end == 'agent' and p == '/Member/GetSafeCodeNonce':
+        return api_agent_safe_code_nonce()
+    if end == 'agent' and p == '/Member/SetSafeCode':
+        return api_agent_set_safe_code(body or {}, query)
+    if end == 'agent' and p == '/Member/SkipSafeCode':
+        return api_agent_skip_safe_code(body or {}, query)
+    if end == 'agent' and p in ('/Member/ResetSafeCode', '/Member/ResetSafeCode/'):
+        return _agent_safe_wrapped(query, body or {}, lambda: api_agent_reset_safe_code(query, body or {}))
+    if p == '/H5/Member/GetLoginNonce':
+        return api_h5_get_login_nonce()
+    if p == '/H5/Member/DoLogin':
+        return api_h5_do_login(query, body or {})
+    if p == '/H5/Member/Logout':
+        return api_h5_logout(query, body or {})
+    if p == '/Member/DoLogin':
+        return api_agent_do_login(query, body or {})
+    if p == '/Member/GetGaQrCode':
+        return api_ga_qrcode()
+    if p == '/Member/GetMemberList':
+        return api_agent_account_list(query)
+    if p == '/Member/GetLowerMemberCount':
+        return api_agent_lower_member_count(query)
+    if p == '/Member/GetLowerMember':
+        return api_agent_lower_member(query)
+    if p == '/Member/GetMemberSetting':
+        return api_agent_member_setting(query)
+    if p == '/Member/CreateMember' and end == 'agent':
+        return _agent_safe_wrapped(query, body or {}, lambda: api_agent_create_member(body or {}))
+    if p == '/Member/CreateMember':
+        return api_agent_create_member(body or {})
+    if p == '/Member/UpdateMemberSetting' and end == 'agent':
+        return _agent_safe_wrapped(query, body or {}, lambda: api_agent_update_member_setting(body or {}))
+    if p == '/Member/UpdateMemberSetting':
+        return api_agent_update_member_setting(body or {})
+    if p == '/SystemLog/GetNoticeLogs':
+        return api_system_notice_logs(query)
+    if p == '/Member/GetLoginLog':
+        return api_member_login_log(query)
+    if p == '/Member/GetManageLog':
+        return api_member_manage_log(query)
+    if p == '/Operator/GetLoginLog' or p == '/Operator/GetLoginLog/':
+        return api_operator_login_log(query)
+    if p == '/Member/Logout' or p == '/Member/Logout/':
+        return api_agent_logout(query, body or {})
+    if p == '/Member/GetMemberQuickLimitWater':
+        return api_agent_member_quick_limit_water(query)
+    if p == '/Member/GetLimitWaterSetting':
+        return api_agent_limit_water_setting(query)
+    if p in ('/Member/UpdateMemberLimitWater', '/Member/UpdateMemberLimitWater/') and end == 'agent':
+        return _agent_safe_wrapped(query, body or {}, lambda: api_agent_update_member_limit_water(body or {}))
+    if p in ('/Member/UpdateMemberLimitWater', '/Member/UpdateMemberLimitWater/'):
+        return api_agent_update_member_limit_water(body or {})
+    if p in ('/Member/LockMember', '/Member/LockMember/'):
+        return _agent_safe_wrapped(query, body or {}, lambda: api_agent_member_status_write(body or {}, 'IsLocked', True))
+    if p in ('/Member/ResumeLockedMember', '/Member/ResumeLockedMember/'):
+        return _agent_safe_wrapped(query, body or {}, lambda: api_agent_member_status_write(body or {}, 'IsLocked', False))
+    if p in ('/Member/PauseMember', '/Member/PauseMember/'):
+        return _agent_safe_wrapped(query, body or {}, lambda: api_agent_member_status_write(body or {}, 'IsPaused', True))
+    if p in ('/Member/ResumePausedMember', '/Member/ResumePausedMember/'):
+        return _agent_safe_wrapped(query, body or {}, lambda: api_agent_member_status_write(body or {}, 'IsPaused', False))
+    if p in ('/Member/DisableMember', '/Member/DisableMember/'):
+        return _agent_safe_wrapped(query, body or {}, lambda: api_agent_member_status_write(body or {}, 'IsDisabled', True))
+    if p in ('/Member/ResumeDisabledMember', '/Member/ResumeDisabledMember/'):
+        return _agent_safe_wrapped(query, body or {}, lambda: api_agent_member_status_write(body or {}, 'IsDisabled', False))
+    if p == '/Member/GetSaveDraw':
+        return api_agent_get_save_draw(query or {})
+    if p in ('/Member/DoSaveDraw', '/Member/DoSaveDraw/') and end == 'agent':
+        return _agent_safe_wrapped(query, body or {}, lambda: api_agent_do_save_draw(query or {}, body or {}))
+    if p in ('/Member/DoSaveDraw', '/Member/DoSaveDraw/'):
+        return api_agent_do_save_draw(query or {}, body or {})
+    if p == '/Member/GetSaveDrawLog':
+        return api_agent_savedraw_log(query or {})
+    if p in ('/Member/RecycleBalance', '/Member/RecycleBalance/') and end == 'agent':
+        return _agent_safe_wrapped(query, body or {}, lambda: api_agent_recycle_balance(query or {}, body or {}))
+    if p in ('/Member/RecycleBalance', '/Member/RecycleBalance/'):
+        return api_agent_recycle_balance(query or {}, body or {})
+    if p in ('/Member/DeleteMember', '/Member/DeleteMember/'):
+        return api_member_delete_dispatch(query, body or {})
+    if p in ('/Member/UnCustomAccount', '/Member/UnCustomAccount/'):
+        return api_agent_uncustom_account(query, body or {})
+    if p == '/Member/SetCustomAccount':
+        return api_agent_set_custom_account(body or {}, query)
+    if p == '/Member/SkipOtp':
+        return api_agent_skip_otp(body or {}, query)
+    if p == '/Member/AcceptAgreement':
+        return api_member_accept_agreement(query, body or {})
+    if p == '/Notice/GetLatestNotices':
+        return api_latest_notices(query, end)
+    if p == '/Notice/GetUpdateData':
+        return api_notice_update(query, end)
+    if p == '/Notice/GetNoticeList':
+        return api_agent_notice_list(query)
+    if p == '/Notice/GetNoticeData':
+        return api_agent_notice_data(query)
+    if p == '/Notice/CreateNoticeData':
+        return api_agent_notice_save(body or {}, create=True)
+    if p == '/Notice/UpdateNoticeData':
+        return api_agent_notice_save(body or {}, create=False)
+    if p == '/Notice/DeleteNoticeData':
+        return api_agent_notice_delete(body or {})
+    if p == '/FollowBet/GetFollowBetList':
+        return api_followbet_list()
+    if p == '/FollowBet/GetFollowBetDetail':
+        return api_followbet_detail(query)
+    if p == '/FollowBet/AddFollowBetSetting':
+        return api_followbet_save(body or {}, create=True)
+    if p == '/FollowBet/UpdateFollowBetSetting':
+        return api_followbet_save(body or {}, create=False)
+    if p == '/FollowBet/DeleteFollowBetSetting':
+        return api_followbet_delete(body or {})
+    if p == '/FollowBet/ChangeStatus':
+        return api_followbet_change_status(body or {})
+    if p == '/FollowBet/GetFollowBetLog':
+        return api_followbet_log(query)
+    if p == '/App/GetBetDetails':
+        return api_bet_details(query)
+    if p == '/App/GetHistory':
+        return api_history(query)
+    if p == '/Member/GetBetDateSummary':
+        return api_bet_date_summary(query)
+    if p == '/Member/GetBetPeriodSummary':
+        return api_bet_period_summary(query)
+    if p == '/Member/GetBetDateDetail':
+        return api_bet_date_detail(query)
+    if p in ('/App/GetDrawResults', '/DrawResult/GetResultList'):
+        return api_draw_results(query, gid)
+    if p == '/App/GetLatestDrawResult':
+        return api_latest_draw(query, gid)
+    if p == '/Report/GetReportLimitDays':
+        import reporting
+        return reporting.limit_days()
+    if p == '/Report/GetCompanyGames':
+        import reporting
+        return reporting.resp(reporting.games())
+    if p == '/Report/GetPeriodData':
+        import reporting
+        return reporting.period_data(query)
+    if p == '/Report/GetReportSummary':
+        import reporting
+        return reporting.summary(query, discount=False)
+    if p == '/Report/GetReportDiscountSummary':
+        import reporting
+        return reporting.summary(query, discount=True)
+    if p == '/Report/GetReportMemberSummary':
+        import reporting
+        return reporting.member_summary(query, discount=False)
+    if p == '/Report/GetReportDiscountMemberSummary':
+        import reporting
+        return reporting.member_summary(query, discount=True)
+    if p == '/Report/GetReportBetDetail':
+        import reporting
+        return reporting.detail(query, discount=False)
+    if p == '/Report/GetReportDiscountBetDetail':
+        import reporting
+        return reporting.detail(query, discount=True)
+    if p == '/Stat/GetBetData':
+        return api_stat_get_bet_data(query, gid)
+    if p == '/Stat/SellDetailInitial':
+        return api_stat_sell_detail_initial(query, gid)
+    if p in ('/Monitor/GetPageInit', '/Monitor/GetPageRefresh'):
+        return api_monitor_init(query, gid)
+    if p == '/Monitor/GetBetList':
+        return api_monitor_bet_list(query, gid)
+    if p == '/Monitor/GetRealBetList':
+        return api_monitor_real_bet_list(query, gid)
+    if p == '/Period/FastOpen':
+        return api_fast_openclose(True)
+    if p == '/Period/FastClose':
+        return api_fast_openclose(False)
+    if p == '/Monitor/UpdateOdds':
+        return api_update_odds(body or {}, gid)
+    if p == '/ProfitReport/GetInit' or p == '/ProfitReport/GetInit/':
+        return api_profit_report_init(query)
+    if p == '/ProfitReport/GetPeriodData':
+        return api_profit_report_period_data(query)
+    if p == '/ProfitReport/GetReportSummary':
+        return api_profit_report_summary(query or {})
+    if p == '/ProfitReport/GetLedgerSummary':
+        return api_profit_ledger_summary(query or {})
+    if p == '/ProfitReport/GetReportMemberSummary':
+        return api_profit_member_summary(query or {})
+    if p == '/ProfitReport/GetReportBetDetail':
+        return api_profit_bet_detail(query or {})
+    if p in ('/Report/GetContributionSummery', '/ProfitReport/GetContributionSummery'):
+        return api_profit_contribution(query or {})
+    pl = p.lower().rstrip('/')
+    if pl == '/systemlog/getsystemsettingtypes':
+        # 当前代理 persona 为一级代理(Level=2)；真实 2001/2202 证据均为空 List。
+        return resp({'List': []})
+    if pl == '/systemlog/getplaytypes':
+        return api_systemlog_playtypes(gid)
+    if pl == '/systemlog/getdataperiods':
+        return api_systemlog_data_periods(query or {}, gid)
+    if pl == '/systemlog/getsubcompanyadjustoddsdata':
+        return api_subcompany_adjust_odds_data(query or {}, gid)
+    if p == '/Member/GetActualHoldRate' or p == '/Member/GetActualHoldRate/':
+        return api_member_get_actual_hold_rate(query)
+    if p == '/Member/UpdateActualHoldRate' or p == '/Member/UpdateActualHoldRate/':
+        return api_member_update_actual_hold_rate(body or {})
+    if p == '/Member/GetHoldMoneyDiscount' or p == '/Member/GetHoldMoneyDiscount/':
+        return api_member_get_hold_money_discount(query)
+    if p == '/Member/UpdateHoldMoneyDiscount' or p == '/Member/UpdateHoldMoneyDiscount/':
+        return api_member_update_hold_money_discount(body or {})
+    if p == '/Member/GetOddsGapSetting' or p == '/Member/GetOddsGapSetting/':
+        return api_member_get_odds_gap_setting(query)
+    if p == '/Member/UpdateOddsGapSetting' or p == '/Member/UpdateOddsGapSetting/':
+        return api_member_update_odds_gap_setting(body or {})
+    if p == '/SubCompany/GetSubCompanyList':
+        return api_subcompany_list(query)
+    if p == '/SubCompany/GetNoSettingSubCompanies':
+        return api_subcompany_no_setting(query)
+    if p == '/SubCompany/CreateSubCompany':
+        return api_subcompany_create(body or {})
+    if p == '/SubCompany/UpdateSubCompany':
+        return api_subcompany_update(body or {})
+    if p == '/SubCompany/Delete':
+        return api_subcompany_delete(body or {})
+    if p == '/Operator/GetOperatorList':
+        return api_operator_list(query)
+    if p == '/Operator/GetOperatorData':
+        return api_operator_data(query)
+    if p == '/Operator/GetLoginLog':
+        return api_operator_login_log(query)
+    if p == '/Operator/CreateOperator':
+        return api_operator_create(body or {}, query)
+    if p == '/Operator/UpdateOperator':
+        return api_operator_update(body or {}, query)
+    if p == '/Operator/UpdateOperatorPassword':
+        return api_operator_update_password(body or {}, query)
+    if p == '/Operator/UpdateOperatorGroupMapping':
+        return api_operator_update_group_mapping(body or {}, query)
+    if p in ('/Operator/DisableOperator', '/Operator/DisableOperator/'):
+        return api_operator_status_write(body or {}, 'IsDisabled', True, query)
+    if p in ('/Operator/EnableOperator', '/Operator/EnableOperator/'):
+        return api_operator_status_write(body or {}, 'IsDisabled', False, query)
+    if p in ('/Operator/UnlockOperator', '/Operator/UnlockOperator/'):
+        return api_operator_status_write(body or {}, 'IsLocked', False, query)
+    if p in ('/Operator/ResetMemberBindingIp', '/Operator/ResetMemberBindingIp/'):
+        return api_operator_reset_binding(body or {}, 'IsBindingIp', query)
+    if p in ('/Operator/ResetMemberBindingOtp', '/Operator/ResetMemberBindingOtp/'):
+        return api_operator_reset_binding(body or {}, 'IsBindingOtp', query)
+    if p == '/Operator/GetOperatorGroupList':
+        return api_operator_group_list(query)
+    if p == '/Operator/GetOperatorGroupData':
+        return api_operator_group_data(query)
+    if p == '/Operator/GetPrivilegeList':
+        return api_operator_privilege_list(body or {}, query)
+    if p == '/Operator/CreateOperatorGroup':
+        return api_operator_group_save(body or {}, create=True, query=query)
+    if p == '/Operator/UpdateOperatorGroup':
+        return api_operator_group_save(body or {}, create=False, query=query)
+    if p == '/Operator/DeleteOperatorGroup':
+        return api_operator_group_delete(body or {}, query)
+    if p == '/Games/SetMemberGameSort':
+        return api_set_member_game_sort(body or {})
+    if p == '/Games/UnMemberGameSort':
+        return api_unset_member_game_sort()
+    if p == '/App/GetStatus':
+        st = _state()
+        return resp({'IsOpen': st.get('open', True), 'IsPaused': st.get('paused', False)})
+    pl = p.lower().rstrip('/')
+    if pl == '/waybet/list':
+        return api_waybet_list(query, body, gid, all_games=False)
+    if pl == '/waybet/alllist':
+        return api_waybet_list(query, body, gid, all_games=True)
+    if pl == '/waybet/detail':
+        return api_waybet_detail(query, body, gid)
+    for kind in ('position', 'double', 'dragon', 'draw', 'track'):
+        if pl == '/waybet/get%sdetail' % kind:
+            return api_waybet_get_edit_detail(kind, query, body, gid)
+        if pl == '/waybet/create%s' % kind:
+            return api_waybet_save(kind, body, gid, create=True)
+        if pl == '/waybet/update%s' % kind:
+            return api_waybet_save(kind, body, gid, create=False)
+    if pl == '/waybet/delete':
+        return api_waybet_delete(body, gid)
+    if pl == '/waybet/suspendorrun':
+        return api_waybet_switch(body, gid, all_games=False)
+    if pl == '/waybet/switchrunstatus':
+        return api_waybet_switch(body, gid, all_games=True)
+    return None

@@ -1,0 +1,312 @@
+{
+ "Data": {
+  "SubCompanyId": 2141,
+  "SubCompanys": [
+   {
+    "MemberId": 2141,
+    "Account": "公司后台"
+   },
+   {
+    "MemberId": 2810526,
+    "Account": "bb33bb"
+   },
+   {
+    "MemberId": 4324837,
+    "Account": "jjkk811"
+   },
+   {
+    "MemberId": 2439087,
+    "Account": "wt333"
+   },
+   {
+    "MemberId": 2811718,
+    "Account": "wt333e"
+   },
+   {
+    "MemberId": 3153697,
+    "Account": "wt333k"
+   },
+   {
+    "MemberId": 3025179,
+    "Account": "wt555d"
+   },
+   {
+    "MemberId": 2441000,
+    "Account": "zzk318"
+   },
+   {
+    "MemberId": 3202126,
+    "Account": "zzk318f"
+   },
+   {
+    "MemberId": 2704935,
+    "Account": "zzk368a"
+   },
+   {
+    "MemberId": 2527707,
+    "Account": "zzk411"
+   },
+   {
+    "MemberId": 2558401,
+    "Account": "zzk411b"
+   },
+   {
+    "MemberId": 2845320,
+    "Account": "zzk412a"
+   },
+   {
+    "MemberId": 3138724,
+    "Account": "zzk417c"
+   },
+   {
+    "MemberId": 2967222,
+    "Account": "zzk418d"
+   },
+   {
+    "MemberId": 3214425,
+    "Account": "zzk428"
+   },
+   {
+    "MemberId": 3090656,
+    "Account": "zzk467"
+   },
+   {
+    "MemberId": 4019015,
+    "Account": "zzk509s"
+   }
+  ],
+  "Main": [
+   {
+    "SubCompanyId": 2141,
+    "MarketCategoryId": 2011,
+    "HoldMoney": 25555,
+    "OddsReduce": 0.03,
+    "OddsMin": 9.01,
+    "ExceedHoldMoney1": 25555,
+    "ExceedOddsReduce1": 0.03,
+    "ExceedHoldMoney2": 25555,
+    "ExceedOddsReduce2": 0.03
+   },
+   {
+    "SubCompanyId": 2141,
+    "MarketCategoryId": 2012,
+    "HoldMoney": 88888,
+    "OddsReduce": 0.003,
+    "OddsMin": 1.76,
+    "ExceedHoldMoney1": 88888,
+    "ExceedOddsReduce1": 0.003,
+    "ExceedHoldMoney2": 88888,
+    "ExceedOddsReduce2": 0.003
+   }
+  ],
+  "Details": [
+   {
+    "SubCompanyId": 2141,
+    "ItemType": 1,
+    "ItemValue": 2001,
+    "HoldMoney": 5000,
+    "OddsReduce": 0.1,
+    "OddsMin": 4.3,
+    "ExceedHoldMoney1": 5000,
+    "ExceedOddsReduce1": 0.1,
+    "ExceedHoldMoney2": 5000,
+    "ExceedOddsReduce2": 0.1
+   },
+   {
+    "SubCompanyId": 2141,
+    "ItemType": 1,
+    "ItemValue": 2002,
+    "HoldMoney": 88888,
+    "OddsReduce": 0.003,
+    "OddsMin": 1.76,
+    "ExceedHoldMoney1": 88888,
+    "ExceedOddsReduce1": 0.003,
+    "ExceedHoldMoney2": 88888,
+    "ExceedOddsReduce2": 0.003
+   },
+   {
+    "SubCompanyId": 2141,
+    "ItemType": 1,
+    "ItemValue": 2003,
+    "HoldMoney": 88888,
+    "OddsReduce": 0.003,
+    "OddsMin": 1.76,
+    "ExceedHoldMoney1": 88888,
+    "ExceedOddsReduce1": 0.003,
+    "ExceedHoldMoney2": 88888,
+    "ExceedOddsReduce2": 0.003
+   },
+   {
+    "SubCompanyId": 2141,
+    "ItemType": 1,
+    "ItemValue": 2014,
+    "HoldMoney": 88888,
+    "OddsReduce": 0.003,
+    "OddsMin": 1.76,
+    "ExceedHoldMoney1": 88888,
+    "ExceedOddsReduce1": 0.003,
+    "ExceedHoldMoney2": 88888,
+    "ExceedOddsReduce2": 0.003
+   },
+   {
+    "SubCompanyId": 2141,
+    "ItemType": 2,
+    "ItemValue": 2011,
+    "HoldMoney": 25555,
+    "OddsReduce": 0.03,
+    "OddsMin": 9.01,
+    "ExceedHoldMoney1": 25555,
+    "ExceedOddsReduce1": 0.03,
+    "ExceedHoldMoney2": 25555,
+    "ExceedOddsReduce2": 0.03
+   },
+   {
+    "SubCompanyId": 2141,
+    "ItemType": 2,
+    "ItemValue": 2021,
+    "HoldMoney": 25555,
+    "OddsReduce": 0.03,
+    "OddsMin": 9.01,
+    "ExceedHoldMoney1": 25555,
+    "ExceedOddsReduce1": 0.03,
+    "ExceedHoldMoney2": 25555,
+    "ExceedOddsReduce2": 0.03
+   },
+   {
+    "SubCompanyId": 2141,
+    "ItemType": 2,
+    "ItemValue": 2031,
+    "HoldMoney": 25555,
+    "OddsReduce": 0.03,
+    "OddsMin": 9.01,
+    "ExceedHoldMoney1": 25555,
+    "ExceedOddsReduce1": 0.03,
+    "ExceedHoldMoney2": 25555,
+    "ExceedOddsReduce2": 0.03
+   },
+   {
+    "SubCompanyId": 2141,
+    "ItemType": 2,
+    "ItemValue": 2041,
+    "HoldMoney": 25555,
+    "OddsReduce": 0.03,
+    "OddsMin": 9.01,
+    "ExceedHoldMoney1": 25555,
+    "ExceedOddsReduce1": 0.03,
+    "ExceedHoldMoney2": 25555,
+    "ExceedOddsReduce2": 0.03
+   },
+   {
+    "SubCompanyId": 2141,
+    "ItemType": 2,
+    "ItemValue": 2051,
+    "HoldMoney": 25555,
+    "OddsReduce": 0.03,
+    "OddsMin": 9.01,
+    "ExceedHoldMoney1": 25555,
+    "ExceedOddsReduce1": 0.03,
+    "ExceedHoldMoney2": 25555,
+    "ExceedOddsReduce2": 0.03
+   },
+   {
+    "SubCompanyId": 2141,
+    "ItemType": 2,
+    "ItemValue": 2061,
+    "HoldMoney": 25555,
+    "OddsReduce": 0.03,
+    "OddsMin": 9.01,
+    "ExceedHoldMoney1": 25555,
+    "ExceedOddsReduce1": 0.03,
+    "ExceedHoldMoney2": 25555,
+    "ExceedOddsReduce2": 0.03
+   },
+   {
+    "SubCompanyId": 2141,
+    "ItemType": 2,
+    "ItemValue": 2071,
+    "HoldMoney": 25555,
+    "OddsReduce": 0.03,
+    "OddsMin": 9.01,
+    "ExceedHoldMoney1": 25555,
+    "ExceedOddsReduce1": 0.03,
+    "ExceedHoldMoney2": 25555,
+    "ExceedOddsReduce2": 0.03
+   },
+   {
+    "SubCompanyId": 2141,
+    "ItemType": 2,
+    "ItemValue": 2081,
+    "HoldMoney": 25555,
+    "OddsReduce": 0.03,
+    "OddsMin": 9.01,
+    "ExceedHoldMoney1": 25555,
+    "ExceedOddsReduce1": 0.03,
+    "ExceedHoldMoney2": 25555,
+    "ExceedOddsReduce2": 0.03
+   },
+   {
+    "SubCompanyId": 2141,
+    "ItemType": 2,
+    "ItemValue": 2091,
+    "HoldMoney": 25555,
+    "OddsReduce": 0.03,
+    "OddsMin": 9.01,
+    "ExceedHoldMoney1": 25555,
+    "ExceedOddsReduce1": 0.03,
+    "ExceedHoldMoney2": 25555,
+    "ExceedOddsReduce2": 0.03
+   },
+   {
+    "SubCompanyId": 2141,
+    "ItemType": 2,
+    "ItemValue": 2101,
+    "HoldMoney": 25555,
+    "OddsReduce": 0.03,
+    "OddsMin": 9.01,
+    "ExceedHoldMoney1": 25555,
+    "ExceedOddsReduce1": 0.03,
+    "ExceedHoldMoney2": 25555,
+    "ExceedOddsReduce2": 0.03
+   },
+   {
+    "SubCompanyId": 2141,
+    "ItemType": 2,
+    "ItemValue": 20121,
+    "HoldMoney": 88888,
+    "OddsReduce": 0.003,
+    "OddsMin": 1.76,
+    "ExceedHoldMoney1": 88888,
+    "ExceedOddsReduce1": 0.003,
+    "ExceedHoldMoney2": 88888,
+    "ExceedOddsReduce2": 0.003
+   },
+   {
+    "SubCompanyId": 2141,
+    "ItemType": 2,
+    "ItemValue": 20122,
+    "HoldMoney": 88888,
+    "OddsReduce": 0.003,
+    "OddsMin": 1.76,
+    "ExceedHoldMoney1": 88888,
+    "ExceedOddsReduce1": 0.003,
+    "ExceedHoldMoney2": 88888,
+    "ExceedOddsReduce2": 0.003
+   }
+  ],
+  "IsRelativeDrop": false,
+  "RelativeDropMultiple": 0,
+  "SyncGameList": [
+   {
+    "GameId": 2002,
+    "GameName": "英国极速赛车",
+    "GameType": 1
+   },
+   {
+    "GameId": 2003,
+    "GameName": "英国飞艇",
+    "GameType": 1
+   }
+  ]
+ },
+ "Status": 1
+}

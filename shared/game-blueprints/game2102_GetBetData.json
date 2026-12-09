@@ -1,0 +1,1585 @@
+{
+  "Data": {
+  "PeriodNo": 20261207255,
+  "ActualCloseTime": 114.0,
+  "CloseTime": 141.0,
+  "IsPaused": 0,
+  "IsMultipleBet": 1,
+  "TodayProfit": 0,
+  "PrevPeriodNo": 20261207254,
+  "PrevDrawNumbers": [
+    1,
+    7,
+    6,
+    8,
+    2
+  ],
+  "SumValue": 24,
+  "FantanSum": 0,
+  "FantanCode": 0,
+  "OddsDatas": [
+    {
+      "MarketTypeId": 1002,
+      "BetNo": 100201,
+      "Odds": 1.9827,
+      "IsPaused": 0
+    },
+    {
+      "MarketTypeId": 1002,
+      "BetNo": 100202,
+      "Odds": 1.9827,
+      "IsPaused": 0
+    },
+    {
+      "MarketTypeId": 1003,
+      "BetNo": 100301,
+      "Odds": 1.9827,
+      "IsPaused": 0
+    },
+    {
+      "MarketTypeId": 1003,
+      "BetNo": 100302,
+      "Odds": 1.9827,
+      "IsPaused": 0
+    },
+    {
+      "MarketTypeId": 1011,
+      "BetNo": 101100,
+      "Odds": 9.9135,
+      "IsPaused": 0
+    },
+    {
+      "MarketTypeId": 1011,
+      "BetNo": 101101,
+      "Odds": 9.9135,
+      "IsPaused": 0
+    },
+    {
+      "MarketTypeId": 1011,
+      "BetNo": 101102,
+      "Odds": 9.9135,
+      "IsPaused": 0
+    },
+    {
+      "MarketTypeId": 1011,
+      "BetNo": 101103,
+      "Odds": 9.9135,
+      "IsPaused": 0
+    },
+    {
+      "MarketTypeId": 1011,
+      "BetNo": 101104,
+      "Odds": 9.9135,
+      "IsPaused": 0
+    },
+    {
+      "MarketTypeId": 1011,
+      "BetNo": 101105,
+      "Odds": 9.9135,
+      "IsPaused": 0
+    },
+    {
+      "MarketTypeId": 1011,
+      "BetNo": 101106,
+      "Odds": 9.9135,
+      "IsPaused": 0
+    },
+    {
+      "MarketTypeId": 1011,
+      "BetNo": 101107,
+      "Odds": 9.9135,
+      "IsPaused": 0
+    },
+    {
+      "MarketTypeId": 1011,
+      "BetNo": 101108,
+      "Odds": 9.9135,
+      "IsPaused": 0
+    },
+    {
+      "MarketTypeId": 1011,
+      "BetNo": 101109,
+      "Odds": 9.9135,
+      "IsPaused": 0
+    },
+    {
+      "MarketTypeId": 1012,
+      "BetNo": 101201,
+      "Odds": 1.9827,
+      "IsPaused": 0
+    },
+    {
+      "MarketTypeId": 1012,
+      "BetNo": 101202,
+      "Odds": 1.9827,
+      "IsPaused": 0
+    },
+    {
+      "MarketTypeId": 1013,
+      "BetNo": 101301,
+      "Odds": 1.9827,
+      "IsPaused": 0
+    },
+    {
+      "MarketTypeId": 1013,
+      "BetNo": 101302,
+      "Odds": 1.9827,
+      "IsPaused": 0
+    },
+    {
+      "MarketTypeId": 1014,
+      "BetNo": 101401,
+      "Odds": 1.9827,
+      "IsPaused": 0
+    },
+    {
+      "MarketTypeId": 1014,
+      "BetNo": 101402,
+      "Odds": 1.9827,
+      "IsPaused": 0
+    },
+    {
+      "MarketTypeId": 1014,
+      "BetNo": 101403,
+      "Odds": 9.004,
+      "IsPaused": 0
+    },
+    {
+      "MarketTypeId": 1021,
+      "BetNo": 102100,
+      "Odds": 9.9135,
+      "IsPaused": 0
+    },
+    {
+      "MarketTypeId": 1021,
+      "BetNo": 102101,
+      "Odds": 9.9135,
+      "IsPaused": 0
+    },
+    {
+      "MarketTypeId": 1021,
+      "BetNo": 102102,
+      "Odds": 9.9135,
+      "IsPaused": 0
+    },
+    {
+      "MarketTypeId": 1021,
+      "BetNo": 102103,
+      "Odds": 9.9135,
+      "IsPaused": 0
+    },
+    {
+      "MarketTypeId": 1021,
+      "BetNo": 102104,
+      "Odds": 9.9135,
+      "IsPaused": 0
+    },
+    {
+      "MarketTypeId": 1021,
+      "BetNo": 102105,
+      "Odds": 9.9135,
+      "IsPaused": 0
+    },
+    {
+      "MarketTypeId": 1021,
+      "BetNo": 102106,
+      "Odds": 9.9135,
+      "IsPaused": 0
+    },
+    {
+      "MarketTypeId": 1021,
+      "BetNo": 102107,
+      "Odds": 9.9135,
+      "IsPaused": 0
+    },
+    {
+      "MarketTypeId": 1021,
+      "BetNo": 102108,
+      "Odds": 9.9135,
+      "IsPaused": 0
+    },
+    {
+      "MarketTypeId": 1021,
+      "BetNo": 102109,
+      "Odds": 9.9135,
+      "IsPaused": 0
+    },
+    {
+      "MarketTypeId": 1022,
+      "BetNo": 102201,
+      "Odds": 1.9827,
+      "IsPaused": 0
+    },
+    {
+      "MarketTypeId": 1022,
+      "BetNo": 102202,
+      "Odds": 1.9827,
+      "IsPaused": 0
+    },
+    {
+      "MarketTypeId": 1023,
+      "BetNo": 102301,
+      "Odds": 1.9827,
+      "IsPaused": 0
+    },
+    {
+      "MarketTypeId": 1023,
+      "BetNo": 102302,
+      "Odds": 1.9827,
+      "IsPaused": 0
+    },
+    {
+      "MarketTypeId": 1031,
+      "BetNo": 103100,
+      "Odds": 9.9135,
+      "IsPaused": 0
+    },
+    {
+      "MarketTypeId": 1031,
+      "BetNo": 103101,
+      "Odds": 9.9135,
+      "IsPaused": 0
+    },
+    {
+      "MarketTypeId": 1031,
+      "BetNo": 103102,
+      "Odds": 9.9135,
+      "IsPaused": 0
+    },
+    {
+      "MarketTypeId": 1031,
+      "BetNo": 103103,
+      "Odds": 9.9135,
+      "IsPaused": 0
+    },
+    {
+      "MarketTypeId": 1031,
+      "BetNo": 103104,
+      "Odds": 9.9135,
+      "IsPaused": 0
+    },
+    {
+      "MarketTypeId": 1031,
+      "BetNo": 103105,
+      "Odds": 9.9135,
+      "IsPaused": 0
+    },
+    {
+      "MarketTypeId": 1031,
+      "BetNo": 103106,
+      "Odds": 9.9135,
+      "IsPaused": 0
+    },
+    {
+      "MarketTypeId": 1031,
+      "BetNo": 103107,
+      "Odds": 9.9135,
+      "IsPaused": 0
+    },
+    {
+      "MarketTypeId": 1031,
+      "BetNo": 103108,
+      "Odds": 9.9135,
+      "IsPaused": 0
+    },
+    {
+      "MarketTypeId": 1031,
+      "BetNo": 103109,
+      "Odds": 9.9135,
+      "IsPaused": 0
+    },
+    {
+      "MarketTypeId": 1032,
+      "BetNo": 103201,
+      "Odds": 1.9827,
+      "IsPaused": 0
+    },
+    {
+      "MarketTypeId": 1032,
+      "BetNo": 103202,
+      "Odds": 1.9827,
+      "IsPaused": 0
+    },
+    {
+      "MarketTypeId": 1033,
+      "BetNo": 103301,
+      "Odds": 1.9827,
+      "IsPaused": 0
+    },
+    {
+      "MarketTypeId": 1033,
+      "BetNo": 103302,
+      "Odds": 1.9827,
+      "IsPaused": 0
+    },
+    {
+      "MarketTypeId": 1041,
+      "BetNo": 104100,
+      "Odds": 9.9135,
+      "IsPaused": 0
+    },
+    {
+      "MarketTypeId": 1041,
+      "BetNo": 104101,
+      "Odds": 9.9135,
+      "IsPaused": 0
+    },
+    {
+      "MarketTypeId": 1041,
+      "BetNo": 104102,
+      "Odds": 9.9135,
+      "IsPaused": 0
+    },
+    {
+      "MarketTypeId": 1041,
+      "BetNo": 104103,
+      "Odds": 9.9135,
+      "IsPaused": 0
+    },
+    {
+      "MarketTypeId": 1041,
+      "BetNo": 104104,
+      "Odds": 9.9135,
+      "IsPaused": 0
+    },
+    {
+      "MarketTypeId": 1041,
+      "BetNo": 104105,
+      "Odds": 9.9135,
+      "IsPaused": 0
+    },
+    {
+      "MarketTypeId": 1041,
+      "BetNo": 104106,
+      "Odds": 9.9135,
+      "IsPaused": 0
+    },
+    {
+      "MarketTypeId": 1041,
+      "BetNo": 104107,
+      "Odds": 9.9135,
+      "IsPaused": 0
+    },
+    {
+      "MarketTypeId": 1041,
+      "BetNo": 104108,
+      "Odds": 9.9135,
+      "IsPaused": 0
+    },
+    {
+      "MarketTypeId": 1041,
+      "BetNo": 104109,
+      "Odds": 9.9135,
+      "IsPaused": 0
+    },
+    {
+      "MarketTypeId": 1042,
+      "BetNo": 104201,
+      "Odds": 1.9827,
+      "IsPaused": 0
+    },
+    {
+      "MarketTypeId": 1042,
+      "BetNo": 104202,
+      "Odds": 1.9827,
+      "IsPaused": 0
+    },
+    {
+      "MarketTypeId": 1043,
+      "BetNo": 104301,
+      "Odds": 1.9827,
+      "IsPaused": 0
+    },
+    {
+      "MarketTypeId": 1043,
+      "BetNo": 104302,
+      "Odds": 1.9827,
+      "IsPaused": 0
+    },
+    {
+      "MarketTypeId": 1051,
+      "BetNo": 105100,
+      "Odds": 9.9135,
+      "IsPaused": 0
+    },
+    {
+      "MarketTypeId": 1051,
+      "BetNo": 105101,
+      "Odds": 9.9135,
+      "IsPaused": 0
+    },
+    {
+      "MarketTypeId": 1051,
+      "BetNo": 105102,
+      "Odds": 9.9135,
+      "IsPaused": 0
+    },
+    {
+      "MarketTypeId": 1051,
+      "BetNo": 105103,
+      "Odds": 9.9135,
+      "IsPaused": 0
+    },
+    {
+      "MarketTypeId": 1051,
+      "BetNo": 105104,
+      "Odds": 9.9135,
+      "IsPaused": 0
+    },
+    {
+      "MarketTypeId": 1051,
+      "BetNo": 105105,
+      "Odds": 9.9135,
+      "IsPaused": 0
+    },
+    {
+      "MarketTypeId": 1051,
+      "BetNo": 105106,
+      "Odds": 9.9135,
+      "IsPaused": 0
+    },
+    {
+      "MarketTypeId": 1051,
+      "BetNo": 105107,
+      "Odds": 9.9135,
+      "IsPaused": 0
+    },
+    {
+      "MarketTypeId": 1051,
+      "BetNo": 105108,
+      "Odds": 9.9135,
+      "IsPaused": 0
+    },
+    {
+      "MarketTypeId": 1051,
+      "BetNo": 105109,
+      "Odds": 9.9135,
+      "IsPaused": 0
+    },
+    {
+      "MarketTypeId": 1052,
+      "BetNo": 105201,
+      "Odds": 1.9827,
+      "IsPaused": 0
+    },
+    {
+      "MarketTypeId": 1052,
+      "BetNo": 105202,
+      "Odds": 1.9827,
+      "IsPaused": 0
+    },
+    {
+      "MarketTypeId": 1053,
+      "BetNo": 105301,
+      "Odds": 1.9827,
+      "IsPaused": 0
+    },
+    {
+      "MarketTypeId": 1053,
+      "BetNo": 105302,
+      "Odds": 1.9827,
+      "IsPaused": 0
+    },
+    {
+      "MarketTypeId": 1125,
+      "BetNo": 112501,
+      "Odds": 69.14,
+      "IsPaused": 0
+    },
+    {
+      "MarketTypeId": 1125,
+      "BetNo": 112502,
+      "Odds": 13.345,
+      "IsPaused": 0
+    },
+    {
+      "MarketTypeId": 1125,
+      "BetNo": 112503,
+      "Odds": 2.867,
+      "IsPaused": 0
+    },
+    {
+      "MarketTypeId": 1125,
+      "BetNo": 112504,
+      "Odds": 2.071,
+      "IsPaused": 0
+    },
+    {
+      "MarketTypeId": 1125,
+      "BetNo": 112505,
+      "Odds": 2.624,
+      "IsPaused": 0
+    },
+    {
+      "MarketTypeId": 1135,
+      "BetNo": 113501,
+      "Odds": 69.14,
+      "IsPaused": 0
+    },
+    {
+      "MarketTypeId": 1135,
+      "BetNo": 113502,
+      "Odds": 13.345,
+      "IsPaused": 0
+    },
+    {
+      "MarketTypeId": 1135,
+      "BetNo": 113503,
+      "Odds": 2.867,
+      "IsPaused": 0
+    },
+    {
+      "MarketTypeId": 1135,
+      "BetNo": 113504,
+      "Odds": 2.071,
+      "IsPaused": 0
+    },
+    {
+      "MarketTypeId": 1135,
+      "BetNo": 113505,
+      "Odds": 2.624,
+      "IsPaused": 0
+    },
+    {
+      "MarketTypeId": 1145,
+      "BetNo": 114501,
+      "Odds": 69.14,
+      "IsPaused": 0
+    },
+    {
+      "MarketTypeId": 1145,
+      "BetNo": 114502,
+      "Odds": 13.345,
+      "IsPaused": 0
+    },
+    {
+      "MarketTypeId": 1145,
+      "BetNo": 114503,
+      "Odds": 2.867,
+      "IsPaused": 0
+    },
+    {
+      "MarketTypeId": 1145,
+      "BetNo": 114504,
+      "Odds": 2.071,
+      "IsPaused": 0
+    },
+    {
+      "MarketTypeId": 1145,
+      "BetNo": 114505,
+      "Odds": 2.624,
+      "IsPaused": 0
+    }
+  ],
+  "RecentDraws": [
+    {
+      "PeriodNo": 20261207254,
+      "PeriodLogicDay": 20261207,
+      "OpenTime": "2026-12-07 12:39:10",
+      "ActualOpenTime": "2026-12-07 12:39:10",
+      "CloseTime": "2026-12-07 12:41:43",
+      "ActualCloseTime": "2026-12-07 12:41:43",
+      "DrawTime": "2026-12-07 12:42:10",
+      "ActualDrawTime": "2026-12-07 12:42:14",
+      "PeriodStatus": 4,
+      "EnabledStatus": 1,
+      "GroupNo": 2,
+      "Ball1": 1,
+      "Ball2": 7,
+      "Ball3": 6,
+      "Ball4": 8,
+      "Ball5": 2,
+      "SumValue": 24,
+      "BigSmall": "总大",
+      "SingleDouble": "总双",
+      "DragonTiger": "虎",
+      "FrontThree": "半顺",
+      "MiddleThree": "顺子",
+      "BackThree": "杂六",
+      "FantanSum": 0,
+      "FantanCode": 0,
+      "SeBo": 1,
+      "SiJi": "春",
+      "WuXing": "土",
+      "BetCount": 1539,
+      "CompanyProfit": 0,
+      "DrawCount": 1,
+      "SettlementElapsed": 313,
+      "DrawSource": 1,
+      "NextGroupNo": 1,
+      "MemberId": 0,
+      "CompanyPeriodNo": 0,
+      "PeriodStatusStr": "已结算"
+    },
+    {
+      "PeriodNo": 20261207253,
+      "PeriodLogicDay": 20261207,
+      "OpenTime": "2026-12-07 12:36:10",
+      "ActualOpenTime": "2026-12-07 12:36:10",
+      "CloseTime": "2026-12-07 12:38:43",
+      "ActualCloseTime": "2026-12-07 12:38:43",
+      "DrawTime": "2026-12-07 12:39:10",
+      "ActualDrawTime": "2026-12-07 12:39:14",
+      "PeriodStatus": 4,
+      "EnabledStatus": 1,
+      "GroupNo": 1,
+      "Ball1": 7,
+      "Ball2": 9,
+      "Ball3": 5,
+      "Ball4": 6,
+      "Ball5": 1,
+      "SumValue": 28,
+      "BigSmall": "总大",
+      "SingleDouble": "总双",
+      "DragonTiger": "龙",
+      "FrontThree": "杂六",
+      "MiddleThree": "半顺",
+      "BackThree": "半顺",
+      "FantanSum": 0,
+      "FantanCode": 0,
+      "SeBo": 2,
+      "SiJi": "春",
+      "WuXing": "火",
+      "BetCount": 1630,
+      "CompanyProfit": 0,
+      "DrawCount": 1,
+      "SettlementElapsed": 658,
+      "DrawSource": 1,
+      "NextGroupNo": 2,
+      "MemberId": 0,
+      "CompanyPeriodNo": 0,
+      "PeriodStatusStr": "已结算"
+    },
+    {
+      "PeriodNo": 20261207252,
+      "PeriodLogicDay": 20261207,
+      "OpenTime": "2026-12-07 12:33:10",
+      "ActualOpenTime": "2026-12-07 12:33:10",
+      "CloseTime": "2026-12-07 12:35:43",
+      "ActualCloseTime": "2026-12-07 12:35:43",
+      "DrawTime": "2026-12-07 12:36:10",
+      "ActualDrawTime": "2026-12-07 12:36:14",
+      "PeriodStatus": 4,
+      "EnabledStatus": 1,
+      "GroupNo": 2,
+      "Ball1": 0,
+      "Ball2": 5,
+      "Ball3": 4,
+      "Ball4": 6,
+      "Ball5": 0,
+      "SumValue": 15,
+      "BigSmall": "总小",
+      "SingleDouble": "总单",
+      "DragonTiger": "和",
+      "FrontThree": "半顺",
+      "MiddleThree": "顺子",
+      "BackThree": "杂六",
+      "FantanSum": 0,
+      "FantanCode": 0,
+      "SeBo": 1,
+      "SiJi": "冬",
+      "WuXing": "金",
+      "BetCount": 1764,
+      "CompanyProfit": 0,
+      "DrawCount": 1,
+      "SettlementElapsed": 275,
+      "DrawSource": 1,
+      "NextGroupNo": 1,
+      "MemberId": 0,
+      "CompanyPeriodNo": 0,
+      "PeriodStatusStr": "已结算"
+    },
+    {
+      "PeriodNo": 20261207251,
+      "PeriodLogicDay": 20261207,
+      "OpenTime": "2026-12-07 12:30:10",
+      "ActualOpenTime": "2026-12-07 12:30:10",
+      "CloseTime": "2026-12-07 12:32:43",
+      "ActualCloseTime": "2026-12-07 12:32:43",
+      "DrawTime": "2026-12-07 12:33:10",
+      "ActualDrawTime": "2026-12-07 12:33:14",
+      "PeriodStatus": 4,
+      "EnabledStatus": 1,
+      "GroupNo": 1,
+      "Ball1": 4,
+      "Ball2": 3,
+      "Ball3": 4,
+      "Ball4": 7,
+      "Ball5": 1,
+      "SumValue": 19,
+      "BigSmall": "总小",
+      "SingleDouble": "总单",
+      "DragonTiger": "龙",
+      "FrontThree": "对子",
+      "MiddleThree": "半顺",
+      "BackThree": "杂六",
+      "FantanSum": 0,
+      "FantanCode": 0,
+      "SeBo": 2,
+      "SiJi": "冬",
+      "WuXing": "土",
+      "BetCount": 1688,
+      "CompanyProfit": 0,
+      "DrawCount": 1,
+      "SettlementElapsed": 624,
+      "DrawSource": 1,
+      "NextGroupNo": 2,
+      "MemberId": 0,
+      "CompanyPeriodNo": 0,
+      "PeriodStatusStr": "已结算"
+    },
+    {
+      "PeriodNo": 20261207250,
+      "PeriodLogicDay": 20261207,
+      "OpenTime": "2026-12-07 12:27:10",
+      "ActualOpenTime": "2026-12-07 12:27:10",
+      "CloseTime": "2026-12-07 12:29:43",
+      "ActualCloseTime": "2026-12-07 12:29:43",
+      "DrawTime": "2026-12-07 12:30:10",
+      "ActualDrawTime": "2026-12-07 12:30:15",
+      "PeriodStatus": 4,
+      "EnabledStatus": 1,
+      "GroupNo": 2,
+      "Ball1": 0,
+      "Ball2": 9,
+      "Ball3": 3,
+      "Ball4": 0,
+      "Ball5": 1,
+      "SumValue": 13,
+      "BigSmall": "总小",
+      "SingleDouble": "总单",
+      "DragonTiger": "虎",
+      "FrontThree": "半顺",
+      "MiddleThree": "半顺",
+      "BackThree": "半顺",
+      "FantanSum": 0,
+      "FantanCode": 0,
+      "SeBo": 2,
+      "SiJi": "夏",
+      "WuXing": "火",
+      "BetCount": 1538,
+      "CompanyProfit": 0,
+      "DrawCount": 1,
+      "SettlementElapsed": 266,
+      "DrawSource": 1,
+      "NextGroupNo": 1,
+      "MemberId": 0,
+      "CompanyPeriodNo": 0,
+      "PeriodStatusStr": "已结算"
+    }
+  ],
+  "HistoryStats": [
+    {
+      "MarketTypeId": "1011",
+      "StatHistoryData": [
+        "1",
+        "7",
+        "0",
+        "4",
+        "0",
+        "5",
+        "9<br>9",
+        "8",
+        "4",
+        "9",
+        "1",
+        "9",
+        "6",
+        "4",
+        "9",
+        "4",
+        "1",
+        "7",
+        "2<br>2",
+        "4",
+        "5",
+        "6",
+        "4",
+        "2",
+        "3"
+      ]
+    },
+    {
+      "MarketTypeId": "1013",
+      "StatHistoryData": [
+        "单<br>单",
+        "双<br>双<br>双",
+        "单<br>单<br>单",
+        "双<br>双",
+        "单<br>单<br>单",
+        "双<br>双",
+        "单",
+        "双",
+        "单<br>单",
+        "双<br>双<br>双",
+        "单",
+        "双<br>双<br>双",
+        "单",
+        "双",
+        "单",
+        "双<br>双<br>双<br>双",
+        "单",
+        "双<br>双",
+        "单",
+        "双",
+        "单<br>单",
+        "双<br>双<br>双<br>双",
+        "单",
+        "双<br>双",
+        "单<br>单"
+      ]
+    },
+    {
+      "MarketTypeId": "1012",
+      "StatHistoryData": [
+        "小",
+        "大",
+        "小<br>小<br>小",
+        "大<br>大<br>大<br>大",
+        "小",
+        "大",
+        "小",
+        "大<br>大",
+        "小",
+        "大",
+        "小<br>小",
+        "大",
+        "小<br>小<br>小",
+        "大<br>大",
+        "小<br>小<br>小",
+        "大",
+        "小<br>小",
+        "大",
+        "小",
+        "大<br>大<br>大",
+        "小<br>小<br>小",
+        "大<br>大<br>大<br>大<br>大",
+        "小<br>小<br>小<br>小<br>小<br>小<br>小<br>小",
+        "大<br>大<br>大",
+        "小"
+      ]
+    },
+    {
+      "MarketTypeId": "1021",
+      "StatHistoryData": [
+        "7",
+        "9",
+        "5",
+        "3",
+        "9",
+        "3",
+        "6",
+        "1",
+        "6<br>6",
+        "5",
+        "1",
+        "6<br>6",
+        "0",
+        "3<br>3",
+        "2",
+        "8",
+        "1",
+        "5",
+        "3",
+        "7",
+        "4",
+        "9",
+        "8",
+        "4",
+        "9"
+      ]
+    },
+    {
+      "MarketTypeId": "1023",
+      "StatHistoryData": [
+        "单<br>单<br>单<br>单<br>单<br>单",
+        "双",
+        "单",
+        "双<br>双",
+        "单<br>单",
+        "双<br>双<br>双",
+        "单<br>单",
+        "双<br>双",
+        "单<br>单<br>单<br>单",
+        "双",
+        "单",
+        "双<br>双",
+        "单",
+        "双<br>双<br>双",
+        "单<br>单<br>单<br>单",
+        "双",
+        "单<br>单",
+        "双<br>双",
+        "单",
+        "双",
+        "单",
+        "双",
+        "单",
+        "双<br>双",
+        "单"
+      ]
+    },
+    {
+      "MarketTypeId": "1022",
+      "StatHistoryData": [
+        "大<br>大<br>大",
+        "小",
+        "大",
+        "小",
+        "大",
+        "小",
+        "大<br>大<br>大",
+        "小",
+        "大<br>大",
+        "小<br>小<br>小<br>小",
+        "大",
+        "小",
+        "大",
+        "小",
+        "大",
+        "小",
+        "大<br>大",
+        "小",
+        "大",
+        "小<br>小",
+        "大",
+        "小",
+        "大",
+        "小",
+        "大"
+      ]
+    },
+    {
+      "MarketTypeId": "1031",
+      "StatHistoryData": [
+        "6",
+        "5",
+        "4<br>4",
+        "3",
+        "0",
+        "9",
+        "2<br>2",
+        "0",
+        "8",
+        "5<br>5",
+        "2",
+        "7",
+        "0<br>0",
+        "3",
+        "5",
+        "4<br>4",
+        "1",
+        "0<br>0",
+        "8",
+        "9",
+        "5",
+        "8",
+        "6",
+        "9",
+        "4"
+      ]
+    },
+    {
+      "MarketTypeId": "1033",
+      "StatHistoryData": [
+        "双",
+        "单",
+        "双<br>双",
+        "单",
+        "双",
+        "单",
+        "双<br>双<br>双<br>双",
+        "单<br>单",
+        "双",
+        "单",
+        "双<br>双",
+        "单<br>单",
+        "双<br>双",
+        "单",
+        "双<br>双<br>双",
+        "单<br>单",
+        "双<br>双",
+        "单",
+        "双",
+        "单<br>单",
+        "双<br>双",
+        "单<br>单",
+        "双<br>双",
+        "单<br>单",
+        "双"
+      ]
+    },
+    {
+      "MarketTypeId": "1032",
+      "StatHistoryData": [
+        "大<br>大",
+        "小<br>小<br>小<br>小",
+        "大",
+        "小<br>小<br>小",
+        "大<br>大<br>大",
+        "小",
+        "大",
+        "小<br>小<br>小",
+        "大",
+        "小<br>小<br>小<br>小<br>小",
+        "大<br>大<br>大<br>大<br>大<br>大",
+        "小",
+        "大",
+        "小",
+        "大",
+        "小",
+        "大<br>大<br>大<br>大<br>大<br>大<br>大<br>大<br>大",
+        "小<br>小",
+        "大<br>大",
+        "小<br>小<br>小<br>小<br>小",
+        "大",
+        "小",
+        "大<br>大",
+        "小<br>小",
+        "大<br>大<br>大<br>大"
+      ]
+    },
+    {
+      "MarketTypeId": "1041",
+      "StatHistoryData": [
+        "8",
+        "6<br>6",
+        "7",
+        "0",
+        "8",
+        "3",
+        "5",
+        "7",
+        "1<br>1",
+        "5",
+        "9",
+        "5<br>5",
+        "6",
+        "1",
+        "6",
+        "2",
+        "0",
+        "8<br>8",
+        "9",
+        "5",
+        "3",
+        "8",
+        "7",
+        "6",
+        "5"
+      ]
+    },
+    {
+      "MarketTypeId": "1043",
+      "StatHistoryData": [
+        "双<br>双<br>双",
+        "单",
+        "双<br>双",
+        "单<br>单<br>单<br>单<br>单<br>单<br>单<br>单<br>单",
+        "双",
+        "单",
+        "双<br>双<br>双<br>双<br>双",
+        "单<br>单<br>单",
+        "双",
+        "单",
+        "双",
+        "单",
+        "双<br>双<br>双<br>双",
+        "单<br>单",
+        "双",
+        "单<br>单",
+        "双",
+        "单",
+        "双",
+        "单",
+        "双<br>双<br>双",
+        "单",
+        "双<br>双",
+        "单",
+        "双<br>双<br>双<br>双"
+      ]
+    },
+    {
+      "MarketTypeId": "1042",
+      "StatHistoryData": [
+        "大<br>大<br>大<br>大",
+        "小",
+        "大",
+        "小",
+        "大<br>大",
+        "小<br>小",
+        "大<br>大<br>大<br>大<br>大",
+        "小",
+        "大",
+        "小<br>小",
+        "大<br>大<br>大<br>大",
+        "小",
+        "大<br>大<br>大<br>大",
+        "小",
+        "大",
+        "小<br>小",
+        "大",
+        "小<br>小<br>小",
+        "大<br>大<br>大",
+        "小",
+        "大<br>大",
+        "小",
+        "大<br>大<br>大",
+        "小<br>小",
+        "大<br>大<br>大"
+      ]
+    },
+    {
+      "MarketTypeId": "1051",
+      "StatHistoryData": [
+        "2",
+        "1",
+        "0",
+        "1<br>1",
+        "6",
+        "9",
+        "8",
+        "5",
+        "1",
+        "3",
+        "8",
+        "5",
+        "3<br>3",
+        "0",
+        "3",
+        "2",
+        "6",
+        "2",
+        "0",
+        "9",
+        "3",
+        "8",
+        "4",
+        "9",
+        "8"
+      ]
+    },
+    {
+      "MarketTypeId": "1053",
+      "StatHistoryData": [
+        "双",
+        "单",
+        "双",
+        "单<br>单",
+        "双",
+        "单",
+        "双",
+        "单<br>单<br>单",
+        "双",
+        "单<br>单<br>单",
+        "双",
+        "单",
+        "双<br>双<br>双<br>双",
+        "单<br>单",
+        "双<br>双",
+        "单",
+        "双<br>双<br>双",
+        "单",
+        "双",
+        "单",
+        "双<br>双<br>双<br>双",
+        "单",
+        "双",
+        "单<br>单<br>单",
+        "双"
+      ]
+    },
+    {
+      "MarketTypeId": "1052",
+      "StatHistoryData": [
+        "小<br>小<br>小<br>小<br>小",
+        "大<br>大<br>大<br>大",
+        "小<br>小",
+        "大<br>大",
+        "小<br>小<br>小<br>小<br>小",
+        "大",
+        "小<br>小",
+        "大",
+        "小",
+        "大",
+        "小",
+        "大<br>大<br>大<br>大<br>大<br>大<br>大<br>大",
+        "小<br>小",
+        "大<br>大<br>大<br>大<br>大<br>大",
+        "小",
+        "大",
+        "小<br>小<br>小<br>小",
+        "大<br>大<br>大<br>大<br>大",
+        "小<br>小<br>小",
+        "大<br>大<br>大",
+        "小",
+        "大<br>大<br>大<br>大",
+        "小<br>小",
+        "大",
+        "小"
+      ]
+    },
+    {
+      "MarketTypeId": "1003",
+      "StatHistoryData": [
+        "双<br>双",
+        "单<br>单<br>单",
+        "双<br>双",
+        "单",
+        "双<br>双<br>双<br>双<br>双<br>双",
+        "单",
+        "双",
+        "单",
+        "双<br>双",
+        "单<br>单<br>单",
+        "双",
+        "单",
+        "双<br>双",
+        "单<br>单",
+        "双<br>双<br>双",
+        "单",
+        "双",
+        "单",
+        "双",
+        "单<br>单",
+        "双<br>双<br>双",
+        "单<br>单<br>单<br>单<br>单",
+        "双",
+        "单",
+        "双<br>双<br>双<br>双"
+      ]
+    },
+    {
+      "MarketTypeId": "1002",
+      "StatHistoryData": [
+        "大<br>大",
+        "小<br>小<br>小<br>小",
+        "大<br>大<br>大",
+        "小",
+        "大",
+        "小",
+        "大",
+        "小<br>小<br>小<br>小<br>小",
+        "大",
+        "小<br>小",
+        "大<br>大<br>大<br>大<br>大<br>大<br>大",
+        "小",
+        "大<br>大",
+        "小",
+        "大<br>大",
+        "小<br>小",
+        "大<br>大<br>大<br>大<br>大<br>大<br>大",
+        "小<br>小<br>小",
+        "大<br>大",
+        "小<br>小",
+        "大<br>大",
+        "小",
+        "大",
+        "小",
+        "大<br>大"
+      ]
+    },
+    {
+      "MarketTypeId": "1014",
+      "StatHistoryData": [
+        "虎",
+        "龙",
+        "和",
+        "龙",
+        "虎<br>虎",
+        "和",
+        "龙<br>龙<br>龙<br>龙",
+        "虎",
+        "龙<br>龙<br>龙<br>龙<br>龙",
+        "虎",
+        "龙",
+        "和",
+        "龙",
+        "虎",
+        "龙",
+        "虎",
+        "和",
+        "虎<br>虎",
+        "龙",
+        "虎<br>虎",
+        "龙",
+        "虎",
+        "和",
+        "龙<br>龙",
+        "虎<br>虎<br>虎"
+      ]
+    }
+  ],
+  "QuickSelects": [
+    {
+      "QuickSelectId": 1,
+      "Name": "1-5球大",
+      "IsSelected": 0,
+      "IsDefault": 1,
+      "IsFixedNo": 1,
+      "SortNo": 0
+    },
+    {
+      "QuickSelectId": 2,
+      "Name": "1-5球小",
+      "IsSelected": 0,
+      "IsDefault": 1,
+      "IsFixedNo": 1,
+      "SortNo": 0
+    },
+    {
+      "QuickSelectId": 3,
+      "Name": "1-5球单",
+      "IsSelected": 0,
+      "IsDefault": 1,
+      "IsFixedNo": 1,
+      "SortNo": 0
+    },
+    {
+      "QuickSelectId": 4,
+      "Name": "1-5球双",
+      "IsSelected": 0,
+      "IsDefault": 1,
+      "IsFixedNo": 1,
+      "SortNo": 0
+    },
+    {
+      "QuickSelectId": 11021,
+      "Name": "1-5球大小追同",
+      "IsSelected": 0,
+      "IsDefault": 1,
+      "IsFixedNo": 0,
+      "SortNo": 0
+    },
+    {
+      "QuickSelectId": 11022,
+      "Name": "1-5球大小追反",
+      "IsSelected": 0,
+      "IsDefault": 1,
+      "IsFixedNo": 0,
+      "SortNo": 0
+    },
+    {
+      "QuickSelectId": 11031,
+      "Name": "1-5球单双追同",
+      "IsSelected": 0,
+      "IsDefault": 1,
+      "IsFixedNo": 0,
+      "SortNo": 0
+    },
+    {
+      "QuickSelectId": 11032,
+      "Name": "1-5球单双追反",
+      "IsSelected": 0,
+      "IsDefault": 1,
+      "IsFixedNo": 0,
+      "SortNo": 0
+    },
+    {
+      "QuickSelectId": 13021,
+      "Name": "长龙>=2 追同",
+      "IsSelected": 0,
+      "IsDefault": 1,
+      "IsFixedNo": 0,
+      "SortNo": 0
+    },
+    {
+      "QuickSelectId": 13022,
+      "Name": "长龙>=2 追反",
+      "IsSelected": 0,
+      "IsDefault": 1,
+      "IsFixedNo": 0,
+      "SortNo": 0
+    }
+  ],
+  "DoubleDragons": [
+    {
+      "BetNo": 102301,
+      "Name": "第二球 单",
+      "CountNo": 6
+    },
+    {
+      "BetNo": 105202,
+      "Name": "第五球 小",
+      "CountNo": 5
+    },
+    {
+      "BetNo": 104201,
+      "Name": "第四球 大",
+      "CountNo": 4
+    },
+    {
+      "BetNo": 102201,
+      "Name": "第二球 大",
+      "CountNo": 3
+    },
+    {
+      "BetNo": 104302,
+      "Name": "第四球 双",
+      "CountNo": 3
+    },
+    {
+      "BetNo": 100201,
+      "Name": "总和 大",
+      "CountNo": 2
+    },
+    {
+      "BetNo": 100302,
+      "Name": "总和 双",
+      "CountNo": 2
+    },
+    {
+      "BetNo": 101301,
+      "Name": "第一球 单",
+      "CountNo": 2
+    },
+    {
+      "BetNo": 103201,
+      "Name": "第三球 大",
+      "CountNo": 2
+    }
+  ],
+  "ColdHotData": [
+    [
+      8,
+      9,
+      10,
+      6,
+      10,
+      4,
+      7,
+      6,
+      5,
+      9
+    ],
+    [
+      5,
+      11,
+      4,
+      8,
+      5,
+      9,
+      12,
+      5,
+      5,
+      10
+    ],
+    [
+      10,
+      5,
+      4,
+      3,
+      12,
+      10,
+      8,
+      3,
+      6,
+      13
+    ],
+    [
+      11,
+      5,
+      5,
+      5,
+      5,
+      12,
+      11,
+      4,
+      10,
+      6
+    ],
+    [
+      7,
+      6,
+      6,
+      8,
+      5,
+      10,
+      6,
+      6,
+      11,
+      9
+    ]
+  ],
+  "StatModel": [],
+  "SSCRecentData": [
+    {
+      "SumValue": 24,
+      "SiJi": "春",
+      "WuXing": "土"
+    },
+    {
+      "SumValue": 28,
+      "SiJi": "春",
+      "WuXing": "火"
+    },
+    {
+      "SumValue": 15,
+      "SiJi": "冬",
+      "WuXing": "金"
+    },
+    {
+      "SumValue": 19,
+      "SiJi": "冬",
+      "WuXing": "土"
+    },
+    {
+      "SumValue": 13,
+      "SiJi": "夏",
+      "WuXing": "火"
+    },
+    {
+      "SumValue": 22,
+      "SiJi": "秋",
+      "WuXing": "水"
+    },
+    {
+      "SumValue": 36,
+      "SiJi": "春",
+      "WuXing": "木"
+    },
+    {
+      "SumValue": 25,
+      "SiJi": "夏",
+      "WuXing": "金"
+    },
+    {
+      "SumValue": 28,
+      "SiJi": "春",
+      "WuXing": "火"
+    },
+    {
+      "SumValue": 12,
+      "SiJi": "春",
+      "WuXing": "水"
+    },
+    {
+      "SumValue": 26,
+      "SiJi": "秋",
+      "WuXing": "木"
+    },
+    {
+      "SumValue": 20,
+      "SiJi": "春",
+      "WuXing": "金"
+    },
+    {
+      "SumValue": 34,
+      "SiJi": "秋",
+      "WuXing": "土"
+    },
+    {
+      "SumValue": 22,
+      "SiJi": "秋",
+      "WuXing": "水"
+    },
+    {
+      "SumValue": 19,
+      "SiJi": "冬",
+      "WuXing": "土"
+    }
+  ],
+  "EnabledStatus": 1
+},
+  "Status": 1
+}

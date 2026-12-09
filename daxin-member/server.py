@@ -1,0 +1,595 @@
+#!/usr/bin/env python3
+"""大信后台前端 mock 服务器（纯 stdlib，无依赖）
+- 静态资源按原始路径服务：/Scripts /Styles /Images /Htmls，游戏端 /g/...，入口端 /e/...
+- 页面路由：入口安全码 -> 测速 -> 登录 -> 后台 shell -> 游戏 iframe
+- API mock：优先 mock/data/<路径>.json，没有则返回通用空成功结构
+"""
+import json
+import os
+import posixpath
+import re
+import sys as _sys
+_sys.path.insert(0, '/opt/workspaces/other-project/shared')
+try:
+    import sim
+except Exception:
+    sim = None
+import urllib.parse
+import threading
+import time
+import hmac
+import hashlib
+from http.server import ThreadingHTTPServer, SimpleHTTPRequestHandler
+
+ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'webroot')
+MOCK = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'mock')
+PORT = int(os.environ.get('PORT', '18082'))
+
+# 页面路由（精确路径 -> 页面文件）
+PAGE_ROUTES = {
+    '/': '_pages/entry.html',
+    '/App/TestSpeed': '_pages/testspeed.html',
+    '/Member/Login': '_pages/login.html',
+    '/Member/GetAgreement': '_pages/agreement.html',
+    '/Member/ChangeCustomAccount': '_pages/change_custom_account.html',
+    '/Member/BindOtp': '_pages/bind_otp.html',
+    '/App/Index': '_pages/index.html',
+    '/g/App/Index': '_pages/game_index.html',
+    '/g/App/Status': '_pages/game_status.html',
+    '/App/GetLatestDrawResult': '_pages/game_status.html',
+    '/g/App/GetLatestDrawResult': '_pages/game_status.html',
+    '/App/Rule': '_pages/rule.html',
+    '/H5/Member/Login': '_pages/h5/login.html',
+    '/H5/Member/GetAgreement': '_pages/h5/agreement.html',
+    '/H5/App/Index': '_pages/h5/index.html',
+}
+
+# API 前缀（这些路径一律走 mock JSON，而不是静态文件）
+API_PREFIXES = (
+    '/Member/', '/Notice/', '/Operator/', '/Report/', '/Games/', '/FollowBet/',
+    '/SubCompany/', '/SystemLog/', '/ProfitReport/', '/TradingBackendReport/',
+    '/Monitor/', '/Stat/', '/Setting', '/OddsLog/', '/DrawResult/', '/Result/',
+    '/Account/', '/Info/', '/SecurityInfo/', '/OddsChange/', '/Period/', '/App/GetPackageBets', '/App/GetStatus', '/App/Rule',
+    '/Bet/', '/WayBet/', '/App/Get', '/App/GetHistory', '/App/GetPersonalInfo', '/App/GetLatest',
+    '/H5/Member/', '/H5/App/', '/Company/',
+)
+# 但页面路径除外
+PAGE_PATHS = set(PAGE_ROUTES) | {'/App/TestSpeed', '/Member/Login', '/App/Index', '/g/App/Index', '/g/App/Status', '/H5/Member/Login', '/H5/Member/GetAgreement', '/H5/App/Index'}
+
+
+
+def bridge_session_cookie(member_id):
+    """签发给 Go 后端的短期 HMAC 会话桥；签名密钥只在服务端 env，不进前端 JS。"""
+    secret = os.environ.get('DAXIN_SESSION_BRIDGE_SECRET', '')
+    if not secret or not member_id:
+        return ''
+    expiry = int(time.time()) + 12 * 3600
+    payload = '%s.%s' % (member_id, expiry)
+    sig = hmac.new(secret.encode(), payload.encode(), hashlib.sha256).hexdigest()
+    return '%s.%s' % (payload, sig)
+
+GENERIC_OK = {'Status': 1, 'Data': {
+    'Details': [], 'Data': [], 'MemberList': [], 'OddsData': [], 'Datas': [],
+    'TotalStatData': [], 'ProxyList': [], 'DoubleDragon': [], 'DoubleDragonData': [],
+    'HandicapIds': [], 'SellCompanyNames': [], 'CompanyList': [],
+    'DataTime': '', 'IsPaused': False, 'PeriodId': 0, 'TotalSumMoney': 0,
+    'SumMoney': 0, 'TotalCount': 0, 'PageCount': 0,
+}}
+
+
+def is_api(path):
+    if path in PAGE_PATHS:
+        return False
+    p = path[2:] if path.startswith('/g/') else path
+    if not p.startswith('/'):
+        p = '/' + p
+    pl = p.lower()
+    return any(pl.startswith(x.lower()) for x in API_PREFIXES)
+
+
+class Handler(SimpleHTTPRequestHandler):
+    # 禁死一切外发：连接/图片/iframe 仅限同源，内联脚本与 eval 放行（前端框架需要）
+    CSP = "default-src 'self' 'unsafe-inline' 'unsafe-eval' data: blob:; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://ajax.aspnetcdn.com https://www.hinet.net https://www.baidu.com; connect-src 'self' data: blob:; img-src 'self' data: blob: https://www.baidu.com https://www.hinet.net; frame-src 'self'; child-src 'self'; frame-ancestors 'self'"
+
+    def end_headers(self):
+        self.send_header('Content-Security-Policy', self.CSP)
+        super().end_headers()
+
+    def __init__(self, *a, **kw):
+        super().__init__(*a, directory=ROOT, **kw)
+
+    def log_message(self, fmt, *args):
+        pass
+
+    # ---------- helpers ----------
+    def send_error(self, code, message=None, explain=None):
+        if code == 404:
+            with open('/opt/ops/tmp/mock-404.log', 'a') as f:
+                f.write('%s\n' % self.path)
+        super().send_error(code, message, explain)
+
+    def send_html(self, rel):
+        fp = os.path.join(ROOT, rel)
+        if not os.path.exists(fp):
+            self.send_error(404); return
+        data = open(fp, 'rb').read()
+        if rel in ('_pages/agreement.html', '_pages/h5/agreement.html') and sim:
+            try:
+                html = data.decode('utf-8')
+                rows = sim.notice_rows(3, 'member')
+                replacement = 'var latestNotices = %s;' % json.dumps(rows, ensure_ascii=False, indent=2)
+                html2 = re.sub(r'var\s+latestNotices\s*=\s*\[.*?\n\s*\];', replacement, html, count=1, flags=re.S)
+                data = html2.encode('utf-8')
+            except Exception:
+                pass
+        if rel in ('_pages/h5/login.html', '_pages/h5/agreement.html', '_pages/h5/index.html') and sim:
+            try:
+                html = data.decode('utf-8')
+                mid = self.current_member_cookie()
+                sid = sim.h5_session_id(mid, 0)
+                html = re.sub(r'\(S\([A-Za-z0-9]+\)\)', sid, html)
+                if rel == '_pages/h5/index.html':
+                    enabled_games = sim.h5_enabled_games()
+                    host_gid = self.host_game_id()
+                    if host_gid:
+                        enabled_games = sorted(enabled_games, key=lambda row: 0 if int(row.get('GameId') or 0) == host_gid else 1)
+                    games_json = json.dumps(enabled_games, ensure_ascii=False, separators=(',', ':'))
+                    html = re.sub(r'Global\.ENABLE_GAMES\s*=\s*\[.*?\];',
+                                  'Global.ENABLE_GAMES = %s;' % games_json, html, count=1, flags=re.S)
+                    html = re.sub(r'Global\.TOKEN\s*=\s*"[^"]*"',
+                                  'Global.TOKEN = "%s"' % sim.h5_session_token(mid), html, count=1)
+                data = html.encode('utf-8')
+            except Exception:
+                pass
+        self.send_response(200)
+        self.send_header('Content-Type', 'text/html; charset=utf-8')
+        self.send_header('Content-Length', str(len(data)))
+        self.send_header('Cache-Control', 'no-store')
+        self.end_headers()
+        self.wfile.write(data)
+
+    def send_h5_game(self, game_id):
+        try:
+            gid = int(game_id)
+        except Exception:
+            gid = 2001
+        if sim:
+            target = sim.h5_initial_redirect(self.current_member_cookie())
+            if target:
+                self.send_response(302)
+                self.send_header('Location', target)
+                self.end_headers()
+                return
+        fp = os.path.join(ROOT, '_pages', 'h5', 'game%d.html' % gid)
+        if not os.path.exists(fp):
+            self.send_error(404); return
+        data = open(fp, 'rb').read()
+        if sim:
+            try:
+                html = data.decode('utf-8')
+                html = re.sub(r'\(S\([A-Za-z0-9]+\)\)', sim.h5_session_id(self.current_member_cookie(), gid), html)
+                data = html.encode('utf-8')
+            except Exception:
+                pass
+        self.send_response(200)
+        self.send_header('Content-Type', 'text/html; charset=utf-8')
+        self.send_header('Content-Length', str(len(data)))
+        self.send_header('Cache-Control', 'no-store')
+        self.send_header('Set-Cookie', 'daxin_game_id=%s; Path=/; SameSite=Lax' % gid)
+        self.end_headers()
+        self.wfile.write(data)
+
+    def send_game_html(self, rel, game_id):
+        """按 GameId 输出对应游戏的原始骨架；不同类型不共用赛车模板。"""
+        if rel == '_pages/game_index.html':
+            rel2 = '_pages/games/game%d_index.html' % game_id
+            if os.path.exists(os.path.join(ROOT, rel2)):
+                rel = rel2
+        if rel == '_pages/game_status.html':
+            rel2 = '_pages/status/game%d.html' % game_id
+            if os.path.exists(os.path.join(ROOT, rel2)):
+                rel = rel2
+        fp = os.path.join(ROOT, rel)
+        if not os.path.exists(fp):
+            self.send_error(404); return
+        html = open(fp, encoding='utf-8', errors='replace').read()
+        if rel == '_pages/game_status.html':
+            cfg = sim.game_config(game_id) if sim else {'GameId': 2001, 'GameType': 1}
+            html = re.sub(r'GameId:\s*2001', 'GameId: %s' % cfg['GameId'], html, count=1)
+            html = re.sub(r'GameType:\s*1', 'GameType: %s' % cfg['GameType'], html, count=1)
+        data = html.encode('utf-8')
+        self.send_response(200)
+        self.send_header('Content-Type', 'text/html; charset=utf-8')
+        self.send_header('Content-Length', str(len(data)))
+        self.send_header('Cache-Control', 'no-store')
+        self.send_header('Set-Cookie', 'daxin_game_id=%s; Path=/; SameSite=Lax' % game_id)
+        self.end_headers()
+        self.wfile.write(data)
+
+    def host_game_id(self):
+        """hq 数字游戏子域（如 2103.hq888888.cc）自带游戏语境，优先级高于旧 cookie。"""
+        try:
+            first = (self.headers.get('Host', '').split(':')[0] or '').split('.')[0]
+            gid = int(first)
+            if sim and gid in sim.GAME_CONFIGS:
+                return gid
+        except Exception:
+            pass
+        return 0
+
+    def request_game_id(self, query):
+        """API 通常不带 GameId；本地用游戏 iframe 的 Referer/Host 恢复游戏上下文。"""
+        for key in ('GameId', 'gameid', 'gameId'):
+            v = query.get(key)
+            if isinstance(v, list) and v:
+                v = v[0]
+            try:
+                gid = int(v)
+                if sim and gid in sim.GAME_CONFIGS:
+                    return gid
+            except Exception:
+                pass
+        host_gid = self.host_game_id()
+        if host_gid:
+            return host_gid
+        ref = self.headers.get('Referer', '')
+        try:
+            rq = urllib.parse.parse_qs(urllib.parse.urlsplit(ref).query)
+            v = (rq.get('GameId') or rq.get('gameid') or [None])[0]
+            gid = int(v)
+            if sim and gid in sim.GAME_CONFIGS:
+                return gid
+        except Exception:
+            pass
+        try:
+            cookies = self.headers.get('Cookie', '')
+            for part in cookies.split(';'):
+                k, _, v = part.strip().partition('=')
+                if k == 'daxin_game_id':
+                    gid = int(v)
+                    if gid in (2001, 2002, 2003, 2102, 2103, 2202, 2203, 2300, 2301):
+                        return gid
+        except Exception:
+            pass
+        return 2001
+
+    def game_asset_path(self, path):
+        """按游戏类型分发 /g 核心包、模板、图片；缺文件才回退共享 /g。"""
+        if not path.startswith('/g/'):
+            return None
+        gid = self.request_game_id({})
+        cfg = sim.game_config(gid) if sim else {'GameType': 1}
+        typed = os.path.join(ROOT, 'game-assets', 'type%s' % cfg['GameType'], path[len('/g/'):])
+        if os.path.exists(typed):
+            return typed
+        return None
+
+    def send_file_bytes(self, fp):
+        ext = os.path.splitext(fp)[1].lower()
+        ctype = {
+            '.js': 'application/javascript; charset=utf-8',
+            '.css': 'text/css; charset=utf-8',
+            '.html': 'text/html; charset=utf-8',
+            '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg',
+            '.gif': 'image/gif', '.svg': 'image/svg+xml',
+        }.get(ext, 'application/octet-stream')
+        data = open(fp, 'rb').read()
+        if len(data) == 934:
+            import hashlib
+            if hashlib.sha256(data).hexdigest() == '80336972220ab12c30531bf3c2141dd7f03c4a39d3a342136cd735a6a0e19da1':
+                self.send_response(404)
+                self.send_header('Content-Type', 'text/html')
+                self.send_header('Content-Length', str(len(data)))
+                self.end_headers()
+                self.wfile.write(data)
+                return
+        self.send_response(200)
+        self.send_header('Content-Type', ctype)
+        self.send_header('Content-Length', str(len(data)))
+        self.send_header('Cache-Control', 'no-store')
+        self.end_headers()
+        self.wfile.write(data)
+
+    def send_json(self, obj, member_cookie=None):
+        data = json.dumps(obj, ensure_ascii=False).encode('utf-8')
+        self.send_response(200)
+        self.send_header('Content-Type', 'application/json; charset=utf-8')
+        self.send_header('Content-Length', str(len(data)))
+        self.send_header('Cache-Control', 'no-store')
+        if member_cookie:
+            self.send_header('Set-Cookie', 'daxin_agent_memberid=%s; Path=/; SameSite=Lax' % member_cookie)
+            bridge = bridge_session_cookie(member_cookie)
+            if bridge:
+                self.send_header('Set-Cookie', 'daxin_go_session=%s; Path=/; SameSite=Lax; HttpOnly' % bridge)
+        self.end_headers()
+        self.wfile.write(data)
+
+    def current_member_cookie(self):
+        try:
+            cookies = self.headers.get('Cookie', '')
+            for part in cookies.split(';'):
+                k, _, v = part.strip().partition('=')
+                if k == 'daxin_agent_memberid' and v.isdigit():
+                    return int(v)
+        except Exception:
+            pass
+        return 0
+
+    def mock_api(self, path, query, body):
+        p0 = path.rstrip('/')
+        if sim:
+            try:
+                import urllib.parse as _up
+                raw = body.decode('utf-8', 'ignore') if isinstance(body, bytes) else (body or '')
+                parsed = _up.parse_qs(raw) if raw else {}
+                sim_query = dict(query)
+                mid_cookie = self.current_member_cookie()
+                if mid_cookie:
+                    sim_query['_local_memberid'] = [str(mid_cookie)]
+                r = sim.handle(path, sim_query, parsed, raw, game_id=self.request_game_id(query), end='member')
+                if r is not None:
+                    member_cookie = None
+                    if isinstance(r, dict) and '_local_memberid' in r:
+                        member_cookie = str(r.pop('_local_memberid') or '')
+                    self.send_json(r, member_cookie=member_cookie)
+                    return
+            except Exception:
+                pass
+        # 游戏端 /g/ 前缀去掉后按同一套 mock 数据查找（找不到再试带前缀）
+        rel = path.strip('/')
+        cands = [os.path.join(MOCK, 'data', rel + '.json')]
+        if rel.startswith('g/'):
+            cands.append(os.path.join(MOCK, 'data', rel[2:] + '.json'))
+        # 去掉尾部参数段 如 /Member/DeleteMember/123 -> /Member/DeleteMember
+        parts = rel.split('/')
+        if len(parts) > 2:
+            base = '/'.join(parts[:2]) if not rel.startswith('g/') else '/'.join(parts[1:3])
+            cands.append(os.path.join(MOCK, 'data', base + '.json'))
+        # 大小写兜底（如 systemLog vs SystemLog）
+        if not any(os.path.exists(fp) for fp in cands):
+            parts2 = rel.split('/')
+            if len(parts2) >= 2:
+                top = parts2[0] if not rel.startswith('g/') else parts2[1]
+                leaf = parts2[1] if not rel.startswith('g/') else parts2[2]
+                topdir = os.path.join(MOCK, 'data')
+                if os.path.isdir(topdir):
+                    for d in os.listdir(topdir):
+                        if d.lower() == top.lower():
+                            fp2 = os.path.join(topdir, d, leaf + '.json')
+                            if os.path.exists(fp2):
+                                cands.append(fp2)
+        for fp in cands:
+            if os.path.exists(fp):
+                try:
+                    self.send_json(json.load(open(fp, encoding='utf-8')))
+                    return
+                except Exception as e:
+                    self.send_json({'Status': 500, 'Data': 'mock data error: %s' % e})
+                    return
+        self.send_json(GENERIC_OK)
+
+
+    def is_upstream_404_placeholder(self, fp):
+        """识别早期抓取误存的标准 404 HTML，不能再按 200 静态资源提供。"""
+        try:
+            data = open(fp, 'rb').read()
+        except Exception:
+            return False
+        import hashlib
+        return len(data) == 934 and hashlib.sha256(data).hexdigest() == '80336972220ab12c30531bf3c2141dd7f03c4a39d3a342136cd735a6a0e19da1'
+
+    def send_upstream_404(self, fp):
+        """真实站 404：状态码与上游 934 字节 body 都必须一致，不能用 Python 默认 404。"""
+        data = open(fp, 'rb').read()
+        self.send_response(404)
+        self.send_header('Content-Type', 'text/html')
+        self.send_header('Content-Length', str(len(data)))
+        self.end_headers()
+        self.wfile.write(data)
+
+    # ---------- routing ----------
+    def route(self, method):
+        path = urllib.parse.urlsplit(self.path).path
+        path = posixpath.normpath(path)
+        if not path.startswith('/'):
+            path = '/' + path
+        # cookieless session 段 /(S(xxx))/ 剥掉
+        path = re.sub(r'^(?:/\(S\([^)]*\)\))+', '', path) or '/'
+        query = urllib.parse.parse_qs(urllib.parse.urlsplit(self.path).query)
+
+        # 测速 ping（原站探活接口，本地假应答）
+        if path.startswith('/static-captcha'):
+            try:
+                payload = open(os.path.join(ROOT, 'captcha.png'), 'rb').read()
+                self.send_response(200)
+                self.send_header('Content-Type', 'image/png')
+                self.send_header('Content-Length', str(len(payload)))
+                self.end_headers()
+                self.wfile.write(payload)
+            except Exception:
+                self.send_error(404)
+            return
+
+        if path.rstrip('/') == '/Url/GetUrlList':
+            host = self.headers.get('Host', '127.0.0.1')
+            self.send_json({'Status': 1, 'Data': {'Urls': [host]}})
+            return
+
+        if path.rstrip('/') == '/Url/NetTestGet':
+            import time as _time
+            client = self.client_address[0] if self.client_address else ''
+            payload = json.dumps({'Status': 1, 'Data': {'ClientIp': client, 'ServerTime': _time.strftime('%Y-%m-%d %H:%M:%S')}}, ensure_ascii=False).encode('utf-8')
+            self.send_response(200)
+            self.send_header('Content-Type', 'text/plain; charset=utf-8')
+            self.send_header('Content-Length', str(len(payload)))
+            self.end_headers()
+            self.wfile.write(payload)
+            return
+
+        if path.startswith('/NetTest'):
+            cb = (query.get('jsonp') or query.get('callback') or [None])[0]
+            if cb and re.match(r'^[A-Za-z0-9_]+$', cb):
+                payload = (cb + '(1);').encode()
+                ctype = 'application/javascript'
+            else:
+                payload = b'ok'
+                ctype = 'text/plain'
+            self.send_response(200)
+            self.send_header('Content-Type', ctype)
+            self.send_header('Content-Length', str(len(payload)))
+            self.end_headers()
+            self.wfile.write(payload)
+            return
+
+        # 游戏跳转（normpath 会去掉尾斜杠，两种都匹配）
+        if path.rstrip('/') == '/Company/RedirectToGame':
+            gid = query.get('GameId', ['2001'])[0]
+            ref = self.headers.get('Referer', '')
+            if '/H5/' in ref or (query.get('device') or [''])[0] == '1':
+                if sim:
+                    target = sim.h5_initial_redirect(self.current_member_cookie())
+                    if target:
+                        self.send_response(302)
+                        self.send_header('Location', target)
+                        self.end_headers()
+                        return
+                self.send_h5_game(gid)
+                return
+            self.send_response(302)
+            self.send_header('Location', '/g/App/Index?GameId=%s' % gid)
+            self.end_headers()
+            return
+
+        if path in ('/App/GetRules', '/App/Rule') and method == 'GET':
+            gid = self.request_game_id(query)
+            rel = '_pages/rules/game%d.html' % gid
+            if os.path.exists(os.path.join(ROOT, rel)):
+                self.send_html(rel)
+            else:
+                self.send_html('_pages/game_rules.html')
+            return
+
+        if path == '/H5/Member/GetAgreement' and method == 'GET' and sim:
+            target = sim.h5_initial_redirect(self.current_member_cookie())
+            if target in ('/H5/Member/Login', '/Member/BindOtp'):
+                self.send_response(302)
+                self.send_header('Location', target)
+                self.end_headers()
+                return
+
+        if path == '/H5/App/Index' and method == 'GET' and sim:
+            target = sim.h5_initial_redirect(self.current_member_cookie())
+            if target:
+                self.send_response(302)
+                self.send_header('Location', target)
+                self.end_headers()
+                return
+
+        if path == '/Member/GetAgreement' and method == 'GET' and sim:
+            try:
+                target = sim.member_initial_redirect(self.current_member_cookie())
+            except Exception:
+                target = None
+            if target == '/Member/BindOtp':
+                self.send_response(302)
+                self.send_header('Location', target)
+                self.end_headers()
+                return
+
+        if path == '/App/Index' and method == 'GET' and sim:
+            try:
+                target = sim.member_initial_redirect(self.current_member_cookie())
+            except Exception:
+                target = None
+            if target:
+                self.send_response(302)
+                self.send_header('Location', target)
+                self.end_headers()
+                return
+
+        if path in PAGE_ROUTES and method == 'GET':
+            gid = self.request_game_id(query)
+            if path == '/g/App/Index':
+                self.send_game_html(PAGE_ROUTES[path], gid)
+                return
+            if path in ('/g/App/Status', '/g/App/GetLatestDrawResult', '/App/GetLatestDrawResult'):
+                # Result/view 每 5 秒用 Ajax=1 拉 JSON；非 Ajax 才是 iframe HTML。
+                if (query.get('Ajax') or query.get('ajax') or [''])[0] == '1':
+                    self.mock_api(path, query, b'')
+                    return
+                self.send_game_html(PAGE_ROUTES[path], gid)
+                return
+            self.send_html(PAGE_ROUTES[path])
+            return
+
+        if path == '/App/TestSpeed' and method == 'POST':
+            self.send_html(PAGE_ROUTES['/App/TestSpeed'])
+            return
+
+        if is_api(path):
+            body = b''
+            n = int(self.headers.get('Content-Length', '0') or 0)
+            if n:
+                body = self.rfile.read(n)
+            self.mock_api(path, query, body)
+            return
+
+        # 静态文件：游戏 iframe 的根路径资源按游戏类型分发；缺文件再回退共享 /g。
+        if method == 'GET':
+            ref = self.headers.get('Referer', '')
+            effective = path
+            if '/g/' in ref and re.match(r'^/(Scripts|Htmls|Styles|Images)/', path):
+                effective = '/g' + path
+            if effective.startswith('/g/'):
+                typed = self.game_asset_path(effective)
+                if typed:
+                    self.send_file_bytes(typed)
+                    return
+                if os.path.exists(os.path.join(ROOT, effective.lstrip('/'))):
+                    self.path = effective + ('?' + urllib.parse.urlsplit(self.path).query if urllib.parse.urlsplit(self.path).query else '')
+            if effective.startswith('/g/') and os.path.exists(os.path.join(ROOT, effective.lstrip('/'))):
+                serve_rel = effective
+            else:
+                serve_rel = path
+            serve_fp = os.path.join(ROOT, serve_rel.lstrip('/'))
+            if os.path.exists(serve_fp) and self.is_upstream_404_placeholder(serve_fp):
+                self.send_upstream_404(serve_fp)
+                return
+            super().do_GET()
+            return
+        self.send_error(404)
+
+    def do_GET(self):
+        self.route('GET')
+
+    def do_POST(self):
+        self.route('POST')
+
+
+def _waybet_scheduler_loop():
+    """本地方式投后台调度器。
+
+    真实前端明确“会员登出后方式投会继续运行”，因此不能只依赖投注页轮询。
+    仿真服务器用低频线程代替服务端后台服务；每次 tick 先结算到期注单，再评估
+    所有启用方案。幂等键在 sim.run_waybet_engine 内按方案/游戏/期号控制。
+    """
+    while True:
+        try:
+            if sim and hasattr(sim, 'run_waybet_engine'):
+                with sim._lock:
+                    sim.settle_due_bets()
+                    sim.run_waybet_engine(None)
+        except Exception as e:
+            try:
+                print('waybet scheduler error: %r' % e)
+            except Exception:
+                pass
+        time.sleep(2.0)
+
+
+if __name__ == '__main__':
+    print('mock server on http://0.0.0.0:%d  root=%s' % (PORT, ROOT))
+    if sim and hasattr(sim, 'run_waybet_engine'):
+        t = threading.Thread(target=_waybet_scheduler_loop, name='waybet-scheduler', daemon=True)
+        t.start()
+    ThreadingHTTPServer(('0.0.0.0', PORT), Handler).serve_forever()

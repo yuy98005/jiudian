@@ -1,0 +1,1538 @@
+[
+  {
+    "type": "type1",
+    "path": "/Htmls/Account/account_basic.html",
+    "sha256": "ac9b31aff446760ea00b6ddd79222f61284fd21c131d38572ed3375de5b182e8",
+    "bytes": 82501,
+    "source_capture": "agent-pc-games2002plus",
+    "source_host": "2002b2.zjs7769535andapple.com"
+  },
+  {
+    "type": "type1",
+    "path": "/Htmls/Account/account_returnwater.html",
+    "sha256": "d39261d7b7e6d396543d5a56999c8aa2529557c207801b56a09e24f166182d50",
+    "bytes": 34372,
+    "source_capture": "agent-pc-games2002plus",
+    "source_host": "2002b2.zjs7769535andapple.com"
+  },
+  {
+    "type": "type1",
+    "path": "/Htmls/Account/list-holdsetting.html",
+    "sha256": "a5a27b1f29eb68fa6276d2f5c3c06291b5a6e29abfde2b22b1f4975787116bd7",
+    "bytes": 3278,
+    "source_capture": "agent-2003-static-public-b3",
+    "source_host": "2003b3.zjs7769535andapple.com"
+  },
+  {
+    "type": "type1",
+    "path": "/Htmls/Account/list.html",
+    "sha256": "ddafe9ba4d68daa1492e831c4cd8f5d6e1c8d53a0905b5fc8d1ebfcc9332f878",
+    "bytes": 25399,
+    "source_capture": "agent-pc-games2002plus",
+    "source_host": "2002b2.zjs7769535andapple.com"
+  },
+  {
+    "type": "type1",
+    "path": "/Htmls/DrawResult/result.html",
+    "sha256": "11583d3510126a4ac5a965c72130d33fbc515d1c591225456457f0ef39d06f08",
+    "bytes": 3343,
+    "source_capture": "agent-pc-games2002plus",
+    "source_host": "2002b2.zjs7769535andapple.com"
+  },
+  {
+    "type": "type1",
+    "path": "/Htmls/Monitor/ball.html",
+    "sha256": "f4e280beb725b9377c00e1d1ee14e3f51cd32d01e944712ffc6ba1f8a8cea619",
+    "bytes": 11674,
+    "source_capture": "agent-pc-games2002plus",
+    "source_host": "2002b2.zjs7769535andapple.com"
+  },
+  {
+    "type": "type1",
+    "path": "/Htmls/Monitor/betdetail.html",
+    "sha256": "2df2a0652be600bc7532b6d645f7c362c4f556916ede3a9225f7d13e190a5210",
+    "bytes": 3618,
+    "source_capture": "agent-pc-games2002plus",
+    "source_host": "2002b2.zjs7769535andapple.com"
+  },
+  {
+    "type": "type1",
+    "path": "/Htmls/Monitor/betlist.html",
+    "sha256": "4f3496c36828e904bf6d4c80200985b481abf0e3e679314f02d16f65dd3f05cb",
+    "bytes": 3945,
+    "source_capture": "agent-pc-games2002plus",
+    "source_host": "2002b2.zjs7769535andapple.com"
+  },
+  {
+    "type": "type1",
+    "path": "/Htmls/Monitor/company-sell.html",
+    "sha256": "4b311ddfafdc0d2dde015ce833965cc4abd1ddb10747bd29f10cd32f19838318",
+    "bytes": 2405,
+    "source_capture": "agent-pc-games2002plus",
+    "source_host": "2002b2.zjs7769535andapple.com"
+  },
+  {
+    "type": "type1",
+    "path": "/Htmls/Monitor/guide-monitor.html",
+    "sha256": "80b70407dc22a338efd7b8df227f27209b8ce14685e6bfdf355a0e7b7ef2cfb3",
+    "bytes": 12246,
+    "source_capture": "agent-pc-full",
+    "source_host": "2001b2.zjs7769535andapple.com"
+  },
+  {
+    "type": "type1",
+    "path": "/Htmls/Monitor/liangm.html",
+    "sha256": "7b5e5374437cceac434a5447921967a010e698e79a0770db6327e3fe154a1467",
+    "bytes": 11320,
+    "source_capture": "agent-pc-games2002plus",
+    "source_host": "2002b2.zjs7769535andapple.com"
+  },
+  {
+    "type": "type1",
+    "path": "/Htmls/Monitor/monitor.html",
+    "sha256": "f68c834a38b2869e1f169392358be48c4886e0c0dafc0750f582c58d7dab025f",
+    "bytes": 9162,
+    "source_capture": "agent-pc-games2002plus",
+    "source_host": "2002b2.zjs7769535andapple.com"
+  },
+  {
+    "type": "type1",
+    "path": "/Htmls/Monitor/sell.html",
+    "sha256": "e91295ebee528ef5964323a21fd63f4717103b9a74a197c838345ebee00ce72b",
+    "bytes": 2093,
+    "source_capture": "agent-pc-games2002plus",
+    "source_host": "2002b2.zjs7769535andapple.com"
+  },
+  {
+    "type": "type1",
+    "path": "/Htmls/Monitor/tiaopei.html",
+    "sha256": "0b0c0fa94779de57d078bd72d8d8be57ae762c1254a6dddc06a706848be6cdc3",
+    "bytes": 15579,
+    "source_capture": "agent-pc-games2002plus",
+    "source_host": "2002b2.zjs7769535andapple.com"
+  },
+  {
+    "type": "type1",
+    "path": "/Htmls/OddsLog/dialog.oddslog.html",
+    "sha256": "b03e9b2e6c802c34f5f107a78e07bc57207d0fb4aa5897df7b21c0b1fff53492",
+    "bytes": 1295,
+    "source_capture": "agent-pc-games2002plus",
+    "source_host": "2002b2.zjs7769535andapple.com"
+  },
+  {
+    "type": "type1",
+    "path": "/Htmls/OddsLog/oddslog.html",
+    "sha256": "ee4e7867d6ee6e27f1b1351918df507ea7c41b9d8ddd7445849a3a7fe94a0669",
+    "bytes": 9071,
+    "source_capture": "agent-pc-games2002plus",
+    "source_host": "2002b2.zjs7769535andapple.com"
+  },
+  {
+    "type": "type1",
+    "path": "/Htmls/SecurityInfo/securityinfo.html",
+    "sha256": "2ac8230ca0e208db3599f46185180b326ee6c4981debe4f961247b7c986dc81e",
+    "bytes": 2608,
+    "source_capture": "agent-pc-games2002plus",
+    "source_host": "2002b2.zjs7769535andapple.com"
+  },
+  {
+    "type": "type1",
+    "path": "/Htmls/SetUserSafePassword/SetUserSafePassword.html",
+    "sha256": "230fdc57bd7b04efbaaf23bb962b31d9494ee11c2f23d32e63e3cd08ff9fcfdb",
+    "bytes": 1048,
+    "source_capture": "agent-2003-static-public-b3",
+    "source_host": "2003b3.zjs7769535andapple.com"
+  },
+  {
+    "type": "type1",
+    "path": "/Htmls/Setting/basic.html",
+    "sha256": "51a562ce9b88914b385c64a62191f4199f8222be5ba8fb1a68d527410a68b6f6",
+    "bytes": 1497,
+    "source_capture": "agent-pc-games2002plus",
+    "source_host": "2002b2.zjs7769535andapple.com"
+  },
+  {
+    "type": "type1",
+    "path": "/Htmls/Setting/betlimit.html",
+    "sha256": "4e7510d1ebc8f6e5bcd4bddc345362098f71f5e03901e4e01850d24743b98624",
+    "bytes": 4791,
+    "source_capture": "agent-pc-games2002plus",
+    "source_host": "2002b2.zjs7769535andapple.com"
+  },
+  {
+    "type": "type1",
+    "path": "/Htmls/Setting/blank.html",
+    "sha256": "afdc7d3218d15a2938b07f86aceb4cc082b6eaf71216e371c7b79a8797e5fc0c",
+    "bytes": 99,
+    "source_capture": "agent-pc-games2002plus",
+    "source_host": "2002b2.zjs7769535andapple.com"
+  },
+  {
+    "type": "type1",
+    "path": "/Htmls/Setting/menu.html",
+    "sha256": "a00788ddbf34a63e4179f349d102b06c912d552a88701ca92f52795e0064f3d2",
+    "bytes": 3388,
+    "source_capture": "agent-pc-full",
+    "source_host": "2001b2.zjs7769535andapple.com"
+  },
+  {
+    "type": "type1",
+    "path": "/Htmls/Setting/odds.html",
+    "sha256": "aa24128967b9a1674327847846bb534a599ab31818a609d2b2e665e577f16962",
+    "bytes": 9716,
+    "source_capture": "agent-pc-games2002plus",
+    "source_host": "2002b2.zjs7769535andapple.com"
+  },
+  {
+    "type": "type1",
+    "path": "/Htmls/Setting/oddsdrop.html",
+    "sha256": "29c4d55043d0094b816f5f629f3632b28f5e91c67c63af6c195171d8647f6752",
+    "bytes": 8261,
+    "source_capture": "agent-pc-games2002plus",
+    "source_host": "2002b2.zjs7769535andapple.com"
+  },
+  {
+    "type": "type1",
+    "path": "/Htmls/Setting/oddsreduce.html",
+    "sha256": "eb9ecc3e9ceae0731549919ee14a68ba111898867f308e0fc1cff0d551f24684",
+    "bytes": 18182,
+    "source_capture": "agent-pc-games2002plus",
+    "source_host": "2002b2.zjs7769535andapple.com"
+  },
+  {
+    "type": "type1",
+    "path": "/Htmls/Setting/oddsreduce2.html",
+    "sha256": "43a2cdcdf39dedbe625e6dfc6ca33f3a32dafbe353eb5eb1e820ac04cb9732a5",
+    "bytes": 7401,
+    "source_capture": "agent-pc-games2002plus",
+    "source_host": "2002b2.zjs7769535andapple.com"
+  },
+  {
+    "type": "type1",
+    "path": "/Htmls/Setting/other.html",
+    "sha256": "e775f4d9e9fe65e4f4c2882463abb59dd4144a474b94bedcea0f298405b456bb",
+    "bytes": 6223,
+    "source_capture": "agent-pc-games2002plus",
+    "source_host": "2002b2.zjs7769535andapple.com"
+  },
+  {
+    "type": "type1",
+    "path": "/Htmls/Setting/sell.html",
+    "sha256": "731837e2de940321d33e267387644dbfdf86656cf8cd68ebb64fa634b080be18",
+    "bytes": 4156,
+    "source_capture": "agent-pc-games2002plus",
+    "source_host": "2002b2.zjs7769535andapple.com"
+  },
+  {
+    "type": "type1",
+    "path": "/Htmls/Stat/detail.html",
+    "sha256": "bbdcb5df810485b2ad3fbcd6cbbb3855da7970034fd64415a5926c8e1e1ac8d9",
+    "bytes": 6843,
+    "source_capture": "agent-pc-games2002plus",
+    "source_host": "2002b2.zjs7769535andapple.com"
+  },
+  {
+    "type": "type1",
+    "path": "/Htmls/Stat/periodinfo.html",
+    "sha256": "b010a1762d52229798c4c039ca4a4ee6f6a7602f20c0e36c064d41d7a3839219",
+    "bytes": 5674,
+    "source_capture": "agent-pc-full",
+    "source_host": "2001b2.zjs7769535andapple.com"
+  },
+  {
+    "type": "type1",
+    "path": "/Htmls/Stat/stat.html",
+    "sha256": "ba2384925a1a5562f18770822392094100a081da49c10a6ba4113e83ddd89b83",
+    "bytes": 15403,
+    "source_capture": "agent-pc-games2002plus",
+    "source_host": "2002b2.zjs7769535andapple.com"
+  },
+  {
+    "type": "type1",
+    "path": "/Htmls/domain.html",
+    "sha256": "ce3a71784c87f5028eb38e647a3e67dfacddb60ef264c85f5cc924a2faba20b0",
+    "bytes": 118,
+    "source_capture": "agent-2003-static-public-b3",
+    "source_host": "2003b3.zjs7769535andapple.com"
+  },
+  {
+    "type": "type1",
+    "path": "/Htmls/info.html",
+    "sha256": "101789b24de3cc43e4814a1d3c1f40925616ac01e1cb6a7dea90a91677a7fa21",
+    "bytes": 4839,
+    "source_capture": "agent-pc-games2002plus",
+    "source_host": "2002b2.zjs7769535andapple.com"
+  },
+  {
+    "type": "type1",
+    "path": "/Images/Default/ball-pk10.png",
+    "sha256": "728e38a2e43855576eb7e5efa387d9efafb6f18bcff2bb43d30c69cf557cb3cc",
+    "bytes": 2560,
+    "source_capture": "agent-pc-full",
+    "source_host": "2001b2.zjs7769535andapple.com"
+  },
+  {
+    "type": "type1",
+    "path": "/Images/Default/btn-backend.png",
+    "sha256": "f76cf583d5dfbdc8aaba489c1462260ae9ec04af35c459db76d8a232198cdf11",
+    "bytes": 13486,
+    "source_capture": "agent-pc-full",
+    "source_host": "2001b2.zjs7769535andapple.com"
+  },
+  {
+    "type": "type1",
+    "path": "/Images/Default/btn-status.png",
+    "sha256": "c30344be5312536b8ab83fafbd664ac5650a8168f12fba1402325c3aac36377d",
+    "bytes": 1534,
+    "source_capture": "agent-static-css-images",
+    "source_host": "2001b2.zjs7769535andapple.com"
+  },
+  {
+    "type": "type1",
+    "path": "/Images/Default/ico-audio.gif",
+    "sha256": "38208a4c9c2b5f3cffc06247ffee24579cafccc326d74544bcde627428d48109",
+    "bytes": 81,
+    "source_capture": "agent-static-css-images",
+    "source_host": "2001b2.zjs7769535andapple.com"
+  },
+  {
+    "type": "type1",
+    "path": "/Images/Default/ico-backend.png",
+    "sha256": "0cecc34eee15e0ff85cb36d442515614240fcd4a303d8db43070549c3c557ccc",
+    "bytes": 5782,
+    "source_capture": "agent-static-css-images",
+    "source_host": "2001b2.zjs7769535andapple.com"
+  },
+  {
+    "type": "type1",
+    "path": "/Images/Default/ico.png",
+    "sha256": "8cc377a9b7dab71dad397ec212d2570cf4882a95fd40a57ea88e34243bffeec8",
+    "bytes": 13191,
+    "source_capture": "agent-static-css-images",
+    "source_host": "2001b2.zjs7769535andapple.com"
+  },
+  {
+    "type": "type1",
+    "path": "/Images/Default/icon_refresh.png",
+    "sha256": "cb4af22905281471729ee148f26f5f20e52cb32855394d8ba5f7ed3a4cc09769",
+    "bytes": 3123,
+    "source_capture": "agent-pc-full",
+    "source_host": "2001b2.zjs7769535andapple.com"
+  },
+  {
+    "type": "type1",
+    "path": "/Images/Default/tongji.png",
+    "sha256": "a7390fc28a63a32ccb56665fbace164e3d176487881ccd367d261c5e8616810b",
+    "bytes": 3891,
+    "source_capture": "agent-pc-full",
+    "source_host": "2001b2.zjs7769535andapple.com"
+  },
+  {
+    "type": "type1",
+    "path": "/Images/Default/vertical_bg.png",
+    "sha256": "e1073cf890f59dbe7cc0c66c2cf105c5f399a75eb8239b4c89571f921c60238b",
+    "bytes": 1930,
+    "source_capture": "agent-pc-games2002plus",
+    "source_host": "2002b2.zjs7769535andapple.com"
+  },
+  {
+    "type": "type1",
+    "path": "/Scripts/App/Libs/jquery.js",
+    "sha256": "668b046d12db350ccba6728890476b3efee53b2f42dbb84743e5e9f1ae0cc404",
+    "bytes": 97163,
+    "source_capture": "agent-pc-games2002plus",
+    "source_host": "2002b2.zjs7769535andapple.com"
+  },
+  {
+    "type": "type1",
+    "path": "/Scripts/App/Libs/require.css.js",
+    "sha256": "7a1ca83969fdffd1e2f6793767b34c226b02a85e860f5609c1f0dd15c3f48363",
+    "bytes": 1419,
+    "source_capture": "agent-pc-full",
+    "source_host": "2001b2.zjs7769535andapple.com"
+  },
+  {
+    "type": "type1",
+    "path": "/Scripts/App/Plugins/Calendar/jquery.calendar.css",
+    "sha256": "eee887b54ae762fac43976cd7ffc59c0db02def4d14401db06958b43622e6f5d",
+    "bytes": 1979,
+    "source_capture": "agent-pc-full",
+    "source_host": "2001b2.zjs7769535andapple.com"
+  },
+  {
+    "type": "type1",
+    "path": "/Scripts/App/Plugins/Calendar/jquery.calendar.js",
+    "sha256": "9d0140bfa2a926b4b5f10c3886d4a82acd86c8685a3f6610998cb42923f84270",
+    "bytes": 14300,
+    "source_capture": "agent-pc-full",
+    "source_host": "2001b2.zjs7769535andapple.com"
+  },
+  {
+    "type": "type1",
+    "path": "/Scripts/App/Plugins/Layer/theme/default/layer.css",
+    "sha256": "e3144d018a6a24f733c6fc2a2ee603fb583f0030585e9d4b71bec471b78e31fc",
+    "bytes": 14367,
+    "source_capture": "agent-pc-games2002plus",
+    "source_host": "2002b2.zjs7769535andapple.com"
+  },
+  {
+    "type": "type1",
+    "path": "/Scripts/app.js",
+    "sha256": "ab80117882b30018470f45ba36e4031c2dfc50dd94fa857098a48d5e871c2204",
+    "bytes": 125708,
+    "source_capture": "agent-pc-games2002plus",
+    "source_host": "2002b2.zjs7769535andapple.com"
+  },
+  {
+    "type": "type1",
+    "path": "/Scripts/module.js",
+    "sha256": "31ffb4c79c1257b12655f45f32f7562d60f606c16134bcda5eaaa6b1733d2f0e",
+    "bytes": 142236,
+    "source_capture": "agent-pc-games2002plus",
+    "source_host": "2002b2.zjs7769535andapple.com"
+  },
+  {
+    "type": "type1",
+    "path": "/Styles/default.css",
+    "sha256": "f29785afe5df0da7a6832aa6bb0832cca8755eff4d5ca34d72eb78a78f708230",
+    "bytes": 16014,
+    "source_capture": "agent-pc-games2002plus",
+    "source_host": "2002b2.zjs7769535andapple.com"
+  },
+  {
+    "type": "type2",
+    "path": "/Htmls/Account/account_basic.html",
+    "sha256": "ac9b31aff446760ea00b6ddd79222f61284fd21c131d38572ed3375de5b182e8",
+    "bytes": 82501,
+    "source_capture": "agent-game-2102-slow",
+    "source_host": "2102b2.zjs7769535andapple.com"
+  },
+  {
+    "type": "type2",
+    "path": "/Htmls/Account/account_returnwater.html",
+    "sha256": "d39261d7b7e6d396543d5a56999c8aa2529557c207801b56a09e24f166182d50",
+    "bytes": 34372,
+    "source_capture": "agent-game-2102-slow",
+    "source_host": "2102b2.zjs7769535andapple.com"
+  },
+  {
+    "type": "type2",
+    "path": "/Htmls/Account/list-holdsetting.html",
+    "sha256": "a5a27b1f29eb68fa6276d2f5c3c06291b5a6e29abfde2b22b1f4975787116bd7",
+    "bytes": 3278,
+    "source_capture": "agent-2103-static-public-b3",
+    "source_host": "2103b3.zjs7769535andapple.com"
+  },
+  {
+    "type": "type2",
+    "path": "/Htmls/Account/list.html",
+    "sha256": "ddafe9ba4d68daa1492e831c4cd8f5d6e1c8d53a0905b5fc8d1ebfcc9332f878",
+    "bytes": 25399,
+    "source_capture": "agent-game-2102-slow",
+    "source_host": "2102b2.zjs7769535andapple.com"
+  },
+  {
+    "type": "type2",
+    "path": "/Htmls/DrawResult/result.html",
+    "sha256": "28bd8e873f17618f4a1727754c493f32b98bcf2852a6abe1accff19c0c76bcec",
+    "bytes": 3028,
+    "source_capture": "agent-game-2102-slow",
+    "source_host": "2102b2.zjs7769535andapple.com"
+  },
+  {
+    "type": "type2",
+    "path": "/Htmls/Monitor/betdetail.html",
+    "sha256": "2df2a0652be600bc7532b6d645f7c362c4f556916ede3a9225f7d13e190a5210",
+    "bytes": 3618,
+    "source_capture": "agent-game-2102-slow",
+    "source_host": "2102b2.zjs7769535andapple.com"
+  },
+  {
+    "type": "type2",
+    "path": "/Htmls/Monitor/betlist.html",
+    "sha256": "4f3496c36828e904bf6d4c80200985b481abf0e3e679314f02d16f65dd3f05cb",
+    "bytes": 3945,
+    "source_capture": "agent-game-2102-slow",
+    "source_host": "2102b2.zjs7769535andapple.com"
+  },
+  {
+    "type": "type2",
+    "path": "/Htmls/Monitor/company-sell.html",
+    "sha256": "be8ea5954c9279e8dc199b0d37b5d57020d74eab997b749fd4638b969cd32627",
+    "bytes": 2491,
+    "source_capture": "agent-game-2102-slow",
+    "source_host": "2102b2.zjs7769535andapple.com"
+  },
+  {
+    "type": "type2",
+    "path": "/Htmls/Monitor/guide-monitor.html",
+    "sha256": "de0c2a3f070d098ba4a632db1ab2cc7261bd7cba6beea3c4c208d1f5b25823c6",
+    "bytes": 10995,
+    "source_capture": "agent-2103-static-public-b3",
+    "source_host": "2103b3.zjs7769535andapple.com"
+  },
+  {
+    "type": "type2",
+    "path": "/Htmls/Monitor/monitor.html",
+    "sha256": "7eafd9c5a9cfe4f483505cd4c9cd1dff405ba8a45ea7de22331b429a5502f08b",
+    "bytes": 10649,
+    "source_capture": "agent-game-2102-slow",
+    "source_host": "2102b2.zjs7769535andapple.com"
+  },
+  {
+    "type": "type2",
+    "path": "/Htmls/Monitor/sell.html",
+    "sha256": "ae2255c8339c8afa830ccef9ee612ac9cfe8717e33fd92c7c4cdee0fcd8d87fe",
+    "bytes": 2096,
+    "source_capture": "agent-game-2102-slow",
+    "source_host": "2102b2.zjs7769535andapple.com"
+  },
+  {
+    "type": "type2",
+    "path": "/Htmls/Monitor/tiaopei.html",
+    "sha256": "9c66ab5c3b91082492a5731f3b76e4e5a28df6d4367ae6740f51aea217bfe344",
+    "bytes": 15507,
+    "source_capture": "agent-game-2102-slow",
+    "source_host": "2102b2.zjs7769535andapple.com"
+  },
+  {
+    "type": "type2",
+    "path": "/Htmls/OddsLog/dialog.oddslog.html",
+    "sha256": "b03e9b2e6c802c34f5f107a78e07bc57207d0fb4aa5897df7b21c0b1fff53492",
+    "bytes": 1295,
+    "source_capture": "agent-game-2102-slow",
+    "source_host": "2102b2.zjs7769535andapple.com"
+  },
+  {
+    "type": "type2",
+    "path": "/Htmls/OddsLog/oddslog.html",
+    "sha256": "ee4e7867d6ee6e27f1b1351918df507ea7c41b9d8ddd7445849a3a7fe94a0669",
+    "bytes": 9071,
+    "source_capture": "agent-game-2102-slow",
+    "source_host": "2102b2.zjs7769535andapple.com"
+  },
+  {
+    "type": "type2",
+    "path": "/Htmls/SecurityInfo/securityinfo.html",
+    "sha256": "2ac8230ca0e208db3599f46185180b326ee6c4981debe4f961247b7c986dc81e",
+    "bytes": 2608,
+    "source_capture": "agent-game-2102-slow",
+    "source_host": "2102b2.zjs7769535andapple.com"
+  },
+  {
+    "type": "type2",
+    "path": "/Htmls/SetUserSafePassword/SetUserSafePassword.html",
+    "sha256": "230fdc57bd7b04efbaaf23bb962b31d9494ee11c2f23d32e63e3cd08ff9fcfdb",
+    "bytes": 1048,
+    "source_capture": "agent-2103-static-public-b3",
+    "source_host": "2103b3.zjs7769535andapple.com"
+  },
+  {
+    "type": "type2",
+    "path": "/Htmls/Setting/basic.html",
+    "sha256": "a1f1bd905ef6f746e4a4184c6271b4eb6cce622f2904c2f712e90a2c02cdd5a1",
+    "bytes": 1413,
+    "source_capture": "agent-game-2102-slow",
+    "source_host": "2102b2.zjs7769535andapple.com"
+  },
+  {
+    "type": "type2",
+    "path": "/Htmls/Setting/betlimit.html",
+    "sha256": "4e7510d1ebc8f6e5bcd4bddc345362098f71f5e03901e4e01850d24743b98624",
+    "bytes": 4791,
+    "source_capture": "agent-game-2102-slow",
+    "source_host": "2102b2.zjs7769535andapple.com"
+  },
+  {
+    "type": "type2",
+    "path": "/Htmls/Setting/blank.html",
+    "sha256": "afdc7d3218d15a2938b07f86aceb4cc082b6eaf71216e371c7b79a8797e5fc0c",
+    "bytes": 99,
+    "source_capture": "agent-game-2102-slow",
+    "source_host": "2102b2.zjs7769535andapple.com"
+  },
+  {
+    "type": "type2",
+    "path": "/Htmls/Setting/menu.html",
+    "sha256": "a00788ddbf34a63e4179f349d102b06c912d552a88701ca92f52795e0064f3d2",
+    "bytes": 3388,
+    "source_capture": "agent-2103-static-public-b3",
+    "source_host": "2103b3.zjs7769535andapple.com"
+  },
+  {
+    "type": "type2",
+    "path": "/Htmls/Setting/odds.html",
+    "sha256": "18158714c8d66c3ebe144076a113a9be34b6f57aea762c0615018e963ecc2b5f",
+    "bytes": 8464,
+    "source_capture": "agent-game-2102-slow",
+    "source_host": "2102b2.zjs7769535andapple.com"
+  },
+  {
+    "type": "type2",
+    "path": "/Htmls/Setting/oddsdrop.html",
+    "sha256": "65ce18f5ac351e37ab5cd74e2eb629557b4b4ca2d8bfe7f8f152c6a9a0bde514",
+    "bytes": 8417,
+    "source_capture": "agent-game-2102-slow",
+    "source_host": "2102b2.zjs7769535andapple.com"
+  },
+  {
+    "type": "type2",
+    "path": "/Htmls/Setting/oddsreduce.html",
+    "sha256": "fbc3001b386c30d5b52118815de8e304518ef6e50e48041664f667b00b67ad96",
+    "bytes": 34891,
+    "source_capture": "agent-game-2102-slow",
+    "source_host": "2102b2.zjs7769535andapple.com"
+  },
+  {
+    "type": "type2",
+    "path": "/Htmls/Setting/oddsreduce2.html",
+    "sha256": "68c97c565935070658d2f3649736248369e98e4854ccff846da40ad3bcb93aaf",
+    "bytes": 15976,
+    "source_capture": "agent-game-2102-slow",
+    "source_host": "2102b2.zjs7769535andapple.com"
+  },
+  {
+    "type": "type2",
+    "path": "/Htmls/Setting/other.html",
+    "sha256": "e775f4d9e9fe65e4f4c2882463abb59dd4144a474b94bedcea0f298405b456bb",
+    "bytes": 6223,
+    "source_capture": "agent-game-2102-slow",
+    "source_host": "2102b2.zjs7769535andapple.com"
+  },
+  {
+    "type": "type2",
+    "path": "/Htmls/Setting/sell.html",
+    "sha256": "731837e2de940321d33e267387644dbfdf86656cf8cd68ebb64fa634b080be18",
+    "bytes": 4156,
+    "source_capture": "agent-game-2102-slow",
+    "source_host": "2102b2.zjs7769535andapple.com"
+  },
+  {
+    "type": "type2",
+    "path": "/Htmls/Stat/detail.html",
+    "sha256": "bbdcb5df810485b2ad3fbcd6cbbb3855da7970034fd64415a5926c8e1e1ac8d9",
+    "bytes": 6843,
+    "source_capture": "agent-game-2102-slow",
+    "source_host": "2102b2.zjs7769535andapple.com"
+  },
+  {
+    "type": "type2",
+    "path": "/Htmls/Stat/periodinfo.html",
+    "sha256": "2afcfdc6b3c843dae6faaa2b60f579337d35f03b1d545ea501cfc1646cbd35e6",
+    "bytes": 5673,
+    "source_capture": "agent-2103-static-public-b3",
+    "source_host": "2103b3.zjs7769535andapple.com"
+  },
+  {
+    "type": "type2",
+    "path": "/Htmls/Stat/stat.html",
+    "sha256": "ee594e86ec3f37a673b6247f459d9c76e4ab03f30ca102b18935223fac708d1c",
+    "bytes": 17869,
+    "source_capture": "agent-game-2102-slow",
+    "source_host": "2102b2.zjs7769535andapple.com"
+  },
+  {
+    "type": "type2",
+    "path": "/Htmls/domain.html",
+    "sha256": "ce3a71784c87f5028eb38e647a3e67dfacddb60ef264c85f5cc924a2faba20b0",
+    "bytes": 118,
+    "source_capture": "agent-2103-static-public-b3",
+    "source_host": "2103b3.zjs7769535andapple.com"
+  },
+  {
+    "type": "type2",
+    "path": "/Htmls/info.html",
+    "sha256": "101789b24de3cc43e4814a1d3c1f40925616ac01e1cb6a7dea90a91677a7fa21",
+    "bytes": 4839,
+    "source_capture": "agent-game-2102-slow",
+    "source_host": "2102b2.zjs7769535andapple.com"
+  },
+  {
+    "type": "type2",
+    "path": "/Images/Default/ball-ssc.png",
+    "sha256": "f217c20bd2b99632e348eed99959d4438968787dd063ae0f622772b6d9c9b329",
+    "bytes": 4449,
+    "source_capture": "agent-static-css-images",
+    "source_host": "2102b2.zjs7769535andapple.com"
+  },
+  {
+    "type": "type2",
+    "path": "/Images/Default/ball-sum.png",
+    "sha256": "fda2d086e7faef85ccc9ba475c5a4dd6a35adb5b02ea995c9bcef025f93e38d9",
+    "bytes": 34609,
+    "source_capture": "agent-static-css-images",
+    "source_host": "2102b2.zjs7769535andapple.com"
+  },
+  {
+    "type": "type2",
+    "path": "/Images/Default/btn-backend.png",
+    "sha256": "f76cf583d5dfbdc8aaba489c1462260ae9ec04af35c459db76d8a232198cdf11",
+    "bytes": 13486,
+    "source_capture": "agent-static-css-images",
+    "source_host": "2102b2.zjs7769535andapple.com"
+  },
+  {
+    "type": "type2",
+    "path": "/Images/Default/btn-status.png",
+    "sha256": "c30344be5312536b8ab83fafbd664ac5650a8168f12fba1402325c3aac36377d",
+    "bytes": 1534,
+    "source_capture": "agent-static-css-images",
+    "source_host": "2102b2.zjs7769535andapple.com"
+  },
+  {
+    "type": "type2",
+    "path": "/Images/Default/ico-audio.gif",
+    "sha256": "38208a4c9c2b5f3cffc06247ffee24579cafccc326d74544bcde627428d48109",
+    "bytes": 81,
+    "source_capture": "agent-static-css-images",
+    "source_host": "2102b2.zjs7769535andapple.com"
+  },
+  {
+    "type": "type2",
+    "path": "/Images/Default/ico-backend.png",
+    "sha256": "0cecc34eee15e0ff85cb36d442515614240fcd4a303d8db43070549c3c557ccc",
+    "bytes": 5782,
+    "source_capture": "agent-static-css-images",
+    "source_host": "2102b2.zjs7769535andapple.com"
+  },
+  {
+    "type": "type2",
+    "path": "/Images/Default/ico.png",
+    "sha256": "8cc377a9b7dab71dad397ec212d2570cf4882a95fd40a57ea88e34243bffeec8",
+    "bytes": 13191,
+    "source_capture": "agent-static-css-images",
+    "source_host": "2102b2.zjs7769535andapple.com"
+  },
+  {
+    "type": "type2",
+    "path": "/Images/Default/icon_refresh.png",
+    "sha256": "cb4af22905281471729ee148f26f5f20e52cb32855394d8ba5f7ed3a4cc09769",
+    "bytes": 3123,
+    "source_capture": "agent-static-css-images",
+    "source_host": "2102b2.zjs7769535andapple.com"
+  },
+  {
+    "type": "type2",
+    "path": "/Images/Default/tongji.png",
+    "sha256": "a7390fc28a63a32ccb56665fbace164e3d176487881ccd367d261c5e8616810b",
+    "bytes": 3891,
+    "source_capture": "agent-static-css-images",
+    "source_host": "2102b2.zjs7769535andapple.com"
+  },
+  {
+    "type": "type2",
+    "path": "/Images/Default/vertical_bg.png",
+    "sha256": "e1073cf890f59dbe7cc0c66c2cf105c5f399a75eb8239b4c89571f921c60238b",
+    "bytes": 1930,
+    "source_capture": "agent-game-2102-slow",
+    "source_host": "2102b2.zjs7769535andapple.com"
+  },
+  {
+    "type": "type2",
+    "path": "/Scripts/App/Libs/jquery.js",
+    "sha256": "668b046d12db350ccba6728890476b3efee53b2f42dbb84743e5e9f1ae0cc404",
+    "bytes": 97163,
+    "source_capture": "agent-game-2102-slow",
+    "source_host": "2102b2.zjs7769535andapple.com"
+  },
+  {
+    "type": "type2",
+    "path": "/Scripts/App/Plugins/Layer/theme/default/layer.css",
+    "sha256": "e3144d018a6a24f733c6fc2a2ee603fb583f0030585e9d4b71bec471b78e31fc",
+    "bytes": 14367,
+    "source_capture": "agent-game-2102-slow",
+    "source_host": "2102b2.zjs7769535andapple.com"
+  },
+  {
+    "type": "type2",
+    "path": "/Scripts/app.js",
+    "sha256": "e31f7893735696ef47cf1015f47b89d9d067c93287f555bb3dba0561fa0de40d",
+    "bytes": 125594,
+    "source_capture": "agent-game-2102-slow",
+    "source_host": "2102b2.zjs7769535andapple.com"
+  },
+  {
+    "type": "type2",
+    "path": "/Scripts/module.js",
+    "sha256": "aeaf11bedd89db812d98940c00658c6dffa8fd8a5c9697c2854e9e666cb5d285",
+    "bytes": 142734,
+    "source_capture": "agent-game-2102-slow",
+    "source_host": "2102b2.zjs7769535andapple.com"
+  },
+  {
+    "type": "type2",
+    "path": "/Styles/default.css",
+    "sha256": "504accc507914472491a7503678a81e59eb711934a6ef1ea26e6fbe5884ab1cd",
+    "bytes": 18276,
+    "source_capture": "agent-game-2102-slow",
+    "source_host": "2102b2.zjs7769535andapple.com"
+  },
+  {
+    "type": "type3",
+    "path": "/Htmls/Account/account_basic.html",
+    "sha256": "ac9b31aff446760ea00b6ddd79222f61284fd21c131d38572ed3375de5b182e8",
+    "bytes": 82501,
+    "source_capture": "agent-game-2202-human2",
+    "source_host": "2202b2.zjs7769535andapple.com"
+  },
+  {
+    "type": "type3",
+    "path": "/Htmls/Account/account_returnwater.html",
+    "sha256": "d39261d7b7e6d396543d5a56999c8aa2529557c207801b56a09e24f166182d50",
+    "bytes": 34372,
+    "source_capture": "agent-game-2202-human2",
+    "source_host": "2202b2.zjs7769535andapple.com"
+  },
+  {
+    "type": "type3",
+    "path": "/Htmls/Account/list-holdsetting.html",
+    "sha256": "a5a27b1f29eb68fa6276d2f5c3c06291b5a6e29abfde2b22b1f4975787116bd7",
+    "bytes": 3278,
+    "source_capture": "agent-2203-static-public-b3",
+    "source_host": "2203b3.zjs7769535andapple.com"
+  },
+  {
+    "type": "type3",
+    "path": "/Htmls/Account/list.html",
+    "sha256": "ddafe9ba4d68daa1492e831c4cd8f5d6e1c8d53a0905b5fc8d1ebfcc9332f878",
+    "bytes": 25399,
+    "source_capture": "agent-game-2202-human2",
+    "source_host": "2202b2.zjs7769535andapple.com"
+  },
+  {
+    "type": "type3",
+    "path": "/Htmls/DrawResult/result.html",
+    "sha256": "27357f104cfd83023b8c2b654131e7eba61be6734c5318dc8fb03ee505eb1b7d",
+    "bytes": 3170,
+    "source_capture": "agent-game-2202-human2",
+    "source_host": "2202b2.zjs7769535andapple.com"
+  },
+  {
+    "type": "type3",
+    "path": "/Htmls/Monitor/betdetail.html",
+    "sha256": "2df2a0652be600bc7532b6d645f7c362c4f556916ede3a9225f7d13e190a5210",
+    "bytes": 3618,
+    "source_capture": "agent-game-2202-human2",
+    "source_host": "2202b2.zjs7769535andapple.com"
+  },
+  {
+    "type": "type3",
+    "path": "/Htmls/Monitor/betlist.html",
+    "sha256": "4f3496c36828e904bf6d4c80200985b481abf0e3e679314f02d16f65dd3f05cb",
+    "bytes": 3945,
+    "source_capture": "agent-game-2202-human2",
+    "source_host": "2202b2.zjs7769535andapple.com"
+  },
+  {
+    "type": "type3",
+    "path": "/Htmls/Monitor/company-sell.html",
+    "sha256": "25faa86678e2bf9830db357b94434b7e0ef6569b6b63af26bfaa4ad5310b2cfe",
+    "bytes": 2489,
+    "source_capture": "agent-game-2202-human2",
+    "source_host": "2202b2.zjs7769535andapple.com"
+  },
+  {
+    "type": "type3",
+    "path": "/Htmls/Monitor/guide-monitor.html",
+    "sha256": "0c6c1ace65486570808c4437ca842725498ab954303752c3e95c9f477c4af3b9",
+    "bytes": 10573,
+    "source_capture": "agent-game-2202-human2",
+    "source_host": "2202b2.zjs7769535andapple.com"
+  },
+  {
+    "type": "type3",
+    "path": "/Htmls/Monitor/liangm.html",
+    "sha256": "dc1e83c48e4fae1b14b7aa15e9ebc31874a9a238586bf5cbfea240c0ad59efe3",
+    "bytes": 13063,
+    "source_capture": "agent-game-2202-human2",
+    "source_host": "2202b2.zjs7769535andapple.com"
+  },
+  {
+    "type": "type3",
+    "path": "/Htmls/Monitor/monitor.html",
+    "sha256": "f875434df81e3a489169888841e983bedc84acfbbdd231f8783efefc3c6666f6",
+    "bytes": 12312,
+    "source_capture": "agent-game-2202-human2",
+    "source_host": "2202b2.zjs7769535andapple.com"
+  },
+  {
+    "type": "type3",
+    "path": "/Htmls/Monitor/other.html",
+    "sha256": "78046aac5b96326d416788fe4f30ef0904b52f95462a39164a7606d1283ed834",
+    "bytes": 10725,
+    "source_capture": "agent-game-2202-human2",
+    "source_host": "2202b2.zjs7769535andapple.com"
+  },
+  {
+    "type": "type3",
+    "path": "/Htmls/Monitor/sell.html",
+    "sha256": "5741c7bd48fb3acc7807c9637109f774c68d59f30d019dedc952d9f1d2fa4870",
+    "bytes": 2178,
+    "source_capture": "agent-game-2202-human2",
+    "source_host": "2202b2.zjs7769535andapple.com"
+  },
+  {
+    "type": "type3",
+    "path": "/Htmls/Monitor/tiaopei.html",
+    "sha256": "99c61b27089dc26e8d414a08068dbaf2973e276b605478d1a3c7e5e692262ffc",
+    "bytes": 15410,
+    "source_capture": "agent-game-2202-human2",
+    "source_host": "2202b2.zjs7769535andapple.com"
+  },
+  {
+    "type": "type3",
+    "path": "/Htmls/OddsLog/dialog.oddslog.html",
+    "sha256": "b03e9b2e6c802c34f5f107a78e07bc57207d0fb4aa5897df7b21c0b1fff53492",
+    "bytes": 1295,
+    "source_capture": "agent-game-2202-human2",
+    "source_host": "2202b2.zjs7769535andapple.com"
+  },
+  {
+    "type": "type3",
+    "path": "/Htmls/OddsLog/oddslog.html",
+    "sha256": "ee4e7867d6ee6e27f1b1351918df507ea7c41b9d8ddd7445849a3a7fe94a0669",
+    "bytes": 9071,
+    "source_capture": "agent-game-2202-human2",
+    "source_host": "2202b2.zjs7769535andapple.com"
+  },
+  {
+    "type": "type3",
+    "path": "/Htmls/SecurityInfo/securityinfo.html",
+    "sha256": "2ac8230ca0e208db3599f46185180b326ee6c4981debe4f961247b7c986dc81e",
+    "bytes": 2608,
+    "source_capture": "agent-game-2202-human2",
+    "source_host": "2202b2.zjs7769535andapple.com"
+  },
+  {
+    "type": "type3",
+    "path": "/Htmls/SetUserSafePassword/SetUserSafePassword.html",
+    "sha256": "230fdc57bd7b04efbaaf23bb962b31d9494ee11c2f23d32e63e3cd08ff9fcfdb",
+    "bytes": 1048,
+    "source_capture": "agent-2203-static-public-b3",
+    "source_host": "2203b3.zjs7769535andapple.com"
+  },
+  {
+    "type": "type3",
+    "path": "/Htmls/Setting/basic.html",
+    "sha256": "a1f1bd905ef6f746e4a4184c6271b4eb6cce622f2904c2f712e90a2c02cdd5a1",
+    "bytes": 1413,
+    "source_capture": "agent-game-2202-human2",
+    "source_host": "2202b2.zjs7769535andapple.com"
+  },
+  {
+    "type": "type3",
+    "path": "/Htmls/Setting/betlimit.html",
+    "sha256": "4e7510d1ebc8f6e5bcd4bddc345362098f71f5e03901e4e01850d24743b98624",
+    "bytes": 4791,
+    "source_capture": "agent-game-2202-human2",
+    "source_host": "2202b2.zjs7769535andapple.com"
+  },
+  {
+    "type": "type3",
+    "path": "/Htmls/Setting/blank.html",
+    "sha256": "afdc7d3218d15a2938b07f86aceb4cc082b6eaf71216e371c7b79a8797e5fc0c",
+    "bytes": 99,
+    "source_capture": "agent-game-2202-human2",
+    "source_host": "2202b2.zjs7769535andapple.com"
+  },
+  {
+    "type": "type3",
+    "path": "/Htmls/Setting/menu.html",
+    "sha256": "a00788ddbf34a63e4179f349d102b06c912d552a88701ca92f52795e0064f3d2",
+    "bytes": 3388,
+    "source_capture": "agent-game-2202-human2",
+    "source_host": "2202b2.zjs7769535andapple.com"
+  },
+  {
+    "type": "type3",
+    "path": "/Htmls/Setting/odds.html",
+    "sha256": "1e430b8d4783f524bd3187b7ec06dc1968583a4dc8e24269f33b23b3e74e5e27",
+    "bytes": 9637,
+    "source_capture": "agent-exp-setting-odds",
+    "source_host": "2202b2.zjs7769535andapple.com"
+  },
+  {
+    "type": "type3",
+    "path": "/Htmls/Setting/oddsdrop.html",
+    "sha256": "65ce18f5ac351e37ab5cd74e2eb629557b4b4ca2d8bfe7f8f152c6a9a0bde514",
+    "bytes": 8417,
+    "source_capture": "agent-2203-static-public-b3",
+    "source_host": "2203b3.zjs7769535andapple.com"
+  },
+  {
+    "type": "type3",
+    "path": "/Htmls/Setting/oddsreduce.html",
+    "sha256": "1719ee696fd8a0091b64170ce8e4d7efc9cfe8ecd9dd92c2bf4e9677fd277825",
+    "bytes": 34861,
+    "source_capture": "agent-2203-static-public-b3",
+    "source_host": "2203b3.zjs7769535andapple.com"
+  },
+  {
+    "type": "type3",
+    "path": "/Htmls/Setting/oddsreduce2.html",
+    "sha256": "5bd5ff90c61ef2ad30f43b843918d6e1da67fdb174fd1bb3fa173afd35e96b84",
+    "bytes": 13860,
+    "source_capture": "agent-2203-static-public-b3",
+    "source_host": "2203b3.zjs7769535andapple.com"
+  },
+  {
+    "type": "type3",
+    "path": "/Htmls/Setting/other.html",
+    "sha256": "e775f4d9e9fe65e4f4c2882463abb59dd4144a474b94bedcea0f298405b456bb",
+    "bytes": 6223,
+    "source_capture": "agent-2203-static-public-b3",
+    "source_host": "2203b3.zjs7769535andapple.com"
+  },
+  {
+    "type": "type3",
+    "path": "/Htmls/Setting/sell.html",
+    "sha256": "731837e2de940321d33e267387644dbfdf86656cf8cd68ebb64fa634b080be18",
+    "bytes": 4156,
+    "source_capture": "agent-2203-static-public-b3",
+    "source_host": "2203b3.zjs7769535andapple.com"
+  },
+  {
+    "type": "type3",
+    "path": "/Htmls/Stat/detail.html",
+    "sha256": "bbdcb5df810485b2ad3fbcd6cbbb3855da7970034fd64415a5926c8e1e1ac8d9",
+    "bytes": 6843,
+    "source_capture": "agent-2203-static-public-b3",
+    "source_host": "2203b3.zjs7769535andapple.com"
+  },
+  {
+    "type": "type3",
+    "path": "/Htmls/Stat/periodinfo.html",
+    "sha256": "684eaf4931ecdeff38858da6388ccc3a457bc19bb36987a1e0e4e2ac8c78f609",
+    "bytes": 5674,
+    "source_capture": "agent-2203-static-public-b3",
+    "source_host": "2203b3.zjs7769535andapple.com"
+  },
+  {
+    "type": "type3",
+    "path": "/Htmls/Stat/stat.html",
+    "sha256": "c4941e9f55a13778e17450d4345dba49a3cd620e2ee89f46686213a5c219b890",
+    "bytes": 20437,
+    "source_capture": "agent-2203-static-public-b3",
+    "source_host": "2203b3.zjs7769535andapple.com"
+  },
+  {
+    "type": "type3",
+    "path": "/Htmls/domain.html",
+    "sha256": "ce3a71784c87f5028eb38e647a3e67dfacddb60ef264c85f5cc924a2faba20b0",
+    "bytes": 118,
+    "source_capture": "agent-2203-static-public-b3",
+    "source_host": "2203b3.zjs7769535andapple.com"
+  },
+  {
+    "type": "type3",
+    "path": "/Htmls/info.html",
+    "sha256": "101789b24de3cc43e4814a1d3c1f40925616ac01e1cb6a7dea90a91677a7fa21",
+    "bytes": 4839,
+    "source_capture": "agent-game-2202-human2",
+    "source_host": "2202b2.zjs7769535andapple.com"
+  },
+  {
+    "type": "type3",
+    "path": "/Images/Default/ball-klsf.png",
+    "sha256": "cbefc93797b11691c1221981a2c7eccbabe6f9c36ba44f86f9d20019d4e495ae",
+    "bytes": 6815,
+    "source_capture": "agent-game-2202-human2",
+    "source_host": "2202b2.zjs7769535andapple.com"
+  },
+  {
+    "type": "type3",
+    "path": "/Images/Default/btn-backend.png",
+    "sha256": "f76cf583d5dfbdc8aaba489c1462260ae9ec04af35c459db76d8a232198cdf11",
+    "bytes": 13486,
+    "source_capture": "agent-game-2202-human2",
+    "source_host": "2202b2.zjs7769535andapple.com"
+  },
+  {
+    "type": "type3",
+    "path": "/Images/Default/btn-status.png",
+    "sha256": "c30344be5312536b8ab83fafbd664ac5650a8168f12fba1402325c3aac36377d",
+    "bytes": 1534,
+    "source_capture": "agent-static-css-images",
+    "source_host": "2202b2.zjs7769535andapple.com"
+  },
+  {
+    "type": "type3",
+    "path": "/Images/Default/ico-audio.gif",
+    "sha256": "38208a4c9c2b5f3cffc06247ffee24579cafccc326d74544bcde627428d48109",
+    "bytes": 81,
+    "source_capture": "agent-static-css-images",
+    "source_host": "2202b2.zjs7769535andapple.com"
+  },
+  {
+    "type": "type3",
+    "path": "/Images/Default/ico-backend.png",
+    "sha256": "0cecc34eee15e0ff85cb36d442515614240fcd4a303d8db43070549c3c557ccc",
+    "bytes": 5782,
+    "source_capture": "agent-static-css-images",
+    "source_host": "2202b2.zjs7769535andapple.com"
+  },
+  {
+    "type": "type3",
+    "path": "/Images/Default/ico.png",
+    "sha256": "8cc377a9b7dab71dad397ec212d2570cf4882a95fd40a57ea88e34243bffeec8",
+    "bytes": 13191,
+    "source_capture": "agent-static-css-images",
+    "source_host": "2202b2.zjs7769535andapple.com"
+  },
+  {
+    "type": "type3",
+    "path": "/Images/Default/icon_refresh.png",
+    "sha256": "cb4af22905281471729ee148f26f5f20e52cb32855394d8ba5f7ed3a4cc09769",
+    "bytes": 3123,
+    "source_capture": "agent-static-css-images",
+    "source_host": "2202b2.zjs7769535andapple.com"
+  },
+  {
+    "type": "type3",
+    "path": "/Images/Default/tongji.png",
+    "sha256": "a7390fc28a63a32ccb56665fbace164e3d176487881ccd367d261c5e8616810b",
+    "bytes": 3891,
+    "source_capture": "agent-game-2202-human2",
+    "source_host": "2202b2.zjs7769535andapple.com"
+  },
+  {
+    "type": "type3",
+    "path": "/Images/Default/vertical_bg.png",
+    "sha256": "e1073cf890f59dbe7cc0c66c2cf105c5f399a75eb8239b4c89571f921c60238b",
+    "bytes": 1930,
+    "source_capture": "agent-game-2202-structure3",
+    "source_host": "2202b2.zjs7769535andapple.com"
+  },
+  {
+    "type": "type3",
+    "path": "/Scripts/App/Libs/jquery.js",
+    "sha256": "668b046d12db350ccba6728890476b3efee53b2f42dbb84743e5e9f1ae0cc404",
+    "bytes": 97163,
+    "source_capture": "agent-game-2202-structure3",
+    "source_host": "2202b2.zjs7769535andapple.com"
+  },
+  {
+    "type": "type3",
+    "path": "/Scripts/App/Libs/require.css.js",
+    "sha256": "7a1ca83969fdffd1e2f6793767b34c226b02a85e860f5609c1f0dd15c3f48363",
+    "bytes": 1419,
+    "source_capture": "agent-game-2202-human2",
+    "source_host": "2202b2.zjs7769535andapple.com"
+  },
+  {
+    "type": "type3",
+    "path": "/Scripts/App/Plugins/Calendar/jquery.calendar.css",
+    "sha256": "eee887b54ae762fac43976cd7ffc59c0db02def4d14401db06958b43622e6f5d",
+    "bytes": 1979,
+    "source_capture": "agent-game-2202-human2",
+    "source_host": "2202b2.zjs7769535andapple.com"
+  },
+  {
+    "type": "type3",
+    "path": "/Scripts/App/Plugins/Calendar/jquery.calendar.js",
+    "sha256": "9d0140bfa2a926b4b5f10c3886d4a82acd86c8685a3f6610998cb42923f84270",
+    "bytes": 14300,
+    "source_capture": "agent-game-2202-human2",
+    "source_host": "2202b2.zjs7769535andapple.com"
+  },
+  {
+    "type": "type3",
+    "path": "/Scripts/App/Plugins/Layer/theme/default/layer.css",
+    "sha256": "e3144d018a6a24f733c6fc2a2ee603fb583f0030585e9d4b71bec471b78e31fc",
+    "bytes": 14367,
+    "source_capture": "agent-game-2202-structure3",
+    "source_host": "2202b2.zjs7769535andapple.com"
+  },
+  {
+    "type": "type3",
+    "path": "/Scripts/app.js",
+    "sha256": "69e002b878555dec4e6cf132c5e961e2c2f8431d67a43a954a06503de965e541",
+    "bytes": 133120,
+    "source_capture": "agent-game-2202-structure3",
+    "source_host": "2202b2.zjs7769535andapple.com"
+  },
+  {
+    "type": "type3",
+    "path": "/Scripts/module.js",
+    "sha256": "632e389dee1d79d11a74da72f9796d44c0d93a52029cd3f96866edd6d2e16f33",
+    "bytes": 142456,
+    "source_capture": "agent-game-2202-structure3",
+    "source_host": "2202b2.zjs7769535andapple.com"
+  },
+  {
+    "type": "type3",
+    "path": "/Styles/default.css",
+    "sha256": "8b02dffc254777273ca0beee631c259dc53ef1650ea31e1ec2e80aaa2c668815",
+    "bytes": 16386,
+    "source_capture": "agent-game-2202-structure3",
+    "source_host": "2202b2.zjs7769535andapple.com"
+  },
+  {
+    "type": "type4",
+    "path": "/Htmls/Account/account_basic.html",
+    "sha256": "ac9b31aff446760ea00b6ddd79222f61284fd21c131d38572ed3375de5b182e8",
+    "bytes": 82501,
+    "source_capture": "agent-2301-static-public-b3",
+    "source_host": "2301b3.zjs7769535andapple.com"
+  },
+  {
+    "type": "type4",
+    "path": "/Htmls/Account/account_returnwater.html",
+    "sha256": "d39261d7b7e6d396543d5a56999c8aa2529557c207801b56a09e24f166182d50",
+    "bytes": 34372,
+    "source_capture": "agent-2301-static-public-b3",
+    "source_host": "2301b3.zjs7769535andapple.com"
+  },
+  {
+    "type": "type4",
+    "path": "/Htmls/Account/list-holdsetting.html",
+    "sha256": "a5a27b1f29eb68fa6276d2f5c3c06291b5a6e29abfde2b22b1f4975787116bd7",
+    "bytes": 3278,
+    "source_capture": "agent-2301-static-public-b3",
+    "source_host": "2301b3.zjs7769535andapple.com"
+  },
+  {
+    "type": "type4",
+    "path": "/Htmls/Account/list.html",
+    "sha256": "ddafe9ba4d68daa1492e831c4cd8f5d6e1c8d53a0905b5fc8d1ebfcc9332f878",
+    "bytes": 25399,
+    "source_capture": "agent-2301-static-public-b3",
+    "source_host": "2301b3.zjs7769535andapple.com"
+  },
+  {
+    "type": "type4",
+    "path": "/Htmls/DrawResult/result.html",
+    "sha256": "ffaa7eab80bb5e7b8ad7ff0ae17a678f614c722ae1005ff17ff7a50fd93ca01b",
+    "bytes": 2875,
+    "source_capture": "agent-2301-static-public-b3",
+    "source_host": "2301b3.zjs7769535andapple.com"
+  },
+  {
+    "type": "type4",
+    "path": "/Htmls/Monitor/betdetail.html",
+    "sha256": "1f23fdbeb2c2b3a9491e028219da2bfb09e999f6d96c7aa34df62b36bcbf57d5",
+    "bytes": 3844,
+    "source_capture": "agent-2301-static-public-b3",
+    "source_host": "2301b3.zjs7769535andapple.com"
+  },
+  {
+    "type": "type4",
+    "path": "/Htmls/Monitor/betlist.html",
+    "sha256": "4f3496c36828e904bf6d4c80200985b481abf0e3e679314f02d16f65dd3f05cb",
+    "bytes": 3945,
+    "source_capture": "agent-2301-static-public-b3",
+    "source_host": "2301b3.zjs7769535andapple.com"
+  },
+  {
+    "type": "type4",
+    "path": "/Htmls/Monitor/company-sell.html",
+    "sha256": "25faa86678e2bf9830db357b94434b7e0ef6569b6b63af26bfaa4ad5310b2cfe",
+    "bytes": 2489,
+    "source_capture": "agent-2301-static-public-b3",
+    "source_host": "2301b3.zjs7769535andapple.com"
+  },
+  {
+    "type": "type4",
+    "path": "/Htmls/Monitor/guide-monitor.html",
+    "sha256": "b695aa73e34eab2a5abc0ac7cdba64fe519c36af2bce599f813f795eedc9ead1",
+    "bytes": 9110,
+    "source_capture": "agent-2301-static-public-b3",
+    "source_host": "2301b3.zjs7769535andapple.com"
+  },
+  {
+    "type": "type4",
+    "path": "/Htmls/Monitor/monitor.html",
+    "sha256": "d414094c5eed5ac6f68291a721c909d6f69e475dfcb1460f343ee18ec981e1e9",
+    "bytes": 13734,
+    "source_capture": "agent-2301-static-public-b3",
+    "source_host": "2301b3.zjs7769535andapple.com"
+  },
+  {
+    "type": "type4",
+    "path": "/Htmls/Monitor/sell.html",
+    "sha256": "5741c7bd48fb3acc7807c9637109f774c68d59f30d019dedc952d9f1d2fa4870",
+    "bytes": 2178,
+    "source_capture": "agent-2301-static-public-b3",
+    "source_host": "2301b3.zjs7769535andapple.com"
+  },
+  {
+    "type": "type4",
+    "path": "/Htmls/Monitor/tiaopei.html",
+    "sha256": "ac1f7b094d01e1d5995df9e125caf0a2688b3bf7c63e1600cbc0d8ca1804e335",
+    "bytes": 18115,
+    "source_capture": "agent-2301-static-public-b3",
+    "source_host": "2301b3.zjs7769535andapple.com"
+  },
+  {
+    "type": "type4",
+    "path": "/Htmls/OddsLog/dialog.oddslog.html",
+    "sha256": "b03e9b2e6c802c34f5f107a78e07bc57207d0fb4aa5897df7b21c0b1fff53492",
+    "bytes": 1295,
+    "source_capture": "agent-2301-static-public-b3",
+    "source_host": "2301b3.zjs7769535andapple.com"
+  },
+  {
+    "type": "type4",
+    "path": "/Htmls/OddsLog/oddslog.html",
+    "sha256": "ee4e7867d6ee6e27f1b1351918df507ea7c41b9d8ddd7445849a3a7fe94a0669",
+    "bytes": 9071,
+    "source_capture": "agent-2301-static-public-b3",
+    "source_host": "2301b3.zjs7769535andapple.com"
+  },
+  {
+    "type": "type4",
+    "path": "/Htmls/SecurityInfo/securityinfo.html",
+    "sha256": "2ac8230ca0e208db3599f46185180b326ee6c4981debe4f961247b7c986dc81e",
+    "bytes": 2608,
+    "source_capture": "agent-2301-static-public-b3",
+    "source_host": "2301b3.zjs7769535andapple.com"
+  },
+  {
+    "type": "type4",
+    "path": "/Htmls/SetUserSafePassword/SetUserSafePassword.html",
+    "sha256": "230fdc57bd7b04efbaaf23bb962b31d9494ee11c2f23d32e63e3cd08ff9fcfdb",
+    "bytes": 1048,
+    "source_capture": "agent-2301-static-public-b3",
+    "source_host": "2301b3.zjs7769535andapple.com"
+  },
+  {
+    "type": "type4",
+    "path": "/Htmls/Setting/basic.html",
+    "sha256": "a1f1bd905ef6f746e4a4184c6271b4eb6cce622f2904c2f712e90a2c02cdd5a1",
+    "bytes": 1413,
+    "source_capture": "agent-2301-static-public-b3",
+    "source_host": "2301b3.zjs7769535andapple.com"
+  },
+  {
+    "type": "type4",
+    "path": "/Htmls/Setting/betlimit.html",
+    "sha256": "4e7510d1ebc8f6e5bcd4bddc345362098f71f5e03901e4e01850d24743b98624",
+    "bytes": 4791,
+    "source_capture": "agent-2301-static-public-b3",
+    "source_host": "2301b3.zjs7769535andapple.com"
+  },
+  {
+    "type": "type4",
+    "path": "/Htmls/Setting/blank.html",
+    "sha256": "afdc7d3218d15a2938b07f86aceb4cc082b6eaf71216e371c7b79a8797e5fc0c",
+    "bytes": 99,
+    "source_capture": "agent-2301-static-public-b3",
+    "source_host": "2301b3.zjs7769535andapple.com"
+  },
+  {
+    "type": "type4",
+    "path": "/Htmls/Setting/menu.html",
+    "sha256": "a00788ddbf34a63e4179f349d102b06c912d552a88701ca92f52795e0064f3d2",
+    "bytes": 3388,
+    "source_capture": "agent-2301-static-public-b3",
+    "source_host": "2301b3.zjs7769535andapple.com"
+  },
+  {
+    "type": "type4",
+    "path": "/Htmls/Setting/odds.html",
+    "sha256": "4c45095b74c3105e9d7b25bafb1f5be20dfaf7672766bdd23cead425faca817a",
+    "bytes": 11968,
+    "source_capture": "agent-2301-static-public-b3",
+    "source_host": "2301b3.zjs7769535andapple.com"
+  },
+  {
+    "type": "type4",
+    "path": "/Htmls/Setting/oddsdrop.html",
+    "sha256": "65ce18f5ac351e37ab5cd74e2eb629557b4b4ca2d8bfe7f8f152c6a9a0bde514",
+    "bytes": 8417,
+    "source_capture": "agent-2301-static-public-b3",
+    "source_host": "2301b3.zjs7769535andapple.com"
+  },
+  {
+    "type": "type4",
+    "path": "/Htmls/Setting/oddsreduce.html",
+    "sha256": "dd86c0f86429bbe763801dccbad8ee31352e1f9535f1d4a0c1dc0f888ed81fe1",
+    "bytes": 34638,
+    "source_capture": "agent-2301-static-public-b3",
+    "source_host": "2301b3.zjs7769535andapple.com"
+  },
+  {
+    "type": "type4",
+    "path": "/Htmls/Setting/oddsreduce2.html",
+    "sha256": "a246546eecf3999b6f498c71fedb9d421cd63c5ad2cde1eb11f431be8c7346ab",
+    "bytes": 13729,
+    "source_capture": "agent-2301-static-public-b3",
+    "source_host": "2301b3.zjs7769535andapple.com"
+  },
+  {
+    "type": "type4",
+    "path": "/Htmls/Setting/other.html",
+    "sha256": "e775f4d9e9fe65e4f4c2882463abb59dd4144a474b94bedcea0f298405b456bb",
+    "bytes": 6223,
+    "source_capture": "agent-2301-static-public-b3",
+    "source_host": "2301b3.zjs7769535andapple.com"
+  },
+  {
+    "type": "type4",
+    "path": "/Htmls/Setting/sell.html",
+    "sha256": "5d7b6e2412756427f488343cbb6b0802755f003836463ce26d592ee45be83c4a",
+    "bytes": 4158,
+    "source_capture": "agent-2301-static-public-b3",
+    "source_host": "2301b3.zjs7769535andapple.com"
+  },
+  {
+    "type": "type4",
+    "path": "/Htmls/Stat/detail.html",
+    "sha256": "1ed43482adf47b7d366d6409275b3b0289bd781c07d63122799c804f515973e0",
+    "bytes": 7151,
+    "source_capture": "agent-2301-static-public-b3",
+    "source_host": "2301b3.zjs7769535andapple.com"
+  },
+  {
+    "type": "type4",
+    "path": "/Htmls/Stat/periodinfo.html",
+    "sha256": "f24adc03c04d33b77fcd8c0af749873b737167ae0b0cb12c896e57e2489ffad4",
+    "bytes": 5672,
+    "source_capture": "agent-2301-static-public-b3",
+    "source_host": "2301b3.zjs7769535andapple.com"
+  },
+  {
+    "type": "type4",
+    "path": "/Htmls/Stat/stat.html",
+    "sha256": "ccdc73de087aa443b982509f975b30c382f774c42c918d974b7c42c7408763e5",
+    "bytes": 14511,
+    "source_capture": "agent-2301-static-public-b3",
+    "source_host": "2301b3.zjs7769535andapple.com"
+  },
+  {
+    "type": "type4",
+    "path": "/Htmls/domain.html",
+    "sha256": "ce3a71784c87f5028eb38e647a3e67dfacddb60ef264c85f5cc924a2faba20b0",
+    "bytes": 118,
+    "source_capture": "agent-2301-static-public-b3",
+    "source_host": "2301b3.zjs7769535andapple.com"
+  },
+  {
+    "type": "type4",
+    "path": "/Htmls/info.html",
+    "sha256": "101789b24de3cc43e4814a1d3c1f40925616ac01e1cb6a7dea90a91677a7fa21",
+    "bytes": 4839,
+    "source_capture": "agent-2301-static-public-b3",
+    "source_host": "2301b3.zjs7769535andapple.com"
+  },
+  {
+    "type": "type4",
+    "path": "/Images/Default/ball-k3.png",
+    "sha256": "42570bcbefffe497573184723ebda74d50ed0f147947d3cb3b34e9e0ee9e6f59",
+    "bytes": 2160,
+    "source_capture": "agent-2301-static-public-b3",
+    "source_host": "2301b3.zjs7769535andapple.com"
+  },
+  {
+    "type": "type4",
+    "path": "/Images/Default/ball-sb.png",
+    "sha256": "96dd5be61fa6c5f4817ac64b136b0845fd09d2b6cbd5c9965392f2aa19d33d8c",
+    "bytes": 10943,
+    "source_capture": "agent-2301-static-public-b3",
+    "source_host": "2301b3.zjs7769535andapple.com"
+  },
+  {
+    "type": "type4",
+    "path": "/Images/Default/btn-backend.png",
+    "sha256": "f76cf583d5dfbdc8aaba489c1462260ae9ec04af35c459db76d8a232198cdf11",
+    "bytes": 13486,
+    "source_capture": "agent-2301-static-public-b3",
+    "source_host": "2301b3.zjs7769535andapple.com"
+  },
+  {
+    "type": "type4",
+    "path": "/Images/Default/btn-status.png",
+    "sha256": "c30344be5312536b8ab83fafbd664ac5650a8168f12fba1402325c3aac36377d",
+    "bytes": 1534,
+    "source_capture": "agent-2301-static-public-b3",
+    "source_host": "2301b3.zjs7769535andapple.com"
+  },
+  {
+    "type": "type4",
+    "path": "/Images/Default/ico-audio.gif",
+    "sha256": "38208a4c9c2b5f3cffc06247ffee24579cafccc326d74544bcde627428d48109",
+    "bytes": 81,
+    "source_capture": "agent-2301-static-public-b3",
+    "source_host": "2301b3.zjs7769535andapple.com"
+  },
+  {
+    "type": "type4",
+    "path": "/Images/Default/ico-backend.png",
+    "sha256": "0cecc34eee15e0ff85cb36d442515614240fcd4a303d8db43070549c3c557ccc",
+    "bytes": 5782,
+    "source_capture": "agent-2301-static-public-b3",
+    "source_host": "2301b3.zjs7769535andapple.com"
+  },
+  {
+    "type": "type4",
+    "path": "/Images/Default/ico.png",
+    "sha256": "8cc377a9b7dab71dad397ec212d2570cf4882a95fd40a57ea88e34243bffeec8",
+    "bytes": 13191,
+    "source_capture": "agent-2301-static-public-b3",
+    "source_host": "2301b3.zjs7769535andapple.com"
+  },
+  {
+    "type": "type4",
+    "path": "/Images/Default/icon_refresh.png",
+    "sha256": "cb4af22905281471729ee148f26f5f20e52cb32855394d8ba5f7ed3a4cc09769",
+    "bytes": 3123,
+    "source_capture": "agent-2301-static-public-b3",
+    "source_host": "2301b3.zjs7769535andapple.com"
+  },
+  {
+    "type": "type4",
+    "path": "/Images/Default/tongji.png",
+    "sha256": "a7390fc28a63a32ccb56665fbace164e3d176487881ccd367d261c5e8616810b",
+    "bytes": 3891,
+    "source_capture": "agent-2301-static-public-b3",
+    "source_host": "2301b3.zjs7769535andapple.com"
+  },
+  {
+    "type": "type4",
+    "path": "/Images/Default/vertical_bg.png",
+    "sha256": "e1073cf890f59dbe7cc0c66c2cf105c5f399a75eb8239b4c89571f921c60238b",
+    "bytes": 1930,
+    "source_capture": "agent-2301-static-public-b3",
+    "source_host": "2301b3.zjs7769535andapple.com"
+  },
+  {
+    "type": "type4",
+    "path": "/Scripts/App/Libs/jquery.js",
+    "sha256": "668b046d12db350ccba6728890476b3efee53b2f42dbb84743e5e9f1ae0cc404",
+    "bytes": 97163,
+    "source_capture": "agent-2301-static-public-b3",
+    "source_host": "2301b3.zjs7769535andapple.com"
+  },
+  {
+    "type": "type4",
+    "path": "/Scripts/App/Plugins/Layer/theme/default/layer.css",
+    "sha256": "e3144d018a6a24f733c6fc2a2ee603fb583f0030585e9d4b71bec471b78e31fc",
+    "bytes": 14367,
+    "source_capture": "agent-2301-static-public-b3",
+    "source_host": "2301b3.zjs7769535andapple.com"
+  },
+  {
+    "type": "type4",
+    "path": "/Scripts/app.js",
+    "sha256": "f622739fbc26083bfebb6bad255129d8632a7bf950d3f2b94e676e2c03b0f8da",
+    "bytes": 121048,
+    "source_capture": "agent-2301-static-public-b3",
+    "source_host": "2301b3.zjs7769535andapple.com"
+  },
+  {
+    "type": "type4",
+    "path": "/Scripts/module.js",
+    "sha256": "5ce5e4678deb1e62569fb2bdb011860bf4fd04b286a334ffcc21f4afc9e8a485",
+    "bytes": 143046,
+    "source_capture": "agent-2301-static-public-b3",
+    "source_host": "2301b3.zjs7769535andapple.com"
+  },
+  {
+    "type": "type4",
+    "path": "/Styles/default.css",
+    "sha256": "8bcd4ec1ba7cdf7333480f0e5035dd3a400c71e188480a870bdbf2431aed175e",
+    "bytes": 16190,
+    "source_capture": "agent-2301-static-public-b3",
+    "source_host": "2301b3.zjs7769535andapple.com"
+  }
+]

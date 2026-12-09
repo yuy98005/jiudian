@@ -1,0 +1,941 @@
+{
+  "Data": {
+    "Level": 2,
+    "IsReadOnly": false,
+    "IsUseQuickOdds": false,
+    "IsAllowSell": false,
+    "HoldSellMoney": 0,
+    "HandicapIds": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9
+    ],
+    "PrevPeriod": {
+      "PeriodNo": 20261207372,
+      "PeriodStatus": 4,
+      "IsOpened": false,
+      "IsClosed": true,
+      "IsDrawed": false,
+      "IsSettled": true,
+      "DrawNumber": [
+        1,
+        1,
+        4
+      ],
+      "CloseCountDown": 0,
+      "DrawCountDown": 0
+    },
+    "ProxyList": null,
+    "RecentDrawResultData": [
+      {
+        "PeriodNo": 20261207372,
+        "Ball1": 1,
+        "Ball2": 1,
+        "Ball3": 4,
+        "SumValue": 6,
+        "BigSmall": "小",
+        "SingleDouble": "双"
+      },
+      {
+        "PeriodNo": 20261207371,
+        "Ball1": 6,
+        "Ball2": 4,
+        "Ball3": 1,
+        "SumValue": 11,
+        "BigSmall": "大",
+        "SingleDouble": "单"
+      },
+      {
+        "PeriodNo": 20261207370,
+        "Ball1": 2,
+        "Ball2": 5,
+        "Ball3": 4,
+        "SumValue": 11,
+        "BigSmall": "大",
+        "SingleDouble": "单"
+      },
+      {
+        "PeriodNo": 20261207369,
+        "Ball1": 1,
+        "Ball2": 2,
+        "Ball3": 4,
+        "SumValue": 7,
+        "BigSmall": "小",
+        "SingleDouble": "单"
+      },
+      {
+        "PeriodNo": 20261207368,
+        "Ball1": 5,
+        "Ball2": 3,
+        "Ball3": 3,
+        "SumValue": 11,
+        "BigSmall": "大",
+        "SingleDouble": "单"
+      },
+      {
+        "PeriodNo": 20261207367,
+        "Ball1": 5,
+        "Ball2": 2,
+        "Ball3": 4,
+        "SumValue": 11,
+        "BigSmall": "大",
+        "SingleDouble": "单"
+      },
+      {
+        "PeriodNo": 20261207366,
+        "Ball1": 2,
+        "Ball2": 4,
+        "Ball3": 3,
+        "SumValue": 9,
+        "BigSmall": "小",
+        "SingleDouble": "单"
+      },
+      {
+        "PeriodNo": 20261207365,
+        "Ball1": 3,
+        "Ball2": 2,
+        "Ball3": 4,
+        "SumValue": 9,
+        "BigSmall": "小",
+        "SingleDouble": "单"
+      },
+      {
+        "PeriodNo": 20261207364,
+        "Ball1": 2,
+        "Ball2": 2,
+        "Ball3": 6,
+        "SumValue": 10,
+        "BigSmall": "小",
+        "SingleDouble": "双"
+      },
+      {
+        "PeriodNo": 20261207363,
+        "Ball1": 2,
+        "Ball2": 2,
+        "Ball3": 5,
+        "SumValue": 9,
+        "BigSmall": "小",
+        "SingleDouble": "单"
+      },
+      {
+        "PeriodNo": 20261207362,
+        "Ball1": 1,
+        "Ball2": 1,
+        "Ball3": 6,
+        "SumValue": 8,
+        "BigSmall": "小",
+        "SingleDouble": "双"
+      },
+      {
+        "PeriodNo": 20261207361,
+        "Ball1": 2,
+        "Ball2": 3,
+        "Ball3": 3,
+        "SumValue": 8,
+        "BigSmall": "小",
+        "SingleDouble": "双"
+      },
+      {
+        "PeriodNo": 20261207360,
+        "Ball1": 4,
+        "Ball2": 3,
+        "Ball3": 3,
+        "SumValue": 10,
+        "BigSmall": "小",
+        "SingleDouble": "双"
+      },
+      {
+        "PeriodNo": 20261207359,
+        "Ball1": 4,
+        "Ball2": 2,
+        "Ball3": 3,
+        "SumValue": 9,
+        "BigSmall": "小",
+        "SingleDouble": "单"
+      },
+      {
+        "PeriodNo": 20261207358,
+        "Ball1": 4,
+        "Ball2": 5,
+        "Ball3": 2,
+        "SumValue": 11,
+        "BigSmall": "大",
+        "SingleDouble": "单"
+      },
+      {
+        "PeriodNo": 20261207357,
+        "Ball1": 4,
+        "Ball2": 5,
+        "Ball3": 6,
+        "SumValue": 15,
+        "BigSmall": "大",
+        "SingleDouble": "单"
+      },
+      {
+        "PeriodNo": 20261207356,
+        "Ball1": 3,
+        "Ball2": 5,
+        "Ball3": 2,
+        "SumValue": 10,
+        "BigSmall": "小",
+        "SingleDouble": "双"
+      },
+      {
+        "PeriodNo": 20261207355,
+        "Ball1": 6,
+        "Ball2": 3,
+        "Ball3": 1,
+        "SumValue": 10,
+        "BigSmall": "小",
+        "SingleDouble": "双"
+      },
+      {
+        "PeriodNo": 20261207354,
+        "Ball1": 2,
+        "Ball2": 5,
+        "Ball3": 5,
+        "SumValue": 12,
+        "BigSmall": "大",
+        "SingleDouble": "双"
+      },
+      {
+        "PeriodNo": 20261207353,
+        "Ball1": 2,
+        "Ball2": 5,
+        "Ball3": 3,
+        "SumValue": 10,
+        "BigSmall": "小",
+        "SingleDouble": "双"
+      }
+    ],
+    "MainData": {
+      "LastDrawPeriodNo": 20261207372,
+      "CurrentPeriod": {
+        "PeriodNo": 20261207373,
+        "PeriodStatus": 1,
+        "IsOpened": true,
+        "IsClosed": false,
+        "IsDrawed": false,
+        "IsSettled": false,
+        "DrawNumber": null,
+        "CloseCountDown": 139,
+        "DrawCountDown": 174
+      },
+      "SumMoney": [
+        0
+      ],
+      "TotalStatData": [
+        {
+          "MarketTypeId": 13001,
+          "MarketTypeName": "点数",
+          "SumMoney": 0
+        },
+        {
+          "MarketTypeId": 13002,
+          "MarketTypeName": "大小",
+          "SumMoney": 0
+        },
+        {
+          "MarketTypeId": 13003,
+          "MarketTypeName": "单双",
+          "SumMoney": 0
+        },
+        {
+          "MarketTypeId": 13010,
+          "MarketTypeName": "全骰",
+          "SumMoney": 0
+        },
+        {
+          "MarketTypeId": 13011,
+          "MarketTypeName": "围骰",
+          "SumMoney": 0
+        },
+        {
+          "MarketTypeId": 13021,
+          "MarketTypeName": "三军/鱼虾蟹",
+          "SumMoney": 0
+        },
+        {
+          "MarketTypeId": 13030,
+          "MarketTypeName": "长牌",
+          "SumMoney": 0
+        },
+        {
+          "MarketTypeId": 13037,
+          "MarketTypeName": "短牌",
+          "SumMoney": 0
+        }
+      ],
+      "OddsData": [
+        {
+          "MarketTypeId": 13001,
+          "BetNo": 1300104,
+          "Odds": 49.38,
+          "IsPaused": false,
+          "TotalMoney": 0,
+          "HoldMoney": 0,
+          "RiskMoney": 0,
+          "MaxLoss": 0,
+          "OddsExtension": null,
+          "Profits": null
+        },
+        {
+          "MarketTypeId": 13001,
+          "BetNo": 1300105,
+          "Odds": 27.68,
+          "IsPaused": false,
+          "TotalMoney": 0,
+          "HoldMoney": 0,
+          "RiskMoney": 0,
+          "MaxLoss": 0,
+          "OddsExtension": null,
+          "Profits": null
+        },
+        {
+          "MarketTypeId": 13001,
+          "BetNo": 1300106,
+          "Odds": 16.81,
+          "IsPaused": false,
+          "TotalMoney": 0,
+          "HoldMoney": 0,
+          "RiskMoney": 0,
+          "MaxLoss": 0,
+          "OddsExtension": null,
+          "Profits": null
+        },
+        {
+          "MarketTypeId": 13001,
+          "BetNo": 1300107,
+          "Odds": 11.87,
+          "IsPaused": false,
+          "TotalMoney": 0,
+          "HoldMoney": 0,
+          "RiskMoney": 0,
+          "MaxLoss": 0,
+          "OddsExtension": null,
+          "Profits": null
+        },
+        {
+          "MarketTypeId": 13001,
+          "BetNo": 1300108,
+          "Odds": 8.91,
+          "IsPaused": false,
+          "TotalMoney": 0,
+          "HoldMoney": 0,
+          "RiskMoney": 0,
+          "MaxLoss": 0,
+          "OddsExtension": null,
+          "Profits": null
+        },
+        {
+          "MarketTypeId": 13001,
+          "BetNo": 1300109,
+          "Odds": 6.92,
+          "IsPaused": false,
+          "TotalMoney": 0,
+          "HoldMoney": 0,
+          "RiskMoney": 0,
+          "MaxLoss": 0,
+          "OddsExtension": null,
+          "Profits": null
+        },
+        {
+          "MarketTypeId": 13001,
+          "BetNo": 1300110,
+          "Odds": 6.72,
+          "IsPaused": false,
+          "TotalMoney": 0,
+          "HoldMoney": 0,
+          "RiskMoney": 0,
+          "MaxLoss": 0,
+          "OddsExtension": null,
+          "Profits": null
+        },
+        {
+          "MarketTypeId": 13001,
+          "BetNo": 1300111,
+          "Odds": 6.72,
+          "IsPaused": false,
+          "TotalMoney": 0,
+          "HoldMoney": 0,
+          "RiskMoney": 0,
+          "MaxLoss": 0,
+          "OddsExtension": null,
+          "Profits": null
+        },
+        {
+          "MarketTypeId": 13001,
+          "BetNo": 1300112,
+          "Odds": 6.92,
+          "IsPaused": false,
+          "TotalMoney": 0,
+          "HoldMoney": 0,
+          "RiskMoney": 0,
+          "MaxLoss": 0,
+          "OddsExtension": null,
+          "Profits": null
+        },
+        {
+          "MarketTypeId": 13001,
+          "BetNo": 1300113,
+          "Odds": 8.91,
+          "IsPaused": false,
+          "TotalMoney": 0,
+          "HoldMoney": 0,
+          "RiskMoney": 0,
+          "MaxLoss": 0,
+          "OddsExtension": null,
+          "Profits": null
+        },
+        {
+          "MarketTypeId": 13001,
+          "BetNo": 1300114,
+          "Odds": 11.87,
+          "IsPaused": false,
+          "TotalMoney": 0,
+          "HoldMoney": 0,
+          "RiskMoney": 0,
+          "MaxLoss": 0,
+          "OddsExtension": null,
+          "Profits": null
+        },
+        {
+          "MarketTypeId": 13001,
+          "BetNo": 1300115,
+          "Odds": 16.81,
+          "IsPaused": false,
+          "TotalMoney": 0,
+          "HoldMoney": 0,
+          "RiskMoney": 0,
+          "MaxLoss": 0,
+          "OddsExtension": null,
+          "Profits": null
+        },
+        {
+          "MarketTypeId": 13001,
+          "BetNo": 1300116,
+          "Odds": 27.68,
+          "IsPaused": false,
+          "TotalMoney": 0,
+          "HoldMoney": 0,
+          "RiskMoney": 0,
+          "MaxLoss": 0,
+          "OddsExtension": null,
+          "Profits": null
+        },
+        {
+          "MarketTypeId": 13001,
+          "BetNo": 1300117,
+          "Odds": 49.38,
+          "IsPaused": false,
+          "TotalMoney": 0,
+          "HoldMoney": 0,
+          "RiskMoney": 0,
+          "MaxLoss": 0,
+          "OddsExtension": null,
+          "Profits": null
+        },
+        {
+          "MarketTypeId": 13002,
+          "BetNo": 1300201,
+          "Odds": 1.9829,
+          "IsPaused": false,
+          "TotalMoney": 0,
+          "HoldMoney": 0,
+          "RiskMoney": 0,
+          "MaxLoss": 0,
+          "OddsExtension": null,
+          "Profits": null
+        },
+        {
+          "MarketTypeId": 13002,
+          "BetNo": 1300202,
+          "Odds": 1.9829,
+          "IsPaused": false,
+          "TotalMoney": 0,
+          "HoldMoney": 0,
+          "RiskMoney": 0,
+          "MaxLoss": 0,
+          "OddsExtension": null,
+          "Profits": null
+        },
+        {
+          "MarketTypeId": 13003,
+          "BetNo": 1300301,
+          "Odds": 1.9829,
+          "IsPaused": false,
+          "TotalMoney": 0,
+          "HoldMoney": 0,
+          "RiskMoney": 0,
+          "MaxLoss": 0,
+          "OddsExtension": null,
+          "Profits": null
+        },
+        {
+          "MarketTypeId": 13003,
+          "BetNo": 1300302,
+          "Odds": 1.9829,
+          "IsPaused": false,
+          "TotalMoney": 0,
+          "HoldMoney": 0,
+          "RiskMoney": 0,
+          "MaxLoss": 0,
+          "OddsExtension": null,
+          "Profits": null
+        },
+        {
+          "MarketTypeId": 13010,
+          "BetNo": 1301000,
+          "Odds": 26.69,
+          "IsPaused": false,
+          "TotalMoney": 0,
+          "HoldMoney": 0,
+          "RiskMoney": 0,
+          "MaxLoss": 0,
+          "OddsExtension": null,
+          "Profits": null
+        },
+        {
+          "MarketTypeId": 13011,
+          "BetNo": 1301111,
+          "Odds": 153.3,
+          "IsPaused": false,
+          "TotalMoney": 0,
+          "HoldMoney": 0,
+          "RiskMoney": 0,
+          "MaxLoss": 0,
+          "OddsExtension": null,
+          "Profits": null
+        },
+        {
+          "MarketTypeId": 13011,
+          "BetNo": 1301222,
+          "Odds": 153.3,
+          "IsPaused": false,
+          "TotalMoney": 0,
+          "HoldMoney": 0,
+          "RiskMoney": 0,
+          "MaxLoss": 0,
+          "OddsExtension": null,
+          "Profits": null
+        },
+        {
+          "MarketTypeId": 13011,
+          "BetNo": 1301333,
+          "Odds": 153.3,
+          "IsPaused": false,
+          "TotalMoney": 0,
+          "HoldMoney": 0,
+          "RiskMoney": 0,
+          "MaxLoss": 0,
+          "OddsExtension": null,
+          "Profits": null
+        },
+        {
+          "MarketTypeId": 13011,
+          "BetNo": 1301444,
+          "Odds": 153.3,
+          "IsPaused": false,
+          "TotalMoney": 0,
+          "HoldMoney": 0,
+          "RiskMoney": 0,
+          "MaxLoss": 0,
+          "OddsExtension": null,
+          "Profits": null
+        },
+        {
+          "MarketTypeId": 13011,
+          "BetNo": 1301555,
+          "Odds": 153.3,
+          "IsPaused": false,
+          "TotalMoney": 0,
+          "HoldMoney": 0,
+          "RiskMoney": 0,
+          "MaxLoss": 0,
+          "OddsExtension": null,
+          "Profits": null
+        },
+        {
+          "MarketTypeId": 13011,
+          "BetNo": 1301666,
+          "Odds": 153.3,
+          "IsPaused": false,
+          "TotalMoney": 0,
+          "HoldMoney": 0,
+          "RiskMoney": 0,
+          "MaxLoss": 0,
+          "OddsExtension": null,
+          "Profits": null
+        },
+        {
+          "MarketTypeId": 13021,
+          "BetNo": 1302100,
+          "Odds": 1.9829,
+          "IsPaused": false,
+          "TotalMoney": 0,
+          "HoldMoney": 0,
+          "RiskMoney": 0,
+          "MaxLoss": 0,
+          "OddsExtension": [
+            2.9829,
+            3.9829
+          ],
+          "Profits": [
+            0,
+            0
+          ]
+        },
+        {
+          "MarketTypeId": 13021,
+          "BetNo": 1302200,
+          "Odds": 1.9829,
+          "IsPaused": false,
+          "TotalMoney": 0,
+          "HoldMoney": 0,
+          "RiskMoney": 0,
+          "MaxLoss": 0,
+          "OddsExtension": [
+            2.9829,
+            3.9829
+          ],
+          "Profits": [
+            0,
+            0
+          ]
+        },
+        {
+          "MarketTypeId": 13021,
+          "BetNo": 1302300,
+          "Odds": 1.9829,
+          "IsPaused": false,
+          "TotalMoney": 0,
+          "HoldMoney": 0,
+          "RiskMoney": 0,
+          "MaxLoss": 0,
+          "OddsExtension": [
+            2.9829,
+            3.9829
+          ],
+          "Profits": [
+            0,
+            0
+          ]
+        },
+        {
+          "MarketTypeId": 13021,
+          "BetNo": 1302400,
+          "Odds": 1.9829,
+          "IsPaused": false,
+          "TotalMoney": 0,
+          "HoldMoney": 0,
+          "RiskMoney": 0,
+          "MaxLoss": 0,
+          "OddsExtension": [
+            2.9829,
+            3.9829
+          ],
+          "Profits": [
+            0,
+            0
+          ]
+        },
+        {
+          "MarketTypeId": 13021,
+          "BetNo": 1302500,
+          "Odds": 1.9829,
+          "IsPaused": false,
+          "TotalMoney": 0,
+          "HoldMoney": 0,
+          "RiskMoney": 0,
+          "MaxLoss": 0,
+          "OddsExtension": [
+            2.9829,
+            3.9829
+          ],
+          "Profits": [
+            0,
+            0
+          ]
+        },
+        {
+          "MarketTypeId": 13021,
+          "BetNo": 1302600,
+          "Odds": 1.9829,
+          "IsPaused": false,
+          "TotalMoney": 0,
+          "HoldMoney": 0,
+          "RiskMoney": 0,
+          "MaxLoss": 0,
+          "OddsExtension": [
+            2.9829,
+            3.9829
+          ],
+          "Profits": [
+            0,
+            0
+          ]
+        },
+        {
+          "MarketTypeId": 13030,
+          "BetNo": 1303012,
+          "Odds": 5.639,
+          "IsPaused": false,
+          "TotalMoney": 0,
+          "HoldMoney": 0,
+          "RiskMoney": 0,
+          "MaxLoss": 0,
+          "OddsExtension": null,
+          "Profits": null
+        },
+        {
+          "MarketTypeId": 13030,
+          "BetNo": 1303013,
+          "Odds": 5.639,
+          "IsPaused": false,
+          "TotalMoney": 0,
+          "HoldMoney": 0,
+          "RiskMoney": 0,
+          "MaxLoss": 0,
+          "OddsExtension": null,
+          "Profits": null
+        },
+        {
+          "MarketTypeId": 13030,
+          "BetNo": 1303014,
+          "Odds": 5.639,
+          "IsPaused": false,
+          "TotalMoney": 0,
+          "HoldMoney": 0,
+          "RiskMoney": 0,
+          "MaxLoss": 0,
+          "OddsExtension": null,
+          "Profits": null
+        },
+        {
+          "MarketTypeId": 13030,
+          "BetNo": 1303015,
+          "Odds": 5.639,
+          "IsPaused": false,
+          "TotalMoney": 0,
+          "HoldMoney": 0,
+          "RiskMoney": 0,
+          "MaxLoss": 0,
+          "OddsExtension": null,
+          "Profits": null
+        },
+        {
+          "MarketTypeId": 13030,
+          "BetNo": 1303016,
+          "Odds": 5.639,
+          "IsPaused": false,
+          "TotalMoney": 0,
+          "HoldMoney": 0,
+          "RiskMoney": 0,
+          "MaxLoss": 0,
+          "OddsExtension": null,
+          "Profits": null
+        },
+        {
+          "MarketTypeId": 13030,
+          "BetNo": 1303023,
+          "Odds": 5.639,
+          "IsPaused": false,
+          "TotalMoney": 0,
+          "HoldMoney": 0,
+          "RiskMoney": 0,
+          "MaxLoss": 0,
+          "OddsExtension": null,
+          "Profits": null
+        },
+        {
+          "MarketTypeId": 13030,
+          "BetNo": 1303024,
+          "Odds": 5.639,
+          "IsPaused": false,
+          "TotalMoney": 0,
+          "HoldMoney": 0,
+          "RiskMoney": 0,
+          "MaxLoss": 0,
+          "OddsExtension": null,
+          "Profits": null
+        },
+        {
+          "MarketTypeId": 13030,
+          "BetNo": 1303025,
+          "Odds": 5.639,
+          "IsPaused": false,
+          "TotalMoney": 0,
+          "HoldMoney": 0,
+          "RiskMoney": 0,
+          "MaxLoss": 0,
+          "OddsExtension": null,
+          "Profits": null
+        },
+        {
+          "MarketTypeId": 13030,
+          "BetNo": 1303026,
+          "Odds": 5.639,
+          "IsPaused": false,
+          "TotalMoney": 0,
+          "HoldMoney": 0,
+          "RiskMoney": 0,
+          "MaxLoss": 0,
+          "OddsExtension": null,
+          "Profits": null
+        },
+        {
+          "MarketTypeId": 13030,
+          "BetNo": 1303034,
+          "Odds": 5.639,
+          "IsPaused": false,
+          "TotalMoney": 0,
+          "HoldMoney": 0,
+          "RiskMoney": 0,
+          "MaxLoss": 0,
+          "OddsExtension": null,
+          "Profits": null
+        },
+        {
+          "MarketTypeId": 13030,
+          "BetNo": 1303035,
+          "Odds": 5.639,
+          "IsPaused": false,
+          "TotalMoney": 0,
+          "HoldMoney": 0,
+          "RiskMoney": 0,
+          "MaxLoss": 0,
+          "OddsExtension": null,
+          "Profits": null
+        },
+        {
+          "MarketTypeId": 13030,
+          "BetNo": 1303036,
+          "Odds": 5.639,
+          "IsPaused": false,
+          "TotalMoney": 0,
+          "HoldMoney": 0,
+          "RiskMoney": 0,
+          "MaxLoss": 0,
+          "OddsExtension": null,
+          "Profits": null
+        },
+        {
+          "MarketTypeId": 13030,
+          "BetNo": 1303045,
+          "Odds": 5.639,
+          "IsPaused": false,
+          "TotalMoney": 0,
+          "HoldMoney": 0,
+          "RiskMoney": 0,
+          "MaxLoss": 0,
+          "OddsExtension": null,
+          "Profits": null
+        },
+        {
+          "MarketTypeId": 13030,
+          "BetNo": 1303046,
+          "Odds": 5.639,
+          "IsPaused": false,
+          "TotalMoney": 0,
+          "HoldMoney": 0,
+          "RiskMoney": 0,
+          "MaxLoss": 0,
+          "OddsExtension": null,
+          "Profits": null
+        },
+        {
+          "MarketTypeId": 13030,
+          "BetNo": 1303056,
+          "Odds": 5.639,
+          "IsPaused": false,
+          "TotalMoney": 0,
+          "HoldMoney": 0,
+          "RiskMoney": 0,
+          "MaxLoss": 0,
+          "OddsExtension": null,
+          "Profits": null
+        },
+        {
+          "MarketTypeId": 13037,
+          "BetNo": 1303711,
+          "Odds": 9.38,
+          "IsPaused": false,
+          "TotalMoney": 0,
+          "HoldMoney": 0,
+          "RiskMoney": 0,
+          "MaxLoss": 0,
+          "OddsExtension": null,
+          "Profits": null
+        },
+        {
+          "MarketTypeId": 13037,
+          "BetNo": 1303722,
+          "Odds": 9.38,
+          "IsPaused": false,
+          "TotalMoney": 0,
+          "HoldMoney": 0,
+          "RiskMoney": 0,
+          "MaxLoss": 0,
+          "OddsExtension": null,
+          "Profits": null
+        },
+        {
+          "MarketTypeId": 13037,
+          "BetNo": 1303733,
+          "Odds": 9.38,
+          "IsPaused": false,
+          "TotalMoney": 0,
+          "HoldMoney": 0,
+          "RiskMoney": 0,
+          "MaxLoss": 0,
+          "OddsExtension": null,
+          "Profits": null
+        },
+        {
+          "MarketTypeId": 13037,
+          "BetNo": 1303744,
+          "Odds": 9.38,
+          "IsPaused": false,
+          "TotalMoney": 0,
+          "HoldMoney": 0,
+          "RiskMoney": 0,
+          "MaxLoss": 0,
+          "OddsExtension": null,
+          "Profits": null
+        },
+        {
+          "MarketTypeId": 13037,
+          "BetNo": 1303755,
+          "Odds": 9.38,
+          "IsPaused": false,
+          "TotalMoney": 0,
+          "HoldMoney": 0,
+          "RiskMoney": 0,
+          "MaxLoss": 0,
+          "OddsExtension": null,
+          "Profits": null
+        },
+        {
+          "MarketTypeId": 13037,
+          "BetNo": 1303766,
+          "Odds": 9.38,
+          "IsPaused": false,
+          "TotalMoney": 0,
+          "HoldMoney": 0,
+          "RiskMoney": 0,
+          "MaxLoss": 0,
+          "OddsExtension": null,
+          "Profits": null
+        }
+      ],
+      "TodayProfit": 0
+    }
+  },
+  "Status": 1
+}

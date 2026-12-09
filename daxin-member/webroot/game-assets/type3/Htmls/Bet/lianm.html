@@ -1,0 +1,103 @@
+<div class="module">
+    <div name="module" id="lianma" class="bet lianma klsf {{if !Data.Status}}handicap-closed{{/if}}" use="Bet/bet">
+        {{var noShow = false}}
+        {{if noShow}}
+        未开盘
+        {{else}}
+        <div id="bd_periodinfo">
+            {{include 'tpl_periodinfo'}}
+        </div>
+
+        <div id="bd_historyresult" class="hide">
+            {{include 'tpl_historyresult'}}
+        </div>
+        <div class="bd" id="bd_bet">
+            <form autocomplete="off">
+                <div class="hdd">
+                    <div class="betgroup tab-compare">
+                        {{each Data.OddsDatas as item i}}
+                        <div class="tab-item {{if i == 5}}last{{/if}}">
+                            <span class="ico-checkbox"></span>{{item.BetNo | format_prename}}
+                            <a href="javascript:;" class="item {{if item.IsPaused == 1}}status-stop{{/if}}" name="empty" id="{{item.BetNo}}"><span class="odds"><span class="status1">{{item.Odds}}</span><span class="status0">封盘</span></span></a>
+                        </div>
+                        {{/each}}
+                    </div>
+                </div>
+                <div class="bdd">
+                    <div class="s_4_2_1_1">
+                        <div class="betgroup">
+                            <div class="t">
+                                <span class="name">号码</span>
+                                <span class="odds">勾选</span>
+                                <span class="stake">下注金额</span>
+                                <span class="name">号码</span>
+                                <span class="odds">勾选</span>
+                                <span class="stake">下注金额</span>
+                                <span class="name">号码</span>
+                                <span class="odds">勾选</span>
+                                <span class="stake">下注金额</span>
+                                <span class="name">号码</span>
+                                <span class="odds">勾选</span>
+                                <span class="stake">下注金额</span>
+                            </div>
+                            {{var arr = []; arr.length = 20;}}
+                            {{each arr as item i}}
+                            <div class="item" id="{{i + 1}}">
+                                <span class="name">
+                                    <i class="ball-klsf ball-{{i + 1}}"></i>
+                                </span>
+                                <span class="odds">
+                                    <span class="ico-checkbox"></span>
+                                </span>
+                            </div>
+                            {{/each}}
+                        </div>
+                    </div>
+
+                </div>
+
+                <div class="mt10">
+                    *最多可选择10个号码
+                    &nbsp;&nbsp;&nbsp;&nbsp;
+                    <span class="hide">已经选中 <span id="selectCount"></span></span>
+                </div>
+
+                <div class="mt10">
+                    <form autocomplete="off">
+                        <table width="100%">
+                            <tr>
+                                <td width="72%">
+                                    <span class="bd-betmoney green">
+                                        下注金额
+                                        <span class="inlineblock">
+                                            <input type="text" class="w120 item-betmoney" id="betmoney" required positivedigits="true" {{if !Data.Status}} disabled{{/if}} style="width:100px">
+                                        </span>
+                                    </span>
+                                    <input type="submit" value="确认" class="btn" {{if !Data.Status}} disabled{{/if}}>
+                                    <input type="button" value="取消" class="btn fn-cancel">
+                                    <span class="last-submit-link"><a href="javascript:void(0);" class="fn-repeat-bet"></a></span>
+                                    <span class="waybet-link"><a href="#!waybet"></a></span>
+                                </td>
+                                <td class="tr">
+                                    {{if Data.IsMultipleBet == 1}}
+                                        <label class="enable-multi-bet"><input type="checkbox" id="multi_set">倍数</label>
+                                        <label><input type="radio" name="multi_item" value="100" disabled checked>百倍</label>
+                                        <label><input type="radio" name="multi_item" value="1000" disabled>千倍</label>
+                                        <label><input type="radio" name="multi_item" value="10000" disabled>万倍</label>
+                                    {{/if}}
+                                </td>
+                            </tr>
+                        </table>
+                    </form>
+                </div>
+            </form>
+        </div>
+        {{/if}}
+    </div>
+    <div id="bd_dragon">
+        {{if noShow }}
+        {{else}}
+        {{include 'tpl_dragon'}}
+        {{/if}}
+    </div>
+</div>

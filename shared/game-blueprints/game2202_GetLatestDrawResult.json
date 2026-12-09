@@ -1,0 +1,23 @@
+{
+  "Data": {
+  "GameName": "英国快乐彩",
+  "PeriodNo": 20261207254,
+  "Ball1": 6,
+  "Ball2": 2,
+  "Ball3": 9,
+  "Ball4": 1,
+  "Ball5": 4,
+  "Ball6": 19,
+  "Ball7": 5,
+  "Ball8": 11,
+  "SumValue": 57,
+  "BigSmall": "总和小",
+  "SingleDouble": "总和单",
+  "TailBigSmall": "总尾大",
+  "Code1DragonTiger": "虎",
+  "Code2DragonTiger": "虎",
+  "Code3DragonTiger": "虎",
+  "Code4DragonTiger": "虎"
+},
+  "Status": 1
+}

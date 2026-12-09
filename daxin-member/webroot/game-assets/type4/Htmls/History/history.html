@@ -1,0 +1,57 @@
+<div name="module" id="history" use="History/history" class="history m5">
+
+    <div class="hd">
+        账户历史
+    </div>
+
+    <div class="game_list mt10" id="game_list">
+        <span class="item {{if Param.gameid == 0}} active{{/if}}" id="0">全部</span>
+        {{each ENABLE_GAMES as item}}
+        <span id="{{item.GameId}}" class="item {{if Param.gameid == item.GameId}}active{{/if}}">{{item.GameName}}</span>
+        {{/each}}
+    </div>
+
+    <div class="bd mt10" id="wrap_data">
+        #template tpl_list
+
+    </div>
+</div>
+
+<script type="text/html" id="tpl_list">
+    {{each Data as item i}}
+    <table class="t-1 tc {{if i == 1}}mt20{{/if}}">
+        <thead>
+            <tr class="bg1">
+                <th width="28%">时间</th>
+                <th width="18%">注数</th>
+                <th width="18%">下注金额</th>
+                <th width="18%">退水</th>
+                <th width="18%">盈亏</th>
+            </tr>
+        </thead>
+        <tbody class="hover">
+            {{each item as _item j}}
+            <tr class="{{if j == item.length - 1}}bg2{{/if}}">
+                <td>
+                    <a {{if j < item.length - 1}} href="#!history.date?date={{_item.Date}}&SettleStatus=1&gameid={{Param.gameid}}" {{/if}}>
+                        {{_item.Date}} {{_item.WeekDayName}}
+                    </a>
+                </td>
+                <td>
+                    {{_item.BetCount}}
+                </td>
+                <td>
+                    {{#_item.BetMoney | format_value_general}}
+                </td>
+                <td>
+                    {{#_item.WaterMoney| format_value_general}}
+                </td>
+                <td>
+                    {{#_item.ProfitMoney | format_value_green}}
+                </td>
+            </tr>
+            {{/each}}
+        </tbody>
+    </table>
+    {{/each}}
+</script>

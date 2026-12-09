@@ -1,0 +1,44 @@
+<div class="m5">
+    <div name="module" id="report" class="report list" use="Report/report.sell">
+        {{var LowerLevel = Data.ChildLevel}}
+        <table class="t-1 tr">
+            <thead>
+                <tr class="bg1">
+                    <td>类型</td>
+                    <td>注数</td>
+                    <td>补货金额</td>
+                    <td>补货奖金</td>
+                    <td>补货退水</td>
+                    <td>后台盈亏</td>
+                </tr>
+            </thead>
+            <tbody class="bold hover">
+                {{if !Data.DataList || Data.DataList.length == 0}}
+                    <tr>
+                        <td colspan="20" class="tc">暂无数据</td>
+                    </tr>
+                {{else}}
+                    {{var len = Data.DataList.length;}}
+                    {{each Data.DataList as item i}}
+                    {{var hideLast = (i==len-1);}}
+                    {{var showName=(i==len-1) ? "总计" : item.ShowName }}
+                    <tr class="{{if i + 1 == len}}bg-gray{{/if}}">
+                        <td>
+                            {{if i + 1 < len}}
+                            <a href="javascript:///" class="fn-view-report-date" param='{"childtype":{{item.ChildType}},"betcount":{{item.BetCount}},"sellcompanyid":{{item.SellCompanyId}},"sellaccountid":{{item.SellAccountId}},"reportday":"{{item.ShowName}}"}'>{{item.ShowName}}</a>
+                            {{else}}
+                            {{item.ShowName}}
+                            {{/if}}
+                        </td>
+                        <td>{{#item.BetCount | format_value_general}}</td>
+                        <td>{{#item.BetMoney | format_value_general}}</td>
+                        <td>{{#item.ResultMoney | format_value_general:0}}</td>
+                        <td>{{#item.WaterMoney | format_value_general:0}}</td>
+                        <td>{{#item.ProfitMoney | format_value_general:0}}</td>
+                    </tr>
+                    {{/each}}
+                {{/if}}
+            </tbody>
+        </table>
+    </div>
+</div>

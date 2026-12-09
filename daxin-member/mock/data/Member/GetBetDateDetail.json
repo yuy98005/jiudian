@@ -1,0 +1,17 @@
+{
+ "Data": {
+  "PageIndex": 0,
+  "PageCount": 0,
+  "PageSize": 30,
+  "RecordCount": 0,
+  "LevelLow": 0,
+  "LevelHigh": 0,
+  "DataList": [],
+  "PathInfo": null,
+  "WaterMode": 0,
+  "IsEnablePackage": 0,
+  "GameList": null,
+  "CurrentGameId": 0
+ },
+ "Status": 1
+}

@@ -1,0 +1,25 @@
+{
+  "Data": {
+  "GameName": "英国飞艇",
+  "PeriodNo": 20261207151,
+  "Ball1": 9,
+  "Ball2": 4,
+  "Ball3": 10,
+  "Ball4": 5,
+  "Ball5": 1,
+  "Ball6": 6,
+  "Ball7": 2,
+  "Ball8": 7,
+  "Ball9": 8,
+  "Ball10": 3,
+  "SumValue": 13,
+  "BigSmall": "冠亚大",
+  "SingleDouble": "冠亚单",
+  "Code1DragonTiger": "龙",
+  "Code2DragonTiger": "虎",
+  "Code3DragonTiger": "龙",
+  "Code4DragonTiger": "龙",
+  "Code5DragonTiger": "虎"
+},
+  "Status": 1
+}

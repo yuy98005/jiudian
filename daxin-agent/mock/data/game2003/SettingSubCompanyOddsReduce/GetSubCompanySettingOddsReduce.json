@@ -1,0 +1,128 @@
+{
+  "Data": {
+  "Main": [
+    {
+      "MarketCategoryId": 2011,
+      "HoldMoney": 25555,
+      "OddsReduce": 0.03
+    },
+    {
+      "MarketCategoryId": 2012,
+      "HoldMoney": 88888,
+      "OddsReduce": 0.003
+    }
+  ],
+  "Details": [
+    {
+      "ItemType": 1,
+      "ItemValue": 2001,
+      "HoldMoney": 5000,
+      "OddsReduce": 0.1
+    },
+    {
+      "ItemType": 1,
+      "ItemValue": 2002,
+      "HoldMoney": 88888,
+      "OddsReduce": 0.003
+    },
+    {
+      "ItemType": 1,
+      "ItemValue": 2003,
+      "HoldMoney": 88888,
+      "OddsReduce": 0.003
+    },
+    {
+      "ItemType": 1,
+      "ItemValue": 2014,
+      "HoldMoney": 88888,
+      "OddsReduce": 0.003
+    },
+    {
+      "ItemType": 2,
+      "ItemValue": 2011,
+      "HoldMoney": 25555,
+      "OddsReduce": 0.03
+    },
+    {
+      "ItemType": 2,
+      "ItemValue": 2021,
+      "HoldMoney": 25555,
+      "OddsReduce": 0.03
+    },
+    {
+      "ItemType": 2,
+      "ItemValue": 2031,
+      "HoldMoney": 25555,
+      "OddsReduce": 0.03
+    },
+    {
+      "ItemType": 2,
+      "ItemValue": 2041,
+      "HoldMoney": 25555,
+      "OddsReduce": 0.03
+    },
+    {
+      "ItemType": 2,
+      "ItemValue": 2051,
+      "HoldMoney": 25555,
+      "OddsReduce": 0.03
+    },
+    {
+      "ItemType": 2,
+      "ItemValue": 2061,
+      "HoldMoney": 25555,
+      "OddsReduce": 0.03
+    },
+    {
+      "ItemType": 2,
+      "ItemValue": 2071,
+      "HoldMoney": 25555,
+      "OddsReduce": 0.03
+    },
+    {
+      "ItemType": 2,
+      "ItemValue": 2081,
+      "HoldMoney": 25555,
+      "OddsReduce": 0.03
+    },
+    {
+      "ItemType": 2,
+      "ItemValue": 2091,
+      "HoldMoney": 25555,
+      "OddsReduce": 0.03
+    },
+    {
+      "ItemType": 2,
+      "ItemValue": 2101,
+      "HoldMoney": 25555,
+      "OddsReduce": 0.03
+    },
+    {
+      "ItemType": 2,
+      "ItemValue": 20121,
+      "HoldMoney": 88888,
+      "OddsReduce": 0.003
+    },
+    {
+      "ItemType": 2,
+      "ItemValue": 20122,
+      "HoldMoney": 88888,
+      "OddsReduce": 0.003
+    }
+  ],
+  "IsEnabled": 0,
+  "SyncGameList": [
+    {
+      "GameId": 2001,
+      "GameName": "英国赛车",
+      "GameType": 1
+    },
+    {
+      "GameId": 2002,
+      "GameName": "英国极速赛车",
+      "GameType": 1
+    }
+  ]
+},
+  "Status": 1
+}

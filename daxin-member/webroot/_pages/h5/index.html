@@ -1,0 +1,245 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, minimum-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta http-equiv="X-UA-Compatible" content="ie=edge">
+    <title>888</title>
+    <link rel="stylesheet" href="/Areas/H5/Scripts/Libs/vant.min.css?v=261019135650w2t">
+    <link id="main_link" rel="stylesheet" href="/_h5_assets/common/Styles/default.css?v=261019135650w2t">
+    <link rel="stylesheet" href="/Areas/H5/Styles/app.css?v=261019135650w2t">
+
+    <script type="text/javascript" src="/Areas/H5/Scripts/Libs/jquery.js?v=261019135854TJE"></script>
+    <script type="text/javascript" src="/Areas/H5/Scripts/Libs/vue.min.js?v=261019135854TJE"></script>
+    <script type="text/javascript" src="/Areas/H5/Scripts/Libs/vue-router.min.js?v=261019135854TJE"></script>
+    <script type="text/javascript" src="/Areas/H5/Scripts/Libs/vant.min.js?v=261019135854TJE"></script>
+    <script type="text/javascript">
+        var LAYOUT = "Layout_1" ;
+
+        (function () {
+            var newRem = function () {
+                var html = document.documentElement;
+                window.fz = html.getBoundingClientRect().width / 10;
+                html.style.fontSize = window.fz + 'px';
+            };
+            window.addEventListener('resize', newRem, false);
+            newRem();
+        })();
+        var arr_domain = location.hostname.split(".");
+        try{document.domain=arr_domain.slice(-2).join(".");}catch(e){}
+        var SID = "(S(rvt0dpjrtknrwtlrjimd3n4z))";
+        var SESSIONID = "/" + SID;
+        var VERSION = "261019135650w2t";
+        var STOP_POLLING = false;
+        var PATH = "/Areas/H5";
+        var NAVIGATION_URL = "hhg5589.net";
+        var Global = {};
+        Global.TOKEN = "35E97C2D56CEA013987527B6A94770693A301A6102949B6238DFA2DB1A799D6F4B28EF3061667BDF6D7B8EACF085AD4E5B79217F3A92AFA55C1886D8F0D29CAE2E956D75A0C5D3BACDD7078A847590EDEA2D2B1C2E9B3995DEA66A1B9824874FAFE1B93B09263183D3D181BA6EFE092D";
+    </script>
+</head>
+<body>
+    
+
+<script type="text/javascript">
+    Global.ENABLE_GAMES = [{"GameType":1,"GameTypeName":"赛车","GameId":2001,"GameName":"英国赛车","Sort":2,"IsDisplay":true,"BalanceGroup":1,"BalanceGroupName":"高频彩"},{"GameType":1,"GameTypeName":"赛车","GameId":2002,"GameName":"英国极速赛车","Sort":3,"IsDisplay":true,"BalanceGroup":1,"BalanceGroupName":"高频彩"},{"GameType":1,"GameTypeName":"赛车","GameId":2003,"GameName":"英国飞艇","Sort":4,"IsDisplay":true,"BalanceGroup":1,"BalanceGroupName":"高频彩"},{"GameType":2,"GameTypeName":"时时彩","GameId":2102,"GameName":"英国时时彩","Sort":7,"IsDisplay":true,"BalanceGroup":1,"BalanceGroupName":"高频彩"},{"GameType":2,"GameTypeName":"时时彩","GameId":2103,"GameName":"英国极速时时彩","Sort":8,"IsDisplay":true,"BalanceGroup":1,"BalanceGroupName":"高频彩"},{"GameType":3,"GameTypeName":"快乐彩","GameId":2202,"GameName":"英国快乐彩","Sort":16,"IsDisplay":true,"BalanceGroup":1,"BalanceGroupName":"高频彩"},{"GameType":3,"GameTypeName":"快乐彩","GameId":2203,"GameName":"英国极速快乐彩","Sort":17,"IsDisplay":true,"BalanceGroup":1,"BalanceGroupName":"高频彩"},{"GameType":4,"GameTypeName":"快三","GameId":2300,"GameName":"英国快三","Sort":21,"IsDisplay":true,"BalanceGroup":1,"BalanceGroupName":"高频彩"},{"GameType":4,"GameTypeName":"快三","GameId":2301,"GameName":"英国极速快三","Sort":22,"IsDisplay":true,"BalanceGroup":1,"BalanceGroupName":"高频彩"}];
+</script>
+
+<div id="app" :class="LAYOUT">
+    <van-popup v-model="show_menu" class="nav" position="left">
+        <div class="hd" :class="( game_id >= 2500 && game_id < 2600) ? 'not-layout1' : ''">
+            huiyuan111 <span id="member_sts" class="hide red blod">(停押)</span>
+        </div>
+        <ul class="bd" :class="( game_id >= 2500 && game_id < 2600) ? 'not-layout1' : ''">
+            <li v-on:click="back_home" class="back_home" :class="( game_id >= 2500 && game_id < 2600) ? 'not-layout1' : ''"><i class="ico ico_home"></i>主页</li>
+            <li v-show="LAYOUT == 'Layout_1' && betting_show" v-on:click="module='bet';route('/', 'type=change_path&val=/bet')"><i class="ico ico_betting"></i>玩法投注</li>
+            <li v-on:click="route('/', 'type=change_path&val=/info')"><i class="ico ico_info"></i>个人资讯</li>
+            <li v-on:click="route('/password')"><i class="ico ico_pwd"></i>修改密码</li>
+            <li v-show="LAYOUT == 'Layout_1' && doubledragons_show" v-on:click="route('/', 'type=change_path&val=/doubledragons')"><i class="ico ico_doubledragons"></i>两面长龙</li>
+            <li v-on:click="route('/', 'type=change_path&val=/unsettle')"><i class="ico ico_unsettle"></i>未结明细</li>
+            <li v-on:click="route('/', 'type=change_path&val=/settle')"><i class="ico ico_settle"></i>今日已结</li>
+            <li v-on:click="route('/', 'type=change_path&val=/weekstat')"><i class="ico ico_report"></i>两周报表</li>
+            <li v-on:click="route('/', 'type=change_path&val=/result')"><i class="ico ico_result2"></i>开奖结果</li>
+            <li v-show="betLog_show" v-on:click="route('/', 'type=change_path&val=/betLog')"><i class="ico ico_quick"></i>快选投注日志</li>
+            <li v-show="quickselect_show" v-on:click="route('/', 'type=change_path&val=/quickselect')"><i class="ico ico_quick"></i>快选配置</li>
+            <li v-show="waybet_show" v-on:click="route('/', 'type=change_path&val=/waybet')"><i class="ico ico_waybet"></i>方式投</li>
+            <li v-on:click="route('/', 'type=change_path&val=/rule')"><i class="ico ico_rule"></i>规则</li>
+            <li v-on:click="show_netspeed=true;show_menu=false"><i class="ico ico_nettest"></i>网络测速</li>
+            <li v-if="game_id < 2400 || game_id >= 2700" v-on:click="change_layout"><i class="ico ico_changelayout"></i>盘面切换</li>
+            
+            <li v-on:click="do_logout"><i class="ico ico_logout"></i>退出</li>
+        </ul>
+    </van-popup>
+    <van-popup v-model="show_gamelist" position="right" :style="{ height: '100%' }">
+        <div class="game_items">
+            <div class="category" v-for="(item, i) in game_list" :key="i">
+                <div class="divider">{{item.Name}}</div>
+                <div class="item" v-for="child in item.List" v-on:click="change_game(child)">
+                    {{child.GameName}}
+                </div>
+            </div>
+        </div>
+    </van-popup>
+
+    <van-popup v-model="show_gamedropdown" position="bottom">
+        <van-picker show-toolbar
+                    :columns="game_array"
+                    @cancel="show_gamedropdown=false;"
+                    @confirm="function(selected){if (selected.name != show_gamedropdown) {change_game({GameId:selected.value,GameType:selected.type})}show_gamedropdown=false;}" />
+    </van-popup>
+
+    <van-popup v-model="playtypedropdown && playtypedropdown['show']" position="bottom">
+        <van-picker show-toolbar ref='playtypepicker'
+                    :columns="playtypedropdown && playtypedropdown['list']"
+                    @cancel="playtypedropdown['show']=false"
+                    @confirm="do_change_playtype" />
+    </van-popup>
+
+    <van-popup v-model="show_netspeed" closeable close-on-click-overlay="false" bind:close="do_close_netspeed">
+        <iframe v-if="show_netspeed" src="/Htmls/net-test.html?token=(S(rvt0dpjrtknrwtlrjimd3n4z))" frameborder="0"
+                style="min-width:350px;height: 500px;margin-top:18px;"></iframe>
+    </van-popup>
+
+    <div class="game_list" v-show="!view_game && $route.path == '/'">
+        <div class="hd">
+            欢迎光临 Welcome!
+            <i class="ico ico_menu" v-on:click="show_menu = !show_menu"></i>
+        </div>
+        <div class="bd">
+            <div class="hdd">
+                热门游戏
+            </div>
+            <div class="bdd">
+                <van-row>
+                    <van-col :span="6">
+                        <div class="item" v-on:click="change_game({GameId:2003,GameType:1})">
+                            <div class="game_logo game_2003"></div>
+                            英国飞艇
+                        </div>
+                    </van-col>
+                    <van-col :span="6">
+                        <div class="item" v-on:click="change_game({GameId:2102,GameType:2})">
+                            <div class="game_logo game_2102"></div>
+                            英国时时彩
+                        </div>
+                    </van-col>
+                    
+                    <van-col :span="6">
+                        <div class="item" v-on:click="change_game({GameId:2001,GameType:1})">
+                            <div class="game_logo game_2001"></div>
+                            英国赛车
+                        </div>
+                    </van-col>
+                </van-row>
+            </div>
+        </div>
+        <div class="ft">
+            <div class="tab">
+                <div class="item" :class="{active:lottery_type==0}" v-on:click="lottery_type=0">全部</div>
+                <div class="item" v-for="(item, i) in game_list" :class="{active:lottery_type==item.LotteryType}"
+                     v-on:click="lottery_type=item.LotteryType">{{item.Name}}</div>
+            </div>
+            <van-row>
+                <van-col :span="6" v-for="item in show_games" :key="item.GameId">
+                    <div class="item" v-on:click="change_game(item)">
+                        <div class="game_logo" :class="'game_' + item.GameId"></div>
+                        {{item.GameName}}
+                    </div>
+                </van-col>
+            </van-row>
+        </div>
+    </div>
+
+    <van-nav-bar v-show="($route.path != '/' && LAYOUT != 'Layout_1') || ($route.path == '/password' && game_id >= 2400 && game_id < 2600)" class="header">
+        <template #left>
+
+        </template>
+        <template #title>
+            <div>{{$route.meta}}</div>
+        </template>
+        <template #right>
+            <i class="ico ico_menu" v-on:click="show_menu=true"></i>
+        </template>
+    </van-nav-bar>
+
+    <van-nav-bar v-show="($route.path != '/' && LAYOUT == 'Layout_1') && game_id < 2400" class="header">
+        <template #left>
+            <i class="ico ico_menu" v-on:click="show_menu=true"></i>
+        </template>
+        <template #title>
+            <div>{{$route.meta}}</div>
+        </template>
+        <template #right>
+            <span class="bet-now" v-on:click="module='bet';route('/', 'type=change_path&val=/bet')">立即下注</span>
+        </template>
+    </van-nav-bar>
+
+    <div class="main" v-show="$route.path != '/'">
+        <router-view></router-view>
+    </div>
+
+    <div class="wrap_iframe" v-show="view_game && $route.path == '/'">
+        <van-overlay :show="is_loading">
+            <div class="wrapper">
+                <van-loading size="30px" type="spinner">加载中...</van-loading>
+            </div>
+        </van-overlay>
+        <iframe ref="ifr_game" class="ifr_game" id="ifr_main" frameborder="0" :src='game_url'></iframe>
+    </div>
+
+    <div class="footer" v-show="LAYOUT != 'Layout_1' || (game_id >= 2400 && game_id < 2700)">
+        <div class="item" v-on:click="module='bet';route('/', 'type=change_path&val=/bet')">
+            <i class="ico ico_game"></i>游戏 
+        </div>
+        <div class="item" v-on:click="route('/', 'type=change_path&val=/result')"><i class="ico ico_result"></i>开奖</div>
+        <div class="item" v-show="(shortcut && module=='bet') && game_id < 2500" v-on:click="route('/', 'type=operate&val=quickselect')">
+            <i class="ico ico_shortcut"></i>快选
+        </div>
+        <div class="item" v-show="(module=='bet') && game_id >= 2600 && game_id < 2700" v-on:click="route('/', 'type=show_order&changePlayType=false')">
+            投注
+        </div>
+        <div class="item" v-on:click="route('/', 'type=change_path&val=/unsettle')">
+            <i class="ico ico_settlement"></i>未结
+        </div>
+    </div>
+    <div class="footer" v-show="LAYOUT == 'Layout_1' && module =='bet' && $route.path != '/password' && game_id < 2400">
+        <div class="item" v-show="shortcut && module =='bet'" v-on:click="route('/', 'type=operate&val=quickselect&changePlayType=false')">
+            快选
+        </div>
+        <div class="item" v-show="module=='bet'" v-on:click="route('/', 'type=reset&changePlayType=false')">
+            重置
+        </div>
+        <div class="item" v-on:click="route('/', 'type=show_order&changePlayType=false')">
+            投注
+        </div>
+        <div class="item" v-on:click="route('/', 'type=change_path&val=/unsettle')">
+            下注状况
+        </div>
+    </div>
+    <van-count-down ref="countdown3"
+                    :time="KeepAliveTime"
+                    @finish="do_KeepAliveTime"
+                    v-show="false">
+    </van-count-down>
+
+
+</div>
+
+
+    
+    <script src="/Areas/H5/Scripts/Secret/Barrett.js?v=261019135854TJE"></script>
+    <script src="/Areas/H5/Scripts/Secret/BigInt.js?v=261019135854TJE"></script>
+    <script src="/Areas/H5/Scripts/Secret/RSA.js?v=261019135854TJE"></script>
+    <script src="/Areas/H5/Scripts/Secret/Secret.js?v=261019135854TJE"></script>
+    
+
+    <script src="/_h5_assets/common/Scripts/bundle.js?v=261019135854TJE"></script>
+
+
+
+</body>
+</html>
+
+
+

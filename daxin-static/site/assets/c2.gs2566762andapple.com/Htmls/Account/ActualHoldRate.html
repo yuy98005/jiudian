@@ -1,0 +1,52 @@
+﻿<div class="module m5">
+    <div name="module" id="ActualHoldRate" use="Member/ActualHoldRate">
+        <form autocomplete="off">
+            <div class="item mt10">
+                <div>
+                    <table class="t-1 mt10">
+                        <thead>
+                            <tr class="bg1">
+                                <td>
+                                    彩种
+                                </td>
+                                <td>
+                                    占成比例%
+                                </td>
+                            </tr>
+                        </thead>
+                        <tbody id="tbody" class="fn-hover">
+                            #template tpl_actual_hold_rate_list
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            {{if Privileges.AccountUpdate}}
+            <div style="border-top:1px solid #eee; padding:10px 0 8px" class="mt10 tc">
+                <input type="submit" id="btn_submit" class="btn" value="保存" />
+            </div>
+            {{/if}}
+        </form>
+    </div>
+</div>
+
+<script type="text/html" id="tpl_actual_hold_rate_list">
+    {{if !Data.ActualHoldRateSetting || Data.ActualHoldRateSetting.length == 0}}
+    <tr>
+        <td colspan="2" class="tc">暂无数据!</td>
+    </tr>
+    {{else}}
+    {{each Data.ActualHoldRateSetting as item i }}
+    <tr>
+        <td>{{item.BalanceGroupName}}</td>
+        <td>
+            {{if Privileges.AccountUpdate}}
+            <input name="ActualHoldRate_{{i}}" type="number" step="1" class="ActualHoldRate" style="width: 70px;" required number="true" maxlength="3" BalanceGroup="{{item.BalanceGroup}}" CompetitionId="{{item.CompetitionId}}" value="{{item.ActualHoldRate}}" min="0" max="100" />
+            {{else}}
+            {{item.ActualHoldRate}}
+            {{/if}}
+            %
+        </td>
+    </tr>
+    {{/each}}
+    {{/if}}
+</script>

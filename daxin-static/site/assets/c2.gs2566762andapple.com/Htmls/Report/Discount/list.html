@@ -1,0 +1,161 @@
+﻿<div class="m5">
+    <div name="module" id="reportlist" class="report list" use="Report/report">
+        {{if Data.PathInfo}}
+        <div class="mb10">
+            {{Data.PathInfo.ReportName}}
+            {{each Data.PathInfo.NodeList as item}}
+            -
+            {{item.NodeLevel | format_level_name}} [
+            {{if item.IsLink}}
+            <a href="javascript:///" class="fn-view-report" param='{"parentid":{{item.NodeId}},"childtype":{{item.ChildType}},"childlevel":"{{Data.NodeLevel}}","startDate":"{{Param.start}}","endDate":"{{Param.end}}"}'>{{item.NodeName}}</a>
+            {{else}}
+            {{item.NodeName}}
+            {{/if}}
+            ]
+            {{/each}}
+            {{if Param.reportType != 9}}
+            {{Param.startDate}}
+            -
+            {{Param.endDate}}
+            {{else}}
+            {{var Last3Months = Param.Last3Months.replace(/,/g,"月、") + "月";}}
+            {{Last3Months}}
+            {{/if}}
+            <input type="button" class="btn fn-path-back" name="report" value="返回" />
+
+            {{var SortKey = Param.SortKey ? Param.SortKey : 0;}}
+            {{var SortSequence = Param.SortSequence ? Param.SortSequence : 0;}}
+            {{if Data.ParentLevel == 0}}
+            <div class="inlineblock ml20 bold">
+                {{var arr_SortKey = ["公司名称","公司盈亏","总控盈亏","实占总盈亏","跨盘占成盈亏"]}}
+                <span>排序模式：</span>
+                {{each arr_SortKey as item i}}
+                {{if Param.reportType != 10 && i < 3 || (Param.reportType == 10 && i != 2 && i != 3)}}
+                <label class="mr20"><input name="SortKey" type="radio" value="{{i}}" {{if SortKey == i}} checked{{/if}} /> {{item}} </label>
+                {{/if}}
+                {{/each}}
+                {{var arr_SortSequence = ["升序","降序"];}}
+                <span>排序：</span>
+                {{each arr_SortSequence as item i}}
+                <label class="mr20"><input name="SortSequence" type="radio" value="{{i}}" {{if SortSequence == i}} checked{{/if}} /> {{item}} </label>
+                {{/each}}
+
+                <input type="button" class="btn fn-reorder" value="重新排序" />
+            </div>
+            {{/if}}
+        </div>
+        {{/if}}
+        {{var LowerLevel = Data.ChildLevel}}
+        {{var reduceChildCostMoney = 0 }}
+        {{var reduceChildExtraWaterMoney = 0 }}
+        {{var reduceChildSalaryMoney = 0 }}
+        {{var reduceTotalResult = 0 }}
+        <table class="t-1 tr">
+            <thead>
+                <tr class="bg1">
+                    <td>序号</td>
+                    <td>{{LowerLevel | format_level_name}}</td>
+                    <td>注数</td>
+                    {{if Data.ParentLevel < 10}}
+                    <td>会员数</td>
+                    {{/if}}
+                    <td>下注金额</td>
+                    <td>会员折扣货量</td>
+
+                    {{if Data.ParentLevel < 10}}
+                    <td>{{LowerLevel | format_level_name}}货量上缴</td>
+                    <td>{{LowerLevel | format_level_name}}折扣货量上缴</td>
+                    {{/if}}
+
+                    {{if Data.ParentLevel < 2}}
+                    <td>{{LowerLevel | format_level_name}}上缴比例</td>
+                    {{/if}}
+
+                    {{if Data.ParentLevel == 1}}
+                    <td>公司占成比</td>
+                    <td>公司占成</td>
+                    <td>一级代理股份比</td>
+                    <td>公司折扣货量占成</td>
+                    <td>公司折扣货量上缴</td>
+                    {{/if}}
+
+                    {{if Data.ParentLevel == 0}}
+                    <td>公司股份</td>
+                    {{/if}}
+
+                    {{if Data.ParentLevel > 1}}
+                    <td>{{Data.ParentLevel | format_level_name}}占成%</td>
+                    <td>{{Data.ParentLevel | format_level_name}}折扣占成</td>
+                    <td>{{Data.ParentLevel | format_level_name}}折扣货量上缴</td>
+                    {{/if}}
+                </tr>
+            </thead>
+            <tbody class="bold hover">
+                {{if !Data.DataList || Data.DataList.length == 0 }}
+                <tr>
+                    <td colspan="20" class="tc">暂无数据</td>
+                </tr>
+                {{else}}
+                {{var len = Data.DataList.length;}}
+                {{each Data.DataList as item i}}
+                {{var hideSell = (item.ChildType==3);}}
+                {{var hideLast = (i>=len-2);}}
+                {{var hideSellAndLast = (hideSell || hideLast)}}
+                {{if i>=len-2}}
+                {{var showName=(i==len-1) ? "总计" : "小计" }}
+                {{else}}
+                {{var showName = item.ChildNickname }}
+                {{/if}}
+                <tr class="{{if i + 1 >= len-1}}bg-gray{{/if}}">
+                    <td>
+                        {{i < Data.DataList.length - 2? (Data.PageIndex -1) * Data.PageSize + (i+1) : ''}}<!--序号-->
+                    </td>
+                    <td>
+                        {{if i>=len-2}}
+                        {{showName}}
+                        {{else if Privileges.ReportAwardDetail}}
+                        <a href="javascript:///" class="fn-view-report" recordcount="{{item.BetCount}}" param='{"parentid":{{item.ChildId}},"childtype":{{item.ChildType}},"childlevel":{{Data.ChildLevel}},"SourceBackendId":{{item.BackendId}}}'>{{item.ChildAccount}}</a>
+                        {{else}}
+                        {{item.ChildAccount}}
+                        {{/if}}
+                    </td>
+                    <td>{{#item.BetCount | format_value_general}}</td><!--注数-->
+                    {{if Data.ParentLevel < 10}}
+                    <td>{{#item.MemberCount | format_mathround}}</td><!--会员数-->
+                    {{/if}}
+                    <td>{{#item.BetMoney | format_value_general}}</td><!--下注金额-->
+                    <td>{{#item.MemberDiscountMoney | format_value_general:0, hideSell,i,len}}</td><!--会员折扣货量-->
+                    {{if Data.ParentLevel < 10}}
+                    <td>{{#item.ChildHoldMoneyTurnOver | format_value_general:0, hideSell,i,len}}</td><!--下级货量上缴-->
+                    <td>{{#item.ChildDiscountMoneyTurnOver | format_value_general:0, hideSell,i,len}}</td><!--下级折扣货量上缴-->
+                    {{/if}}
+
+                    {{if Data.ParentLevel < 2}}
+                    <td>{{#item.ChildRateTurnOver | format_value_general:-2, hideSellAndLast,i,len-2}}</td><!--下级上缴比例-->
+                    {{/if}}
+
+                    {{if Data.ParentLevel == 1}}
+                    <td>{{#item.CompanyHoldMoneyRate | format_value_general:-2, hideSellAndLast,i,len-2}}</td><!--公司占成比-->
+                    <td>{{#item.CompanyHoldMoney | format_value_general:0, hideSell,i,len}}</td><!--公司占成-->
+                    <td>{{#item.Lv1DiscountRateTurnOver | format_value_general:-2, hideSellAndLast,i,len-2}}</td><!--一级代理股份比-->
+                    <td>{{#item.CompanyDiscountMoney | format_value_general:0, hideSell,i,len}}</td><!--公司折扣货量占成-->
+                    <td>{{#item.CompanyDiscountMoneyTurnOver | format_value_general:0, hideSell,i,len}}</td><!--公司折扣货量上缴-->
+                    {{/if}}
+
+                    {{if Data.ParentLevel == 0}}
+                    <td>{{#item.CompanyDiscountRateTurnOver | format_value_general:-2, hideSellAndLast,i,len-2}}</td><!--公司股份-->
+                    {{/if}}
+
+                    {{if Data.ParentLevel > 1}}
+                    <td>{{#item.ParentHoldRate | format_value_general:-2, hideSellAndLast,i,len-2}}</td><!--上级占成%-->
+                    <td>{{#item.ParentDiscountMoney | format_value_general:0, hideSell,i,len}}</td><!--上级折扣占成-->
+                    <td>{{#item.ParentDiscountMoneyTurnOver | format_value_general:0, hideSell,i,len}}</td><!--上级折扣货量上缴-->
+                    {{/if}}
+                </tr>
+                {{/each}}
+                {{/if}}
+            </tbody>
+        </table>
+        <div id="summary_pager" class="mt10 tc"></div>
+    </div>
+</div>

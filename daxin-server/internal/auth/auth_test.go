@@ -1,0 +1,122 @@
+package auth
+
+import (
+	"bytes"
+	"crypto/hmac"
+	"crypto/sha256"
+	"encoding/hex"
+	"encoding/json"
+	"net/http"
+	"net/http/httptest"
+	"testing"
+	"time"
+
+	"github.com/gin-gonic/gin"
+	"golang.org/x/crypto/bcrypt"
+)
+
+func TestStandardJWTAccessAndRefreshTypes(t *testing.T) {
+	h := NewHandler(nil, "unit-secret")
+	h.now = time.Now
+	access, err := h.signToken(123, "access", time.Hour)
+	if err != nil {
+		t.Fatal(err)
+	}
+	refresh, err := h.signToken(123, "refresh", time.Hour)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if id, ok := h.ParseToken(access); !ok || id != 123 {
+		t.Fatalf("access parse id=%d ok=%v", id, ok)
+	}
+	if _, ok := h.ParseToken(refresh); ok {
+		t.Fatal("refresh token must not authenticate as access token")
+	}
+	if id, ok := h.parseTypedToken(refresh, "refresh"); !ok || id != 123 {
+		t.Fatalf("refresh parse id=%d ok=%v", id, ok)
+	}
+	if _, ok := h.parseTypedToken(access, "refresh"); ok {
+		t.Fatal("access token must not authenticate as refresh token")
+	}
+}
+
+func TestBcryptVerificationAndEmptyHashGate(t *testing.T) {
+	hash, err := bcrypt.GenerateFromPassword([]byte("correct horse"), bcrypt.MinCost)
+	if err != nil {
+		t.Fatal(err)
+	}
+	account := Account{PasswordHash: string(hash)}
+	h := NewHandler(nil, "unit-secret")
+	if !h.VerifyPassword(account, "correct horse") {
+		t.Fatal("bcrypt correct password rejected")
+	}
+	if h.VerifyPassword(account, "wrong") {
+		t.Fatal("bcrypt wrong password accepted")
+	}
+	empty := Account{PasswordHash: ""}
+	if h.VerifyPassword(empty, "anything") {
+		t.Fatal("empty password hash must be denied when legacy gate is off")
+	}
+	legacy := NewHandler(nil, "unit-secret", true)
+	if !legacy.VerifyPassword(empty, "anything") {
+		t.Fatal("legacy dev gate did not allow empty password hash")
+	}
+}
+
+func TestRefreshEndpointRotatesTokenPair(t *testing.T) {
+	gin.SetMode(gin.TestMode)
+	h := NewHandler(nil, "unit-secret")
+	router := gin.New()
+	h.RegisterRoutes(router)
+	refresh, err := h.signToken(123, "refresh", time.Hour)
+	if err != nil {
+		t.Fatal(err)
+	}
+	payload, _ := json.Marshal(map[string]string{"refreshToken": refresh})
+	req := httptest.NewRequest(http.MethodPost, "/api/auth/refresh", bytes.NewReader(payload))
+	req.Header.Set("Content-Type", "application/json")
+	recorder := httptest.NewRecorder()
+	router.ServeHTTP(recorder, req)
+	if recorder.Code != http.StatusOK {
+		t.Fatalf("status=%d body=%s", recorder.Code, recorder.Body.String())
+	}
+	var response struct {
+		Status int `json:"Status"`
+		Data   struct {
+			Token        string `json:"Token"`
+			RefreshToken string `json:"RefreshToken"`
+			ExpiresIn    int64  `json:"ExpiresIn"`
+		} `json:"Data"`
+	}
+	if err := json.Unmarshal(recorder.Body.Bytes(), &response); err != nil {
+		t.Fatal(err)
+	}
+	if response.Status != 1 || response.Data.Token == "" || response.Data.RefreshToken == "" || response.Data.ExpiresIn <= 0 {
+		t.Fatalf("bad refresh response: %+v body=%s", response, recorder.Body.String())
+	}
+	if _, ok := h.ParseToken(response.Data.Token); !ok {
+		t.Fatal("rotated access token does not parse")
+	}
+}
+
+func TestBridgeSessionCookieValidation(t *testing.T) {
+	secret := "bridge-secret"
+	now := time.Unix(1800000000, 0)
+	payload := "123.1800003600"
+	mac := hmac.New(sha256.New, []byte(secret))
+	mac.Write([]byte(payload))
+	valid := payload + "." + hex.EncodeToString(mac.Sum(nil))
+	if id, ok := ParseBridgeSessionCookie(valid, secret, now); !ok || id != 123 {
+		t.Fatalf("valid bridge cookie id=%d ok=%v", id, ok)
+	}
+	if _, ok := ParseBridgeSessionCookie("123.1800003600.bad", secret, now); ok {
+		t.Fatal("forged bridge cookie accepted")
+	}
+	expiredPayload := "123.1799999999"
+	mac = hmac.New(sha256.New, []byte(secret))
+	mac.Write([]byte(expiredPayload))
+	expired := expiredPayload + "." + hex.EncodeToString(mac.Sum(nil))
+	if _, ok := ParseBridgeSessionCookie(expired, secret, now); ok {
+		t.Fatal("expired bridge cookie accepted")
+	}
+}

@@ -1,0 +1,102 @@
+﻿<div class="module m5">
+    <div name="module" id="betdetail" use="Monitor/betdetail">
+        <div class="tr" style="min-height:22px">
+            <div id="pagination_betlist"></div>
+        </div>
+        <div id="bd_betdetail" class="mt10" style="max-height:500px; overflow:auto">
+            #template tpl_betdetail
+
+        </div>
+
+    </div>
+</div>
+
+<script type="text/html" id="tpl_betdetail">
+    <table class="t-1 tc">
+        <thead>
+            <tr class="bg1">
+                <th>注单ID</th>
+                <th>盘口</th>
+                <th>投注选项</th>
+                <th>日期/时间</th>
+                <th>会员</th>
+                <th>下注金额</th>
+                <th>赔率</th>
+                <th>退水(%)</th>
+                {{var arr = []; arr.length = 10 - Data.CurrentMemberLevel}}
+                {{each arr as item i}}
+                    <th>
+                        {{i | format_level_name:i + Data.CurrentMemberLevel + 1}}
+                    </th>
+                {{/each}}
+                <th>您的结果</th>
+                <th>补货</th>
+                <th>下注状况</th>
+            </tr>
+        </thead>
+        <tbody class="hover">
+            {{if !Data.BetList}}
+                <tr>
+                    <td colspan="20" class="tc">暂无数据!</td>
+                </tr>
+            {{else}}
+                {{each Data.BetList as item i}}
+                    <tr>
+                        <td>
+                            {{item.BetId}}
+                        </td>
+                        <td>
+                            {{item.HandicapName}}
+                        </td>
+                        <td>
+                            {{item.BetNoFullName}}
+                        </td>
+                        <td>
+                            {{item.BetTime}}
+                        </td>
+                        <td>
+                            {{item.MemberAccount}}
+                        </td>
+                        <td>
+                            {{item.BetMoney | format_value_general}}
+                        </td>
+                        <td>
+                            {{item.Odds}}
+                        </td>
+                        <td>
+                            {{item.ReturnWaterRate}}
+                        </td>
+                        {{var arr = []; arr.length = 10 - Data.CurrentMemberLevel}}
+                        {{each arr as _item j}}
+                            <th>
+                                {{item['Lv'+ (j + Data.CurrentMemberLevel + 1) +'Account'] || '-'}}
+                            </th>
+                        {{/each}}
+                        <td>
+                            {{#item.HoldMoney | format_value_general}}
+                        </td>
+                        <td>
+                            {{item.SellStatus}}
+                        </td>
+                        <td>
+                            {{item.BetStatus}}
+                        </td>
+                    </tr>
+                {{/each}}
+            {{/if}}
+        </tbody>
+        <tfoot>
+            {{var colspan = 12 - Data.CurrentMemberLevel}}
+            <tr>
+                <td class="tr" colspan="5">总计</td>
+                <td>
+                    {{Data.TotalBetMoney}}
+                </td>
+                <td colspan="{{colspan}}"></td>
+                <td>{{Data.TotalHoldMoney}}</td>
+                <td></td>
+                <td></td>
+            </tr>
+        </tfoot>
+    </table>
+</script>

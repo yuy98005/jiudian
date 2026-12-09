@@ -1,0 +1,62 @@
+<div class="module">
+    <div name="module" id="bet" class="bet gxks {{if !Data.Status}}handicap-closed{{/if}}" use="Bet/bet">
+        {{var noShow = false}}
+        {{if noShow}}
+            未开盘
+        {{else}}
+        <div id="bd_periodinfo">
+            {{include 'tpl_periodinfo'}}
+        </div>
+
+        <div id="bd_historyresult" class="hide">
+            {{include 'tpl_historyresult'}}
+        </div>
+        <div class="bd" id="bd_bet">
+            <form autocomplete="off">
+                <div class="hdd">
+                    {{include 'tpl_preset'}}
+                </div>
+                <div class="bdd">
+                    {{itemName = ['单双/大小', '点数', '全骰/围骰', '三军', '长牌', '短牌']}}
+                    {{each Data.OddsData as item i}}
+                        {{if i == 0 || i == 1 || i == 4}}
+                        <div class="s_4_2_1_1 mt10">
+                        {{else}}
+                        <div class="s_3_2_2 mt10">
+                        {{/if}}
+                            <div class="betgroup {{Lang}}">
+                                <div class="bg">{{itemName[i]}}</div>
+                                {{each item as _item j}}
+                                    <div class="item {{if _item.IsPaused == 1}}status-stop{{/if}}" id="{{_item.BetNo}}" tabindex="-1">
+                                        <span class="name">{{#_item.BetNo | format_sufname:1}}
+                                        </span>
+                                        <span class="odds"><span class="status1">{{_item.Odds}}</span><span class="status0">封盘</span></span>
+                                        {{if _item.OddsExtend != null && (_item.BetNo == "1302100" || _item.BetNo == "1302200" || _item.BetNo == "1302300" || _item.BetNo == "1302400" || _item.BetNo == "1302500" || _item.BetNo == "1302600")}}
+                                            <span class="odds" style="display: none;"><span class="status1">{{_item.OddsExtend[0]}}</span><span class="status0">封盘</span></span>
+                                            <span class="odds" style="display: none;"><span class="status1">{{_item.OddsExtend[1]}}</span><span class="status0">封盘</span></span>
+                                        {{/if}}
+                                        <span class="stake">
+                                            <input type="text" class="item-betmoney" name="item-betmoney{{i}}_{{j}}" positivedigits="true" {{if !Data.Status || _item.IsPaused == 1}} disabled{{/if}}>
+                                        </span>
+                                    </div>
+                                {{/each}}
+                            </div>
+                        </div>
+                    {{/each}}
+                </div>
+                {{include 'tpl_orderconfirm'}}
+            </form>
+            <div id="bd_historymodel">
+                {{include 'tpl_historymodel'}}
+            </div>
+        </div>
+        {{/if}}
+    </div>
+
+    <div id="bd_dragon">
+        {{if noShow }}
+        {{else}}
+            {{include 'tpl_dragon'}}
+        {{/if}}
+    </div>
+</div>

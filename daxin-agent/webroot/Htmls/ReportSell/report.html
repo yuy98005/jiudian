@@ -1,0 +1,61 @@
+<div class="m5">
+    <div name="module" id="report" class="report" use="Report/report.sell">
+        <form autocomplete="off">
+            <table class="t-1">
+                <thead>
+                    <tr class="bg1">
+                        <th colspan="2">报表</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td class="name" width="30%">赛事时间</td>
+                        <td>
+                            <input type="text" name="startDate" class="datepicker" required dateISO="true" />
+                            到
+                            <input type="text" name="endDate" class="datepicker" required dateISO="true" />
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="name">期数</td>
+                        <td>
+                            <select name="periodNo" id="periodNo"></select>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="name">模式</td>
+                        <td>
+                            <label class="mr20"><input type="radio" name="moneyType" value="0" checked />全部</label>
+                            <label class="mr20"><input type="radio" name="moneyType" value="1" />信用模式</label>
+                            <label><input type="radio" name="moneyType" value="2" />现金模式</label>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="name">类别</td>
+                        <td>
+                            <label class="mr20"><input type="radio" name="reportType" value="4" checked />总账</label>
+                            <label class="mr20"><input type="radio" name="reportType" value="5" />分类账　</label>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="name">已结算</td>
+                        <td>
+                            <label class="mr20"><input type="radio" name="settleStatus" value="1" checked />已结算</label>
+                            <label><input type="radio" name="settleStatus" value="0" />未结算</label>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+            <div class="tc mt10">
+                <input type="submit" class="btn" value="查询" />
+            </div>
+        </form>
+    </div>
+</div>
+
+<script type="text/html" id="tpl_period">
+    <option value="0">全部</option>
+    {{each Data.Periods as item i}}
+    <option value="{{item}}">{{item}}</option>
+    {{/each}}
+</script>

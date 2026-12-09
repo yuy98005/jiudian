@@ -1,0 +1,252 @@
+{
+ "Status": 1,
+ "Data": {
+  "Data": [
+   {
+    "ClientIp": "0.0.0.0",
+    "LoginTime": "2026-12-01 03:15:56",
+    "LogoutTime": "2026-12-05 04:24:29",
+    "LogoutReason": "超时"
+   },
+   {
+    "ClientIp": "0.0.0.0",
+    "LoginTime": "2026-12-06 23:44:34",
+    "LogoutTime": "2026-12-04 18:47:46",
+    "LogoutReason": "正常登出"
+   },
+   {
+    "ClientIp": "0.0.0.0",
+    "LoginTime": "2026-12-04 20:06:53",
+    "LogoutTime": "2026-12-04 19:26:17",
+    "LogoutReason": "正常登出"
+   },
+   {
+    "ClientIp": "0.0.0.0",
+    "LoginTime": "2026-12-06 11:13:28",
+    "LogoutTime": "2026-12-04 07:54:23",
+    "LogoutReason": "正常登出"
+   },
+   {
+    "ClientIp": "0.0.0.0",
+    "LoginTime": "2026-12-06 11:34:57",
+    "LogoutTime": "2026-12-06 11:03:25",
+    "LogoutReason": "超时"
+   },
+   {
+    "ClientIp": "0.0.0.0",
+    "LoginTime": "2026-12-02 03:54:52",
+    "LogoutTime": "2026-12-04 02:42:13",
+    "LogoutReason": ""
+   },
+   {
+    "ClientIp": "0.0.0.0",
+    "LoginTime": "2026-12-06 19:01:03",
+    "LogoutTime": "2026-12-03 07:08:50",
+    "LogoutReason": ""
+   },
+   {
+    "ClientIp": "0.0.0.0",
+    "LoginTime": "2026-12-02 02:53:48",
+    "LogoutTime": "2026-12-05 06:37:13",
+    "LogoutReason": "正常登出"
+   },
+   {
+    "ClientIp": "0.0.0.0",
+    "LoginTime": "2026-12-03 04:50:57",
+    "LogoutTime": "2026-12-05 00:17:54",
+    "LogoutReason": "正常登出"
+   },
+   {
+    "ClientIp": "0.0.0.0",
+    "LoginTime": "2026-12-02 17:16:51",
+    "LogoutTime": "2026-12-02 03:42:55",
+    "LogoutReason": "正常登出"
+   },
+   {
+    "ClientIp": "0.0.0.0",
+    "LoginTime": "2026-12-02 00:22:50",
+    "LogoutTime": "2026-12-02 18:20:01",
+    "LogoutReason": "正常登出"
+   },
+   {
+    "ClientIp": "0.0.0.0",
+    "LoginTime": "2026-12-03 01:08:47",
+    "LogoutTime": "2026-12-04 16:07:47",
+    "LogoutReason": "正常登出"
+   },
+   {
+    "ClientIp": "0.0.0.0",
+    "LoginTime": "2026-12-04 14:49:23",
+    "LogoutTime": "2026-12-05 18:06:28",
+    "LogoutReason": ""
+   },
+   {
+    "ClientIp": "0.0.0.0",
+    "LoginTime": "2026-12-02 19:02:46",
+    "LogoutTime": "2026-12-06 16:19:29",
+    "LogoutReason": ""
+   },
+   {
+    "ClientIp": "0.0.0.0",
+    "LoginTime": "2026-12-01 01:30:54",
+    "LogoutTime": "2026-12-04 13:43:06",
+    "LogoutReason": "超时"
+   },
+   {
+    "ClientIp": "0.0.0.0",
+    "LoginTime": "2026-12-06 14:04:57",
+    "LogoutTime": "2026-12-01 10:38:09",
+    "LogoutReason": "正常登出"
+   },
+   {
+    "ClientIp": "0.0.0.0",
+    "LoginTime": "2026-12-02 08:39:40",
+    "LogoutTime": "2026-12-05 17:45:20",
+    "LogoutReason": "超时"
+   },
+   {
+    "ClientIp": "0.0.0.0",
+    "LoginTime": "2026-12-05 16:18:29",
+    "LogoutTime": "2026-12-05 19:27:06",
+    "LogoutReason": ""
+   },
+   {
+    "ClientIp": "0.0.0.0",
+    "LoginTime": "2026-12-01 20:41:56",
+    "LogoutTime": "2026-12-05 23:55:13",
+    "LogoutReason": "超时"
+   },
+   {
+    "ClientIp": "0.0.0.0",
+    "LoginTime": "2026-12-04 07:26:21",
+    "LogoutTime": "2026-12-04 12:26:46",
+    "LogoutReason": "正常登出"
+   }
+  ],
+  "Details": [
+   {
+    "ClientIp": "0.0.0.0",
+    "LoginTime": "2026-12-01 03:15:56",
+    "LogoutTime": "2026-12-05 04:24:29",
+    "LogoutReason": "超时"
+   },
+   {
+    "ClientIp": "0.0.0.0",
+    "LoginTime": "2026-12-06 23:44:34",
+    "LogoutTime": "2026-12-04 18:47:46",
+    "LogoutReason": "正常登出"
+   },
+   {
+    "ClientIp": "0.0.0.0",
+    "LoginTime": "2026-12-04 20:06:53",
+    "LogoutTime": "2026-12-04 19:26:17",
+    "LogoutReason": "正常登出"
+   },
+   {
+    "ClientIp": "0.0.0.0",
+    "LoginTime": "2026-12-06 11:13:28",
+    "LogoutTime": "2026-12-04 07:54:23",
+    "LogoutReason": "正常登出"
+   },
+   {
+    "ClientIp": "0.0.0.0",
+    "LoginTime": "2026-12-06 11:34:57",
+    "LogoutTime": "2026-12-06 11:03:25",
+    "LogoutReason": "超时"
+   },
+   {
+    "ClientIp": "0.0.0.0",
+    "LoginTime": "2026-12-02 03:54:52",
+    "LogoutTime": "2026-12-04 02:42:13",
+    "LogoutReason": ""
+   },
+   {
+    "ClientIp": "0.0.0.0",
+    "LoginTime": "2026-12-06 19:01:03",
+    "LogoutTime": "2026-12-03 07:08:50",
+    "LogoutReason": ""
+   },
+   {
+    "ClientIp": "0.0.0.0",
+    "LoginTime": "2026-12-02 02:53:48",
+    "LogoutTime": "2026-12-05 06:37:13",
+    "LogoutReason": "正常登出"
+   },
+   {
+    "ClientIp": "0.0.0.0",
+    "LoginTime": "2026-12-03 04:50:57",
+    "LogoutTime": "2026-12-05 00:17:54",
+    "LogoutReason": "正常登出"
+   },
+   {
+    "ClientIp": "0.0.0.0",
+    "LoginTime": "2026-12-02 17:16:51",
+    "LogoutTime": "2026-12-02 03:42:55",
+    "LogoutReason": "正常登出"
+   },
+   {
+    "ClientIp": "0.0.0.0",
+    "LoginTime": "2026-12-02 00:22:50",
+    "LogoutTime": "2026-12-02 18:20:01",
+    "LogoutReason": "正常登出"
+   },
+   {
+    "ClientIp": "0.0.0.0",
+    "LoginTime": "2026-12-03 01:08:47",
+    "LogoutTime": "2026-12-04 16:07:47",
+    "LogoutReason": "正常登出"
+   },
+   {
+    "ClientIp": "0.0.0.0",
+    "LoginTime": "2026-12-04 14:49:23",
+    "LogoutTime": "2026-12-05 18:06:28",
+    "LogoutReason": ""
+   },
+   {
+    "ClientIp": "0.0.0.0",
+    "LoginTime": "2026-12-02 19:02:46",
+    "LogoutTime": "2026-12-06 16:19:29",
+    "LogoutReason": ""
+   },
+   {
+    "ClientIp": "0.0.0.0",
+    "LoginTime": "2026-12-01 01:30:54",
+    "LogoutTime": "2026-12-04 13:43:06",
+    "LogoutReason": "超时"
+   },
+   {
+    "ClientIp": "0.0.0.0",
+    "LoginTime": "2026-12-06 14:04:57",
+    "LogoutTime": "2026-12-01 10:38:09",
+    "LogoutReason": "正常登出"
+   },
+   {
+    "ClientIp": "0.0.0.0",
+    "LoginTime": "2026-12-02 08:39:40",
+    "LogoutTime": "2026-12-05 17:45:20",
+    "LogoutReason": "超时"
+   },
+   {
+    "ClientIp": "0.0.0.0",
+    "LoginTime": "2026-12-05 16:18:29",
+    "LogoutTime": "2026-12-05 19:27:06",
+    "LogoutReason": ""
+   },
+   {
+    "ClientIp": "0.0.0.0",
+    "LoginTime": "2026-12-01 20:41:56",
+    "LogoutTime": "2026-12-05 23:55:13",
+    "LogoutReason": "超时"
+   },
+   {
+    "ClientIp": "0.0.0.0",
+    "LoginTime": "2026-12-04 07:26:21",
+    "LogoutTime": "2026-12-04 12:26:46",
+    "LogoutReason": "正常登出"
+   }
+  ],
+  "RecordCount": 20,
+  "PageCount": 1,
+  "PageIndex": 1
+ }
+}

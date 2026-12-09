@@ -1,0 +1,1557 @@
+{
+  "Data": {
+    "PeriodNo": 20261207254,
+    "ActualCloseTime": 20.0,
+    "CloseTime": 47.0,
+    "IsPaused": 0,
+    "IsMultipleBet": 1,
+    "TodayProfit": 0,
+    "PrevPeriodNo": 20261207253,
+    "PrevDrawNumbers": [
+      3,
+      9,
+      2,
+      5,
+      10,
+      8,
+      7,
+      4,
+      6,
+      1
+    ],
+    "SumValue": 12,
+    "FantanSum": 0,
+    "FantanCode": 0,
+    "OddsDatas": [
+      {
+        "MarketTypeId": 2001,
+        "BetNo": 200103,
+        "Odds": 42.113,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 2001,
+        "BetNo": 200104,
+        "Odds": 42.113,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 2001,
+        "BetNo": 200105,
+        "Odds": 21.976,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 2001,
+        "BetNo": 200106,
+        "Odds": 21.976,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 2001,
+        "BetNo": 200107,
+        "Odds": 13.99,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 2001,
+        "BetNo": 200108,
+        "Odds": 13.99,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 2001,
+        "BetNo": 200109,
+        "Odds": 10.79,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 2001,
+        "BetNo": 200110,
+        "Odds": 10.79,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 2001,
+        "BetNo": 200111,
+        "Odds": 8.48,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 2001,
+        "BetNo": 200112,
+        "Odds": 10.79,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 2001,
+        "BetNo": 200113,
+        "Odds": 10.79,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 2001,
+        "BetNo": 200114,
+        "Odds": 13.99,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 2001,
+        "BetNo": 200115,
+        "Odds": 13.99,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 2001,
+        "BetNo": 200116,
+        "Odds": 21.976,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 2001,
+        "BetNo": 200117,
+        "Odds": 21.976,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 2001,
+        "BetNo": 200118,
+        "Odds": 42.113,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 2001,
+        "BetNo": 200119,
+        "Odds": 42.113,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 2002,
+        "BetNo": 200201,
+        "Odds": 2.1982,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 2002,
+        "BetNo": 200202,
+        "Odds": 1.7817,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 2003,
+        "BetNo": 200301,
+        "Odds": 1.7817,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 2003,
+        "BetNo": 200302,
+        "Odds": 2.1982,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 2011,
+        "BetNo": 201101,
+        "Odds": 9.9135,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 2011,
+        "BetNo": 201102,
+        "Odds": 9.9135,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 2011,
+        "BetNo": 201103,
+        "Odds": 9.9135,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 2011,
+        "BetNo": 201104,
+        "Odds": 9.9135,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 2011,
+        "BetNo": 201105,
+        "Odds": 9.9135,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 2011,
+        "BetNo": 201106,
+        "Odds": 9.9135,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 2011,
+        "BetNo": 201107,
+        "Odds": 9.9135,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 2011,
+        "BetNo": 201108,
+        "Odds": 9.9135,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 2011,
+        "BetNo": 201109,
+        "Odds": 9.9135,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 2011,
+        "BetNo": 201110,
+        "Odds": 9.9135,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 2012,
+        "BetNo": 201201,
+        "Odds": 1.9827,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 2012,
+        "BetNo": 201202,
+        "Odds": 1.9827,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 2013,
+        "BetNo": 201301,
+        "Odds": 1.9827,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 2013,
+        "BetNo": 201302,
+        "Odds": 1.9827,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 2014,
+        "BetNo": 201401,
+        "Odds": 1.9827,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 2014,
+        "BetNo": 201402,
+        "Odds": 1.9827,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 2021,
+        "BetNo": 202101,
+        "Odds": 9.9135,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 2021,
+        "BetNo": 202102,
+        "Odds": 9.9135,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 2021,
+        "BetNo": 202103,
+        "Odds": 9.9135,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 2021,
+        "BetNo": 202104,
+        "Odds": 9.9135,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 2021,
+        "BetNo": 202105,
+        "Odds": 9.9135,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 2021,
+        "BetNo": 202106,
+        "Odds": 9.9135,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 2021,
+        "BetNo": 202107,
+        "Odds": 9.9135,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 2021,
+        "BetNo": 202108,
+        "Odds": 9.9135,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 2021,
+        "BetNo": 202109,
+        "Odds": 9.9135,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 2021,
+        "BetNo": 202110,
+        "Odds": 9.9135,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 2022,
+        "BetNo": 202201,
+        "Odds": 1.9827,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 2022,
+        "BetNo": 202202,
+        "Odds": 1.9827,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 2023,
+        "BetNo": 202301,
+        "Odds": 1.9827,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 2023,
+        "BetNo": 202302,
+        "Odds": 1.9827,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 2024,
+        "BetNo": 202401,
+        "Odds": 1.9827,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 2024,
+        "BetNo": 202402,
+        "Odds": 1.9827,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 2031,
+        "BetNo": 203101,
+        "Odds": 9.9135,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 2031,
+        "BetNo": 203102,
+        "Odds": 9.9135,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 2031,
+        "BetNo": 203103,
+        "Odds": 9.9135,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 2031,
+        "BetNo": 203104,
+        "Odds": 9.9135,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 2031,
+        "BetNo": 203105,
+        "Odds": 9.9135,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 2031,
+        "BetNo": 203106,
+        "Odds": 9.9135,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 2031,
+        "BetNo": 203107,
+        "Odds": 9.9135,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 2031,
+        "BetNo": 203108,
+        "Odds": 9.9135,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 2031,
+        "BetNo": 203109,
+        "Odds": 9.9135,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 2031,
+        "BetNo": 203110,
+        "Odds": 9.9135,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 2032,
+        "BetNo": 203201,
+        "Odds": 1.9827,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 2032,
+        "BetNo": 203202,
+        "Odds": 1.9827,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 2033,
+        "BetNo": 203301,
+        "Odds": 1.9827,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 2033,
+        "BetNo": 203302,
+        "Odds": 1.9827,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 2034,
+        "BetNo": 203401,
+        "Odds": 1.9827,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 2034,
+        "BetNo": 203402,
+        "Odds": 1.9827,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 2041,
+        "BetNo": 204101,
+        "Odds": 9.9135,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 2041,
+        "BetNo": 204102,
+        "Odds": 9.9135,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 2041,
+        "BetNo": 204103,
+        "Odds": 9.9135,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 2041,
+        "BetNo": 204104,
+        "Odds": 9.9135,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 2041,
+        "BetNo": 204105,
+        "Odds": 9.9135,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 2041,
+        "BetNo": 204106,
+        "Odds": 9.9135,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 2041,
+        "BetNo": 204107,
+        "Odds": 9.9135,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 2041,
+        "BetNo": 204108,
+        "Odds": 9.9135,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 2041,
+        "BetNo": 204109,
+        "Odds": 9.9135,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 2041,
+        "BetNo": 204110,
+        "Odds": 9.9135,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 2042,
+        "BetNo": 204201,
+        "Odds": 1.9827,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 2042,
+        "BetNo": 204202,
+        "Odds": 1.9827,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 2043,
+        "BetNo": 204301,
+        "Odds": 1.9827,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 2043,
+        "BetNo": 204302,
+        "Odds": 1.9827,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 2044,
+        "BetNo": 204401,
+        "Odds": 1.9827,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 2044,
+        "BetNo": 204402,
+        "Odds": 1.9827,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 2051,
+        "BetNo": 205101,
+        "Odds": 9.9135,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 2051,
+        "BetNo": 205102,
+        "Odds": 9.9135,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 2051,
+        "BetNo": 205103,
+        "Odds": 9.9135,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 2051,
+        "BetNo": 205104,
+        "Odds": 9.9135,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 2051,
+        "BetNo": 205105,
+        "Odds": 9.9135,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 2051,
+        "BetNo": 205106,
+        "Odds": 9.9135,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 2051,
+        "BetNo": 205107,
+        "Odds": 9.9135,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 2051,
+        "BetNo": 205108,
+        "Odds": 9.9135,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 2051,
+        "BetNo": 205109,
+        "Odds": 9.9135,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 2051,
+        "BetNo": 205110,
+        "Odds": 9.9135,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 2052,
+        "BetNo": 205201,
+        "Odds": 1.9827,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 2052,
+        "BetNo": 205202,
+        "Odds": 1.9827,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 2053,
+        "BetNo": 205301,
+        "Odds": 1.9827,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 2053,
+        "BetNo": 205302,
+        "Odds": 1.9827,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 2054,
+        "BetNo": 205401,
+        "Odds": 1.9827,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 2054,
+        "BetNo": 205402,
+        "Odds": 1.9827,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 2061,
+        "BetNo": 206101,
+        "Odds": 9.9135,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 2061,
+        "BetNo": 206102,
+        "Odds": 9.9135,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 2061,
+        "BetNo": 206103,
+        "Odds": 9.9135,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 2061,
+        "BetNo": 206104,
+        "Odds": 9.9135,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 2061,
+        "BetNo": 206105,
+        "Odds": 9.9135,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 2061,
+        "BetNo": 206106,
+        "Odds": 9.9135,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 2061,
+        "BetNo": 206107,
+        "Odds": 9.9135,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 2061,
+        "BetNo": 206108,
+        "Odds": 9.9135,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 2061,
+        "BetNo": 206109,
+        "Odds": 9.9135,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 2061,
+        "BetNo": 206110,
+        "Odds": 9.9135,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 2062,
+        "BetNo": 206201,
+        "Odds": 1.9827,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 2062,
+        "BetNo": 206202,
+        "Odds": 1.9827,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 2063,
+        "BetNo": 206301,
+        "Odds": 1.9827,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 2063,
+        "BetNo": 206302,
+        "Odds": 1.9827,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 2071,
+        "BetNo": 207101,
+        "Odds": 9.9135,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 2071,
+        "BetNo": 207102,
+        "Odds": 9.9135,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 2071,
+        "BetNo": 207103,
+        "Odds": 9.9135,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 2071,
+        "BetNo": 207104,
+        "Odds": 9.9135,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 2071,
+        "BetNo": 207105,
+        "Odds": 9.9135,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 2071,
+        "BetNo": 207106,
+        "Odds": 9.9135,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 2071,
+        "BetNo": 207107,
+        "Odds": 9.9135,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 2071,
+        "BetNo": 207108,
+        "Odds": 9.9135,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 2071,
+        "BetNo": 207109,
+        "Odds": 9.9135,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 2071,
+        "BetNo": 207110,
+        "Odds": 9.9135,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 2072,
+        "BetNo": 207201,
+        "Odds": 1.9827,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 2072,
+        "BetNo": 207202,
+        "Odds": 1.9827,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 2073,
+        "BetNo": 207301,
+        "Odds": 1.9827,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 2073,
+        "BetNo": 207302,
+        "Odds": 1.9827,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 2081,
+        "BetNo": 208101,
+        "Odds": 9.9135,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 2081,
+        "BetNo": 208102,
+        "Odds": 9.9135,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 2081,
+        "BetNo": 208103,
+        "Odds": 9.9135,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 2081,
+        "BetNo": 208104,
+        "Odds": 9.9135,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 2081,
+        "BetNo": 208105,
+        "Odds": 9.9135,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 2081,
+        "BetNo": 208106,
+        "Odds": 9.9135,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 2081,
+        "BetNo": 208107,
+        "Odds": 9.9135,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 2081,
+        "BetNo": 208108,
+        "Odds": 9.9135,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 2081,
+        "BetNo": 208109,
+        "Odds": 9.9135,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 2081,
+        "BetNo": 208110,
+        "Odds": 9.9135,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 2082,
+        "BetNo": 208201,
+        "Odds": 1.9827,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 2082,
+        "BetNo": 208202,
+        "Odds": 1.9827,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 2083,
+        "BetNo": 208301,
+        "Odds": 1.9827,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 2083,
+        "BetNo": 208302,
+        "Odds": 1.9827,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 2091,
+        "BetNo": 209101,
+        "Odds": 9.9135,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 2091,
+        "BetNo": 209102,
+        "Odds": 9.9135,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 2091,
+        "BetNo": 209103,
+        "Odds": 9.9135,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 2091,
+        "BetNo": 209104,
+        "Odds": 9.9135,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 2091,
+        "BetNo": 209105,
+        "Odds": 9.9135,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 2091,
+        "BetNo": 209106,
+        "Odds": 9.9135,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 2091,
+        "BetNo": 209107,
+        "Odds": 9.9135,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 2091,
+        "BetNo": 209108,
+        "Odds": 9.9135,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 2091,
+        "BetNo": 209109,
+        "Odds": 9.9135,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 2091,
+        "BetNo": 209110,
+        "Odds": 9.9135,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 2092,
+        "BetNo": 209201,
+        "Odds": 1.9827,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 2092,
+        "BetNo": 209202,
+        "Odds": 1.9827,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 2093,
+        "BetNo": 209301,
+        "Odds": 1.9827,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 2093,
+        "BetNo": 209302,
+        "Odds": 1.9827,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 2101,
+        "BetNo": 210101,
+        "Odds": 9.9135,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 2101,
+        "BetNo": 210102,
+        "Odds": 9.9135,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 2101,
+        "BetNo": 210103,
+        "Odds": 9.9135,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 2101,
+        "BetNo": 210104,
+        "Odds": 9.9135,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 2101,
+        "BetNo": 210105,
+        "Odds": 9.9135,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 2101,
+        "BetNo": 210106,
+        "Odds": 9.9135,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 2101,
+        "BetNo": 210107,
+        "Odds": 9.9135,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 2101,
+        "BetNo": 210108,
+        "Odds": 9.9135,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 2101,
+        "BetNo": 210109,
+        "Odds": 9.9135,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 2101,
+        "BetNo": 210110,
+        "Odds": 9.9135,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 2102,
+        "BetNo": 210201,
+        "Odds": 1.9827,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 2102,
+        "BetNo": 210202,
+        "Odds": 1.9827,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 2103,
+        "BetNo": 210301,
+        "Odds": 1.9827,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 2103,
+        "BetNo": 210302,
+        "Odds": 1.9827,
+        "IsPaused": 0
+      }
+    ],
+    "RecentDraws": [
+      {
+        "PeriodNo": 20261207253,
+        "PeriodLogicDay": 20261207,
+        "OpenTime": "2026-12-07 12:37:10",
+        "ActualOpenTime": "2026-12-07 12:37:10",
+        "CloseTime": "2026-12-07 12:39:43",
+        "ActualCloseTime": "2026-12-07 12:39:43",
+        "DrawTime": "2026-12-07 12:40:10",
+        "ActualDrawTime": "2026-12-07 12:40:17",
+        "PeriodStatus": 4,
+        "EnabledStatus": 1,
+        "GroupNo": 1,
+        "Ball1": 3,
+        "Ball2": 9,
+        "Ball3": 2,
+        "Ball4": 5,
+        "Ball5": 10,
+        "Ball6": 8,
+        "Ball7": 7,
+        "Ball8": 4,
+        "Ball9": 6,
+        "Ball10": 1,
+        "SumValue": 12,
+        "BigSmall": "冠亚大",
+        "SingleDouble": "冠亚双",
+        "Code1DragonTiger": "龙",
+        "Code2DragonTiger": "龙",
+        "Code3DragonTiger": "虎",
+        "Code4DragonTiger": "虎",
+        "Code5DragonTiger": "龙",
+        "FantanSum": 0,
+        "FantanCode": 0,
+        "BetCount": 2363,
+        "CompanyProfit": 0,
+        "DrawCount": 1,
+        "SettlementElapsed": 3538,
+        "DrawSource": 1,
+        "NextGroupNo": 2,
+        "MemberId": 0,
+        "CompanyPeriodNo": 0,
+        "PeriodStatusStr": "已结算"
+      },
+      {
+        "PeriodNo": 20261207252,
+        "PeriodLogicDay": 20261207,
+        "OpenTime": "2026-12-07 12:34:10",
+        "ActualOpenTime": "2026-12-07 12:34:10",
+        "CloseTime": "2026-12-07 12:36:43",
+        "ActualCloseTime": "2026-12-07 12:36:43",
+        "DrawTime": "2026-12-07 12:37:10",
+        "ActualDrawTime": "2026-12-07 12:37:15",
+        "PeriodStatus": 4,
+        "EnabledStatus": 1,
+        "GroupNo": 2,
+        "Ball1": 8,
+        "Ball2": 10,
+        "Ball3": 9,
+        "Ball4": 2,
+        "Ball5": 1,
+        "Ball6": 4,
+        "Ball7": 6,
+        "Ball8": 5,
+        "Ball9": 7,
+        "Ball10": 3,
+        "SumValue": 18,
+        "BigSmall": "冠亚大",
+        "SingleDouble": "冠亚双",
+        "Code1DragonTiger": "龙",
+        "Code2DragonTiger": "龙",
+        "Code3DragonTiger": "龙",
+        "Code4DragonTiger": "虎",
+        "Code5DragonTiger": "虎",
+        "FantanSum": 0,
+        "FantanCode": 0,
+        "BetCount": 2628,
+        "CompanyProfit": 0,
+        "DrawCount": 1,
+        "SettlementElapsed": 438,
+        "DrawSource": 1,
+        "NextGroupNo": 1,
+        "MemberId": 0,
+        "CompanyPeriodNo": 0,
+        "PeriodStatusStr": "已结算"
+      },
+      {
+        "PeriodNo": 20261207251,
+        "PeriodLogicDay": 20261207,
+        "OpenTime": "2026-12-07 12:31:10",
+        "ActualOpenTime": "2026-12-07 12:31:10",
+        "CloseTime": "2026-12-07 12:33:43",
+        "ActualCloseTime": "2026-12-07 12:33:43",
+        "DrawTime": "2026-12-07 12:34:10",
+        "ActualDrawTime": "2026-12-07 12:34:14",
+        "PeriodStatus": 4,
+        "EnabledStatus": 1,
+        "GroupNo": 1,
+        "Ball1": 2,
+        "Ball2": 9,
+        "Ball3": 1,
+        "Ball4": 10,
+        "Ball5": 4,
+        "Ball6": 6,
+        "Ball7": 5,
+        "Ball8": 8,
+        "Ball9": 7,
+        "Ball10": 3,
+        "SumValue": 11,
+        "BigSmall": "冠亚小",
+        "SingleDouble": "冠亚单",
+        "Code1DragonTiger": "虎",
+        "Code2DragonTiger": "龙",
+        "Code3DragonTiger": "虎",
+        "Code4DragonTiger": "龙",
+        "Code5DragonTiger": "虎",
+        "FantanSum": 0,
+        "FantanCode": 0,
+        "BetCount": 2132,
+        "CompanyProfit": 0,
+        "DrawCount": 1,
+        "SettlementElapsed": 406,
+        "DrawSource": 1,
+        "NextGroupNo": 2,
+        "MemberId": 0,
+        "CompanyPeriodNo": 0,
+        "PeriodStatusStr": "已结算"
+      },
+      {
+        "PeriodNo": 20261207250,
+        "PeriodLogicDay": 20261207,
+        "OpenTime": "2026-12-07 12:28:10",
+        "ActualOpenTime": "2026-12-07 12:28:10",
+        "CloseTime": "2026-12-07 12:30:43",
+        "ActualCloseTime": "2026-12-07 12:30:43",
+        "DrawTime": "2026-12-07 12:31:10",
+        "ActualDrawTime": "2026-12-07 12:31:15",
+        "PeriodStatus": 4,
+        "EnabledStatus": 1,
+        "GroupNo": 2,
+        "Ball1": 7,
+        "Ball2": 6,
+        "Ball3": 9,
+        "Ball4": 4,
+        "Ball5": 3,
+        "Ball6": 10,
+        "Ball7": 2,
+        "Ball8": 8,
+        "Ball9": 1,
+        "Ball10": 5,
+        "SumValue": 13,
+        "BigSmall": "冠亚大",
+        "SingleDouble": "冠亚单",
+        "Code1DragonTiger": "龙",
+        "Code2DragonTiger": "龙",
+        "Code3DragonTiger": "龙",
+        "Code4DragonTiger": "龙",
+        "Code5DragonTiger": "虎",
+        "FantanSum": 0,
+        "FantanCode": 0,
+        "BetCount": 2186,
+        "CompanyProfit": 0,
+        "DrawCount": 1,
+        "SettlementElapsed": 454,
+        "DrawSource": 1,
+        "NextGroupNo": 1,
+        "MemberId": 0,
+        "CompanyPeriodNo": 0,
+        "PeriodStatusStr": "已结算"
+      },
+      {
+        "PeriodNo": 20261207249,
+        "PeriodLogicDay": 20261207,
+        "OpenTime": "2026-12-07 12:25:10",
+        "ActualOpenTime": "2026-12-07 12:25:10",
+        "CloseTime": "2026-12-07 12:27:43",
+        "ActualCloseTime": "2026-12-07 12:27:43",
+        "DrawTime": "2026-12-07 12:28:10",
+        "ActualDrawTime": "2026-12-07 12:28:17",
+        "PeriodStatus": 4,
+        "EnabledStatus": 1,
+        "GroupNo": 1,
+        "Ball1": 10,
+        "Ball2": 3,
+        "Ball3": 5,
+        "Ball4": 7,
+        "Ball5": 1,
+        "Ball6": 2,
+        "Ball7": 8,
+        "Ball8": 9,
+        "Ball9": 4,
+        "Ball10": 6,
+        "SumValue": 13,
+        "BigSmall": "冠亚大",
+        "SingleDouble": "冠亚单",
+        "Code1DragonTiger": "龙",
+        "Code2DragonTiger": "虎",
+        "Code3DragonTiger": "虎",
+        "Code4DragonTiger": "虎",
+        "Code5DragonTiger": "虎",
+        "FantanSum": 0,
+        "FantanCode": 0,
+        "BetCount": 2182,
+        "CompanyProfit": 0,
+        "DrawCount": 1,
+        "SettlementElapsed": 3465,
+        "DrawSource": 1,
+        "NextGroupNo": 2,
+        "MemberId": 0,
+        "CompanyPeriodNo": 0,
+        "PeriodStatusStr": "已结算"
+      }
+    ],
+    "HistoryStats": [
+      {
+        "MarketTypeId": "2001",
+        "StatHistoryData": [
+          "12",
+          "18",
+          "11",
+          "13<br>13",
+          "8",
+          "10",
+          "7",
+          "13",
+          "12",
+          "9",
+          "5<br>5",
+          "9<br>9",
+          "17<br>17",
+          "9",
+          "12",
+          "10",
+          "13",
+          "8",
+          "10",
+          "8",
+          "14",
+          "17<br>17",
+          "12<br>12",
+          "11",
+          "18"
+        ]
+      },
+      {
+        "MarketTypeId": "2002",
+        "StatHistoryData": [
+          "大<br>大",
+          "小",
+          "大<br>大",
+          "小<br>小<br>小",
+          "大<br>大",
+          "小<br>小<br>小<br>小<br>小",
+          "大<br>大",
+          "小",
+          "大",
+          "小",
+          "大",
+          "小<br>小<br>小",
+          "大<br>大<br>大<br>大<br>大",
+          "小",
+          "大",
+          "小<br>小",
+          "大",
+          "小",
+          "大<br>大",
+          "小",
+          "大<br>大",
+          "小<br>小",
+          "大",
+          "小<br>小<br>小<br>小",
+          "大"
+        ]
+      },
+      {
+        "MarketTypeId": "2003",
+        "StatHistoryData": [
+          "双<br>双",
+          "单<br>单<br>单",
+          "双<br>双",
+          "单<br>单",
+          "双",
+          "单<br>单<br>单<br>单<br>单<br>单<br>单<br>单",
+          "双<br>双",
+          "单",
+          "双<br>双<br>双<br>双",
+          "单<br>单",
+          "双<br>双",
+          "单",
+          "双<br>双<br>双<br>双",
+          "单",
+          "双",
+          "单",
+          "双",
+          "单",
+          "双",
+          "单<br>单",
+          "双",
+          "单",
+          "双",
+          "单",
+          "双"
+        ]
+      }
+    ],
+    "QuickSelects": [
+      {
+        "QuickSelectId": 1,
+        "Name": "冠, 亚+冠亚和-小",
+        "IsSelected": 0,
+        "IsDefault": 1,
+        "IsFixedNo": 1,
+        "SortNo": 0
+      },
+      {
+        "QuickSelectId": 2,
+        "Name": "冠, 亚+冠亚和-大",
+        "IsSelected": 0,
+        "IsDefault": 1,
+        "IsFixedNo": 1,
+        "SortNo": 0
+      },
+      {
+        "QuickSelectId": 3,
+        "Name": "冠, 亚+冠亚和-单",
+        "IsSelected": 0,
+        "IsDefault": 1,
+        "IsFixedNo": 1,
+        "SortNo": 0
+      },
+      {
+        "QuickSelectId": 4,
+        "Name": "冠, 亚+冠亚和-双",
+        "IsSelected": 0,
+        "IsDefault": 1,
+        "IsFixedNo": 1,
+        "SortNo": 0
+      },
+      {
+        "QuickSelectId": 5,
+        "Name": "1-5名小",
+        "IsSelected": 0,
+        "IsDefault": 1,
+        "IsFixedNo": 1,
+        "SortNo": 0
+      },
+      {
+        "QuickSelectId": 6,
+        "Name": "1-5名大",
+        "IsSelected": 0,
+        "IsDefault": 1,
+        "IsFixedNo": 1,
+        "SortNo": 0
+      },
+      {
+        "QuickSelectId": 7,
+        "Name": "1-5名单",
+        "IsSelected": 0,
+        "IsDefault": 1,
+        "IsFixedNo": 1,
+        "SortNo": 0
+      },
+      {
+        "QuickSelectId": 8,
+        "Name": "1-5名双",
+        "IsSelected": 0,
+        "IsDefault": 1,
+        "IsFixedNo": 1,
+        "SortNo": 0
+      },
+      {
+        "QuickSelectId": 9,
+        "Name": "1-5名龙",
+        "IsSelected": 0,
+        "IsDefault": 1,
+        "IsFixedNo": 1,
+        "SortNo": 0
+      },
+      {
+        "QuickSelectId": 10,
+        "Name": "1-5名虎",
+        "IsSelected": 0,
+        "IsDefault": 1,
+        "IsFixedNo": 1,
+        "SortNo": 0
+      },
+      {
+        "QuickSelectId": 11,
+        "Name": "6-10名小",
+        "IsSelected": 0,
+        "IsDefault": 1,
+        "IsFixedNo": 1,
+        "SortNo": 0
+      },
+      {
+        "QuickSelectId": 12,
+        "Name": "6-10名大",
+        "IsSelected": 0,
+        "IsDefault": 1,
+        "IsFixedNo": 1,
+        "SortNo": 0
+      },
+      {
+        "QuickSelectId": 13,
+        "Name": "6-10名单",
+        "IsSelected": 0,
+        "IsDefault": 1,
+        "IsFixedNo": 1,
+        "SortNo": 0
+      },
+      {
+        "QuickSelectId": 14,
+        "Name": "6-10名双",
+        "IsSelected": 0,
+        "IsDefault": 1,
+        "IsFixedNo": 1,
+        "SortNo": 0
+      },
+      {
+        "QuickSelectId": 23021,
+        "Name": "长龙>=2 追同",
+        "IsSelected": 0,
+        "IsDefault": 1,
+        "IsFixedNo": 0,
+        "SortNo": 0
+      },
+      {
+        "QuickSelectId": 23022,
+        "Name": "长龙>=2 追反",
+        "IsSelected": 0,
+        "IsDefault": 1,
+        "IsFixedNo": 0,
+        "SortNo": 0
+      }
+    ],
+    "DoubleDragons": [
+      {
+        "BetNo": 206302,
+        "Name": "第六名 双",
+        "CountNo": 6
+      },
+      {
+        "BetNo": 202201,
+        "Name": "亚军 大",
+        "CountNo": 4
+      },
+      {
+        "BetNo": 202401,
+        "Name": "亚军 龙",
+        "CountNo": 4
+      },
+      {
+        "BetNo": 210202,
+        "Name": "第十名 小",
+        "CountNo": 4
+      },
+      {
+        "BetNo": 210301,
+        "Name": "第十名 单",
+        "CountNo": 4
+      },
+      {
+        "BetNo": 209201,
+        "Name": "第九名 大",
+        "CountNo": 3
+      },
+      {
+        "BetNo": 200201,
+        "Name": "冠亚和 大",
+        "CountNo": 2
+      },
+      {
+        "BetNo": 200302,
+        "Name": "冠亚和 双",
+        "CountNo": 2
+      },
+      {
+        "BetNo": 201401,
+        "Name": "冠军 龙",
+        "CountNo": 2
+      },
+      {
+        "BetNo": 204202,
+        "Name": "第四名 小",
+        "CountNo": 2
+      },
+      {
+        "BetNo": 204402,
+        "Name": "第四名 虎",
+        "CountNo": 2
+      },
+      {
+        "BetNo": 207201,
+        "Name": "第七名 大",
+        "CountNo": 2
+      },
+      {
+        "BetNo": 208202,
+        "Name": "第八名 小",
+        "CountNo": 2
+      }
+    ],
+    "EnabledStatus": 1
+  },
+  "Status": 1
+}

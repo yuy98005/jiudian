@@ -1,0 +1,541 @@
+﻿<div class="m5" style="height: 100%;">
+    <div style="height: 100%;" name="module" class="account_returnwater" id="account_returnwater" use="Account/account_returnwater">
+        <div class="handicap-mask hide"></div>
+        <div class="mb10 mt10">
+            <a href="javascript:void(0)" class="btn fn-account-history-back">返回</a>
+        </div>
+        <div class="tab">
+            <span class="item">
+                <a href="#!account.account_basic?MemberLevel={{Param.MemberLevel}}&memberid={{Param.memberid}}&parent_level={{Param.parent_level}}&type=edit" class="black">基本信息</a>
+            </span>
+            <span class="item active">退水设定</span>
+        </div>
+        <table class="t-1">
+            <thead>
+                <tr class="bg1">
+                    <td>&nbsp;</td>
+                </tr>
+            </thead>
+        </table>
+
+        {{if SEVENSTAR_URLS != {} }}
+        <div class="mt10 mb10">
+            {{if Data.MemberAvailableGames.length > 0}}
+            <a href="javascript:void(0)" class="btn fn-change-third-party">其他游戏</a>
+            {{/if}}
+
+            {{each SEVENSTAR_URLS as item i}}
+            <a href="javascript:void(0)" third-party-url="{{item.Url}}" gameid="{{i}}" class="btn fn-change-third-party {{if GameId == i}} active {{/if}}">{{item.GameName}}</a>
+            {{/each}}
+        </div>
+        {{/if}}
+        <div id="account_returnwater_content" class="{{if SEVENSTAR_URLS[GameId]}}hide{{/if}}">
+
+            <form autocomplete="off" id="form1">
+                <input type="hidden" name="MemberId" value="{{Data.MemberId}}" />
+                <div id="common-content">
+                    #template tpl_common
+                </div>
+            </form>
+
+            {{if Privileges.AccountUpdate && Level !== 0 && Data.QuickLimitWaterSettings}}
+            <!--大项快速设置-->
+            <form autocomplete="off" id="form2">
+                <input type="hidden" id="SubmitBalanceGroup" />
+                <div id="quicklimit-content">
+                    #template tpl_quicklimit
+                </div>
+            </form>
+            {{/if}}
+
+            <!--各游戏退水設定-->
+            <form autocomplete="off" id="form3">
+                <div id="limitwater-content">
+                    <div {{if Data.MemberAvailableGames.length === 1 && Data.Competitions.length === 0}} style="display:none;" {{/if}}>
+                        <hr class="mt10" />
+                        游戏：
+                        <select class="fn-changeGame" name="GameId">
+                            {{each Data.MemberAvailableGames as item}}
+                            <option value="{{item.GameId}}" {{if item.GameId === Data.GameId}} selected="selected" {{/if}}>{{item.GameName}}</option>
+                            {{/each}}
+                        </select>
+                        <select class="fn-changeCompetition" name="CompetitionId" {{if !Data.CompetitionId}} style="display:none;" {{/if}}>
+                            {{each Data.Competitions as item}}
+                            <option value="{{item.CompetitionId}}" {{if item.CompetitionId === Data.CompetitionId}} selected="selected" {{/if}}>{{item.CompetitionName}}</option>
+                            {{/each}}
+                        </select>
+                    </div>
+
+                    {{if Level > 0}}
+                    <div class="fr mark-six-reset-water">
+                        同步：
+                        <input type="button" value="上级各盘口退水" sync-type="1" class="{{if !Data.IsCanNotModifyWater}}btn{{/if}} fn-mark-six-reset-water" {{if Data.IsCanNotModifyWater}} disabled="disabled" {{/if}} />
+                        <input type="button" value="上级单注最高" sync-type="2" class="btn fn-mark-six-reset-water" />
+                        <input type="button" value="上级单项最高" sync-type="3" class="btn fn-mark-six-reset-water" />
+                    </div>
+                    {{/if}}
+
+                    <div id="bd_limitwater">
+                        #template tpl_limitwater
+                    </div>
+                </div>
+                {{if Privileges.AccountUpdate && Level != 0}}
+                {{if Param.MemberLevel == "2"}}
+                <div class="mt10 mb10 tc">
+                    <label>
+                        <input type="checkbox" name="IsDefaultSource" value="ture" {{if Data.IsDefaultSource}} checked="checked" {{/if}} />保存为"公司"新开户默认设定
+                    </label>
+                </div>
+                {{/if}}
+                <div class="mt10 mb10 tc">
+                    <input type="submit" value="保存" class="btn" />
+                    <input type="button" value="取消" class="btn fn-account-history-back" />
+                </div>
+                {{/if}}
+            </form>
+        </div>
+
+        {{var third_party_url = SEVENSTAR_URLS[GameId] ? SEVENSTAR_URLS[GameId].Url : "";}}
+        <div id="third_party_content" style="height: 100%; width: 100%; vertical-align: top;" class="{{if third_party_url == ""}}hide{{/if}}"></div>
+    </div>
+</div>
+
+<script type="text/html" id="tpl_third_party">
+    <iframe id="ifr_account_third_party" frameborder="0" class="" src="{{Param.third_party_url}}" style="height: 100%; width: 100%; vertical-align: top;"></iframe>
+</script>
+
+<script type="text/html" id="tpl_common">
+    <div style="border:solid 1px #b9c2cb; {{if !Data.EarnWaterHandicap}}display: none;{{/if}}">
+        <table>
+            {{each Data.EarnWaterHandicap as earnWater i}}
+            <tr class="EarnWaterHandicapRow" data-balancegroup="{{earnWater.BalanceGroup}}" data-competitionid="{{earnWater.CompetitionId}}">
+                <td>
+                    {{earnWater.BalanceGroupName}}{{if earnWater.CompetitionId && Data.Competitions && Data.Competitions.length > 0}}-{{Data.Competitions[0].CompetitionTypeName}}{{/if}}退水设定：
+                </td>
+                <td>
+                    {{if Privileges.AccountUpdate && Level != 0}}
+                    <select id="ParentEarnWater_{{i}}" class="fn-ParentEarnWater" name="ParentEarnWater" {{if earnWater.IsCanNotModifyWater}} disabled="disabled" {{/if}}>
+                        <option value="0" {{if earnWater.ParentEarnWater == 0}} selected="selected" {{/if}}>水全退到底</option>
+                        <option value="1" {{if earnWater.ParentEarnWater == 1}} selected="selected" {{/if}}>赚取所有退水</option>
+                        <option value="0.05" {{if earnWater.ParentEarnWater == 0.05}} selected="selected" {{/if}}>赚取0.05%退水</option>
+                        <option value="0.1" {{if earnWater.ParentEarnWater == 0.1}} selected="selected" {{/if}}>赚取0.1%退水</option>
+                        <option value="0.15" {{if earnWater.ParentEarnWater == 0.15}} selected="selected" {{/if}}>赚取0.15%退水</option>
+                        <option value="0.2" {{if earnWater.ParentEarnWater == 0.2}} selected="selected" {{/if}}>赚取0.2%退水</option>
+                        <option value="0.25" {{if earnWater.ParentEarnWater == 0.25}} selected="selected" {{/if}}>赚取0.25%退水</option>
+                        <option value="0.3" {{if earnWater.ParentEarnWater == 0.3}} selected="selected" {{/if}}>赚取0.3%退水</option>
+                    </select>
+                    {{else}}
+                    {{earnWater.ParentEarnWater == 0 ? "水全退到底" : earnWater.ParentEarnWater == 1 ? "赚取所有退水" : "赚取" + earnWater.ParentEarnWater + "%退水"}}
+                    {{/if}}
+                </td>
+                <td>盘口：</td>
+                <td class="handicap-hd">
+                    {{if Privileges.AccountUpdate && Level != 0 && !earnWater.IsCanNotModifyWater}}
+                    <a href="javascript:void(0);" class="btn fn-handicap-popup">设定</a>
+                    {{/if}}
+                    <span class="handicap_detail">
+                        {{each earnWater.HandicapIds as HandicapId}}
+                        {{HandicapId | format_handicap_name}}
+                        {{/each}}
+                    </span>
+                    {{if Data.IsHaveSevenStarGame && !earnWater.IsIncludeSevenStar}}
+                    <span class="red pl10">(不包含七星相关彩种)</span>
+                    {{/if}}
+                    <div class="handicap-bd hide">
+                        {{each earnWater.ParentHandicapIds as HandicapId}}
+                        <label class="mr5">
+                            <input type="{{if Param.MemberLevel == 11 && !earnWater.IsMemberMultiHandicap}}radio{{else}}checkbox{{/if}}" name="HandicapIds_{{if earnWater.BalanceGroup}}{{earnWater.BalanceGroup}}{{/if}}{{if earnWater.CompetitionId}}_Competition_{{earnWater.CompetitionId}}{{/if}}" value="{{HandicapId}}" {{if earnWater.HandicapIds.indexOf(HandicapId) != -1}} checked="checked" {{/if}} /> {{HandicapId | format_handicap_name}}
+                        </label>
+                        {{/each}}
+                    </div>
+                </td>
+            </tr>
+            {{/each}}
+        </table>
+    </div>
+</script>
+
+<script type="text/html" id="tpl_quicklimit">
+    <div class="mt10">
+        大项快速设置
+        <select id="selectQuickBalanceGroup">
+            {{each Data.QuickLimitWaterSettings as quickLimitWaterSetting balanceGroup}}
+            {{each Data.EarnWaterHandicap as earnWater}}
+            {{if earnWater.BalanceGroup == balanceGroup}}
+            <option value="{{balanceGroup}}">{{earnWater.BalanceGroupName}}</option>
+            {{/if}}
+            {{/each}}
+            {{/each}}
+        </select>
+    </div>
+    {{each Data.QuickLimitWaterSettings as quickLimitWaterSetting balanceGroup}}
+    <div id="divQuick_{{balanceGroup}}">
+        <table class="t-1">
+            <thead>
+                <tr class="bg1">
+                    <th style="width: 300pt;">
+                        {{each Data.EarnWaterHandicap as earnWater}}
+                        {{if earnWater.BalanceGroup == balanceGroup}}
+                        {{earnWater.BalanceGroupName}}
+                        {{/if}}
+                        {{/each}}
+                    </th>
+                    <th>单注最低</th>
+                    <th>单注最高</th>
+                    <th>单项最高</th>
+                    {{each Data.EarnWaterHandicap as earnWater}}
+                    {{if earnWater.BalanceGroup == balanceGroup}}
+                    {{each earnWater.ParentHandicapIds as ParentHandicapId}}
+                    <th id="QuickWater_{{balanceGroup}}_{{ParentHandicapId}}_th" class="name returnwater-list {{if earnWater.HandicapIds.indexOf(ParentHandicapId) == -1}}hide{{/if}}" data-balancegroup="{{balanceGroup}}">退水{{ParentHandicapId | format_handicap_name}} %</th>
+                    {{/each}}
+                    {{/if}}
+                    {{/each}}
+                </tr>
+            </thead>
+            <tbody>
+                {{each Data.EarnWaterHandicap as earnWater}}
+                {{if earnWater.BalanceGroup == balanceGroup}}
+                {{each quickLimitWaterSetting as setting i}}
+                <tr class="QuickLimitRow" data-typeid="{{setting.TypeId}}" data-balancegroup="{{balanceGroup}}">
+                    <td>{{Data.quicklimit_name[setting.TypeId]}}</td>
+                    <td>
+                        {{if Privileges.AccountUpdate && Level != 0}}
+                        <input id="QuickOneBetMin_{{balanceGroup}}_{{i}}" type="text" value="{{setting.OneBetMin}}" style="width: 100%;" name="QuickOneBetMin" required digits="true" />
+                        {{else}}
+                        {{setting.OneBetMin}}
+                        {{/if}}
+                    </td>
+                    <td>
+                        {{if Privileges.AccountUpdate && Level != 0}}
+                        <input id="QuickOneBetMax_{{balanceGroup}}_{{i}}" type="text" value="{{setting.OneBetMax}}" style="width: 100%;" name="QuickOneBetMax" required digits="true" />
+                        {{else}}
+                        {{setting.OneBetMax}}
+                        {{/if}}
+                    </td>
+                    <td>
+                        {{if Privileges.AccountUpdate && Level != 0}}
+                        <input id="QuickOneItemMax_{{balanceGroup}}_{{i}}" type="text" value="{{setting.OneItemMax}}" style="width: 100%;" name="QuickOneItemMax" required digits="true" />
+                        {{else}}
+                        {{setting.OneItemMax}}
+                        {{/if}}
+                    </td>
+                    {{each setting.WaterSetting as water j}}
+                    <td id="QuickWater_{{balanceGroup}}_{{water.HandicapId}}_td" class="{{if earnWater.HandicapIds.indexOf(water.HandicapId) == -1}}hide{{/if}}" data-balancegroup="{{balanceGroup}}">
+                        {{if Privileges.AccountUpdate && Level != 0}}
+                        <input id="QuickWaterRate_{{balanceGroup}}_{{i}}_{{j}}" type="number" step="0.001" value="{{water.WaterRate}}" style="width: 100%;" name="QuickWaterRate" data-handicapId="{{water.HandicapId}}" required number="true" min="0" />
+                        {{else}}
+                        {{water.WaterRate}}
+                        {{/if}}
+                    </td>
+                    {{/each}}
+                </tr>
+                {{/each}}
+                {{/if}}
+                {{/each}}
+            </tbody>
+        </table>
+        {{if Privileges.AccountUpdate && Level != 0}}
+        <div class="mt10">
+            {{if Data.MemberAvailableGames.length > 0}}
+            <label class="ml5"><input type="checkbox" checked="checked" class="fn-check-allgame" data-balancegroup="{{balanceGroup}}" /> 全部</label>
+            {{each Data.MemberAvailableGames as item i}}
+            {{if item.IsCanApply && item.BalanceGroup == balanceGroup}}
+            <label><input type="checkbox" class="SyncLimitWaterGameIds" value="{{item.GameId}}" checked="checked" data-balancegroup="{{balanceGroup}}" /> {{item.GameName}}</label>
+            {{/if}}
+            {{/each}}
+            {{/if}}
+        </div>
+        <div class="mt10 tc">
+            <input type="button" value="复制" data-balancegroup="{{balanceGroup}}" class="btn QuickSubmit" />
+        </div>
+        {{/if}}
+        <br />
+    </div>
+    {{/each}}
+</script>
+
+<script type="text/html" id="tpl_limitwater">
+    {{if Data.SevenStarLimitWaterSetting }}
+    <div class="mt10">
+        <table id="sevenstar-limit-group" class="t-1 limit-group">
+            <thead>
+                <tr class="bg1">
+                    <td width="4%"></td>
+                    <td width="5%">类别</td>
+                    <td width="5%">最小下注</td>
+                    {{if Data.WaterMode != 2}}
+                    <td width="10%">赔率上限(多个用/分开)</td>
+                    {{/if}}
+                    <td width="5%">单注上限</td>
+                    <td width="5%">单项上限</td>
+                    {{if Data.MemberLevel != 11}}
+                    <td width="5%">拦货金额</td>
+                    {{/if}}
+                    {{if Data.WaterMode != 2}}
+                    <td width="5%">
+                        赚水{{if Privileges.AccountUpdate && Level != 0}}（同<input type="checkbox" class="checkbox" id="sync"> ）{{/if}}
+                    </td>
+                    <td width="5%">赔率</td>
+                    {{/if}}
+                    {{if Data.WaterMode != 1}}
+                    {{each Data.EarnWaterHandicap as earnWater}}
+                    {{if earnWater.BalanceGroup == Data.BalanceGroup}}
+                    {{if Level == 0}}
+                    {{each earnWater.HandicapIds as HandicapId}}
+                    <th width="5%" id="Water_{{HandicapId}}" class="name returnwater-list" data-balancegroup="{{Data.BalanceGroup}}">退水{{HandicapId | format_handicap_name}} %</th>
+                    {{/each}}
+                    {{else}}
+                    {{each earnWater.ParentHandicapIds as ParentHandicapId i}}
+                    <th width="5%" id="Water_{{ParentHandicapId}}" class="name returnwater-list {{if earnWater.HandicapIds.indexOf(ParentHandicapId) == -1}}hide{{/if}}" data-balancegroup="{{Data.BalanceGroup}}">退水 {{ParentHandicapId | format_handicap_name}} %</th>
+                    {{/each}}
+                    {{/if}}
+                    {{/if}}
+                    {{/each}}
+                    {{/if}}
+                </tr>
+            </thead>
+            <tbody id="tbody" class="fn-hover">
+                {{each Data.SevenStarLimitWaterSetting as item i}}
+                <tr id="{{item.MarketTypeId}}">
+                    {{if item.MarketTypeId == 1501 ||  item.MarketTypeId == 2401 ||  item.MarketTypeId == 2501 ||  item.MarketTypeId == 3401}}
+                    <td class="bg2 blue">{{item.MarketCategoryName}}</td>
+                    {{else}}
+                    <td></td>
+                    {{/if}}
+                    <td class="bg2">{{item.MarketTypeName}}</td>
+                    <td class="bg2">
+                        <div _name="OneBetMin">{{item.OneBetMin}}</div>
+                    </td>
+                    {{if Data.WaterMode != 2}}
+                    <td class="bg3">
+                        {{if Privileges.AccountUpdate && Level != 0}}
+                        <input type="text" required="true" style="width: 100%;" markettypeid="{{item.MarketTypeId}}" index="{{i}}" name="odds_limit_{{i}}" disabled="disabled" value="{{item.Odds1}}{{if item.Odds2 }}/{{item.Odds2}}{{/if}}{{if item.Odds3 }}/{{item.Odds3}}{{/if}}{{if item.Odds4 }}/{{item.Odds4}}{{/if}}">
+                        {{else}}
+                        {{item.Odds1}}{{if item.Odds2 }}/{{item.Odds2}}{{/if}}{{if item.Odds3 }}/{{item.Odds3}}{{/if}}{{if item.Odds4 }}/{{item.Odds4}}{{/if}}
+                        {{/if}}
+                    </td>
+                    {{/if}}
+                    <td>
+                        {{if Privileges.AccountUpdate && Level != 0}}
+                        <input id="OneBetMax_{{i}}" type="text" {{if !Data.IsCanModifyBetLimit}} disabled="disabled" {{/if}} required="true" markettypeid="{{item.MarketTypeId}}" index="{{i}}" digits="true" maxlength="10" style="width: 100%;" class="{{if item.MarketTypeId >= 1501 && item.MarketTypeId<=1505}}b_yid{{else if item.MarketTypeId >= 2401 && item.MarketTypeId<=2406}}b_erd{{else if item.MarketTypeId >= 2501 && item.MarketTypeId<=2504}}b_wuerd{{else if item.MarketTypeId >= 3401 && item.MarketTypeId<=3404}}b_sand{{else}}b_{{i}}{{/if}}" value="{{item.OneBetMax}}" min="0" max="{{item.ParentOneBetMax}}">
+                        {{else}}
+                        {{item.OneBetMax}}
+                        {{/if}}
+                    </td>
+                    <td class="bg3">
+                        {{if Privileges.AccountUpdate && Level != 0}}
+                        <input id="OneItemMax_{{i}}" type="text" {{if !Data.IsCanModifyBetLimit}} disabled="disabled" {{/if}} required="true" markettypeid="{{item.MarketTypeId}}" index="{{i}}" digits="true" maxlength="10" style="width: 100%;" class="{{if item.MarketTypeId >= 1501 && item.MarketTypeId<=1505 }}i_yid{{else if item.MarketTypeId >= 2401 && item.MarketTypeId<=2406}}i_erd{{else if item.MarketTypeId >= 2501 && item.MarketTypeId<=2504}}i_wuerd{{else if item.MarketTypeId >= 3401 && item.MarketTypeId<=3404}}i_sand{{else}}i_{{i}}{{/if}}" value="{{item.OneItemMax }}" min="0" max="{{item.ParentOneItemMax}}">
+                        {{else}}
+                        {{item.OneItemMax}}
+                        {{/if}}
+                    </td>
+                    {{if Data.MemberLevel != 11}}
+                    <td class="bg3">
+                        <div _name="HoldMoneyMax">{{item.HoldMoney}}</div>
+                    </td>
+                    {{/if}}
+                    {{if Data.WaterMode != 2}}
+                    <td class="bg4">
+                        {{if Privileges.AccountUpdate && Level != 0 && Data.IsCanModifyWelfareRate}}
+                        <select id="ParentWelfareRate_{{i}}" markettypeid="{{item.MarketTypeId}}" index="{{i}}" class="{{if item.MarketTypeId >= 1501 && item.MarketTypeId<=1505}}s_yid{{else if item.MarketTypeId >= 2401 && item.MarketTypeId<=2406}}s_erd{{else if item.MarketTypeId >= 2501 && item.MarketTypeId<=2504}}s_wuerd{{else if item.MarketTypeId >= 3401 && item.MarketTypeId<=3404}}s_sand{{else}}s_{{i}}{{/if}}" odds_max_limit="{{item.Odds1}}{{if item.Odds2}}/{{item.Odds2}}{{/if}}{{if item.Odds3}}/{{item.Odds3}}{{/if}}{{if item.Odds4}}/{{item.Odds4}}{{/if}}" return_water_sum="{{item.WelfareRateSum}}" return_water_diff="{{item.WelfareOddsSwapOddsGap1}}{{if item.WelfareOddsSwapOddsGap2}}/{{item.WelfareOddsSwapOddsGap2}}{{/if}}{{if item.WelfareOddsSwapOddsGap3}}/{{item.WelfareOddsSwapOddsGap3}}{{/if}}{{if item.WelfareOddsSwapOddsGap4}}/{{item.WelfareOddsSwapOddsGap4}}{{/if}}">
+                            {{each item.WelfareRateArray as _item}}
+                            <option value="{{_item}}" {{if item.ParentWelfareRate == _item}} selected="selected" {{/if}}>{{_item}}</option>
+                            {{/each}}
+                        </select>
+                        {{if item.WelfareRateArray.length > 0 && item.ParentWelfareRate > item.WelfareRateArray[0]}}
+                        <span class="is-show hide" id="span_{{item.MarketTypeId}}"><font color="red">({{item.ParentWelfareRate}})</font></span>
+                        {{/if}}
+                        {{else}}
+                        {{item.ParentWelfareRate}}
+                        {{/if}}
+                    </td>
+                    <td>
+                        {{item.Odds1}}{{if item.Odds2 }}/{{item.Odds2}}{{/if}}{{if item.Odds3 }}/{{item.Odds3}}{{/if}}{{if item.Odds4 }}/{{item.Odds4}}{{/if}}
+                    </td>
+                    {{/if}}
+                    {{if Data.WaterMode != 1}}
+                    {{each Data.EarnWaterHandicap as earnWater}}
+                    {{if earnWater.BalanceGroup == Data.BalanceGroup}}
+                    {{each item.WaterSettingList as water j}}
+                    {{if item.WaterSettingList.length > 0}}
+                    {{if Level == 0}}
+                    <td id="Water_{{water.HandicapId}}" class="returnwater-list" data-balancegroup="{{Data.BalanceGroup}}">
+                        {{if item.WaterSettingList.length != earnWater.HandicapIds.length}}{{water.MarketTypeName}}：{{/if}}{{water.WaterRate}}
+                    </td>
+                    {{else}}
+                    <td id="Water_{{water.HandicapId}}" class="returnwater-list {{if earnWater.HandicapIds.indexOf(water.HandicapId) == -1}}hide{{/if}}" data-balancegroup="{{Data.BalanceGroup}}">
+                        {{if Privileges.AccountUpdate && Level != 0}}
+                        <input id="WaterRate_{{i}}_{{j}}" type="number" step="{{Data.WaterStep}}" value="{{water.WaterRate}}" style="width: 100%;" class="returnwaterrate reset-returnwaterrate" index="{{i}}" required number="true" min="0" max="{{water.WaterRateLimit}}" handicapid="{{water.HandicapId}}" markettypeid="{{item.MarketTypeId}}" />
+                        {{/if}}
+                    </td>
+                    {{/if}}
+                    {{/if}}
+                    {{/each}}
+                    {{/if}}
+                    {{/each}}
+                    {{/if}}
+                </tr>
+                {{/each}}
+                {{if Privileges.AccountUpdate && Level != 0}}
+                {{if Data.SameTypeGames && Data.SameTypeGames.length > 0}}
+                <tr>
+                    <td class="name">快速套用</td>
+                    <td colspan="20">
+                        <label class="ml5"><input type="checkbox" id="fn-check-allgame-returnwater" /> 全部</label>
+                        {{each Data.SameTypeGames as Game}}
+                        <label>
+                            <input type="checkbox" name="SyncGameIds" value="{{Game.GameId}}" /> {{Game.GameName}}
+                        </label>
+                        {{/each}}
+                        <label class="red">＊已勾选之游戏，会一并更新同选项之限额与退水设置</label>
+                    </td>
+                </tr>
+                {{/if}}
+                <tr>
+                    <td colspan="20" class="tc">
+                        <div style="color: #ff0000 !important; font-size: 14px;">
+                            提示：如果庄家先吃满，则不以所设成数来分配，以实际分配到拦货中金额为准。
+                        </div>
+                    </td>
+                </tr>
+                {{/if}}
+            </tbody>
+        </table>
+    </div>
+    {{else}}
+    <div class="mt10">
+        <table class="t-1">
+            <thead>
+                <tr class="bg1">
+                    <th {{if !Data.CompetitionId}} style="min-width: 38pt;" {{else}} colspan="3" {{/if}}></th>
+                    <th {{if !Data.CompetitionId && Data.MarketTypeSubFlag}} colspan="2" {{/if}} class="one_bet_min_hd">单注最低</th>
+                    <th>单注最高</th>
+                    <th>单项最高</th>
+                    {{each Data.EarnWaterHandicap as earnWater}}
+                    {{if Data.BalanceGroup && earnWater.BalanceGroup == Data.BalanceGroup || Data.CompetitionId && earnWater.CompetitionId == Data.CompetitionId}}
+                    {{if Level == 0}}
+                    {{each earnWater.HandicapIds as HandicapId}}
+                    <th id="Water_{{HandicapId}}" {{if Data.GameType == 5}} colspan="2" {{/if}} class="name returnwater-list" data-balancegroup="{{Data.BalanceGroup}}" data-competitionid="{{Data.CompetitionId}}">退水{{HandicapId | format_handicap_name}} %</th>
+                    {{/each}}
+                    {{else}}
+                    {{each earnWater.ParentHandicapIds as ParentHandicapId i}}
+                    <th id="Water_{{ParentHandicapId}}" {{if Data.GameType == 5}} colspan="2" {{/if}} class="name returnwater-list {{if earnWater.HandicapIds.indexOf(ParentHandicapId) == -1}}hide{{/if}}" data-balancegroup="{{Data.BalanceGroup}}" data-competitionid="{{Data.CompetitionId}}">退水{{ParentHandicapId | format_handicap_name}} %</th>
+                    {{/each}}
+                    {{/if}}
+                    {{/if}}
+                    {{/each}}
+                </tr>
+            </thead>
+            <tbody id="bd_limitwater">
+                {{each Data.LimitWaterSetting as setting i}}
+                <tr class="fn-change-value">
+                    {{if setting.MarketTypeName == '冠亚和'}}
+                    {{if setting.MarketTypeSubName == '大'}}
+                    <td class="name" rowspan="9">{{setting.MarketTypeName}}</td>
+                    {{/if}}
+                    {{else if setting.MarketTypeName == '1~8中发白'}}
+                    {{if setting.MarketTypeSubName == '中 发'}}
+                    <td class="name" rowspan="2">{{setting.MarketTypeName}}</td>
+                    {{/if}}
+                    {{else if setting.MarketTypeName.indexOf('连肖') > 0 || setting.MarketTypeName.indexOf('连尾') > 0}}
+                    {{if setting.MarketTypeSubName == '中'}}
+                    <td class="name" rowspan="2">{{setting.MarketTypeName}}</td>
+                    {{/if}}
+                    {{else if setting.MarketTypeName == '独赢'}}
+                    {{if setting.MarketTypeSubName == '第一队赢'}}
+                    <td class="name" rowspan="3" colspan="2" style="text-align: center;">{{setting.MarketTypeName}}</td>
+                    {{/if}}
+                    {{else if setting.MarketTypeName == '总和大小'}}
+                    {{if setting.MarketTypeSubName == '大9'}}
+                    <td class="name" rowspan="4" style="width: 10px;">两面</td>
+                    <td class="name" rowspan="2" style="width: 50px; ">{{setting.MarketTypeName}}</td>
+                    {{/if}}
+                    {{else if setting.MarketTypeName == '总和单双'}}
+                    {{if setting.MarketTypeSubName == '单'}}
+                    <td class="name" rowspan="2">{{setting.MarketTypeName}}</td>
+                    {{/if}}
+                    {{else}}
+                    {{if setting.MarketTypeSubName == ""}}
+                    <td class="name">{{setting.MarketTypeName}}</td>
+                    {{/if}}
+                    {{/if}}
+
+                    {{if Data.MarketTypeSubFlag}}
+                    <td>{{setting.MarketTypeSubName}}</td>
+                    {{/if}}
+
+                    <td>
+                        {{if Privileges.AccountUpdate && Level != 0}}
+                        <input id="OneBetMin_{{i}}" name="OneBetMin" type="text" value="{{setting.OneBetMin}}" style="width: 100%;" class="limit" data-markettypeid="{{setting.MarketTypeId}}" index="{{i}}" required digits="true" min="{{setting.ParentOneBetMin}}" max="{{setting.ParentOneBetMax}}" />
+                        {{else}}
+                        {{setting.OneBetMin}}
+                        {{/if}}
+                    </td>
+                    <td>
+                        {{if Privileges.AccountUpdate && Level != 0}}
+                        <input id="OneBetMax_{{i}}" name="OneBetMax" type="text" value="{{setting.OneBetMax}}" style="width: 100%;" class="limit reset-OneBetMax" data-markettypeid="{{setting.MarketTypeId}}" index="{{i}}" required digits="true" min="0" max="{{setting.ParentOneBetMax}}" />
+                        {{else}}
+                        {{setting.OneBetMax}}
+                        {{/if}}
+                    </td>
+                    <td>
+                        {{if Privileges.AccountUpdate && Level != 0}}
+                        <input id="OneItemMax_{{i}}" name="OneItemMax" type="text" value="{{setting.OneItemMax}}" style="width: 100%;" class="limit reset-OneItemMax" data-markettypeid="{{setting.MarketTypeId}}" index="{{i}}" required digits="true" min="0" max="{{setting.ParentOneItemMax}}" />
+                        {{else}}
+                        {{setting.OneItemMax}}
+                        {{/if}}
+                    </td>
+                    {{each Data.EarnWaterHandicap as earnWater}}
+                    {{if Data.BalanceGroup && earnWater.BalanceGroup == Data.BalanceGroup || Data.CompetitionId && earnWater.CompetitionId == Data.CompetitionId}}
+                    {{each setting.WaterSettingList as water j}}
+                    {{if setting.WaterSettingList.length > 0}}
+                    {{if Level == 0}}
+                    <td id="Water_{{water.HandicapId}}" {{if setting.WaterRowSpanCount > 0}} rowspan="{{setting.WaterRowSpanCount}}" {{/if}} {{if Data.GameType == 5 && !(setting.MarketTypeId == 4001 || setting.MarketTypeId == 4003)}} colspan="2" {{/if}} class="returnwater-list" data-balancegroup="{{Data.BalanceGroup}}" data-competitionid="{{Data.CompetitionId}}">
+                        {{if setting.WaterSettingList.length != earnWater.HandicapIds.length}}{{water.MarketTypeName}}：{{/if}}{{water.ReturnWaterRate}}
+                    </td>
+                    {{else}}
+                    <td id="Water_{{water.HandicapId}}" {{if setting.WaterRowSpanCount > 0}} rowspan="{{setting.WaterRowSpanCount}}" {{/if}} {{if Data.GameType == 5 && !(setting.MarketTypeId == 4001 || setting.MarketTypeId == 4003)}} colspan="2" {{/if}} class="returnwater-list {{if earnWater.HandicapIds.indexOf(water.HandicapId) == -1}}hide{{/if}}" data-balancegroup="{{Data.BalanceGroup}}" data-competitionid="{{Data.CompetitionId}}">
+                        {{if Privileges.AccountUpdate && Level != 0}}
+                        {{water.MarketTypeName}}
+                        <input id="WaterRate_{{i}}_{{j}}" type="number" step="{{Data.WaterStep}}" value="{{water.ReturnWaterRate}}" style="width: 100%;" class="returnwaterrate reset-returnwaterrate" index="{{i}}" required number="true" min="0" max="{{water.ReturnWaterRateLimit}}" handicapid="{{water.HandicapId}}" markettypeid="{{water.MarketTypeId}}" {{if Data.IsCanNotModifyWater}} disabled="disabled" {{/if}} />
+                        {{/if}}
+                    </td>
+                    {{/if}}
+                    {{/if}}
+                    {{/each}}
+                    {{/if}}
+                    {{/each}}
+                </tr>
+                {{/each}}
+                {{if Privileges.AccountUpdate && Level != 0}}
+                {{if Data.SameTypeGames && Data.SameTypeGames.length > 0}}
+                <tr>
+                    <td class="name">快速套用</td>
+                    <td colspan="22">
+                        <label class="ml5"><input type="checkbox" id="fn-check-allgame-returnwater" /> 全部</label>
+                        {{each Data.SameTypeGames as Game}}
+                        <label>
+                            <input type="checkbox" name="SyncGameIds" value="{{Game.GameId}}" /> {{Game.GameName}}
+                        </label>
+                        {{/each}}
+                        <label class="red">＊已勾选之游戏，会一并更新同选项之限额与退水设置</label>
+                    </td>
+                </tr>
+                {{/if}}
+                <tr>
+                    <td colspan="23" class="tc">
+                        <div style="color: #ff0000 !important; font-size: 14px;">
+                            {{if (Data.GameType != 5 && Data.GameType != 7) || Data.GameId == 2402}}
+                            敬请注意：水位、投注限制将于下期生效。
+                            {{else}}
+                            敬请注意：退水、投注限制立即生效。
+                            {{/if}}
+                        </div>
+                    </td>
+                </tr>
+                {{/if}}
+            </tbody>
+        </table>
+    </div>
+    {{/if}}
+</script>

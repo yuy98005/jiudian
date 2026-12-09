@@ -1,0 +1,37 @@
+<div class="module mh5">
+    <div name="module" id="dialog_oddslog">
+        <table class="t-1 tc">
+            <thead>
+                <tr class="bg1">
+                    {{times = [1,2]}}
+                    {{each times}}
+                        <th>序号</th>
+                        <th>游戏</th>
+                        <th>投注选项</th>
+                        <th>赔率</th>
+                    {{/each}}
+                </tr>
+            </thead>
+            <tbody>
+                {{if !Data.length}}
+                    <tr>
+                        <td colspan="8">暂无数据！</td>
+                    </tr>
+                {{else}}
+                    {{each Data as item i}}
+                        {{if i % 2 === 0}}
+                            <tr>
+                        {{/if}}
+                                <td>{{i + 1}}</td>
+                                <td>{{item.LotteryName}}</td>
+                                <td>{{item.BetNoName}}</td>
+                                <td>{{item.BetOdds}}</td>
+                        {{if i % 2 === 1}}
+                            </tr>
+                        {{/if}}
+                    {{/each}}
+                {{/if}}
+            </tbody>
+        </table>
+    </div>
+</div>

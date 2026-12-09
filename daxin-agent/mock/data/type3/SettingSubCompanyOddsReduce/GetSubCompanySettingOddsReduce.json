@@ -1,0 +1,183 @@
+{
+  "Data": {
+  "Main": [
+    {
+      "MarketCategoryId": 4011,
+      "HoldMoney": 25555,
+      "OddsReduce": 0.03
+    },
+    {
+      "MarketCategoryId": 4012,
+      "HoldMoney": 88888,
+      "OddsReduce": 0.003
+    }
+  ],
+  "Details": [
+    {
+      "ItemType": 1,
+      "ItemValue": 4360,
+      "HoldMoney": 10000,
+      "OddsReduce": 0.01
+    },
+    {
+      "ItemType": 1,
+      "ItemValue": 4350,
+      "HoldMoney": 10000,
+      "OddsReduce": 0.01
+    },
+    {
+      "ItemType": 1,
+      "ItemValue": 4340,
+      "HoldMoney": 10000,
+      "OddsReduce": 0.01
+    },
+    {
+      "ItemType": 1,
+      "ItemValue": 4330,
+      "HoldMoney": 10000,
+      "OddsReduce": 0.01
+    },
+    {
+      "ItemType": 1,
+      "ItemValue": 4320,
+      "HoldMoney": 10000,
+      "OddsReduce": 0.01
+    },
+    {
+      "ItemType": 1,
+      "ItemValue": 4310,
+      "HoldMoney": 10000,
+      "OddsReduce": 0.01
+    },
+    {
+      "ItemType": 1,
+      "ItemValue": 4201,
+      "HoldMoney": 88888,
+      "OddsReduce": 0.003
+    },
+    {
+      "ItemType": 1,
+      "ItemValue": 4019,
+      "HoldMoney": 100000,
+      "OddsReduce": 0.01
+    },
+    {
+      "ItemType": 1,
+      "ItemValue": 4018,
+      "HoldMoney": 100000,
+      "OddsReduce": 0.01
+    },
+    {
+      "ItemType": 1,
+      "ItemValue": 4014,
+      "HoldMoney": 88888,
+      "OddsReduce": 0.003
+    },
+    {
+      "ItemType": 2,
+      "ItemValue": 4006,
+      "HoldMoney": 88888,
+      "OddsReduce": 0.003
+    },
+    {
+      "ItemType": 2,
+      "ItemValue": 4003,
+      "HoldMoney": 88888,
+      "OddsReduce": 0.003
+    },
+    {
+      "ItemType": 2,
+      "ItemValue": 4002,
+      "HoldMoney": 88888,
+      "OddsReduce": 0.003
+    },
+    {
+      "ItemType": 2,
+      "ItemValue": 40124,
+      "HoldMoney": 88888,
+      "OddsReduce": 0.003
+    },
+    {
+      "ItemType": 2,
+      "ItemValue": 40123,
+      "HoldMoney": 88888,
+      "OddsReduce": 0.003
+    },
+    {
+      "ItemType": 2,
+      "ItemValue": 40122,
+      "HoldMoney": 88888,
+      "OddsReduce": 0.003
+    },
+    {
+      "ItemType": 2,
+      "ItemValue": 40121,
+      "HoldMoney": 88888,
+      "OddsReduce": 0.003
+    },
+    {
+      "ItemType": 2,
+      "ItemValue": 4081,
+      "HoldMoney": 25555,
+      "OddsReduce": 0.03
+    },
+    {
+      "ItemType": 2,
+      "ItemValue": 4071,
+      "HoldMoney": 25555,
+      "OddsReduce": 0.03
+    },
+    {
+      "ItemType": 2,
+      "ItemValue": 4061,
+      "HoldMoney": 25555,
+      "OddsReduce": 0.03
+    },
+    {
+      "ItemType": 2,
+      "ItemValue": 4051,
+      "HoldMoney": 25555,
+      "OddsReduce": 0.03
+    },
+    {
+      "ItemType": 2,
+      "ItemValue": 4041,
+      "HoldMoney": 25555,
+      "OddsReduce": 0.03
+    },
+    {
+      "ItemType": 2,
+      "ItemValue": 4031,
+      "HoldMoney": 25555,
+      "OddsReduce": 0.03
+    },
+    {
+      "ItemType": 2,
+      "ItemValue": 4021,
+      "HoldMoney": 25555,
+      "OddsReduce": 0.03
+    },
+    {
+      "ItemType": 2,
+      "ItemValue": 4011,
+      "HoldMoney": 25555,
+      "OddsReduce": 0.03
+    },
+    {
+      "ItemType": 1,
+      "ItemValue": 4002,
+      "HoldMoney": 0,
+      "OddsReduce": 0
+    }
+  ],
+  "IsEnabled": 0,
+  "SyncGameList": [
+    {
+      "GameId": 2203,
+      "GameName": "英国极速快乐彩",
+      "GameType": 3
+    }
+  ]
+},
+  "Status": 1
+}

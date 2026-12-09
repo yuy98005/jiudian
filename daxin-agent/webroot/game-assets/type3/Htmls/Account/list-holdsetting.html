@@ -1,0 +1,82 @@
+<div class="list-holdsetting m5">
+    <table class="t-1">
+        <thead>
+            <tr class="bg1">
+                <td>游戏名称</td>
+                {{if Param.HoldSetting[0].BackendHoldRate != null}}
+                <td>总控占成</td>
+                {{/if}}
+                {{if Param.HoldSetting[0].CompanyHoldRate != null}}
+                <td>公司占成</td>
+                {{/if}}
+                {{if Param.HoldSetting[0].Lv1HoldRate != null}}
+                <td>1级占成</td>
+                {{/if}}
+                {{if Param.HoldSetting[0].Lv2HoldRate != null}}
+                <td>2级占成</td>
+                {{/if}}
+                {{if Param.HoldSetting[0].Lv3HoldRate != null}}
+                <td>3级占成</td>
+                {{/if}}
+                {{if Param.HoldSetting[0].Lv4HoldRate != null}}
+                <td>4级占成</td>
+                {{/if}}
+                {{if Param.HoldSetting[0].Lv5HoldRate != null}}
+                <td>5级占成</td>
+                {{/if}}
+                {{if Param.HoldSetting[0].Lv6HoldRate != null}}
+                <td>6级占成</td>
+                {{/if}}
+                {{if Param.HoldSetting[0].Lv7HoldRate != null}}
+                <td>7级占成</td>
+                {{/if}}
+                {{if Param.HoldSetting[0].Lv8HoldRate != null}}
+                <td>8级占成</td>
+                {{/if}}
+                {{if Param.HoldSetting[0].Lv9HoldRate != null}}
+                <td>9级占成</td>
+                {{/if}}
+            </tr>
+        </thead>
+        <tbody>
+            {{each Param.HoldSetting as item}}
+            <tr class="tc">
+                <td>{{item.GameName}}</td>
+                {{if item.BackendHoldRate != null}}
+                <td>{{item.BackendHoldRate.mul(100)}} %</td>
+                {{/if}}
+                {{if item.CompanyHoldRate != null}}
+                <td>{{item.CompanyHoldRate.mul(100)}} %</td>
+                {{/if}}
+                {{if item.Lv1HoldRate != null}}
+                <td>{{item.Lv1HoldRate.mul(100)}} %</td>
+                {{/if}}
+                {{if item.Lv2HoldRate != null}}
+                <td>{{item.Lv2HoldRate.mul(100)}} %</td>
+                {{/if}}
+                {{if item.Lv3HoldRate != null}}
+                <td>{{item.Lv3HoldRate.mul(100)}} %</td>
+                {{/if}}
+                {{if item.Lv4HoldRate != null}}
+                <td>{{item.Lv4HoldRate.mul(100)}} %</td>
+                {{/if}}
+                {{if item.Lv5HoldRate != null}}
+                <td>{{item.Lv5HoldRate.mul(100)}} %</td>
+                {{/if}}
+                {{if item.Lv6HoldRate != null}}
+                <td>{{item.Lv6HoldRate.mul(100)}} %</td>
+                {{/if}}
+                {{if item.Lv7HoldRate != null}}
+                <td>{{item.Lv7HoldRate.mul(100)}} %</td>
+                {{/if}}
+                {{if item.Lv8HoldRate != null}}
+                <td>{{item.Lv8HoldRate.mul(100)}} %</td>
+                {{/if}}
+                {{if item.Lv9HoldRate != null}}
+                <td>{{item.Lv9HoldRate.mul(100)}} %</td>
+                {{/if}}
+            </tr>
+            {{/each}}
+        </tbody>
+    </table>
+</div>

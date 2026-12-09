@@ -1,0 +1,251 @@
+<div class="module">
+    <div name="module" id="add_eidt_waybet" class="waybet_add_edit" use="Waybet/add_edit_waybet">
+        <input type="hidden" id="waybet_index" value="{{Param.index}}">
+        <input type="hidden" name="SettingId" value="{{Data,SettingId}}" />
+        <div class="hd">
+            方式选择：
+            <select id="WayBetId" {{if Data.SettingId}} disabled{{/if}}>
+                <option value="1" {{if !Param.type || Param.type ==1}} selected{{/if}}>指定位置投注</option>
+                <option value="2" {{if Param.type == 2}} selected{{/if}}>跟上期两面</option>
+                <option value="3" {{if Param.type == 3}} selected{{/if}}>长龙投注</option>
+            </select>
+        </div>
+
+        <div id="renderBody">
+
+            <!--指定位置投注 content-->
+            <div class="waybet-item  {{if Param.type != 1 && Param.type}} hide{{/if}}" index="1">
+                #template tpl_type1
+            </div>
+
+            <!--跟上期两面 content-->
+            <div class="waybet-item {{if Param.type != 2}} hide{{/if}}" index="2">
+                #template tpl_type2
+            </div>
+
+            <!--长龙投注 content-->
+            <div class="waybet-item {{if Param.type != 3}} hide{{/if}}" index="3">
+                #template tpl_type3
+            </div>
+        </div>
+
+
+    </div>
+</div>
+
+<!--指定位置投注 tpl-->
+<script type="text/html" id="tpl_type1">
+    <div class="bd">
+        <table class="t-1" id="datatable1">
+            <thead>
+                <tr class="bg1">
+                    <td>位置</td>
+                    <td>玩法选择</td>
+                </tr>
+                <tr>
+                    <td class="t">快选</td>
+                    <td class="tl fn-quick-select">
+                        <label class="mr20"><input type="radio" name="class2__0" value="1300201">大</label>
+                        <label class="mr20"><input type="radio" name="class2__0" value="1300202">小</label>
+                        <label class="mr20"><input type="radio" name="class2__2" value="1300301">单</label>
+                        <label class="mr20"><input type="radio" name="class2__2" value="1300302">双</label>
+                        <span style="margin-left:30px">
+                            {{arr = [], arr.length = 6}}
+                            {{each arr as item i}}
+                                <label class="mr20"><input type="checkbox" value="{{i + 1}}">{{i + 1}}</label>
+                            {{/each}}
+                        </span>
+                    </td>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td class="t">单双/大小</td>
+                    <td class="tl bet-items" position="1">
+                        {{var betnos = [['1300201','1300202'],['1300301','1300302']]}}
+                        {{var betnoNames = [["大","小"],["单","双"]]}}
+                        {{each betnos as item i}}
+                            {{each item as _item j}}
+                                <label class="mr20"><input type="radio" name="class2_1_{{i}}" value="{{_item}}" {{if Data.extendBetOption[_item]}}checked{{/if}}>{{betnoNames[i][j]}}</label>
+                            {{/each}}
+                        {{/each}}
+                    </td>
+                </tr>
+                <tr>
+                    <td class="t">点数</td>
+                    <td class="tl bet-items" position="2">
+                        {{var betnos = ['1300104','1300105','1300106','1300107','1300108','1300109','1300110','1300111','1300112','1300113','1300114','1300115','1300116','1300117']}}
+                        {{var betnoNames = ['4点','5点','6点','7点','8点','9点','10点','11点','12点','13点','14点','15点','16点','17点']}}
+                        {{each betnos as item i}}
+                        <label class="mr5" style="width:60px; display: inline-block;">
+                            <input type="checkbox" value="{{item}}" {{if Data.extendBetOption[item]}}checked{{/if}}>{{betnoNames[i]}}</label>
+                        {{if i == 6}}<br />{{/if}}
+                        {{/each}}
+                    </td>
+                </tr>
+
+                <tr>
+                    <td class="t">全骰/围骰</td>
+                    <td class="tl bet-items" position="3">
+                        {{var betnos = ['1301111','1301222','1301333','1301444','1301555','1301666','1301000']}}
+                        {{var betnoNames = ['111','222','333','444','555','666',"全骰"]}}
+                        {{each betnos as item i}}
+                            <label class="mr5" style="width:60px; display: inline-block;"><input type="checkbox" _val="{{i + 1}}" value="{{item}}" {{if Data.extendBetOption[item]}}checked{{/if}}>{{betnoNames[i]}}</label>
+                        {{/each}}
+                    </td>
+                </tr>
+
+                <tr>
+                    <td class="t">三军/鱼虾蟹</td>
+                    <td class="tl bet-items" position="4">
+                        {{var betnos = ['1302100','1302200','1302300','1302400','1302500','1302600']}}
+                        {{var betnoNames = ['1/鱼','2/虾','3/葫芦','4/金钱','5/蟹','6/鸡']}}
+                        {{each betnos as item i}}
+                        <label class="mr5" style="width:60px; display:inline-block;">
+                            <input type="checkbox" _val="{{i + 1}}" value="{{item}}" {{if Data.extendBetOption[item]}}checked{{/if}}>{{betnoNames[i]}}</label>
+                        {{/each}}
+                    </td>
+                </tr>
+
+                <tr>
+                    <td class="t">长牌</td>
+                    <td class="tl bet-items" position="5">
+                        {{var betnos = ['1303012','1303013','1303014','1303015','1303016','1303023','1303024','1303025','1303026','1303034','1303035','1303036','1303045','1303046','1303056']}}
+                        {{var betnoNames = ['12','13','14','15','16','23','24','25','26','34','35','36','45','46','56']}}
+                        {{each betnos as item i}}
+                        <label class="mr5" style="width:60px; display: inline-block;">
+                            <input type="checkbox" _val="{{betnoNames[i]}}" value="{{item}}" {{if Data.extendBetOption[item]}}checked{{/if}}>{{betnoNames[i]}}</label>
+                            {{if i == 8}}<br />{{/if}}
+                        {{/each}}
+                    </td>
+                </tr>
+
+                <tr>
+                    <td class="t">短牌</td>
+                    <td class="tl bet-items" position="6">
+                        {{var betnos = ['1303711','1303722','1303733','1303744','1303755','1303766']}}
+                        {{var betnoNames = ['11','22','33','44','55','66']}}
+                        {{each betnos as item i}}
+                        <label class="mr5" style="width:60px; display: inline-block;">
+                            <input type="checkbox" _val="{{betnoNames[i]}}" value="{{item}}" {{if Data.extendBetOption[item]}}checked{{/if}}>{{betnoNames[i]}}</label>
+                        {{/each}}
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+        <form autocomplete="off">
+            <div async="true" template="tpl_common" param="type=1"></div>
+        </form>
+    </div>
+    {{include 'tpl_waybet_description_type1'}}
+
+</script>
+
+<!--跟上期两面 tpl-->
+<script type="text/html" id="tpl_type2">
+    <div class="bd">
+        <table class="t-1" id="datatable2">
+            <thead>
+                <tr class="bg1">
+                    <td>位置</td>
+                    <td>玩法选择</td>
+                    <td>正/反跟选择</td>
+                </tr>
+                <tr>
+                    <td class="t">快选</td>
+                    <td class="tl fn-quick-select">
+                        <label class="mr20"><input type="checkbox" value="1"> 大小</label>
+                        <label class="mr20"><input type="checkbox" value="2"> 单双</label>
+                    </td>
+                    <td class="fn-quick-select">
+                        <label class="mr20"><input type="radio" name="IsBetSame" value='true'>正跟</label>
+                        <label><input type="radio" name="IsBetSame" value='false'>反跟</label>
+                    </td>
+                </tr>
+            </thead>
+            <tbody class="fn-hover">
+                {{var position = 1;}}
+                <tr>
+                    <td class="t">总和</td>
+                    <td class="tl bet-items" position="{{position}}" item-name="总和">
+                        <label class="mr20">
+                            <input type="checkbox" value="1" {{if Data.extendBetOption[position + '-1']}} checked{{/if}}>
+                            大小
+                        </label>
+                        <label class="mr20">
+                            <input type="checkbox" value="2" {{if Data.extendBetOption[position + '-2']}} checked{{/if}}>
+                            单双
+                        </label>
+                    </td>
+                    <td>
+                        <label class="mr20"><input type="radio" name="IsPositiveBet0" value="true" {{if Data.IsPositiveBet[position] == true}} checked{{/if}}>正跟</label>
+                        <label><input type="radio" name="IsPositiveBet0" value="false" {{if Data.IsPositiveBet[position] == false}} checked{{/if}}>反跟</label>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+        <form autocomplete="off">
+            <div async="true" template="tpl_common" param="type=2"></div>
+        </form>
+    </div>
+    {{include 'tpl_waybet_description_type2'}}
+</script>
+
+<script type="text/html" id="tpl_type3">
+    <div class="bd">
+        <form autocomplete="off">
+            <table width="100%">
+                <tr>
+                    <td width="70">两面类型：</td>
+                    <td height="30">
+                        <label class="mr20"><input type="checkbox" class="DragonTypeIds" value="1" {{if Data.DoubleType && Data.DoubleType[1]}} checked{{/if}}>大小</label>
+                        <label class="mr20"><input type="checkbox" class="DragonTypeIds" value="2" {{if Data.DoubleType && Data.DoubleType[2]}} checked{{/if}}>单双</label>
+                    </td>
+                </tr>
+                <tr>
+                    <td class="vt">投注条件：</td>
+                    <td>
+                        <div>
+                            <label>
+                                <input type="radio" name="LengthType" value="1" required class="LengthType" {{if Data.LengthType == 1}} checked{{/if}} />
+                                长龙长度只等于
+                            </label>
+                            <select class="MinLength">
+                                {{arr = [], arr.length = 24}}
+                                {{each arr as item i}}
+                                <option value="{{i + 2}}" {{if Data.MinLength == i + 2 && Data.LengthType == 1}} selected{{/if}}>{{i + 2}}</option>
+                                {{/each}}
+                            </select>
+                            &nbsp;&nbsp;&nbsp;&nbsp;
+                            <label>
+                                <input type="radio" name="LengthType" value="2" required class="LengthType" {{if Data.LengthType == 2}} checked{{/if}} />
+                                长龙长度等于或大于
+                            </label>
+                            <select class="MinLength">
+                                {{arr = [], arr.length = 24}}
+                                {{each arr as item i}}
+                                <option value="{{i + 2}}" {{if Data.MinLength == i + 2 && Data.LengthType == 2}} selected{{/if}}>{{i + 2}}</option>
+                                {{/each}}
+                            </select>
+                        </div>
+                        <div class="mt10 hide" id="bd_MaxFollowCount">
+                            最多跟投期数 <input type="text" name="MaxFollowCount" required positivedigits="true" value="{{Data.max_follow_count}}" />
+                        </div>
+                        <div class="mt10">
+                            <label>
+                                <input type="radio" name="IsBetSame" value="1" required {{if Data.IsPositiveBet == true}} checked{{/if}} />正跟
+                            </label>
+                            &nbsp;&nbsp;&nbsp;&nbsp;
+                            <label>
+                                <input type="radio" name="IsBetSame" value="0" required {{if Data.IsPositiveBet == false}} checked{{/if}} />反跟
+                            </label>
+                        </div>
+                    </td>
+                </tr>
+            </table>
+
+            <div async="true" template="tpl_common" param="type=3"></div>
+        </form>
+    </div>
+    {{include 'tpl_waybet_description_type3'}}
+</script>

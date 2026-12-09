@@ -1,0 +1,110 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, minimum-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta http-equiv="X-UA-Compatible" content="ie=edge">
+    <title>888</title>
+    <link rel="stylesheet" href="/Areas/H5/Scripts/Libs/vant.min.css?v=260930162422xSO">
+    <link id="main_link" rel="stylesheet" href="/_h5_assets/type1/Styles/default.css?v=260930162208Tz0">
+
+    <script type="text/javascript" src="/Areas/H5/Scripts/Libs/jquery.js?v=260930162422xSO"></script>
+    <script type="text/javascript" src="/Areas/H5/Scripts/Libs/vue.min.js?v=260930162422xSO"></script>
+    <script type="text/javascript" src="/Areas/H5/Scripts/Libs/vue-router.min.js?v=260930162422xSO"></script>
+    <script type="text/javascript" src="/Areas/H5/Scripts/Libs/vant.min.js?v=260930162422xSO"></script>
+    <script type="text/javascript">
+        (function () {
+            var newRem = function () {
+                var html = document.documentElement;
+                window.fz = html.getBoundingClientRect().width / 10;
+                html.style.fontSize = window.fz + 'px';
+            };
+            window.addEventListener('resize', newRem, false);
+            newRem();
+        })();
+        var arr_domain = location.hostname.split(".");
+        try{document.domain=arr_domain.slice(-2).join(".");}catch(e){}
+        var SID = "/" + "(S(v4se4wqqwmk1bxd5s1la3rck))";
+        var VERSION = "260930162208xSO";
+        var Global = {
+            GameType: 1,
+            GameId: 2002,
+            BalanceGroup: 1,
+            Level: 11,
+            ENABLE_GAMES :parent.Global.ENABLE_GAMES
+        };
+        parent.doc && parent.doc.triggerHandler("pageready", location.href);
+    </script>
+</head>
+<body>
+<script>
+var LAYOUT = parent.LAYOUT;
+$('html').addClass(LAYOUT);
+</script>
+    
+
+<script>
+    var is_cash = false;
+    var is_theme = LAYOUT == 'Layout_1';
+    var game_dropdown = {
+        list: [
+         {text: '两面盘', value: 'liangm'},
+         {text: '1 ~ 10', value: '1to10'},
+         {text: '1 ~ 5', value: '1to5'},
+         {text: '6 ~ 10', value: '6to10'},
+         {text: '冠亚军组合', value: 'guany'},
+        ]
+    }
+</script>
+    <div id="app">
+        <van-nav-bar class="header" v-show="!is_theme">
+            <template #left>
+                <template>
+                    <div v-on:click="emit('show_gamelist', true)">
+                        {{game_name}}<van-icon name="arrow-down" class="vm" />
+                    </div>
+                </template>
+            </template>
+            <template #title>
+                <div v-html="format_title()" v-on:click="get_stat"></div>
+            </template>
+            <template #right>
+                <i class="ico ico_menu" v-on:click="emit('show_menu', true)"></i>
+            </template>
+        </van-nav-bar>
+        <van-nav-bar class="header" v-show="is_theme">
+            <template #left>
+                <template>
+                    <i class="ico ico_menu" v-on:click="emit('show_menu', true)"></i>
+                    <span class="bet-now" v-show="show_goback.indexOf($route.name) > -1" v-on:click="goBack" style="margin-left: 20px;">返回</span>
+                </template>
+            </template>
+            <template #title>
+                <template>
+                    <div class="game_dropdown" v-show="['bet','doubledragons','result','quickselect','waybet','rule'].includes($route.name)" v-on:click="emit('show_gamedropdown', game_name)" style="margin: 0;">
+                        {{game_name}}
+                        <van-icon name="arrow-down" class="vm" />
+                    </div>
+                </template>
+                <div v-show="$route.name != 'bet'" v-html="format_title()" style="line-height: 30px;"></div>
+                <template>
+                    <div class="playtype_dropdown" v-show="$route.name == 'bet'" v-on:click="emit('playtypedropdown', Object.assign(game_dropdown, {show:true}))">
+                        {{selected}}
+                        <van-icon name="arrow-down" class="vm" />
+                    </div>
+                </template>
+            </template>
+            <template #right>
+                <span v-show="$route.name != 'bet'" class="bet-now" v-on:click="$router.push({ path: '/bet' })" >立即下注</span>
+            </template>
+        </van-nav-bar>
+        <div class="main">
+            <router-view :key="$route.fullPath"></router-view>
+        </div>
+    </div>
+    <script src="/_h5_assets/type1/Scripts/bundle.js?v=260930162422xSO"></script>
+
+</body>
+</html>

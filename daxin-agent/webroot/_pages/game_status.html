@@ -1,0 +1,41 @@
+<html lang="en"><head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="X-UA-Compatible" content="ie=edge">
+    <title></title>
+    <link id="main_link" rel="stylesheet" href="/Styles/default.css?v=261028135742vgn">
+    <script type="text/javascript" src="/Scripts/App/Libs/jquery.js?v=261028140000vgn"></script>
+    <!--[if LTE IE 7]>
+        <script type="text/javascript" src="/Scripts/App/Libs/json2.js"></script>
+    <![endif]-->
+    <script type="text/javascript">
+        var arr_domain = location.hostname.split(".");
+
+        var SID = "(S(mock))";
+        var VERSION = "261028135740vgn";
+
+        if (location.href.indexOf("App/Status") === -1) {
+            var href = location.href;
+            href = href.indexOf('#') > -1 ? href.substring(0, href.indexOf('#')) : href;
+            parent.doc && parent.doc.triggerHandler("pageready", href);
+        }
+    </script>
+<link rel="stylesheet" href="/Scripts/App/Plugins/Layer/theme/default/layer.css?v=3.1.1" id="layuicss-layer"></head>
+<body class="status">
+    
+<div name="module" id="period_status" class="period-status" use="PeriodStatus/view">
+    <span class="online">在线：</span><span id="member-online-count" class="mr20">1</span>
+</div>
+
+            <script type="text/javascript" src="/Scripts/app.js?v=261028140000vgn"></script>
+
+
+            <script type="text/javascript" src="/Scripts/module.js?v=261028140000vgn"></script>
+
+
+
+<script type="text/javascript">
+    if (location.href.indexOf("App/Status") > -1) {
+        $("body").addClass('status');
+    }
+</script></body></html>

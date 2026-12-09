@@ -1,0 +1,170 @@
+<div class="m5">
+    <div name="module" id="reportlist" class="report list" use="ProfitReport/report">
+        <!--{{if Data.PathInfo}}
+        <div class="mb10">
+            {{Data.PathInfo.ReportName}}
+            {{each Data.PathInfo.NodeList as item i}}
+            -
+            {{item.NodeLevel | format_level_name}} [
+            {{if item.IsLink}}
+            <a href="javascript:///" class="fn-view-report" param='{"parentid":{{item.NodeId}},"childtype":{{item.ChildType}},"childlevel":"{{Data.NodeLevel}}","startDate":"{{Param.start}}","endDate":"{{Param.end}}"{{if i==0}},"SourceBackendId":0{{/if}}}'>{{item.NodeName}}</a>
+            {{else}}
+            {{item.NodeName}}
+            {{/if}}
+            ]
+            {{/each}}
+            {{if Param.reportType != 9}}
+            {{Param.startDate}}
+            -
+            {{Param.endDate}}
+            {{else}}
+            {{var Last3Months = Param.Last3Months.replace(/,/g,"月、") + "月";}}
+            {{Last3Months}}
+            {{/if}}
+            <input type="button" class="btn fn-path-back" name="profit_report" value="返回" />
+
+            {{var SortKey = Param.SortKey ? Param.SortKey : 0;}}
+            {{var SortSequence = Param.SortSequence ? Param.SortSequence : 0;}}
+            {{if Data.CurrentLevel == 0}}
+            <div class="inlineblock ml20 bold">
+                {{var arr_SortKey = ["公司名称","公司盈亏","总控盈亏","实占总盈亏","跨盘占成盈亏"]}}
+                <span>排序模式：</span>
+                {{each arr_SortKey as item i}}
+                {{if Param.reportType != 10 && i < 3 || (Param.reportType == 10 && i != 2 && i != 3)}}
+                <label class="mr20"><input name="SortKey" type="radio" value="{{i}}" {{if SortKey == i}} checked{{/if}} /> {{item}} </label>
+                {{/if}}
+                {{/each}}
+                {{var arr_SortSequence = ["升序","降序"];}}
+                <span>排序：</span>
+                {{each arr_SortSequence as item i}}
+                <label class="mr20"><input name="SortSequence" type="radio" value="{{i}}" {{if SortSequence == i}} checked{{/if}} /> {{item}} </label>
+                {{/each}}
+
+                <input type="button" class="btn fn-reorder" value="重新排序" />
+            </div>
+            {{/if}}
+        </div>
+        {{/if}}-->
+        <input type="button" class="btn" name="report" value="返回" onclick="history.back()" /> {{Param.startDate}} - {{Param.endDate}}
+        {{var LowerLevel = Data.CurrentLevel + 1}}
+        {{var reduceChildCostMoney = 0 }}
+        {{var reduceChildExtraWaterMoney = 0 }}
+        {{var reduceChildSalaryMoney = 0 }}
+        {{var reduceTotalResult = 0 }}
+        <table class="t-1 tr">
+            <thead>
+                <tr class="bg1">
+                    <td>序号</td>
+                    <td>玩法分类</td>
+                    {{if Data.CurrentLevel < 2}}
+                    <td>下注金额</td>
+                    <td>会员赔率差I</td>
+                    <td>会员利润</td>
+                    {{/if}}
+                    {{if Data.CurrentLevel == 2}}
+                    <td>{{LowerLevel | format_level_name}}上缴利润</td>
+                    <td>{{Data.CurrentLevel | format_level_name}}占成赔率差I</td>
+                    <td>{{Data.CurrentLevel | format_level_name}}占成利润</td>
+                    <td>{{Data.CurrentLevel | format_level_name}}上缴赔率差I</td>
+                    <td>{{Data.CurrentLevel | format_level_name}}上缴利润</td>
+                    {{/if}}
+                    {{if Data.CurrentLevel < 2}}
+                    <td>中间商占成赔率差</td>
+                    <td>中间商占成利润</td>
+                    {{/if}}
+                    {{if Data.CurrentLevel < 3}}
+                    <td>{{(Data.CurrentLevel < 2)? "一级代理" : format_level_name(Data.CurrentLevel)}}上缴百分比赔率差I</td>
+                    <td>{{(Data.CurrentLevel < 2)? "一级代理" : format_level_name(Data.CurrentLevel)}}上缴百分比利润</td>
+                    {{/if}}
+                    {{if Data.CurrentLevel < 2}}
+                    <td>{{Data.CurrentLevel | format_level_name}}占成货量</td>
+                    <td>公司赔率差I</td>
+                    <td>公司利润</td>
+                    <td>{{(Data.CurrentLevel == 0)? format_level_name(Data.CurrentLevel) : '公司'}}初始赔率差</td>
+                    <td>{{(Data.CurrentLevel == 0)? format_level_name(Data.CurrentLevel) : '公司'}}初始利润</td>
+                    <td>{{(Data.CurrentLevel == 0)? format_level_name(Data.CurrentLevel) : '公司'}}赔率差率</td>
+                    <td>{{(Data.CurrentLevel == 0)? format_level_name(Data.CurrentLevel) : '公司'}}利润率</td>
+                    {{if Data.CurrentLevel == 0}}
+                    <td>{{Data.CurrentLevel | format_level_name}}赔率差I</td>
+                    <td>{{Data.CurrentLevel | format_level_name}}利润</td>
+                    {{/if}}
+                    {{/if}}
+                </tr>
+            </thead>
+            <tbody class="bold hover">
+                {{if !Data.DataList || Data.DataList.length == 0 }}
+                <tr>
+                    <td colspan="24" class="tc">暂无数据</td>
+                </tr>
+                {{else}}
+                {{var len = Data.DataList.length;}}
+                {{each Data.DataList as item i}}
+                {{var hideSell = (item.ChildType==3);}}
+                {{var hideLast = (i>=len-2);}}
+                {{var hideSellAndLast = (hideSell || hideLast)}}
+                {{if i>=len-2}}
+                {{var showName=(i==len-1) ? "总计" : "小计" }}
+                {{else}}
+                {{var showName = item.CategoryName }}
+                {{/if}}
+                <tr class="{{if i + 1 >= len-1}}bg-gray{{/if}}">
+                    <td>
+                        {{i < Data.DataList.length - 2? (Data.PageIndex -1) * Data.PageSize + (i+1) : ''}}<!--序号-->
+                    </td>
+                    <td>
+                        {{if i >= Data.DataList.length - 2 || item.IsLastLayer == true}}
+                        {{showName}}
+                        {{else}}
+                        <a href="javascript:///" class="fn-view-ledger" param='{"marketcategoryid":{{item.MarketCategoryId}},"childtype":{{item.ChildType}},"childlevel":"{{Data.NodeLevel}}","betno":{{item.BetNo}},"gameIds":{{item.GameId}}}'>{{showName}}</a>
+                        {{/if}}
+                    </td>
+                    {{if Data.CurrentLevel < 2}}
+                    <td>{{#item.BetMoney | format_value_general}}</td><!--下注金额-->
+                    <td>{{#item.MemberDiffOddsAward | format_value_general:0, hideSell,i,len}}</td><!--会员赔率差I-->
+                    <td>{{#item.MemberProfitMoney | format_value_general:0, hideSell,i,len}}</td><!--会员利润-->
+                    {{/if}}
+                    {{if Data.CurrentLevel == 2}}
+                    <td>{{#item.LowerPayProfitMoney | format_value_general:0, hideSell,i,len}}</td><!--{{LowerLevel}}上缴利润-->
+                    <td>{{#item.SelfHoldDiffOddsAward | format_value_general:0, hideSell,i,len}}</td><!--{{Data.CurrentLevel}}占成赔率差I-->
+                    <td>{{#item.SelfHoldProfitMoney | format_value_general:0, hideSell,i,len}}</td><!--{{Data.CurrentLevel}}占成利润-->
+                    <td>{{#item.SelfPayDiffOddsAward | format_value_general:0, hideSell,i,len}}</td><!--{{Data.CurrentLevel}}上缴赔率差I-->
+                    <td>{{#item.SelfPayProfitMoney | format_value_general:0, hideSell,i,len}}</td><!--{{Data.CurrentLevel}}上缴利润-->
+                    {{/if}}
+
+                    {{if Data.CurrentLevel < 2}}
+                    <td>{{#item.SelfMiddleHoldDiffOddsTotalMone | format_value_general:0, hideSell,i,len}}</td><!--中间商占成赔率差-->
+                    <td>{{#item.SelfMiddleHoldProfitTotalMoney | format_value_general:0, hideSell,i,len}}</td><!--中间商占成利润-->
+                    {{/if}}
+
+                    {{if Data.CurrentLevel < 3}}
+                    {{var percentPayDiffOdds = (Data.CurrentLevel < 2)? item.LowerPercentPayDiffOddsMoney : item.SelfPercentPayDiffOddsMoney;}}
+                    {{var percentPayProfit = (Data.CurrentLevel < 2)? item.LowerPercentPayProfitMoney : item.SelfPercentPayProfitMoney;}}
+                    <td>{{#percentPayDiffOdds | format_value_general:0, hideSell,i,len}}</td><!--一级代理上缴百分比赔率差I-->
+                    <td>{{#percentPayProfit | format_value_general:0, hideSell,i,len}}</td><!--一级代理上缴百分比利润-->
+                    {{/if}}
+
+                    {{if Data.CurrentLevel < 2}}
+                    <td>{{#item.SelfHoldMoney | format_value_general}}</td><!--{{Data.CurrentLevel}}占成货量-->
+                    <td>{{#item.SelfDiffOddsMoney | format_value_general:0, hideSell,i,len}}</td><!--公司赔率差I-->
+                    <td>{{#item.SelfProfitMoney | format_value_general:0, hideSell,i,len}}</td><!--公司利润-->
+                    {{var initialDiffOdds = (Data.CurrentLevel == 0)? item.HigherInitialDiffOddsMoney : item.SelfInitialDiffOddsMoney;}}
+                    {{var initialProfit = (Data.CurrentLevel == 0)? item.HigherInitialProfitMoney : item.SelfInitialProfitMoney;}}
+                    {{var diffOddsPercent = (Data.CurrentLevel == 0)? item.HigherDiffOddsPercent : item.SelfDiffOddsPercent;}}
+                    {{var profitPercent = (Data.CurrentLevel == 0)? item.HigherProfitPercent : item.SelfProfitPercent;}}
+                    <td>{{#initialDiffOdds | format_value_general:0, hideSell,i,len}}</td><!--{{Data.CurrentLevel}}初始赔率差-->
+                    <td>{{#initialProfit | format_value_general:0, hideSell,i,len}}</td><!--{{Data.CurrentLevel}}初始利润-->
+                    <td>{{#diffOddsPercent | format_value_general:0, hideSell,i,len}}</td><!--{{Data.CurrentLevel}}赔率差率-->
+                    <td>{{#profitPercent | format_value_general:0, hideSell,i,len}}</td><!--{{Data.CurrentLevel}}利润率-->
+                    {{if Data.CurrentLevel == 0}}
+                    <td>{{#item.HigherDiffOddsMoney | format_value_general}}</td><!--{{Data.CurrentLevel}}赔率差I-->
+                    <td>{{#item.HigherProfitMoney | format_value_general}}</td><!--{{Data.CurrentLevel}}利润-->
+                    {{/if}}
+                    {{/if}}
+                </tr>
+                {{/each}}
+                {{/if}}
+            </tbody>
+        </table>
+        <div id="summary_pager" class="mt10 tc"></div>
+    </div>
+</div>

@@ -1,0 +1,115 @@
+<div name="module" id="handicaptime_stat" timespan="{{defaultTimespan || 10}}" {{if currentModule}} data-parent="{{currentModule}}" {{/if}} use="Stat/handicap-time">
+    <div class="fl">
+        <span class="bold ml10 mr50">今日输嬴: <span class="bold" id="TodayProfit">{{#Data.TodayProfit | format_profit_color}}</span> </span>
+
+        <span class="mr50">【<span class="green bold" id="PeriodId">{{Data.CurrentPeriodNo}}</span>】 <span class="gray">期</span></span>
+
+        {{if !Data.is_sell_detail}}
+        <span class="bold  mr50"><span class="black">距离封盘:</span> <span class="blue" id="CloseTime"></span></span>
+        <span class="bold  mr50"><span class="black">距离开奖:</span> <span class="red" id="DrawTime"></span></span>
+        <span class="bd-sound">
+            <input type="button" value="提醒" class="btn fn-opensound">
+            <div id="sound" class="sound hide">
+                <div class="sound-bd">
+                    <table class="t-1">
+                        <thead>
+                            <tr class="bg1">
+                                <td colspan="3" class="tc">提醒音效</td>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>
+                                    <input type="radio" name="audio" value="0" />
+                                </td>
+                                <td>静音</td>
+                                <td>&nbsp;</td>
+                            </tr>
+                            <tr>
+                                <td>
+                                    <input type="radio" name="audio" value="1" />
+                                </td>
+                                <td>音效1</td>
+                                <td>
+                                    <i class="ico ico-audio" value="1"></i>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>
+                                    <input type="radio" name="audio" value="2" />
+                                </td>
+                                <td>音效2</td>
+                                <td>
+                                    <i class="ico ico-audio" value="2"></i>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>
+                                    <input type="radio" name="audio" value="3" />
+                                </td>
+                                <td>音效3</td>
+                                <td>
+                                    <i class="ico ico-audio" value="3"></i>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>
+                                    <input type="radio" name="audio" value="4" />
+                                </td>
+                                <td>音效4</td>
+                                <td>
+                                    <i class="ico ico-audio" value="4"></i>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>
+                                    <input type="radio" name="audio" value="5" />
+                                </td>
+                                <td>音效5</td>
+                                <td>
+                                    <i class="ico ico-audio" value="5"></i>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td colspan="2">提醒时间</td>
+                                <td>
+                                    <select id="remindtime">
+                                        <option value="10">封盘前10秒</option>
+                                        <option value="20">封盘前20秒</option>
+                                        <option value="30">封盘前30秒</option>
+                                        <option value="60">封盘前60秒</option>
+                                        <option value="90">封盘前90秒</option>
+                                        <option value="120">封盘前120秒</option>
+                                        <option value="180">封盘前180秒</option>
+                                    </select>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td colspan="3" class="tc">
+                                    <input type="button" value="更新" class="fn-update" />
+                                    <input type="button" value="关闭" class="fn-close" />
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </span>
+        {{/if}}
+    </div>
+    <div class="fr">
+
+        {{if !Data.is_sell_detail}}
+        <span class="mr10 bold">【<span class="blue">{{Data.LastDrawPeriodNo}}</span>】<span class="gray">期</span></span>
+        <span>
+            开奖号码：
+            {{each Data.LastDrawNumbers as item i}}
+            {{if i < 10}}
+            <i class="ball-klsf ball-{{item}}"></i>
+            {{/if}}
+            {{/each}}
+        </span>
+        {{/if}}
+    </div>
+    <div class="clearfix"></div>
+</div>

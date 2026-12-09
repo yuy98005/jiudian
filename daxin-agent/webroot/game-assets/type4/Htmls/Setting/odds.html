@@ -1,0 +1,209 @@
+<div name="module" id="account" class="account" use="Setting/odds">
+    #include Setting/menu
+    <div class="container">
+        <form autocomplete="off" id="form_container" class="mt5">
+            {{var isEditable = Data.IsAllowEditOddsWater && Privileges.SystemSettingUpdate && (Level == 0 && Data.OddsType == 0 || IsIndividualOdds == 1);}}
+            {{var isShowBackendOdds = (Level == 0 && Data.MemberId != Data.Companies[0].CompanyId)}}
+            {{if Data.Companies }}
+            <div class="mt5">
+                选择公司：
+                <select name="CompanyId">
+                    #template tpl_companyList
+                    <script type="text/html" id="tpl_companyList">
+                        {{each Data.Companies as item}}
+                        <option value="{{item.CompanyId}}" {{if Param.MemberId == item.CompanyId}} selected{{/if}}>{{item.Account || item.Nickname}}</option>
+                        {{/each}}
+                    </script>
+                </select>
+                {{if isShowBackendOdds}}
+                是否允許超賠：
+                <label class="ml5">
+                    <input type="radio" name="IsAllowOverOdds" class="data-IsAllowOverOdds" value="1" {{if Data.IsAllowOverOdds}} checked="checked" {{/if}} {{if !isEditable}} disabled{{/if}} />允許
+                </label>
+                <label class="ml5">
+                    <input type="radio" name="IsAllowOverOdds" class="data-IsAllowOverOdds" value="0" {{if !Data.IsAllowOverOdds}} checked="checked" {{/if}} {{if !isEditable}} disabled{{/if}} />不允許
+                </label>
+                {{/if}}
+            </div>
+            {{/if}}
+
+            <div id="tbody">
+                #template tpl_content
+                <script type="text/html" id="tpl_content">
+                    <table class="t-1 nowrap">
+                        <thead>
+                            <tr class="bg1">
+                                <td rowspan="2" class="t"></td>
+                                {{each Data.SettingOddsWaterRate as item i}}
+                                <td colspan="{{i == 0? 3 : 2}}">退水{{item[0].HandicapId | format_handicap_name}}</td>
+                                {{/each}}
+                                <td rowspan="2" class="t">最高赔率</td>
+                                {{if isShowBackendOdds}}
+                                <td rowspan="2" class="t">总控<br />最高赔率</td>
+                                {{/if}}
+                            </tr>
+                            <tr class="bg1">
+                                {{each Data.SettingOddsWaterRate as item i}}
+                                {{if i == 0}}
+                                <td colspan="2">赔率</td>
+                                <td>退水(%)</td> 
+                                {{else}}
+                                <td>差分</td>
+                                <td>退水(%)</td>
+                                {{/if}}
+                                {{/each}}
+                            </tr>
+                        </thead>
+                        <tbody class="hover">
+                            {{var isEditable = Data.IsAllowEditOddsWater && Privileges.SystemSettingUpdate && (Level == 0 && Data.OddsType == 0 || IsIndividualOdds == 1);}}
+                            {{each Data.SettingOddsWaterRate[0] as item i}}
+                            <tr data-markettype>
+                                {{if i >= 0 & i < 14 & i%14 == 0}}
+                                <td class="name" rowspan="14">
+                                    点数
+                                </td>
+                                {{/if}}
+                                {{if i >= 14 & i < 22 & i%14 == 0}}
+                                <td class="name" rowspan="8">
+                                    三军/鱼虾蟹
+                                </td>
+                                {{/if}}
+                                {{if i >= 22 & i < 24 & i%22 == 0}}
+                                <td class="name" rowspan="4">
+                                    两面
+                                </td>
+                                {{/if}}
+                                {{if i >= 26  & i%26 == 0}}
+                                <td class="name" rowspan="4">
+                                    全骰/围骰
+                                </td>
+                                {{/if}}
+
+                                {{each Data.SettingOddsWaterRate as _item j}}
+
+                                {{if i ==20}}
+
+                                {{if j == 0}}
+                                <td class="bold">两骰</td>
+                                <td>
+                                    {{if isEditable}}
+                                    <input type="text" class="w50" name="Odds2AddValue" index="[{{i}},{{j}}]" value="{{Data.SettingOddsWaterDic.Odds2AddValue}}" oddsGapDice="true" range="0,1" required="" />
+                                    {{else}}
+                                    <span>{{if i ==20}}{{Data.SettingOddsWaterDic.Odds2AddValue}}{{/if}}</span>
+                                    {{/if}}
+                                </td>
+                                {{/if}}
+                                {{if j/1 == 0}}
+                                <td class="red t-2" colspan="18" rowspan="2">
+                                    注：三军/鱼虾蟹号码重复开出2颗时，赔率为三军/鱼虾蟹赔率 + 两骰赔率<br><a style="padding-left: 24px;"></a>三军/鱼虾蟹号码重复开出3颗时，赔率为三军/鱼虾蟹赔率 + 叁骰赔率
+                                </td>
+                            </tr>
+                            {{/if}}
+
+                            {{if j == 0}}
+                            <tr data-markettype>
+                                <td class="bold">叄骰</td>
+                                <td>
+                                    {{if isEditable}}
+                                    <input type="text" class="w50" name="Odds3AddValue" index="[{{i}},{{j}}]" value="{{Data.SettingOddsWaterDic.Odds3AddValue}}" oddsGapDice="true"  range="0,2" required="" />
+                                    {{else}}
+                                    <span>{{Data.SettingOddsWaterDic.Odds3AddValue}}</span>
+                                    {{/if}}
+                                </td>
+                            </tr>
+                            <tr data-markettype>
+                                <td class="name" rowspan="2">
+                                    长牌/短牌
+                                </td>
+                                {{/if}}
+
+                                {{/if}}
+
+                                {{if isEditable}}
+                                {{if j == 0}}
+                                <td class="bold">
+                                    {{item.MarketTypeId | format_water_markettype_name}}
+                                </td>
+                                <td>
+                                    <input type="text" class="w50" id="{{'Odds_'+ i + "_" + j}}" name="Odds" index="[{{i}},{{j}}]" value="{{_item[i].Odds}}" oddsGap="true" />
+                                </td>
+                                {{else}}
+                                <td>
+                                    <input type="text" class="w50" id="{{'Gap_'+ i + "_" + j}}" name="Gap" index="[{{i}},{{j}}]" value="{{_item[i].Gap}}" oddsReduce="true" />
+                                </td>
+                                {{/if}}
+                                <td>
+                                    <input type="text" class="w50" id="{{'ReturnWaterRate'+ i + "_" + j}}" name="ReturnWaterRate" index="[{{i}},{{j}}]" value="{{_item[i].ReturnWaterRate}}" waterrate="true" />
+                                </td>
+                                {{else}}
+                                {{if j == 0}}
+                                <td class="bold">
+                                    {{item.MarketTypeId | format_water_markettype_name}}
+                                </td>
+                                <td>
+                                    <span>{{_item[i].Odds}}</span>
+                                </td>
+                                {{else}}
+                                <td>
+                                    <span>{{_item[i].Gap}}</span>
+                                </td>
+                                {{/if}}
+                                <td>
+                                    <span>{{_item[i].ReturnWaterRate}}</span>
+                                </td>
+                                {{/if}}
+                                {{/each}}
+                                <td>
+                                    {{each Data.SettingOddsWaterLimit as limit}}
+                                    {{if limit.MarketTypeId == item.MarketTypeId}}
+                                    {{if isEditable}}
+                                    <input type="text" class="w50" name="MaxOdds{{i}}" data-MaxOdds="true" index="[{{i}}]" value="{{item.MaxOdds}}" max="{{limit.MaxOdds}}" oddsGap="true" required />
+                                    {{else}}
+                                    <span>{{item.MaxOdds}}</span>
+                                    {{/if}}
+                                    {{/if}}
+                                    {{/each}}
+                                </td>
+                                {{if isShowBackendOdds}}
+                                <td>
+                                    {{each Data.SettingOddsWaterLimit as limit}}
+                                    {{if limit.MarketTypeId == item.MarketTypeId}}
+                                    {{if isEditable}}
+                                    <input type="text" class="w50" name="BackendMaxOdds{{i}}" data-BackendMaxOdds="true" index="[{{i}}]" value="{{item.BackendMaxOdds}}" max="{{limit.MaxOdds}}" oddsGap="true" required />
+                                    {{else}}
+                                    <span>{{item.BackendMaxOdds}}</span>
+                                    {{/if}}
+                                    {{/if}}
+                                    {{/each}}
+                                </td>
+                                {{/if}}
+                            </tr>
+                            {{/each}}
+                            {{if isEditable}}
+                            {{if Data.SyncGameList.length >0}}
+                            <tr>
+                                <td class="name">快速套用</td>
+                                <td colspan="50">
+                                    <label class="ml5"><input type="checkbox" id="fn-check-allgame" /> 全部</label>
+                                    {{each Data.SyncGameList as item i}}
+                                    <label>
+                                        <input type="checkbox" name="SyncGameIds" value="{{item.GameId}}" /> {{item.GameName}}
+                                    </label>
+                                    {{/each}}
+                                    <label class="red">＊已勾选之游戏，会一并更新同选项之水位设置</label>
+                                </td>
+                            </tr>
+                            {{/if}}
+                            {{/if}}
+                        </tbody>
+                    </table>
+                    {{if isEditable}}
+                    <div class="tc mt10">
+                        <input type="submit" class="btn" id="btn_submit" value="修改" />
+                    </div>
+                    {{/if}}
+                </script>
+            </div>
+        </form>
+    </div>
+</div>

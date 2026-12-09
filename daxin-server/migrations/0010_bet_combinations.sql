@@ -1,0 +1,1 @@
+ALTER TABLE bets ADD COLUMN IF NOT EXISTS combination_items JSONB NULL;

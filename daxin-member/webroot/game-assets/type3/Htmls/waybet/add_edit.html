@@ -1,0 +1,437 @@
+<div class="module">
+    <div name="module" id="add_eidt_waybet" class="waybet_add_edit" use="Waybet/add_edit_waybet">
+        <input type="hidden" id="waybet_index" value="{{Param.index}}">
+        <input type="hidden" name="SettingId" value="{{Data,SettingId}}" />
+        <div class="hd">
+            方式选择：
+            <select id="WayBetId" {{if Data.SettingId}} disabled{{/if}}>
+                <option value="1" {{if !Param.type || Param.type ==1}} selected{{/if}}>指定位置投注</option>
+                <option value="2" {{if Param.type == 2}} selected{{/if}}>跟上期两面</option>
+                <option value="3" {{if Param.type == 3}} selected{{/if}}>长龙投注</option>
+                <option value="4" {{if Param.type == 4}} selected{{/if}}>开某投某</option>
+            </select>
+        </div>
+
+        <div id="renderBody">
+
+            <!--指定位置投注 content-->
+            <div class="waybet-item  {{if Param.type != 1 && Param.type}} hide{{/if}}" index="1">
+                #template tpl_type1
+            </div>
+
+            <!--跟上期两面 content-->
+            <div class="waybet-item {{if Param.type != 2}} hide{{/if}}" index="2">
+                #template tpl_type2
+            </div>
+
+            <!--长龙投注 content-->
+            <div class="waybet-item {{if Param.type != 3}} hide{{/if}}" index="3">
+                #template tpl_type3
+            </div>
+
+            <!--开某投某 content-->
+            <div class="waybet-item {{if Param.type != 4}} hide{{/if}}" index="4">
+                #template tpl_type4
+            </div>
+
+            <!--追号 content-->
+            <div class="waybet-item {{if Param.type != 5}} hide{{/if}}" index="5">
+                #template tpl_type5
+            </div>
+        </div>
+
+
+    </div>
+</div>
+
+<!--指定位置投注 tpl-->
+<script type="text/html" id="tpl_type1">
+    <div class="bd">
+        <table class="t-1" id="datatable1">
+            <thead>
+                <tr class="bg1">
+                    <td>位置</td>
+                    <td>玩法选择</td>
+                </tr>
+                <tr>
+                    <td class="t" rowspan="2">快选</td>
+                    <td class="tl fn-quick-select">
+                        <label class="mr5"><input type="radio" name="fast_big_small" value="21">大</label>
+                        <label class="mr5"><input type="radio" name="fast_big_small" value="22">小</label>
+                        <label class="mr5"><input type="radio" name="fast_single_double" value="23">单</label>
+                        <label class="mr5"><input type="radio" name="fast_single_double" value="24">双</label>
+                        <label class="mr5"><input type="radio" name="fast_dragon_tiger" value="25">龙</label>
+                        <label class="mr5"><input type="radio" name="fast_dragon_tiger" value="26">虎</label>
+                        <label class="mr5"><input type="radio" name="fast_tail" value="27">尾大</label>
+                        <label class="mr5"><input type="radio" name="fast_tail" value="28">尾小</label>
+                        <label class="mr5"><input type="radio" name="fast_composite" value="29">合单</label>
+                        <label class="mr5"><input type="radio" name="fast_composite" value="30">合双</label>
+                    </td>
+                </tr>
+                <tr>
+                    <td class="tl fn-quick-select">
+                        {{arr = [], arr.length = 20}}
+                        {{each arr as item i}}
+                        <label><input type="checkbox" value="{{i + 1}}">{{i + 1}}</label>
+                        {{/each}}
+                    </td>
+                </tr>
+            </thead>
+            <tbody>
+                {{each Data.extendPositionTitle as item i}}
+                    {{var position = i < 8? i + 1 : 0;}}
+                        <tr>
+                            <td class="t" rowspan="2">{{item}}</td>
+                            <td class="tl bet-items" position="{{position}}" item-name="{{item}}">
+                                <label class="mr5"><input type="radio" name="{{position}}_big_small" _value="21" {{if Data.extendBetOption[position + '-40' + position + '201']}} checked{{/if}} value="40{{position}}201">大</label>
+                                <label class="mr5"><input type="radio" name="{{position}}_big_small" _value="22" {{if Data.extendBetOption[position + '-40' + position + '202']}} checked{{/if}} value="40{{position}}202">小</label>
+
+                                <label class="mr5"><input type="radio" name="{{position}}_single_double" _value="23" {{if Data.extendBetOption[position + '-40' + position + '301']}} checked{{/if}} value="40{{position}}301">单</label>
+                                <label class="mr5"><input type="radio" name="{{position}}_single_double" _value="24" {{if Data.extendBetOption[position + '-40' + position + '302']}} checked{{/if}} value="40{{position}}302">双</label>
+
+                                {{if i < 4}}
+                                <label class="mr5"><input type="radio" name="{{position}}_dragon_tiger" _value="25" {{if Data.extendBetOption[position + '-40' + position + '401']}} checked{{/if}} value="40{{position}}401">龙</label>
+                                <label class="mr5"><input type="radio" name="{{position}}_dragon_tiger" _value="26" {{if Data.extendBetOption[position + '-40' + position + '402']}} checked{{/if}} value="40{{position}}402">虎</label>
+                                {{/if}}
+
+                                <label class="mr5"><input type="radio" name="{{position}}_tail" _value="27" {{if Data.extendBetOption[position + '-40' + position + '601']}} checked{{/if}} value="40{{position}}601">尾大</label>
+                                <label class="mr5"><input type="radio" name="{{position}}_tail" _value="28" {{if Data.extendBetOption[position + '-40' + position + '602']}} checked{{/if}} value="40{{position}}602">尾小</label>
+                                {{if i < 8}}
+                                <label class="mr5"><input type="radio" name="{{position}}_composite" _value="29" {{if Data.extendBetOption[position + '-40' + position + '701']}} checked{{/if}} value="40{{position}}701">合单</label>
+                                <label class="mr5"><input type="radio" name="{{position}}_composite" _value="30" {{if Data.extendBetOption[position + '-40' + position + '702']}} checked{{/if}} value="40{{position}}702">合双</label>
+                                {{/if}}
+
+                            </td>
+                        </tr>
+                    {{if i < 8}}
+                        <tr>
+                            <td class="tl bet-items" position="{{position}}" item-name="{{item}}">
+                                {{arr = [], arr.length = 20}}
+                                {{each arr as item j}}
+                                    <label><input type="checkbox" name="{{position}}_{{j}}" _value="{{j + 1}}" {{if Data.extendBetOption[position + '-40' + position + '1' + (j + 1 < 10 ? 0 : '') + (j + 1)]}} checked{{/if}} value="40{{position}}1{{j + 1 < 10 ? 0 : ''}}{{j + 1}}">{{j + 1}}</label>
+                                {{/each}}
+                            </td>
+                        </tr>
+                    {{/if}}
+                {{/each}}
+            </tbody>
+        </table>
+        <form autocomplete="off">
+            <div async="true" template="tpl_common" param="type=1"></div>
+        </form>
+    </div>
+    {{include 'tpl_waybet_description_type1'}}
+
+</script>
+
+<!--跟上期两面 tpl-->
+<script type="text/html" id="tpl_type2">
+    <div class="bd">
+        <table class="t-1" id="datatable2">
+            <thead>
+                <tr class="bg1">
+                    <td>位置</td>
+                    <td>玩法选择</td>
+                    <td>正/反跟选择</td>
+                </tr>
+                <tr>
+                    <td class="t">快选</td>
+                    <td class="tl fn-quick-select">
+                        <label class="mr20"><input type="checkbox" value="1"> 大小</label>
+                        <label class="mr20"><input type="checkbox" value="2"> 单双</label>
+                        <label class="mr20"><input type="checkbox" value="4"> 尾大小</label>
+                        <label class="mr20"><input type="checkbox" value="5"> 合单双</label>
+                        <label><input type="checkbox" value="3">龙虎</label>
+                    </td>
+                    <td class="fn-quick-select">
+                        <label class="mr20"><input type="radio" name="IsBetSame" value='true'>正跟</label>
+                        <label><input type="radio" name="IsBetSame" value='false'>反跟</label>
+                    </td>
+                </tr>
+            </thead>
+            <tbody class="fn-hover">
+                {{each Data.extendDoubleTitle as item i}}
+                {{var position = i + 1; position = position == 9 ? 0 : position;}}
+                <tr>
+                    <td class="t">{{item}}</td>
+                    <td class="tl bet-items" position="{{position}}" item-name="{{item}}">
+                        <label class="mr20">
+                            <input type="checkbox" value="1" {{if Data.extendBetOption[position + '-1']}} checked{{/if}}>
+                            大小
+                        </label>
+                        <label class="mr20">
+                            <input type="checkbox" value="2" {{if Data.extendBetOption[position + '-2']}} checked{{/if}}>
+                            单双
+                        </label>
+                        <label class="mr20">
+                            <input type="checkbox" value="4" {{if Data.extendBetOption[position + '-4']}} checked{{/if}}>
+                            尾大小
+                        </label>
+                        {{if i < 8}}
+                        <label class="mr20">
+                            <input type="checkbox" value="5" {{if Data.extendBetOption[position + '-5']}} checked{{/if}}>
+                            合单双
+                        </label>
+                        {{/if}}
+                        {{if i < 4}}
+                        <label><input type="checkbox" value="3" {{if Data.extendBetOption[position + '-3']}} checked{{/if}}>龙虎</label>
+                        {{/if}}
+                    </td>
+                    <td>
+                        <label class="mr20"><input type="radio" name="IsPositiveBet{{i}}" value="true" {{if Data.IsPositiveBet[position] == true}} checked{{/if}}>正跟</label>
+                        <label><input type="radio" name="IsPositiveBet{{i}}" value="false" {{if Data.IsPositiveBet[position] == false}} checked{{/if}}>反跟</label>
+                    </td>
+                </tr>
+                {{/each}}
+            </tbody>
+        </table>
+        <form autocomplete="off">
+            <div async="true" template="tpl_common" param="type=2"></div>
+        </form>
+    </div>
+    {{include 'tpl_waybet_description_type2'}}
+</script>
+
+<script type="text/html" id="tpl_type3">
+    <div class="bd">
+        <form autocomplete="off">
+            <table width="100%">
+                <tr>
+                    <td width="70">两面类型：</td>
+                    <td height="30">
+                        <label class="mr20"><input type="checkbox" class="DragonTypeIds" value="1" {{if Data.DoubleType && Data.DoubleType[1]}} checked{{/if}}>大小</label>
+                        <label class="mr20"><input type="checkbox" class="DragonTypeIds" value="2" {{if Data.DoubleType && Data.DoubleType[2]}} checked{{/if}}>单双</label>
+                        <label class="mr20"><input type="checkbox" class="DragonTypeIds" value="3" {{if Data.DoubleType && Data.DoubleType[3]}} checked{{/if}}>龙虎</label>
+                        <label class="mr20"><input type="checkbox" class="DragonTypeIds" value="4" {{if Data.DoubleType && Data.DoubleType[4]}} checked{{/if}}>尾大小</label>
+                        <label class="mr20"><input type="checkbox" class="DragonTypeIds" value="5" {{if Data.DoubleType && Data.DoubleType[5]}} checked{{/if}}>合单双</label>
+                        <label class="mr20"><input type="checkbox" class="DragonTypeIds" value="6" {{if Data.DoubleType && Data.DoubleType[6]}} checked{{/if}}>总和大小</label>
+                        <label class="mr20"><input type="checkbox" class="DragonTypeIds" value="7" {{if Data.DoubleType && Data.DoubleType[7]}} checked{{/if}}>总和单双</label>
+                        <label><input type="checkbox" class="DragonTypeIds" value="8" {{if Data.DoubleType && Data.DoubleType[8]}} checked{{/if}}>总和尾大小</label>
+                    </td>
+                </tr>
+                <tr>
+                    <td class="vt">投注条件：</td>
+                    <td>
+                        <div>
+                            <label>
+                                <input type="radio" name="LengthType" value="1" required class="LengthType" {{if Data.LengthType == 1}} checked{{/if}} />
+                                长龙长度只等于
+                            </label>
+                            <select class="MinLength">
+                                {{arr = [], arr.length = 24}}
+                                {{each arr as item i}}
+                                <option value="{{i + 2}}" {{if Data.MinLength == i + 2 && Data.LengthType == 1}} selected{{/if}}>{{i + 2}}</option>
+                                {{/each}}
+                            </select>
+                            &nbsp;&nbsp;&nbsp;&nbsp;
+                            <label>
+                                <input type="radio" name="LengthType" value="2" required class="LengthType" {{if Data.LengthType == 2}} checked{{/if}} />
+                                长龙长度等于或大于
+                            </label>
+                            <select class="MinLength">
+                                {{arr = [], arr.length = 24}}
+                                {{each arr as item i}}
+                                <option value="{{i + 2}}" {{if Data.MinLength == i + 2 && Data.LengthType == 2}} selected{{/if}}>{{i + 2}}</option>
+                                {{/each}}
+                            </select>
+                        </div>
+                        <div class="mt10 hide" id="bd_MaxFollowCount">
+                            最多跟投期数 <input type="text" name="MaxFollowCount" required positivedigits="true" value="{{Data.max_follow_count}}" />
+                        </div>
+                        <div class="mt10">
+                            <label>
+                                <input type="radio" name="IsBetSame" value="1" required {{if Data.IsPositiveBet == true}} checked{{/if}} />正跟
+                            </label>
+                            &nbsp;&nbsp;&nbsp;&nbsp;
+                            <label>
+                                <input type="radio" name="IsBetSame" value="0" required {{if Data.IsPositiveBet == false}} checked{{/if}} />反跟
+                            </label>
+                        </div>
+                    </td>
+                </tr>
+            </table>
+
+            <div async="true" template="tpl_common" param="type=3"></div>
+        </form>
+    </div>
+    {{include 'tpl_waybet_description_type3'}}
+</script>
+
+<script type="text/html" id="tpl_type4">
+    <div class="bd">
+
+
+        {{var arr = []; arr.length = 20}}
+        {{var arrTitle = []; arrTitle.length = 8}}
+        {{var rank_name = {"1":"第一球","2":"第二球","3":"第三球","4":"第四球","5":"第五球","6":"第六球","7":"第七球","8":"第八球"} }}
+        <div>
+            位置：
+        </div>
+        <div class="mt5" id="positiontable">
+
+            {{each arrTitle as arrTitle i}}
+            <label class="mr5">
+                <input type="radio" name="position" value="{{i + 1}}" {{if i < 4}}dragon{{/if}} />{{rank_name[i + 1]}}
+            </label>
+            {{/each}}
+        </div>
+        <div class="mt5">
+            <table class="t-1" id="drawtable">
+                <thead>
+                    <tr class="bg1">
+                        <td>玩法</td>
+                        <td>开奖结果</td>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td class="t">两面</td>
+                        <td class="tl">
+                            <label class="mr20">
+                                <input type="radio" value="201" name="draw" />大
+                            </label>
+                            <label class="mr20">
+                                <input type="radio" value="202" name="draw" />小
+                            </label>
+                            <label class="mr20">
+                                <input type="radio" value="301" name="draw" />单
+                            </label>
+                            <label class="mr20">
+                                <input type="radio" value="302" name="draw" />双
+                            </label>
+                            <label class="mr20 hide">
+                                <input type="radio" value="401" name="draw" />龙
+                            </label>
+                            <label class="mr20 hide">
+                                <input type="radio" value="402" name="draw" />虎
+                            </label>
+                            <label class="mr20">
+                                <input type="radio" value="701" name="draw" />合单
+                            </label>
+                            <label class="mr20">
+                                <input type="radio" value="702" name="draw" />合双
+                            </label>
+                            <label class="mr20">
+                                <input type="radio" value="601" name="draw" />尾大
+                            </label>
+                            <label class="mr20">
+                                <input type="radio" value="602" name="draw" />尾小
+                            </label>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="t">号码</td>
+                        <td class="tl">
+                            {{each arr as item i}}
+                            <label>
+                                <input type="radio" value="1{{(i < 9? '0' : '') + (i + 1)}}" name="draw" />{{i + 1}}
+                            </label>
+                            {{/each}}
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+        <div class="mt5">
+            则投注：<br />
+            <table class="t-1" id="bettable">
+                <thead>
+                    <tr class="bg1">
+                        <td>玩法</td>
+                        <td>投注内容</td>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td class="t">两面</td>
+                        <td class="tl">
+                            <label class="mr20">
+                                <input type="radio" value="201" name="bet__0" />大
+                            </label>
+                            <label class="mr20">
+                                <input type="radio" value="202" name="bet__0" />小
+                            </label>
+                            <label class="mr20">
+                                <input type="radio" value="301" name="bet__2" />单
+                            </label>
+                            <label class="mr20">
+                                <input type="radio" value="302" name="bet__2" />双
+                            </label>
+                            <label class="mr20 hide">
+                                <input type="radio" value="401" name="bet__4" />龙
+                            </label>
+                            <label class="mr20 hide">
+                                <input type="radio" value="402" name="bet__4" />虎
+                            </label>
+                            <label class="mr20">
+                                <input type="radio" value="701" name="bet__6" />合单
+                            </label>
+                            <label class="mr20">
+                                <input type="radio" value="702" name="bet__6" />合双
+                            </label>
+                            <label class="mr20">
+                                <input type="radio" value="601" name="bet__8" />尾大
+                            </label>
+                            <label class="mr20">
+                                <input type="radio" value="602" name="bet__8" />尾小
+                            </label>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="t">号码</td>
+                        <td class="tl">
+                            {{each arr as item i}}
+                            <label>
+                                <input type="checkbox" value="1{{(i < 9? '0' : '') + (i + 1)}}" />{{i + 1}}
+                            </label>
+                            {{/each}}
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+        <div class="mt5" id="bd_DrawSetting">
+            #template tpl_drawsetting
+        </div>
+        <form autocomplete="off">
+            <div async="true" template="tpl_common" param="type=4"></div>
+        </form>
+    </div>
+    {{include 'tpl_waybet_description_type4'}}
+</script>
+
+<script type="text/html" id="tpl_drawsetting">
+    {{if !Data.Position}}
+    <div class="mt10">
+        <input type="button" value="添加" class="fn-addrule" />
+    </div>
+    {{else}}
+    详情：
+    <div class="mt5">
+        <table class="t-1">
+            <thead>
+                <tr class="bg1">
+                    <td>位置</td>
+                    <td>开奖结果</td>
+                    <td>投注内容</td>
+                    <td>操作</td>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td>{{Data.Position | format_position}}</td>
+                    <td>
+                        {{Data.DrawResult | format_sufname}}
+                    </td>
+                    <td>
+                        {{each Data.BetOption as item i}}{{if i != 0}},{{/if}}{{item | format_sufname}}{{/each}}
+                    </td>
+                    <td>
+                        <a href="javascript:;" class="fn-delete-drawsetting">删除</a>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+    {{/if}}
+</script>

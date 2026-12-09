@@ -1,0 +1,55 @@
+﻿<div class="m5">
+    <div name="module" id="report" class="report list" use="Report/totalreport">
+        {{var LowerLevel = Data.ChildLevel}}
+        <table class="t-1 tr">
+            <thead>
+                <tr class="bg1">
+                    <td>序号</td>
+                    <td>{{Data.CurrentLevel | format_level_name}}</td>
+                    <td>名称</td>
+                    <td>注数</td>
+                    <td>下注金额</td>
+                    <td>会员奖金</td>
+                    <td>会员退水</td>
+                    <td>会员盈亏</td>
+                    <td>{{LowerLevel | format_level_name}}占成上缴</td>
+                    <td>{{LowerLevel | format_level_name}}上缴</td>
+                    <td>{{LowerLevel | format_level_name}}盈亏上缴</td>
+                    <td>{{Data.CurrentLevel | format_level_name}}占成%</td>
+                    <td>{{Data.CurrentLevel | format_level_name}}占成</td>         
+                    <td>{{Data.CurrentLevel | format_level_name}}佣金差</td>
+                    <td>{{Data.CurrentLevel | format_level_name}}盈亏</td>
+                    <td>{{Data.CurrentLevel | format_level_name}}占成上缴</td>
+                    <td>{{Data.CurrentLevel | format_level_name}}盈亏上缴</td>
+                </tr>
+            </thead>
+            <tbody class="bold hover">
+                {{var len = Data.DataList.length;}}
+                {{each Data.DataList as item i}}
+                {{var hideLast =  (i>=len-2);}}
+                <tr class="{{if i + 1 == len}}bg-gray{{/if}}">
+                    <td>
+                        {{i != Data.DataList.length - 1? i + 1: ''}}
+                    </td>
+                    <td>{{item.ParentAccount}}</td>
+                    <td>{{item.ParentNickname}}</td>
+                    <td>{{#item.BetCount | format_value_general}}</td>
+                    <td>{{#item.BetMoney | format_value_general}}</td>
+                    <td>{{#item.MemberResultMoney | format_value_general}}</td>
+                    <td>{{#item.MemberWaterMoney | format_value_general}}</td>
+                    <td>{{#item.MemberProfitMoney | format_value_general}}</td>
+                    <td>{{#item.ChildHoldMoneyTurnOver | format_value_general}}</td>
+                    <td>{{#item.ChildProfitMoneyTurnOver | format_value_general}}</td>
+                    <td>{{#item.ChildProfitMoneyTurnOver | format_value_general}}</td>
+                    <td>{{#item.ParentHoldMoneyRate | format_value_general:-2,hideLast}}</td>
+                    <td>{{#item.ParentHoldMoney | format_value_general}}</td>
+                    <td>{{#item.ParentDiffWaterMoney | format_value_general}}</td>
+                    <td>{{#item.ParentProfitMoney | format_value_general}}</td>
+                    <td>{{#item.ParentHoldMoneyTurnOver | format_value_general}}</td>
+                    <td>{{#item.ParentProfitMoneyTurnOver | format_value_general}}</td>
+                </tr>
+                {{/each}}
+            </tbody>
+        </table>
+    </div>
+</div>

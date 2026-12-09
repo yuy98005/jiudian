@@ -1,0 +1,147 @@
+{
+  "Data": {
+  "Main": [
+    {
+      "MarketCategoryId": 13001,
+      "HoldMoney": 5000,
+      "OddsReduce": 0.05
+    },
+    {
+      "MarketCategoryId": 13002,
+      "HoldMoney": 50000,
+      "OddsReduce": 0.001
+    }
+  ],
+  "Details": [
+    {
+      "ItemType": 1,
+      "ItemValue": 13037,
+      "HoldMoney": 50000,
+      "OddsReduce": 0.01
+    },
+    {
+      "ItemType": 1,
+      "ItemValue": 13030,
+      "HoldMoney": 50000,
+      "OddsReduce": 0.01
+    },
+    {
+      "ItemType": 1,
+      "ItemValue": 13021,
+      "HoldMoney": 50000,
+      "OddsReduce": 0.001
+    },
+    {
+      "ItemType": 1,
+      "ItemValue": 13011,
+      "HoldMoney": 5000,
+      "OddsReduce": 1
+    },
+    {
+      "ItemType": 1,
+      "ItemValue": 13010,
+      "HoldMoney": 5000,
+      "OddsReduce": 0.5
+    },
+    {
+      "ItemType": 1,
+      "ItemValue": 13002,
+      "HoldMoney": 50000,
+      "OddsReduce": 0.001
+    },
+    {
+      "ItemType": 2,
+      "ItemValue": 13114,
+      "HoldMoney": 5000,
+      "OddsReduce": 0.05
+    },
+    {
+      "ItemType": 2,
+      "ItemValue": 13113,
+      "HoldMoney": 5000,
+      "OddsReduce": 0.05
+    },
+    {
+      "ItemType": 2,
+      "ItemValue": 13112,
+      "HoldMoney": 5000,
+      "OddsReduce": 0.05
+    },
+    {
+      "ItemType": 2,
+      "ItemValue": 13111,
+      "HoldMoney": 5000,
+      "OddsReduce": 0.05
+    },
+    {
+      "ItemType": 2,
+      "ItemValue": 13110,
+      "HoldMoney": 5000,
+      "OddsReduce": 0.05
+    },
+    {
+      "ItemType": 2,
+      "ItemValue": 13109,
+      "HoldMoney": 5000,
+      "OddsReduce": 0.05
+    },
+    {
+      "ItemType": 2,
+      "ItemValue": 13108,
+      "HoldMoney": 5000,
+      "OddsReduce": 0.05
+    },
+    {
+      "ItemType": 2,
+      "ItemValue": 13107,
+      "HoldMoney": 5000,
+      "OddsReduce": 0.05
+    },
+    {
+      "ItemType": 2,
+      "ItemValue": 13106,
+      "HoldMoney": 5000,
+      "OddsReduce": 0.05
+    },
+    {
+      "ItemType": 2,
+      "ItemValue": 13105,
+      "HoldMoney": 5000,
+      "OddsReduce": 0.05
+    },
+    {
+      "ItemType": 2,
+      "ItemValue": 13104,
+      "HoldMoney": 5000,
+      "OddsReduce": 0.05
+    },
+    {
+      "ItemType": 2,
+      "ItemValue": 13103,
+      "HoldMoney": 5000,
+      "OddsReduce": 0.05
+    },
+    {
+      "ItemType": 2,
+      "ItemValue": 13102,
+      "HoldMoney": 5000,
+      "OddsReduce": 0.05
+    },
+    {
+      "ItemType": 2,
+      "ItemValue": 13101,
+      "HoldMoney": 5000,
+      "OddsReduce": 0.05
+    }
+  ],
+  "IsEnabled": 0,
+  "SyncGameList": [
+    {
+      "GameId": 2301,
+      "GameName": "英国极速快三",
+      "GameType": 4
+    }
+  ]
+},
+  "Status": 1
+}

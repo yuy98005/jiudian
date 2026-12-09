@@ -1,0 +1,9 @@
+{
+ "Status": 1,
+ "Data": {
+  "CompanyReportQueryLimitDays": 45,
+  "MiddleReportQueryLimitDays": 45,
+  "IsUseSafePassword": false,
+  "MemberLockForNonLoginDays": 0
+ }
+}

@@ -1,0 +1,1846 @@
+{
+ "total_endpoints": 86,
+ "total_responses": 5999,
+ "endpoints": {
+  "/App/Libs": {
+   "count": 771,
+   "samples": [
+    {
+     "evidence_dir": "agent-game-2202-structure",
+     "method": "GET",
+     "status": 200,
+     "ts": 1796628999.392
+    },
+    {
+     "evidence_dir": "agent-2300-other-sell-route-b1",
+     "method": "GET",
+     "status": 200,
+     "ts": 1796650306.32
+    },
+    {
+     "evidence_dir": "agent2-login-verify-20261208",
+     "method": "GET",
+     "status": 200,
+     "ts": 1796735349.343
+    },
+    {
+     "evidence_dir": "agent-2202-other-b2",
+     "method": "GET",
+     "status": 200,
+     "ts": 1796638406.629
+    }
+   ]
+  },
+  "/App/TestSpeed": {
+   "count": 109,
+   "samples": [
+    {
+     "evidence_dir": "agent-game-2202-structure",
+     "method": "POST",
+     "status": 200,
+     "ts": 1796629003.018
+    },
+    {
+     "evidence_dir": "agent-2300-other-sell-route-b1",
+     "method": "POST",
+     "status": 200,
+     "ts": 1796650309.955
+    },
+    {
+     "evidence_dir": "agent2-login-verify-20261208",
+     "method": "POST",
+     "status": 200,
+     "ts": 1796735352.986
+    },
+    {
+     "evidence_dir": "agent-2202-other-b2",
+     "method": "POST",
+     "status": 200,
+     "ts": 1796638410.263
+    }
+   ]
+  },
+  "/Member/Login": {
+   "count": 207,
+   "samples": [
+    {
+     "evidence_dir": "agent-game-2202-structure",
+     "method": "GET",
+     "status": 302,
+     "ts": 1796629008.203
+    },
+    {
+     "evidence_dir": "agent-2300-other-sell-route-b1",
+     "method": "GET",
+     "status": 302,
+     "ts": 1796650314.974
+    },
+    {
+     "evidence_dir": "agent2-login-verify-20261208",
+     "method": "GET",
+     "status": 302,
+     "ts": 1796735358.01
+    },
+    {
+     "evidence_dir": "agent-2202-other-b2",
+     "method": "GET",
+     "status": 302,
+     "ts": 1796638415.277
+    }
+   ]
+  },
+  "/App/Plugins": {
+   "count": 622,
+   "samples": [
+    {
+     "evidence_dir": "agent-game-2202-structure",
+     "method": "GET",
+     "status": 200,
+     "ts": 1796629009.571
+    },
+    {
+     "evidence_dir": "agent-2300-other-sell-route-b1",
+     "method": "GET",
+     "status": 200,
+     "ts": 1796650315.328
+    },
+    {
+     "evidence_dir": "agent2-login-verify-20261208",
+     "method": "GET",
+     "status": 200,
+     "ts": 1796735358.364
+    },
+    {
+     "evidence_dir": "agent-2202-other-b2",
+     "method": "GET",
+     "status": 200,
+     "ts": 1796638415.611
+    }
+   ]
+  },
+  "/Member/login": {
+   "count": 91,
+   "samples": [
+    {
+     "evidence_dir": "agent-game-2202-structure",
+     "method": "GET",
+     "status": 200,
+     "ts": 1796629009.637
+    },
+    {
+     "evidence_dir": "agent-2300-other-sell-route-b1",
+     "method": "GET",
+     "status": 200,
+     "ts": 1796650315.397
+    },
+    {
+     "evidence_dir": "agent2-login-verify-20261208",
+     "method": "GET",
+     "status": 200,
+     "ts": 1796735358.446
+    },
+    {
+     "evidence_dir": "agent-2202-other-b2",
+     "method": "GET",
+     "status": 200,
+     "ts": 1796638415.674
+    }
+   ]
+  },
+  "/Member/GetLoginNonce": {
+   "count": 120,
+   "samples": [
+    {
+     "evidence_dir": "agent-game-2202-structure",
+     "method": "GET",
+     "status": 302,
+     "ts": 1796629013.732
+    },
+    {
+     "evidence_dir": "agent-2300-other-sell-route-b1",
+     "method": "GET",
+     "status": 200,
+     "ts": 1796650319.354
+    },
+    {
+     "evidence_dir": "agent2-login-verify-20261208",
+     "method": "GET",
+     "status": 200,
+     "ts": 1796735362.452
+    },
+    {
+     "evidence_dir": "agent-2202-other-b2",
+     "method": "GET",
+     "status": 302,
+     "ts": 1796638419.583
+    }
+   ]
+  },
+  "/Member/DoLogin": {
+   "count": 119,
+   "samples": [
+    {
+     "evidence_dir": "agent-game-2202-structure",
+     "method": "GET",
+     "status": 302,
+     "ts": 1796629013.873
+    },
+    {
+     "evidence_dir": "agent-2300-other-sell-route-b1",
+     "method": "GET",
+     "status": 200,
+     "ts": 1796650319.794
+    },
+    {
+     "evidence_dir": "agent2-login-verify-20261208",
+     "method": "GET",
+     "status": 200,
+     "ts": 1796735363.457
+    },
+    {
+     "evidence_dir": "agent-2202-other-b2",
+     "method": "GET",
+     "status": 302,
+     "ts": 1796638419.702
+    }
+   ]
+  },
+  "/App/Index": {
+   "count": 440,
+   "samples": [
+    {
+     "evidence_dir": "agent-game-2202-structure",
+     "method": "GET",
+     "status": 302,
+     "ts": 1796629014.211
+    },
+    {
+     "evidence_dir": "agent-2300-other-sell-route-b1",
+     "method": "GET",
+     "status": 200,
+     "ts": 1796650319.795
+    },
+    {
+     "evidence_dir": "agent2-login-verify-20261208",
+     "method": "GET",
+     "status": 200,
+     "ts": 1796735363.458
+    },
+    {
+     "evidence_dir": "agent-2202-other-b2",
+     "method": "GET",
+     "status": 302,
+     "ts": 1796638419.846
+    }
+   ]
+  },
+  "/Member/Logout": {
+   "count": 93,
+   "samples": [
+    {
+     "evidence_dir": "agent-game-2202-structure",
+     "method": "POST",
+     "status": 404,
+     "ts": 1796629026.557
+    },
+    {
+     "evidence_dir": "agent2-login-verify-20261208",
+     "method": "POST",
+     "status": 200,
+     "ts": 1796735383.522
+    },
+    {
+     "evidence_dir": "agent-exp-setting-all9-cooled",
+     "method": "POST",
+     "status": 404,
+     "ts": 1796632058.19
+    },
+    {
+     "evidence_dir": "agent-oddslog-readonly-20261208",
+     "method": "POST",
+     "status": 200,
+     "ts": 1796742745.003
+    }
+   ]
+  },
+  "/Games/GetHoldMoney": {
+   "count": 615,
+   "samples": [
+    {
+     "evidence_dir": "agent-2300-other-sell-route-b1",
+     "method": "GET",
+     "status": 200,
+     "ts": 1796650320.049
+    },
+    {
+     "evidence_dir": "agent2-login-verify-20261208",
+     "method": "GET",
+     "status": 200,
+     "ts": 1796735363.783
+    },
+    {
+     "evidence_dir": "agent-exp-setting-all9-cooled",
+     "method": "GET",
+     "status": 200,
+     "ts": 1796632029.3
+    },
+    {
+     "evidence_dir": "agent-oddslog-readonly-20261208",
+     "method": "GET",
+     "status": 200,
+     "ts": 1796742720.687
+    }
+   ]
+  },
+  "/Games/GetOddsChanged": {
+   "count": 339,
+   "samples": [
+    {
+     "evidence_dir": "agent-2300-other-sell-route-b1",
+     "method": "GET",
+     "status": 200,
+     "ts": 1796650320.071
+    },
+    {
+     "evidence_dir": "agent2-login-verify-20261208",
+     "method": "GET",
+     "status": 200,
+     "ts": 1796735363.827
+    },
+    {
+     "evidence_dir": "agent-exp-setting-all9-cooled",
+     "method": "GET",
+     "status": 200,
+     "ts": 1796632029.342
+    },
+    {
+     "evidence_dir": "agent-oddslog-readonly-20261208",
+     "method": "GET",
+     "status": 200,
+     "ts": 1796742720.182
+    }
+   ]
+  },
+  "/App/Status": {
+   "count": 116,
+   "samples": [
+    {
+     "evidence_dir": "agent-2300-other-sell-route-b1",
+     "method": "GET",
+     "status": 200,
+     "ts": 1796650320.633
+    },
+    {
+     "evidence_dir": "agent2-login-verify-20261208",
+     "method": "GET",
+     "status": 200,
+     "ts": 1796735364.34
+    },
+    {
+     "evidence_dir": "agent-exp-setting-all9-cooled",
+     "method": "GET",
+     "status": 200,
+     "ts": 1796632029.848
+    },
+    {
+     "evidence_dir": "agent-oddslog-readonly-20261208",
+     "method": "GET",
+     "status": 200,
+     "ts": 1796742720.276
+    }
+   ]
+  },
+  "/App/GetStatus": {
+   "count": 128,
+   "samples": [
+    {
+     "evidence_dir": "agent-2300-other-sell-route-b1",
+     "method": "GET",
+     "status": 200,
+     "ts": 1796650320.691
+    },
+    {
+     "evidence_dir": "agent2-login-verify-20261208",
+     "method": "GET",
+     "status": 200,
+     "ts": 1796735364.411
+    },
+    {
+     "evidence_dir": "agent-exp-setting-all9-cooled",
+     "method": "GET",
+     "status": 200,
+     "ts": 1796632029.916
+    },
+    {
+     "evidence_dir": "agent-oddslog-readonly-20261208",
+     "method": "GET",
+     "status": 200,
+     "ts": 1796742720.348
+    }
+   ]
+  },
+  "/Member/GetLoginLog": {
+   "count": 1,
+   "samples": [
+    {
+     "evidence_dir": "agent-system-logs-real-c6-20261209",
+     "method": "GET",
+     "status": 200,
+     "ts": 1796757122.65
+    }
+   ]
+  },
+  "/Member/GetManageLog": {
+   "count": 14,
+   "samples": [
+    {
+     "evidence_dir": "agent-system-logs-real-c6-20261209",
+     "method": "GET",
+     "status": 200,
+     "ts": 1796757131.821
+    },
+    {
+     "evidence_dir": "agent-membermanage-log-pages-c6-20261209",
+     "method": "GET",
+     "status": 200,
+     "ts": 1796758157.058
+    }
+   ]
+  },
+  "/Member/GetMemberList": {
+   "count": 30,
+   "samples": [
+    {
+     "evidence_dir": "agent-account-form-probe-20261208",
+     "method": "GET",
+     "status": 200,
+     "ts": 1796730852.044
+    },
+    {
+     "evidence_dir": "member11-delete-ui-20261209",
+     "method": "GET",
+     "status": 200,
+     "ts": 1796748981.42
+    },
+    {
+     "evidence_dir": "agent-game-2102-slow",
+     "method": "GET",
+     "status": 200,
+     "ts": 1796628785.945
+    },
+    {
+     "evidence_dir": "agent2-unlock-restore-20261208",
+     "method": "GET",
+     "status": 200,
+     "ts": 1796737051.067
+    }
+   ]
+  },
+  "/Member/GetLowerMemberCount": {
+   "count": 23,
+   "samples": [
+    {
+     "evidence_dir": "agent-account-form-probe-20261208",
+     "method": "GET",
+     "status": 200,
+     "ts": 1796730852.108
+    },
+    {
+     "evidence_dir": "member11-delete-ui-20261209",
+     "method": "GET",
+     "status": 200,
+     "ts": 1796748981.485
+    },
+    {
+     "evidence_dir": "agent2-unlock-restore-20261208",
+     "method": "GET",
+     "status": 200,
+     "ts": 1796737051.131
+    },
+    {
+     "evidence_dir": "agent2-lock-success-raw-20261208",
+     "method": "GET",
+     "status": 200,
+     "ts": 1796736884.585
+    }
+   ]
+  },
+  "/Member/GetMemberSetting": {
+   "count": 12,
+   "samples": [
+    {
+     "evidence_dir": "agent-account-form-probe-20261208",
+     "method": "GET",
+     "status": 200,
+     "ts": 1796730856.899
+    },
+    {
+     "evidence_dir": "agent-reset-password-20261208",
+     "method": "GET",
+     "status": 200,
+     "ts": 1796733560.041
+    },
+    {
+     "evidence_dir": "agent-game-2102-slow",
+     "method": "GET",
+     "status": 200,
+     "ts": 1796628782.9
+    },
+    {
+     "evidence_dir": "agent2-create-20261208",
+     "method": "GET",
+     "status": 200,
+     "ts": 1796735213.746
+    }
+   ]
+  },
+  "/H5/Member": {
+   "count": 30,
+   "samples": [
+    {
+     "evidence_dir": "member-h5-deep",
+     "method": "GET",
+     "status": 302,
+     "ts": 1796625093.392
+    },
+    {
+     "evidence_dir": "member-h5-deep",
+     "method": "POST",
+     "status": 200,
+     "ts": 1796625097.975
+    },
+    {
+     "evidence_dir": "member-h5",
+     "method": "GET",
+     "status": 302,
+     "ts": 1796624926.106
+    },
+    {
+     "evidence_dir": "member-h5",
+     "method": "POST",
+     "status": 200,
+     "ts": 1796624930.728
+    }
+   ]
+  },
+  "/H5/Scripts": {
+   "count": 366,
+   "samples": [
+    {
+     "evidence_dir": "member-h5-deep",
+     "method": "GET",
+     "status": 200,
+     "ts": 1796625093.533
+    },
+    {
+     "evidence_dir": "member-h5",
+     "method": "GET",
+     "status": 200,
+     "ts": 1796624926.268
+    },
+    {
+     "evidence_dir": "h5-visual-real-e5-20261209-run1-partial",
+     "method": "GET",
+     "status": 200,
+     "ts": 1796790440.588
+    },
+    {
+     "evidence_dir": "h5-visual-real-e5-20261209",
+     "method": "GET",
+     "status": 200,
+     "ts": 1796791033.644
+    }
+   ]
+  },
+  "/H5/Styles": {
+   "count": 62,
+   "samples": [
+    {
+     "evidence_dir": "member-h5-deep",
+     "method": "GET",
+     "status": 200,
+     "ts": 1796625093.561
+    },
+    {
+     "evidence_dir": "member-h5",
+     "method": "GET",
+     "status": 200,
+     "ts": 1796624926.297
+    },
+    {
+     "evidence_dir": "h5-visual-real-e5-20261209-run1-partial",
+     "method": "GET",
+     "status": 200,
+     "ts": 1796790440.608
+    },
+    {
+     "evidence_dir": "h5-visual-real-e5-20261209",
+     "method": "GET",
+     "status": 200,
+     "ts": 1796791033.674
+    }
+   ]
+  },
+  "/H5/Images": {
+   "count": 252,
+   "samples": [
+    {
+     "evidence_dir": "member-h5-deep",
+     "method": "GET",
+     "status": 200,
+     "ts": 1796625098.189
+    },
+    {
+     "evidence_dir": "member-h5",
+     "method": "GET",
+     "status": 200,
+     "ts": 1796624930.942
+    },
+    {
+     "evidence_dir": "h5-visual-real-e5-20261209-run1-partial",
+     "method": "GET",
+     "status": 200,
+     "ts": 1796790447.008
+    },
+    {
+     "evidence_dir": "h5-visual-real-e5-20261209",
+     "method": "GET",
+     "status": 200,
+     "ts": 1796791038.718
+    }
+   ]
+  },
+  "/Member/AcceptAgreement": {
+   "count": 17,
+   "samples": [
+    {
+     "evidence_dir": "member-h5-deep",
+     "method": "GET",
+     "status": 200,
+     "ts": 1796625105.959
+    },
+    {
+     "evidence_dir": "a4-period-parameters",
+     "method": "GET",
+     "status": 200,
+     "ts": 1796743279.761
+    },
+    {
+     "evidence_dir": "member-h5",
+     "method": "GET",
+     "status": 200,
+     "ts": 1796624938.671
+    },
+    {
+     "evidence_dir": "member11-verify-20261209",
+     "method": "GET",
+     "status": 200,
+     "ts": 1796748937.49
+    }
+   ]
+  },
+  "/H5/App": {
+   "count": 69,
+   "samples": [
+    {
+     "evidence_dir": "member-h5-deep",
+     "method": "GET",
+     "status": 200,
+     "ts": 1796625107.897
+    },
+    {
+     "evidence_dir": "member-h5",
+     "method": "GET",
+     "status": 200,
+     "ts": 1796624940.609
+    },
+    {
+     "evidence_dir": "h5-visual-real-e5-20261209-run1-partial",
+     "method": "GET",
+     "status": 200,
+     "ts": 1796790456.324
+    },
+    {
+     "evidence_dir": "h5-visual-real-e5-20261209",
+     "method": "GET",
+     "status": 200,
+     "ts": 1796791048.442
+    }
+   ]
+  },
+  "/Bet/GetBetData": {
+   "count": 309,
+   "samples": [
+    {
+     "evidence_dir": "member-h5-deep",
+     "method": "GET",
+     "status": 200,
+     "ts": 1796625108.893
+    },
+    {
+     "evidence_dir": "a4-period-parameters",
+     "method": "GET",
+     "status": 200,
+     "ts": 1796743282.548
+    },
+    {
+     "evidence_dir": "member-h5",
+     "method": "GET",
+     "status": 200,
+     "ts": 1796624941.535
+    },
+    {
+     "evidence_dir": "member11-verify-20261209",
+     "method": "GET",
+     "status": 200,
+     "ts": 1796748940.929
+    }
+   ]
+  },
+  "/Member/MemberInfo": {
+   "count": 231,
+   "samples": [
+    {
+     "evidence_dir": "member-h5-deep",
+     "method": "GET",
+     "status": 200,
+     "ts": 1796625108.951
+    },
+    {
+     "evidence_dir": "a4-period-parameters",
+     "method": "GET",
+     "status": 200,
+     "ts": 1796743282.583
+    },
+    {
+     "evidence_dir": "member-h5",
+     "method": "GET",
+     "status": 200,
+     "ts": 1796624941.61
+    },
+    {
+     "evidence_dir": "member11-verify-20261209",
+     "method": "GET",
+     "status": 200,
+     "ts": 1796748940.997
+    }
+   ]
+  },
+  "/App/GetPersonalInfo": {
+   "count": 60,
+   "samples": [
+    {
+     "evidence_dir": "member-h5-deep",
+     "method": "GET",
+     "status": 200,
+     "ts": 1796625134.442
+    },
+    {
+     "evidence_dir": "h5-visual-real-e5-20261209-run1-partial",
+     "method": "GET",
+     "status": 200,
+     "ts": 1796790466.919
+    },
+    {
+     "evidence_dir": "h5-visual-real-e5-20261209",
+     "method": "GET",
+     "status": 200,
+     "ts": 1796791058.034
+    },
+    {
+     "evidence_dir": "member-pc",
+     "method": "GET",
+     "status": 200,
+     "ts": 1796624230.616
+    }
+   ]
+  },
+  "/App/GetHistory": {
+   "count": 58,
+   "samples": [
+    {
+     "evidence_dir": "member-h5-deep",
+     "method": "GET",
+     "status": 200,
+     "ts": 1796625139.732
+    },
+    {
+     "evidence_dir": "h5-visual-real-e5-20261209-run1-partial",
+     "method": "GET",
+     "status": 200,
+     "ts": 1796790477.534
+    },
+    {
+     "evidence_dir": "h5-visual-real-e5-20261209",
+     "method": "GET",
+     "status": 200,
+     "ts": 1796791065.969
+    },
+    {
+     "evidence_dir": "member-pc",
+     "method": "GET",
+     "status": 200,
+     "ts": 1796624224.655
+    }
+   ]
+  },
+  "/Member/GetBetDateDetail": {
+   "count": 86,
+   "samples": [
+    {
+     "evidence_dir": "member-h5-deep",
+     "method": "GET",
+     "status": 200,
+     "ts": 1796625143.246
+    },
+    {
+     "evidence_dir": "h5-visual-real-e5-20261209-run1-partial",
+     "method": "GET",
+     "status": 200,
+     "ts": 1796790472.888
+    },
+    {
+     "evidence_dir": "h5-visual-real-e5-20261209",
+     "method": "GET",
+     "status": 200,
+     "ts": 1796791061.969
+    },
+    {
+     "evidence_dir": "member-pc",
+     "method": "GET",
+     "status": 200,
+     "ts": 1796624263.267
+    }
+   ]
+  },
+  "/App/GetDrawResults": {
+   "count": 48,
+   "samples": [
+    {
+     "evidence_dir": "member-h5-deep",
+     "method": "GET",
+     "status": 200,
+     "ts": 1796625147.021
+    },
+    {
+     "evidence_dir": "a4-period-parameters",
+     "method": "GET",
+     "status": 200,
+     "ts": 1796743297.827
+    },
+    {
+     "evidence_dir": "h5-visual-real-e5-20261209-run1-partial",
+     "method": "GET",
+     "status": 200,
+     "ts": 1796790479.649
+    },
+    {
+     "evidence_dir": "h5-visual-real-e5-20261209",
+     "method": "GET",
+     "status": 200,
+     "ts": 1796791068.008
+    }
+   ]
+  },
+  "/App/GetRules": {
+   "count": 45,
+   "samples": [
+    {
+     "evidence_dir": "member-h5-deep",
+     "method": "GET",
+     "status": 200,
+     "ts": 1796625148.745
+    },
+    {
+     "evidence_dir": "h5-visual-real-e5-20261209-run1-partial",
+     "method": "GET",
+     "status": 200,
+     "ts": 1796790485.651
+    },
+    {
+     "evidence_dir": "h5-visual-real-e5-20261209",
+     "method": "GET",
+     "status": 200,
+     "ts": 1796791073.929
+    },
+    {
+     "evidence_dir": "member-pc",
+     "method": "GET",
+     "status": 200,
+     "ts": 1796624236.522
+    }
+   ]
+  },
+  "/Member/ChangeCustomAccount": {
+   "count": 3,
+   "samples": [
+    {
+     "evidence_dir": "agent-custom-account-20261208",
+     "method": "GET",
+     "status": 200,
+     "ts": 1796733608.071
+    },
+    {
+     "evidence_dir": "agent2-first-init-20261208",
+     "method": "GET",
+     "status": 200,
+     "ts": 1796735314.584
+    },
+    {
+     "evidence_dir": "member11-init-finish-20261209",
+     "method": "GET",
+     "status": 200,
+     "ts": 1796748889.151
+    }
+   ]
+  },
+  "/Member/customAccount": {
+   "count": 2,
+   "samples": [
+    {
+     "evidence_dir": "agent-custom-account-20261208",
+     "method": "GET",
+     "status": 200,
+     "ts": 1796733608.199
+    },
+    {
+     "evidence_dir": "agent2-first-init-20261208",
+     "method": "GET",
+     "status": 200,
+     "ts": 1796735314.853
+    }
+   ]
+  },
+  "/Member/SetCustomAccount": {
+   "count": 3,
+   "samples": [
+    {
+     "evidence_dir": "agent-custom-account-20261208",
+     "method": "POST",
+     "status": 200,
+     "ts": 1796733615.763
+    },
+    {
+     "evidence_dir": "agent2-first-init-20261208",
+     "method": "POST",
+     "status": 200,
+     "ts": 1796735321.947
+    },
+    {
+     "evidence_dir": "member11-init-finish-20261209",
+     "method": "POST",
+     "status": 200,
+     "ts": 1796748897.205
+    }
+   ]
+  },
+  "/Member/GetAgreement": {
+   "count": 13,
+   "samples": [
+    {
+     "evidence_dir": "a4-period-parameters",
+     "method": "GET",
+     "status": 200,
+     "ts": 1796743271.858
+    },
+    {
+     "evidence_dir": "member11-verify-20261209",
+     "method": "GET",
+     "status": 200,
+     "ts": 1796748929.374
+    },
+    {
+     "evidence_dir": "real-member-dobet-2001-20261209",
+     "method": "GET",
+     "status": 200,
+     "ts": 1796757940.01
+    },
+    {
+     "evidence_dir": "member11-first-init-20261209",
+     "method": "GET",
+     "status": 302,
+     "ts": 1796748495.74
+    }
+   ]
+  },
+  "/App/GetLatestDrawResult": {
+   "count": 209,
+   "samples": [
+    {
+     "evidence_dir": "a4-period-parameters",
+     "method": "GET",
+     "status": 200,
+     "ts": 1796743282.373
+    },
+    {
+     "evidence_dir": "member11-verify-20261209",
+     "method": "GET",
+     "status": 200,
+     "ts": 1796748940.558
+    },
+    {
+     "evidence_dir": "real-member-dobet-2001-20261209",
+     "method": "GET",
+     "status": 200,
+     "ts": 1796757950.466
+    },
+    {
+     "evidence_dir": "member-getbetdata-2301-yuxx-20261208",
+     "method": "GET",
+     "status": 200,
+     "ts": 1796743831.102
+    }
+   ]
+  },
+  "/Bet/liangm": {
+   "count": 23,
+   "samples": [
+    {
+     "evidence_dir": "a4-period-parameters",
+     "method": "GET",
+     "status": 200,
+     "ts": 1796743282.536
+    },
+    {
+     "evidence_dir": "member11-verify-20261209",
+     "method": "GET",
+     "status": 200,
+     "ts": 1796748940.928
+    },
+    {
+     "evidence_dir": "real-member-dobet-2001-20261209",
+     "method": "GET",
+     "status": 200,
+     "ts": 1796757950.545
+    },
+    {
+     "evidence_dir": "member-getbetdata-2301-yuxx-20261208",
+     "method": "GET",
+     "status": 200,
+     "ts": 1796743831.185
+    }
+   ]
+  },
+  "/Bet/zhengh": {
+   "count": 10,
+   "samples": [
+    {
+     "evidence_dir": "a4-period-parameters",
+     "method": "GET",
+     "status": 200,
+     "ts": 1796743328.81
+    },
+    {
+     "evidence_dir": "member-getbetdata-2301-yuxx-20261208",
+     "method": "GET",
+     "status": 200,
+     "ts": 1796743839.279
+    },
+    {
+     "evidence_dir": "member-pc",
+     "method": "GET",
+     "status": 200,
+     "ts": 1796624394.795
+    },
+    {
+     "evidence_dir": "member-getbetdata-2301-20261208",
+     "method": "GET",
+     "status": 200,
+     "ts": 1796742870.028
+    }
+   ]
+  },
+  "/Report/betpackagelist": {
+   "count": 11,
+   "samples": [
+    {
+     "evidence_dir": "agent-2203-static-public-b3",
+     "method": "?",
+     "status": 404,
+     "ts": 1796642102.4751444
+    },
+    {
+     "evidence_dir": "agent-2301-static-public-b3",
+     "method": "?",
+     "status": 404,
+     "ts": 1796641822.7191393
+    },
+    {
+     "evidence_dir": "agent-game-2102-slow",
+     "method": "GET",
+     "status": 404,
+     "ts": 1796628786.689
+    },
+    {
+     "evidence_dir": "agent-2103-static-public-b3",
+     "method": "?",
+     "status": 404,
+     "ts": 1796642063.2017539
+    }
+   ]
+  },
+  "/Member/UpdateMemberSetting": {
+   "count": 2,
+   "samples": [
+    {
+     "evidence_dir": "agent-reset-password-20261208",
+     "method": "POST",
+     "status": 200,
+     "ts": 1796733572.352
+    }
+   ]
+  },
+  "/Member/GetMemberQuickLimitWater": {
+   "count": 10,
+   "samples": [
+    {
+     "evidence_dir": "agent2-returnwater-20261208",
+     "method": "GET",
+     "status": 200,
+     "ts": 1796735258.901
+    },
+    {
+     "evidence_dir": "agent-game-2102-slow",
+     "method": "GET",
+     "status": 200,
+     "ts": 1796628784.451
+    },
+    {
+     "evidence_dir": "agent-pc-complete2",
+     "method": "GET",
+     "status": 200,
+     "ts": 1796627022.29
+    },
+    {
+     "evidence_dir": "agent-2300-normal-b6",
+     "method": "GET",
+     "status": 200,
+     "ts": 1796639372.783
+    }
+   ]
+  },
+  "/Member/UpdateMemberLimitWater": {
+   "count": 6,
+   "samples": [
+    {
+     "evidence_dir": "agent2-returnwater-20261208",
+     "method": "POST",
+     "status": 200,
+     "ts": 1796735271.674
+    },
+    {
+     "evidence_dir": "member11-returnwater-resume-20261209",
+     "method": "POST",
+     "status": 200,
+     "ts": 1796748456.448
+    },
+    {
+     "evidence_dir": "agent-returnwater-finish-20261208",
+     "method": "POST",
+     "status": 200,
+     "ts": 1796732931.028
+    }
+   ]
+  },
+  "/Member/BindOtp": {
+   "count": 3,
+   "samples": [
+    {
+     "evidence_dir": "agent2-first-init-20261208",
+     "method": "GET",
+     "status": 200,
+     "ts": 1796735302.225
+    },
+    {
+     "evidence_dir": "member11-first-init-20261209",
+     "method": "GET",
+     "status": 200,
+     "ts": 1796748495.83
+    }
+   ]
+  },
+  "/Member/GetGaQrCode": {
+   "count": 2,
+   "samples": [
+    {
+     "evidence_dir": "agent2-first-init-20261208",
+     "method": "GET",
+     "status": 200,
+     "ts": 1796735302.438
+    },
+    {
+     "evidence_dir": "member11-first-init-20261209",
+     "method": "GET",
+     "status": 200,
+     "ts": 1796748495.981
+    }
+   ]
+  },
+  "/Member/SkipOtp": {
+   "count": 2,
+   "samples": [
+    {
+     "evidence_dir": "agent2-first-init-20261208",
+     "method": "POST",
+     "status": 200,
+     "ts": 1796735314.582
+    },
+    {
+     "evidence_dir": "member11-first-init-20261209",
+     "method": "POST",
+     "status": 200,
+     "ts": 1796748507.358
+    }
+   ]
+  },
+  "/App/GetPackageBets": {
+   "count": 16,
+   "samples": [
+    {
+     "evidence_dir": "agent-game-2102-slow",
+     "method": "GET",
+     "status": 200,
+     "ts": 1796628787.439
+    },
+    {
+     "evidence_dir": "agent-pc-complete2",
+     "method": "GET",
+     "status": 200,
+     "ts": 1796627025.287
+    },
+    {
+     "evidence_dir": "agent-pc-games2002plus",
+     "method": "GET",
+     "status": 200,
+     "ts": 1796627584.504
+    },
+    {
+     "evidence_dir": "agent-pc-full",
+     "method": "GET",
+     "status": 200,
+     "ts": 1796625879.608
+    }
+   ]
+  },
+  "/Member/GetPersonalSettingInfo": {
+   "count": 8,
+   "samples": [
+    {
+     "evidence_dir": "agent-game-2102-slow",
+     "method": "GET",
+     "status": 200,
+     "ts": 1796628788.977
+    },
+    {
+     "evidence_dir": "agent-pc-complete2",
+     "method": "GET",
+     "status": 200,
+     "ts": 1796627003.736
+    },
+    {
+     "evidence_dir": "agent-pc-games2002plus",
+     "method": "GET",
+     "status": 200,
+     "ts": 1796627586.063
+    },
+    {
+     "evidence_dir": "agent-pc-full",
+     "method": "GET",
+     "status": 200,
+     "ts": 1796625857.156
+    }
+   ]
+  },
+  "/App/Rule": {
+   "count": 7,
+   "samples": [
+    {
+     "evidence_dir": "agent-game-2102-slow",
+     "method": "GET",
+     "status": 200,
+     "ts": 1796628806.423
+    },
+    {
+     "evidence_dir": "agent-pc-complete2",
+     "method": "GET",
+     "status": 200,
+     "ts": 1796627008.554
+    },
+    {
+     "evidence_dir": "agent-pc-games2002plus",
+     "method": "GET",
+     "status": 200,
+     "ts": 1796627606.485
+    },
+    {
+     "evidence_dir": "agent-pc-full",
+     "method": "GET",
+     "status": 200,
+     "ts": 1796625862.831
+    }
+   ]
+  },
+  "/Member/GetMemberSecurityInfo": {
+   "count": 9,
+   "samples": [
+    {
+     "evidence_dir": "agent-game-2102-slow",
+     "method": "GET",
+     "status": 200,
+     "ts": 1796628807.946
+    },
+    {
+     "evidence_dir": "agent-pc-complete2",
+     "method": "GET",
+     "status": 200,
+     "ts": 1796627006.057
+    },
+    {
+     "evidence_dir": "agent-pc-games2002plus",
+     "method": "GET",
+     "status": 200,
+     "ts": 1796627608.804
+    },
+    {
+     "evidence_dir": "agent-pc-full",
+     "method": "GET",
+     "status": 200,
+     "ts": 1796625859.938
+    }
+   ]
+  },
+  "/Member/ResumeLockedMember": {
+   "count": 2,
+   "samples": [
+    {
+     "evidence_dir": "agent2-unlock-restore-20261208",
+     "method": "POST",
+     "status": 200,
+     "ts": 1796737060.655
+    }
+   ]
+  },
+  "/Member/GetSafeCodeNonce": {
+   "count": 10,
+   "samples": [
+    {
+     "evidence_dir": "agent2-unlock-restore-20261208",
+     "method": "GET",
+     "status": 200,
+     "ts": 1796737061.423
+    },
+    {
+     "evidence_dir": "agent2-lock-success-raw-20261208",
+     "method": "GET",
+     "status": 200,
+     "ts": 1796736895.004
+    },
+    {
+     "evidence_dir": "agent-reset-custom-20261208",
+     "method": "GET",
+     "status": 200,
+     "ts": 1796733368.139
+    },
+    {
+     "evidence_dir": "agent2-pause-ops-20261208",
+     "method": "GET",
+     "status": 200,
+     "ts": 1796737249.433
+    }
+   ]
+  },
+  "/Member/LockMember": {
+   "count": 4,
+   "samples": [
+    {
+     "evidence_dir": "agent2-lock-success-raw-20261208",
+     "method": "POST",
+     "status": 200,
+     "ts": 1796736894.153
+    },
+    {
+     "evidence_dir": "agent2-lock-ops-20261208",
+     "method": "POST",
+     "status": 200,
+     "ts": 1796736894.153
+    }
+   ]
+  },
+  "/Bet/order": {
+   "count": 1,
+   "samples": [
+    {
+     "evidence_dir": "real-member-dobet-2001-20261209",
+     "method": "GET",
+     "status": 200,
+     "ts": 1796757958.178
+    }
+   ]
+  },
+  "/Bet/DoBet": {
+   "count": 1,
+   "samples": [
+    {
+     "evidence_dir": "real-member-dobet-2001-20261209",
+     "method": "POST",
+     "status": 200,
+     "ts": 1796757959.611
+    }
+   ]
+  },
+  "/App/GetBetDetails": {
+   "count": 36,
+   "samples": [
+    {
+     "evidence_dir": "real-member-dobet-2001-20261209",
+     "method": "GET",
+     "status": 200,
+     "ts": 1796757961.892
+    },
+    {
+     "evidence_dir": "real-member-waybet-2001-20261209",
+     "method": "GET",
+     "status": 200,
+     "ts": 1796796320.194
+    },
+    {
+     "evidence_dir": "real-member-waybet-2002-cross-period-20261209",
+     "method": "GET",
+     "status": 200,
+     "ts": 1796796869.673
+    },
+    {
+     "evidence_dir": "member-pc",
+     "method": "GET",
+     "status": 200,
+     "ts": 1796624221.767
+    }
+   ]
+  },
+  "/Member/GetBetDateSummary": {
+   "count": 29,
+   "samples": [
+    {
+     "evidence_dir": "h5-visual-real-e5-20261209-run1-partial",
+     "method": "GET",
+     "status": 200,
+     "ts": 1796790492.034
+    },
+    {
+     "evidence_dir": "h5-visual-real-e5-20261209",
+     "method": "GET",
+     "status": 200,
+     "ts": 1796791080.312
+    },
+    {
+     "evidence_dir": "member-pc",
+     "method": "GET",
+     "status": 200,
+     "ts": 1796624265.337
+    },
+    {
+     "evidence_dir": "h5-visual-real-e5-rule2301-probe",
+     "method": "GET",
+     "status": 200,
+     "ts": 1796796010.672
+    }
+   ]
+  },
+  "/Member/UnCustomAccount": {
+   "count": 2,
+   "samples": [
+    {
+     "evidence_dir": "agent-reset-custom-20261208",
+     "method": "POST",
+     "status": 200,
+     "ts": 1796733365.493
+    }
+   ]
+  },
+  "/Member/CreateMember": {
+   "count": 6,
+   "samples": [
+    {
+     "evidence_dir": "agent2-create-20261208",
+     "method": "POST",
+     "status": 200,
+     "ts": 1796735219.015
+    },
+    {
+     "evidence_dir": "member11-create-rw-20261209",
+     "method": "POST",
+     "status": 200,
+     "ts": 1796748240.615
+    },
+    {
+     "evidence_dir": "agent-create-test-20261208",
+     "method": "POST",
+     "status": 200,
+     "ts": 1796731907.827
+    }
+   ]
+  },
+  "/Report/report": {
+   "count": 6,
+   "samples": [
+    {
+     "evidence_dir": "agent-pc-complete2",
+     "method": "GET",
+     "status": 200,
+     "ts": 1796626991.085
+    },
+    {
+     "evidence_dir": "agent-pc-full",
+     "method": "GET",
+     "status": 200,
+     "ts": 1796625842.375
+    },
+    {
+     "evidence_dir": "agent-report-c2-20261209",
+     "method": "GET",
+     "status": 200,
+     "ts": 1796747739.335
+    }
+   ]
+  },
+  "/Report/GetReportLimitDays": {
+   "count": 3,
+   "samples": [
+    {
+     "evidence_dir": "agent-pc-complete2",
+     "method": "GET",
+     "status": 200,
+     "ts": 1796626992.139
+    },
+    {
+     "evidence_dir": "agent-pc-full",
+     "method": "GET",
+     "status": 200,
+     "ts": 1796625842.449
+    },
+    {
+     "evidence_dir": "agent-report-c2-20261209",
+     "method": "GET",
+     "status": 200,
+     "ts": 1796747739.413
+    }
+   ]
+  },
+  "/Report/GetCompanyGames": {
+   "count": 3,
+   "samples": [
+    {
+     "evidence_dir": "agent-pc-complete2",
+     "method": "GET",
+     "status": 200,
+     "ts": 1796626992.56
+    },
+    {
+     "evidence_dir": "agent-pc-full",
+     "method": "GET",
+     "status": 200,
+     "ts": 1796625842.725
+    },
+    {
+     "evidence_dir": "agent-report-c2-20261209",
+     "method": "GET",
+     "status": 200,
+     "ts": 1796747739.699
+    }
+   ]
+  },
+  "/Member/password": {
+   "count": 2,
+   "samples": [
+    {
+     "evidence_dir": "agent-pc-complete2",
+     "method": "GET",
+     "status": 200,
+     "ts": 1796627011.114
+    },
+    {
+     "evidence_dir": "agent-pc-full",
+     "method": "GET",
+     "status": 200,
+     "ts": 1796625865.819
+    }
+   ]
+  },
+  "/FollowBet/GetFollowBetList": {
+   "count": 4,
+   "samples": [
+    {
+     "evidence_dir": "agent-pc-complete2",
+     "method": "GET",
+     "status": 200,
+     "ts": 1796627013.717
+    },
+    {
+     "evidence_dir": "agent-pc-full",
+     "method": "GET",
+     "status": 200,
+     "ts": 1796625868.654
+    }
+   ]
+  },
+  "/Report/GetContributionSummery": {
+   "count": 2,
+   "samples": [
+    {
+     "evidence_dir": "agent-profit-report-c1-20261209",
+     "method": "GET",
+     "status": 302,
+     "ts": 1796747717.286
+    }
+   ]
+  },
+  "/Member/PauseMember": {
+   "count": 2,
+   "samples": [
+    {
+     "evidence_dir": "agent2-pause-ops-20261208",
+     "method": "POST",
+     "status": 200,
+     "ts": 1796737248.614
+    }
+   ]
+  },
+  "/Member/ResumePausedMember": {
+   "count": 1,
+   "samples": [
+    {
+     "evidence_dir": "agent2-pause-ops-20261208",
+     "method": "POST",
+     "status": 200,
+     "ts": 1796737278.897
+    }
+   ]
+  },
+  "/Bet/yuxx": {
+   "count": 3,
+   "samples": [
+    {
+     "evidence_dir": "member-getbetdata-2301-yuxx-20261208",
+     "method": "GET",
+     "status": 200,
+     "ts": 1796743841.883
+    },
+    {
+     "evidence_dir": "member-pc",
+     "method": "GET",
+     "status": 200,
+     "ts": 1796624737.844
+    }
+   ]
+  },
+  "/Member/GetLowerMember": {
+   "count": 2,
+   "samples": [
+    {
+     "evidence_dir": "member11-create-rw-20261209",
+     "method": "GET",
+     "status": 200,
+     "ts": 1796748224.246
+    }
+   ]
+  },
+  "/Member/DisableMember": {
+   "count": 2,
+   "samples": [
+    {
+     "evidence_dir": "agent2-disable-ops-20261208",
+     "method": "POST",
+     "status": 200,
+     "ts": 1796737365.743
+    }
+   ]
+  },
+  "/Member/ResumeDisabledMember": {
+   "count": 1,
+   "samples": [
+    {
+     "evidence_dir": "agent2-disable-ops-20261208",
+     "method": "POST",
+     "status": 200,
+     "ts": 1796737395.944
+    }
+   ]
+  },
+  "/Bet/ball": {
+   "count": 7,
+   "samples": [
+    {
+     "evidence_dir": "member-pc",
+     "method": "GET",
+     "status": 200,
+     "ts": 1796624250.893
+    }
+   ]
+  },
+  "/Bet/betpackagelist": {
+   "count": 9,
+   "samples": [
+    {
+     "evidence_dir": "member-pc",
+     "method": "GET",
+     "status": 404,
+     "ts": 1796624259.144
+    }
+   ]
+  },
+  "/Bet/guany": {
+   "count": 3,
+   "samples": [
+    {
+     "evidence_dir": "member-pc",
+     "method": "GET",
+     "status": 200,
+     "ts": 1796624261.207
+    }
+   ]
+  },
+  "/Bet/betprint": {
+   "count": 9,
+   "samples": [
+    {
+     "evidence_dir": "member-pc",
+     "method": "GET",
+     "status": 404,
+     "ts": 1796624263.266
+    }
+   ]
+  },
+  "/Member/GetBetPeriodSummary": {
+   "count": 10,
+   "samples": [
+    {
+     "evidence_dir": "member-pc",
+     "method": "GET",
+     "status": 200,
+     "ts": 1796624271.508
+    }
+   ]
+  },
+  "/Bet/guoguan": {
+   "count": 2,
+   "samples": [
+    {
+     "evidence_dir": "member-pc",
+     "method": "GET",
+     "status": 200,
+     "ts": 1796624409.897
+    }
+   ]
+  },
+  "/Bet/sebo": {
+   "count": 2,
+   "samples": [
+    {
+     "evidence_dir": "member-pc",
+     "method": "GET",
+     "status": 200,
+     "ts": 1796624430.183
+    }
+   ]
+  },
+  "/Bet/zongh": {
+   "count": 2,
+   "samples": [
+    {
+     "evidence_dir": "member-pc",
+     "method": "GET",
+     "status": 200,
+     "ts": 1796624450.532
+    }
+   ]
+  },
+  "/Bet/lianm": {
+   "count": 2,
+   "samples": [
+    {
+     "evidence_dir": "member-pc",
+     "method": "GET",
+     "status": 200,
+     "ts": 1796624662.042
+    }
+   ]
+  },
+  "/Bet/zhengm": {
+   "count": 2,
+   "samples": [
+    {
+     "evidence_dir": "member-pc",
+     "method": "GET",
+     "status": 200,
+     "ts": 1796624678.093
+    }
+   ]
+  },
+  "/Member/GetSaveDraw": {
+   "count": 1,
+   "samples": [
+    {
+     "evidence_dir": "f6-permission-probe-20261209-122246",
+     "method": "GET",
+     "status": 200,
+     "ts": 1796790203.539
+    }
+   ]
+  },
+  "/Member/DoSaveDraw": {
+   "count": 1,
+   "samples": [
+    {
+     "evidence_dir": "f6-permission-probe-20261209-122246",
+     "method": "POST",
+     "status": 200,
+     "ts": 1796790209.83
+    }
+   ]
+  },
+  "/Member/RecycleBalance": {
+   "count": 1,
+   "samples": [
+    {
+     "evidence_dir": "f6-permission-probe-20261209-122246",
+     "method": "POST",
+     "status": 200,
+     "ts": 1796790214.12
+    }
+   ]
+  },
+  "/Report/list": {
+   "count": 1,
+   "samples": [
+    {
+     "evidence_dir": "agent-report-c2-20261209",
+     "method": "GET",
+     "status": 200,
+     "ts": 1796747748.613
+    }
+   ]
+  },
+  "/Report/GetReportSummary": {
+   "count": 2,
+   "samples": [
+    {
+     "evidence_dir": "agent-report-c2-20261209",
+     "method": "GET",
+     "status": 200,
+     "ts": 1796747748.639
+    }
+   ]
+  },
+  "/Member/DeleteMember": {
+   "count": 1,
+   "samples": [
+    {
+     "evidence_dir": "member11-delete-restore-20261209",
+     "method": "POST",
+     "status": 404,
+     "ts": 1796748546.382
+    }
+   ]
+  }
+ }
+}

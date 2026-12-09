@@ -1,0 +1,42 @@
+{
+  "Data": {
+  "SettingSellData": [
+    {
+      "MarketCategoryId": 13001,
+      "SettingValue": 0,
+      "SellType": 1
+    },
+    {
+      "MarketCategoryId": 13002,
+      "SettingValue": 0,
+      "SellType": 1
+    },
+    {
+      "MarketCategoryId": 13010,
+      "SettingValue": 0,
+      "SellType": 1
+    },
+    {
+      "MarketCategoryId": 13011,
+      "SettingValue": 0,
+      "SellType": 1
+    },
+    {
+      "MarketCategoryId": 13021,
+      "SettingValue": 0,
+      "SellType": 1
+    },
+    {
+      "MarketCategoryId": 13030,
+      "SettingValue": 0,
+      "SellType": 1
+    },
+    {
+      "MarketCategoryId": 13037,
+      "SettingValue": 0,
+      "SellType": 1
+    }
+  ]
+},
+  "Status": 1
+}

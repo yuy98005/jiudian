@@ -1,0 +1,1291 @@
+﻿<div name="module" id="account_basic" use="Account/account_basic" class="account-basic m5">
+    <div class="mb10 mt10">
+        <a href="javascript:void(0);" class="btn fn-account-history-back">返回</a>
+    </div>
+    {{if Param.type != "add" && Param.MemberLevel != 1}}
+    <div class="tab">
+        <span class="item active">基本信息</span>
+        <span class="item fn-go-returnwater">退水设定</span>
+    </div>
+    {{/if}}
+    <form autocomplete="off" id="form_parent">
+        {{if Param.type != "add"}}
+        <input type="hidden" name="MemberId" value="{{Param.memberid}}" />
+        {{/if}}
+        <input type="hidden" name="MemberLevel" value="{{Param.MemberLevel}}" />
+        <input type="hidden" name="ParentId" id="ParentId" value="{{Param.parent_id || 0}}" />
+        <input type="hidden" name="GameId" value="{{Param.gameid}}" />
+        {{if Param.MemberLevel >= 2 && Param.type != "add" || Param.MemberLevel >= 3 && Param.type == "add"}}
+        <input type="hidden" name="MoneyType" value="{{Data.MoneyType}}" />
+        {{/if}}
+        <table class="t-1">
+            <thead>
+                <tr class="bg1">
+                    <td colspan="2" style="text-align:left;">{{Param.type == "add" ? "新建" : Privileges.AccountUpdate && (Level != 0 || Param.MemberLevel == 1) ? "修改" : "查看"}}：{{if Param.MemberLevel == 11 && Param.parent_level != 10}}<span class="bold">直属会员</span>{{else}}{{Param.MemberLevel | format_level_name}}{{/if}} {{if Param.type == "add" && Param.parent_level > Level}}，上级账号：<span class="bold">{{Data.Account || ""}}</span>({{Param.parent_level | format_level_name}}){{/if}}</td>
+                </tr>
+            </thead>
+            <tbody id="form_data">
+                <tr>
+                    <td class="name" width="220">
+                        账号：
+                    </td>
+                    <td>
+                        {{if Param.type == "add"}}
+                        <input type="text" name="Account" required maxlength="12" />
+                        {{else}}
+                        {{Data.Account}}
+                        {{/if}}
+                    </td>
+                </tr>
+                <tr>
+                    <td class="name">
+                        名称：
+                    </td>
+                    <td>
+                        {{if Privileges.AccountUpdate && (Level != 0 || Param.MemberLevel == 1)}}
+                        <input type="text" name="Nickname" {{if Param.type != "add"}} value="{{Data.Nickname}}" {{/if}} required maxlength="16" />
+                        {{else}}
+                        {{Data.Nickname}}
+                        {{/if}}
+                    </td>
+                </tr>
+                {{if Level == 0 && Param.MemberLevel == 1}}
+                <tr>
+                    <td class="name">
+                        备注：
+                    </td>
+                    <td>
+                        {{if Privileges.AccountUpdate}}
+                        <input type="text" name="AccountMemo" {{if Param.type != "add"}} value="{{Data.AccountMemo}}" {{/if}} maxlength="60" />
+                        {{else}}
+                        {{Data.AccountMemo}}
+                        {{/if}}
+                    </td>
+                </tr>
+                {{/if}}
+                {{if Privileges.AccountUpdate && (Level != 0 || Param.MemberLevel == 1)}}
+                <tr>
+                    <td class="name">
+                        密码：
+                    </td>
+                    <td>
+                        <input type="password" name="LoginPwd" id="LoginPwd" maxlength="12" {{if Param.type == "add"}} required {{else}} placeholder="不修改请留空" {{/if}} />
+                    </td>
+                </tr>
+                <tr>
+                    <td class="name">
+                        确认密码：
+                    </td>
+                    <td>
+                        <input type="password" name="AgainLoginPwd" equalTo="#LoginPwd" maxlength="12" {{if Param.type == "add"}} required {{else}} placeholder="不修改请留空" {{/if}} />
+                    </td>
+                </tr>
+                {{/if}}
+                {{if Param.MemberLevel == 1}}
+                {{if Param.type == "add"}}
+                <tr>
+                    <td class="name">
+                        水位设置模式：
+                    </td>
+                    <td>
+                        <label class="mr20">
+                            <input type="radio" name="OddsType" value="1" checked="checked" />参考总控赔率
+                        </label>
+                        <label>
+                            <input type="radio" name="OddsType" value="0" />公司独立赔率
+                        </label>
+                    </td>
+                </tr>
+                {{/if}}
+                <tr>
+                    <td class="name">
+                        固定占成比例：
+                    </td>
+                    <td>
+                        <table>
+                            <thead>
+                                <tr class="bg3">
+                                    <td></td>
+                                    {{each Data.BalanceGroupSetting as item i}}
+                                    <td>
+                                        {{item.BalanceGroupName}}
+                                    </td>
+                                    {{/each}}
+                                    {{each Data.CompetitionSetting as item i}}
+                                    <td>
+                                        {{item.BalanceGroupName}}
+                                    </td>
+                                    {{/each}}
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>占成</td>
+                                    {{each Data.BalanceGroupSetting as item i}}
+                                    <td>
+                                        {{if Privileges.AccountUpdate}}
+                                        <input id="FixateHoldRate_{{item.BalanceGroup}}" type="number" class="w60 selectExpand FixateHoldRate" index="{{i}}" BalanceGroup="{{item.BalanceGroup}}" name="FixateHoldRate" value="{{Param.type == "add" ? 0 : item.FixateHoldRate}}" required digits="true" min="0" max="{{item.FixateHoldRateLimit}}" start="0" end="{{item.FixateHoldRateLimit}}" maxlimit="{{item.MaxFixateHoldRate}}" />
+                                        {{else}}
+                                        {{item.FixateHoldRate}}
+                                        {{/if}}
+                                        % {{if Param.type != "add"}}{{if item.IsFixateHoldRateChanged}}<br />(将于隔日生效){{/if}} {{if Data.HoldType == 2}}<br />(未启用){{/if}}{{/if}}
+                                    </td>
+                                    {{/each}}
+                                    {{each Data.CompetitionSetting as item i}}
+                                    <td>
+                                        {{if Privileges.AccountUpdate}}
+                                        <input id="FixateHoldRate_Com_{{item.CompetitionId}}" type="number" class="w60 selectExpand FixateHoldRate" index="{{i}}" CompetitionId="{{item.CompetitionId}}" name="FixateHoldRate" value="{{Param.type == "add" ? 0 : item.FixateHoldRate}}" required digits="true" min="0" max="{{item.FixateHoldRateLimit}}" start="0" end="{{item.FixateHoldRateLimit}}" maxlimit="{{item.MaxFixateHoldRate}}" />
+                                        {{else}}
+                                        {{item.FixateHoldRate}}
+                                        {{/if}}
+                                        % {{if Param.type != "add"}}{{if item.IsFixateHoldRateChanged}}<br />(将于隔日生效){{/if}} {{if Data.HoldType == 2}}<br />(未启用){{/if}}{{/if}}
+                                    </td>
+                                    {{/each}}
+                                </tr>
+                            </tbody>
+                        </table>
+                        {{if Param.type != "add"}}<span class="red ml20" style="vertical-align: middle">注：占成于每日06:30生效</span>{{/if}}
+                    </td>
+                </tr>
+                <tr>
+                    <td class="name">
+                        后台占成比例：
+                    </td>
+                    <td>
+                        <table>
+                            <thead>
+                                <tr class="bg3">
+                                    <td></td>
+                                    {{each Data.BalanceGroupSetting as item i}}
+                                    <td>
+                                        {{item.BalanceGroupName}}
+                                    </td>
+                                    {{/each}}
+                                    {{each Data.CompetitionSetting as item i}}
+                                    <td>
+                                        {{item.BalanceGroupName}}
+                                    </td>
+                                    {{/each}}
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>占成</td>
+                                    {{each Data.BalanceGroupSetting as item i}}
+                                    <td>
+                                        {{if Privileges.AccountUpdate}}
+                                        <input id="BackendHoldRate_{{item.BalanceGroup}}" type="number" class="w60 selectExpand BackendHoldRate" name="BackendHoldRate" value="{{Param.type == "add" ? 0 : item.BackendHoldRate}}" required digits="true" min="0" max="100" start="0" end="100" />
+                                        {{else}}
+                                        {{item.BackendHoldRate}}
+                                        {{/if}}
+                                        % {{if Param.type != "add"}}{{if item.IsBackendHoldRateChanged}}<br />(将于隔日生效){{/if}} {{if Data.HoldType == 1}}<br />(未启用){{/if}}{{/if}}
+                                    </td>
+                                    {{/each}}
+                                    {{each Data.CompetitionSetting as item i}}
+                                    <td>
+                                        {{if Privileges.AccountUpdate}}
+                                        <input id="BackendHoldRate_Com_{{item.CompetitionId}}" type="number" class="w60 selectExpand BackendHoldRate" name="BackendHoldRate" value="{{Param.type == "add" ? 0 : item.BackendHoldRate}}" required digits="true" min="0" max="100" start="0" end="100" />
+                                        {{else}}
+                                        {{item.BackendHoldRate}}
+                                        {{/if}}
+                                        % {{if Param.type != "add"}}{{if item.IsBackendHoldRateChanged}}<br />(将于隔日生效){{/if}} {{if Data.HoldType == 1}}<br />(未启用){{/if}}{{/if}}
+                                    </td>
+                                    {{/each}}
+                                </tr>
+                            </tbody>
+                        </table>
+                        {{if Param.type != "add"}}<span class="red ml20">注：占成于每日06:30生效</span>{{/if}}
+                    </td>
+                </tr>
+                <tr>
+                    <td class="name">
+                        跨盘占成比例：
+                    </td>
+                    <td>
+                        <table>
+                            <thead>
+                                <tr class="bg3">
+                                    <td></td>
+                                    {{each Data.BalanceGroupSetting as item i}}
+                                    <td>
+                                        {{item.BalanceGroupName}}
+                                    </td>
+                                    {{/each}}
+                                    {{each Data.CompetitionSetting as item i}}
+                                    <td>
+                                        {{item.BalanceGroupName}}
+                                    </td>
+                                    {{/each}}
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>占成</td>
+                                    {{each Data.BalanceGroupSetting as item i}}
+                                    <td>
+                                        {{if Privileges.AccountUpdate}}
+                                        <input id="BackendCrossHoldRate_{{item.BalanceGroup}}" type="number" class="w60 selectExpand BackendCrossHoldRate" name="BackendCrossHoldRate" value="{{Param.type == "add" ? 0 : item.BackendCrossHoldRate}}" required digits="true" min="0" max="100" start="0" end="100" {{if item.BalanceGroup != 2 && item.BalanceGroup != 3 && item.BalanceGroup != 8}} disabled="disabled" {{/if}} />
+                                        {{else}}
+                                        {{item.BackendCrossHoldRate}}
+                                        {{/if}}
+                                        % {{if Param.type != "add"}}{{if item.IsBackendCrossHoldRateChanged}}<br />(将于隔日生效){{/if}}{{/if}}
+                                    </td>
+                                    {{/each}}
+                                    {{each Data.CompetitionSetting as item i}}
+                                    <td>
+                                        {{if Privileges.AccountUpdate}}
+                                        <input id="BackendCrossHoldRate_Com_{{item.CompetitionId}}" type="number" class="w60 selectExpand BackendCrossHoldRate" name="BackendCrossHoldRate" value="{{Param.type == "add" ? 0 : item.BackendCrossHoldRate}}" required digits="true" min="0" max="100" start="0" end="100" disabled="disabled" />
+                                        {{else}}
+                                        {{item.BackendCrossHoldRate}}
+                                        {{/if}}
+                                        % {{if Param.type != "add"}}{{if item.IsBackendCrossHoldRateChanged}}<br />(将于隔日生效){{/if}}{{/if}}
+                                    </td>
+                                    {{/each}}
+                                </tr>
+                            </tbody>
+                        </table>
+                        {{if Param.type != "add"}}<span class="red ml20">注：占成于每日06:30生效</span>{{/if}}
+                    </td>
+                </tr>
+                <tr>
+                    <td class="name">
+                        公司最低占成比例：
+                    </td>
+                    <td>
+                        <table>
+                            <thead>
+                                <tr class="bg3">
+                                    <td></td>
+                                    {{each Data.BalanceGroupSetting as item i}}
+                                    <td>
+                                        {{item.BalanceGroupName}}
+                                    </td>
+                                    {{/each}}
+                                    {{each Data.CompetitionSetting as item i}}
+                                    <td>
+                                        {{item.BalanceGroupName}}
+                                    </td>
+                                    {{/each}}
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>占成</td>
+                                    {{each Data.BalanceGroupSetting as item i}}
+                                    <td>
+                                        {{if Privileges.AccountUpdate}}
+                                        <input id="CompanyHoldRate_{{item.BalanceGroup}}" type="number" class="w60 selectExpand CompanyHoldRate" BalanceGroup="{{item.BalanceGroup}}" name="CompanyHoldRate" value="{{Param.type == "add" ? 0 : item.CompanyHoldRate}}" required digits="true" min="0" max="{{item.CompanyHoldRateLimit}}" start="0" end="{{item.CompanyHoldRateLimit}}" />
+                                        {{else}}
+                                        {{item.CompanyHoldRate}}
+                                        {{/if}}
+                                        % {{if Param.type != "add"}}{{if item.IsCompanyHoldRateChanged}}<br />(将于隔日生效){{/if}}{{/if}}
+                                    </td>
+                                    {{/each}}
+                                    {{each Data.CompetitionSetting as item i}}
+                                    <td>
+                                        {{if Privileges.AccountUpdate}}
+                                        <input id="CompanyHoldRate_Com_{{item.CompetitionId}}" type="number" class="w60 selectExpand CompanyHoldRate" CompetitionId="{{item.CompetitionId}}" name="CompanyHoldRate" value="{{Param.type == "add" ? 0 : item.CompanyHoldRate}}" required digits="true" min="0" max="{{item.CompanyHoldRateLimit}}" start="0" end="{{item.CompanyHoldRateLimit}}" />
+                                        {{else}}
+                                        {{item.CompanyHoldRate}}
+                                        {{/if}}
+                                        % {{if Param.type != "add"}}{{if item.IsCompanyHoldRateChanged}}<br />(将于隔日生效){{/if}}{{/if}}
+                                    </td>
+                                    {{/each}}
+                                </tr>
+                            </tbody>
+                        </table>
+                        {{if Param.type != "add"}}<span class="red ml20">注：占成于每日06:30生效</span>{{/if}}
+                    </td>
+                </tr>
+                <tr {{if !Data.IsSupportCompanyOuterSell}} style="display:none;" {{/if}}>
+                    <td class="name">
+                        是否允许外调补货{{if Data.CompetitionSetting}}(不包含对战游戏){{/if}}：
+                    </td>
+                    <td>
+                        {{if Privileges.AccountUpdate}}
+                        <label>
+                            <input type="radio" name="IsAllowOuterSell" value="1" {{if Param.type == "add" || Data.IsAllowOuterSell}} checked="checked" {{/if}} />允许
+                        </label>
+                        <label>
+                            <input type="radio" name="IsAllowOuterSell" value="0" {{if !Data.IsAllowOuterSell}} checked="checked" {{/if}} />不允许
+                        </label>
+                        {{else}}
+                        {{if Data.IsAllowOuterSell}}允许{{else}}不允许{{/if}}
+                        {{/if}}
+                        {{if Param.type != "add"}}{{if Data.IsAllowOuterSellChanged}}(将于隔日生效){{/if}}{{/if}}
+                        {{if Param.type != "add"}}<span class="red ml20">注：于每日06:30生效</span>{{/if}}
+                    </td>
+                </tr>
+                <tr {{if !Data.IsSupportViewBackendSummaryReport}} style="display:none;" {{/if}}>
+                    <td class="name">
+                        查看总控报表汇总：
+                    </td>
+                    <td>
+                        {{if Privileges.AccountUpdate}}
+                        <label>
+                            <input type="radio" name="IsAllowBackendReport" value="1" {{if Param.type== "add" || Data.IsAllowBackendReport}} checked="checked" {{/if}} />允许
+                        </label>
+                        <label>
+                            <input type="radio" name="IsAllowBackendReport" value="0" {{if !Data.IsAllowBackendReport}} checked="checked" {{/if}} />不允许
+                        </label>
+                        {{else}}
+                        {{if Data.IsAllowBackendReport}}允许{{else}}不允许{{/if}}
+                        {{/if}}
+                    </td>
+                </tr>
+                <tr {{if !Data.IsSupportViewBackendDetailReport}} style="display:none;" {{/if}}>
+                    <td class="name">
+                        查看总控报表明细：
+                    </td>
+                    <td>
+                        {{if Privileges.AccountUpdate}}
+                        <label>
+                            <input type="radio" name="IsAllowBackendReportDetail" value="1" {{if Param.type== "add" || Data.IsAllowBackendReportDetail}} checked="checked" {{/if}} />允许
+                        </label>
+                        <label>
+                            <input type="radio" name="IsAllowBackendReportDetail" value="0" {{if !Data.IsAllowBackendReportDetail}} checked="checked" {{/if}} />不允许
+                        </label>
+                        {{else}}
+                        {{if Data.IsAllowBackendReportDetail}}允许{{else}}不允许{{/if}}
+                        {{/if}}
+                    </td>
+                </tr>
+                <tr {{if !Data.CompetitionSetting}} style="display:none;" {{/if}}>
+                    <td class="name">
+                        公司+中间商最低占成：<br />(对战游戏限定)
+                    </td>
+                    <td>
+                        {{if Privileges.AccountUpdate}}
+                        <input id="CompanyMinHoldRate" type="number" class="w60 selectExpand CompanyMinHoldRate" name="CompanyMinHoldRate" value="{{Param.type == "add" ? 0 : Data.CompanyMinHoldRate}}" required digits="true" min="{{Data.CompanyMinHoldRateBegin}}" max="{{Data.CompanyMinHoldRateLimit}}" start="{{Data.CompanyMinHoldRateBegin}}" end="{{Data.CompanyMinHoldRateLimit}}" />
+                        {{else}}
+                        {{Data.CompanyMinHoldRate}}
+                        {{/if}}
+                        %
+                    </td>
+                </tr>
+                <tr id="trIsCanUpdateOddsSetting" {{if Param.type === "add" || Data.OddsType !== 0}} style="display: none;" {{/if}}>
+                    <td class="name">
+                        是否允许修改水位设置：
+                    </td>
+                    <td>
+                        <table>
+                            <thead>
+                                <tr class="bg3">
+                                    {{each Data.BalanceGroupSetting as item i}}
+                                    <td>
+                                        {{item.BalanceGroupName}}
+                                    </td>
+                                    {{/each}}
+                                    {{each Data.CompetitionSetting as item i}}
+                                    <td style="display: none;">
+                                        {{item.BalanceGroupName}}
+                                    </td>
+                                    {{/each}}
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    {{each Data.BalanceGroupSetting as item i}}
+                                    <td>
+                                        {{if Privileges.AccountUpdate}}
+                                        {{if item.BalanceGroup==5 || item.BalanceGroup==6}}
+                                        <label><input type="radio" name="IsCanUpdateOddsSetting_{{item.BalanceGroup}}" value="1" checked="checked" disabled />允许</label>
+                                        <label><input type="radio" name="IsCanUpdateOddsSetting_{{item.BalanceGroup}}" value="0" disabled />不允许</label>
+                                        {{else}}
+                                        <label><input type="radio" name="IsCanUpdateOddsSetting_{{item.BalanceGroup}}" value="1" {{if (Param.type === "add" && item.BalanceGroup === 1) || item.IsCanUpdateOddsSetting}} checked="checked" {{/if}} />允许</label>
+                                        <label><input type="radio" name="IsCanUpdateOddsSetting_{{item.BalanceGroup}}" value="0" {{if (Param.type !== "add" || item.BalanceGroup !== 1) && !item.IsCanUpdateOddsSetting}} checked="checked" {{/if}} />不允许</label>
+                                        {{/if}}
+                                        {{else}}
+                                        {{if item.IsCanUpdateOddsSetting}}允许{{else}}不允许{{/if}}
+                                        {{/if}}
+                                    </td>
+                                    {{/each}}
+                                    {{each Data.CompetitionSetting as item i}}
+                                    <td style="display: none;">
+                                        {{if Privileges.AccountUpdate}}
+                                        <label><input type="radio" name="IsCanUpdateOddsSetting_Com_{{item.CompetitionId}}" value="1" {{if Param.type === "add" || item.IsCanUpdateOddsSetting}} checked="checked" {{/if}} />允许</label>
+                                        <label><input type="radio" name="IsCanUpdateOddsSetting_Com_{{item.CompetitionId}}" value="0" {{if Param.type !== "add" && !item.IsCanUpdateOddsSetting}} checked="checked" {{/if}} />不允许</label>
+                                        {{else}}
+                                        {{if item.IsCanUpdateOddsSetting}}允许{{else}}不允许{{/if}}
+                                        {{/if}}
+                                    </td>
+                                    {{/each}}
+                                </tr>
+                            </tbody>
+                        </table>
+                    </td>
+                </tr>
+                {{if Data.GameSetting && Data.GameSetting.length}}
+                <tr id="credit">
+                    <td class="name">
+                        七星相关游戏退水模式：
+                    </td>
+                    <td>
+                        <table style="width:500px">
+                            <tbody>
+                                {{each Data.GameSetting as item i}}
+                                <tr>
+                                    <td class="name">{{item.GameName}}</td>
+                                    <td>
+                                        <input type="hidden" name="WaterModeGameId_{{i}}" value="{{item.GameId}}" />
+                                        {{if Param.type === "add" || item.WaterMode === 1}}<label><input type="radio" name="WaterMode_{{i}}" value="1" {{if item.WaterMode === 1}} checked="checked" {{/if}} />赔率差换水</label>{{/if}}
+                                        {{if Param.type === "add" || item.WaterMode === 2}}<label><input type="radio" name="WaterMode_{{i}}" value="2" {{if item.WaterMode === 2}} checked="checked" {{/if}} />直接退水</label>{{/if}}
+                                        {{if Param.type != "add" && Data.IsWaterModeChanged}}(将于下期生效){{/if}}
+                                    </td>
+                                </tr>
+                                {{/each}}
+                            </tbody>
+                        </table>
+                    </td>
+                </tr>
+                {{/if}}
+                {{else}}
+                <tr {{if !Data.IsSupportMultipleBet}} style="display:none;" {{/if}}>
+                    <td class="name" style="padding: 0 0 0 0;">
+                        <div style="padding: 10px 0px 5px 10px;">倍数投注：</div>
+                        {{var isMultipleBetWarningShow = false;}}
+                        {{each Data.BalanceGroupSetting as item i}}
+                        {{if !isMultipleBetWarningShow && (item.BalanceGroup == 2 || item.BalanceGroup == 3 || item.BalanceGroup == 8) }}
+                        {{isMultipleBetWarningShow = true;}}
+                        <div style="width: 100%; background-color: rgb(254, 207, 206); color: rgb(251, 36, 53); height: 25px; line-height: 25px; box-sizing: border-box; font-weight: bolder; padding: 0px 10px; ">敬请注意：六合相关游戏不支持</div>
+                        {{/if}}
+                        {{/each}}
+                    </td>
+                    <td>
+                        {{if (Param.type == "add" && !Data.IsMultipleBet) || (Param.type != "add" && !Data.ParentIsMultipleBet)}}
+                        不允许
+                        {{else}}
+                        {{if Privileges.AccountUpdate && Level != 0}}
+                        <input type="hidden" name="ParentIsMultipleBet" value="1" />
+                        <label>
+                            <input type="radio" name="IsMultipleBet" value="1" {{if Data.IsMultipleBet}} checked="checked" {{/if}} />允许
+                        </label>
+                        <label>
+                            <input type="radio" name="IsMultipleBet" value="0" {{if !Data.IsMultipleBet}} checked="checked" {{/if}} />不允许
+                        </label>
+                        {{else}}
+                        {{Data.IsMultipleBet ? "允许" : "不允许"}}
+                        {{/if}}
+                        {{/if}}
+                    </td>
+                </tr>
+                {{if Param.MemberLevel == 11}}
+                <tr>
+                    <td class="name" style="position:relative;">
+                        对此会员的实际占成数
+                        <div class="newhold-content">敬请注意：[新占成] 将于下期生效</div>
+                    </td>
+                    <td>
+                        <table>
+                            <thead>
+                                <tr class="bg3">
+                                    <td></td>
+                                    {{each Data.BalanceGroupSetting as item i}}
+                                    {{if item.BalanceGroup != 7}}
+                                    <td>
+                                        {{item.BalanceGroupName}}
+                                    </td>
+                                    {{/if}}
+                                    {{/each}}
+                                    {{each Data.CompetitionSetting as item i}}
+                                    <td>
+                                        {{item.BalanceGroupName}}
+                                    </td>
+                                    {{/each}}
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>占成</td>
+                                    {{each Data.BalanceGroupSetting as item i}}
+                                    {{if item.BalanceGroup != 7}}
+                                    <td>
+                                        {{if Privileges.AccountUpdate && Level != 0}}
+                                        <input id="ParentHoldRateQuick_{{item.BalanceGroup}}" type="number" class="w60 selectExpand ParentHoldRateQuick" index="{{i}}" BalanceGroup="{{item.BalanceGroup}}" name="ParentHoldRateQuick" value="{{Param.type == "add" ? 0 : item.ParentHoldRateQuick}}" required digits="true" min="0" max="{{item.ParentHoldRateQuickLimit}}" start="0" end="{{item.ParentHoldRateQuickLimit}}" /> %
+                                        {{else}}
+                                        {{item.ParentHoldRateQuick}} %
+                                        {{/if}}
+                                    </td>
+                                    {{/if}}
+                                    {{/each}}
+                                    {{each Data.CompetitionSetting as item i}}
+                                    <td>
+                                        {{if Privileges.AccountUpdate && Level != 0}}
+                                        <input id="ParentHoldRateQuick_{{item.BalanceGroup}}" type="number" class="w60 selectExpand ParentHoldRateQuick" index="{{i}}" BalanceGroup="{{item.BalanceGroup}}" name="ParentHoldRateQuick" value="{{Param.type == "add" ? 0 : item.ParentHoldRate}}" required digits="true" min="0" max="{{item.ParentHoldRateLimit}}" start="0" end="{{item.ParentHoldRateLimit}}" /> %
+                                        {{else}}
+                                        {{item.ParentHoldRate}} %
+                                        {{/if}}
+                                    </td>
+                                    {{/each}}
+                                </tr>
+                            </tbody>
+                        </table>
+                        {{if Data.GameSetting && Data.GameSetting.length}}
+                        <span class="ml20" style="vertical-align: middle">
+                            七星相关游戏：对此会员的实际占成数新增说明：（设置占成，需要在“系统设置”中添加<span class="red">拦货金额</span>才生效）。<span class="red">提示</span>:如果庄家先吃满,则不以所设成数来分配,以实际分配到拦货中金额为准。
+                        </span>
+                        {{/if}}
+                    </td>
+                </tr>
+                {{else}}
+                <tr>
+                    <td class="name" style="position:relative;">
+                        本级及下级占成权限总和
+                        <div class="newhold-content">敬请注意：[新占成] 将于下期生效</div>
+                    </td>
+                    <td>
+                        <table>
+                            <thead>
+                                <tr class="bg3">
+                                    <td></td>
+                                    {{each Data.BalanceGroupSetting as item i}}
+                                    {{if item.BalanceGroup != 7}}
+                                    <td>
+                                        {{item.BalanceGroupName}}
+                                    </td>
+                                    {{/if}}
+                                    {{/each}}
+                                    {{each Data.CompetitionSetting as item i}}
+                                    <td>
+                                        {{item.BalanceGroupName}}
+                                    </td>
+                                    {{/each}}
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>占成</td>
+                                    {{each Data.BalanceGroupSetting as item i}}
+                                    {{if item.BalanceGroup != 7}}
+                                    <td>
+                                        {{if Privileges.AccountUpdate && Level != 0}}
+                                        <input id="TotalHoldRate_{{item.BalanceGroup}}" type="number" class="w60 selectExpand TotalHoldRate" index="{{i}}" BalanceGroup="{{item.BalanceGroup}}" name="TotalHoldRate" value="{{Param.type != "add" ? item.TotalHoldRate : 0}}" required digits="true" min="0" max="{{item.TotalHoldRateLimit}}" start="0" end="{{item.TotalHoldRateLimit}}" /> %
+                                        {{else}}
+                                        {{item.TotalHoldRate}} %
+                                        {{/if}}
+                                    </td>
+                                    {{/if}}
+                                    {{/each}}
+                                    {{each Data.CompetitionSetting as item i}}
+                                    <td>
+                                        {{if Privileges.AccountUpdate && Level != 0}}
+                                        <input id="TotalHoldRate_Com_{{item.CompetitionId}}" type="number" class="w60 selectExpand TotalHoldRate" index="{{Data.BalanceGroupSetting.length - 1 + i}}" BalanceGroup="7" CompetitionId="{{item.CompetitionId}}" name="TotalHoldRate" value="{{Param.type != "add" ? item.TotalHoldRate : 0}}" required digits="true" min="0" max="{{item.TotalHoldRateLimit}}" start="0" end="{{item.TotalHoldRateLimit}}" /> %
+                                        {{else}}
+                                        {{item.TotalHoldRate}} %
+                                        {{/if}}
+                                    </td>
+                                    {{/each}}
+                                </tr>
+                            </tbody>
+                        </table>
+                        {{if Data.GameSetting && Data.GameSetting.length}}
+                        <span class="ml20" style="vertical-align: middle">
+                            七星相关游戏：
+                            {{if Param.MemberLevel == 2}}
+                            本级及下级占成权限总和新增说明：
+                            {{else}}
+                            ({{Param.MemberLevel | format_level_name}})占成新增说明：
+                            {{/if}}
+                            （设置占成，需要在“系统设置”中添加<span class="red">拦货金额</span>才生效）。<span class="red">提示</span>:如果庄家先吃满,则不以所设成数来分配,以实际分配到拦货中金额为准。
+                        </span>
+                        {{/if}}
+                    </td>
+                </tr>
+                {{if Param.MemberLevel == 2}}
+                <tr {{if !Data.CompetitionSetting}} style="display:none;" {{/if}}>
+                    <td class="name" style="position:relative;">
+                        公司拦截占成<br />(对战游戏限定)<br /><br /><br />
+                        <div class="newhold-content">敬请注意：[新占成] 将于下期生效</div>
+                    </td>
+                    <td>
+                        <table>
+                            <thead>
+                                <tr class="bg3">
+                                    <td></td>
+                                    {{each Data.CompetitionSetting as item i}}
+                                    <td>
+                                        {{item.BalanceGroupName}}
+                                    </td>
+                                    {{/each}}
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>占成</td>
+                                    {{each Data.CompetitionSetting as item i}}
+                                    <td>
+                                        {{if Privileges.AccountUpdate && Level != 0}}
+                                        <input id="ParentHoldRate_Com_{{item.CompetitionId}}" type="number" class="w60 selectExpand ParentHoldRate" index="{{i}}" CompetitionId="{{item.CompetitionId}}" name="ParentHoldRate" value="{{item.ParentHoldRate}}" required digits="true" min="{{item.ParentHoldRateMinLimit}}" max="{{item.ParentHoldRateLimit}}" start="{{item.ParentHoldRateMinLimit}}" end="{{item.ParentHoldRateLimit}}" limit="{{item.ParentHoldRateLimit}}" /> %
+                                        {{else}}
+                                        {{item.ParentHoldRate}} %
+                                        {{/if}}
+                                    </td>
+                                    {{/each}}
+                                </tr>
+                            </tbody>
+                        </table>
+                    </td>
+                </tr>
+                {{/if}}
+                {{/if}}
+
+                {{if Param.MemberLevel == 2}}
+                {{if Param.type == "add"}}
+                <tr>
+                    <td class="name">
+                        资金模式：
+                    </td>
+                    <td>
+                        <label>
+                            <input type="radio" name="MoneyType" value="1" checked="checked" />信用模式
+                        </label>
+                        <label>
+                            <input type="radio" name="MoneyType" value="2" />现金模式
+                        </label>
+                    </td>
+                </tr>
+                {{/if}}
+                <tr class="tr-money {{if Data.MoneyType == 1 || Data.MoneyType == null}}hide{{/if}}">
+                    <td class="name">是否可跨层级存取现金</td>
+                    <td>
+                        {{if Privileges.AccountUpdate && Level != 0}}
+                        <label>
+                            <input type="radio" name="IsOverLevelSaveDraw" value="true" required {{if Data.IsOverLevelSaveDraw}} checked="checked" {{/if}} />允许
+                        </label>
+                        <label>
+                            <input type="radio" name="IsOverLevelSaveDraw" value="false" required {{if !Data.IsOverLevelSaveDraw}} checked="checked" {{/if}} />不允许
+                        </label>
+                        {{else}}
+                        {{Data.IsOverLevelSaveDraw ? "允许" : "不允许"}}
+                        {{/if}}
+                    </td>
+                </tr>
+                {{if Data.IsEnableSell}}
+                <tr {{if !Data.IsSupportMiddleSell}} style="display:none;" {{/if}}>
+                    <td class="name">{{Param.MemberLevel | format_level_name}}补货</td>
+                    <td>
+                        {{if Privileges.AccountUpdate && Level != 0}}
+                        <input type="hidden" name="ParentIsAllowSell" value="1" />
+                        <label>
+                            <input type="radio" name="IsAllowSell" value="1" {{if Data.IsAllowSell}} checked="checked" {{/if}} />允许
+                        </label>
+                        <label>
+                            <input type="radio" name="IsAllowSell" value="0" {{if !Data.IsAllowSell}} checked="checked" {{/if}} />不允许
+                        </label>
+                        {{if Data.IsSupportMiddleSellDetail}}
+                        <label class="labelIsAllowSellDetail" {{if !Data.IsAllowSell}} style="display:none;" {{/if}}>
+                            <input type="checkbox" name="IsAllowSellDetail" value="1" {{if Data.IsAllowSellDetail}} checked="checked" {{/if}} />补货明细
+                        </label>
+                        {{/if}}
+                        {{else}}
+                        {{Data.IsAllowSell ? "允许" : "不允许"}}
+                        {{if Data.IsSupportMiddleSellDetail}}
+                        {{Data.IsAllowSellDetail ? "(启用补货明细)" : ""}}
+                        {{/if}}
+                        {{/if}}
+                    </td>
+                </tr>
+                {{/if}}
+                <tr {{if !Data.IsSupportViewSummaryReport}} style="display:none;" {{/if}}>
+                    <td class="name">
+                        查看后台报表汇总
+                    </td>
+                    <td>
+                        {{if Privileges.AccountUpdate && Level != 0}}
+                        <label>
+                            <input type="radio" name="IsViewSummaryReport" value="1" {{if Data.IsViewSummaryReport}} checked="checked" {{/if}} />允许
+                        </label>
+                        <label>
+                            <input type="radio" name="IsViewSummaryReport" value="0" {{if !Data.IsViewSummaryReport}} checked="checked" {{/if}} />不允许
+                        </label>
+                        {{else}}
+                        {{Data.IsViewSummaryReport ? "允许" : "不允许"}}
+                        {{/if}}
+                    </td>
+                </tr>
+                <tr {{if !Data.IsSupportViewDetailReport}} style="display:none;" {{/if}}>
+                    <td class="name">
+                        查看后台报表明细
+                    </td>
+                    <td>
+                        {{if Privileges.AccountUpdate && Level != 0}}
+                        <label>
+                            <input type="radio" name="IsViewDetailReport" value="1" {{if Data.IsViewDetailReport}} checked="checked" {{/if}} />允许
+                        </label>
+                        <label>
+                            <input type="radio" name="IsViewDetailReport" value="0" {{if !Data.IsViewDetailReport}} checked="checked" {{/if}} />不允许
+                        </label>
+                        {{else}}
+                        {{Data.IsViewDetailReport ? "允许" : "不允许"}}
+                        {{/if}}
+                    </td>
+                </tr>
+                <tr>
+                    <td class="name">剩余占成{{if Data.CompetitionSetting}}(不包含对战游戏){{/if}}</td>
+                    <td>
+                        {{if Privileges.AccountUpdate && Level != 0}}
+                        <label>
+                            <input type="radio" name="IsCompanyHoldLeft" value="1" {{if Data.IsCompanyHoldLeft}} checked="checked" {{/if}} />公司
+                        </label>
+                        <label>
+                            <input type="radio" name="IsCompanyHoldLeft" value="0" {{if !Data.IsCompanyHoldLeft}} checked="checked" {{/if}} />{{2 | format_level_name}}
+                        </label>
+                        {{else}}
+                        {{Data.IsCompanyHoldLeft ? "公司" : "一级代理"}}
+                        {{/if}}
+                    </td>
+                </tr>
+                <tr {{if !Data.IsSupportLv1InterceptHold}} style="display:none;" {{/if}}>
+                    <td class="name">
+                        ({{Param.MemberLevel | format_level_name}})拦截占成
+                    </td>
+                    <td>
+                        {{if Privileges.AccountUpdate && Level != 0}}
+                        <label>
+                            <input type="radio" name="IsInterceptHold" value="1" {{if Data.IsInterceptHold}} checked="checked" {{/if}} />允许
+                        </label>
+                        <label>
+                            <input type="radio" name="IsInterceptHold" value="0" {{if !Data.IsInterceptHold}} checked="checked" {{/if}} />不允许
+                        </label>
+                        {{else}}
+                        {{Data.IsInterceptHold ? "允许" : "不允许"}}
+                        {{/if}}
+                    </td>
+                </tr>
+
+                {{if Data.IsEnableLv1AdjustOdds}}
+                <tr {{if !Data.IsSupportLv1AdjustOdds}} style="display:none;" {{/if}}>
+                    <td class="name">
+                        是否允许调控赔率
+                    </td>
+                    <td>
+                        {{if Privileges.AccountUpdate && Level != 0}}
+                        <input type="hidden" name="IsEnableLv1AdjustOdds" value="1" />
+                        <label>
+                            <input type="radio" name="IsAllowAdjustOdds" value="1" {{if Data.IsAllowAdjustOdds}} checked="checked" {{/if}} />允许
+                        </label>
+                        <label>
+                            <input type="radio" name="IsAllowAdjustOdds" value="0" {{if !Data.IsAllowAdjustOdds}} checked="checked" {{/if}} />不允许
+                        </label>
+                        {{else}}
+                        {{Data.IsAllowAdjustOdds ? "允许" : "不允许"}}
+                        {{/if}}
+                    </td>
+                </tr>
+                <tr {{if !Data.IsSupportLv1AutoReduceOdds}} style="display:none;" {{/if}}>
+                    <td class="name">
+                        是否允许自动降赔
+                    </td>
+                    <td>
+                        {{if Privileges.AccountUpdate && Level != 0}}
+                        <label>
+                            <input type="radio" name="IsAllowAutoReduceOdds" value="1" {{if Data.IsAllowAutoReduceOdds}} checked="checked" {{/if}} />允许
+                        </label>
+                        <label>
+                            <input type="radio" name="IsAllowAutoReduceOdds" value="0" {{if !Data.IsAllowAutoReduceOdds}} checked="checked" {{/if}} />不允许
+                        </label>
+                        <a href="javascript:///;" class="fn-IsAllowAutoReduceOdds-alert">说明</a>
+                        {{else}}
+                        {{Data.IsAllowAutoReduceOdds ? "允许" : "不允许"}}
+                        {{/if}}
+                    </td>
+                </tr>
+                {{/if}}
+
+                {{/if}}
+
+                {{if Param.MemberLevel < 11 && Param.MemberLevel > 2 }}
+                <tr>
+                    <td class="name">({{Param.parent_level | format_level_name}})占成</td>
+                    <td>
+                        <table>
+                            <thead>
+                                <tr class="bg3">
+                                    <td></td>
+                                    {{each Data.BalanceGroupSetting as item i}}
+                                    {{if item.BalanceGroup != 7}}
+                                    <td>
+                                        {{item.BalanceGroupName}}
+                                    </td>
+                                    {{/if}}
+                                    {{/each}}
+                                    {{each Data.CompetitionSetting as item i}}
+                                    <td>
+                                        {{item.BalanceGroupName}}
+                                    </td>
+                                    {{/each}}
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>占成</td>
+                                    {{each Data.BalanceGroupSetting as item i}}
+                                    {{if item.BalanceGroup != 7}}
+                                    <td>
+                                        {{if Privileges.AccountUpdate && Level != 0}}
+                                        <input id="ParentHoldRateQuick_{{item.BalanceGroup}}" type="number" class="w60 selectExpand ParentHoldRateQuick" index="{{i}}" BalanceGroup="{{item.BalanceGroup}}" name="ParentHoldRateQuick" value="{{Param.type == "add" ? 0 : item.ParentHoldRateQuick}}" required digits="true" min="0" max="{{item.ParentHoldRateQuickLimit}}" start="0" end="{{item.ParentHoldRateQuickLimit}}" /> %
+                                        {{else}}
+                                        {{item.ParentHoldRateQuick}} %
+                                        {{/if}}
+                                    </td>
+                                    {{/if}}
+                                    {{/each}}
+                                    {{each Data.CompetitionSetting as item i}}
+                                    <td>
+                                        {{if Privileges.AccountUpdate && Level != 0}}
+                                        <input id="ParentHoldRateQuick_{{item.BalanceGroup}}" type="number" class="w60 selectExpand ParentHoldRateQuick" index="{{Data.BalanceGroupSetting.length - 1 + i}}" BalanceGroup="7" CompetitionId="{{item.CompetitionId}}" name="ParentHoldRateQuick" value="{{Param.type != "add" ? item.ParentHoldRate : 0}}" required digits="true" min="0" max="{{item.ParentHoldRateLimit}}" start="0" end="{{item.ParentHoldRateLimit}}" /> %
+                                        {{else}}
+                                        {{item.ParentHoldRate}} %
+                                        {{/if}}
+                                    </td>
+                                    {{/each}}
+                                </tr>
+                            </tbody>
+                        </table>
+                    </td>
+                </tr>
+                {{if Data.IsEnableSell}}
+                <tr {{if !Data.IsSupportMiddleSell}} style="display:none;" {{/if}}>
+                    <td class="name">{{Param.MemberLevel | format_level_name}}补货</td>
+                    <td>
+                        {{if (Param.type == "add" && !Data.IsAllowSell) || (Param.type != "add" && !Data.ParentIsAllowSell)}}
+                        不允许
+                        {{else}}
+                        {{if Privileges.AccountUpdate && Level != 0}}
+                        <input type="hidden" name="ParentIsAllowSell" value="1" />
+                        <label>
+                            <input type="radio" name="IsAllowSell" value="1" {{if Data.IsAllowSell}} checked="checked" {{/if}} />允许
+                        </label>
+                        <label>
+                            <input type="radio" name="IsAllowSell" value="0" {{if !Data.IsAllowSell}} checked="checked" {{/if}} />不允许
+                        </label>
+                        {{if Data.IsSupportMiddleSellDetail}}
+                        <label class="labelIsAllowSellDetail" {{if !Data.IsAllowSell}} style="display:none;" {{/if}}>
+                            <input type="checkbox" name="IsAllowSellDetail" value="1" {{if Data.IsAllowSellDetail}} checked="checked" {{/if}} />补货明细
+                        </label>
+                        {{/if}}
+                        {{else}}
+                        {{Data.IsAllowSell ? "允许" : "不允许"}}
+                        {{if Data.IsSupportMiddleSellDetail}}
+                        {{Data.IsAllowSellDetail ? "(启用补货明细)" : ""}}
+                        {{/if}}
+                        {{/if}}
+                        {{/if}}
+                    </td>
+                </tr>
+                <tr {{if !Data.IsSupportMiddleSell}} style="display:none;" {{/if}}>
+                    <td class="name">补货是否占成{{if Data.CompetitionSetting}}(不包含对战游戏){{/if}}</td>
+                    <td>
+                        {{if Privileges.AccountUpdate && Level != 0}}
+                        <label>
+                            <input type="radio" name="IsParentHoldSell" value="1" {{if Param.type== "add" || Data.IsParentHoldSell}} checked="checked" {{/if}} />允许
+                        </label>
+                        <label>
+                            <input type="radio" name="IsParentHoldSell" value="0" {{if Param.type !="add" && !Data.IsParentHoldSell}} checked="checked" {{/if}} />不允许
+                        </label>
+                        {{else}}
+                        {{Data.IsParentHoldSell ? "允许" : "不允许"}}
+                        {{/if}}
+                    </td>
+                </tr>
+                {{/if}}
+                {{if Param.MemberLevel == 3 && ((Param.type == "add" && Data.IsInterceptHold) || (Param.type != "add" && Data.ParentIsInterceptHold))}}
+                <tr {{if !Data.IsSupportLv1InterceptHold}} style="display:none;" {{/if}}>
+                    <td class="name">({{2 | format_level_name}})拦截占成</td>
+                    <td>
+                        <input type="hidden" name="ParentIsInterceptHold" value="1" />
+                        <table>
+                            <thead>
+                                <tr class="bg3">
+                                    <td></td>
+                                    {{each Data.BalanceGroupSetting as item i}}
+                                    <td>
+                                        {{item.BalanceGroupName}}
+                                    </td>
+                                    {{/each}}
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>占成</td>
+                                    {{each Data.BalanceGroupSetting as item i}}
+                                    <td>
+                                        {{if Privileges.AccountUpdate && Level != 0}}
+                                        <input id="IsInterceptHoldQuick_{{item.BalanceGroup}}" index="{{i}}" BalanceGroup="{{item.BalanceGroup}}" name="IsInterceptHoldQuick" type="checkbox" />
+                                        <input id="InterceptHoldRateQuick_{{item.BalanceGroup}}" index="{{i}}" BalanceGroup="{{item.BalanceGroup}}" type="number" class="w60 selectExpand InterceptHoldRateQuick" name="InterceptHoldRateQuick" value="{{Param.type == "add" ? 0 : item.InterceptHoldRateQuick}}" required digits="true" min="0" max="{{Param.type == "add" ? 0 : item.TotalHoldRate}}" start="0" end="{{Param.type == "add" ? 0 : item.TotalHoldRate}}" /> %
+                                        {{else}}
+                                        {{item.InterceptHoldRateQuick}} %
+                                        {{/if}}
+                                    </td>
+                                    {{/each}}
+                                </tr>
+                            </tbody>
+                        </table>
+                    </td>
+                </tr>
+                {{/if}}
+                {{/if}}
+
+                {{if Param.MemberLevel < 11 && Param.MemberLevel > 1 && ((Param.type == "add" && Data.IsAllowOddsGap) || (Param.type != "add" && Data.IsParentAllowOddsGap))}}
+                <tr>
+                    <td class="name">
+                        允许赚取赔率差
+                    </td>
+                    <td>
+                        {{if Privileges.AccountUpdate && Level != 0}}
+                        <input type="hidden" name="IsParentAllowOddsGap" value="1" />
+                        <label>
+                            <input type="radio" name="IsAllowOddsGap" value="1" {{if Param.type != "add" && Data.IsAllowOddsGap}} checked="checked" {{/if}} />允许
+                        </label>
+                        <label>
+                            <input type="radio" name="IsAllowOddsGap" value="0" {{if Param.type == "add" || !Data.IsAllowOddsGap}} checked="checked" {{/if}} />不允许
+                        </label>
+                        {{else}}
+                        {{Data.IsAllowOddsGap ? "允许" : "不允许"}}
+                        {{/if}}
+                    </td>
+                </tr>
+                {{/if}}
+                {{if Param.MemberLevel == 2 && Data.IsTradingBackendCompany}}
+                <tr>
+                    <td class="name">
+                        是否开放货量比报表
+                    </td>
+                    <td>
+                        {{if Privileges.AccountUpdate && Level != 0}}
+                        <input type="hidden" name="IsTradingBackendCompany" value="1" />
+                        <label>
+                            <input type="radio" name="IsAllowHoldMoneyDiscountReport" value="1" {{if Param.type != "add" && Data.IsAllowHoldMoneyDiscountReport}} checked="checked" {{/if}} />允许
+                        </label>
+                        <label>
+                            <input type="radio" name="IsAllowHoldMoneyDiscountReport" value="0" {{if Param.type == "add" || !Data.IsAllowHoldMoneyDiscountReport}} checked="checked" {{/if}} />不允许
+                        </label>
+                        {{else}}
+                        {{Data.IsAllowHoldMoneyDiscountReport ? "允许" : "不允许"}}
+                        {{/if}}
+                    </td>
+                </tr>
+                {{/if}}
+
+                {{if !(Data.MoneyType == 2 && ((Param.MemberLevel > 2 && Param.MemberLevel < 11) || (Param.MemberLevel == 2 && !Data.IsEnableMaxLostLimit)))}}
+                <tr id="credit" class="tr-credit">
+                    <td class="name">
+                        额度设置：
+                    </td>
+                    <td>
+                        <table>
+                            <thead>
+                                <tr class="bg3">
+                                    <td></td>
+                                    {{each Data.BalanceGroupSetting as item i}}
+                                    <td>
+                                        {{item.BalanceGroupName}}
+                                        {{if Param.type != "add" && Param.MemberLevel <= 11 && Data.MoneyType == 1 && Privileges.AccountUpdate && Level == 0}}
+                                        <a href="javascript:///" class="btn_recycle_balance" data-balancegroup="{{item.BalanceGroup}}" data-balancegroupname="{{item.BalanceGroupName}}" data-memberid="{{Param.memberid}}">剩余额度回收</a>
+                                        {{/if}}
+                                    </td>
+                                    {{/each}}
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {{if Param.type == "add"}}
+                                <tr class="tr-credit {{if Data.MoneyType == 2}}hide{{/if}}">
+                                    <td class="name">上级信用额度</td>
+                                    {{each Data.BalanceGroupSetting as item i}}
+                                    <td>
+                                        <span class="showChineseDigits inlineblock"> 0 ~ {{item.Balance}}</span>
+                                        <span class="printChineseDigits red w30 inlineblock">{{item.Balance | format_chineseDigits}}</span>
+                                    </td>
+                                    {{/each}}
+                                </tr>
+                                <tr class="tr-credit {{if Data.MoneyType == 2}}hide{{/if}}">
+                                    <td class="name">本级信用额度</td>
+                                    {{each Data.BalanceGroupSetting as item i}}
+                                    <td>
+                                        <input type="text" value="0" name="Amount" id="Amount{{i}}" required integer="true" min="0" max="{{item.Balance}}" maxlength="11" class="w120 showChineseDigits" />
+                                        <span class="printChineseDigits red w30 inlineblock">{{0 | format_chineseDigits}}</span>
+                                    </td>
+                                    {{/each}}
+                                </tr>
+                                {{/if}}
+
+                                {{if Param.type != "add"}}
+                                <tr class="{{if Data.MoneyType == 2}}hide{{/if}}">
+                                    <td class="name">上级信用额度</td>
+                                    {{each Data.BalanceGroupSetting as item i}}
+                                    {{var top = item.ParentBalance + item.Amount}}
+                                    <td>
+                                        <span class="showChineseDigits inlineblock">{{ item.Amount -  item.Balance}} ~ {{top}}</span>
+                                        <span class="printChineseDigits red w30 inlineblock">{{top | format_chineseDigits}}</span>
+                                    </td>
+                                    {{/each}}
+                                </tr>
+                                <tr class="{{if Data.MoneyType == 2}}hide{{/if}}">
+                                    <td class="name">本级信用额度</td>
+                                    {{each Data.BalanceGroupSetting as item i}}
+                                    <td>
+                                        {{if Privileges.AccountUpdate && Level != 0}}
+                                        <input type="text" value="{{item.Amount}}" name="Amount" id="Amount{{i}}" required integer="true" min="{{ item.Amount - item.Balance}}" max="{{item.ParentBalance + item.Amount}}" class="w120 showChineseDigits" />
+                                        {{else}}
+                                        {{item.Amount}}
+                                        {{/if}}
+                                        <span class="printChineseDigits red w30 inlineblock">{{item.Amount | format_chineseDigits}}</span>
+                                    </td>
+                                    {{/each}}
+                                </tr>
+                                {{/if}}
+
+                                {{if Param.MemberLevel == 2}}
+                                {{if Data.IsEnableMaxLostLimit}}
+                                <tr>
+                                    <td class="name">最大亏损初始值</td>
+                                    {{each Data.BalanceGroupSetting as item i}}
+                                    <td>
+                                        {{if Privileges.AccountUpdate && Level != 0}}   <!--min="0"-->
+                                        <input type="text" name="MaxLostMoney" id="MaxLostMoney{{i}}" value="{{item.MaxLostMoney || 0}}" required integer="true" maxlength="11" class="w120 showChineseDigits" />
+                                        {{else}}
+                                        {{item.MaxLostMoney || 0}}
+                                        {{/if}}
+                                        <span class="printChineseDigits red w30 inlineblock">{{item.MaxLostMoney | format_chineseDigits}}</span>
+                                    </td>
+                                    {{/each}}
+                                </tr>
+                                <tr>
+                                    <td class="name">预加亏损值</td>
+                                    {{each Data.BalanceGroupSetting as item i}}
+                                    <td>
+                                        {{if Privileges.AccountUpdate && Level != 0}}
+                                        <input type="text" name="PreAddMaxLose" id="PreAddMaxLose{{i}}" value="{{item.PreAddMaxLose || 0}}" required integer="true" maxlength="11" class="w120 showChineseDigits" />
+                                        {{else}}
+                                        {{item.PreAddMaxLose || 0}}
+                                        {{/if}}
+                                        <span class="printChineseDigits red w30 inlineblock">{{item.PreAddMaxLose | format_chineseDigits}}</span>
+                                    </td>
+                                    {{/each}}
+                                </tr>
+                                {{/if}}
+                                {{else if Param.MemberLevel == 11}}
+                                <tr>
+                                    <td class="name">盈利限制</td>
+                                    {{each Data.BalanceGroupSetting as item i}}
+                                    <td>
+                                        {{if Privileges.AccountUpdate && Level != 0}}
+                                        {{var list = []; list.length = 19}}
+                                        <select name="ProfitLimitRate" id="ProfitLimitRate{{i}}">
+                                            {{each list as _item j}}
+                                            <option value="{{"0.5".mul(j)}}" {{if item.ProfitLimitRate == "0.5".mul(j)}} selected{{/if}}>{{j == 0? "无限制": "0.5".mul(j)}}</option>
+                                            {{/each}}
+                                        </select>倍数
+                                        {{else}}
+                                        {{item.ProfitLimitRate == 0 ? "无限制" : item.ProfitLimitRate + " %"}}
+                                        {{/if}}
+                                    </td>
+                                    {{/each}}
+                                </tr>
+                                {{/if}}
+                            </tbody>
+                        </table>
+                    </td>
+                </tr>
+                {{/if}}
+                {{if Data.MoneyType == 1 && Param.MemberLevel == 11}}
+                <tr id="credit">
+                    <td class="name">
+                        次日信用额度：
+                    </td>
+                    <td>
+                        <table>
+                            <thead>
+                                <tr class="bg3">
+                                    <td></td>
+                                    {{each Data.BalanceGroupSetting as item i}}
+                                    <td>
+                                        {{item.BalanceGroupName}}
+                                    </td>
+                                    {{/each}}
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {{if Param.type == "add"}}
+                                <tr>
+                                    <td class="name">次日信用额度</td>
+                                    {{each Data.BalanceGroupSetting as item i}}
+                                    <td>
+                                        <span class="inlineblock w30"><input type="checkbox" id="IsNextDayAmountEnabled{{i}}" /></span>
+                                        <input type="text" value="0" name="NextDayAmount" id="NextDayAmount{{i}}" required integer="true" min="0" max="{{item.Balance}}" maxlength="11" class="w120 showChineseDigits" />
+                                        <span class="printChineseDigits red w30 inlineblock">{{0 | format_chineseDigits}}</span>
+                                    </td>
+                                    {{/each}}
+                                </tr>
+                                {{/if}}
+                                {{if Param.type != "add"}}
+                                <tr>
+                                    <td class="name">次日信用额度</td>
+                                    {{each Data.BalanceGroupSetting as item i}}
+                                    <td>
+                                        {{if Privileges.AccountUpdate && Level != 0}}
+                                        <span class="inlineblock w30"><input type="checkbox" id="IsNextDayAmountEnabled{{i}}" {{if item.IsNextDayAmountEnabled}} checked="checked" {{/if}} /></span>
+                                        <input type="text" value="{{item.NextDayAmount}}" name="NextDayAmount" id="NextDayAmount{{i}}" required integer="true" min="{{ item.Amount - item.Balance}}" max="{{item.ParentBalance + item.Amount}}" class="w120 showChineseDigits" />
+                                        {{else}}
+                                        {{item.NextDayAmount}}{{if item.IsNextDayAmountEnabled}}(已启用){{/if}}
+                                        {{/if}}
+                                        <span class="printChineseDigits red w30 inlineblock">{{item.NextDayAmount | format_chineseDigits}}</span>
+                                    </td>
+                                    {{/each}}
+                                </tr>
+                                {{/if}}
+                            </tbody>
+                        </table>
+                        <div class="mt10" style="color: #ff0000 !important; font-size: 14px;">次日信用额度须小于会员信用额度，如未勾选表示不设置次日信用额度，次日信用额度于隔日06:00生效。</div>
+                    </td>
+                </tr>
+                {{/if}}
+                {{if Data.GameSetting && Data.GameSetting.length}}
+                <tr id="credit">
+                    <td class="name">
+                        七星相关游戏退水模式：
+                    </td>
+                    <td>
+                        <div style="display:table-cell;">
+                            <table style="width:500px">
+                                <tbody>
+                                    {{each Data.GameSetting as item i}}
+                                    <tr>
+                                        <td class="name">{{item.GameName}}</td>
+                                        <td>
+                                            {{if Param.type == "add" && (Param.MemberLevel == 2 || Param.MemberLevel == 3 || Param.MemberLevel == 11)}}
+                                            {{if item.WaterMode == 3}}
+                                            <input type="hidden" name="WaterModeGameId_{{i}}" value="{{item.GameId}}" />
+                                            <label><input type="radio" name="WaterMode_{{i}}" value="1" checked="checked" />赔率差换水</label>
+                                            <label><input type="radio" name="WaterMode_{{i}}" value="2" />直接退水</label>
+                                            {{else}}
+                                            <input type="hidden" name="WaterModeGameId_{{i}}" value="{{item.GameId}}" />
+                                            <input type="radio" name="WaterMode_{{i}}" value="{{item.WaterMode}}" checked="checked" style="display: none;" />
+                                            {{if item.WaterMode == 1}} 赔率差换水 {{/if}}
+                                            {{if item.WaterMode == 2}} 直接退水 {{/if}}
+                                            {{/if}}
+                                            {{else}}
+                                            {{if Param.type != "add" && Param.MemberLevel == 2 && item.CompanyWaterMode == 3 && item.WaterMode != 3}}
+                                            <input type="hidden" name="WaterModeGameId_{{i}}" value="{{item.GameId}}" />
+                                            {{if item.WaterMode == 1}}<label><input type="radio" name="WaterMode_{{i}}" value="1" checked="checked" />赔率差换水</label>{{/if}}
+                                            {{if item.WaterMode == 2}}<label><input type="radio" name="WaterMode_{{i}}" value="2" checked="checked" />直接退水</label>{{/if}}
+                                            {{else}}
+                                            {{if item.WaterMode == 1}} 赔率差换水 {{/if}}
+                                            {{if item.WaterMode == 2}} 直接退水 {{/if}}
+                                            {{/if}}
+                                            {{/if}}
+                                        </td>
+                                    </tr>
+                                    {{/each}}
+                                </tbody>
+                            </table>
+                        </div>
+                        <div style="display:table-cell;vertical-align: middle;">
+                            <div class="inlineblock ml10 sevenstart-nonsup-content">
+                                <span>七星相关彩种不支持以下功能: </span>
+                                <span class="bold">
+                                    倍数投注
+                                    {{if Param.MemberLevel == 2}}
+                                    <span>、一级代理补货、查看后台报表汇总、查看后台报表明细、(一级代理)拦截占成、是否允许调控赔率、是否允许自动降赔</span>
+                                    {{else if Param.MemberLevel >=3 && Param.MemberLevel <= 10}}
+                                    <span>、{{Param.MemberLevel | format_level_name}}补货、补货是否占成</span>
+                                    {{/if}}
+                                </span>
+                            </div>
+                        </div>
+                    </td>
+                </tr>
+                {{/if}}
+                {{/if}}
+            </tbody>
+        </table>
+        {{each Data.BalanceGroupSetting as item i}}
+        <input type="hidden" class="BalanceGroups" BalanceGroup="{{item.BalanceGroup}}" style="display: none;" />
+        {{if item.BalanceGroup == 7 && Data.CompetitionSetting}}
+        {{each Data.CompetitionSetting as item i}}
+        <input type="hidden" class="Competitions" CompetitionId="{{item.CompetitionId}}" style="display: none;" />
+        {{/each}}
+        {{/if}}
+        {{/each}}
+        {{if Param.MemberLevel > 2}}
+        <div class="mt10">
+            <table class="t-1" style="width: auto;">
+                {{each Data.HoldSettingArr as item j}}
+                <thead>
+                    <tr class="bg1">
+                        <th style="width: 200px;">游戏</th>
+                        {{each item as setting i}}
+                        {{if !setting.CompetitionId}}
+                        <th>{{setting.GameName}}</th>
+                        {{else}}
+                        <th CompetitionId="{{setting.CompetitionId}}">
+                            {{each Data.BalanceGroupSetting as item i}}
+                            {{if item.BalanceGroup == 7}}
+                            {{item.BalanceGroupName}}
+                            {{/if}}
+                            {{/each}}
+                        </th>
+                        {{/if}}
+                        {{/each}}
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>
+                            <div>
+                                {{Param.parent_level | format_level_name}}占成
+                            </div>
+                        </td>
+                        {{each item as setting i}}
+                        <td style="vertical-align: middle;">
+                            {{if Privileges.AccountUpdate && Level != 0}}
+                            <span class="inlineblock w30"></span>
+                            <div style="min-width:84px">
+                                {{if !setting.CompetitionId}}
+                                <input id="HoldRate_{{j}}_{{i}}" type="number" class="w60 HoldRate selectExpand" BalanceGroup="{{setting.BalanceGroup}}" value="{{Param.type == "add" ? 0 : setting.HoldRate}}" required digits="true" min="0" max="{{Param.type == "add" ? setting.MaxTotalHoldRate : setting.MaxTotalHoldRate - setting.TotalHoldRate}}" start="0" end="{{Param.type == "add" ? setting.MaxTotalHoldRate : setting.MaxTotalHoldRate - setting.TotalHoldRate}}" gameid="{{setting.GameId}}" /> %
+                                {{else}}
+                                <input id="ParentHoldRate_{{j}}_{{i}}" type="number" class="w60 ParentHoldRate selectExpand" BalanceGroup="{{setting.BalanceGroup}}" CompetitionId="{{setting.CompetitionId}}" value="{{Param.type == "add" ? 0 : setting.ParentHoldRate}}" required digits="true" min="0" max="{{Param.type == "add" ? setting.TotalHoldRate : setting.MaxTotalHoldRate - setting.TotalHoldRate}}" start="0" end="{{Param.type == "add" ? setting.TotalHoldRate : setting.MaxTotalHoldRate - setting.TotalHoldRate}}" /> %
+                                {{/if}}
+                            </div>
+                            {{else}}
+                            {{if !setting.CompetitionId}}
+                            {{setting.HoldRate}} %
+                            {{else}}
+                            {{setting.ParentHoldRate}} %
+                            {{/if}}
+                            {{/if}}
+                        </td>
+                        {{/each}}
+                    </tr>
+                    {{if Param.MemberLevel == 3 && ((Param.type == "add" && Data.IsInterceptHold) || (Param.type != "add" && Data.ParentIsInterceptHold) )}}
+                    <tr {{if !Data.IsSupportLv1InterceptHold}} style="display:none;" {{/if}}>
+                        <td>
+                            <div>
+                                {{2 | format_level_name}}拦截占成
+                            </div>
+                        </td>
+                        {{each item as setting i}}
+                        <td>
+                            {{if Privileges.AccountUpdate && Level != 0}}
+                            <span class="inlineblock w30"><input type="checkbox" class="IsInterceptHold" BalanceGroup="{{setting.BalanceGroup}}" {{if setting.CompetitionId}} CompetitionId="{{setting.CompetitionId}}" {{else}} gameid="{{setting.GameId}}" {{/if}} {{if Param.type !="add" && setting.IsInterceptHold}} checked="checked" {{/if}} /></span>
+                            <input id="InterceptHoldRate_{{j}}_{{i}}" type="number" class="w60 InterceptHoldRate selectExpand" index="{{i}}" BalanceGroup="{{setting.BalanceGroup}}" {{if setting.CompetitionId}} CompetitionId="{{setting.CompetitionId}}" {{else}} gameid="{{setting.GameId}}" {{/if}} value="{{Param.type == "add" ? 0 : setting.InterceptHoldRate}}" required digits="true" min="0" max="{{Param.type == "add" ? 0 : setting.TotalHoldRate}}" start="0" end="{{Param.type == "add" ? 0 : setting.TotalHoldRate}}" /> %
+                            {{else}}
+                            {{setting.InterceptHoldRate}} %
+                            {{/if}}
+                        </td>
+                        {{/each}}
+                    </tr>
+                    {{/if}}
+                </tbody>
+                {{/each}}
+            </table>
+        </div>
+        {{/if}}
+
+        {{if Privileges.AccountUpdate && (Level != 0 || Param.MemberLevel == 1)}}
+        <div class="mt10 tc">
+            <input type="button" value="保存" class="btn fn-submit" status="{{Param.type}}">
+        </div>
+        {{/if}}
+    </form>
+</div>

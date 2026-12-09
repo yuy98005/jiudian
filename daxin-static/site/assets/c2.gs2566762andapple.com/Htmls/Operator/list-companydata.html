@@ -1,0 +1,49 @@
+﻿<div class="module m10">
+    <div name="module" id="operator-companydata" class="operator" use="Operator/operator.companydata" style="min-width:600px;">
+        <form autocomplete="off">
+            <input type="hidden" name="MemberId" value="{{Param.MemberId}}" />
+            <input type="hidden" name="pageindex" value="1" />
+            <input type="hidden" name="pagesize" value="" />
+            <input type="text" name="keyword" class="w120" placeholder="模糊查询公司名" />
+            <input type="submit" value="查询" class="btn mr5" />
+            <input type="button" id="fn-companyid_submit" value="保存" class="btn" />
+            
+        </form>
+        <div style="max-height:300px;overflow-y:scroll;">
+            <table class="t-1 mt10">
+                <thead>
+                    <tr class="bg1">
+                        <td colspan="2">选择公司</td>
+                    </tr>
+                </thead>
+                <tbody id="tbody" class="hover">
+                    #template tpl_list_companydata
+                </tbody>
+            </table>
+
+        </div>
+
+        <div id="pager" class="mt10 tc" style="height:30px;"></div>
+
+        <script type="text/html" id="tpl_list_companydata">
+            {{if !Data.Company || Data.Company.length == 0}}
+            <tr>
+                <td colspan="20" class="tc">暂无数据</td>
+            </tr>
+            {{else}}
+            {{each Data.Company as item i}}
+            <tr>
+                <td>
+                    <span class="blue">{{item.Account}}</span> ({{item.Nickname}})
+                </td>
+                <td class="tc" width="50">
+                    <input type="checkbox" class="companyids" {{item.IsSelected ? "checked" : ""}} value="{{item.MemberId}}" />
+                </td>
+            </tr>
+            {{/each}}
+            {{/if}}
+        </script>
+    </div>
+</div>
+
+

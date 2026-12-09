@@ -1,0 +1,89 @@
+﻿<div class="m5">
+    <div name="module" id="reportlist" class="report list" use="TradingBackendReport/report">
+        <input type="button" class="btn" name="report" value="返回" onclick="history.back()" /> {{Param.startDate}} - {{Param.endDate}}
+        {{var LowerLevel = Data.ChildLevel}}
+        <table class="t-1 tr mt5">
+            <thead>
+                <tr class="bg1">
+                    <td>序号</td>
+                    <td>玩法分类</td>
+                    <td>注数</td>
+                    <td>下注金额</td>
+                    <td class="hide_member_profit">会员奖金</td>
+                    <td class="hide_member_profit">会员退水</td>
+                    <td><a href="javascript:///" class="fn-toggle-hide" name="show_full_member_profit">会员盈亏</a></td>
+
+                    <td>下級占成</td>
+                    <td>一級代理占成</td>
+
+                    <td>公司占成</td>
+                    <td>公司盈亏</td>
+
+                    {{if Data.CurrentLevel < 2}}
+                    <td>{{LowerLevel | format_level_name}}上缴(%)</td>
+                    {{/if}}
+                    <!--<td>{{LowerLevel | format_level_name}}盈亏上缴</td>-->
+                    <!--<td>{{Data.CurrentLevel | format_level_name}}占成%</td>-->
+                    <td>控盘总控占成</td>
+
+                    <td>控盘总控赔率差</td>
+                    <td class="hide_parent_profit">控盘总控奖金</td>
+                    <td class="hide_parent_profit">控盘总控退水</td>
+                    <td><a href="javascript:///" class="fn-toggle-hide" name="show_parent_profit">控盘总控总盈亏</a></td>
+                </tr>
+            </thead>
+            <tbody class="bold hover">
+                {{if !Data.DataList || Data.DataList.length == 0 }}
+                <tr>
+                    <td colspan="20" class="tc">暂无数据</td>
+                </tr>
+                {{else}}
+                {{var len = Data.DataList.length;}}
+                {{each Data.DataList as item i}}
+                {{var hideSell = (item.ChildType==3);}}
+                {{var hideLast =  (i>=len-2);}}
+                {{if i>=len-2}}
+                {{var showName=(i==len-1) ? "总计" : "小计" }}
+                {{else}}
+                {{var showName = item.CategoryName }}
+                {{/if}}
+                <tr class="{{if i + 1 >= len-1}}bg-gray{{/if}}">
+                    <td>
+                        {{i < Data.DataList.length - 2? (Data.PageIndex -1) * Data.PageSize + (i+1): ''}}
+                    </td>
+                    <td>
+                        {{if i >= Data.DataList.length - 2 || item.IsLastLayer == true}}
+                        {{showName}}
+                        {{else}}
+                        <a href="javascript:///" class="fn-view-ledger" param='{"marketcategoryid":{{item.MarketCategoryId}},"betno":{{item.BetNo}},"gameIds":{{item.GameId}}}'>{{showName}}</a>
+                        {{/if}}
+                    </td>
+                    <td>{{#item.BetCount | format_value_general}}</td>
+                    <td>{{#item.BetMoney | format_value_general}}</td>
+                    <td class="hide_member_profit">{{#item.MemberResultMoney | format_value_general}}</td>
+                    <td class="hide_member_profit">{{item.MemberWaterMoney}}</td>
+                    <td>{{#item.MemberProfitMoney | format_value_general}}</td><!--会员盈亏-->
+
+                    <td>{{#item.MiddleHoldMoney | format_value_general}}</td><!--下級占成-->
+                    <td>{{#item.Lv1HoldMoney | format_value_general}}</td><!--一級代理占成-->
+
+                    <td>{{#item.ChildHoldMoneyTurnOver | format_value_general}}</td><!--公司占成-->
+                    <td>{{#item.ChildProfitMoneyTurnOver | format_value_general}}</td><!--公司盈亏-->
+                    <!--<td>{{#item.ChildHoldMoneyTurnOver  | format_value_general}}</td>-->
+                    {{if Data.CurrentLevel < 2}}
+                    <td>{{#item.ChildHoldMoneyTurnOverRate | format_value_general:-2,hideLast}}</td>
+                    {{/if}}
+                    <!--<td class="bg_pink">{{#item.ChildProfitMoneyTurnOver | format_value_general}}</td>-->
+                    <td>{{#item.ParentHoldMoney | format_value_general}}</td><!--控盤總控占成-->
+                    <td>{{#item.TradingBackendOddsDiffMoney | format_value_general}}</td><!--控盤總控賠率差-->
+                    <td class="hide_parent_profit bg_pink">{{#item.TradingBackendAward | format_value_general}}</td><!--控盤總控獎金-->
+                    <td class="hide_parent_profit">{{#item.TradingBackendWaterMoney | format_value_general}}</td><!--控盤總控退水-->
+                    <td>{{#item.TradingBackendTotalProfitMoney | format_value_general}}</td><!--总盈亏-->
+                </tr>
+                {{/each}}
+                {{/if}}
+            </tbody>
+        </table>
+        <div id="ledger_summary_pager" class="mt10 tc"></div>
+    </div>
+</div>

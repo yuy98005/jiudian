@@ -1,0 +1,82 @@
+
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="X-UA-Compatible" content="ie=edge">
+    <title>888</title>
+    <link id="main_link" rel="stylesheet" href="/g/Styles/default.css?v=2609301622127Sy">
+    <script type="text/javascript" src="/g/Scripts/App/Libs/jquery.js?v=2609301624327Sy"></script>
+    <script type="text/javascript">
+        var arr_domain = location.hostname.split(".");
+        try{document.domain=arr_domain.slice(-2).join(".");}catch(e){}
+        var SID = "(S(mock))";
+        var VERSION = "260930162212Lbn";
+        var Global = {
+            GameType: 2,
+            GameId: 2102,
+            BalanceGroup: 1,
+            Level: 11
+        };
+        if (location.href.indexOf("App/GetLatestDrawResult") === -1) {
+            parent.doc && parent.doc.triggerHandler("pageready", location.href);
+        }
+    </script>
+    <!--[if LTE IE 7]>
+        <script type="text/javascript" src="/g/Scripts/App/Libs/json2.js?v=2609301624327Sy"></script>
+    <![endif]-->
+</head>
+<body>
+    
+<div name="module" id="result_view" class="result-view" use="Result/view">
+    <div id="tbody">
+        </div>
+    <script type="text/html" id="tpl_list">
+        {{if Data && Data != 'null'}}
+        <table>
+            <tr>
+                <td width="138">{{Data.GameName}}</td>
+                <td>
+                    <div class="hd">
+                        {{var arr = []; arr.length = 5}}
+                        {{each arr as item i}}
+                        <i class="ball-ssc ball-{{Data['Ball' + (i + 1)]}}"></i>
+                        {{/each}}
+
+                    </div>
+                </td>
+            </tr>
+            <tr>
+                <td>
+                    {{Data.PeriodNo}}期开奖
+                </td>
+                <td>
+                    <div class="state">{{Data.SumValue}}</div>
+                    <div class="state">{{Data.BigSmall.substr(-1)}}</div>
+                    <div class="state">{{Data.SingleDouble.substr(-1)}}</div>
+                    <div class="state">{{Data.DragonTiger}}</div>
+                    {{if Data.FrontThree}}
+                    <div class="state">{{"前"+Data.FrontThree[0]}}</div>
+                    {{/if}}
+                    {{if Data.MiddleThree}}
+                    <div class="state">{{"中"+Data.MiddleThree[0]}}</div>
+                    {{/if}}
+                    {{if Data.BackThree}}
+                    <div class="state">{{"后"+Data.BackThree[0]}}</div>
+                    {{/if}}
+                </td>
+            </tr>
+        </table>
+        {{/if}}
+    </script>
+</div>
+
+            <script type="text/javascript" src="/g/Scripts/app.js?v=2609301624327Sy"></script>
+
+
+            <script type="text/javascript" src="/g/Scripts/module.js?v=2609301624327Sy"></script>
+
+</body>
+</html>

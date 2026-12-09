@@ -1,0 +1,123 @@
+{
+  "Data": {
+  "Main": [
+    {
+      "MarketCategoryId": 1011,
+      "HoldMoney": 25555,
+      "OddsReduce": 0.3
+    },
+    {
+      "MarketCategoryId": 1012,
+      "HoldMoney": 88888,
+      "OddsReduce": 0.003
+    }
+  ],
+  "Details": [
+    {
+      "ItemType": 1,
+      "ItemValue": 1129,
+      "HoldMoney": 9999,
+      "OddsReduce": 0.01
+    },
+    {
+      "ItemType": 1,
+      "ItemValue": 1128,
+      "HoldMoney": 9999,
+      "OddsReduce": 0.01
+    },
+    {
+      "ItemType": 1,
+      "ItemValue": 1127,
+      "HoldMoney": 9999,
+      "OddsReduce": 0.01
+    },
+    {
+      "ItemType": 1,
+      "ItemValue": 1126,
+      "HoldMoney": 9999,
+      "OddsReduce": 0.01
+    },
+    {
+      "ItemType": 1,
+      "ItemValue": 1125,
+      "HoldMoney": 9999,
+      "OddsReduce": 0.01
+    },
+    {
+      "ItemType": 1,
+      "ItemValue": 1015,
+      "HoldMoney": 9999,
+      "OddsReduce": 0.01
+    },
+    {
+      "ItemType": 1,
+      "ItemValue": 1014,
+      "HoldMoney": 88888,
+      "OddsReduce": 0.003
+    },
+    {
+      "ItemType": 2,
+      "ItemValue": 1003,
+      "HoldMoney": 88888,
+      "OddsReduce": 0.003
+    },
+    {
+      "ItemType": 2,
+      "ItemValue": 1002,
+      "HoldMoney": 88888,
+      "OddsReduce": 0.003
+    },
+    {
+      "ItemType": 2,
+      "ItemValue": 10122,
+      "HoldMoney": 88888,
+      "OddsReduce": 0.003
+    },
+    {
+      "ItemType": 2,
+      "ItemValue": 10121,
+      "HoldMoney": 88888,
+      "OddsReduce": 0.003
+    },
+    {
+      "ItemType": 2,
+      "ItemValue": 1051,
+      "HoldMoney": 25555,
+      "OddsReduce": 0.3
+    },
+    {
+      "ItemType": 2,
+      "ItemValue": 1041,
+      "HoldMoney": 25555,
+      "OddsReduce": 0.3
+    },
+    {
+      "ItemType": 2,
+      "ItemValue": 1031,
+      "HoldMoney": 25555,
+      "OddsReduce": 0.3
+    },
+    {
+      "ItemType": 2,
+      "ItemValue": 1021,
+      "HoldMoney": 25555,
+      "OddsReduce": 0.3
+    },
+    {
+      "ItemType": 2,
+      "ItemValue": 1011,
+      "HoldMoney": 25555,
+      "OddsReduce": 0.3
+    }
+  ],
+  "IsEnabled": 0,
+  "SyncGameList": [
+    {
+      "GameId": 2102,
+      "GameName": "英国时时彩",
+      "GameType": 2
+    }
+  ]
+},
+  "Status": 1
+}

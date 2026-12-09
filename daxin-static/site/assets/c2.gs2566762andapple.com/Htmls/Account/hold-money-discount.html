@@ -1,0 +1,44 @@
+﻿<div class="module">
+    <div name="module" id="holdmoney_discount" class="m5" use="Account/hold_money_disocunt" style="min-width:600px;min-height:500px;">
+        <form autocomplete="off" novalidate="novalidate">
+            <input type="hidden" id="MemberId" value="{{Param.memberid}}" />
+            <div class="mt10 tr">
+                <select id="GameId" class="fn-change-game mr5">
+                </select>
+                <div class="inlineblock">
+                    <label class="mr10">
+                        <input type="checkbox" id="pre_set" class="vm"><span class="mr5 vm">预设</span>
+                        <input type="text" class="w120 ml15 positive" id="pre_money">
+                    </label>
+                </div>
+            </div>
+            <table class="t-1 mt10">
+                <thead>
+                    <tr class="bg1">
+                        <td>玩法</td>
+                        <td>折扣</td>
+                        <td>玩法</td>
+                        <td>折扣</td>
+                        <td>玩法</td>
+                        <td>折扣</td>
+                    </tr>
+                </thead>
+                <tbody id="tbody">
+                    #template tpl_list
+                </tbody>
+            </table>
+        </form>
+    </div>
+</div>
+<script type="text/html" id="tpl_list">
+    {{each Data.List as item i}}
+    {{if i % 3 == 0}}
+    <tr>
+        {{/if}}
+        <td class="name">{{item.MarketTypeName}}</td>
+        <td><input type="text" name="MarketTypeId{{item.MarketTypeId}}" data-market-type-id="{{item.MarketTypeId}}" class="w120 MarketTypeId positive" required nonnegative="true" value="{{item.DiscountRate}}" /></td>
+        {{if i % 3 == 2 || i == Data.List.length }}
+    </tr> {{/if}}
+    {{/each}}
+    <tr> <td class="tc" colspan="100"> <input type="submit" value="保存" class="btn" id="btn_submit" /> </td> </tr>
+</script>

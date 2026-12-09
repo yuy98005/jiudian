@@ -1,0 +1,62 @@
+{
+ "Data": {
+  "CurrentMemberLevel": 1,
+  "MemberCountList": [
+   {
+    "Level": 2,
+    "LevelName": "一级代理",
+    "MemberCount": 114
+   },
+   {
+    "Level": 3,
+    "LevelName": "二级代理",
+    "MemberCount": 249
+   },
+   {
+    "Level": 4,
+    "LevelName": "三级代理",
+    "MemberCount": 393
+   },
+   {
+    "Level": 5,
+    "LevelName": "四级代理",
+    "MemberCount": 592
+   },
+   {
+    "Level": 6,
+    "LevelName": "五级代理",
+    "MemberCount": 554
+   },
+   {
+    "Level": 7,
+    "LevelName": "六级代理",
+    "MemberCount": 411
+   },
+   {
+    "Level": 8,
+    "LevelName": "七级代理",
+    "MemberCount": 239
+   },
+   {
+    "Level": 9,
+    "LevelName": "八级代理",
+    "MemberCount": 111
+   },
+   {
+    "Level": 10,
+    "LevelName": "九级代理",
+    "MemberCount": 42
+   },
+   {
+    "Level": 11,
+    "LevelName": "会员",
+    "MemberCount": 11807
+   }
+  ],
+  "OnlineMemberCount": 501,
+  "OnlineMiddlemanCount": 294,
+  "OnlineMaxMemberCount": 584,
+  "OnlineMaxMiddlemanCount": 344
+ },
+ "Status": 1
+}

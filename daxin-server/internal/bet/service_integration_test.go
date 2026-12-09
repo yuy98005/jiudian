@@ -1,0 +1,362 @@
+package bet
+
+import (
+	"bytes"
+	"context"
+	"encoding/json"
+	"fmt"
+	"net/http"
+	"net/http/httptest"
+	"os"
+	"testing"
+	"time"
+
+	"daxin-server/internal/config"
+	"daxin-server/internal/draw"
+
+	"github.com/gin-gonic/gin"
+	"github.com/shopspring/decimal"
+	"gorm.io/driver/postgres"
+	"gorm.io/gorm"
+)
+
+type fakeDrawProvider struct {
+	period *draw.Period
+	result *draw.Result
+}
+
+func (f *fakeDrawProvider) CurrentPeriod(ctx context.Context, gameID int) (*draw.Period, error) {
+	return f.period, nil
+}
+
+func (f *fakeDrawProvider) Result(ctx context.Context, gameID int, periodNo string) (*draw.Result, error) {
+	if f.result == nil {
+		return nil, draw.ErrPeriodNotDrawn
+	}
+	return f.result, nil
+}
+
+func betIntegrationDB(t *testing.T) *gorm.DB {
+	t.Helper()
+	if os.Getenv("DAXIN_RUN_DB_TESTS") != "1" {
+		t.Skip("set DAXIN_RUN_DB_TESTS=1 to run PostgreSQL integration test")
+	}
+	cfg := config.Load()
+	db, err := gorm.Open(postgres.Open(cfg.DatabaseURL), &gorm.Config{})
+	if err != nil {
+		t.Skipf("PostgreSQL unavailable: %v", err)
+	}
+	return db
+}
+
+func createBetTestAccount(t *testing.T, tx *gorm.DB, balance string) int64 {
+	t.Helper()
+	accountName := fmt.Sprintf("m3test_%d", time.Now().UnixNano())
+	var memberID int64
+	err := tx.Raw(`INSERT INTO accounts (account, nickname, member_level, balance)
+		VALUES (?, ?, 11, ?) RETURNING member_id`, accountName, accountName, balance).Scan(&memberID).Error
+	if err != nil {
+		t.Fatalf("create account: %v", err)
+	}
+	return memberID
+}
+
+func newTestBetService(t *testing.T, tx *gorm.DB, provider *fakeDrawProvider) *Service {
+	t.Helper()
+	odds, err := LoadOddsCatalog()
+	if err != nil {
+		t.Fatal(err)
+	}
+	svc := NewService(tx, odds, provider)
+	svc.now = func() time.Time { return time.Date(2026, 1, 5, 10, 0, 0, 0, time.Local) }
+	return svc
+}
+
+func TestPlaceDeductsBalanceAndWritesLedgerInOneFlow(t *testing.T) {
+	db := betIntegrationDB(t)
+	tx := db.Begin()
+	defer tx.Rollback()
+	memberID := createBetTestAccount(t, tx, "1000")
+	periodNo := "20200101001"
+	provider := &fakeDrawProvider{period: &draw.Period{GameID: 2001, PeriodNo: periodNo}}
+	svc := newTestBetService(t, tx, provider)
+
+	outcome, err := svc.Place(context.Background(), memberID, PlaceRequest{
+		GameID: 2001, PeriodNo: periodNo,
+		BetItems: []PlaceItem{{
+			BetNo: 201101, BetNoFullName: "冠军-大",
+			Odds: decimal.RequireFromString("9.9135"), BetMoney: decimal.RequireFromString("10"),
+		}},
+	})
+	if err != nil {
+		t.Fatalf("place: %v", err)
+	}
+	if outcome.Status != 1 || len(outcome.Data.BetItems) != 1 || outcome.Data.BetItems[0].Status != 1 {
+		t.Fatalf("unexpected outcome: %+v", outcome)
+	}
+
+	var account accountMoneyRow
+	if err := tx.Where("member_id = ?", memberID).First(&account).Error; err != nil {
+		t.Fatal(err)
+	}
+	if !account.Balance.Equal(decimal.RequireFromString("990")) {
+		t.Fatalf("balance=%s want 990", account.Balance)
+	}
+	var betCount, logCount int64
+	tx.Model(&Bet{}).Where("member_id = ?", memberID).Count(&betCount)
+	tx.Model(&balanceLog{}).Where("member_id = ? AND change_type='bet'", memberID).Count(&logCount)
+	if betCount != 1 || logCount != 1 {
+		t.Fatalf("bet/log count=%d/%d want 1/1", betCount, logCount)
+	}
+}
+
+func TestPlaceRejectsInvalidCombinationWithoutDeducting(t *testing.T) {
+	db := betIntegrationDB(t)
+	tx := db.Begin()
+	defer tx.Rollback()
+	memberID := createBetTestAccount(t, tx, "100")
+	periodNo := "20200101001"
+	provider := &fakeDrawProvider{period: &draw.Period{GameID: 2202, PeriodNo: periodNo}}
+	svc := newTestBetService(t, tx, provider)
+
+	outcome, err := svc.Place(context.Background(), memberID, PlaceRequest{
+		GameID: 2202, PeriodNo: periodNo,
+		BetItems: []PlaceItem{{
+			BetNo: 431000, Odds: decimal.RequireFromString("5.8"), BetMoney: decimal.RequireFromString("10"),
+		}},
+	})
+	if err != nil {
+		t.Fatalf("place: %v", err)
+	}
+	if outcome.Status != 1 || outcome.Data.BetItems[0].Status != 3 || outcome.Data.BetItems[0].FailReason != "连码选号格式错误" {
+		t.Fatalf("unexpected outcome: %+v", outcome.Data.BetItems[0])
+	}
+	var account accountMoneyRow
+	if err := tx.Where("member_id = ?", memberID).First(&account).Error; err != nil {
+		t.Fatal(err)
+	}
+	if !account.Balance.Equal(decimal.RequireFromString("100")) {
+		t.Fatalf("balance=%s want unchanged 100", account.Balance)
+	}
+}
+
+func TestPlaceHappyCombinationDeductsPerCombination(t *testing.T) {
+	db := betIntegrationDB(t)
+	tx := db.Begin()
+	defer tx.Rollback()
+	memberID := createBetTestAccount(t, tx, "100")
+	periodNo := "20200101001"
+	provider := &fakeDrawProvider{period: &draw.Period{GameID: 2202, PeriodNo: periodNo}}
+	svc := newTestBetService(t, tx, provider)
+
+	outcome, err := svc.Place(context.Background(), memberID, PlaceRequest{
+		GameID: 2202, PeriodNo: periodNo,
+		BetItems: []PlaceItem{{
+			BetNo: 431000, Odds: decimal.RequireFromString("5.8"), BetMoney: decimal.RequireFromString("2"),
+			ChildItem:  json.RawMessage(`"01,02,03"`),
+			ChildItems: json.RawMessage(`["01,02","01,03","02,03"]`),
+		}},
+	})
+	if err != nil {
+		t.Fatalf("place: %v", err)
+	}
+	item := outcome.Data.BetItems[0]
+	if outcome.Status != 1 || item.Status != 1 {
+		t.Fatalf("unexpected outcome: %+v", item)
+	}
+	if !item.TotalMoney.Equal(decimal.RequireFromString("6")) {
+		t.Fatalf("total money=%s want per-combination total 6", item.TotalMoney)
+	}
+	var row Bet
+	if err := tx.Where("id = ?", item.BetID).First(&row).Error; err != nil {
+		t.Fatal(err)
+	}
+	if row.UnitCount != 3 || !row.TotalMoney.Equal(decimal.RequireFromString("6")) || len(row.CombinationItems) == 0 {
+		t.Fatalf("row units=%d total=%s combo=%s", row.UnitCount, row.TotalMoney, row.CombinationItems)
+	}
+	var account accountMoneyRow
+	if err := tx.Where("member_id = ?", memberID).First(&account).Error; err != nil {
+		t.Fatal(err)
+	}
+	if !account.Balance.Equal(decimal.RequireFromString("94")) {
+		t.Fatalf("balance=%s want 94", account.Balance)
+	}
+}
+
+func TestSettlementPaysWinAndWaterIdempotently(t *testing.T) {
+	db := betIntegrationDB(t)
+	tx := db.Begin()
+	defer tx.Rollback()
+	memberID := createBetTestAccount(t, tx, "1000")
+	periodNo := "20200101001"
+	numbers := []int{6, 1, 2, 3, 4, 5, 7, 8, 9, 10}
+	drawTS, _ := draw.PeriodDrawUnix(2001, periodNo)
+	provider := &fakeDrawProvider{
+		period: &draw.Period{GameID: 2001, PeriodNo: periodNo},
+		result: &draw.Result{GameID: 2001, PeriodNo: periodNo, Numbers: numbers, DrawTime: time.Unix(drawTS, 0)},
+	}
+	svc := newTestBetService(t, tx, provider)
+	outcome, err := svc.Place(context.Background(), memberID, PlaceRequest{
+		GameID: 2001, PeriodNo: periodNo,
+		BetItems: []PlaceItem{{
+			BetNo: 201201, Odds: decimal.RequireFromString("1.9827"), BetMoney: decimal.RequireFromString("10"),
+		}},
+	})
+	if err != nil || outcome.Data.BetItems[0].Status != 1 {
+		t.Fatalf("place outcome=%+v err=%v", outcome, err)
+	}
+
+	settlement := NewSettlementService(tx, provider, nil)
+	settlement.now = svc.now
+	settled, err := settlement.SettleDue(context.Background())
+	if err != nil {
+		t.Fatalf("settle: %v", err)
+	}
+	if settled != 1 {
+		t.Fatalf("settled=%d want 1", settled)
+	}
+
+	var row Bet
+	if err := tx.Where("member_id = ?", memberID).First(&row).Error; err != nil {
+		t.Fatal(err)
+	}
+	if row.SettleStatus != 1 || row.ResultStatus != "赢" {
+		t.Fatalf("bet after settle: %+v", row)
+	}
+	for _, tc := range [][3]string{
+		{"result_money", row.ResultMoney.String(), "19.83"},
+		{"profit_money", row.ProfitMoney.String(), "9.83"},
+		{"water_money", row.WaterMoney.String(), "0.09"},
+		{"net_profit_money", row.NetProfitMoney.String(), "9.92"},
+	} {
+		if tc[1] != tc[2] {
+			t.Fatalf("%s=%s want %s", tc[0], tc[1], tc[2])
+		}
+	}
+
+	var account accountMoneyRow
+	if err := tx.Where("member_id = ?", memberID).First(&account).Error; err != nil {
+		t.Fatal(err)
+	}
+	if !account.Balance.Equal(decimal.RequireFromString("1009.92")) {
+		t.Fatalf("balance=%s want 1009.92", account.Balance)
+	}
+	var payoutCount, waterCount int64
+	tx.Model(&balanceLog{}).Where("member_id = ? AND change_type='payout'", memberID).Count(&payoutCount)
+	tx.Model(&balanceLog{}).Where("member_id = ? AND change_type='water'", memberID).Count(&waterCount)
+	if payoutCount != 1 || waterCount != 1 {
+		t.Fatalf("ledger payout/water=%d/%d want 1/1", payoutCount, waterCount)
+	}
+
+	again, err := settlement.SettleDue(context.Background())
+	if err != nil {
+		t.Fatalf("settle again: %v", err)
+	}
+	if again != 0 {
+		t.Fatalf("second settle count=%d want 0", again)
+	}
+	if err := tx.Where("member_id = ?", memberID).First(&account).Error; err != nil {
+		t.Fatal(err)
+	}
+	if !account.Balance.Equal(decimal.RequireFromString("1009.92")) {
+		t.Fatalf("balance after idempotency=%s want 1009.92", account.Balance)
+	}
+}
+
+func TestDynamicOddsOverrideAndFinanceSnapshot(t *testing.T) {
+	db := betIntegrationDB(t)
+	tx := db.Begin()
+	defer tx.Rollback()
+
+	var parentID int64
+	parentName := fmt.Sprintf("m3parent_%d", time.Now().UnixNano())
+	if err := tx.Raw(`INSERT INTO accounts (account,nickname,member_level,total_hold_rate,balance)
+		VALUES (?, ?, 2, 90, 0) RETURNING member_id`, parentName, parentName).Scan(&parentID).Error; err != nil {
+		t.Fatalf("create parent: %v", err)
+	}
+	memberID := createBetTestAccount(t, tx, "100")
+	if err := tx.Exec(`UPDATE accounts SET parent_id=?, parent_level=2 WHERE member_id=?`, parentID, memberID).Error; err != nil {
+		t.Fatal(err)
+	}
+	if err := tx.Exec(`INSERT INTO game_odds_overrides (game_id,bet_no,odds,is_paused,updated_by)
+		VALUES (2001,201201,2.5,0,'m3test')`).Error; err != nil {
+		t.Fatal(err)
+	}
+
+	periodNo := "20200101001"
+	provider := &fakeDrawProvider{period: &draw.Period{GameID: 2001, PeriodNo: periodNo}}
+	svc := newTestBetService(t, tx, provider)
+	outcome, err := svc.Place(context.Background(), memberID, PlaceRequest{
+		GameID: 2001, PeriodNo: periodNo,
+		BetItems: []PlaceItem{{BetNo: 201201, Odds: decimal.RequireFromString("2.5"), BetMoney: decimal.RequireFromString("2")}},
+	})
+	if err != nil {
+		t.Fatalf("place: %v", err)
+	}
+	if len(outcome.Data.BetItems) != 1 || outcome.Data.BetItems[0].Status != 1 {
+		t.Fatalf("override odds was not accepted: %+v", outcome.Data.BetItems)
+	}
+	var row Bet
+	if err := tx.Where("member_id = ?", memberID).First(&row).Error; err != nil {
+		t.Fatal(err)
+	}
+	if !row.Odds.Equal(decimal.RequireFromString("2.5")) {
+		t.Fatalf("odds=%s want DB override 2.5", row.Odds)
+	}
+	var snapshot struct {
+		MemberWaterRate decimal.Decimal `json:"MemberReturnWaterRate"`
+		Chain           []struct {
+			Level     int             `json:"Level"`
+			MemberID  int64           `json:"MemberId"`
+			HoldRate  decimal.Decimal `json:"HoldRate"`
+			WaterRate decimal.Decimal `json:"WaterRate"`
+		} `json:"Chain"`
+	}
+	if err := json.Unmarshal(row.FinanceSnapshot, &snapshot); err != nil {
+		t.Fatalf("snapshot json: %v raw=%s", err, row.FinanceSnapshot)
+	}
+	if !snapshot.MemberWaterRate.Equal(decimal.RequireFromString("0.865")) {
+		t.Fatalf("member water=%s want 0.865", snapshot.MemberWaterRate)
+	}
+	if len(snapshot.Chain) != 1 || snapshot.Chain[0].MemberID != parentID || !snapshot.Chain[0].HoldRate.Equal(decimal.RequireFromString("90")) {
+		t.Fatalf("chain snapshot=%+v want parent hold 90", snapshot.Chain)
+	}
+}
+
+func TestAdminOddsEndpointRequiresTokenAndPersistsOverride(t *testing.T) {
+	db := betIntegrationDB(t)
+	tx := db.Begin()
+	defer tx.Rollback()
+	catalog, err := LoadOddsCatalog()
+	if err != nil {
+		t.Fatal(err)
+	}
+	gin.SetMode(gin.TestMode)
+	router := gin.New()
+	NewAdminOddsHandler(tx, catalog, "unit-admin-key").RegisterRoutes(router)
+
+	payload := []byte(`{"gameId":2001,"betNo":201201,"odds":2.25,"isPaused":0,"actor":"unit-test"}`)
+	req := httptest.NewRequest(http.MethodPost, "/api/admin/odds", bytes.NewReader(payload))
+	req.Header.Set("Content-Type", "application/json")
+	recorder := httptest.NewRecorder()
+	router.ServeHTTP(recorder, req)
+	if recorder.Code != http.StatusUnauthorized {
+		t.Fatalf("missing token status=%d body=%s", recorder.Code, recorder.Body.String())
+	}
+
+	req = httptest.NewRequest(http.MethodPost, "/api/admin/odds", bytes.NewReader(payload))
+	req.Header.Set("Content-Type", "application/json")
+	req.Header.Set("X-Admin-Token", "unit-admin-key")
+	recorder = httptest.NewRecorder()
+	router.ServeHTTP(recorder, req)
+	if recorder.Code != http.StatusOK {
+		t.Fatalf("authorized status=%d body=%s", recorder.Code, recorder.Body.String())
+	}
+	var row gameOddsOverride
+	if err := tx.Where("game_id=2001 and bet_no=201201").First(&row).Error; err != nil {
+		t.Fatalf("override not persisted: %v", err)
+	}
+	if !row.Odds.Equal(decimal.RequireFromString("2.25")) || row.UpdatedBy != "unit-test" {
+		t.Fatalf("override row=%+v", row)
+	}
+}

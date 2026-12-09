@@ -1,0 +1,64 @@
+﻿<div class="m5">
+    <div name="module" id="reportdiscountmembersummary" class="report list" use="Report/report">
+        {{if Data.PathInfo}}
+            <div class="mb10">
+                {{Data.PathInfo.ReportName}}
+                {{each Data.PathInfo.NodeList as item}}
+                    -
+                    {{item.NodeLevel | format_level_name}} [
+                        {{if item.IsLink}}
+                            <a href="javascript:///" class="fn-view-report" param='{"parentid":{{item.NodeId}},"childtype":{{item.ChildType}},"childlevel":"{{Data.NodeLevel}}","startDate":"{{Param.start}}","endDate":"{{Param.end}}"}'>{{item.NodeName}}</a>
+                        {{else}}
+                            {{item.NodeName}}
+                        {{/if}}
+                    ]
+                {{/each}}
+                {{Param.startDate}}
+                -
+                {{Param.endDate}}
+                <input type="button" class="btn fn-path-back" name="report" value="返回" />
+            </div>
+        {{/if}}
+        {{var LowerLevel = Data.ChildLevel}}
+        <table class="t-1 tr">
+            <thead>
+                <tr class="bg1">
+                    <td>序号</td>
+                    <td>日期</td>
+                    <td>注数</td>
+                    <td>下注金额</td>
+                    <td>会员折扣货量</td>
+                </tr>
+            </thead>
+            <tbody class="bold hover">
+                {{if !Data.DataList || Data.DataList.length == 0}}
+                <tr>
+                    <td colspan="10" class="tc">暂无数据</td>
+                </tr>
+                {{else}}
+                {{var len = Data.DataList.length;}}
+                {{each Data.DataList as item i}}
+                <tr class="{{if i + 1 >= len-1}}bg-gray{{/if}}">
+                    <td>
+                        {{i < Data.DataList.length - 2? i + 1: ''}}
+                    </td>
+                    <td>
+                        {{if i < Data.DataList.length - 2}}
+                        <a href="javascript:///" class="fn-view-report" param='{"parentid":{{Param.parentid}},"childtype":{{item.ChildType}},"reportday":"{{item.ReportDay}}","RecordCount":"{{item.BetCount}}"}'>
+                            {{item.ReportDay}}
+                        </a>
+                        {{else}}
+                        {{item.ReportDay}}
+                        {{/if}}
+                    </td>
+                    <td>{{#item.BetCount | format_value_general}}</td>
+                    <td>{{#item.BetMoney | format_value_general}}</td>
+                    <td>{{#item.MemberDiscountMoney | format_value_general}}</td>
+                </tr>
+                {{/each}}
+                {{/if}}
+            </tbody>
+        </table>
+        <div id="member_summary_pager" class="mt10 tc"></div>
+    </div>
+</div>

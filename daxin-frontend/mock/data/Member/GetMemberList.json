@@ -1,0 +1,2553 @@
+{
+ "Data": {
+  "SearchModel": {
+   "MemberLevel": 2,
+   "ParentId": 0,
+   "Status": 1,
+   "MoneyType": 0,
+   "MemberType": 0,
+   "Account": null,
+   "RecordCount": 57,
+   "PageIndex": 1,
+   "PageSize": 20
+  },
+  "MemberList": [
+   {
+    "MemberId": 4325972,
+    "ParentId": 2141,
+    "ParentLevel": 1,
+    "MoneyType": 1,
+    "Account": "zzk182",
+    "Nickname": "182",
+    "AccountMemo": "",
+    "TotalHoldRate": 0.9,
+    "BalanceGroupInfo": [
+     {
+      "BalanceGroup": 1,
+      "Amount": 2000000,
+      "Balance": 500000,
+      "Handicap": "A,B,C,D,E,F,G,H,I",
+      "IsHaveA1Handicap": false,
+      "FixateHoldRate": 0,
+      "BackendHoldRate": 0,
+      "BackendCrossHoldRate": 0
+     }
+    ],
+    "CompetitionInfo": null,
+    "IsFollowBet": false,
+    "IsWayBet": false,
+    "CreatedTime": "2026-12-05 23:07:02",
+    "IsDisabled": false,
+    "IsPaused": false,
+    "IsLocked": false,
+    "IsOnline": false,
+    "ProxyArray": [
+     {
+      "MemberId": 2141,
+      "MemberLevel": 1,
+      "Account": "bh3577",
+      "HoldRate": 0.95,
+      "Count": 0
+     },
+     {
+      "MemberId": 0,
+      "MemberLevel": 2,
+      "Account": "",
+      "HoldRate": 0,
+      "Count": 0
+     },
+     {
+      "MemberId": 0,
+      "MemberLevel": 3,
+      "Account": "",
+      "HoldRate": 0,
+      "Count": 0
+     },
+     {
+      "MemberId": 0,
+      "MemberLevel": 4,
+      "Account": "",
+      "HoldRate": 0,
+      "Count": 0
+     },
+     {
+      "MemberId": 0,
+      "MemberLevel": 5,
+      "Account": "",
+      "HoldRate": 0,
+      "Count": 0
+     },
+     {
+      "MemberId": 0,
+      "MemberLevel": 6,
+      "Account": "",
+      "HoldRate": 0,
+      "Count": 0
+     },
+     {
+      "MemberId": 0,
+      "MemberLevel": 7,
+      "Account": "",
+      "HoldRate": 0,
+      "Count": 0
+     },
+     {
+      "MemberId": 0,
+      "MemberLevel": 8,
+      "Account": "",
+      "HoldRate": 0,
+      "Count": 0
+     },
+     {
+      "MemberId": 0,
+      "MemberLevel": 9,
+      "Account": "",
+      "HoldRate": 0,
+      "Count": 0
+     },
+     {
+      "MemberId": 0,
+      "MemberLevel": 10,
+      "Account": "",
+      "HoldRate": 0,
+      "Count": 0
+     },
+     {
+      "MemberId": 0,
+      "MemberLevel": 11,
+      "Account": null,
+      "HoldRate": 0,
+      "Count": 3
+     }
+    ],
+    "IsCanSaveDraw": false,
+    "IsCustomAccount": true,
+    "IsBindingIp": false,
+    "IsBindingOtp": false,
+    "IsCanDelete": false,
+    "IsSafeCode": true,
+    "IsCanOddsGapSetting": false,
+    "IsViewSummaryReport": false,
+    "IsAllowSell": false,
+    "IsCompanyHoldLeft": false,
+    "IsMaxLostMoneyEnabled": false,
+    "IsMaxLostMoneyLimited": false,
+    "HoldSetting": null,
+    "HoldType": 0,
+    "OddsTypeName": null,
+    "IsJointOdds": false,
+    "TradingBackendId": 0
+   },
+   {
+    "MemberId": 4043552,
+    "ParentId": 2141,
+    "ParentLevel": 1,
+    "MoneyType": 2,
+    "Account": "zzk199",
+    "Nickname": "199",
+    "AccountMemo": "",
+    "TotalHoldRate": 0.9,
+    "BalanceGroupInfo": [
+     {
+      "BalanceGroup": 1,
+      "Amount": 24000000,
+      "Balance": -4420293,
+      "Handicap": "A,B,C,D,E,F,G,H,I",
+      "IsHaveA1Handicap": false,
+      "FixateHoldRate": 0,
+      "BackendHoldRate": 0,
+      "BackendCrossHoldRate": 0
+     }
+    ],
+    "CompetitionInfo": null,
+    "IsFollowBet": true,
+    "IsWayBet": false,
+    "CreatedTime": "2026-06-01 18:24:55",
+    "IsDisabled": false,
+    "IsPaused": false,
+    "IsLocked": false,
+    "IsOnline": false,
+    "ProxyArray": [
+     {
+      "MemberId": 2141,
+      "MemberLevel": 1,
+      "Account": "bh3577",
+      "HoldRate": 0.95,
+      "Count": 0
+     },
+     {
+      "MemberId": 0,
+      "MemberLevel": 2,
+      "Account": "",
+      "HoldRate": 0,
+      "Count": 0
+     },
+     {
+      "MemberId": 0,
+      "MemberLevel": 3,
+      "Account": "",
+      "HoldRate": 0,
+      "Count": 1
+     },
+     {
+      "MemberId": 0,
+      "MemberLevel": 4,
+      "Account": "",
+      "HoldRate": 0,
+      "Count": 1
+     },
+     {
+      "MemberId": 0,
+      "MemberLevel": 5,
+      "Account": "",
+      "HoldRate": 0,
+      "Count": 1
+     },
+     {
+      "MemberId": 0,
+      "MemberLevel": 6,
+      "Account": "",
+      "HoldRate": 0,
+      "Count": 1
+     },
+     {
+      "MemberId": 0,
+      "MemberLevel": 7,
+      "Account": "",
+      "HoldRate": 0,
+      "Count": 17
+     },
+     {
+      "MemberId": 0,
+      "MemberLevel": 8,
+      "Account": "",
+      "HoldRate": 0,
+      "Count": 16
+     },
+     {
+      "MemberId": 0,
+      "MemberLevel": 9,
+      "Account": "",
+      "HoldRate": 0,
+      "Count": 23
+     },
+     {
+      "MemberId": 0,
+      "MemberLevel": 10,
+      "Account": "",
+      "HoldRate": 0,
+      "Count": 7
+     },
+     {
+      "MemberId": 0,
+      "MemberLevel": 11,
+      "Account": null,
+      "HoldRate": 0,
+      "Count": 109
+     }
+    ],
+    "IsCanSaveDraw": true,
+    "IsCustomAccount": true,
+    "IsBindingIp": false,
+    "IsBindingOtp": false,
+    "IsCanDelete": false,
+    "IsSafeCode": true,
+    "IsCanOddsGapSetting": false,
+    "IsViewSummaryReport": true,
+    "IsAllowSell": false,
+    "IsCompanyHoldLeft": false,
+    "IsMaxLostMoneyEnabled": false,
+    "IsMaxLostMoneyLimited": false,
+    "HoldSetting": null,
+    "HoldType": 0,
+    "OddsTypeName": null,
+    "IsJointOdds": false,
+    "TradingBackendId": 0
+   },
+   {
+    "MemberId": 4317011,
+    "ParentId": 2141,
+    "ParentLevel": 1,
+    "MoneyType": 1,
+    "Account": "zzk199d",
+    "Nickname": "199",
+    "AccountMemo": "",
+    "TotalHoldRate": 0.9,
+    "BalanceGroupInfo": [
+     {
+      "BalanceGroup": 1,
+      "Amount": 5000000,
+      "Balance": 0,
+      "Handicap": "A,B,C,D,E,F,G,H,I",
+      "IsHaveA1Handicap": false,
+      "FixateHoldRate": 0,
+      "BackendHoldRate": 0,
+      "BackendCrossHoldRate": 0
+     }
+    ],
+    "CompetitionInfo": null,
+    "IsFollowBet": false,
+    "IsWayBet": false,
+    "CreatedTime": "2026-11-29 22:56:25",
+    "IsDisabled": false,
+    "IsPaused": false,
+    "IsLocked": false,
+    "IsOnline": true,
+    "ProxyArray": [
+     {
+      "MemberId": 2141,
+      "MemberLevel": 1,
+      "Account": "bh3577",
+      "HoldRate": 0.95,
+      "Count": 0
+     },
+     {
+      "MemberId": 0,
+      "MemberLevel": 2,
+      "Account": "",
+      "HoldRate": 0,
+      "Count": 0
+     },
+     {
+      "MemberId": 0,
+      "MemberLevel": 3,
+      "Account": "",
+      "HoldRate": 0,
+      "Count": 1
+     },
+     {
+      "MemberId": 0,
+      "MemberLevel": 4,
+      "Account": "",
+      "HoldRate": 0,
+      "Count": 1
+     },
+     {
+      "MemberId": 0,
+      "MemberLevel": 5,
+      "Account": "",
+      "HoldRate": 0,
+      "Count": 0
+     },
+     {
+      "MemberId": 0,
+      "MemberLevel": 6,
+      "Account": "",
+      "HoldRate": 0,
+      "Count": 0
+     },
+     {
+      "MemberId": 0,
+      "MemberLevel": 7,
+      "Account": "",
+      "HoldRate": 0,
+      "Count": 0
+     },
+     {
+      "MemberId": 0,
+      "MemberLevel": 8,
+      "Account": "",
+      "HoldRate": 0,
+      "Count": 0
+     },
+     {
+      "MemberId": 0,
+      "MemberLevel": 9,
+      "Account": "",
+      "HoldRate": 0,
+      "Count": 0
+     },
+     {
+      "MemberId": 0,
+      "MemberLevel": 10,
+      "Account": "",
+      "HoldRate": 0,
+      "Count": 0
+     },
+     {
+      "MemberId": 0,
+      "MemberLevel": 11,
+      "Account": null,
+      "HoldRate": 0,
+      "Count": 3
+     }
+    ],
+    "IsCanSaveDraw": false,
+    "IsCustomAccount": true,
+    "IsBindingIp": false,
+    "IsBindingOtp": false,
+    "IsCanDelete": false,
+    "IsSafeCode": true,
+    "IsCanOddsGapSetting": false,
+    "IsViewSummaryReport": false,
+    "IsAllowSell": false,
+    "IsCompanyHoldLeft": false,
+    "IsMaxLostMoneyEnabled": false,
+    "IsMaxLostMoneyLimited": false,
+    "HoldSetting": null,
+    "HoldType": 0,
+    "OddsTypeName": null,
+    "IsJointOdds": false,
+    "TradingBackendId": 0
+   },
+   {
+    "MemberId": 3202126,
+    "ParentId": 2141,
+    "ParentLevel": 1,
+    "MoneyType": 2,
+    "Account": "zzk318f",
+    "Nickname": "318",
+    "AccountMemo": "",
+    "TotalHoldRate": 0.9,
+    "BalanceGroupInfo": [
+     {
+      "BalanceGroup": 1,
+      "Amount": 1000000,
+      "Balance": 935809,
+      "Handicap": "A,B,C,D,E,F,G,H,I",
+      "IsHaveA1Handicap": false,
+      "FixateHoldRate": 0,
+      "BackendHoldRate": 0,
+      "BackendCrossHoldRate": 0
+     }
+    ],
+    "CompetitionInfo": null,
+    "IsFollowBet": true,
+    "IsWayBet": false,
+    "CreatedTime": "2026-03-16 23:25:44",
+    "IsDisabled": false,
+    "IsPaused": false,
+    "IsLocked": false,
+    "IsOnline": false,
+    "ProxyArray": [
+     {
+      "MemberId": 2141,
+      "MemberLevel": 1,
+      "Account": "bh3577",
+      "HoldRate": 0.95,
+      "Count": 0
+     },
+     {
+      "MemberId": 0,
+      "MemberLevel": 2,
+      "Account": "",
+      "HoldRate": 0,
+      "Count": 0
+     },
+     {
+      "MemberId": 0,
+      "MemberLevel": 3,
+      "Account": "",
+      "HoldRate": 0,
+      "Count": 2
+     },
+     {
+      "MemberId": 0,
+      "MemberLevel": 4,
+      "Account": "",
+      "HoldRate": 0,
+      "Count": 3
+     },
+     {
+      "MemberId": 0,
+      "MemberLevel": 5,
+      "Account": "",
+      "HoldRate": 0,
+      "Count": 0
+     },
+     {
+      "MemberId": 0,
+      "MemberLevel": 6,
+      "Account": "",
+      "HoldRate": 0,
+      "Count": 0
+     },
+     {
+      "MemberId": 0,
+      "MemberLevel": 7,
+      "Account": "",
+      "HoldRate": 0,
+      "Count": 0
+     },
+     {
+      "MemberId": 0,
+      "MemberLevel": 8,
+      "Account": "",
+      "HoldRate": 0,
+      "Count": 0
+     },
+     {
+      "MemberId": 0,
+      "MemberLevel": 9,
+      "Account": "",
+      "HoldRate": 0,
+      "Count": 0
+     },
+     {
+      "MemberId": 0,
+      "MemberLevel": 10,
+      "Account": "",
+      "HoldRate": 0,
+      "Count": 0
+     },
+     {
+      "MemberId": 0,
+      "MemberLevel": 11,
+      "Account": null,
+      "HoldRate": 0,
+      "Count": 51
+     }
+    ],
+    "IsCanSaveDraw": true,
+    "IsCustomAccount": true,
+    "IsBindingIp": false,
+    "IsBindingOtp": false,
+    "IsCanDelete": false,
+    "IsSafeCode": true,
+    "IsCanOddsGapSetting": false,
+    "IsViewSummaryReport": false,
+    "IsAllowSell": false,
+    "IsCompanyHoldLeft": false,
+    "IsMaxLostMoneyEnabled": false,
+    "IsMaxLostMoneyLimited": false,
+    "HoldSetting": null,
+    "HoldType": 0,
+    "OddsTypeName": null,
+    "IsJointOdds": false,
+    "TradingBackendId": 0
+   },
+   {
+    "MemberId": 4268414,
+    "ParentId": 2141,
+    "ParentLevel": 1,
+    "MoneyType": 2,
+    "Account": "zzk318k",
+    "Nickname": "318",
+    "AccountMemo": "",
+    "TotalHoldRate": 0.9,
+    "BalanceGroupInfo": [
+     {
+      "BalanceGroup": 1,
+      "Amount": 1000000,
+      "Balance": 980000,
+      "Handicap": "A,B,C,D,E,F,G,H,I",
+      "IsHaveA1Handicap": false,
+      "FixateHoldRate": 0,
+      "BackendHoldRate": 0,
+      "BackendCrossHoldRate": 0
+     }
+    ],
+    "CompetitionInfo": null,
+    "IsFollowBet": true,
+    "IsWayBet": false,
+    "CreatedTime": "2026-10-26 00:24:01",
+    "IsDisabled": false,
+    "IsPaused": false,
+    "IsLocked": false,
+    "IsOnline": false,
+    "ProxyArray": [
+     {
+      "MemberId": 2141,
+      "MemberLevel": 1,
+      "Account": "bh3577",
+      "HoldRate": 0.95,
+      "Count": 0
+     },
+     {
+      "MemberId": 0,
+      "MemberLevel": 2,
+      "Account": "",
+      "HoldRate": 0,
+      "Count": 0
+     },
+     {
+      "MemberId": 0,
+      "MemberLevel": 3,
+      "Account": "",
+      "HoldRate": 0,
+      "Count": 1
+     },
+     {
+      "MemberId": 0,
+      "MemberLevel": 4,
+      "Account": "",
+      "HoldRate": 0,
+      "Count": 1
+     },
+     {
+      "MemberId": 0,
+      "MemberLevel": 5,
+      "Account": "",
+      "HoldRate": 0,
+      "Count": 0
+     },
+     {
+      "MemberId": 0,
+      "MemberLevel": 6,
+      "Account": "",
+      "HoldRate": 0,
+      "Count": 0
+     },
+     {
+      "MemberId": 0,
+      "MemberLevel": 7,
+      "Account": "",
+      "HoldRate": 0,
+      "Count": 0
+     },
+     {
+      "MemberId": 0,
+      "MemberLevel": 8,
+      "Account": "",
+      "HoldRate": 0,
+      "Count": 0
+     },
+     {
+      "MemberId": 0,
+      "MemberLevel": 9,
+      "Account": "",
+      "HoldRate": 0,
+      "Count": 0
+     },
+     {
+      "MemberId": 0,
+      "MemberLevel": 10,
+      "Account": "",
+      "HoldRate": 0,
+      "Count": 0
+     },
+     {
+      "MemberId": 0,
+      "MemberLevel": 11,
+      "Account": null,
+      "HoldRate": 0,
+      "Count": 17
+     }
+    ],
+    "IsCanSaveDraw": true,
+    "IsCustomAccount": true,
+    "IsBindingIp": false,
+    "IsBindingOtp": false,
+    "IsCanDelete": false,
+    "IsSafeCode": true,
+    "IsCanOddsGapSetting": false,
+    "IsViewSummaryReport": false,
+    "IsAllowSell": false,
+    "IsCompanyHoldLeft": false,
+    "IsMaxLostMoneyEnabled": false,
+    "IsMaxLostMoneyLimited": false,
+    "HoldSetting": null,
+    "HoldType": 0,
+    "OddsTypeName": null,
+    "IsJointOdds": false,
+    "TradingBackendId": 0
+   },
+   {
+    "MemberId": 4174717,
+    "ParentId": 2141,
+    "ParentLevel": 1,
+    "MoneyType": 1,
+    "Account": "zzk373",
+    "Nickname": "373",
+    "AccountMemo": "",
+    "TotalHoldRate": 0.9,
+    "BalanceGroupInfo": [
+     {
+      "BalanceGroup": 1,
+      "Amount": 4000000,
+      "Balance": 2500000,
+      "Handicap": "A,B,C,D,E,F,G,H,I",
+      "IsHaveA1Handicap": false,
+      "FixateHoldRate": 0,
+      "BackendHoldRate": 0,
+      "BackendCrossHoldRate": 0
+     }
+    ],
+    "CompetitionInfo": null,
+    "IsFollowBet": false,
+    "IsWayBet": false,
+    "CreatedTime": "2026-08-23 23:28:48",
+    "IsDisabled": false,
+    "IsPaused": false,
+    "IsLocked": false,
+    "IsOnline": false,
+    "ProxyArray": [
+     {
+      "MemberId": 2141,
+      "MemberLevel": 1,
+      "Account": "bh3577",
+      "HoldRate": 0.95,
+      "Count": 0
+     },
+     {
+      "MemberId": 0,
+      "MemberLevel": 2,
+      "Account": "",
+      "HoldRate": 0,
+      "Count": 0
+     },
+     {
+      "MemberId": 0,
+      "MemberLevel": 3,
+      "Account": "",
+      "HoldRate": 0,
+      "Count": 4
+     },
+     {
+      "MemberId": 0,
+      "MemberLevel": 4,
+      "Account": "",
+      "HoldRate": 0,
+      "Count": 17
+     },
+     {
+      "MemberId": 0,
+      "MemberLevel": 5,
+      "Account": "",
+      "HoldRate": 0,
+      "Count": 20
+     },
+     {
+      "MemberId": 0,
+      "MemberLevel": 6,
+      "Account": "",
+      "HoldRate": 0,
+      "Count": 13
+     },
+     {
+      "MemberId": 0,
+      "MemberLevel": 7,
+      "Account": "",
+      "HoldRate": 0,
+      "Count": 1
+     },
+     {
+      "MemberId": 0,
+      "MemberLevel": 8,
+      "Account": "",
+      "HoldRate": 0,
+      "Count": 0
+     },
+     {
+      "MemberId": 0,
+      "MemberLevel": 9,
+      "Account": "",
+      "HoldRate": 0,
+      "Count": 0
+     },
+     {
+      "MemberId": 0,
+      "MemberLevel": 10,
+      "Account": "",
+      "HoldRate": 0,
+      "Count": 0
+     },
+     {
+      "MemberId": 0,
+      "MemberLevel": 11,
+      "Account": null,
+      "HoldRate": 0,
+      "Count": 386
+     }
+    ],
+    "IsCanSaveDraw": false,
+    "IsCustomAccount": true,
+    "IsBindingIp": false,
+    "IsBindingOtp": false,
+    "IsCanDelete": false,
+    "IsSafeCode": true,
+    "IsCanOddsGapSetting": false,
+    "IsViewSummaryReport": false,
+    "IsAllowSell": false,
+    "IsCompanyHoldLeft": false,
+    "IsMaxLostMoneyEnabled": false,
+    "IsMaxLostMoneyLimited": false,
+    "HoldSetting": null,
+    "HoldType": 0,
+    "OddsTypeName": null,
+    "IsJointOdds": false,
+    "TradingBackendId": 0
+   },
+   {
+    "MemberId": 4174720,
+    "ParentId": 2141,
+    "ParentLevel": 1,
+    "MoneyType": 1,
+    "Account": "zzk373a",
+    "Nickname": "373",
+    "AccountMemo": "",
+    "TotalHoldRate": 0.9,
+    "BalanceGroupInfo": [
+     {
+      "BalanceGroup": 1,
+      "Amount": 1200000,
+      "Balance": 150000,
+      "Handicap": "A,B,C,D,E,F,G,H,I",
+      "IsHaveA1Handicap": false,
+      "FixateHoldRate": 0,
+      "BackendHoldRate": 0,
+      "BackendCrossHoldRate": 0
+     }
+    ],
+    "CompetitionInfo": null,
+    "IsFollowBet": false,
+    "IsWayBet": false,
+    "CreatedTime": "2026-08-23 23:29:29",
+    "IsDisabled": false,
+    "IsPaused": false,
+    "IsLocked": false,
+    "IsOnline": false,
+    "ProxyArray": [
+     {
+      "MemberId": 2141,
+      "MemberLevel": 1,
+      "Account": "bh3577",
+      "HoldRate": 0.95,
+      "Count": 0
+     },
+     {
+      "MemberId": 0,
+      "MemberLevel": 2,
+      "Account": "",
+      "HoldRate": 0,
+      "Count": 0
+     },
+     {
+      "MemberId": 0,
+      "MemberLevel": 3,
+      "Account": "",
+      "HoldRate": 0,
+      "Count": 4
+     },
+     {
+      "MemberId": 0,
+      "MemberLevel": 4,
+      "Account": "",
+      "HoldRate": 0,
+      "Count": 9
+     },
+     {
+      "MemberId": 0,
+      "MemberLevel": 5,
+      "Account": "",
+      "HoldRate": 0,
+      "Count": 11
+     },
+     {
+      "MemberId": 0,
+      "MemberLevel": 6,
+      "Account": "",
+      "HoldRate": 0,
+      "Count": 8
+     },
+     {
+      "MemberId": 0,
+      "MemberLevel": 7,
+      "Account": "",
+      "HoldRate": 0,
+      "Count": 2
+     },
+     {
+      "MemberId": 0,
+      "MemberLevel": 8,
+      "Account": "",
+      "HoldRate": 0,
+      "Count": 1
+     },
+     {
+      "MemberId": 0,
+      "MemberLevel": 9,
+      "Account": "",
+      "HoldRate": 0,
+      "Count": 1
+     },
+     {
+      "MemberId": 0,
+      "MemberLevel": 10,
+      "Account": "",
+      "HoldRate": 0,
+      "Count": 1
+     },
+     {
+      "MemberId": 0,
+      "MemberLevel": 11,
+      "Account": null,
+      "HoldRate": 0,
+      "Count": 90
+     }
+    ],
+    "IsCanSaveDraw": false,
+    "IsCustomAccount": true,
+    "IsBindingIp": false,
+    "IsBindingOtp": false,
+    "IsCanDelete": false,
+    "IsSafeCode": true,
+    "IsCanOddsGapSetting": false,
+    "IsViewSummaryReport": false,
+    "IsAllowSell": false,
+    "IsCompanyHoldLeft": false,
+    "IsMaxLostMoneyEnabled": false,
+    "IsMaxLostMoneyLimited": false,
+    "HoldSetting": null,
+    "HoldType": 0,
+    "OddsTypeName": null,
+    "IsJointOdds": false,
+    "TradingBackendId": 0
+   },
+   {
+    "MemberId": 2558401,
+    "ParentId": 2141,
+    "ParentLevel": 1,
+    "MoneyType": 2,
+    "Account": "zzk411b",
+    "Nickname": "411",
+    "AccountMemo": "",
+    "TotalHoldRate": 0.9,
+    "BalanceGroupInfo": [
+     {
+      "BalanceGroup": 1,
+      "Amount": 27000000,
+      "Balance": 4854653,
+      "Handicap": "A,B,C,D,E,F,G,H,I",
+      "IsHaveA1Handicap": false,
+      "FixateHoldRate": 0,
+      "BackendHoldRate": 0,
+      "BackendCrossHoldRate": 0
+     }
+    ],
+    "CompetitionInfo": null,
+    "IsFollowBet": false,
+    "IsWayBet": false,
+    "CreatedTime": "2025-06-27 01:57:35",
+    "IsDisabled": false,
+    "IsPaused": false,
+    "IsLocked": false,
+    "IsOnline": true,
+    "ProxyArray": [
+     {
+      "MemberId": 2141,
+      "MemberLevel": 1,
+      "Account": "bh3577",
+      "HoldRate": 0.95,
+      "Count": 0
+     },
+     {
+      "MemberId": 0,
+      "MemberLevel": 2,
+      "Account": "",
+      "HoldRate": 0,
+      "Count": 0
+     },
+     {
+      "MemberId": 0,
+      "MemberLevel": 3,
+      "Account": "",
+      "HoldRate": 0,
+      "Count": 7
+     },
+     {
+      "MemberId": 0,
+      "MemberLevel": 4,
+      "Account": "",
+      "HoldRate": 0,
+      "Count": 17
+     },
+     {
+      "MemberId": 0,
+      "MemberLevel": 5,
+      "Account": "",
+      "HoldRate": 0,
+      "Count": 12
+     },
+     {
+      "MemberId": 0,
+      "MemberLevel": 6,
+      "Account": "",
+      "HoldRate": 0,
+      "Count": 8
+     },
+     {
+      "MemberId": 0,
+      "MemberLevel": 7,
+      "Account": "",
+      "HoldRate": 0,
+      "Count": 2
+     },
+     {
+      "MemberId": 0,
+      "MemberLevel": 8,
+      "Account": "",
+      "HoldRate": 0,
+      "Count": 1
+     },
+     {
+      "MemberId": 0,
+      "MemberLevel": 9,
+      "Account": "",
+      "HoldRate": 0,
+      "Count": 0
+     },
+     {
+      "MemberId": 0,
+      "MemberLevel": 10,
+      "Account": "",
+      "HoldRate": 0,
+      "Count": 0
+     },
+     {
+      "MemberId": 0,
+      "MemberLevel": 11,
+      "Account": null,
+      "HoldRate": 0,
+      "Count": 273
+     }
+    ],
+    "IsCanSaveDraw": true,
+    "IsCustomAccount": true,
+    "IsBindingIp": false,
+    "IsBindingOtp": false,
+    "IsCanDelete": false,
+    "IsSafeCode": true,
+    "IsCanOddsGapSetting": false,
+    "IsViewSummaryReport": true,
+    "IsAllowSell": false,
+    "IsCompanyHoldLeft": false,
+    "IsMaxLostMoneyEnabled": false,
+    "IsMaxLostMoneyLimited": false,
+    "HoldSetting": null,
+    "HoldType": 0,
+    "OddsTypeName": null,
+    "IsJointOdds": false,
+    "TradingBackendId": 0
+   },
+   {
+    "MemberId": 4286417,
+    "ParentId": 2141,
+    "ParentLevel": 1,
+    "MoneyType": 1,
+    "Account": "zzk411a",
+    "Nickname": "411",
+    "AccountMemo": "",
+    "TotalHoldRate": 0.9,
+    "BalanceGroupInfo": [
+     {
+      "BalanceGroup": 1,
+      "Amount": 1500000,
+      "Balance": 280000,
+      "Handicap": "A,B,C,D,E,F,G,H,I",
+      "IsHaveA1Handicap": false,
+      "FixateHoldRate": 0,
+      "BackendHoldRate": 0,
+      "BackendCrossHoldRate": 0
+     }
+    ],
+    "CompetitionInfo": null,
+    "IsFollowBet": false,
+    "IsWayBet": false,
+    "CreatedTime": "2026-11-08 14:44:03",
+    "IsDisabled": false,
+    "IsPaused": false,
+    "IsLocked": false,
+    "IsOnline": true,
+    "ProxyArray": [
+     {
+      "MemberId": 2141,
+      "MemberLevel": 1,
+      "Account": "bh3577",
+      "HoldRate": 0.95,
+      "Count": 0
+     },
+     {
+      "MemberId": 0,
+      "MemberLevel": 2,
+      "Account": "",
+      "HoldRate": 0,
+      "Count": 0
+     },
+     {
+      "MemberId": 0,
+      "MemberLevel": 3,
+      "Account": "",
+      "HoldRate": 0,
+      "Count": 7
+     },
+     {
+      "MemberId": 0,
+      "MemberLevel": 4,
+      "Account": "",
+      "HoldRate": 0,
+      "Count": 5
+     },
+     {
+      "MemberId": 0,
+      "MemberLevel": 5,
+      "Account": "",
+      "HoldRate": 0,
+      "Count": 2
+     },
+     {
+      "MemberId": 0,
+      "MemberLevel": 6,
+      "Account": "",
+      "HoldRate": 0,
+      "Count": 0
+     },
+     {
+      "MemberId": 0,
+      "MemberLevel": 7,
+      "Account": "",
+      "HoldRate": 0,
+      "Count": 0
+     },
+     {
+      "MemberId": 0,
+      "MemberLevel": 8,
+      "Account": "",
+      "HoldRate": 0,
+      "Count": 0
+     },
+     {
+      "MemberId": 0,
+      "MemberLevel": 9,
+      "Account": "",
+      "HoldRate": 0,
+      "Count": 0
+     },
+     {
+      "MemberId": 0,
+      "MemberLevel": 10,
+      "Account": "",
+      "HoldRate": 0,
+      "Count": 0
+     },
+     {
+      "MemberId": 0,
+      "MemberLevel": 11,
+      "Account": null,
+      "HoldRate": 0,
+      "Count": 55
+     }
+    ],
+    "IsCanSaveDraw": false,
+    "IsCustomAccount": true,
+    "IsBindingIp": true,
+    "IsBindingOtp": false,
+    "IsCanDelete": false,
+    "IsSafeCode": true,
+    "IsCanOddsGapSetting": false,
+    "IsViewSummaryReport": false,
+    "IsAllowSell": false,
+    "IsCompanyHoldLeft": false,
+    "IsMaxLostMoneyEnabled": false,
+    "IsMaxLostMoneyLimited": false,
+    "HoldSetting": null,
+    "HoldType": 0,
+    "OddsTypeName": null,
+    "IsJointOdds": false,
+    "TradingBackendId": 0
+   },
+   {
+    "MemberId": 2845320,
+    "ParentId": 2141,
+    "ParentLevel": 1,
+    "MoneyType": 1,
+    "Account": "zzk412a",
+    "Nickname": "412",
+    "AccountMemo": "",
+    "TotalHoldRate": 0.9,
+    "BalanceGroupInfo": [
+     {
+      "BalanceGroup": 1,
+      "Amount": 3000000,
+      "Balance": 1520000,
+      "Handicap": "A,B,C,D,E,F,G,H,I",
+      "IsHaveA1Handicap": false,
+      "FixateHoldRate": 0,
+      "BackendHoldRate": 0,
+      "BackendCrossHoldRate": 0
+     }
+    ],
+    "CompetitionInfo": null,
+    "IsFollowBet": true,
+    "IsWayBet": false,
+    "CreatedTime": "2025-10-26 22:30:09",
+    "IsDisabled": false,
+    "IsPaused": false,
+    "IsLocked": false,
+    "IsOnline": true,
+    "ProxyArray": [
+     {
+      "MemberId": 2141,
+      "MemberLevel": 1,
+      "Account": "bh3577",
+      "HoldRate": 0.95,
+      "Count": 0
+     },
+     {
+      "MemberId": 0,
+      "MemberLevel": 2,
+      "Account": "",
+      "HoldRate": 0,
+      "Count": 0
+     },
+     {
+      "MemberId": 0,
+      "MemberLevel": 3,
+      "Account": "",
+      "HoldRate": 0,
+      "Count": 10
+     },
+     {
+      "MemberId": 0,
+      "MemberLevel": 4,
+      "Account": "",
+      "HoldRate": 0,
+      "Count": 9
+     },
+     {
+      "MemberId": 0,
+      "MemberLevel": 5,
+      "Account": "",
+      "HoldRate": 0,
+      "Count": 3
+     },
+     {
+      "MemberId": 0,
+      "MemberLevel": 6,
+      "Account": "",
+      "HoldRate": 0,
+      "Count": 3
+     },
+     {
+      "MemberId": 0,
+      "MemberLevel": 7,
+      "Account": "",
+      "HoldRate": 0,
+      "Count": 0
+     },
+     {
+      "MemberId": 0,
+      "MemberLevel": 8,
+      "Account": "",
+      "HoldRate": 0,
+      "Count": 0
+     },
+     {
+      "MemberId": 0,
+      "MemberLevel": 9,
+      "Account": "",
+      "HoldRate": 0,
+      "Count": 0
+     },
+     {
+      "MemberId": 0,
+      "MemberLevel": 10,
+      "Account": "",
+      "HoldRate": 0,
+      "Count": 0
+     },
+     {
+      "MemberId": 0,
+      "MemberLevel": 11,
+      "Account": null,
+      "HoldRate": 0,
+      "Count": 70
+     }
+    ],
+    "IsCanSaveDraw": false,
+    "IsCustomAccount": true,
+    "IsBindingIp": false,
+    "IsBindingOtp": false,
+    "IsCanDelete": false,
+    "IsSafeCode": true,
+    "IsCanOddsGapSetting": false,
+    "IsViewSummaryReport": false,
+    "IsAllowSell": false,
+    "IsCompanyHoldLeft": false,
+    "IsMaxLostMoneyEnabled": true,
+    "IsMaxLostMoneyLimited": false,
+    "HoldSetting": null,
+    "HoldType": 0,
+    "OddsTypeName": null,
+    "IsJointOdds": false,
+    "TradingBackendId": 0
+   },
+   {
+    "MemberId": 4233545,
+    "ParentId": 2141,
+    "ParentLevel": 1,
+    "MoneyType": 2,
+    "Account": "zzk458",
+    "Nickname": "458",
+    "AccountMemo": "",
+    "TotalHoldRate": 0.9,
+    "BalanceGroupInfo": [
+     {
+      "BalanceGroup": 1,
+      "Amount": 14000000,
+      "Balance": 1396494,
+      "Handicap": "A,B,C,D,E,F,G,H,I",
+      "IsHaveA1Handicap": false,
+      "FixateHoldRate": 0,
+      "BackendHoldRate": 0,
+      "BackendCrossHoldRate": 0
+     }
+    ],
+    "CompetitionInfo": null,
+    "IsFollowBet": true,
+    "IsWayBet": false,
+    "CreatedTime": "2026-09-30 20:38:47",
+    "IsDisabled": false,
+    "IsPaused": false,
+    "IsLocked": false,
+    "IsOnline": true,
+    "ProxyArray": [
+     {
+      "MemberId": 2141,
+      "MemberLevel": 1,
+      "Account": "bh3577",
+      "HoldRate": 0.95,
+      "Count": 0
+     },
+     {
+      "MemberId": 0,
+      "MemberLevel": 2,
+      "Account": "",
+      "HoldRate": 0,
+      "Count": 0
+     },
+     {
+      "MemberId": 0,
+      "MemberLevel": 3,
+      "Account": "",
+      "HoldRate": 0,
+      "Count": 8
+     },
+     {
+      "MemberId": 0,
+      "MemberLevel": 4,
+      "Account": "",
+      "HoldRate": 0,
+      "Count": 18
+     },
+     {
+      "MemberId": 0,
+      "MemberLevel": 5,
+      "Account": "",
+      "HoldRate": 0,
+      "Count": 17
+     },
+     {
+      "MemberId": 0,
+      "MemberLevel": 6,
+      "Account": "",
+      "HoldRate": 0,
+      "Count": 16
+     },
+     {
+      "MemberId": 0,
+      "MemberLevel": 7,
+      "Account": "",
+      "HoldRate": 0,
+      "Count": 6
+     },
+     {
+      "MemberId": 0,
+      "MemberLevel": 8,
+      "Account": "",
+      "HoldRate": 0,
+      "Count": 4
+     },
+     {
+      "MemberId": 0,
+      "MemberLevel": 9,
+      "Account": "",
+      "HoldRate": 0,
+      "Count": 2
+     },
+     {
+      "MemberId": 0,
+      "MemberLevel": 10,
+      "Account": "",
+      "HoldRate": 0,
+      "Count": 0
+     },
+     {
+      "MemberId": 0,
+      "MemberLevel": 11,
+      "Account": null,
+      "HoldRate": 0,
+      "Count": 380
+     }
+    ],
+    "IsCanSaveDraw": true,
+    "IsCustomAccount": true,
+    "IsBindingIp": false,
+    "IsBindingOtp": false,
+    "IsCanDelete": false,
+    "IsSafeCode": true,
+    "IsCanOddsGapSetting": false,
+    "IsViewSummaryReport": false,
+    "IsAllowSell": false,
+    "IsCompanyHoldLeft": false,
+    "IsMaxLostMoneyEnabled": false,
+    "IsMaxLostMoneyLimited": false,
+    "HoldSetting": null,
+    "HoldType": 0,
+    "OddsTypeName": null,
+    "IsJointOdds": false,
+    "TradingBackendId": 0
+   },
+   {
+    "MemberId": 4253266,
+    "ParentId": 2141,
+    "ParentLevel": 1,
+    "MoneyType": 2,
+    "Account": "zzk458a",
+    "Nickname": "458",
+    "AccountMemo": "",
+    "TotalHoldRate": 0.9,
+    "BalanceGroupInfo": [
+     {
+      "BalanceGroup": 1,
+      "Amount": 8000000,
+      "Balance": 2500000,
+      "Handicap": "A,B,C,D,E,F,G,H,I",
+      "IsHaveA1Handicap": false,
+      "FixateHoldRate": 0,
+      "BackendHoldRate": 0,
+      "BackendCrossHoldRate": 0
+     }
+    ],
+    "CompetitionInfo": null,
+    "IsFollowBet": false,
+    "IsWayBet": false,
+    "CreatedTime": "2026-10-14 18:49:13",
+    "IsDisabled": false,
+    "IsPaused": false,
+    "IsLocked": false,
+    "IsOnline": false,
+    "ProxyArray": [
+     {
+      "MemberId": 2141,
+      "MemberLevel": 1,
+      "Account": "bh3577",
+      "HoldRate": 0.95,
+      "Count": 0
+     },
+     {
+      "MemberId": 0,
+      "MemberLevel": 2,
+      "Account": "",
+      "HoldRate": 0,
+      "Count": 0
+     },
+     {
+      "MemberId": 0,
+      "MemberLevel": 3,
+      "Account": "",
+      "HoldRate": 0,
+      "Count": 2
+     },
+     {
+      "MemberId": 0,
+      "MemberLevel": 4,
+      "Account": "",
+      "HoldRate": 0,
+      "Count": 4
+     },
+     {
+      "MemberId": 0,
+      "MemberLevel": 5,
+      "Account": "",
+      "HoldRate": 0,
+      "Count": 1
+     },
+     {
+      "MemberId": 0,
+      "MemberLevel": 6,
+      "Account": "",
+      "HoldRate": 0,
+      "Count": 0
+     },
+     {
+      "MemberId": 0,
+      "MemberLevel": 7,
+      "Account": "",
+      "HoldRate": 0,
+      "Count": 0
+     },
+     {
+      "MemberId": 0,
+      "MemberLevel": 8,
+      "Account": "",
+      "HoldRate": 0,
+      "Count": 0
+     },
+     {
+      "MemberId": 0,
+      "MemberLevel": 9,
+      "Account": "",
+      "HoldRate": 0,
+      "Count": 0
+     },
+     {
+      "MemberId": 0,
+      "MemberLevel": 10,
+      "Account": "",
+      "HoldRate": 0,
+      "Count": 0
+     },
+     {
+      "MemberId": 0,
+      "MemberLevel": 11,
+      "Account": null,
+      "HoldRate": 0,
+      "Count": 8
+     }
+    ],
+    "IsCanSaveDraw": true,
+    "IsCustomAccount": true,
+    "IsBindingIp": false,
+    "IsBindingOtp": false,
+    "IsCanDelete": false,
+    "IsSafeCode": true,
+    "IsCanOddsGapSetting": false,
+    "IsViewSummaryReport": false,
+    "IsAllowSell": false,
+    "IsCompanyHoldLeft": false,
+    "IsMaxLostMoneyEnabled": false,
+    "IsMaxLostMoneyLimited": false,
+    "HoldSetting": null,
+    "HoldType": 0,
+    "OddsTypeName": null,
+    "IsJointOdds": false,
+    "TradingBackendId": 0
+   },
+   {
+    "MemberId": 4253289,
+    "ParentId": 2141,
+    "ParentLevel": 1,
+    "MoneyType": 2,
+    "Account": "zzk458d",
+    "Nickname": "458",
+    "AccountMemo": "",
+    "TotalHoldRate": 0.9,
+    "BalanceGroupInfo": [
+     {
+      "BalanceGroup": 1,
+      "Amount": 4000000,
+      "Balance": -566401,
+      "Handicap": "A,B,C,D,E,F,G,H,I",
+      "IsHaveA1Handicap": false,
+      "FixateHoldRate": 0,
+      "BackendHoldRate": 0,
+      "BackendCrossHoldRate": 0
+     }
+    ],
+    "CompetitionInfo": null,
+    "IsFollowBet": true,
+    "IsWayBet": false,
+    "CreatedTime": "2026-10-14 19:00:45",
+    "IsDisabled": false,
+    "IsPaused": false,
+    "IsLocked": false,
+    "IsOnline": true,
+    "ProxyArray": [
+     {
+      "MemberId": 2141,
+      "MemberLevel": 1,
+      "Account": "bh3577",
+      "HoldRate": 0.95,
+      "Count": 0
+     },
+     {
+      "MemberId": 0,
+      "MemberLevel": 2,
+      "Account": "",
+      "HoldRate": 0,
+      "Count": 0
+     },
+     {
+      "MemberId": 0,
+      "MemberLevel": 3,
+      "Account": "",
+      "HoldRate": 0,
+      "Count": 3
+     },
+     {
+      "MemberId": 0,
+      "MemberLevel": 4,
+      "Account": "",
+      "HoldRate": 0,
+      "Count": 12
+     },
+     {
+      "MemberId": 0,
+      "MemberLevel": 5,
+      "Account": "",
+      "HoldRate": 0,
+      "Count": 8
+     },
+     {
+      "MemberId": 0,
+      "MemberLevel": 6,
+      "Account": "",
+      "HoldRate": 0,
+      "Count": 10
+     },
+     {
+      "MemberId": 0,
+      "MemberLevel": 7,
+      "Account": "",
+      "HoldRate": 0,
+      "Count": 7
+     },
+     {
+      "MemberId": 0,
+      "MemberLevel": 8,
+      "Account": "",
+      "HoldRate": 0,
+      "Count": 0
+     },
+     {
+      "MemberId": 0,
+      "MemberLevel": 9,
+      "Account": "",
+      "HoldRate": 0,
+      "Count": 0
+     },
+     {
+      "MemberId": 0,
+      "MemberLevel": 10,
+      "Account": "",
+      "HoldRate": 0,
+      "Count": 0
+     },
+     {
+      "MemberId": 0,
+      "MemberLevel": 11,
+      "Account": null,
+      "HoldRate": 0,
+      "Count": 92
+     }
+    ],
+    "IsCanSaveDraw": true,
+    "IsCustomAccount": true,
+    "IsBindingIp": false,
+    "IsBindingOtp": false,
+    "IsCanDelete": false,
+    "IsSafeCode": true,
+    "IsCanOddsGapSetting": false,
+    "IsViewSummaryReport": false,
+    "IsAllowSell": false,
+    "IsCompanyHoldLeft": false,
+    "IsMaxLostMoneyEnabled": false,
+    "IsMaxLostMoneyLimited": false,
+    "HoldSetting": null,
+    "HoldType": 0,
+    "OddsTypeName": null,
+    "IsJointOdds": false,
+    "TradingBackendId": 0
+   },
+   {
+    "MemberId": 4019015,
+    "ParentId": 2141,
+    "ParentLevel": 1,
+    "MoneyType": 2,
+    "Account": "zzk509s",
+    "Nickname": "509",
+    "AccountMemo": "",
+    "TotalHoldRate": 0.9,
+    "BalanceGroupInfo": [
+     {
+      "BalanceGroup": 1,
+      "Amount": 70225000,
+      "Balance": -5829809,
+      "Handicap": "A,B,C,D,E,F,G,H,I",
+      "IsHaveA1Handicap": false,
+      "FixateHoldRate": 0,
+      "BackendHoldRate": 0,
+      "BackendCrossHoldRate": 0
+     }
+    ],
+    "CompetitionInfo": null,
+    "IsFollowBet": false,
+    "IsWayBet": false,
+    "CreatedTime": "2026-05-04 19:43:26",
+    "IsDisabled": false,
+    "IsPaused": false,
+    "IsLocked": false,
+    "IsOnline": false,
+    "ProxyArray": [
+     {
+      "MemberId": 2141,
+      "MemberLevel": 1,
+      "Account": "bh3577",
+      "HoldRate": 0.95,
+      "Count": 0
+     },
+     {
+      "MemberId": 0,
+      "MemberLevel": 2,
+      "Account": "",
+      "HoldRate": 0,
+      "Count": 0
+     },
+     {
+      "MemberId": 0,
+      "MemberLevel": 3,
+      "Account": "",
+      "HoldRate": 0,
+      "Count": 6
+     },
+     {
+      "MemberId": 0,
+      "MemberLevel": 4,
+      "Account": "",
+      "HoldRate": 0,
+      "Count": 12
+     },
+     {
+      "MemberId": 0,
+      "MemberLevel": 5,
+      "Account": "",
+      "HoldRate": 0,
+      "Count": 16
+     },
+     {
+      "MemberId": 0,
+      "MemberLevel": 6,
+      "Account": "",
+      "HoldRate": 0,
+      "Count": 18
+     },
+     {
+      "MemberId": 0,
+      "MemberLevel": 7,
+      "Account": "",
+      "HoldRate": 0,
+      "Count": 11
+     },
+     {
+      "MemberId": 0,
+      "MemberLevel": 8,
+      "Account": "",
+      "HoldRate": 0,
+      "Count": 8
+     },
+     {
+      "MemberId": 0,
+      "MemberLevel": 9,
+      "Account": "",
+      "HoldRate": 0,
+      "Count": 3
+     },
+     {
+      "MemberId": 0,
+      "MemberLevel": 10,
+      "Account": "",
+      "HoldRate": 0,
+      "Count": 2
+     },
+     {
+      "MemberId": 0,
+      "MemberLevel": 11,
+      "Account": null,
+      "HoldRate": 0,
+      "Count": 184
+     }
+    ],
+    "IsCanSaveDraw": true,
+    "IsCustomAccount": true,
+    "IsBindingIp": false,
+    "IsBindingOtp": false,
+    "IsCanDelete": false,
+    "IsSafeCode": true,
+    "IsCanOddsGapSetting": false,
+    "IsViewSummaryReport": false,
+    "IsAllowSell": false,
+    "IsCompanyHoldLeft": false,
+    "IsMaxLostMoneyEnabled": false,
+    "IsMaxLostMoneyLimited": false,
+    "HoldSetting": null,
+    "HoldType": 0,
+    "OddsTypeName": null,
+    "IsJointOdds": false,
+    "TradingBackendId": 0
+   },
+   {
+    "MemberId": 4187194,
+    "ParentId": 2141,
+    "ParentLevel": 1,
+    "MoneyType": 2,
+    "Account": "zzk509h",
+    "Nickname": "509",
+    "AccountMemo": "",
+    "TotalHoldRate": 0.9,
+    "BalanceGroupInfo": [
+     {
+      "BalanceGroup": 1,
+      "Amount": 5000000,
+      "Balance": 564420,
+      "Handicap": "A,B,C,D,E,F,G,H,I",
+      "IsHaveA1Handicap": false,
+      "FixateHoldRate": 0,
+      "BackendHoldRate": 0,
+      "BackendCrossHoldRate": 0
+     }
+    ],
+    "CompetitionInfo": null,
+    "IsFollowBet": true,
+    "IsWayBet": false,
+    "CreatedTime": "2026-09-01 03:16:00",
+    "IsDisabled": false,
+    "IsPaused": false,
+    "IsLocked": false,
+    "IsOnline": false,
+    "ProxyArray": [
+     {
+      "MemberId": 2141,
+      "MemberLevel": 1,
+      "Account": "bh3577",
+      "HoldRate": 0.95,
+      "Count": 0
+     },
+     {
+      "MemberId": 0,
+      "MemberLevel": 2,
+      "Account": "",
+      "HoldRate": 0,
+      "Count": 0
+     },
+     {
+      "MemberId": 0,
+      "MemberLevel": 3,
+      "Account": "",
+      "HoldRate": 0,
+      "Count": 2
+     },
+     {
+      "MemberId": 0,
+      "MemberLevel": 4,
+      "Account": "",
+      "HoldRate": 0,
+      "Count": 1
+     },
+     {
+      "MemberId": 0,
+      "MemberLevel": 5,
+      "Account": "",
+      "HoldRate": 0,
+      "Count": 33
+     },
+     {
+      "MemberId": 0,
+      "MemberLevel": 6,
+      "Account": "",
+      "HoldRate": 0,
+      "Count": 23
+     },
+     {
+      "MemberId": 0,
+      "MemberLevel": 7,
+      "Account": "",
+      "HoldRate": 0,
+      "Count": 8
+     },
+     {
+      "MemberId": 0,
+      "MemberLevel": 8,
+      "Account": "",
+      "HoldRate": 0,
+      "Count": 4
+     },
+     {
+      "MemberId": 0,
+      "MemberLevel": 9,
+      "Account": "",
+      "HoldRate": 0,
+      "Count": 0
+     },
+     {
+      "MemberId": 0,
+      "MemberLevel": 10,
+      "Account": "",
+      "HoldRate": 0,
+      "Count": 0
+     },
+     {
+      "MemberId": 0,
+      "MemberLevel": 11,
+      "Account": null,
+      "HoldRate": 0,
+      "Count": 460
+     }
+    ],
+    "IsCanSaveDraw": true,
+    "IsCustomAccount": true,
+    "IsBindingIp": false,
+    "IsBindingOtp": false,
+    "IsCanDelete": false,
+    "IsSafeCode": true,
+    "IsCanOddsGapSetting": false,
+    "IsViewSummaryReport": false,
+    "IsAllowSell": false,
+    "IsCompanyHoldLeft": false,
+    "IsMaxLostMoneyEnabled": false,
+    "IsMaxLostMoneyLimited": false,
+    "HoldSetting": null,
+    "HoldType": 0,
+    "OddsTypeName": null,
+    "IsJointOdds": false,
+    "TradingBackendId": 0
+   },
+   {
+    "MemberId": 4257116,
+    "ParentId": 2141,
+    "ParentLevel": 1,
+    "MoneyType": 2,
+    "Account": "zzk545a",
+    "Nickname": "545",
+    "AccountMemo": "",
+    "TotalHoldRate": 0.9,
+    "BalanceGroupInfo": [
+     {
+      "BalanceGroup": 1,
+      "Amount": 20000000,
+      "Balance": 231195,
+      "Handicap": "A,B,C,D,E,F,G,H,I",
+      "IsHaveA1Handicap": false,
+      "FixateHoldRate": 0,
+      "BackendHoldRate": 0,
+      "BackendCrossHoldRate": 0
+     }
+    ],
+    "CompetitionInfo": null,
+    "IsFollowBet": true,
+    "IsWayBet": false,
+    "CreatedTime": "2026-10-17 19:49:53",
+    "IsDisabled": false,
+    "IsPaused": false,
+    "IsLocked": false,
+    "IsOnline": true,
+    "ProxyArray": [
+     {
+      "MemberId": 2141,
+      "MemberLevel": 1,
+      "Account": "bh3577",
+      "HoldRate": 0.95,
+      "Count": 0
+     },
+     {
+      "MemberId": 0,
+      "MemberLevel": 2,
+      "Account": "",
+      "HoldRate": 0,
+      "Count": 0
+     },
+     {
+      "MemberId": 0,
+      "MemberLevel": 3,
+      "Account": "",
+      "HoldRate": 0,
+      "Count": 3
+     },
+     {
+      "MemberId": 0,
+      "MemberLevel": 4,
+      "Account": "",
+      "HoldRate": 0,
+      "Count": 6
+     },
+     {
+      "MemberId": 0,
+      "MemberLevel": 5,
+      "Account": "",
+      "HoldRate": 0,
+      "Count": 7
+     },
+     {
+      "MemberId": 0,
+      "MemberLevel": 6,
+      "Account": "",
+      "HoldRate": 0,
+      "Count": 7
+     },
+     {
+      "MemberId": 0,
+      "MemberLevel": 7,
+      "Account": "",
+      "HoldRate": 0,
+      "Count": 49
+     },
+     {
+      "MemberId": 0,
+      "MemberLevel": 8,
+      "Account": "",
+      "HoldRate": 0,
+      "Count": 54
+     },
+     {
+      "MemberId": 0,
+      "MemberLevel": 9,
+      "Account": "",
+      "HoldRate": 0,
+      "Count": 38
+     },
+     {
+      "MemberId": 0,
+      "MemberLevel": 10,
+      "Account": "",
+      "HoldRate": 0,
+      "Count": 22
+     },
+     {
+      "MemberId": 0,
+      "MemberLevel": 11,
+      "Account": null,
+      "HoldRate": 0,
+      "Count": 1339
+     }
+    ],
+    "IsCanSaveDraw": true,
+    "IsCustomAccount": true,
+    "IsBindingIp": false,
+    "IsBindingOtp": false,
+    "IsCanDelete": false,
+    "IsSafeCode": true,
+    "IsCanOddsGapSetting": false,
+    "IsViewSummaryReport": false,
+    "IsAllowSell": false,
+    "IsCompanyHoldLeft": false,
+    "IsMaxLostMoneyEnabled": false,
+    "IsMaxLostMoneyLimited": false,
+    "HoldSetting": null,
+    "HoldType": 0,
+    "OddsTypeName": null,
+    "IsJointOdds": false,
+    "TradingBackendId": 0
+   },
+   {
+    "MemberId": 4270859,
+    "ParentId": 2141,
+    "ParentLevel": 1,
+    "MoneyType": 2,
+    "Account": "zzk545b",
+    "Nickname": "545",
+    "AccountMemo": "",
+    "TotalHoldRate": 0.9,
+    "BalanceGroupInfo": [
+     {
+      "BalanceGroup": 1,
+      "Amount": 3000000,
+      "Balance": 1745479,
+      "Handicap": "A,B,C,D,E,F,G,H,I",
+      "IsHaveA1Handicap": false,
+      "FixateHoldRate": 0,
+      "BackendHoldRate": 0,
+      "BackendCrossHoldRate": 0
+     }
+    ],
+    "CompetitionInfo": null,
+    "IsFollowBet": false,
+    "IsWayBet": false,
+    "CreatedTime": "2026-10-27 15:57:56",
+    "IsDisabled": false,
+    "IsPaused": false,
+    "IsLocked": false,
+    "IsOnline": false,
+    "ProxyArray": [
+     {
+      "MemberId": 2141,
+      "MemberLevel": 1,
+      "Account": "bh3577",
+      "HoldRate": 0.95,
+      "Count": 0
+     },
+     {
+      "MemberId": 0,
+      "MemberLevel": 2,
+      "Account": "",
+      "HoldRate": 0,
+      "Count": 0
+     },
+     {
+      "MemberId": 0,
+      "MemberLevel": 3,
+      "Account": "",
+      "HoldRate": 0,
+      "Count": 1
+     },
+     {
+      "MemberId": 0,
+      "MemberLevel": 4,
+      "Account": "",
+      "HoldRate": 0,
+      "Count": 4
+     },
+     {
+      "MemberId": 0,
+      "MemberLevel": 5,
+      "Account": "",
+      "HoldRate": 0,
+      "Count": 17
+     },
+     {
+      "MemberId": 0,
+      "MemberLevel": 6,
+      "Account": "",
+      "HoldRate": 0,
+      "Count": 31
+     },
+     {
+      "MemberId": 0,
+      "MemberLevel": 7,
+      "Account": "",
+      "HoldRate": 0,
+      "Count": 36
+     },
+     {
+      "MemberId": 0,
+      "MemberLevel": 8,
+      "Account": "",
+      "HoldRate": 0,
+      "Count": 15
+     },
+     {
+      "MemberId": 0,
+      "MemberLevel": 9,
+      "Account": "",
+      "HoldRate": 0,
+      "Count": 3
+     },
+     {
+      "MemberId": 0,
+      "MemberLevel": 10,
+      "Account": "",
+      "HoldRate": 0,
+      "Count": 1
+     },
+     {
+      "MemberId": 0,
+      "MemberLevel": 11,
+      "Account": null,
+      "HoldRate": 0,
+      "Count": 867
+     }
+    ],
+    "IsCanSaveDraw": true,
+    "IsCustomAccount": true,
+    "IsBindingIp": false,
+    "IsBindingOtp": false,
+    "IsCanDelete": false,
+    "IsSafeCode": true,
+    "IsCanOddsGapSetting": false,
+    "IsViewSummaryReport": false,
+    "IsAllowSell": false,
+    "IsCompanyHoldLeft": false,
+    "IsMaxLostMoneyEnabled": false,
+    "IsMaxLostMoneyLimited": false,
+    "HoldSetting": null,
+    "HoldType": 0,
+    "OddsTypeName": null,
+    "IsJointOdds": false,
+    "TradingBackendId": 0
+   },
+   {
+    "MemberId": 4262003,
+    "ParentId": 2141,
+    "ParentLevel": 1,
+    "MoneyType": 2,
+    "Account": "zzk580",
+    "Nickname": "580",
+    "AccountMemo": "",
+    "TotalHoldRate": 0.9,
+    "BalanceGroupInfo": [
+     {
+      "BalanceGroup": 1,
+      "Amount": 5000000,
+      "Balance": 29741,
+      "Handicap": "A,B,C,D,E,F,G,H,I",
+      "IsHaveA1Handicap": false,
+      "FixateHoldRate": 0,
+      "BackendHoldRate": 0,
+      "BackendCrossHoldRate": 0
+     }
+    ],
+    "CompetitionInfo": null,
+    "IsFollowBet": false,
+    "IsWayBet": false,
+    "CreatedTime": "2026-10-21 00:24:12",
+    "IsDisabled": false,
+    "IsPaused": false,
+    "IsLocked": false,
+    "IsOnline": true,
+    "ProxyArray": [
+     {
+      "MemberId": 2141,
+      "MemberLevel": 1,
+      "Account": "bh3577",
+      "HoldRate": 0.95,
+      "Count": 0
+     },
+     {
+      "MemberId": 0,
+      "MemberLevel": 2,
+      "Account": "",
+      "HoldRate": 0,
+      "Count": 0
+     },
+     {
+      "MemberId": 0,
+      "MemberLevel": 3,
+      "Account": "",
+      "HoldRate": 0,
+      "Count": 2
+     },
+     {
+      "MemberId": 0,
+      "MemberLevel": 4,
+      "Account": "",
+      "HoldRate": 0,
+      "Count": 3
+     },
+     {
+      "MemberId": 0,
+      "MemberLevel": 5,
+      "Account": "",
+      "HoldRate": 0,
+      "Count": 14
+     },
+     {
+      "MemberId": 0,
+      "MemberLevel": 6,
+      "Account": "",
+      "HoldRate": 0,
+      "Count": 12
+     },
+     {
+      "MemberId": 0,
+      "MemberLevel": 7,
+      "Account": "",
+      "HoldRate": 0,
+      "Count": 3
+     },
+     {
+      "MemberId": 0,
+      "MemberLevel": 8,
+      "Account": "",
+      "HoldRate": 0,
+      "Count": 0
+     },
+     {
+      "MemberId": 0,
+      "MemberLevel": 9,
+      "Account": "",
+      "HoldRate": 0,
+      "Count": 0
+     },
+     {
+      "MemberId": 0,
+      "MemberLevel": 10,
+      "Account": "",
+      "HoldRate": 0,
+      "Count": 0
+     },
+     {
+      "MemberId": 0,
+      "MemberLevel": 11,
+      "Account": null,
+      "HoldRate": 0,
+      "Count": 314
+     }
+    ],
+    "IsCanSaveDraw": true,
+    "IsCustomAccount": true,
+    "IsBindingIp": false,
+    "IsBindingOtp": false,
+    "IsCanDelete": false,
+    "IsSafeCode": true,
+    "IsCanOddsGapSetting": false,
+    "IsViewSummaryReport": false,
+    "IsAllowSell": false,
+    "IsCompanyHoldLeft": false,
+    "IsMaxLostMoneyEnabled": false,
+    "IsMaxLostMoneyLimited": false,
+    "HoldSetting": null,
+    "HoldType": 0,
+    "OddsTypeName": null,
+    "IsJointOdds": false,
+    "TradingBackendId": 0
+   },
+   {
+    "MemberId": 3257245,
+    "ParentId": 2141,
+    "ParentLevel": 1,
+    "MoneyType": 2,
+    "Account": "zzk589e",
+    "Nickname": "589",
+    "AccountMemo": "",
+    "TotalHoldRate": 0.9,
+    "BalanceGroupInfo": [
+     {
+      "BalanceGroup": 1,
+      "Amount": 87373474,
+      "Balance": -255924,
+      "Handicap": "A,B,C,D,E,F,G,H,I",
+      "IsHaveA1Handicap": false,
+      "FixateHoldRate": 0,
+      "BackendHoldRate": 0,
+      "BackendCrossHoldRate": 0
+     }
+    ],
+    "CompetitionInfo": null,
+    "IsFollowBet": true,
+    "IsWayBet": false,
+    "CreatedTime": "2026-04-07 13:59:58",
+    "IsDisabled": false,
+    "IsPaused": false,
+    "IsLocked": false,
+    "IsOnline": false,
+    "ProxyArray": [
+     {
+      "MemberId": 2141,
+      "MemberLevel": 1,
+      "Account": "bh3577",
+      "HoldRate": 0.95,
+      "Count": 0
+     },
+     {
+      "MemberId": 0,
+      "MemberLevel": 2,
+      "Account": "",
+      "HoldRate": 0,
+      "Count": 0
+     },
+     {
+      "MemberId": 0,
+      "MemberLevel": 3,
+      "Account": "",
+      "HoldRate": 0,
+      "Count": 10
+     },
+     {
+      "MemberId": 0,
+      "MemberLevel": 4,
+      "Account": "",
+      "HoldRate": 0,
+      "Count": 10
+     },
+     {
+      "MemberId": 0,
+      "MemberLevel": 5,
+      "Account": "",
+      "HoldRate": 0,
+      "Count": 5
+     },
+     {
+      "MemberId": 0,
+      "MemberLevel": 6,
+      "Account": "",
+      "HoldRate": 0,
+      "Count": 1
+     },
+     {
+      "MemberId": 0,
+      "MemberLevel": 7,
+      "Account": "",
+      "HoldRate": 0,
+      "Count": 0
+     },
+     {
+      "MemberId": 0,
+      "MemberLevel": 8,
+      "Account": "",
+      "HoldRate": 0,
+      "Count": 0
+     },
+     {
+      "MemberId": 0,
+      "MemberLevel": 9,
+      "Account": "",
+      "HoldRate": 0,
+      "Count": 0
+     },
+     {
+      "MemberId": 0,
+      "MemberLevel": 10,
+      "Account": "",
+      "HoldRate": 0,
+      "Count": 0
+     },
+     {
+      "MemberId": 0,
+      "MemberLevel": 11,
+      "Account": null,
+      "HoldRate": 0,
+      "Count": 62
+     }
+    ],
+    "IsCanSaveDraw": true,
+    "IsCustomAccount": true,
+    "IsBindingIp": false,
+    "IsBindingOtp": false,
+    "IsCanDelete": false,
+    "IsSafeCode": true,
+    "IsCanOddsGapSetting": false,
+    "IsViewSummaryReport": false,
+    "IsAllowSell": false,
+    "IsCompanyHoldLeft": false,
+    "IsMaxLostMoneyEnabled": false,
+    "IsMaxLostMoneyLimited": false,
+    "HoldSetting": null,
+    "HoldType": 0,
+    "OddsTypeName": null,
+    "IsJointOdds": false,
+    "TradingBackendId": 0
+   },
+   {
+    "MemberId": 4321858,
+    "ParentId": 2141,
+    "ParentLevel": 1,
+    "MoneyType": 1,
+    "Account": "zzk639",
+    "Nickname": "639sx",
+    "AccountMemo": "",
+    "TotalHoldRate": 0.9,
+    "BalanceGroupInfo": [
+     {
+      "BalanceGroup": 1,
+      "Amount": 1000000,
+      "Balance": 1000000,
+      "Handicap": "A,B,C,D,E,F,G,H,I",
+      "IsHaveA1Handicap": false,
+      "FixateHoldRate": 0,
+      "BackendHoldRate": 0,
+      "BackendCrossHoldRate": 0
+     }
+    ],
+    "CompetitionInfo": null,
+    "IsFollowBet": false,
+    "IsWayBet": false,
+    "CreatedTime": "2026-12-02 22:46:28",
+    "IsDisabled": false,
+    "IsPaused": false,
+    "IsLocked": false,
+    "IsOnline": false,
+    "ProxyArray": [
+     {
+      "MemberId": 2141,
+      "MemberLevel": 1,
+      "Account": "bh3577",
+      "HoldRate": 0.95,
+      "Count": 0
+     },
+     {
+      "MemberId": 0,
+      "MemberLevel": 2,
+      "Account": "",
+      "HoldRate": 0,
+      "Count": 0
+     },
+     {
+      "MemberId": 0,
+      "MemberLevel": 3,
+      "Account": "",
+      "HoldRate": 0,
+      "Count": 0
+     },
+     {
+      "MemberId": 0,
+      "MemberLevel": 4,
+      "Account": "",
+      "HoldRate": 0,
+      "Count": 0
+     },
+     {
+      "MemberId": 0,
+      "MemberLevel": 5,
+      "Account": "",
+      "HoldRate": 0,
+      "Count": 0
+     },
+     {
+      "MemberId": 0,
+      "MemberLevel": 6,
+      "Account": "",
+      "HoldRate": 0,
+      "Count": 0
+     },
+     {
+      "MemberId": 0,
+      "MemberLevel": 7,
+      "Account": "",
+      "HoldRate": 0,
+      "Count": 0
+     },
+     {
+      "MemberId": 0,
+      "MemberLevel": 8,
+      "Account": "",
+      "HoldRate": 0,
+      "Count": 0
+     },
+     {
+      "MemberId": 0,
+      "MemberLevel": 9,
+      "Account": "",
+      "HoldRate": 0,
+      "Count": 0
+     },
+     {
+      "MemberId": 0,
+      "MemberLevel": 10,
+      "Account": "",
+      "HoldRate": 0,
+      "Count": 0
+     },
+     {
+      "MemberId": 0,
+      "MemberLevel": 11,
+      "Account": null,
+      "HoldRate": 0,
+      "Count": 1
+     }
+    ],
+    "IsCanSaveDraw": false,
+    "IsCustomAccount": true,
+    "IsBindingIp": false,
+    "IsBindingOtp": false,
+    "IsCanDelete": false,
+    "IsSafeCode": true,
+    "IsCanOddsGapSetting": false,
+    "IsViewSummaryReport": false,
+    "IsAllowSell": false,
+    "IsCompanyHoldLeft": false,
+    "IsMaxLostMoneyEnabled": false,
+    "IsMaxLostMoneyLimited": false,
+    "HoldSetting": null,
+    "HoldType": 0,
+    "OddsTypeName": null,
+    "IsJointOdds": false,
+    "TradingBackendId": 0
+   }
+  ],
+  "BalanceGroupSummary": [
+   {
+    "BalanceGroup": 1,
+    "BalanceGroupName": "高频彩",
+    "TotalBalance": 0
+   }
+  ],
+  "CompetitionSummary": null,
+  "IsSupportMiddleSell": true,
+  "IsSupportFollowBet": true,
+  "IsSupportWayBet": true,
+  "IsOnlySevenStarGame": null,
+  "IsEnableMaxLostLimit": true,
+  "MaxMemberLevel": 10,
+  "MemberLevelLimit": 10
+ },
+ "Status": 1
+}

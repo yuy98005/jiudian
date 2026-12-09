@@ -1,0 +1,5445 @@
+{
+  "generated_by": "tools/build_write_endpoint_matrix.py",
+  "note": "按真实前端 JS 静态扫描得到；写操作状态只代表本地仿真闭环，不代表真实站写成功 schema。动态拼接 URL 可能漏扫，后续需结合运行时请求补账。",
+  "summary": {
+    "endpoint_total": 227,
+    "write_endpoint_total": 96,
+    "write_endpoint_local_verified": 36,
+    "write_endpoint_real_and_local_verified": 14,
+    "write_endpoint_permission_boundary": 16,
+    "write_endpoint_unverified": 30,
+    "by_end": {
+      "agent": {
+        "write_endpoint_total": 72,
+        "local_verified": 19,
+        "real_and_local_verified": 12,
+        "permission_boundary": 16,
+        "unverified": 25
+      },
+      "member": {
+        "write_endpoint_total": 24,
+        "local_verified": 17,
+        "real_and_local_verified": 2,
+        "permission_boundary": 0,
+        "unverified": 5
+      }
+    },
+    "write_endpoint_permission_boundary_verified": 16,
+    "c4_operator_updated_at": "2026-12-09T01:05:00+08:00",
+    "c4_operator_pages_verified_at": "2026-12-09T03:20:00+08:00"
+  },
+  "rows": [
+    {
+      "end": "agent",
+      "endpoint": "/App/GetPackageBets",
+      "is_write_frontend_call": false,
+      "verification_status": "unverified",
+      "verification_evidence": [],
+      "call_sites": [
+        {
+          "source": "daxin-agent/webroot/Scripts/module.js",
+          "module": "Report/packagelist"
+        },
+        {
+          "source": "daxin-agent/webroot/Scripts/module.js",
+          "module": "ProfitReport/packagelist"
+        },
+        {
+          "source": "daxin-agent/webroot/Scripts/module.js",
+          "module": "TradingBackendReport/packagelist"
+        },
+        {
+          "source": "daxin-agent/webroot/game-assets/type1/Scripts/app.js",
+          "module": null
+        },
+        {
+          "source": "daxin-agent/webroot/game-assets/type1/Scripts/module.js",
+          "module": "Report/packagelist"
+        },
+        {
+          "source": "daxin-agent/webroot/game-assets/type2/Scripts/app.js",
+          "module": null
+        },
+        {
+          "source": "daxin-agent/webroot/game-assets/type2/Scripts/module.js",
+          "module": "Report/packagelist"
+        },
+        {
+          "source": "daxin-agent/webroot/game-assets/type3/Scripts/app.js",
+          "module": null
+        },
+        {
+          "source": "daxin-agent/webroot/game-assets/type3/Scripts/module.js",
+          "module": "Report/packagelist"
+        },
+        {
+          "source": "daxin-agent/webroot/game-assets/type4/Scripts/app.js",
+          "module": null
+        },
+        {
+          "source": "daxin-agent/webroot/game-assets/type4/Scripts/module.js",
+          "module": "Report/packagelist"
+        }
+      ]
+    },
+    {
+      "end": "agent",
+      "endpoint": "/App/GetStatus",
+      "is_write_frontend_call": false,
+      "verification_status": "unverified",
+      "verification_evidence": [],
+      "call_sites": [
+        {
+          "source": "daxin-agent/webroot/game-assets/type1/Scripts/module.js",
+          "module": "PeriodStatus/view"
+        },
+        {
+          "source": "daxin-agent/webroot/game-assets/type2/Scripts/module.js",
+          "module": "PeriodStatus/view"
+        },
+        {
+          "source": "daxin-agent/webroot/game-assets/type3/Scripts/module.js",
+          "module": "PeriodStatus/view"
+        },
+        {
+          "source": "daxin-agent/webroot/game-assets/type4/Scripts/module.js",
+          "module": "PeriodStatus/view"
+        }
+      ]
+    },
+    {
+      "end": "agent",
+      "endpoint": "/App/Index",
+      "is_write_frontend_call": false,
+      "verification_status": "unverified",
+      "verification_evidence": [],
+      "call_sites": [
+        {
+          "source": "daxin-agent/webroot/Scripts/Member/BindOtp.js",
+          "module": null
+        },
+        {
+          "source": "daxin-agent/webroot/Scripts/Member/customAccount.js",
+          "module": null
+        },
+        {
+          "source": "daxin-agent/webroot/Scripts/Member/login.js",
+          "module": null
+        },
+        {
+          "source": "daxin-agent/webroot/Scripts/Member/password.js",
+          "module": null
+        },
+        {
+          "source": "daxin-agent/webroot/Scripts/module.js",
+          "module": "Member/login"
+        },
+        {
+          "source": "daxin-agent/webroot/Scripts/module.js",
+          "module": "Member/customAccount"
+        },
+        {
+          "source": "daxin-agent/webroot/Scripts/module.js",
+          "module": "Member/BindOtp"
+        },
+        {
+          "source": "daxin-agent/webroot/Scripts/module.js",
+          "module": "Member/password"
+        }
+      ]
+    },
+    {
+      "end": "agent",
+      "endpoint": "/App/Rule",
+      "is_write_frontend_call": false,
+      "verification_status": "unverified",
+      "verification_evidence": [],
+      "call_sites": [
+        {
+          "source": "daxin-agent/webroot/game-assets/type1/Scripts/app.js",
+          "module": null
+        },
+        {
+          "source": "daxin-agent/webroot/game-assets/type2/Scripts/app.js",
+          "module": null
+        },
+        {
+          "source": "daxin-agent/webroot/game-assets/type3/Scripts/app.js",
+          "module": null
+        },
+        {
+          "source": "daxin-agent/webroot/game-assets/type4/Scripts/app.js",
+          "module": null
+        }
+      ]
+    },
+    {
+      "end": "agent",
+      "endpoint": "/FollowBet/AddFollowBetSetting",
+      "is_write_frontend_call": true,
+      "verification_status": "local_write_flow_verified",
+      "verification_evidence": [
+        "tests/test_agent_followbet_write_flow.py"
+      ],
+      "call_sites": [
+        {
+          "source": "daxin-agent/webroot/Scripts/Followbet/add_followbet.js",
+          "module": null
+        },
+        {
+          "source": "daxin-agent/webroot/Scripts/module.js",
+          "module": "Followbet/add_followbet"
+        }
+      ],
+      "safe_code_guard": "f7_contract_ungated"
+    },
+    {
+      "end": "agent",
+      "endpoint": "/FollowBet/ChangeStatus",
+      "is_write_frontend_call": true,
+      "verification_status": "local_write_flow_verified",
+      "verification_evidence": [
+        "tests/test_agent_followbet_write_flow.py"
+      ],
+      "call_sites": [
+        {
+          "source": "daxin-agent/webroot/Scripts/Followbet/followbet.js",
+          "module": null
+        },
+        {
+          "source": "daxin-agent/webroot/Scripts/module.js",
+          "module": "Followbet/followbet"
+        }
+      ],
+      "safe_code_guard": "f7_contract_ungated"
+    },
+    {
+      "end": "agent",
+      "endpoint": "/FollowBet/DeleteFollowBetSetting",
+      "is_write_frontend_call": true,
+      "verification_status": "local_write_flow_verified",
+      "verification_evidence": [
+        "tests/test_agent_followbet_write_flow.py"
+      ],
+      "call_sites": [
+        {
+          "source": "daxin-agent/webroot/Scripts/Followbet/followbet.js",
+          "module": null
+        },
+        {
+          "source": "daxin-agent/webroot/Scripts/module.js",
+          "module": "Followbet/followbet"
+        }
+      ],
+      "safe_code_guard": "f7_contract_ungated"
+    },
+    {
+      "end": "agent",
+      "endpoint": "/FollowBet/GetFollowBetDetail",
+      "is_write_frontend_call": false,
+      "verification_status": "unverified",
+      "verification_evidence": [],
+      "call_sites": [
+        {
+          "source": "daxin-agent/webroot/Scripts/app.js",
+          "module": null
+        }
+      ]
+    },
+    {
+      "end": "agent",
+      "endpoint": "/FollowBet/GetFollowBetList",
+      "is_write_frontend_call": false,
+      "verification_status": "unverified",
+      "verification_evidence": [],
+      "call_sites": [
+        {
+          "source": "daxin-agent/webroot/Scripts/app.js",
+          "module": null
+        }
+      ]
+    },
+    {
+      "end": "agent",
+      "endpoint": "/FollowBet/GetFollowBetLog",
+      "is_write_frontend_call": false,
+      "verification_status": "unverified",
+      "verification_evidence": [],
+      "call_sites": [
+        {
+          "source": "daxin-agent/webroot/Scripts/Followbet/log.js",
+          "module": null
+        },
+        {
+          "source": "daxin-agent/webroot/Scripts/app.js",
+          "module": null
+        },
+        {
+          "source": "daxin-agent/webroot/Scripts/followbet/log.js",
+          "module": null
+        },
+        {
+          "source": "daxin-agent/webroot/Scripts/module.js",
+          "module": "Followbet/log"
+        }
+      ]
+    },
+    {
+      "end": "agent",
+      "endpoint": "/FollowBet/UpdateFollowBetSetting",
+      "is_write_frontend_call": true,
+      "verification_status": "local_write_flow_verified",
+      "verification_evidence": [
+        "tests/test_agent_followbet_write_flow.py"
+      ],
+      "call_sites": [
+        {
+          "source": "daxin-agent/webroot/Scripts/Followbet/add_followbet.js",
+          "module": null
+        },
+        {
+          "source": "daxin-agent/webroot/Scripts/module.js",
+          "module": "Followbet/add_followbet"
+        }
+      ],
+      "safe_code_guard": "f7_contract_ungated"
+    },
+    {
+      "end": "agent",
+      "endpoint": "/Games/GetHoldMoney",
+      "is_write_frontend_call": false,
+      "verification_status": "unverified",
+      "verification_evidence": [],
+      "call_sites": [
+        {
+          "source": "daxin-agent/webroot/Scripts/Common/header.js",
+          "module": null
+        }
+      ]
+    },
+    {
+      "end": "agent",
+      "endpoint": "/Games/GetOddsChanged",
+      "is_write_frontend_call": false,
+      "verification_status": "unverified",
+      "verification_evidence": [],
+      "call_sites": [
+        {
+          "source": "daxin-agent/webroot/Scripts/Common/header.js",
+          "module": null
+        }
+      ]
+    },
+    {
+      "end": "agent",
+      "endpoint": "/Games/SetMemberGameSort",
+      "is_write_frontend_call": true,
+      "verification_status": "local_write_flow_verified",
+      "verification_evidence": [
+        "tests/test_agent_operator_group_and_game_sort.py"
+      ],
+      "call_sites": [
+        {
+          "source": "daxin-agent/webroot/Scripts/module.js",
+          "module": "GameSort/gamesort"
+        }
+      ],
+      "safe_code_guard": "f7_contract_ungated"
+    },
+    {
+      "end": "agent",
+      "endpoint": "/Games/UnMemberGameSort",
+      "is_write_frontend_call": true,
+      "verification_status": "local_write_flow_verified",
+      "verification_evidence": [
+        "tests/test_agent_operator_group_and_game_sort.py",
+        "capture-evidence/local-verification/agent-batch3-write-flows.json"
+      ],
+      "call_sites": [
+        {
+          "source": "daxin-agent/webroot/Scripts/module.js",
+          "module": "GameSort/gamesort"
+        }
+      ],
+      "safe_code_guard": "f7_contract_ungated"
+    },
+    {
+      "end": "agent",
+      "endpoint": "/Htmls",
+      "is_write_frontend_call": false,
+      "verification_status": "unverified",
+      "verification_evidence": [],
+      "call_sites": [
+        {
+          "source": "daxin-agent/webroot/Scripts/app.js",
+          "module": null
+        },
+        {
+          "source": "daxin-agent/webroot/game-assets/type1/Scripts/app.js",
+          "module": null
+        },
+        {
+          "source": "daxin-agent/webroot/game-assets/type2/Scripts/app.js",
+          "module": null
+        },
+        {
+          "source": "daxin-agent/webroot/game-assets/type3/Scripts/app.js",
+          "module": null
+        },
+        {
+          "source": "daxin-agent/webroot/game-assets/type4/Scripts/app.js",
+          "module": null
+        }
+      ]
+    },
+    {
+      "end": "agent",
+      "endpoint": "/Member/AddMemberBindingIps",
+      "is_write_frontend_call": true,
+      "verification_status": "local_write_flow_verified",
+      "verification_evidence": [
+        "tests/test_agent_personal_security_c7.py",
+        "tools/verify_agent_personal_security_c7.py",
+        "capture-evidence/local-verification/agent-c7-personal-security/result.json"
+      ],
+      "call_sites": [
+        {
+          "source": "daxin-agent/webroot/Scripts/Common/header.js",
+          "module": null
+        }
+      ],
+      "verification_coverage": [
+        "securityInfo 弹窗新增合法 IP 成功",
+        "非法 IP/超过上限失败不变异",
+        "agent iframe 到 shell 事件链路浏览器闭环"
+      ],
+      "verification_note": "C7 本地业务闭环；未执行真实站写操作，错误文案除已有上游证据外为显式本地推断。",
+      "safe_code_guard": "f7_contract_ungated"
+    },
+    {
+      "end": "agent",
+      "endpoint": "/Member/ApplyQuickMemberLimitWater",
+      "is_write_frontend_call": false,
+      "verification_status": "unverified",
+      "verification_evidence": [],
+      "call_sites": [
+        {
+          "source": "daxin-agent/webroot/game-assets/type1/Scripts/module.js",
+          "module": "Account/account_returnwater"
+        },
+        {
+          "source": "daxin-agent/webroot/game-assets/type2/Scripts/module.js",
+          "module": "Account/account_returnwater"
+        },
+        {
+          "source": "daxin-agent/webroot/game-assets/type3/Scripts/module.js",
+          "module": "Account/account_returnwater"
+        },
+        {
+          "source": "daxin-agent/webroot/game-assets/type4/Scripts/module.js",
+          "module": "Account/account_returnwater"
+        }
+      ]
+    },
+    {
+      "end": "agent",
+      "endpoint": "/Member/BindGaOtpCode",
+      "is_write_frontend_call": true,
+      "verification_status": "unverified",
+      "verification_evidence": [],
+      "call_sites": [
+        {
+          "source": "daxin-agent/webroot/Scripts/BindOtp/add_bindotp.js",
+          "module": null
+        },
+        {
+          "source": "daxin-agent/webroot/Scripts/module.js",
+          "module": "BindOTP/add_bindotp"
+        }
+      ],
+      "safe_code_guard": "f7_contract_ungated"
+    },
+    {
+      "end": "agent",
+      "endpoint": "/Member/ChangeJointOdds",
+      "is_write_frontend_call": true,
+      "verification_status": "unverified",
+      "verification_evidence": [],
+      "call_sites": [
+        {
+          "source": "daxin-agent/webroot/Scripts/Common/header.js",
+          "module": null
+        }
+      ],
+      "safe_code_guard": "f7_unified_gated",
+      "safe_code_evidence": [
+        "tests/test_agent_safe_code_f7.py",
+        "tools/verify_agent_safe_code_f7.py",
+        "capture-evidence/local-verification/agent-f7-safe-code/result.json"
+      ]
+    },
+    {
+      "end": "agent",
+      "endpoint": "/Member/ChangePassword",
+      "is_write_frontend_call": true,
+      "verification_status": "local_write_flow_verified",
+      "verification_evidence": [
+        "tests/test_agent_personal_security_c7.py",
+        "tools/verify_agent_personal_security_c7.py",
+        "capture-evidence/local-verification/agent-c7-personal-security/result.json"
+      ],
+      "call_sites": [
+        {
+          "source": "daxin-agent/webroot/Scripts/Member/password.js",
+          "module": null
+        },
+        {
+          "source": "daxin-agent/webroot/Scripts/module.js",
+          "module": "Member/password"
+        }
+      ],
+      "verification_coverage": [
+        "错误旧密码 Status=2 且状态不变",
+        "正确旧密码成功轮换 PasswordHash，不明文落库",
+        "shell password 页面浏览器表单闭环"
+      ],
+      "verification_note": "C7 本地业务闭环；未执行真实站写操作，错误文案除已有上游证据外为显式本地推断。",
+      "safe_code_guard": "f7_contract_ungated"
+    },
+    {
+      "end": "agent",
+      "endpoint": "/Member/CreateMember",
+      "is_write_frontend_call": true,
+      "verification_status": "real_and_local_write_flow_verified",
+      "verification_evidence": [
+        "capture-evidence/agent2-create-20261208/maps/createmember-taps-parsed.json",
+        "tests/test_agent_account_lifecycle.py",
+        "capture-evidence/member11-create-rw-20261209/maps/createmember11-taps-parsed.json",
+        "capture-evidence/member11-contract-20261209/contract-summary.json",
+        "tests/test_member11_chain.py",
+        "capture-evidence/local-verification/member11-chain-browser/result.json",
+        "capture-evidence/local-verification/member11-agent-ui-browser/result.json"
+      ],
+      "call_sites": [
+        {
+          "source": "daxin-agent/webroot/game-assets/type1/Scripts/module.js",
+          "module": "Account/account_basic"
+        },
+        {
+          "source": "daxin-agent/webroot/game-assets/type2/Scripts/module.js",
+          "module": "Account/account_basic"
+        },
+        {
+          "source": "daxin-agent/webroot/game-assets/type3/Scripts/module.js",
+          "module": "Account/account_basic"
+        },
+        {
+          "source": "daxin-agent/webroot/game-assets/type4/Scripts/module.js",
+          "module": "Account/account_basic"
+        }
+      ],
+      "verification_note": "已覆盖 Level3 代理与 Level11 直属会员；Level11 真实 payload  ParentId=4327465/MemberLevel=11，安全码 7→1。",
+      "safe_code_guard": "f7_unified_gated",
+      "safe_code_evidence": [
+        "tests/test_agent_safe_code_f7.py",
+        "tools/verify_agent_safe_code_f7.py",
+        "capture-evidence/local-verification/agent-f7-safe-code/result.json"
+      ]
+    },
+    {
+      "end": "agent",
+      "endpoint": "/Member/DeleteMember",
+      "is_write_frontend_call": true,
+      "verification_status": "permission_boundary_verified",
+      "verification_evidence": [
+        "tests/test_agent_operator_permissions.py",
+        "capture-evidence/local-verification/agent-operator-permissions-c4.json",
+        "capture-evidence/agent-operator-readonly-c4c/index.jsonl",
+        "capture-evidence/agent-operator-group-readonly-c4/index.jsonl",
+        "tests/test_agent_operator_write_flow.py",
+        "tests/test_agent_operator_group_and_game_sort.py",
+        "tools/verify_agent_operator_pages_c4.py",
+        "capture-evidence/local-verification/agent-operator-pages-c4/result.json"
+      ],
+      "call_sites": [
+        {
+          "source": "daxin-agent/webroot/Scripts/Common/header.js",
+          "module": null
+        }
+      ],
+      "safe_code_guard": "f7_unified_gated",
+      "safe_code_evidence": [
+        "tests/test_agent_safe_code_f7.py",
+        "tools/verify_agent_safe_code_f7.py",
+        "capture-evidence/local-verification/agent-f7-safe-code/result.json"
+      ]
+    },
+    {
+      "end": "agent",
+      "endpoint": "/Member/DeleteMemberBindingIp",
+      "is_write_frontend_call": true,
+      "verification_status": "local_write_flow_verified",
+      "verification_evidence": [
+        "tests/test_agent_personal_security_c7.py",
+        "tools/verify_agent_personal_security_c7.py",
+        "capture-evidence/local-verification/agent-c7-personal-security/result.json"
+      ],
+      "call_sites": [
+        {
+          "source": "daxin-agent/webroot/Scripts/Common/header.js",
+          "module": null
+        }
+      ],
+      "verification_coverage": [
+        "securityInfo 弹窗删除已绑定 IP 成功",
+        "不存在 IP 失败不变异",
+        "agent iframe 到 shell 事件链路浏览器闭环"
+      ],
+      "verification_note": "C7 本地业务闭环；未执行真实站写操作，错误文案除已有上游证据外为显式本地推断。",
+      "safe_code_guard": "f7_contract_ungated"
+    },
+    {
+      "end": "agent",
+      "endpoint": "/Member/DisableMember",
+      "is_write_frontend_call": true,
+      "verification_status": "real_and_local_write_flow_verified",
+      "verification_evidence": [
+        "capture-evidence/agent2-disable-ops-20261208/maps/write-taps.jsonl",
+        "tests/test_agent_account_lifecycle.py"
+      ],
+      "call_sites": [
+        {
+          "source": "daxin-agent/webroot/Scripts/Common/header.js",
+          "module": null
+        }
+      ],
+      "safe_code_guard": "f7_unified_gated",
+      "safe_code_evidence": [
+        "tests/test_agent_safe_code_f7.py",
+        "tools/verify_agent_safe_code_f7.py",
+        "capture-evidence/local-verification/agent-f7-safe-code/result.json"
+      ]
+    },
+    {
+      "end": "agent",
+      "endpoint": "/Member/DoGaOtpLogin",
+      "is_write_frontend_call": false,
+      "verification_status": "unverified",
+      "verification_evidence": [],
+      "call_sites": [
+        {
+          "source": "daxin-agent/webroot/Scripts/Member/BindOtp.js",
+          "module": null
+        },
+        {
+          "source": "daxin-agent/webroot/Scripts/module.js",
+          "module": "Member/BindOtp"
+        }
+      ]
+    },
+    {
+      "end": "agent",
+      "endpoint": "/Member/DoLogin",
+      "is_write_frontend_call": false,
+      "verification_status": "unverified",
+      "verification_evidence": [],
+      "call_sites": [
+        {
+          "source": "daxin-agent/webroot/Scripts/Member/login.js",
+          "module": null
+        },
+        {
+          "source": "daxin-agent/webroot/Scripts/module.js",
+          "module": "Member/login"
+        }
+      ]
+    },
+    {
+      "end": "agent",
+      "endpoint": "/Member/DoSaveDraw",
+      "is_write_frontend_call": false,
+      "verification_status": "permission_boundary_verified",
+      "verification_evidence": [
+        "capture-evidence/f6-permission-probe-20261209-122246/maps/do-savedraw-credit-zero-invalid.json",
+        "tests/test_f5_f6_moneytype_savedraw.py"
+      ],
+      "call_sites": [
+        {
+          "source": "daxin-agent/webroot/Scripts/module.js",
+          "module": "Member/savedraw"
+        }
+      ]
+    },
+    {
+      "end": "agent",
+      "endpoint": "/Member/ExtendPassword",
+      "is_write_frontend_call": false,
+      "verification_status": "unverified",
+      "verification_evidence": [],
+      "call_sites": [
+        {
+          "source": "daxin-agent/webroot/Scripts/Member/password.js",
+          "module": null
+        },
+        {
+          "source": "daxin-agent/webroot/Scripts/module.js",
+          "module": "Member/password"
+        }
+      ]
+    },
+    {
+      "end": "agent",
+      "endpoint": "/Member/GetActualHoldRate",
+      "is_write_frontend_call": false,
+      "verification_status": "unverified",
+      "verification_evidence": [],
+      "call_sites": [
+        {
+          "source": "daxin-agent/webroot/Scripts/Common/header.js",
+          "module": null
+        }
+      ]
+    },
+    {
+      "end": "agent",
+      "endpoint": "/Member/GetCaptcha",
+      "is_write_frontend_call": false,
+      "verification_status": "unverified",
+      "verification_evidence": [],
+      "call_sites": [
+        {
+          "source": "daxin-agent/webroot/Scripts/Member/login.js",
+          "module": null
+        },
+        {
+          "source": "daxin-agent/webroot/Scripts/module.js",
+          "module": "Member/login"
+        }
+      ]
+    },
+    {
+      "end": "agent",
+      "endpoint": "/Member/GetGaQrCode",
+      "is_write_frontend_call": false,
+      "verification_status": "unverified",
+      "verification_evidence": [],
+      "call_sites": [
+        {
+          "source": "daxin-agent/webroot/Scripts/Common/header.js",
+          "module": null
+        },
+        {
+          "source": "daxin-agent/webroot/Scripts/Member/BindOtp.js",
+          "module": null
+        },
+        {
+          "source": "daxin-agent/webroot/Scripts/module.js",
+          "module": "Member/BindOtp"
+        }
+      ]
+    },
+    {
+      "end": "agent",
+      "endpoint": "/Member/GetHoldMoneyDiscount",
+      "is_write_frontend_call": false,
+      "verification_status": "unverified",
+      "verification_evidence": [],
+      "call_sites": [
+        {
+          "source": "daxin-agent/webroot/Scripts/Account/hold_money_disocunt.js",
+          "module": null
+        },
+        {
+          "source": "daxin-agent/webroot/Scripts/module.js",
+          "module": "Account/hold_money_disocunt"
+        }
+      ]
+    },
+    {
+      "end": "agent",
+      "endpoint": "/Member/GetLimitWaterSetting",
+      "is_write_frontend_call": false,
+      "verification_status": "unverified",
+      "verification_evidence": [],
+      "call_sites": [
+        {
+          "source": "daxin-agent/webroot/game-assets/type1/Scripts/module.js",
+          "module": "Account/account_returnwater"
+        },
+        {
+          "source": "daxin-agent/webroot/game-assets/type2/Scripts/module.js",
+          "module": "Account/account_returnwater"
+        },
+        {
+          "source": "daxin-agent/webroot/game-assets/type3/Scripts/module.js",
+          "module": "Account/account_returnwater"
+        },
+        {
+          "source": "daxin-agent/webroot/game-assets/type4/Scripts/module.js",
+          "module": "Account/account_returnwater"
+        }
+      ]
+    },
+    {
+      "end": "agent",
+      "endpoint": "/Member/GetLoginLog",
+      "is_write_frontend_call": false,
+      "verification_status": "unverified",
+      "verification_evidence": [],
+      "call_sites": [
+        {
+          "source": "daxin-agent/webroot/Scripts/SystemLog/log.js",
+          "module": null
+        },
+        {
+          "source": "daxin-agent/webroot/Scripts/app.js",
+          "module": null
+        },
+        {
+          "source": "daxin-agent/webroot/Scripts/module.js",
+          "module": "SystemLog/log"
+        }
+      ]
+    },
+    {
+      "end": "agent",
+      "endpoint": "/Member/GetLoginNonce",
+      "is_write_frontend_call": false,
+      "verification_status": "unverified",
+      "verification_evidence": [],
+      "call_sites": [
+        {
+          "source": "daxin-agent/webroot/Scripts/Member/login.js",
+          "module": null
+        },
+        {
+          "source": "daxin-agent/webroot/Scripts/module.js",
+          "module": "Member/login"
+        }
+      ]
+    },
+    {
+      "end": "agent",
+      "endpoint": "/Member/GetLowerMember",
+      "is_write_frontend_call": false,
+      "verification_status": "real_and_local_write_flow_verified",
+      "verification_evidence": [
+        "capture-evidence/member11-create-rw-20261209/maps/parent-level2-rows.json",
+        "capture-evidence/member11-contract-20261209/contract-summary.json",
+        "tests/test_member11_chain.py"
+      ],
+      "call_sites": [
+        {
+          "source": "daxin-agent/webroot/Scripts/Account/select_parent.js",
+          "module": null
+        },
+        {
+          "source": "daxin-agent/webroot/Scripts/app.js",
+          "module": null
+        },
+        {
+          "source": "daxin-agent/webroot/Scripts/module.js",
+          "module": "Account/select_parent"
+        }
+      ],
+      "verification_note": "C8 真实选择上级证据：Level2 当前代理可作为直属会员上级；本地动态账号池复刻。"
+    },
+    {
+      "end": "agent",
+      "endpoint": "/Member/GetLowerMemberCount",
+      "is_write_frontend_call": false,
+      "verification_status": "unverified",
+      "verification_evidence": [],
+      "call_sites": [
+        {
+          "source": "daxin-agent/webroot/game-assets/type1/Scripts/module.js",
+          "module": "Account/account"
+        },
+        {
+          "source": "daxin-agent/webroot/game-assets/type2/Scripts/module.js",
+          "module": "Account/account"
+        },
+        {
+          "source": "daxin-agent/webroot/game-assets/type3/Scripts/module.js",
+          "module": "Account/account"
+        },
+        {
+          "source": "daxin-agent/webroot/game-assets/type4/Scripts/module.js",
+          "module": "Account/account"
+        }
+      ]
+    },
+    {
+      "end": "agent",
+      "endpoint": "/Member/GetManageLog",
+      "is_write_frontend_call": false,
+      "verification_status": "unverified",
+      "verification_evidence": [],
+      "call_sites": [
+        {
+          "source": "daxin-agent/webroot/Scripts/SystemLog/log.js",
+          "module": null
+        },
+        {
+          "source": "daxin-agent/webroot/Scripts/app.js",
+          "module": null
+        },
+        {
+          "source": "daxin-agent/webroot/Scripts/module.js",
+          "module": "SystemLog/log"
+        }
+      ]
+    },
+    {
+      "end": "agent",
+      "endpoint": "/Member/GetMemberBindingIp",
+      "is_write_frontend_call": false,
+      "verification_status": "unverified",
+      "verification_evidence": [],
+      "call_sites": [
+        {
+          "source": "daxin-agent/webroot/game-assets/type1/Scripts/module.js",
+          "module": "SecurityInfo/security_info"
+        },
+        {
+          "source": "daxin-agent/webroot/game-assets/type2/Scripts/module.js",
+          "module": "SecurityInfo/security_info"
+        },
+        {
+          "source": "daxin-agent/webroot/game-assets/type3/Scripts/module.js",
+          "module": "SecurityInfo/security_info"
+        },
+        {
+          "source": "daxin-agent/webroot/game-assets/type4/Scripts/module.js",
+          "module": "SecurityInfo/security_info"
+        }
+      ]
+    },
+    {
+      "end": "agent",
+      "endpoint": "/Member/GetMemberList",
+      "is_write_frontend_call": false,
+      "verification_status": "unverified",
+      "verification_evidence": [],
+      "call_sites": [
+        {
+          "source": "daxin-agent/webroot/game-assets/type1/Scripts/app.js",
+          "module": null
+        },
+        {
+          "source": "daxin-agent/webroot/game-assets/type2/Scripts/app.js",
+          "module": null
+        },
+        {
+          "source": "daxin-agent/webroot/game-assets/type3/Scripts/app.js",
+          "module": null
+        },
+        {
+          "source": "daxin-agent/webroot/game-assets/type4/Scripts/app.js",
+          "module": null
+        }
+      ]
+    },
+    {
+      "end": "agent",
+      "endpoint": "/Member/GetMemberQuickLimitWater",
+      "is_write_frontend_call": false,
+      "verification_status": "unverified",
+      "verification_evidence": [],
+      "call_sites": [
+        {
+          "source": "daxin-agent/webroot/game-assets/type1/Scripts/app.js",
+          "module": null
+        },
+        {
+          "source": "daxin-agent/webroot/game-assets/type2/Scripts/app.js",
+          "module": null
+        },
+        {
+          "source": "daxin-agent/webroot/game-assets/type3/Scripts/app.js",
+          "module": null
+        },
+        {
+          "source": "daxin-agent/webroot/game-assets/type4/Scripts/app.js",
+          "module": null
+        }
+      ]
+    },
+    {
+      "end": "agent",
+      "endpoint": "/Member/GetMemberSecurityInfo",
+      "is_write_frontend_call": false,
+      "verification_status": "unverified",
+      "verification_evidence": [],
+      "call_sites": [
+        {
+          "source": "daxin-agent/webroot/game-assets/type1/Scripts/app.js",
+          "module": null
+        },
+        {
+          "source": "daxin-agent/webroot/game-assets/type2/Scripts/app.js",
+          "module": null
+        },
+        {
+          "source": "daxin-agent/webroot/game-assets/type3/Scripts/app.js",
+          "module": null
+        },
+        {
+          "source": "daxin-agent/webroot/game-assets/type4/Scripts/app.js",
+          "module": null
+        }
+      ]
+    },
+    {
+      "end": "agent",
+      "endpoint": "/Member/GetMemberSetting",
+      "is_write_frontend_call": false,
+      "verification_status": "unverified",
+      "verification_evidence": [],
+      "call_sites": [
+        {
+          "source": "daxin-agent/webroot/game-assets/type1/Scripts/app.js",
+          "module": null
+        },
+        {
+          "source": "daxin-agent/webroot/game-assets/type2/Scripts/app.js",
+          "module": null
+        },
+        {
+          "source": "daxin-agent/webroot/game-assets/type3/Scripts/app.js",
+          "module": null
+        },
+        {
+          "source": "daxin-agent/webroot/game-assets/type4/Scripts/app.js",
+          "module": null
+        }
+      ]
+    },
+    {
+      "end": "agent",
+      "endpoint": "/Member/GetOddsGapSetting",
+      "is_write_frontend_call": false,
+      "verification_status": "unverified",
+      "verification_evidence": [],
+      "call_sites": [
+        {
+          "source": "daxin-agent/webroot/Scripts/Common/header.js",
+          "module": null
+        },
+        {
+          "source": "daxin-agent/webroot/Scripts/Member/OddsGapSetting.js",
+          "module": null
+        },
+        {
+          "source": "daxin-agent/webroot/Scripts/module.js",
+          "module": "Member/OddsGapSetting"
+        }
+      ]
+    },
+    {
+      "end": "agent",
+      "endpoint": "/Member/GetPersonalSettingInfo",
+      "is_write_frontend_call": false,
+      "verification_status": "unverified",
+      "verification_evidence": [],
+      "call_sites": [
+        {
+          "source": "daxin-agent/webroot/game-assets/type1/Scripts/app.js",
+          "module": null
+        },
+        {
+          "source": "daxin-agent/webroot/game-assets/type2/Scripts/app.js",
+          "module": null
+        },
+        {
+          "source": "daxin-agent/webroot/game-assets/type3/Scripts/app.js",
+          "module": null
+        },
+        {
+          "source": "daxin-agent/webroot/game-assets/type4/Scripts/app.js",
+          "module": null
+        }
+      ]
+    },
+    {
+      "end": "agent",
+      "endpoint": "/Member/GetSafeCodeNonce",
+      "is_write_frontend_call": false,
+      "verification_status": "unverified",
+      "verification_evidence": [],
+      "call_sites": [
+        {
+          "source": "daxin-agent/webroot/Scripts/module.js",
+          "module": "Common/usesafepassword"
+        }
+      ]
+    },
+    {
+      "end": "agent",
+      "endpoint": "/Member/GetSaveDraw",
+      "is_write_frontend_call": false,
+      "verification_status": "permission_boundary_verified",
+      "verification_evidence": [
+        "capture-evidence/f6-permission-probe-20261209-122246/maps/get-savedraw-credit-zero.json",
+        "tests/test_f5_f6_moneytype_savedraw.py"
+      ],
+      "call_sites": [
+        {
+          "source": "daxin-agent/webroot/Scripts/Common/header.js",
+          "module": null
+        }
+      ]
+    },
+    {
+      "end": "agent",
+      "endpoint": "/Member/GetSaveDrawLog",
+      "is_write_frontend_call": false,
+      "verification_status": "local_write_flow_verified",
+      "verification_evidence": [
+        "tests/test_f5_f6_moneytype_savedraw.py"
+      ],
+      "call_sites": [
+        {
+          "source": "daxin-agent/webroot/Scripts/SaveDrawLog/list.js",
+          "module": null
+        },
+        {
+          "source": "daxin-agent/webroot/Scripts/module.js",
+          "module": "SaveDrawLog/list"
+        }
+      ]
+    },
+    {
+      "end": "agent",
+      "endpoint": "/Member/LockMember",
+      "is_write_frontend_call": true,
+      "verification_status": "real_and_local_write_flow_verified",
+      "verification_evidence": [
+        "capture-evidence/agent2-lock-success-raw-20261208/maps/write-taps.jsonl",
+        "tests/test_agent_account_lifecycle.py"
+      ],
+      "call_sites": [
+        {
+          "source": "daxin-agent/webroot/Scripts/Common/header.js",
+          "module": null
+        }
+      ],
+      "safe_code_guard": "f7_unified_gated",
+      "safe_code_evidence": [
+        "tests/test_agent_safe_code_f7.py",
+        "tools/verify_agent_safe_code_f7.py",
+        "capture-evidence/local-verification/agent-f7-safe-code/result.json"
+      ]
+    },
+    {
+      "end": "agent",
+      "endpoint": "/Member/Login",
+      "is_write_frontend_call": false,
+      "verification_status": "unverified",
+      "verification_evidence": [],
+      "call_sites": [
+        {
+          "source": "daxin-agent/webroot/Scripts/Common/header.js",
+          "module": null
+        },
+        {
+          "source": "daxin-agent/webroot/Scripts/app.js",
+          "module": null
+        }
+      ]
+    },
+    {
+      "end": "agent",
+      "endpoint": "/Member/Logout",
+      "is_write_frontend_call": true,
+      "verification_status": "unverified",
+      "verification_evidence": [],
+      "call_sites": [
+        {
+          "source": "daxin-agent/webroot/Scripts/Common/header.js",
+          "module": null
+        }
+      ],
+      "safe_code_guard": "f7_contract_ungated"
+    },
+    {
+      "end": "agent",
+      "endpoint": "/Member/PauseMember",
+      "is_write_frontend_call": true,
+      "verification_status": "real_and_local_write_flow_verified",
+      "verification_evidence": [
+        "capture-evidence/agent2-pause-ops-20261208/maps/write-taps.jsonl",
+        "tests/test_agent_account_lifecycle.py"
+      ],
+      "call_sites": [
+        {
+          "source": "daxin-agent/webroot/Scripts/Common/header.js",
+          "module": null
+        }
+      ],
+      "safe_code_guard": "f7_unified_gated",
+      "safe_code_evidence": [
+        "tests/test_agent_safe_code_f7.py",
+        "tools/verify_agent_safe_code_f7.py",
+        "capture-evidence/local-verification/agent-f7-safe-code/result.json"
+      ]
+    },
+    {
+      "end": "agent",
+      "endpoint": "/Member/RecycleBalance",
+      "is_write_frontend_call": false,
+      "verification_status": "permission_boundary_verified",
+      "verification_evidence": [
+        "capture-evidence/f6-permission-probe-20261209-122246/maps/recycle-balance-zero-credit.json",
+        "tests/test_f5_f6_moneytype_savedraw.py"
+      ],
+      "call_sites": [
+        {
+          "source": "daxin-agent/webroot/Scripts/Common/header.js",
+          "module": null
+        }
+      ]
+    },
+    {
+      "end": "agent",
+      "endpoint": "/Member/ResetMemberBindingIp",
+      "is_write_frontend_call": true,
+      "verification_status": "unverified",
+      "verification_evidence": [],
+      "call_sites": [
+        {
+          "source": "daxin-agent/webroot/Scripts/Common/header.js",
+          "module": null
+        }
+      ],
+      "safe_code_guard": "f7_unified_gated",
+      "safe_code_evidence": [
+        "tests/test_agent_safe_code_f7.py",
+        "tools/verify_agent_safe_code_f7.py",
+        "capture-evidence/local-verification/agent-f7-safe-code/result.json"
+      ]
+    },
+    {
+      "end": "agent",
+      "endpoint": "/Member/ResetMemberBindingOtp",
+      "is_write_frontend_call": true,
+      "verification_status": "unverified",
+      "verification_evidence": [],
+      "call_sites": [
+        {
+          "source": "daxin-agent/webroot/Scripts/Common/header.js",
+          "module": null
+        }
+      ],
+      "safe_code_guard": "f7_unified_gated",
+      "safe_code_evidence": [
+        "tests/test_agent_safe_code_f7.py",
+        "tools/verify_agent_safe_code_f7.py",
+        "capture-evidence/local-verification/agent-f7-safe-code/result.json"
+      ]
+    },
+    {
+      "end": "agent",
+      "endpoint": "/Member/ResetSafeCode",
+      "is_write_frontend_call": true,
+      "verification_status": "local_write_flow_verified",
+      "verification_evidence": [
+        "tests/test_agent_personal_security_c7.py",
+        "tools/verify_agent_personal_security_c7.py",
+        "capture-evidence/local-verification/agent-c7-personal-security/result.json"
+      ],
+      "call_sites": [
+        {
+          "source": "daxin-agent/webroot/Scripts/Common/header.js",
+          "module": null
+        }
+      ],
+      "verification_coverage": [
+        "裸调用返回 Status=7 且不重置目标",
+        "错误安全码 Status=2 且不重置目标",
+        "当前代理安全码正确时清除目标 SafeCodeHash/IsSafeCode",
+        "单测覆盖 memberId 路由斜杠兼容"
+      ],
+      "verification_note": "C7 本地业务闭环；真实站写成功 schema 未取证。",
+      "safe_code_guard": "f7_unified_gated",
+      "safe_code_evidence": [
+        "tests/test_agent_safe_code_f7.py",
+        "tools/verify_agent_safe_code_f7.py",
+        "capture-evidence/local-verification/agent-f7-safe-code/result.json"
+      ]
+    },
+    {
+      "end": "agent",
+      "endpoint": "/Member/ResumeDisabledMember",
+      "is_write_frontend_call": true,
+      "verification_status": "real_and_local_write_flow_verified",
+      "verification_evidence": [
+        "capture-evidence/agent2-disable-ops-20261208/maps/write-taps.jsonl",
+        "tests/test_agent_account_lifecycle.py"
+      ],
+      "call_sites": [
+        {
+          "source": "daxin-agent/webroot/Scripts/Common/header.js",
+          "module": null
+        }
+      ],
+      "safe_code_guard": "f7_unified_gated",
+      "safe_code_evidence": [
+        "tests/test_agent_safe_code_f7.py",
+        "tools/verify_agent_safe_code_f7.py",
+        "capture-evidence/local-verification/agent-f7-safe-code/result.json"
+      ]
+    },
+    {
+      "end": "agent",
+      "endpoint": "/Member/ResumeLockedMember",
+      "is_write_frontend_call": true,
+      "verification_status": "real_and_local_write_flow_verified",
+      "verification_evidence": [
+        "capture-evidence/agent2-unlock-restore-20261208/maps/write-taps.jsonl",
+        "tests/test_agent_account_lifecycle.py"
+      ],
+      "call_sites": [
+        {
+          "source": "daxin-agent/webroot/Scripts/Common/header.js",
+          "module": null
+        }
+      ],
+      "safe_code_guard": "f7_unified_gated",
+      "safe_code_evidence": [
+        "tests/test_agent_safe_code_f7.py",
+        "tools/verify_agent_safe_code_f7.py",
+        "capture-evidence/local-verification/agent-f7-safe-code/result.json"
+      ]
+    },
+    {
+      "end": "agent",
+      "endpoint": "/Member/ResumePausedMember",
+      "is_write_frontend_call": true,
+      "verification_status": "real_and_local_write_flow_verified",
+      "verification_evidence": [
+        "capture-evidence/agent2-pause-ops-20261208/maps/write-taps.jsonl",
+        "tests/test_agent_account_lifecycle.py"
+      ],
+      "call_sites": [
+        {
+          "source": "daxin-agent/webroot/Scripts/Common/header.js",
+          "module": null
+        }
+      ],
+      "safe_code_guard": "f7_unified_gated",
+      "safe_code_evidence": [
+        "tests/test_agent_safe_code_f7.py",
+        "tools/verify_agent_safe_code_f7.py",
+        "capture-evidence/local-verification/agent-f7-safe-code/result.json"
+      ]
+    },
+    {
+      "end": "agent",
+      "endpoint": "/Member/SetCustomAccount",
+      "is_write_frontend_call": true,
+      "verification_status": "real_and_local_write_flow_verified",
+      "verification_evidence": [
+        "capture-evidence/agent2-first-init-20261208/maps/setcustom-taps-parsed.json",
+        "tests/test_agent_account_lifecycle.py",
+        "capture-evidence/local-verification/agent-init-browser/result.json"
+      ],
+      "call_sites": [
+        {
+          "source": "daxin-agent/webroot/Scripts/Member/customAccount.js",
+          "module": null
+        },
+        {
+          "source": "daxin-agent/webroot/Scripts/module.js",
+          "module": "Member/customAccount"
+        }
+      ],
+      "safe_code_guard": "f7_contract_ungated"
+    },
+    {
+      "end": "agent",
+      "endpoint": "/Member/SetSafeCode",
+      "is_write_frontend_call": true,
+      "verification_status": "local_write_flow_verified",
+      "verification_evidence": [
+        "tests/test_agent_personal_security_c7.py",
+        "tools/verify_agent_personal_security_c7.py",
+        "capture-evidence/local-verification/agent-c7-personal-security/result.json"
+      ],
+      "call_sites": [
+        {
+          "source": "daxin-agent/webroot/Scripts/Common/set_usesafepassword.js",
+          "module": null
+        },
+        {
+          "source": "daxin-agent/webroot/Scripts/module.js",
+          "module": "Common/set_usesafepassword"
+        },
+        {
+          "source": "daxin-agent/webroot/game-assets/type1/Scripts/module.js",
+          "module": "Common/set_usesafepassword"
+        },
+        {
+          "source": "daxin-agent/webroot/game-assets/type2/Scripts/module.js",
+          "module": "Common/set_usesafepassword"
+        },
+        {
+          "source": "daxin-agent/webroot/game-assets/type3/Scripts/module.js",
+          "module": "Common/set_usesafepassword"
+        },
+        {
+          "source": "daxin-agent/webroot/game-assets/type4/Scripts/module.js",
+          "module": "Common/set_usesafepassword"
+        }
+      ],
+      "verification_coverage": [
+        "Status=8 后设置安全码成功",
+        "RSA InfoS 解密失败不变异",
+        "设置后只保存 SafeCodeHash 并进入 Status=7 校验态"
+      ],
+      "verification_note": "C7 本地业务闭环；未执行真实站写操作，错误文案除已有上游证据外为显式本地推断。",
+      "safe_code_guard": "f7_safe_flow_self"
+    },
+    {
+      "end": "agent",
+      "endpoint": "/Member/SkipOtp",
+      "is_write_frontend_call": true,
+      "verification_status": "real_and_local_write_flow_verified",
+      "verification_evidence": [
+        "capture-evidence/agent2-first-init-20261208/maps/skipotp-taps.json",
+        "capture-evidence/local-verification/agent-init-browser/result.json"
+      ],
+      "call_sites": [
+        {
+          "source": "daxin-agent/webroot/Scripts/Member/BindOtp.js",
+          "module": null
+        },
+        {
+          "source": "daxin-agent/webroot/Scripts/module.js",
+          "module": "Member/BindOtp"
+        }
+      ],
+      "safe_code_guard": "f7_contract_ungated"
+    },
+    {
+      "end": "agent",
+      "endpoint": "/Member/SkipSafeCode",
+      "is_write_frontend_call": true,
+      "verification_status": "local_write_flow_verified",
+      "verification_evidence": [
+        "tests/test_agent_personal_security_c7.py",
+        "tools/verify_agent_personal_security_c7.py",
+        "capture-evidence/local-verification/agent-c7-personal-security/result.json"
+      ],
+      "call_sites": [
+        {
+          "source": "daxin-agent/webroot/Scripts/Common/set_usesafepassword.js",
+          "module": null
+        },
+        {
+          "source": "daxin-agent/webroot/Scripts/module.js",
+          "module": "Common/set_usesafepassword"
+        },
+        {
+          "source": "daxin-agent/webroot/game-assets/type1/Scripts/module.js",
+          "module": "Common/set_usesafepassword"
+        },
+        {
+          "source": "daxin-agent/webroot/game-assets/type2/Scripts/module.js",
+          "module": "Common/set_usesafepassword"
+        },
+        {
+          "source": "daxin-agent/webroot/game-assets/type3/Scripts/module.js",
+          "module": "Common/set_usesafepassword"
+        },
+        {
+          "source": "daxin-agent/webroot/game-assets/type4/Scripts/module.js",
+          "module": "Common/set_usesafepassword"
+        }
+      ],
+      "verification_coverage": [
+        "未设置安全码时“略过”持久化 SafeCodeSkipped",
+        "跳过后写操作不再要求安全码",
+        "单测覆盖失败不变异"
+      ],
+      "verification_note": "C7 本地业务闭环；未执行真实站写操作，错误文案除已有上游证据外为显式本地推断。",
+      "safe_code_guard": "f7_safe_flow_self"
+    },
+    {
+      "end": "agent",
+      "endpoint": "/Member/UnCustomAccount",
+      "is_write_frontend_call": true,
+      "verification_status": "real_and_local_write_flow_verified",
+      "verification_evidence": [
+        "capture-evidence/agent-reset-custom-20261208/",
+        "tests/test_agent_account_lifecycle.py"
+      ],
+      "call_sites": [
+        {
+          "source": "daxin-agent/webroot/Scripts/Common/header.js",
+          "module": null
+        }
+      ],
+      "safe_code_guard": "f7_unified_gated",
+      "safe_code_evidence": [
+        "tests/test_agent_safe_code_f7.py",
+        "tools/verify_agent_safe_code_f7.py",
+        "capture-evidence/local-verification/agent-f7-safe-code/result.json"
+      ]
+    },
+    {
+      "end": "agent",
+      "endpoint": "/Member/UpdateActualHoldRate",
+      "is_write_frontend_call": true,
+      "verification_status": "local_write_flow_verified",
+      "verification_evidence": [
+        "tests/test_agent_account_settings_write_flow.py",
+        "capture-evidence/local-verification/agent-batch3-write-flows.json"
+      ],
+      "call_sites": [
+        {
+          "source": "daxin-agent/webroot/Scripts/Member/ActualHoldRate.js",
+          "module": null
+        },
+        {
+          "source": "daxin-agent/webroot/Scripts/module.js",
+          "module": "Member/ActualHoldRate"
+        }
+      ],
+      "safe_code_guard": "f7_unified_gated",
+      "safe_code_evidence": [
+        "tests/test_agent_safe_code_f7.py",
+        "tools/verify_agent_safe_code_f7.py",
+        "capture-evidence/local-verification/agent-f7-safe-code/result.json"
+      ]
+    },
+    {
+      "end": "agent",
+      "endpoint": "/Member/UpdateHoldMoneyDiscount",
+      "is_write_frontend_call": true,
+      "verification_status": "local_write_flow_verified",
+      "verification_evidence": [
+        "tests/test_agent_account_settings_write_flow.py",
+        "capture-evidence/local-verification/agent-batch3-write-flows.json"
+      ],
+      "call_sites": [
+        {
+          "source": "daxin-agent/webroot/Scripts/Account/hold_money_disocunt.js",
+          "module": null
+        },
+        {
+          "source": "daxin-agent/webroot/Scripts/module.js",
+          "module": "Account/hold_money_disocunt"
+        }
+      ],
+      "safe_code_guard": "f7_unified_gated",
+      "safe_code_evidence": [
+        "tests/test_agent_safe_code_f7.py",
+        "tools/verify_agent_safe_code_f7.py",
+        "capture-evidence/local-verification/agent-f7-safe-code/result.json"
+      ]
+    },
+    {
+      "end": "agent",
+      "endpoint": "/Member/UpdateMemberLimitWater",
+      "is_write_frontend_call": true,
+      "verification_status": "real_and_local_write_flow_verified",
+      "verification_evidence": [
+        "capture-evidence/agent2-returnwater-20261208/maps/update-limitwater-taps-parsed.json",
+        "tests/test_agent_account_lifecycle.py",
+        "capture-evidence/member11-returnwater-resume-20261209/maps/update-limitwater11-taps-parsed.json",
+        "tests/test_member11_chain.py",
+        "capture-evidence/local-verification/member11-agent-ui-browser/result.json"
+      ],
+      "call_sites": [
+        {
+          "source": "daxin-agent/webroot/game-assets/type1/Scripts/module.js",
+          "module": "Account/account_returnwater"
+        },
+        {
+          "source": "daxin-agent/webroot/game-assets/type2/Scripts/module.js",
+          "module": "Account/account_returnwater"
+        },
+        {
+          "source": "daxin-agent/webroot/game-assets/type3/Scripts/module.js",
+          "module": "Account/account_returnwater"
+        },
+        {
+          "source": "daxin-agent/webroot/game-assets/type4/Scripts/module.js",
+          "module": "Account/account_returnwater"
+        }
+      ],
+      "verification_note": "已覆盖 Level3 代理与 Level11 会员；Level11 真实 payload 12 个 market，安全码 7→1。",
+      "safe_code_guard": "f7_unified_gated",
+      "safe_code_evidence": [
+        "tests/test_agent_safe_code_f7.py",
+        "tools/verify_agent_safe_code_f7.py",
+        "capture-evidence/local-verification/agent-f7-safe-code/result.json"
+      ]
+    },
+    {
+      "end": "agent",
+      "endpoint": "/Member/UpdateMemberSetting",
+      "is_write_frontend_call": true,
+      "verification_status": "real_and_local_write_flow_verified",
+      "verification_evidence": [
+        "capture-evidence/agent-reset-password-20261208/maps/update-setting-payloads.json",
+        "tests/test_agent_account_lifecycle.py"
+      ],
+      "call_sites": [
+        {
+          "source": "daxin-agent/webroot/game-assets/type1/Scripts/module.js",
+          "module": "Account/account_basic"
+        },
+        {
+          "source": "daxin-agent/webroot/game-assets/type2/Scripts/module.js",
+          "module": "Account/account_basic"
+        },
+        {
+          "source": "daxin-agent/webroot/game-assets/type3/Scripts/module.js",
+          "module": "Account/account_basic"
+        },
+        {
+          "source": "daxin-agent/webroot/game-assets/type4/Scripts/module.js",
+          "module": "Account/account_basic"
+        }
+      ],
+      "safe_code_guard": "f7_unified_gated",
+      "safe_code_evidence": [
+        "tests/test_agent_safe_code_f7.py",
+        "tools/verify_agent_safe_code_f7.py",
+        "capture-evidence/local-verification/agent-f7-safe-code/result.json"
+      ]
+    },
+    {
+      "end": "agent",
+      "endpoint": "/Member/UpdateOddsGapSetting",
+      "is_write_frontend_call": true,
+      "verification_status": "local_write_flow_verified",
+      "verification_evidence": [
+        "tests/test_agent_account_settings_write_flow.py",
+        "capture-evidence/local-verification/agent-batch3-write-flows.json"
+      ],
+      "call_sites": [
+        {
+          "source": "daxin-agent/webroot/Scripts/Member/OddsGapSetting.js",
+          "module": null
+        },
+        {
+          "source": "daxin-agent/webroot/Scripts/module.js",
+          "module": "Member/OddsGapSetting"
+        }
+      ],
+      "safe_code_guard": "f7_unified_gated",
+      "safe_code_evidence": [
+        "tests/test_agent_safe_code_f7.py",
+        "tools/verify_agent_safe_code_f7.py",
+        "capture-evidence/local-verification/agent-f7-safe-code/result.json"
+      ]
+    },
+    {
+      "end": "agent",
+      "endpoint": "/Monitor/ClearQuickOdds",
+      "is_write_frontend_call": false,
+      "verification_status": "unverified",
+      "verification_evidence": [],
+      "call_sites": [
+        {
+          "source": "daxin-agent/webroot/game-assets/type1/Scripts/module.js",
+          "module": "Monitor/tiaopei"
+        },
+        {
+          "source": "daxin-agent/webroot/game-assets/type2/Scripts/module.js",
+          "module": "Monitor/tiaopei"
+        },
+        {
+          "source": "daxin-agent/webroot/game-assets/type3/Scripts/module.js",
+          "module": "Monitor/tiaopei"
+        },
+        {
+          "source": "daxin-agent/webroot/game-assets/type4/Scripts/module.js",
+          "module": "Monitor/tiaopei"
+        }
+      ]
+    },
+    {
+      "end": "agent",
+      "endpoint": "/Monitor/CompanySellHoldMoney",
+      "is_write_frontend_call": false,
+      "verification_status": "unverified",
+      "verification_evidence": [],
+      "call_sites": [
+        {
+          "source": "daxin-agent/webroot/game-assets/type1/Scripts/module.js",
+          "module": "Monitor/sell"
+        },
+        {
+          "source": "daxin-agent/webroot/game-assets/type2/Scripts/module.js",
+          "module": "Monitor/sell"
+        },
+        {
+          "source": "daxin-agent/webroot/game-assets/type3/Scripts/module.js",
+          "module": "Monitor/sell"
+        },
+        {
+          "source": "daxin-agent/webroot/game-assets/type4/Scripts/module.js",
+          "module": "Monitor/sell"
+        }
+      ]
+    },
+    {
+      "end": "agent",
+      "endpoint": "/Monitor/GetBetList",
+      "is_write_frontend_call": false,
+      "verification_status": "unverified",
+      "verification_evidence": [],
+      "call_sites": [
+        {
+          "source": "daxin-agent/webroot/game-assets/type1/Scripts/app.js",
+          "module": null
+        },
+        {
+          "source": "daxin-agent/webroot/game-assets/type1/Scripts/module.js",
+          "module": "Monitor/betdetail"
+        },
+        {
+          "source": "daxin-agent/webroot/game-assets/type2/Scripts/app.js",
+          "module": null
+        },
+        {
+          "source": "daxin-agent/webroot/game-assets/type2/Scripts/module.js",
+          "module": "Monitor/betdetail"
+        },
+        {
+          "source": "daxin-agent/webroot/game-assets/type3/Scripts/app.js",
+          "module": null
+        },
+        {
+          "source": "daxin-agent/webroot/game-assets/type3/Scripts/module.js",
+          "module": "Monitor/betdetail"
+        },
+        {
+          "source": "daxin-agent/webroot/game-assets/type4/Scripts/app.js",
+          "module": null
+        },
+        {
+          "source": "daxin-agent/webroot/game-assets/type4/Scripts/module.js",
+          "module": "Monitor/betdetail"
+        }
+      ]
+    },
+    {
+      "end": "agent",
+      "endpoint": "/Monitor/GetIndividualOddsMemberAndLinkageOddsCompany",
+      "is_write_frontend_call": false,
+      "verification_status": "unverified",
+      "verification_evidence": [],
+      "call_sites": [
+        {
+          "source": "daxin-agent/webroot/game-assets/type2/Scripts/module.js",
+          "module": "Monitor/monitor"
+        }
+      ]
+    },
+    {
+      "end": "agent",
+      "endpoint": "/Monitor/GetLatestOddsChanged",
+      "is_write_frontend_call": false,
+      "verification_status": "unverified",
+      "verification_evidence": [],
+      "call_sites": [
+        {
+          "source": "daxin-agent/webroot/game-assets/type1/Scripts/module.js",
+          "module": "OddsChange/oddschange"
+        },
+        {
+          "source": "daxin-agent/webroot/game-assets/type2/Scripts/module.js",
+          "module": "OddsChange/oddschange"
+        },
+        {
+          "source": "daxin-agent/webroot/game-assets/type3/Scripts/module.js",
+          "module": "OddsChange/oddschange"
+        },
+        {
+          "source": "daxin-agent/webroot/game-assets/type4/Scripts/module.js",
+          "module": "OddsChange/oddschange"
+        }
+      ]
+    },
+    {
+      "end": "agent",
+      "endpoint": "/Monitor/GetPageInit",
+      "is_write_frontend_call": false,
+      "verification_status": "unverified",
+      "verification_evidence": [],
+      "call_sites": [
+        {
+          "source": "daxin-agent/webroot/game-assets/type1/Scripts/app.js",
+          "module": null
+        },
+        {
+          "source": "daxin-agent/webroot/game-assets/type1/Scripts/module.js",
+          "module": "Monitor/monitor"
+        },
+        {
+          "source": "daxin-agent/webroot/game-assets/type2/Scripts/app.js",
+          "module": null
+        },
+        {
+          "source": "daxin-agent/webroot/game-assets/type2/Scripts/module.js",
+          "module": "Monitor/monitor"
+        },
+        {
+          "source": "daxin-agent/webroot/game-assets/type3/Scripts/app.js",
+          "module": null
+        },
+        {
+          "source": "daxin-agent/webroot/game-assets/type3/Scripts/module.js",
+          "module": "Monitor/monitor"
+        },
+        {
+          "source": "daxin-agent/webroot/game-assets/type4/Scripts/app.js",
+          "module": null
+        },
+        {
+          "source": "daxin-agent/webroot/game-assets/type4/Scripts/module.js",
+          "module": "Monitor/monitor"
+        }
+      ]
+    },
+    {
+      "end": "agent",
+      "endpoint": "/Monitor/GetPageRefresh",
+      "is_write_frontend_call": false,
+      "verification_status": "unverified",
+      "verification_evidence": [],
+      "call_sites": [
+        {
+          "source": "daxin-agent/webroot/game-assets/type1/Scripts/module.js",
+          "module": "Monitor/monitor"
+        },
+        {
+          "source": "daxin-agent/webroot/game-assets/type2/Scripts/module.js",
+          "module": "Monitor/monitor"
+        },
+        {
+          "source": "daxin-agent/webroot/game-assets/type3/Scripts/module.js",
+          "module": "Monitor/monitor"
+        },
+        {
+          "source": "daxin-agent/webroot/game-assets/type4/Scripts/module.js",
+          "module": "Monitor/monitor"
+        }
+      ]
+    },
+    {
+      "end": "agent",
+      "endpoint": "/Monitor/GetQuickOdds",
+      "is_write_frontend_call": false,
+      "verification_status": "unverified",
+      "verification_evidence": [],
+      "call_sites": [
+        {
+          "source": "daxin-agent/webroot/game-assets/type1/Scripts/app.js",
+          "module": null
+        },
+        {
+          "source": "daxin-agent/webroot/game-assets/type2/Scripts/app.js",
+          "module": null
+        },
+        {
+          "source": "daxin-agent/webroot/game-assets/type3/Scripts/app.js",
+          "module": null
+        },
+        {
+          "source": "daxin-agent/webroot/game-assets/type4/Scripts/app.js",
+          "module": null
+        }
+      ]
+    },
+    {
+      "end": "agent",
+      "endpoint": "/Monitor/GetRealBetList",
+      "is_write_frontend_call": false,
+      "verification_status": "unverified",
+      "verification_evidence": [],
+      "call_sites": [
+        {
+          "source": "daxin-agent/webroot/game-assets/type1/Scripts/app.js",
+          "module": null
+        },
+        {
+          "source": "daxin-agent/webroot/game-assets/type1/Scripts/module.js",
+          "module": "Monitor/betlist"
+        },
+        {
+          "source": "daxin-agent/webroot/game-assets/type2/Scripts/app.js",
+          "module": null
+        },
+        {
+          "source": "daxin-agent/webroot/game-assets/type2/Scripts/module.js",
+          "module": "Monitor/betlist"
+        },
+        {
+          "source": "daxin-agent/webroot/game-assets/type3/Scripts/app.js",
+          "module": null
+        },
+        {
+          "source": "daxin-agent/webroot/game-assets/type3/Scripts/module.js",
+          "module": "Monitor/betlist"
+        },
+        {
+          "source": "daxin-agent/webroot/game-assets/type4/Scripts/app.js",
+          "module": null
+        },
+        {
+          "source": "daxin-agent/webroot/game-assets/type4/Scripts/module.js",
+          "module": "Monitor/betlist"
+        }
+      ]
+    },
+    {
+      "end": "agent",
+      "endpoint": "/Monitor/GetSellMember",
+      "is_write_frontend_call": false,
+      "verification_status": "unverified",
+      "verification_evidence": [],
+      "call_sites": [
+        {
+          "source": "daxin-agent/webroot/game-assets/type1/Scripts/module.js",
+          "module": "Monitor/sell"
+        },
+        {
+          "source": "daxin-agent/webroot/game-assets/type2/Scripts/module.js",
+          "module": "Monitor/sell"
+        },
+        {
+          "source": "daxin-agent/webroot/game-assets/type3/Scripts/module.js",
+          "module": "Monitor/sell"
+        },
+        {
+          "source": "daxin-agent/webroot/game-assets/type4/Scripts/module.js",
+          "module": "Monitor/sell"
+        }
+      ]
+    },
+    {
+      "end": "agent",
+      "endpoint": "/Monitor/GetSellOddsAndWater",
+      "is_write_frontend_call": false,
+      "verification_status": "unverified",
+      "verification_evidence": [],
+      "call_sites": [
+        {
+          "source": "daxin-agent/webroot/game-assets/type1/Scripts/app.js",
+          "module": null
+        },
+        {
+          "source": "daxin-agent/webroot/game-assets/type2/Scripts/app.js",
+          "module": null
+        },
+        {
+          "source": "daxin-agent/webroot/game-assets/type3/Scripts/app.js",
+          "module": null
+        },
+        {
+          "source": "daxin-agent/webroot/game-assets/type4/Scripts/app.js",
+          "module": null
+        }
+      ]
+    },
+    {
+      "end": "agent",
+      "endpoint": "/Monitor/ProxySellHoldMoney",
+      "is_write_frontend_call": false,
+      "verification_status": "unverified",
+      "verification_evidence": [],
+      "call_sites": [
+        {
+          "source": "daxin-agent/webroot/game-assets/type1/Scripts/module.js",
+          "module": "Monitor/sell"
+        },
+        {
+          "source": "daxin-agent/webroot/game-assets/type2/Scripts/module.js",
+          "module": "Monitor/sell"
+        },
+        {
+          "source": "daxin-agent/webroot/game-assets/type3/Scripts/module.js",
+          "module": "Monitor/sell"
+        },
+        {
+          "source": "daxin-agent/webroot/game-assets/type4/Scripts/module.js",
+          "module": "Monitor/sell"
+        }
+      ]
+    },
+    {
+      "end": "agent",
+      "endpoint": "/Monitor/UpdateMultiOdds",
+      "is_write_frontend_call": true,
+      "verification_status": "unverified",
+      "verification_evidence": [],
+      "call_sites": [
+        {
+          "source": "daxin-agent/webroot/game-assets/type1/Scripts/module.js",
+          "module": "Monitor/tiaopei"
+        },
+        {
+          "source": "daxin-agent/webroot/game-assets/type2/Scripts/module.js",
+          "module": "Monitor/tiaopei"
+        },
+        {
+          "source": "daxin-agent/webroot/game-assets/type3/Scripts/module.js",
+          "module": "Monitor/tiaopei"
+        },
+        {
+          "source": "daxin-agent/webroot/game-assets/type4/Scripts/module.js",
+          "module": "Monitor/tiaopei"
+        }
+      ],
+      "safe_code_guard": "f7_contract_ungated"
+    },
+    {
+      "end": "agent",
+      "endpoint": "/Monitor/UpdateOdds",
+      "is_write_frontend_call": true,
+      "verification_status": "local_write_flow_verified",
+      "verification_evidence": [
+        "tests/test_agent_oddslog_write_flow.py",
+        "tools/verify_agent_oddslog_browser.py",
+        "capture-evidence/local-verification/agent-oddslog-b11/result.json",
+        "capture-evidence/agent-oddslog-readonly-20261208/maps/oddslog-readonly-summary.json"
+      ],
+      "call_sites": [
+        {
+          "source": "daxin-agent/webroot/game-assets/type1/Scripts/module.js",
+          "module": "Monitor/changeodds"
+        },
+        {
+          "source": "daxin-agent/webroot/game-assets/type1/Scripts/module.js",
+          "module": "Monitor/monitor"
+        },
+        {
+          "source": "daxin-agent/webroot/game-assets/type1/Scripts/module.js",
+          "module": "Stat/stat"
+        },
+        {
+          "source": "daxin-agent/webroot/game-assets/type2/Scripts/module.js",
+          "module": "Monitor/monitor"
+        },
+        {
+          "source": "daxin-agent/webroot/game-assets/type2/Scripts/module.js",
+          "module": "Monitor/changeodds"
+        },
+        {
+          "source": "daxin-agent/webroot/game-assets/type2/Scripts/module.js",
+          "module": "Stat/stat"
+        },
+        {
+          "source": "daxin-agent/webroot/game-assets/type3/Scripts/module.js",
+          "module": "Monitor/changeodds"
+        },
+        {
+          "source": "daxin-agent/webroot/game-assets/type3/Scripts/module.js",
+          "module": "Monitor/monitor"
+        },
+        {
+          "source": "daxin-agent/webroot/game-assets/type3/Scripts/module.js",
+          "module": "Stat/stat"
+        },
+        {
+          "source": "daxin-agent/webroot/game-assets/type4/Scripts/module.js",
+          "module": "Monitor/changeodds"
+        },
+        {
+          "source": "daxin-agent/webroot/game-assets/type4/Scripts/module.js",
+          "module": "Monitor/monitor"
+        },
+        {
+          "source": "daxin-agent/webroot/game-assets/type4/Scripts/module.js",
+          "module": "Stat/stat"
+        }
+      ],
+      "safe_code_guard": "f7_contract_ungated"
+    },
+    {
+      "end": "agent",
+      "endpoint": "/Monitor/UpdateOddsForMultiSubCompany",
+      "is_write_frontend_call": true,
+      "verification_status": "unverified",
+      "verification_evidence": [],
+      "call_sites": [
+        {
+          "source": "daxin-agent/webroot/game-assets/type1/Scripts/module.js",
+          "module": "Monitor/monitor"
+        },
+        {
+          "source": "daxin-agent/webroot/game-assets/type2/Scripts/module.js",
+          "module": "Monitor/monitor"
+        },
+        {
+          "source": "daxin-agent/webroot/game-assets/type3/Scripts/module.js",
+          "module": "Monitor/monitor"
+        },
+        {
+          "source": "daxin-agent/webroot/game-assets/type4/Scripts/module.js",
+          "module": "Monitor/monitor"
+        }
+      ],
+      "safe_code_guard": "f7_contract_ungated"
+    },
+    {
+      "end": "agent",
+      "endpoint": "/Monitor/UpdateQuickOdds",
+      "is_write_frontend_call": true,
+      "verification_status": "unverified",
+      "verification_evidence": [],
+      "call_sites": [
+        {
+          "source": "daxin-agent/webroot/game-assets/type1/Scripts/module.js",
+          "module": "Monitor/tiaopei"
+        },
+        {
+          "source": "daxin-agent/webroot/game-assets/type2/Scripts/module.js",
+          "module": "Monitor/tiaopei"
+        },
+        {
+          "source": "daxin-agent/webroot/game-assets/type3/Scripts/module.js",
+          "module": "Monitor/tiaopei"
+        },
+        {
+          "source": "daxin-agent/webroot/game-assets/type4/Scripts/module.js",
+          "module": "Monitor/tiaopei"
+        }
+      ],
+      "safe_code_guard": "f7_contract_ungated"
+    },
+    {
+      "end": "agent",
+      "endpoint": "/Monitor/UpdateStatus",
+      "is_write_frontend_call": true,
+      "verification_status": "unverified",
+      "verification_evidence": [],
+      "call_sites": [
+        {
+          "source": "daxin-agent/webroot/game-assets/type1/Scripts/module.js",
+          "module": "Monitor/monitor"
+        },
+        {
+          "source": "daxin-agent/webroot/game-assets/type2/Scripts/module.js",
+          "module": "Monitor/monitor"
+        },
+        {
+          "source": "daxin-agent/webroot/game-assets/type3/Scripts/module.js",
+          "module": "Monitor/monitor"
+        },
+        {
+          "source": "daxin-agent/webroot/game-assets/type4/Scripts/module.js",
+          "module": "Monitor/monitor"
+        }
+      ],
+      "safe_code_guard": "f7_contract_ungated"
+    },
+    {
+      "end": "agent",
+      "endpoint": "/Notice/CreateNoticeData",
+      "is_write_frontend_call": true,
+      "verification_status": "permission_boundary_verified",
+      "verification_evidence": [
+        "tools/verify_agent_notice_browser.py",
+        "capture-evidence/local-verification/agent-notice-browser.json",
+        "tests/test_agent_notice_write_flow.py"
+      ],
+      "call_sites": [
+        {
+          "source": "daxin-agent/webroot/Scripts/Notice/edit.js",
+          "module": null
+        },
+        {
+          "source": "daxin-agent/webroot/Scripts/module.js",
+          "module": "Notice/edit"
+        }
+      ],
+      "safe_code_guard": "f7_unified_gated",
+      "safe_code_evidence": [
+        "tests/test_agent_safe_code_f7.py",
+        "tools/verify_agent_safe_code_f7.py",
+        "capture-evidence/local-verification/agent-f7-safe-code/result.json"
+      ]
+    },
+    {
+      "end": "agent",
+      "endpoint": "/Notice/DeleteNoticeData",
+      "is_write_frontend_call": true,
+      "verification_status": "permission_boundary_verified",
+      "verification_evidence": [
+        "tools/verify_agent_notice_browser.py",
+        "capture-evidence/local-verification/agent-notice-browser.json",
+        "tests/test_agent_notice_write_flow.py"
+      ],
+      "call_sites": [
+        {
+          "source": "daxin-agent/webroot/Scripts/Notice/list.js",
+          "module": null
+        },
+        {
+          "source": "daxin-agent/webroot/Scripts/module.js",
+          "module": "Notice/list"
+        }
+      ],
+      "safe_code_guard": "f7_unified_gated",
+      "safe_code_evidence": [
+        "tests/test_agent_safe_code_f7.py",
+        "tools/verify_agent_safe_code_f7.py",
+        "capture-evidence/local-verification/agent-f7-safe-code/result.json"
+      ]
+    },
+    {
+      "end": "agent",
+      "endpoint": "/Notice/GetCompanies",
+      "is_write_frontend_call": false,
+      "verification_status": "unverified",
+      "verification_evidence": [],
+      "call_sites": [
+        {
+          "source": "daxin-agent/webroot/Scripts/Notice/list.js",
+          "module": null
+        },
+        {
+          "source": "daxin-agent/webroot/Scripts/module.js",
+          "module": "Notice/list"
+        }
+      ]
+    },
+    {
+      "end": "agent",
+      "endpoint": "/Notice/GetLatestNotices",
+      "is_write_frontend_call": false,
+      "verification_status": "unverified",
+      "verification_evidence": [],
+      "call_sites": [
+        {
+          "source": "daxin-agent/webroot/Scripts/Common/header.js",
+          "module": null
+        },
+        {
+          "source": "daxin-agent/webroot/Scripts/app.js",
+          "module": null
+        }
+      ]
+    },
+    {
+      "end": "agent",
+      "endpoint": "/Notice/GetNoticeData",
+      "is_write_frontend_call": false,
+      "verification_status": "unverified",
+      "verification_evidence": [],
+      "call_sites": [
+        {
+          "source": "daxin-agent/webroot/Scripts/Notice/list.js",
+          "module": null
+        },
+        {
+          "source": "daxin-agent/webroot/Scripts/module.js",
+          "module": "Notice/list"
+        }
+      ]
+    },
+    {
+      "end": "agent",
+      "endpoint": "/Notice/GetNoticeList",
+      "is_write_frontend_call": false,
+      "verification_status": "unverified",
+      "verification_evidence": [],
+      "call_sites": [
+        {
+          "source": "daxin-agent/webroot/Scripts/Notice/list.js",
+          "module": null
+        },
+        {
+          "source": "daxin-agent/webroot/Scripts/app.js",
+          "module": null
+        },
+        {
+          "source": "daxin-agent/webroot/Scripts/module.js",
+          "module": "Notice/list"
+        }
+      ]
+    },
+    {
+      "end": "agent",
+      "endpoint": "/Notice/GetUpdateData",
+      "is_write_frontend_call": false,
+      "verification_status": "unverified",
+      "verification_evidence": [],
+      "call_sites": [
+        {
+          "source": "daxin-agent/webroot/Scripts/Common/header.js",
+          "module": null
+        }
+      ]
+    },
+    {
+      "end": "agent",
+      "endpoint": "/Notice/UpdateNoticeData",
+      "is_write_frontend_call": true,
+      "verification_status": "permission_boundary_verified",
+      "verification_evidence": [
+        "tools/verify_agent_notice_browser.py",
+        "capture-evidence/local-verification/agent-notice-browser.json",
+        "tests/test_agent_notice_write_flow.py"
+      ],
+      "call_sites": [
+        {
+          "source": "daxin-agent/webroot/Scripts/Notice/edit.js",
+          "module": null
+        },
+        {
+          "source": "daxin-agent/webroot/Scripts/module.js",
+          "module": "Notice/edit"
+        }
+      ],
+      "safe_code_guard": "f7_unified_gated",
+      "safe_code_evidence": [
+        "tests/test_agent_safe_code_f7.py",
+        "tools/verify_agent_safe_code_f7.py",
+        "capture-evidence/local-verification/agent-f7-safe-code/result.json"
+      ]
+    },
+    {
+      "end": "agent",
+      "endpoint": "/Operator/CreateOperator",
+      "is_write_frontend_call": true,
+      "verification_status": "permission_boundary_verified",
+      "verification_evidence": [
+        "tests/test_agent_operator_write_flow.py",
+        "capture-evidence/local-verification/agent-batch3-write-flows.json",
+        "tests/test_agent_operator_permissions.py",
+        "capture-evidence/local-verification/agent-operator-permissions-c4.json",
+        "capture-evidence/agent-operator-readonly-c4c/index.jsonl",
+        "capture-evidence/agent-operator-group-readonly-c4/index.jsonl",
+        "tests/test_agent_operator_group_and_game_sort.py",
+        "tools/verify_agent_operator_pages_c4.py",
+        "capture-evidence/local-verification/agent-operator-pages-c4/result.json"
+      ],
+      "call_sites": [
+        {
+          "source": "daxin-agent/webroot/Scripts/Operator/operator.add.js",
+          "module": null
+        },
+        {
+          "source": "daxin-agent/webroot/Scripts/module.js",
+          "module": "Operator/operator.add"
+        }
+      ],
+      "safe_code_guard": "f7_unified_gated",
+      "safe_code_evidence": [
+        "tests/test_agent_safe_code_f7.py",
+        "tools/verify_agent_safe_code_f7.py",
+        "capture-evidence/local-verification/agent-f7-safe-code/result.json"
+      ]
+    },
+    {
+      "end": "agent",
+      "endpoint": "/Operator/CreateOperatorGroup",
+      "is_write_frontend_call": true,
+      "verification_status": "permission_boundary_verified",
+      "verification_evidence": [
+        "tests/test_agent_operator_group_and_game_sort.py",
+        "tests/test_agent_operator_permissions.py",
+        "capture-evidence/local-verification/agent-operator-permissions-c4.json",
+        "capture-evidence/agent-operator-readonly-c4c/index.jsonl",
+        "capture-evidence/agent-operator-group-readonly-c4/index.jsonl",
+        "tests/test_agent_operator_write_flow.py",
+        "tools/verify_agent_operator_pages_c4.py",
+        "capture-evidence/local-verification/agent-operator-pages-c4/result.json"
+      ],
+      "call_sites": [
+        {
+          "source": "daxin-agent/webroot/Scripts/OperatorGroup/operatorgroup.edit.js",
+          "module": null
+        },
+        {
+          "source": "daxin-agent/webroot/Scripts/module.js",
+          "module": "OperatorGroup/operatorgroup.edit"
+        }
+      ],
+      "safe_code_guard": "f7_unified_gated",
+      "safe_code_evidence": [
+        "tests/test_agent_safe_code_f7.py",
+        "tools/verify_agent_safe_code_f7.py",
+        "capture-evidence/local-verification/agent-f7-safe-code/result.json"
+      ]
+    },
+    {
+      "end": "agent",
+      "endpoint": "/Operator/DeleteOperatorGroup",
+      "is_write_frontend_call": true,
+      "verification_status": "permission_boundary_verified",
+      "verification_evidence": [
+        "tests/test_agent_operator_group_and_game_sort.py",
+        "tests/test_agent_operator_permissions.py",
+        "capture-evidence/local-verification/agent-operator-permissions-c4.json",
+        "capture-evidence/agent-operator-readonly-c4c/index.jsonl",
+        "capture-evidence/agent-operator-group-readonly-c4/index.jsonl",
+        "tests/test_agent_operator_write_flow.py",
+        "tools/verify_agent_operator_pages_c4.py",
+        "capture-evidence/local-verification/agent-operator-pages-c4/result.json"
+      ],
+      "call_sites": [
+        {
+          "source": "daxin-agent/webroot/Scripts/OperatorGroup/operatorgroup.list.js",
+          "module": null
+        },
+        {
+          "source": "daxin-agent/webroot/Scripts/module.js",
+          "module": "OperatorGroup/operatorgroup.list"
+        }
+      ],
+      "safe_code_guard": "f7_unified_gated",
+      "safe_code_evidence": [
+        "tests/test_agent_safe_code_f7.py",
+        "tools/verify_agent_safe_code_f7.py",
+        "capture-evidence/local-verification/agent-f7-safe-code/result.json"
+      ]
+    },
+    {
+      "end": "agent",
+      "endpoint": "/Operator/DisableOperator",
+      "is_write_frontend_call": true,
+      "verification_status": "permission_boundary_verified",
+      "verification_evidence": [
+        "tests/test_agent_operator_permissions.py",
+        "capture-evidence/local-verification/agent-operator-permissions-c4.json",
+        "capture-evidence/agent-operator-readonly-c4c/index.jsonl",
+        "capture-evidence/agent-operator-group-readonly-c4/index.jsonl",
+        "tests/test_agent_operator_write_flow.py",
+        "tests/test_agent_operator_group_and_game_sort.py",
+        "tools/verify_agent_operator_pages_c4.py",
+        "capture-evidence/local-verification/agent-operator-pages-c4/result.json"
+      ],
+      "call_sites": [
+        {
+          "source": "daxin-agent/webroot/Scripts/Operator/operator.list.js",
+          "module": null
+        },
+        {
+          "source": "daxin-agent/webroot/Scripts/module.js",
+          "module": "Operator/operator.list"
+        }
+      ],
+      "safe_code_guard": "f7_unified_gated",
+      "safe_code_evidence": [
+        "tests/test_agent_safe_code_f7.py",
+        "tools/verify_agent_safe_code_f7.py",
+        "capture-evidence/local-verification/agent-f7-safe-code/result.json"
+      ]
+    },
+    {
+      "end": "agent",
+      "endpoint": "/Operator/EnableOperator",
+      "is_write_frontend_call": true,
+      "verification_status": "permission_boundary_verified",
+      "verification_evidence": [
+        "tests/test_agent_operator_permissions.py",
+        "capture-evidence/local-verification/agent-operator-permissions-c4.json",
+        "capture-evidence/agent-operator-readonly-c4c/index.jsonl",
+        "capture-evidence/agent-operator-group-readonly-c4/index.jsonl",
+        "tests/test_agent_operator_write_flow.py",
+        "tests/test_agent_operator_group_and_game_sort.py",
+        "tools/verify_agent_operator_pages_c4.py",
+        "capture-evidence/local-verification/agent-operator-pages-c4/result.json"
+      ],
+      "call_sites": [
+        {
+          "source": "daxin-agent/webroot/Scripts/Operator/operator.list.js",
+          "module": null
+        },
+        {
+          "source": "daxin-agent/webroot/Scripts/module.js",
+          "module": "Operator/operator.list"
+        }
+      ],
+      "safe_code_guard": "f7_unified_gated",
+      "safe_code_evidence": [
+        "tests/test_agent_safe_code_f7.py",
+        "tools/verify_agent_safe_code_f7.py",
+        "capture-evidence/local-verification/agent-f7-safe-code/result.json"
+      ]
+    },
+    {
+      "end": "agent",
+      "endpoint": "/Operator/GetLoginLog",
+      "is_write_frontend_call": false,
+      "verification_status": "unverified",
+      "verification_evidence": [],
+      "call_sites": [
+        {
+          "source": "daxin-agent/webroot/Scripts/Account/submembers.js",
+          "module": null
+        },
+        {
+          "source": "daxin-agent/webroot/Scripts/Account/submembers.log.js",
+          "module": null
+        },
+        {
+          "source": "daxin-agent/webroot/Scripts/Operator/operator.log.js",
+          "module": null
+        },
+        {
+          "source": "daxin-agent/webroot/Scripts/app.js",
+          "module": null
+        },
+        {
+          "source": "daxin-agent/webroot/Scripts/module.js",
+          "module": "Account/submembers.log"
+        },
+        {
+          "source": "daxin-agent/webroot/Scripts/module.js",
+          "module": "Account/submembers"
+        },
+        {
+          "source": "daxin-agent/webroot/Scripts/module.js",
+          "module": "Operator/operator.log"
+        }
+      ]
+    },
+    {
+      "end": "agent",
+      "endpoint": "/Operator/GetOperatorCompanyData",
+      "is_write_frontend_call": false,
+      "verification_status": "unverified",
+      "verification_evidence": [],
+      "call_sites": [
+        {
+          "source": "daxin-agent/webroot/Scripts/Operator/operator.companydata.js",
+          "module": null
+        },
+        {
+          "source": "daxin-agent/webroot/Scripts/Operator/operator.list.js",
+          "module": null
+        },
+        {
+          "source": "daxin-agent/webroot/Scripts/module.js",
+          "module": "Operator/operator.companydata"
+        },
+        {
+          "source": "daxin-agent/webroot/Scripts/module.js",
+          "module": "Operator/operator.list"
+        }
+      ]
+    },
+    {
+      "end": "agent",
+      "endpoint": "/Operator/GetOperatorData",
+      "is_write_frontend_call": false,
+      "verification_status": "unverified",
+      "verification_evidence": [],
+      "call_sites": [
+        {
+          "source": "daxin-agent/webroot/Scripts/app.js",
+          "module": null
+        }
+      ]
+    },
+    {
+      "end": "agent",
+      "endpoint": "/Operator/GetOperatorGroupData",
+      "is_write_frontend_call": false,
+      "verification_status": "unverified",
+      "verification_evidence": [],
+      "call_sites": [
+        {
+          "source": "daxin-agent/webroot/Scripts/app.js",
+          "module": null
+        }
+      ]
+    },
+    {
+      "end": "agent",
+      "endpoint": "/Operator/GetOperatorGroupList",
+      "is_write_frontend_call": false,
+      "verification_status": "unverified",
+      "verification_evidence": [],
+      "call_sites": [
+        {
+          "source": "daxin-agent/webroot/Scripts/OperatorGroup/operatorgroup.list.js",
+          "module": null
+        },
+        {
+          "source": "daxin-agent/webroot/Scripts/app.js",
+          "module": null
+        },
+        {
+          "source": "daxin-agent/webroot/Scripts/module.js",
+          "module": "OperatorGroup/operatorgroup.list"
+        }
+      ]
+    },
+    {
+      "end": "agent",
+      "endpoint": "/Operator/GetOperatorList",
+      "is_write_frontend_call": false,
+      "verification_status": "unverified",
+      "verification_evidence": [],
+      "call_sites": [
+        {
+          "source": "daxin-agent/webroot/Scripts/Common/header.js",
+          "module": null
+        },
+        {
+          "source": "daxin-agent/webroot/Scripts/Operator/operator.list.js",
+          "module": null
+        },
+        {
+          "source": "daxin-agent/webroot/Scripts/app.js",
+          "module": null
+        },
+        {
+          "source": "daxin-agent/webroot/Scripts/module.js",
+          "module": "Operator/operator.list"
+        }
+      ]
+    },
+    {
+      "end": "agent",
+      "endpoint": "/Operator/GetPrivilegeList",
+      "is_write_frontend_call": false,
+      "verification_status": "unverified",
+      "verification_evidence": [],
+      "call_sites": [
+        {
+          "source": "daxin-agent/webroot/Scripts/OperatorGroup/operatorgroup.edit.js",
+          "module": null
+        },
+        {
+          "source": "daxin-agent/webroot/Scripts/module.js",
+          "module": "OperatorGroup/operatorgroup.edit"
+        }
+      ]
+    },
+    {
+      "end": "agent",
+      "endpoint": "/Operator/ResetMemberBindingIp",
+      "is_write_frontend_call": true,
+      "verification_status": "permission_boundary_verified",
+      "verification_evidence": [
+        "tests/test_agent_operator_permissions.py",
+        "capture-evidence/local-verification/agent-operator-permissions-c4.json",
+        "capture-evidence/agent-operator-readonly-c4c/index.jsonl",
+        "capture-evidence/agent-operator-group-readonly-c4/index.jsonl",
+        "tests/test_agent_operator_write_flow.py",
+        "tests/test_agent_operator_group_and_game_sort.py",
+        "tools/verify_agent_operator_pages_c4.py",
+        "capture-evidence/local-verification/agent-operator-pages-c4/result.json"
+      ],
+      "call_sites": [
+        {
+          "source": "daxin-agent/webroot/Scripts/Common/header.js",
+          "module": null
+        }
+      ],
+      "safe_code_guard": "f7_unified_gated",
+      "safe_code_evidence": [
+        "tests/test_agent_safe_code_f7.py",
+        "tools/verify_agent_safe_code_f7.py",
+        "capture-evidence/local-verification/agent-f7-safe-code/result.json"
+      ]
+    },
+    {
+      "end": "agent",
+      "endpoint": "/Operator/ResetMemberBindingOtp",
+      "is_write_frontend_call": true,
+      "verification_status": "permission_boundary_verified",
+      "verification_evidence": [
+        "tests/test_agent_operator_permissions.py",
+        "capture-evidence/local-verification/agent-operator-permissions-c4.json",
+        "capture-evidence/agent-operator-readonly-c4c/index.jsonl",
+        "capture-evidence/agent-operator-group-readonly-c4/index.jsonl",
+        "tests/test_agent_operator_write_flow.py",
+        "tests/test_agent_operator_group_and_game_sort.py",
+        "tools/verify_agent_operator_pages_c4.py",
+        "capture-evidence/local-verification/agent-operator-pages-c4/result.json"
+      ],
+      "call_sites": [
+        {
+          "source": "daxin-agent/webroot/Scripts/Account/submembers.js",
+          "module": null
+        },
+        {
+          "source": "daxin-agent/webroot/Scripts/Common/header.js",
+          "module": null
+        },
+        {
+          "source": "daxin-agent/webroot/Scripts/module.js",
+          "module": "Account/submembers"
+        }
+      ],
+      "safe_code_guard": "f7_unified_gated",
+      "safe_code_evidence": [
+        "tests/test_agent_safe_code_f7.py",
+        "tools/verify_agent_safe_code_f7.py",
+        "capture-evidence/local-verification/agent-f7-safe-code/result.json"
+      ]
+    },
+    {
+      "end": "agent",
+      "endpoint": "/Operator/UnlockOperator",
+      "is_write_frontend_call": true,
+      "verification_status": "permission_boundary_verified",
+      "verification_evidence": [
+        "tests/test_agent_operator_permissions.py",
+        "capture-evidence/local-verification/agent-operator-permissions-c4.json",
+        "capture-evidence/agent-operator-readonly-c4c/index.jsonl",
+        "capture-evidence/agent-operator-group-readonly-c4/index.jsonl",
+        "tests/test_agent_operator_write_flow.py",
+        "tests/test_agent_operator_group_and_game_sort.py",
+        "tools/verify_agent_operator_pages_c4.py",
+        "capture-evidence/local-verification/agent-operator-pages-c4/result.json"
+      ],
+      "call_sites": [
+        {
+          "source": "daxin-agent/webroot/Scripts/Operator/operator.list.js",
+          "module": null
+        },
+        {
+          "source": "daxin-agent/webroot/Scripts/module.js",
+          "module": "Operator/operator.list"
+        }
+      ],
+      "safe_code_guard": "f7_unified_gated",
+      "safe_code_evidence": [
+        "tests/test_agent_safe_code_f7.py",
+        "tools/verify_agent_safe_code_f7.py",
+        "capture-evidence/local-verification/agent-f7-safe-code/result.json"
+      ]
+    },
+    {
+      "end": "agent",
+      "endpoint": "/Operator/UpdateOperator",
+      "is_write_frontend_call": true,
+      "verification_status": "permission_boundary_verified",
+      "verification_evidence": [
+        "tests/test_agent_operator_write_flow.py",
+        "capture-evidence/local-verification/agent-batch3-write-flows.json",
+        "tests/test_agent_operator_permissions.py",
+        "capture-evidence/local-verification/agent-operator-permissions-c4.json",
+        "capture-evidence/agent-operator-readonly-c4c/index.jsonl",
+        "capture-evidence/agent-operator-group-readonly-c4/index.jsonl",
+        "tests/test_agent_operator_group_and_game_sort.py",
+        "tools/verify_agent_operator_pages_c4.py",
+        "capture-evidence/local-verification/agent-operator-pages-c4/result.json"
+      ],
+      "call_sites": [
+        {
+          "source": "daxin-agent/webroot/Scripts/Operator/operator.edit.js",
+          "module": null
+        },
+        {
+          "source": "daxin-agent/webroot/Scripts/module.js",
+          "module": "Operator/operator.edit"
+        }
+      ],
+      "safe_code_guard": "f7_unified_gated",
+      "safe_code_evidence": [
+        "tests/test_agent_safe_code_f7.py",
+        "tools/verify_agent_safe_code_f7.py",
+        "capture-evidence/local-verification/agent-f7-safe-code/result.json"
+      ]
+    },
+    {
+      "end": "agent",
+      "endpoint": "/Operator/UpdateOperatorCompanyMapping",
+      "is_write_frontend_call": true,
+      "verification_status": "unverified",
+      "verification_evidence": [],
+      "call_sites": [
+        {
+          "source": "daxin-agent/webroot/Scripts/Operator/operator.companydata.js",
+          "module": null
+        },
+        {
+          "source": "daxin-agent/webroot/Scripts/module.js",
+          "module": "Operator/operator.companydata"
+        }
+      ],
+      "safe_code_guard": "f7_unified_gated",
+      "safe_code_evidence": [
+        "tests/test_agent_safe_code_f7.py",
+        "tools/verify_agent_safe_code_f7.py",
+        "capture-evidence/local-verification/agent-f7-safe-code/result.json"
+      ]
+    },
+    {
+      "end": "agent",
+      "endpoint": "/Operator/UpdateOperatorGroup",
+      "is_write_frontend_call": true,
+      "verification_status": "permission_boundary_verified",
+      "verification_evidence": [
+        "tests/test_agent_operator_group_and_game_sort.py",
+        "tests/test_agent_operator_permissions.py",
+        "capture-evidence/local-verification/agent-operator-permissions-c4.json",
+        "capture-evidence/agent-operator-readonly-c4c/index.jsonl",
+        "capture-evidence/agent-operator-group-readonly-c4/index.jsonl",
+        "tests/test_agent_operator_write_flow.py",
+        "tools/verify_agent_operator_pages_c4.py",
+        "capture-evidence/local-verification/agent-operator-pages-c4/result.json"
+      ],
+      "call_sites": [
+        {
+          "source": "daxin-agent/webroot/Scripts/OperatorGroup/operatorgroup.edit.js",
+          "module": null
+        },
+        {
+          "source": "daxin-agent/webroot/Scripts/module.js",
+          "module": "OperatorGroup/operatorgroup.edit"
+        }
+      ],
+      "safe_code_guard": "f7_unified_gated",
+      "safe_code_evidence": [
+        "tests/test_agent_safe_code_f7.py",
+        "tools/verify_agent_safe_code_f7.py",
+        "capture-evidence/local-verification/agent-f7-safe-code/result.json"
+      ]
+    },
+    {
+      "end": "agent",
+      "endpoint": "/Operator/UpdateOperatorGroupMapping",
+      "is_write_frontend_call": true,
+      "verification_status": "permission_boundary_verified",
+      "verification_evidence": [
+        "tests/test_agent_operator_permissions.py",
+        "capture-evidence/local-verification/agent-operator-permissions-c4.json",
+        "capture-evidence/agent-operator-readonly-c4c/index.jsonl",
+        "capture-evidence/agent-operator-group-readonly-c4/index.jsonl",
+        "tests/test_agent_operator_write_flow.py",
+        "tests/test_agent_operator_group_and_game_sort.py",
+        "tools/verify_agent_operator_pages_c4.py",
+        "capture-evidence/local-verification/agent-operator-pages-c4/result.json"
+      ],
+      "call_sites": [
+        {
+          "source": "daxin-agent/webroot/Scripts/Operator/operator.edit.js",
+          "module": null
+        },
+        {
+          "source": "daxin-agent/webroot/Scripts/module.js",
+          "module": "Operator/operator.edit"
+        }
+      ],
+      "safe_code_guard": "f7_unified_gated",
+      "safe_code_evidence": [
+        "tests/test_agent_safe_code_f7.py",
+        "tools/verify_agent_safe_code_f7.py",
+        "capture-evidence/local-verification/agent-f7-safe-code/result.json"
+      ]
+    },
+    {
+      "end": "agent",
+      "endpoint": "/Operator/UpdateOperatorPassword",
+      "is_write_frontend_call": true,
+      "verification_status": "permission_boundary_verified",
+      "verification_evidence": [
+        "tests/test_agent_operator_write_flow.py",
+        "capture-evidence/local-verification/agent-batch3-write-flows.json",
+        "tests/test_agent_operator_permissions.py",
+        "capture-evidence/local-verification/agent-operator-permissions-c4.json",
+        "capture-evidence/agent-operator-readonly-c4c/index.jsonl",
+        "capture-evidence/agent-operator-group-readonly-c4/index.jsonl",
+        "tests/test_agent_operator_group_and_game_sort.py",
+        "tools/verify_agent_operator_pages_c4.py",
+        "capture-evidence/local-verification/agent-operator-pages-c4/result.json"
+      ],
+      "call_sites": [
+        {
+          "source": "daxin-agent/webroot/Scripts/Operator/operator.edit.js",
+          "module": null
+        },
+        {
+          "source": "daxin-agent/webroot/Scripts/module.js",
+          "module": "Operator/operator.edit"
+        }
+      ],
+      "safe_code_guard": "f7_unified_gated",
+      "safe_code_evidence": [
+        "tests/test_agent_safe_code_f7.py",
+        "tools/verify_agent_safe_code_f7.py",
+        "capture-evidence/local-verification/agent-f7-safe-code/result.json"
+      ]
+    },
+    {
+      "end": "agent",
+      "endpoint": "/Period/FastClose",
+      "is_write_frontend_call": true,
+      "verification_status": "unverified",
+      "verification_evidence": [],
+      "call_sites": [
+        {
+          "source": "daxin-agent/webroot/game-assets/type1/Scripts/module.js",
+          "module": "PeriodStatus/view"
+        },
+        {
+          "source": "daxin-agent/webroot/game-assets/type2/Scripts/module.js",
+          "module": "PeriodStatus/view"
+        },
+        {
+          "source": "daxin-agent/webroot/game-assets/type3/Scripts/module.js",
+          "module": "PeriodStatus/view"
+        },
+        {
+          "source": "daxin-agent/webroot/game-assets/type4/Scripts/module.js",
+          "module": "PeriodStatus/view"
+        }
+      ],
+      "safe_code_guard": "f7_contract_ungated"
+    },
+    {
+      "end": "agent",
+      "endpoint": "/Period/FastOpen",
+      "is_write_frontend_call": true,
+      "verification_status": "unverified",
+      "verification_evidence": [],
+      "call_sites": [
+        {
+          "source": "daxin-agent/webroot/game-assets/type1/Scripts/module.js",
+          "module": "PeriodStatus/view"
+        },
+        {
+          "source": "daxin-agent/webroot/game-assets/type2/Scripts/module.js",
+          "module": "PeriodStatus/view"
+        },
+        {
+          "source": "daxin-agent/webroot/game-assets/type3/Scripts/module.js",
+          "module": "PeriodStatus/view"
+        },
+        {
+          "source": "daxin-agent/webroot/game-assets/type4/Scripts/module.js",
+          "module": "PeriodStatus/view"
+        }
+      ],
+      "safe_code_guard": "f7_contract_ungated"
+    },
+    {
+      "end": "agent",
+      "endpoint": "/Report/GetCompanyGames",
+      "is_write_frontend_call": false,
+      "verification_status": "unverified",
+      "verification_evidence": [],
+      "call_sites": [
+        {
+          "source": "daxin-agent/webroot/Scripts/Report/report.js",
+          "module": null
+        },
+        {
+          "source": "daxin-agent/webroot/Scripts/Report/totalreport.js",
+          "module": null
+        },
+        {
+          "source": "daxin-agent/webroot/Scripts/module.js",
+          "module": "Report/totalreport"
+        },
+        {
+          "source": "daxin-agent/webroot/Scripts/module.js",
+          "module": "ProfitReport/totalreport"
+        },
+        {
+          "source": "daxin-agent/webroot/Scripts/module.js",
+          "module": "TradingBackendReport/totalreport"
+        },
+        {
+          "source": "daxin-agent/webroot/game-assets/type1/Scripts/module.js",
+          "module": "Report/report"
+        },
+        {
+          "source": "daxin-agent/webroot/game-assets/type1/Scripts/module.js",
+          "module": "Report/totalreport"
+        },
+        {
+          "source": "daxin-agent/webroot/game-assets/type2/Scripts/module.js",
+          "module": "Report/report"
+        },
+        {
+          "source": "daxin-agent/webroot/game-assets/type2/Scripts/module.js",
+          "module": "Report/totalreport"
+        },
+        {
+          "source": "daxin-agent/webroot/game-assets/type3/Scripts/module.js",
+          "module": "Report/report"
+        },
+        {
+          "source": "daxin-agent/webroot/game-assets/type3/Scripts/module.js",
+          "module": "Report/totalreport"
+        },
+        {
+          "source": "daxin-agent/webroot/game-assets/type4/Scripts/module.js",
+          "module": "Report/report"
+        },
+        {
+          "source": "daxin-agent/webroot/game-assets/type4/Scripts/module.js",
+          "module": "Report/totalreport"
+        }
+      ]
+    },
+    {
+      "end": "agent",
+      "endpoint": "/Report/GetContributionSummery",
+      "is_write_frontend_call": false,
+      "verification_status": "unverified",
+      "verification_evidence": [],
+      "call_sites": [
+        {
+          "source": "daxin-agent/webroot/Scripts/app.js",
+          "module": null
+        }
+      ]
+    },
+    {
+      "end": "agent",
+      "endpoint": "/Report/GetLedgerSummary",
+      "is_write_frontend_call": false,
+      "verification_status": "unverified",
+      "verification_evidence": [],
+      "call_sites": [
+        {
+          "source": "daxin-agent/webroot/Scripts/app.js",
+          "module": null
+        }
+      ]
+    },
+    {
+      "end": "agent",
+      "endpoint": "/Report/GetPeriodData",
+      "is_write_frontend_call": false,
+      "verification_status": "unverified",
+      "verification_evidence": [],
+      "call_sites": [
+        {
+          "source": "daxin-agent/webroot/Scripts/Report/report.js",
+          "module": null
+        },
+        {
+          "source": "daxin-agent/webroot/Scripts/Report/report.sell.js",
+          "module": null
+        },
+        {
+          "source": "daxin-agent/webroot/Scripts/Report/totalreport.js",
+          "module": null
+        },
+        {
+          "source": "daxin-agent/webroot/Scripts/TradingBackendReport/report.js",
+          "module": null
+        },
+        {
+          "source": "daxin-agent/webroot/Scripts/module.js",
+          "module": "Report/report.sell"
+        },
+        {
+          "source": "daxin-agent/webroot/Scripts/module.js",
+          "module": "Report/totalreport"
+        },
+        {
+          "source": "daxin-agent/webroot/Scripts/module.js",
+          "module": "ProfitReport/report.sell"
+        },
+        {
+          "source": "daxin-agent/webroot/Scripts/module.js",
+          "module": "ProfitReport/totalreport"
+        },
+        {
+          "source": "daxin-agent/webroot/Scripts/module.js",
+          "module": "TradingBackendReport/report.sell"
+        },
+        {
+          "source": "daxin-agent/webroot/Scripts/module.js",
+          "module": "TradingBackendReport/totalreport"
+        },
+        {
+          "source": "daxin-agent/webroot/game-assets/type1/Scripts/module.js",
+          "module": "Report/report"
+        },
+        {
+          "source": "daxin-agent/webroot/game-assets/type1/Scripts/module.js",
+          "module": "Report/report.sell"
+        },
+        {
+          "source": "daxin-agent/webroot/game-assets/type1/Scripts/module.js",
+          "module": "Report/totalreport"
+        },
+        {
+          "source": "daxin-agent/webroot/game-assets/type2/Scripts/module.js",
+          "module": "Report/report"
+        },
+        {
+          "source": "daxin-agent/webroot/game-assets/type2/Scripts/module.js",
+          "module": "Report/totalreport"
+        },
+        {
+          "source": "daxin-agent/webroot/game-assets/type2/Scripts/module.js",
+          "module": "Report/report.sell"
+        },
+        {
+          "source": "daxin-agent/webroot/game-assets/type3/Scripts/module.js",
+          "module": "Report/report"
+        },
+        {
+          "source": "daxin-agent/webroot/game-assets/type3/Scripts/module.js",
+          "module": "Report/report.sell"
+        },
+        {
+          "source": "daxin-agent/webroot/game-assets/type3/Scripts/module.js",
+          "module": "Report/totalreport"
+        },
+        {
+          "source": "daxin-agent/webroot/game-assets/type4/Scripts/module.js",
+          "module": "Report/report"
+        },
+        {
+          "source": "daxin-agent/webroot/game-assets/type4/Scripts/module.js",
+          "module": "Report/report.sell"
+        },
+        {
+          "source": "daxin-agent/webroot/game-assets/type4/Scripts/module.js",
+          "module": "Report/totalreport"
+        }
+      ]
+    },
+    {
+      "end": "agent",
+      "endpoint": "/Report/GetReportBetDetail",
+      "is_write_frontend_call": false,
+      "verification_status": "unverified",
+      "verification_evidence": [],
+      "call_sites": [
+        {
+          "source": "daxin-agent/webroot/Scripts/Report/report.js",
+          "module": null
+        },
+        {
+          "source": "daxin-agent/webroot/Scripts/Report/totalreport.js",
+          "module": null
+        },
+        {
+          "source": "daxin-agent/webroot/Scripts/TradingBackendReport/report.js",
+          "module": null
+        },
+        {
+          "source": "daxin-agent/webroot/Scripts/app.js",
+          "module": null
+        },
+        {
+          "source": "daxin-agent/webroot/Scripts/module.js",
+          "module": "Report/totalreport"
+        },
+        {
+          "source": "daxin-agent/webroot/Scripts/module.js",
+          "module": "ProfitReport/totalreport"
+        },
+        {
+          "source": "daxin-agent/webroot/Scripts/module.js",
+          "module": "TradingBackendReport/totalreport"
+        },
+        {
+          "source": "daxin-agent/webroot/game-assets/type1/Scripts/module.js",
+          "module": "Report/report"
+        },
+        {
+          "source": "daxin-agent/webroot/game-assets/type1/Scripts/module.js",
+          "module": "Report/totalreport"
+        },
+        {
+          "source": "daxin-agent/webroot/game-assets/type2/Scripts/module.js",
+          "module": "Report/report"
+        },
+        {
+          "source": "daxin-agent/webroot/game-assets/type2/Scripts/module.js",
+          "module": "Report/totalreport"
+        },
+        {
+          "source": "daxin-agent/webroot/game-assets/type3/Scripts/module.js",
+          "module": "Report/report"
+        },
+        {
+          "source": "daxin-agent/webroot/game-assets/type3/Scripts/module.js",
+          "module": "Report/totalreport"
+        },
+        {
+          "source": "daxin-agent/webroot/game-assets/type4/Scripts/module.js",
+          "module": "Report/report"
+        },
+        {
+          "source": "daxin-agent/webroot/game-assets/type4/Scripts/module.js",
+          "module": "Report/totalreport"
+        }
+      ]
+    },
+    {
+      "end": "agent",
+      "endpoint": "/Report/GetReportBetDetailSerial",
+      "is_write_frontend_call": false,
+      "verification_status": "unverified",
+      "verification_evidence": [],
+      "call_sites": [
+        {
+          "source": "daxin-agent/webroot/Scripts/ProfitReport/report.js",
+          "module": null
+        },
+        {
+          "source": "daxin-agent/webroot/Scripts/Report/report.js",
+          "module": null
+        },
+        {
+          "source": "daxin-agent/webroot/Scripts/Report/totalreport.js",
+          "module": null
+        },
+        {
+          "source": "daxin-agent/webroot/Scripts/TradingBackendReport/report.js",
+          "module": null
+        },
+        {
+          "source": "daxin-agent/webroot/Scripts/module.js",
+          "module": "Report/totalreport"
+        },
+        {
+          "source": "daxin-agent/webroot/Scripts/module.js",
+          "module": "ProfitReport/totalreport"
+        },
+        {
+          "source": "daxin-agent/webroot/Scripts/module.js",
+          "module": "TradingBackendReport/totalreport"
+        },
+        {
+          "source": "daxin-agent/webroot/game-assets/type1/Scripts/module.js",
+          "module": "Report/report"
+        },
+        {
+          "source": "daxin-agent/webroot/game-assets/type1/Scripts/module.js",
+          "module": "Report/totalreport"
+        },
+        {
+          "source": "daxin-agent/webroot/game-assets/type2/Scripts/module.js",
+          "module": "Report/report"
+        },
+        {
+          "source": "daxin-agent/webroot/game-assets/type2/Scripts/module.js",
+          "module": "Report/totalreport"
+        },
+        {
+          "source": "daxin-agent/webroot/game-assets/type3/Scripts/module.js",
+          "module": "Report/report"
+        },
+        {
+          "source": "daxin-agent/webroot/game-assets/type3/Scripts/module.js",
+          "module": "Report/totalreport"
+        },
+        {
+          "source": "daxin-agent/webroot/game-assets/type4/Scripts/module.js",
+          "module": "Report/report"
+        },
+        {
+          "source": "daxin-agent/webroot/game-assets/type4/Scripts/module.js",
+          "module": "Report/totalreport"
+        }
+      ]
+    },
+    {
+      "end": "agent",
+      "endpoint": "/Report/GetReportDiscountBetDetail",
+      "is_write_frontend_call": false,
+      "verification_status": "unverified",
+      "verification_evidence": [],
+      "call_sites": [
+        {
+          "source": "daxin-agent/webroot/Scripts/Report/report.js",
+          "module": null
+        },
+        {
+          "source": "daxin-agent/webroot/Scripts/app.js",
+          "module": null
+        }
+      ]
+    },
+    {
+      "end": "agent",
+      "endpoint": "/Report/GetReportDiscountMemberSummary",
+      "is_write_frontend_call": false,
+      "verification_status": "unverified",
+      "verification_evidence": [],
+      "call_sites": [
+        {
+          "source": "daxin-agent/webroot/Scripts/app.js",
+          "module": null
+        }
+      ]
+    },
+    {
+      "end": "agent",
+      "endpoint": "/Report/GetReportDiscountSummary",
+      "is_write_frontend_call": false,
+      "verification_status": "unverified",
+      "verification_evidence": [],
+      "call_sites": [
+        {
+          "source": "daxin-agent/webroot/Scripts/app.js",
+          "module": null
+        }
+      ]
+    },
+    {
+      "end": "agent",
+      "endpoint": "/Report/GetReportLimitDays",
+      "is_write_frontend_call": false,
+      "verification_status": "unverified",
+      "verification_evidence": [],
+      "call_sites": [
+        {
+          "source": "daxin-agent/webroot/Scripts/app.js",
+          "module": null
+        }
+      ]
+    },
+    {
+      "end": "agent",
+      "endpoint": "/Report/GetReportMemberSummary",
+      "is_write_frontend_call": false,
+      "verification_status": "unverified",
+      "verification_evidence": [],
+      "call_sites": [
+        {
+          "source": "daxin-agent/webroot/Scripts/app.js",
+          "module": null
+        }
+      ]
+    },
+    {
+      "end": "agent",
+      "endpoint": "/Report/GetReportSummary",
+      "is_write_frontend_call": false,
+      "verification_status": "unverified",
+      "verification_evidence": [],
+      "call_sites": [
+        {
+          "source": "daxin-agent/webroot/Scripts/app.js",
+          "module": null
+        }
+      ]
+    },
+    {
+      "end": "agent",
+      "endpoint": "/Report/GetSellLedgerSummary",
+      "is_write_frontend_call": false,
+      "verification_status": "unverified",
+      "verification_evidence": [],
+      "call_sites": [
+        {
+          "source": "daxin-agent/webroot/Scripts/app.js",
+          "module": null
+        }
+      ]
+    },
+    {
+      "end": "agent",
+      "endpoint": "/Report/GetSellReportDetail",
+      "is_write_frontend_call": false,
+      "verification_status": "unverified",
+      "verification_evidence": [],
+      "call_sites": [
+        {
+          "source": "daxin-agent/webroot/Scripts/Report/report.sell.js",
+          "module": null
+        },
+        {
+          "source": "daxin-agent/webroot/Scripts/app.js",
+          "module": null
+        },
+        {
+          "source": "daxin-agent/webroot/Scripts/module.js",
+          "module": "Report/report.sell"
+        },
+        {
+          "source": "daxin-agent/webroot/Scripts/module.js",
+          "module": "ProfitReport/report.sell"
+        },
+        {
+          "source": "daxin-agent/webroot/Scripts/module.js",
+          "module": "TradingBackendReport/report.sell"
+        },
+        {
+          "source": "daxin-agent/webroot/game-assets/type1/Scripts/module.js",
+          "module": "Report/report.sell"
+        },
+        {
+          "source": "daxin-agent/webroot/game-assets/type2/Scripts/module.js",
+          "module": "Report/report.sell"
+        },
+        {
+          "source": "daxin-agent/webroot/game-assets/type3/Scripts/module.js",
+          "module": "Report/report.sell"
+        },
+        {
+          "source": "daxin-agent/webroot/game-assets/type4/Scripts/module.js",
+          "module": "Report/report.sell"
+        }
+      ]
+    },
+    {
+      "end": "agent",
+      "endpoint": "/Report/GetSellReportSummary",
+      "is_write_frontend_call": false,
+      "verification_status": "unverified",
+      "verification_evidence": [],
+      "call_sites": [
+        {
+          "source": "daxin-agent/webroot/Scripts/app.js",
+          "module": null
+        }
+      ]
+    },
+    {
+      "end": "agent",
+      "endpoint": "/SettingBasic/UpdateBasicSetting",
+      "is_write_frontend_call": true,
+      "verification_status": "unverified",
+      "verification_evidence": [],
+      "call_sites": [
+        {
+          "source": "daxin-agent/webroot/game-assets/type1/Scripts/module.js",
+          "module": "Setting/basic"
+        },
+        {
+          "source": "daxin-agent/webroot/game-assets/type2/Scripts/module.js",
+          "module": "Setting/basic"
+        },
+        {
+          "source": "daxin-agent/webroot/game-assets/type3/Scripts/module.js",
+          "module": "Setting/basic"
+        },
+        {
+          "source": "daxin-agent/webroot/game-assets/type4/Scripts/module.js",
+          "module": "Setting/basic"
+        }
+      ],
+      "safe_code_guard": "f7_unified_gated",
+      "safe_code_evidence": [
+        "tests/test_agent_safe_code_f7.py",
+        "tools/verify_agent_safe_code_f7.py",
+        "capture-evidence/local-verification/agent-f7-safe-code/result.json"
+      ]
+    },
+    {
+      "end": "agent",
+      "endpoint": "/SettingBetLimit/UpdateSetting",
+      "is_write_frontend_call": true,
+      "verification_status": "unverified",
+      "verification_evidence": [],
+      "call_sites": [
+        {
+          "source": "daxin-agent/webroot/game-assets/type1/Scripts/module.js",
+          "module": "Setting/betlimit"
+        },
+        {
+          "source": "daxin-agent/webroot/game-assets/type2/Scripts/module.js",
+          "module": "Setting/betlimit"
+        },
+        {
+          "source": "daxin-agent/webroot/game-assets/type3/Scripts/module.js",
+          "module": "Setting/betlimit"
+        },
+        {
+          "source": "daxin-agent/webroot/game-assets/type4/Scripts/module.js",
+          "module": "Setting/betlimit"
+        }
+      ],
+      "safe_code_guard": "f7_unified_gated",
+      "safe_code_evidence": [
+        "tests/test_agent_safe_code_f7.py",
+        "tools/verify_agent_safe_code_f7.py",
+        "capture-evidence/local-verification/agent-f7-safe-code/result.json"
+      ]
+    },
+    {
+      "end": "agent",
+      "endpoint": "/SettingExtra/SetSafePassword",
+      "is_write_frontend_call": true,
+      "verification_status": "unverified",
+      "verification_evidence": [],
+      "call_sites": [
+        {
+          "source": "daxin-agent/webroot/game-assets/type1/Scripts/module.js",
+          "module": "Setting/other"
+        },
+        {
+          "source": "daxin-agent/webroot/game-assets/type2/Scripts/module.js",
+          "module": "Setting/other"
+        },
+        {
+          "source": "daxin-agent/webroot/game-assets/type3/Scripts/module.js",
+          "module": "Setting/other"
+        },
+        {
+          "source": "daxin-agent/webroot/game-assets/type4/Scripts/module.js",
+          "module": "Setting/other"
+        }
+      ],
+      "safe_code_guard": "f7_contract_ungated"
+    },
+    {
+      "end": "agent",
+      "endpoint": "/SettingExtra/UpdateExtraSetting",
+      "is_write_frontend_call": true,
+      "verification_status": "unverified",
+      "verification_evidence": [],
+      "call_sites": [
+        {
+          "source": "daxin-agent/webroot/game-assets/type1/Scripts/module.js",
+          "module": "Setting/other"
+        },
+        {
+          "source": "daxin-agent/webroot/game-assets/type2/Scripts/module.js",
+          "module": "Setting/other"
+        },
+        {
+          "source": "daxin-agent/webroot/game-assets/type3/Scripts/module.js",
+          "module": "Setting/other"
+        },
+        {
+          "source": "daxin-agent/webroot/game-assets/type4/Scripts/module.js",
+          "module": "Setting/other"
+        }
+      ],
+      "safe_code_guard": "f7_unified_gated",
+      "safe_code_evidence": [
+        "tests/test_agent_safe_code_f7.py",
+        "tools/verify_agent_safe_code_f7.py",
+        "capture-evidence/local-verification/agent-f7-safe-code/result.json"
+      ]
+    },
+    {
+      "end": "agent",
+      "endpoint": "/SettingOddsReduce/UpdateSettingOddsAutoReduce",
+      "is_write_frontend_call": true,
+      "verification_status": "unverified",
+      "verification_evidence": [],
+      "call_sites": [
+        {
+          "source": "daxin-agent/webroot/game-assets/type1/Scripts/module.js",
+          "module": "Setting/oddsdrop"
+        },
+        {
+          "source": "daxin-agent/webroot/game-assets/type2/Scripts/module.js",
+          "module": "Setting/oddsdrop"
+        },
+        {
+          "source": "daxin-agent/webroot/game-assets/type3/Scripts/module.js",
+          "module": "Setting/oddsdrop"
+        },
+        {
+          "source": "daxin-agent/webroot/game-assets/type4/Scripts/module.js",
+          "module": "Setting/oddsdrop"
+        }
+      ],
+      "safe_code_guard": "f7_unified_gated",
+      "safe_code_evidence": [
+        "tests/test_agent_safe_code_f7.py",
+        "tools/verify_agent_safe_code_f7.py",
+        "capture-evidence/local-verification/agent-f7-safe-code/result.json"
+      ]
+    },
+    {
+      "end": "agent",
+      "endpoint": "/SettingOddsReduce/UpdateSettingOddsReduce",
+      "is_write_frontend_call": true,
+      "verification_status": "unverified",
+      "verification_evidence": [],
+      "call_sites": [
+        {
+          "source": "daxin-agent/webroot/game-assets/type1/Scripts/module.js",
+          "module": "Setting/oddsreduce"
+        },
+        {
+          "source": "daxin-agent/webroot/game-assets/type2/Scripts/module.js",
+          "module": "Setting/oddsreduce"
+        },
+        {
+          "source": "daxin-agent/webroot/game-assets/type3/Scripts/module.js",
+          "module": "Setting/oddsreduce"
+        },
+        {
+          "source": "daxin-agent/webroot/game-assets/type4/Scripts/module.js",
+          "module": "Setting/oddsreduce"
+        }
+      ],
+      "safe_code_guard": "f7_unified_gated",
+      "safe_code_evidence": [
+        "tests/test_agent_safe_code_f7.py",
+        "tools/verify_agent_safe_code_f7.py",
+        "capture-evidence/local-verification/agent-f7-safe-code/result.json"
+      ]
+    },
+    {
+      "end": "agent",
+      "endpoint": "/SettingOddsWater/UpdateSettingOdds",
+      "is_write_frontend_call": true,
+      "verification_status": "unverified",
+      "verification_evidence": [],
+      "call_sites": [
+        {
+          "source": "daxin-agent/webroot/game-assets/type1/Scripts/module.js",
+          "module": "Setting/odds"
+        },
+        {
+          "source": "daxin-agent/webroot/game-assets/type2/Scripts/module.js",
+          "module": "Setting/odds"
+        },
+        {
+          "source": "daxin-agent/webroot/game-assets/type3/Scripts/module.js",
+          "module": "Setting/odds"
+        },
+        {
+          "source": "daxin-agent/webroot/game-assets/type4/Scripts/module.js",
+          "module": "Setting/odds"
+        }
+      ],
+      "safe_code_guard": "f7_unified_gated",
+      "safe_code_evidence": [
+        "tests/test_agent_safe_code_f7.py",
+        "tools/verify_agent_safe_code_f7.py",
+        "capture-evidence/local-verification/agent-f7-safe-code/result.json"
+      ]
+    },
+    {
+      "end": "agent",
+      "endpoint": "/SettingSell/UpdateOneSettingSell",
+      "is_write_frontend_call": true,
+      "verification_status": "unverified",
+      "verification_evidence": [],
+      "call_sites": [
+        {
+          "source": "daxin-agent/webroot/game-assets/type1/Scripts/module.js",
+          "module": "Monitor/monitor"
+        },
+        {
+          "source": "daxin-agent/webroot/game-assets/type2/Scripts/module.js",
+          "module": "Monitor/monitor"
+        },
+        {
+          "source": "daxin-agent/webroot/game-assets/type3/Scripts/module.js",
+          "module": "Monitor/monitor"
+        },
+        {
+          "source": "daxin-agent/webroot/game-assets/type4/Scripts/module.js",
+          "module": "Monitor/monitor"
+        }
+      ],
+      "safe_code_guard": "f7_contract_ungated"
+    },
+    {
+      "end": "agent",
+      "endpoint": "/SettingSell/UpdateSettingSell",
+      "is_write_frontend_call": true,
+      "verification_status": "unverified",
+      "verification_evidence": [],
+      "call_sites": [
+        {
+          "source": "daxin-agent/webroot/game-assets/type1/Scripts/module.js",
+          "module": "Setting/sell"
+        },
+        {
+          "source": "daxin-agent/webroot/game-assets/type2/Scripts/module.js",
+          "module": "Setting/sell"
+        },
+        {
+          "source": "daxin-agent/webroot/game-assets/type3/Scripts/module.js",
+          "module": "Setting/sell"
+        },
+        {
+          "source": "daxin-agent/webroot/game-assets/type4/Scripts/module.js",
+          "module": "Setting/sell"
+        }
+      ],
+      "safe_code_guard": "f7_unified_gated",
+      "safe_code_evidence": [
+        "tests/test_agent_safe_code_f7.py",
+        "tools/verify_agent_safe_code_f7.py",
+        "capture-evidence/local-verification/agent-f7-safe-code/result.json"
+      ]
+    },
+    {
+      "end": "agent",
+      "endpoint": "/SettingSubCompanyOddsReduce/UpdateSubCompanySettingOddsReduce",
+      "is_write_frontend_call": true,
+      "verification_status": "unverified",
+      "verification_evidence": [],
+      "call_sites": [
+        {
+          "source": "daxin-agent/webroot/game-assets/type1/Scripts/module.js",
+          "module": "Setting/oddsreduce2"
+        },
+        {
+          "source": "daxin-agent/webroot/game-assets/type2/Scripts/module.js",
+          "module": "Setting/oddsreduce2"
+        },
+        {
+          "source": "daxin-agent/webroot/game-assets/type3/Scripts/module.js",
+          "module": "Setting/oddsreduce2"
+        },
+        {
+          "source": "daxin-agent/webroot/game-assets/type4/Scripts/module.js",
+          "module": "Setting/oddsreduce2"
+        }
+      ],
+      "safe_code_guard": "f7_unified_gated",
+      "safe_code_evidence": [
+        "tests/test_agent_safe_code_f7.py",
+        "tools/verify_agent_safe_code_f7.py",
+        "capture-evidence/local-verification/agent-f7-safe-code/result.json"
+      ]
+    },
+    {
+      "end": "agent",
+      "endpoint": "/Stat/CancelCompanyOuterBet",
+      "is_write_frontend_call": true,
+      "verification_status": "unverified",
+      "verification_evidence": [],
+      "call_sites": [
+        {
+          "source": "daxin-agent/webroot/game-assets/type1/Scripts/module.js",
+          "module": "Stat/detail"
+        },
+        {
+          "source": "daxin-agent/webroot/game-assets/type2/Scripts/module.js",
+          "module": "Stat/detail"
+        },
+        {
+          "source": "daxin-agent/webroot/game-assets/type3/Scripts/module.js",
+          "module": "Stat/detail"
+        },
+        {
+          "source": "daxin-agent/webroot/game-assets/type4/Scripts/module.js",
+          "module": "Stat/detail"
+        }
+      ],
+      "safe_code_guard": "f7_contract_ungated"
+    },
+    {
+      "end": "agent",
+      "endpoint": "/Stat/GetBetData",
+      "is_write_frontend_call": false,
+      "verification_status": "unverified",
+      "verification_evidence": [],
+      "call_sites": [
+        {
+          "source": "daxin-agent/webroot/game-assets/type1/Scripts/app.js",
+          "module": null
+        },
+        {
+          "source": "daxin-agent/webroot/game-assets/type1/Scripts/module.js",
+          "module": "Stat/stat"
+        },
+        {
+          "source": "daxin-agent/webroot/game-assets/type2/Scripts/app.js",
+          "module": null
+        },
+        {
+          "source": "daxin-agent/webroot/game-assets/type2/Scripts/module.js",
+          "module": "Stat/stat"
+        },
+        {
+          "source": "daxin-agent/webroot/game-assets/type3/Scripts/app.js",
+          "module": null
+        },
+        {
+          "source": "daxin-agent/webroot/game-assets/type3/Scripts/module.js",
+          "module": "Stat/stat"
+        },
+        {
+          "source": "daxin-agent/webroot/game-assets/type4/Scripts/app.js",
+          "module": null
+        },
+        {
+          "source": "daxin-agent/webroot/game-assets/type4/Scripts/module.js",
+          "module": "Stat/stat"
+        }
+      ]
+    },
+    {
+      "end": "agent",
+      "endpoint": "/Stat/ReSetOutgoingData",
+      "is_write_frontend_call": true,
+      "verification_status": "unverified",
+      "verification_evidence": [],
+      "call_sites": [
+        {
+          "source": "daxin-agent/webroot/game-assets/type1/Scripts/module.js",
+          "module": "Stat/detail"
+        },
+        {
+          "source": "daxin-agent/webroot/game-assets/type2/Scripts/module.js",
+          "module": "Stat/detail"
+        },
+        {
+          "source": "daxin-agent/webroot/game-assets/type3/Scripts/module.js",
+          "module": "Stat/detail"
+        },
+        {
+          "source": "daxin-agent/webroot/game-assets/type4/Scripts/module.js",
+          "module": "Stat/detail"
+        }
+      ],
+      "safe_code_guard": "f7_contract_ungated"
+    },
+    {
+      "end": "agent",
+      "endpoint": "/Stat/RestoreCompanyOuterBet",
+      "is_write_frontend_call": false,
+      "verification_status": "unverified",
+      "verification_evidence": [],
+      "call_sites": [
+        {
+          "source": "daxin-agent/webroot/game-assets/type1/Scripts/module.js",
+          "module": "Stat/detail"
+        },
+        {
+          "source": "daxin-agent/webroot/game-assets/type2/Scripts/module.js",
+          "module": "Stat/detail"
+        },
+        {
+          "source": "daxin-agent/webroot/game-assets/type3/Scripts/module.js",
+          "module": "Stat/detail"
+        },
+        {
+          "source": "daxin-agent/webroot/game-assets/type4/Scripts/module.js",
+          "module": "Stat/detail"
+        }
+      ]
+    },
+    {
+      "end": "agent",
+      "endpoint": "/Stat/SellDetailInitial",
+      "is_write_frontend_call": false,
+      "verification_status": "unverified",
+      "verification_evidence": [],
+      "call_sites": [
+        {
+          "source": "daxin-agent/webroot/game-assets/type1/Scripts/app.js",
+          "module": null
+        },
+        {
+          "source": "daxin-agent/webroot/game-assets/type1/Scripts/module.js",
+          "module": "Stat/detail"
+        },
+        {
+          "source": "daxin-agent/webroot/game-assets/type2/Scripts/app.js",
+          "module": null
+        },
+        {
+          "source": "daxin-agent/webroot/game-assets/type2/Scripts/module.js",
+          "module": "Stat/detail"
+        },
+        {
+          "source": "daxin-agent/webroot/game-assets/type3/Scripts/app.js",
+          "module": null
+        },
+        {
+          "source": "daxin-agent/webroot/game-assets/type3/Scripts/module.js",
+          "module": "Stat/detail"
+        },
+        {
+          "source": "daxin-agent/webroot/game-assets/type4/Scripts/app.js",
+          "module": null
+        },
+        {
+          "source": "daxin-agent/webroot/game-assets/type4/Scripts/module.js",
+          "module": "Stat/detail"
+        }
+      ]
+    },
+    {
+      "end": "agent",
+      "endpoint": "/Stat/UpdateCompanyOuterBet",
+      "is_write_frontend_call": true,
+      "verification_status": "unverified",
+      "verification_evidence": [],
+      "call_sites": [
+        {
+          "source": "daxin-agent/webroot/game-assets/type1/Scripts/module.js",
+          "module": "Stat/editsell"
+        },
+        {
+          "source": "daxin-agent/webroot/game-assets/type2/Scripts/module.js",
+          "module": "Stat/editsell"
+        },
+        {
+          "source": "daxin-agent/webroot/game-assets/type3/Scripts/module.js",
+          "module": "Stat/editsell"
+        },
+        {
+          "source": "daxin-agent/webroot/game-assets/type4/Scripts/module.js",
+          "module": "Stat/editsell"
+        }
+      ],
+      "safe_code_guard": "f7_contract_ungated"
+    },
+    {
+      "end": "agent",
+      "endpoint": "/SubCompany/CreateSubCompany",
+      "is_write_frontend_call": true,
+      "verification_status": "local_write_flow_verified",
+      "verification_evidence": [
+        "tests/test_agent_subcompany_write_flow.py",
+        "capture-evidence/local-verification/agent-batch3-write-flows.json"
+      ],
+      "call_sites": [
+        {
+          "source": "daxin-agent/webroot/Scripts/SubCompany/add.js",
+          "module": null
+        },
+        {
+          "source": "daxin-agent/webroot/Scripts/module.js",
+          "module": "SubCompany/add"
+        }
+      ],
+      "safe_code_guard": "f7_unified_gated",
+      "safe_code_evidence": [
+        "tests/test_agent_safe_code_f7.py",
+        "tools/verify_agent_safe_code_f7.py",
+        "capture-evidence/local-verification/agent-f7-safe-code/result.json"
+      ]
+    },
+    {
+      "end": "agent",
+      "endpoint": "/SubCompany/Delete",
+      "is_write_frontend_call": true,
+      "verification_status": "local_write_flow_verified",
+      "verification_evidence": [
+        "tests/test_agent_subcompany_write_flow.py",
+        "capture-evidence/local-verification/agent-batch3-write-flows.json"
+      ],
+      "call_sites": [
+        {
+          "source": "daxin-agent/webroot/Scripts/SubCompany/list.js",
+          "module": null
+        },
+        {
+          "source": "daxin-agent/webroot/Scripts/module.js",
+          "module": "SubCompany/list"
+        }
+      ],
+      "safe_code_guard": "f7_unified_gated",
+      "safe_code_evidence": [
+        "tests/test_agent_safe_code_f7.py",
+        "tools/verify_agent_safe_code_f7.py",
+        "capture-evidence/local-verification/agent-f7-safe-code/result.json"
+      ]
+    },
+    {
+      "end": "agent",
+      "endpoint": "/SubCompany/GetNoSettingSubCompanies",
+      "is_write_frontend_call": false,
+      "verification_status": "unverified",
+      "verification_evidence": [],
+      "call_sites": [
+        {
+          "source": "daxin-agent/webroot/Scripts/SubCompany/list.js",
+          "module": null
+        },
+        {
+          "source": "daxin-agent/webroot/Scripts/SubCompany/select.js",
+          "module": null
+        },
+        {
+          "source": "daxin-agent/webroot/Scripts/module.js",
+          "module": "SubCompany/select"
+        },
+        {
+          "source": "daxin-agent/webroot/Scripts/module.js",
+          "module": "SubCompany/list"
+        }
+      ]
+    },
+    {
+      "end": "agent",
+      "endpoint": "/SubCompany/GetSubCompanyList",
+      "is_write_frontend_call": false,
+      "verification_status": "unverified",
+      "verification_evidence": [],
+      "call_sites": [
+        {
+          "source": "daxin-agent/webroot/Scripts/SubCompany/list.js",
+          "module": null
+        },
+        {
+          "source": "daxin-agent/webroot/Scripts/app.js",
+          "module": null
+        },
+        {
+          "source": "daxin-agent/webroot/Scripts/module.js",
+          "module": "SubCompany/list"
+        }
+      ]
+    },
+    {
+      "end": "agent",
+      "endpoint": "/SubCompany/UpdateSubCompany",
+      "is_write_frontend_call": true,
+      "verification_status": "local_write_flow_verified",
+      "verification_evidence": [
+        "tests/test_agent_subcompany_write_flow.py",
+        "capture-evidence/local-verification/agent-batch3-write-flows.json"
+      ],
+      "call_sites": [
+        {
+          "source": "daxin-agent/webroot/Scripts/SubCompany/list.js",
+          "module": null
+        },
+        {
+          "source": "daxin-agent/webroot/Scripts/module.js",
+          "module": "SubCompany/list"
+        }
+      ],
+      "safe_code_guard": "f7_unified_gated",
+      "safe_code_evidence": [
+        "tests/test_agent_safe_code_f7.py",
+        "tools/verify_agent_safe_code_f7.py",
+        "capture-evidence/local-verification/agent-f7-safe-code/result.json"
+      ]
+    },
+    {
+      "end": "agent",
+      "endpoint": "/SystemLog/GetAccountLog",
+      "is_write_frontend_call": false,
+      "verification_status": "unverified",
+      "verification_evidence": [],
+      "call_sites": [
+        {
+          "source": "daxin-agent/webroot/game-assets/type1/Scripts/module.js",
+          "module": "OddsLog/oddslog"
+        },
+        {
+          "source": "daxin-agent/webroot/game-assets/type2/Scripts/module.js",
+          "module": "OddsLog/oddslog"
+        },
+        {
+          "source": "daxin-agent/webroot/game-assets/type3/Scripts/module.js",
+          "module": "OddsLog/oddslog"
+        },
+        {
+          "source": "daxin-agent/webroot/game-assets/type4/Scripts/module.js",
+          "module": "OddsLog/oddslog"
+        }
+      ]
+    },
+    {
+      "end": "agent",
+      "endpoint": "/SystemLog/GetBonusSettingData",
+      "is_write_frontend_call": false,
+      "verification_status": "unverified",
+      "verification_evidence": [],
+      "call_sites": [
+        {
+          "source": "daxin-agent/webroot/game-assets/type1/Scripts/module.js",
+          "module": "OddsLog/oddslog"
+        },
+        {
+          "source": "daxin-agent/webroot/game-assets/type2/Scripts/module.js",
+          "module": "OddsLog/oddslog"
+        },
+        {
+          "source": "daxin-agent/webroot/game-assets/type3/Scripts/module.js",
+          "module": "OddsLog/oddslog"
+        },
+        {
+          "source": "daxin-agent/webroot/game-assets/type4/Scripts/module.js",
+          "module": "OddsLog/oddslog"
+        }
+      ]
+    },
+    {
+      "end": "agent",
+      "endpoint": "/SystemLog/GetCategoryPlayTypes",
+      "is_write_frontend_call": false,
+      "verification_status": "unverified",
+      "verification_evidence": [],
+      "call_sites": [
+        {
+          "source": "daxin-agent/webroot/game-assets/type1/Scripts/module.js",
+          "module": "OddsLog/oddslog"
+        },
+        {
+          "source": "daxin-agent/webroot/game-assets/type2/Scripts/module.js",
+          "module": "OddsLog/oddslog"
+        },
+        {
+          "source": "daxin-agent/webroot/game-assets/type3/Scripts/module.js",
+          "module": "OddsLog/oddslog"
+        },
+        {
+          "source": "daxin-agent/webroot/game-assets/type4/Scripts/module.js",
+          "module": "OddsLog/oddslog"
+        }
+      ]
+    },
+    {
+      "end": "agent",
+      "endpoint": "/SystemLog/GetDataPeriods",
+      "is_write_frontend_call": false,
+      "verification_status": "unverified",
+      "verification_evidence": [],
+      "call_sites": [
+        {
+          "source": "daxin-agent/webroot/game-assets/type1/Scripts/module.js",
+          "module": "OddsLog/oddslog"
+        },
+        {
+          "source": "daxin-agent/webroot/game-assets/type2/Scripts/module.js",
+          "module": "OddsLog/oddslog"
+        },
+        {
+          "source": "daxin-agent/webroot/game-assets/type3/Scripts/module.js",
+          "module": "OddsLog/oddslog"
+        },
+        {
+          "source": "daxin-agent/webroot/game-assets/type4/Scripts/module.js",
+          "module": "OddsLog/oddslog"
+        }
+      ]
+    },
+    {
+      "end": "agent",
+      "endpoint": "/SystemLog/GetNoticeLogs",
+      "is_write_frontend_call": false,
+      "verification_status": "unverified",
+      "verification_evidence": [],
+      "call_sites": [
+        {
+          "source": "daxin-agent/webroot/Scripts/SystemLog/log.js",
+          "module": null
+        },
+        {
+          "source": "daxin-agent/webroot/Scripts/app.js",
+          "module": null
+        },
+        {
+          "source": "daxin-agent/webroot/Scripts/module.js",
+          "module": "SystemLog/log"
+        }
+      ]
+    },
+    {
+      "end": "agent",
+      "endpoint": "/SystemLog/GetOddsChangeData",
+      "is_write_frontend_call": false,
+      "verification_status": "unverified",
+      "verification_evidence": [],
+      "call_sites": [
+        {
+          "source": "daxin-agent/webroot/game-assets/type1/Scripts/module.js",
+          "module": "OddsLog/oddslog"
+        },
+        {
+          "source": "daxin-agent/webroot/game-assets/type2/Scripts/module.js",
+          "module": "OddsLog/oddslog"
+        },
+        {
+          "source": "daxin-agent/webroot/game-assets/type3/Scripts/module.js",
+          "module": "OddsLog/oddslog"
+        },
+        {
+          "source": "daxin-agent/webroot/game-assets/type4/Scripts/module.js",
+          "module": "OddsLog/oddslog"
+        }
+      ]
+    },
+    {
+      "end": "agent",
+      "endpoint": "/SystemLog/GetOpenChangeData",
+      "is_write_frontend_call": false,
+      "verification_status": "unverified",
+      "verification_evidence": [],
+      "call_sites": [
+        {
+          "source": "daxin-agent/webroot/game-assets/type1/Scripts/module.js",
+          "module": "OddsLog/oddslog"
+        },
+        {
+          "source": "daxin-agent/webroot/game-assets/type2/Scripts/module.js",
+          "module": "OddsLog/oddslog"
+        },
+        {
+          "source": "daxin-agent/webroot/game-assets/type3/Scripts/module.js",
+          "module": "OddsLog/oddslog"
+        },
+        {
+          "source": "daxin-agent/webroot/game-assets/type4/Scripts/module.js",
+          "module": "OddsLog/oddslog"
+        }
+      ]
+    },
+    {
+      "end": "agent",
+      "endpoint": "/SystemLog/GetPauseChangeData",
+      "is_write_frontend_call": false,
+      "verification_status": "unverified",
+      "verification_evidence": [],
+      "call_sites": [
+        {
+          "source": "daxin-agent/webroot/game-assets/type1/Scripts/module.js",
+          "module": "OddsLog/oddslog"
+        },
+        {
+          "source": "daxin-agent/webroot/game-assets/type2/Scripts/module.js",
+          "module": "OddsLog/oddslog"
+        },
+        {
+          "source": "daxin-agent/webroot/game-assets/type3/Scripts/module.js",
+          "module": "OddsLog/oddslog"
+        },
+        {
+          "source": "daxin-agent/webroot/game-assets/type4/Scripts/module.js",
+          "module": "OddsLog/oddslog"
+        }
+      ]
+    },
+    {
+      "end": "agent",
+      "endpoint": "/SystemLog/GetPlayTypes",
+      "is_write_frontend_call": false,
+      "verification_status": "unverified",
+      "verification_evidence": [],
+      "call_sites": [
+        {
+          "source": "daxin-agent/webroot/game-assets/type1/Scripts/module.js",
+          "module": "OddsLog/oddslog"
+        },
+        {
+          "source": "daxin-agent/webroot/game-assets/type2/Scripts/module.js",
+          "module": "OddsLog/oddslog"
+        },
+        {
+          "source": "daxin-agent/webroot/game-assets/type3/Scripts/module.js",
+          "module": "OddsLog/oddslog"
+        },
+        {
+          "source": "daxin-agent/webroot/game-assets/type4/Scripts/module.js",
+          "module": "OddsLog/oddslog"
+        }
+      ]
+    },
+    {
+      "end": "agent",
+      "endpoint": "/SystemLog/GetResultChangeData",
+      "is_write_frontend_call": false,
+      "verification_status": "unverified",
+      "verification_evidence": [],
+      "call_sites": [
+        {
+          "source": "daxin-agent/webroot/game-assets/type1/Scripts/module.js",
+          "module": "OddsLog/oddslog"
+        },
+        {
+          "source": "daxin-agent/webroot/game-assets/type2/Scripts/module.js",
+          "module": "OddsLog/oddslog"
+        },
+        {
+          "source": "daxin-agent/webroot/game-assets/type3/Scripts/module.js",
+          "module": "OddsLog/oddslog"
+        },
+        {
+          "source": "daxin-agent/webroot/game-assets/type4/Scripts/module.js",
+          "module": "OddsLog/oddslog"
+        }
+      ]
+    },
+    {
+      "end": "agent",
+      "endpoint": "/SystemLog/GetSellOperateData",
+      "is_write_frontend_call": false,
+      "verification_status": "unverified",
+      "verification_evidence": [],
+      "call_sites": [
+        {
+          "source": "daxin-agent/webroot/game-assets/type1/Scripts/module.js",
+          "module": "OddsLog/oddslog"
+        },
+        {
+          "source": "daxin-agent/webroot/game-assets/type2/Scripts/module.js",
+          "module": "OddsLog/oddslog"
+        },
+        {
+          "source": "daxin-agent/webroot/game-assets/type3/Scripts/module.js",
+          "module": "OddsLog/oddslog"
+        },
+        {
+          "source": "daxin-agent/webroot/game-assets/type4/Scripts/module.js",
+          "module": "OddsLog/oddslog"
+        }
+      ]
+    },
+    {
+      "end": "agent",
+      "endpoint": "/SystemLog/GetSellSettingData",
+      "is_write_frontend_call": false,
+      "verification_status": "unverified",
+      "verification_evidence": [],
+      "call_sites": [
+        {
+          "source": "daxin-agent/webroot/game-assets/type1/Scripts/module.js",
+          "module": "OddsLog/oddslog"
+        },
+        {
+          "source": "daxin-agent/webroot/game-assets/type2/Scripts/module.js",
+          "module": "OddsLog/oddslog"
+        },
+        {
+          "source": "daxin-agent/webroot/game-assets/type3/Scripts/module.js",
+          "module": "OddsLog/oddslog"
+        },
+        {
+          "source": "daxin-agent/webroot/game-assets/type4/Scripts/module.js",
+          "module": "OddsLog/oddslog"
+        }
+      ]
+    },
+    {
+      "end": "agent",
+      "endpoint": "/SystemLog/GetSystemSettingData",
+      "is_write_frontend_call": false,
+      "verification_status": "unverified",
+      "verification_evidence": [],
+      "call_sites": [
+        {
+          "source": "daxin-agent/webroot/game-assets/type1/Scripts/module.js",
+          "module": "OddsLog/oddslog"
+        },
+        {
+          "source": "daxin-agent/webroot/game-assets/type2/Scripts/module.js",
+          "module": "OddsLog/oddslog"
+        },
+        {
+          "source": "daxin-agent/webroot/game-assets/type3/Scripts/module.js",
+          "module": "OddsLog/oddslog"
+        },
+        {
+          "source": "daxin-agent/webroot/game-assets/type4/Scripts/module.js",
+          "module": "OddsLog/oddslog"
+        }
+      ]
+    },
+    {
+      "end": "agent",
+      "endpoint": "/SystemLog/GetSystemSettingTypes",
+      "is_write_frontend_call": false,
+      "verification_status": "unverified",
+      "verification_evidence": [],
+      "call_sites": [
+        {
+          "source": "daxin-agent/webroot/game-assets/type1/Scripts/module.js",
+          "module": "OddsLog/oddslog"
+        },
+        {
+          "source": "daxin-agent/webroot/game-assets/type2/Scripts/module.js",
+          "module": "OddsLog/oddslog"
+        },
+        {
+          "source": "daxin-agent/webroot/game-assets/type3/Scripts/module.js",
+          "module": "OddsLog/oddslog"
+        },
+        {
+          "source": "daxin-agent/webroot/game-assets/type4/Scripts/module.js",
+          "module": "OddsLog/oddslog"
+        }
+      ]
+    },
+    {
+      "end": "member",
+      "endpoint": "/App/GetBetChildList",
+      "is_write_frontend_call": false,
+      "verification_status": "unverified",
+      "verification_evidence": [],
+      "call_sites": [
+        {
+          "source": "daxin-member/webroot/g/Scripts/History/history.js",
+          "module": null
+        },
+        {
+          "source": "daxin-member/webroot/g/Scripts/module.js",
+          "module": "History/history"
+        },
+        {
+          "source": "daxin-member/webroot/g/Scripts/module.js",
+          "module": "Result/betdetail"
+        }
+      ]
+    },
+    {
+      "end": "member",
+      "endpoint": "/App/GetBetDetails",
+      "is_write_frontend_call": false,
+      "verification_status": "real_contract_replicated_and_crossend_verified",
+      "verification_evidence": [
+        "capture-evidence/real-member-dobet-2001-20261209/maps/betdetails-after.json",
+        "tests/test_bet_details_pagination.py",
+        "tools/verify_member_dobet_crossend_browser.py",
+        "capture-evidence/local-verification/member-dobet-crossend-browser/result.json"
+      ],
+      "call_sites": [
+        {
+          "source": "daxin-member/webroot/g/Scripts/module.js",
+          "module": "Result/betdetail"
+        }
+      ]
+    },
+    {
+      "end": "member",
+      "endpoint": "/App/GetDrawResults",
+      "is_write_frontend_call": false,
+      "verification_status": "unverified",
+      "verification_evidence": [],
+      "call_sites": [
+        {
+          "source": "daxin-member/webroot/g/Scripts/Result/result.js",
+          "module": null
+        },
+        {
+          "source": "daxin-member/webroot/g/Scripts/module.js",
+          "module": "Result/result"
+        }
+      ]
+    },
+    {
+      "end": "member",
+      "endpoint": "/App/GetHistory",
+      "is_write_frontend_call": false,
+      "verification_status": "unverified",
+      "verification_evidence": [],
+      "call_sites": [
+        {
+          "source": "daxin-member/webroot/g/Scripts/History/history.js",
+          "module": null
+        },
+        {
+          "source": "daxin-member/webroot/g/Scripts/app.js",
+          "module": null
+        },
+        {
+          "source": "daxin-member/webroot/g/Scripts/module.js",
+          "module": "History/history"
+        }
+      ]
+    },
+    {
+      "end": "member",
+      "endpoint": "/App/GetLatestDrawResult",
+      "is_write_frontend_call": false,
+      "verification_status": "unverified",
+      "verification_evidence": [],
+      "call_sites": [
+        {
+          "source": "daxin-member/webroot/g/Scripts/Result/view.js",
+          "module": null
+        },
+        {
+          "source": "daxin-member/webroot/g/Scripts/module.js",
+          "module": "Result/view"
+        }
+      ]
+    },
+    {
+      "end": "member",
+      "endpoint": "/App/GetPackageBets",
+      "is_write_frontend_call": false,
+      "verification_status": "unverified",
+      "verification_evidence": [],
+      "call_sites": [
+        {
+          "source": "daxin-member/webroot/g/Scripts/app.js",
+          "module": null
+        }
+      ]
+    },
+    {
+      "end": "member",
+      "endpoint": "/App/GetPersonalInfo",
+      "is_write_frontend_call": false,
+      "verification_status": "unverified",
+      "verification_evidence": [],
+      "call_sites": [
+        {
+          "source": "daxin-member/webroot/g/Scripts/app.js",
+          "module": null
+        }
+      ]
+    },
+    {
+      "end": "member",
+      "endpoint": "/App/GetRules",
+      "is_write_frontend_call": false,
+      "verification_status": "unverified",
+      "verification_evidence": [],
+      "call_sites": [
+        {
+          "source": "daxin-member/webroot/g/Scripts/app.js",
+          "module": null
+        }
+      ]
+    },
+    {
+      "end": "member",
+      "endpoint": "/App/Index",
+      "is_write_frontend_call": false,
+      "verification_status": "unverified",
+      "verification_evidence": [],
+      "call_sites": [
+        {
+          "source": "daxin-member/webroot/Scripts/Member/BindOtp.js",
+          "module": null
+        },
+        {
+          "source": "daxin-member/webroot/Scripts/Member/customAccount.js",
+          "module": null
+        },
+        {
+          "source": "daxin-member/webroot/Scripts/Member/password.js",
+          "module": null
+        },
+        {
+          "source": "daxin-member/webroot/Scripts/module.js",
+          "module": "Member/agreement"
+        },
+        {
+          "source": "daxin-member/webroot/Scripts/module.js",
+          "module": "Member/customAccount"
+        },
+        {
+          "source": "daxin-member/webroot/Scripts/module.js",
+          "module": "Member/password"
+        }
+      ]
+    },
+    {
+      "end": "member",
+      "endpoint": "/App/LogoutSuccess",
+      "is_write_frontend_call": false,
+      "verification_status": "unverified",
+      "verification_evidence": [],
+      "call_sites": [
+        {
+          "source": "daxin-member/webroot/Scripts/Common/header.js",
+          "module": null
+        },
+        {
+          "source": "daxin-member/webroot/Scripts/module.js",
+          "module": "Common/header"
+        }
+      ]
+    },
+    {
+      "end": "member",
+      "endpoint": "/Bet/DoBet",
+      "is_write_frontend_call": true,
+      "verification_status": "real_contract_replicated_and_crossend_verified",
+      "verification_evidence": [
+        "tests/test_dobet_write_flow.py",
+        "tools/verify_member_write_flows.py",
+        "capture-evidence/local-verification/member-write-flows.json",
+        "tools/verify_member_dobet_browser.py",
+        "capture-evidence/local-verification/member-dobet-browser.json",
+        "capture-evidence/real-member-dobet-2001-20261209/maps/dobet-request-response.json",
+        "capture-evidence/real-member-dobet-2001-20261209/maps/betdetails-after.json",
+        "tools/verify_member_dobet_crossend_browser.py",
+        "capture-evidence/local-verification/member-dobet-crossend-browser/result.json"
+      ],
+      "call_sites": [
+        {
+          "source": "daxin-member/webroot/g/Scripts/app.js",
+          "module": null
+        },
+        {
+          "source": "daxin-member/webroot/g/Scripts/module.js",
+          "module": "Bet/order"
+        }
+      ]
+    },
+    {
+      "end": "member",
+      "endpoint": "/Bet/GetBetData",
+      "is_write_frontend_call": false,
+      "verification_status": "unverified",
+      "verification_evidence": [],
+      "call_sites": [
+        {
+          "source": "daxin-member/webroot/g/Scripts/Bet/bet.js",
+          "module": null
+        },
+        {
+          "source": "daxin-member/webroot/g/Scripts/app.js",
+          "module": null
+        },
+        {
+          "source": "daxin-member/webroot/g/Scripts/module.js",
+          "module": "Bet/bet"
+        }
+      ]
+    },
+    {
+      "end": "member",
+      "endpoint": "/Games/SetMemberGameSort",
+      "is_write_frontend_call": true,
+      "verification_status": "unverified",
+      "verification_evidence": [],
+      "call_sites": [
+        {
+          "source": "daxin-member/webroot/Scripts/module.js",
+          "module": "GameSort/gamesort"
+        }
+      ]
+    },
+    {
+      "end": "member",
+      "endpoint": "/Games/UnMemberGameSort",
+      "is_write_frontend_call": true,
+      "verification_status": "unverified",
+      "verification_evidence": [],
+      "call_sites": [
+        {
+          "source": "daxin-member/webroot/Scripts/module.js",
+          "module": "GameSort/gamesort"
+        }
+      ]
+    },
+    {
+      "end": "member",
+      "endpoint": "/Htmls",
+      "is_write_frontend_call": false,
+      "verification_status": "unverified",
+      "verification_evidence": [],
+      "call_sites": [
+        {
+          "source": "daxin-member/webroot/Scripts/app.js",
+          "module": null
+        },
+        {
+          "source": "daxin-member/webroot/g/Scripts/app.js",
+          "module": null
+        }
+      ]
+    },
+    {
+      "end": "member",
+      "endpoint": "/Member/AcceptAgreement",
+      "is_write_frontend_call": true,
+      "verification_status": "real_and_local_write_flow_verified",
+      "verification_evidence": [
+        "capture-evidence/member11-init-finish-20261209/index.jsonl",
+        "capture-evidence/member11-contract-20261209/contract-summary.json",
+        "capture-evidence/local-verification/member11-chain-browser/result.json"
+      ],
+      "call_sites": [
+        {
+          "source": "daxin-member/webroot/Scripts/module.js",
+          "module": "Member/agreement"
+        }
+      ]
+    },
+    {
+      "end": "member",
+      "endpoint": "/Member/AddMemberBindingIps",
+      "is_write_frontend_call": true,
+      "verification_status": "local_write_flow_verified",
+      "verification_evidence": [
+        "tests/test_member_settings_write_flow.py",
+        "tools/verify_member_write_flows.py",
+        "capture-evidence/local-verification/member-write-flows.json"
+      ],
+      "call_sites": [
+        {
+          "source": "daxin-member/webroot/Scripts/Common/header.js",
+          "module": null
+        },
+        {
+          "source": "daxin-member/webroot/Scripts/module.js",
+          "module": "Common/header"
+        }
+      ]
+    },
+    {
+      "end": "member",
+      "endpoint": "/Member/BindGaOtpCode",
+      "is_write_frontend_call": true,
+      "verification_status": "unverified",
+      "verification_evidence": [],
+      "call_sites": [
+        {
+          "source": "daxin-member/webroot/Scripts/BindOtp/add_bindotp.js",
+          "module": null
+        },
+        {
+          "source": "daxin-member/webroot/Scripts/module.js",
+          "module": "BindOTP/add_bindotp"
+        }
+      ]
+    },
+    {
+      "end": "member",
+      "endpoint": "/Member/ChangePassword",
+      "is_write_frontend_call": true,
+      "verification_status": "unverified",
+      "verification_evidence": [],
+      "call_sites": [
+        {
+          "source": "daxin-member/webroot/Scripts/Member/password.js",
+          "module": null
+        },
+        {
+          "source": "daxin-member/webroot/Scripts/module.js",
+          "module": "Member/password"
+        }
+      ]
+    },
+    {
+      "end": "member",
+      "endpoint": "/Member/DeleteMemberBindingIp",
+      "is_write_frontend_call": true,
+      "verification_status": "local_write_flow_verified",
+      "verification_evidence": [
+        "tests/test_member_settings_write_flow.py",
+        "tools/verify_member_write_flows.py",
+        "capture-evidence/local-verification/member-write-flows.json"
+      ],
+      "call_sites": [
+        {
+          "source": "daxin-member/webroot/Scripts/Common/header.js",
+          "module": null
+        },
+        {
+          "source": "daxin-member/webroot/Scripts/module.js",
+          "module": "Common/header"
+        }
+      ]
+    },
+    {
+      "end": "member",
+      "endpoint": "/Member/DoGaOtpLogin",
+      "is_write_frontend_call": false,
+      "verification_status": "unverified",
+      "verification_evidence": [],
+      "call_sites": [
+        {
+          "source": "daxin-member/webroot/Scripts/Member/BindOtp.js",
+          "module": null
+        },
+        {
+          "source": "daxin-member/webroot/Scripts/module.js",
+          "module": "Member/BindOtp"
+        }
+      ]
+    },
+    {
+      "end": "member",
+      "endpoint": "/Member/DoLogin",
+      "is_write_frontend_call": false,
+      "verification_status": "unverified",
+      "verification_evidence": [],
+      "call_sites": [
+        {
+          "source": "daxin-member/webroot/Scripts/Member/login.js",
+          "module": null
+        },
+        {
+          "source": "daxin-member/webroot/Scripts/module.js",
+          "module": "Member/login"
+        }
+      ]
+    },
+    {
+      "end": "member",
+      "endpoint": "/Member/ExtendPassword",
+      "is_write_frontend_call": false,
+      "verification_status": "unverified",
+      "verification_evidence": [],
+      "call_sites": [
+        {
+          "source": "daxin-member/webroot/Scripts/Member/password.js",
+          "module": null
+        },
+        {
+          "source": "daxin-member/webroot/Scripts/module.js",
+          "module": "Member/password"
+        }
+      ]
+    },
+    {
+      "end": "member",
+      "endpoint": "/Member/GetAgreement",
+      "is_write_frontend_call": false,
+      "verification_status": "unverified",
+      "verification_evidence": [],
+      "call_sites": [
+        {
+          "source": "daxin-member/webroot/Scripts/Member/login.js",
+          "module": null
+        },
+        {
+          "source": "daxin-member/webroot/Scripts/module.js",
+          "module": "Member/BindOtp"
+        },
+        {
+          "source": "daxin-member/webroot/Scripts/module.js",
+          "module": "Member/login"
+        }
+      ]
+    },
+    {
+      "end": "member",
+      "endpoint": "/Member/GetBetDateDetail",
+      "is_write_frontend_call": false,
+      "verification_status": "unverified",
+      "verification_evidence": [],
+      "call_sites": [
+        {
+          "source": "daxin-member/webroot/g/Scripts/History/history.js",
+          "module": null
+        },
+        {
+          "source": "daxin-member/webroot/g/Scripts/app.js",
+          "module": null
+        },
+        {
+          "source": "daxin-member/webroot/g/Scripts/module.js",
+          "module": "History/history"
+        }
+      ]
+    },
+    {
+      "end": "member",
+      "endpoint": "/Member/GetBetDateSummary",
+      "is_write_frontend_call": false,
+      "verification_status": "unverified",
+      "verification_evidence": [],
+      "call_sites": [
+        {
+          "source": "daxin-member/webroot/g/Scripts/History/history.js",
+          "module": null
+        },
+        {
+          "source": "daxin-member/webroot/g/Scripts/app.js",
+          "module": null
+        },
+        {
+          "source": "daxin-member/webroot/g/Scripts/module.js",
+          "module": "History/history"
+        }
+      ]
+    },
+    {
+      "end": "member",
+      "endpoint": "/Member/GetBetPeriodSummary",
+      "is_write_frontend_call": false,
+      "verification_status": "unverified",
+      "verification_evidence": [],
+      "call_sites": [
+        {
+          "source": "daxin-member/webroot/g/Scripts/History/history.js",
+          "module": null
+        },
+        {
+          "source": "daxin-member/webroot/g/Scripts/app.js",
+          "module": null
+        },
+        {
+          "source": "daxin-member/webroot/g/Scripts/module.js",
+          "module": "History/history"
+        }
+      ]
+    },
+    {
+      "end": "member",
+      "endpoint": "/Member/GetCaptcha",
+      "is_write_frontend_call": false,
+      "verification_status": "unverified",
+      "verification_evidence": [],
+      "call_sites": [
+        {
+          "source": "daxin-member/webroot/Scripts/Member/login.js",
+          "module": null
+        },
+        {
+          "source": "daxin-member/webroot/Scripts/module.js",
+          "module": "Member/login"
+        }
+      ]
+    },
+    {
+      "end": "member",
+      "endpoint": "/Member/GetGaQrCode",
+      "is_write_frontend_call": false,
+      "verification_status": "unverified",
+      "verification_evidence": [],
+      "call_sites": [
+        {
+          "source": "daxin-member/webroot/Scripts/Common/header.js",
+          "module": null
+        },
+        {
+          "source": "daxin-member/webroot/Scripts/Member/BindOtp.js",
+          "module": null
+        },
+        {
+          "source": "daxin-member/webroot/Scripts/module.js",
+          "module": "Common/header"
+        },
+        {
+          "source": "daxin-member/webroot/Scripts/module.js",
+          "module": "Member/BindOtp"
+        }
+      ]
+    },
+    {
+      "end": "member",
+      "endpoint": "/Member/GetLoginNonce",
+      "is_write_frontend_call": false,
+      "verification_status": "unverified",
+      "verification_evidence": [],
+      "call_sites": [
+        {
+          "source": "daxin-member/webroot/Scripts/Member/login.js",
+          "module": null
+        },
+        {
+          "source": "daxin-member/webroot/Scripts/module.js",
+          "module": "Member/login"
+        }
+      ]
+    },
+    {
+      "end": "member",
+      "endpoint": "/Member/GetMemberBindingIp",
+      "is_write_frontend_call": false,
+      "verification_status": "unverified",
+      "verification_evidence": [],
+      "call_sites": [
+        {
+          "source": "daxin-member/webroot/g/Scripts/Info/info.js",
+          "module": null
+        },
+        {
+          "source": "daxin-member/webroot/g/Scripts/module.js",
+          "module": "Info/info"
+        }
+      ]
+    },
+    {
+      "end": "member",
+      "endpoint": "/Member/GetQuickSelectBetOddsData",
+      "is_write_frontend_call": false,
+      "verification_status": "unverified",
+      "verification_evidence": [],
+      "call_sites": [
+        {
+          "source": "daxin-member/webroot/g/Scripts/Bet/bet.js",
+          "module": null
+        },
+        {
+          "source": "daxin-member/webroot/g/Scripts/module.js",
+          "module": "Bet/bet"
+        }
+      ]
+    },
+    {
+      "end": "member",
+      "endpoint": "/Member/Login",
+      "is_write_frontend_call": false,
+      "verification_status": "unverified",
+      "verification_evidence": [],
+      "call_sites": [
+        {
+          "source": "daxin-member/webroot/Scripts/Common/header.js",
+          "module": null
+        },
+        {
+          "source": "daxin-member/webroot/Scripts/app.js",
+          "module": null
+        },
+        {
+          "source": "daxin-member/webroot/Scripts/module.js",
+          "module": "Common/header"
+        },
+        {
+          "source": "daxin-member/webroot/Scripts/module.js",
+          "module": "Member/agreement"
+        }
+      ]
+    },
+    {
+      "end": "member",
+      "endpoint": "/Member/Logout",
+      "is_write_frontend_call": true,
+      "verification_status": "unverified",
+      "verification_evidence": [],
+      "call_sites": [
+        {
+          "source": "daxin-member/webroot/Scripts/Common/header.js",
+          "module": null
+        },
+        {
+          "source": "daxin-member/webroot/Scripts/module.js",
+          "module": "Common/header"
+        }
+      ]
+    },
+    {
+      "end": "member",
+      "endpoint": "/Member/MemberInfo",
+      "is_write_frontend_call": false,
+      "verification_status": "unverified",
+      "verification_evidence": [],
+      "call_sites": [
+        {
+          "source": "daxin-member/webroot/g/Scripts/Common/header.js",
+          "module": null
+        },
+        {
+          "source": "daxin-member/webroot/g/Scripts/module.js",
+          "module": "Common/header"
+        }
+      ]
+    },
+    {
+      "end": "member",
+      "endpoint": "/Member/SetCustomAccount",
+      "is_write_frontend_call": true,
+      "verification_status": "real_and_local_write_flow_verified",
+      "verification_evidence": [
+        "capture-evidence/member11-init-finish-20261209/maps/setcustom11-taps-parsed.json",
+        "capture-evidence/member11-contract-20261209/contract-summary.json",
+        "tests/test_member11_chain.py",
+        "capture-evidence/local-verification/member11-chain-browser/result.json"
+      ],
+      "call_sites": [
+        {
+          "source": "daxin-member/webroot/Scripts/Member/customAccount.js",
+          "module": null
+        },
+        {
+          "source": "daxin-member/webroot/Scripts/module.js",
+          "module": "Member/customAccount"
+        }
+      ],
+      "verification_note": "会员端真实 SetCustomAccount 仅提交 Info，顺序 customAccount,newPassword,oldPassword；本地浏览器全链通过。"
+    },
+    {
+      "end": "member",
+      "endpoint": "/Member/SkipOtp",
+      "is_write_frontend_call": true,
+      "verification_status": "real_and_local_write_flow_verified",
+      "verification_evidence": [
+        "capture-evidence/member11-first-init-20261209/maps/skipotp-taps.json",
+        "capture-evidence/member11-contract-20261209/contract-summary.json",
+        "capture-evidence/local-verification/member11-chain-browser/result.json"
+      ],
+      "call_sites": [
+        {
+          "source": "daxin-member/webroot/Scripts/Member/BindOtp.js",
+          "module": null
+        },
+        {
+          "source": "daxin-member/webroot/Scripts/module.js",
+          "module": "Member/BindOtp"
+        }
+      ],
+      "verification_note": "会员端 SkipOtp 后进入 GetAgreement，而不是直接 ChangeCustomAccount；本地已复刻。"
+    },
+    {
+      "end": "member",
+      "endpoint": "/Member/UpdateMemberQuickSelect",
+      "is_write_frontend_call": true,
+      "verification_status": "local_write_flow_verified",
+      "verification_evidence": [
+        "tests/test_member_settings_write_flow.py",
+        "tools/verify_member_write_flows.py",
+        "capture-evidence/local-verification/member-write-flows.json"
+      ],
+      "call_sites": [
+        {
+          "source": "daxin-member/webroot/g/Scripts/Info/info.js",
+          "module": null
+        },
+        {
+          "source": "daxin-member/webroot/g/Scripts/module.js",
+          "module": "Info/info"
+        }
+      ]
+    },
+    {
+      "end": "member",
+      "endpoint": "/Notice/GetLatestNotices",
+      "is_write_frontend_call": false,
+      "verification_status": "unverified",
+      "verification_evidence": [],
+      "call_sites": [
+        {
+          "source": "daxin-member/webroot/Scripts/Common/header.js",
+          "module": null
+        },
+        {
+          "source": "daxin-member/webroot/Scripts/module.js",
+          "module": "Common/header"
+        }
+      ]
+    },
+    {
+      "end": "member",
+      "endpoint": "/Notice/GetNoticeData",
+      "is_write_frontend_call": false,
+      "verification_status": "unverified",
+      "verification_evidence": [],
+      "call_sites": [
+        {
+          "source": "daxin-member/webroot/g/Scripts/Bet/bet.js",
+          "module": null
+        }
+      ]
+    },
+    {
+      "end": "member",
+      "endpoint": "/Notice/GetUpdateData",
+      "is_write_frontend_call": false,
+      "verification_status": "unverified",
+      "verification_evidence": [],
+      "call_sites": [
+        {
+          "source": "daxin-member/webroot/Scripts/Common/header.js",
+          "module": null
+        },
+        {
+          "source": "daxin-member/webroot/Scripts/module.js",
+          "module": "Common/header"
+        }
+      ]
+    },
+    {
+      "end": "member",
+      "endpoint": "/WayBet/CreateDouble",
+      "is_write_frontend_call": true,
+      "verification_status": "local_write_flow_verified",
+      "verification_evidence": [
+        "tests/test_waybet_write_flow.py",
+        "tools/verify_member_write_flows.py",
+        "capture-evidence/local-verification/member-write-flows.json"
+      ],
+      "call_sites": [
+        {
+          "source": "daxin-member/webroot/g/Scripts/module.js",
+          "module": "Waybet/add_edit_waybet"
+        }
+      ]
+    },
+    {
+      "end": "member",
+      "endpoint": "/WayBet/CreateDragon",
+      "is_write_frontend_call": true,
+      "verification_status": "local_write_flow_verified",
+      "verification_evidence": [
+        "tests/test_waybet_write_flow.py",
+        "tools/verify_member_write_flows.py",
+        "capture-evidence/local-verification/member-write-flows.json"
+      ],
+      "call_sites": [
+        {
+          "source": "daxin-member/webroot/g/Scripts/module.js",
+          "module": "Waybet/add_edit_waybet"
+        }
+      ]
+    },
+    {
+      "end": "member",
+      "endpoint": "/WayBet/CreateDraw",
+      "is_write_frontend_call": true,
+      "verification_status": "local_write_flow_verified",
+      "verification_evidence": [
+        "tests/test_waybet_write_flow.py",
+        "tools/verify_member_write_flows.py",
+        "capture-evidence/local-verification/member-write-flows.json"
+      ],
+      "call_sites": [
+        {
+          "source": "daxin-member/webroot/g/Scripts/module.js",
+          "module": "Waybet/add_edit_waybet"
+        }
+      ]
+    },
+    {
+      "end": "member",
+      "endpoint": "/WayBet/CreatePosition",
+      "is_write_frontend_call": true,
+      "verification_status": "local_write_flow_verified",
+      "verification_evidence": [
+        "tests/test_waybet_write_flow.py",
+        "tools/verify_member_write_flows.py",
+        "capture-evidence/local-verification/member-write-flows.json",
+        "tools/verify_member_waybet_browser.py",
+        "capture-evidence/local-verification/member-waybet-browser.json"
+      ],
+      "call_sites": [
+        {
+          "source": "daxin-member/webroot/g/Scripts/module.js",
+          "module": "Waybet/add_edit_waybet"
+        }
+      ]
+    },
+    {
+      "end": "member",
+      "endpoint": "/WayBet/CreateTrack",
+      "is_write_frontend_call": true,
+      "verification_status": "local_write_flow_verified",
+      "verification_evidence": [
+        "tests/test_waybet_write_flow.py",
+        "tools/verify_member_write_flows.py",
+        "capture-evidence/local-verification/member-write-flows.json"
+      ],
+      "call_sites": [
+        {
+          "source": "daxin-member/webroot/g/Scripts/module.js",
+          "module": "Waybet/add_edit_waybet"
+        }
+      ]
+    },
+    {
+      "end": "member",
+      "endpoint": "/WayBet/Delete",
+      "is_write_frontend_call": true,
+      "verification_status": "local_write_flow_verified",
+      "verification_evidence": [
+        "tests/test_waybet_write_flow.py",
+        "tools/verify_member_write_flows.py",
+        "capture-evidence/local-verification/member-write-flows.json",
+        "tools/verify_member_waybet_browser.py",
+        "capture-evidence/local-verification/member-waybet-browser.json"
+      ],
+      "call_sites": [
+        {
+          "source": "daxin-member/webroot/g/Scripts/WayBet/waybet.js",
+          "module": null
+        },
+        {
+          "source": "daxin-member/webroot/g/Scripts/module.js",
+          "module": "Waybet/waybet"
+        }
+      ]
+    },
+    {
+      "end": "member",
+      "endpoint": "/WayBet/GetDoubleDetail",
+      "is_write_frontend_call": false,
+      "verification_status": "unverified",
+      "verification_evidence": [],
+      "call_sites": [
+        {
+          "source": "daxin-member/webroot/g/Scripts/app.js",
+          "module": null
+        }
+      ]
+    },
+    {
+      "end": "member",
+      "endpoint": "/WayBet/GetDragonDetail",
+      "is_write_frontend_call": false,
+      "verification_status": "unverified",
+      "verification_evidence": [],
+      "call_sites": [
+        {
+          "source": "daxin-member/webroot/g/Scripts/app.js",
+          "module": null
+        }
+      ]
+    },
+    {
+      "end": "member",
+      "endpoint": "/WayBet/GetDrawDetail",
+      "is_write_frontend_call": false,
+      "verification_status": "unverified",
+      "verification_evidence": [],
+      "call_sites": [
+        {
+          "source": "daxin-member/webroot/g/Scripts/app.js",
+          "module": null
+        }
+      ]
+    },
+    {
+      "end": "member",
+      "endpoint": "/WayBet/GetPositionDetail",
+      "is_write_frontend_call": false,
+      "verification_status": "unverified",
+      "verification_evidence": [],
+      "call_sites": [
+        {
+          "source": "daxin-member/webroot/g/Scripts/app.js",
+          "module": null
+        }
+      ]
+    },
+    {
+      "end": "member",
+      "endpoint": "/WayBet/GetTrackDetail",
+      "is_write_frontend_call": false,
+      "verification_status": "unverified",
+      "verification_evidence": [],
+      "call_sites": [
+        {
+          "source": "daxin-member/webroot/g/Scripts/app.js",
+          "module": null
+        }
+      ]
+    },
+    {
+      "end": "member",
+      "endpoint": "/WayBet/List",
+      "is_write_frontend_call": false,
+      "verification_status": "unverified",
+      "verification_evidence": [],
+      "call_sites": [
+        {
+          "source": "daxin-member/webroot/g/Scripts/app.js",
+          "module": null
+        }
+      ]
+    },
+    {
+      "end": "member",
+      "endpoint": "/WayBet/SuspendOrRun",
+      "is_write_frontend_call": true,
+      "verification_status": "local_write_flow_verified",
+      "verification_evidence": [
+        "tests/test_waybet_write_flow.py",
+        "tools/verify_member_write_flows.py",
+        "capture-evidence/local-verification/member-write-flows.json",
+        "tools/verify_member_waybet_browser.py",
+        "capture-evidence/local-verification/member-waybet-browser.json"
+      ],
+      "call_sites": [
+        {
+          "source": "daxin-member/webroot/g/Scripts/WayBet/waybet.js",
+          "module": null
+        },
+        {
+          "source": "daxin-member/webroot/g/Scripts/module.js",
+          "module": "Waybet/waybet"
+        }
+      ]
+    },
+    {
+      "end": "member",
+      "endpoint": "/WayBet/SwitchRunStatus",
+      "is_write_frontend_call": true,
+      "verification_status": "local_write_flow_verified",
+      "verification_evidence": [
+        "tests/test_waybet_write_flow.py",
+        "tools/verify_member_write_flows.py",
+        "capture-evidence/local-verification/member-write-flows.json"
+      ],
+      "call_sites": [
+        {
+          "source": "daxin-member/webroot/g/Scripts/WayBet/waybet.js",
+          "module": null
+        },
+        {
+          "source": "daxin-member/webroot/g/Scripts/module.js",
+          "module": "Waybet/waybet"
+        }
+      ]
+    },
+    {
+      "end": "member",
+      "endpoint": "/WayBet/UpdateDouble",
+      "is_write_frontend_call": true,
+      "verification_status": "local_write_flow_verified",
+      "verification_evidence": [
+        "tests/test_waybet_write_flow.py",
+        "tools/verify_member_write_flows.py",
+        "capture-evidence/local-verification/member-write-flows.json"
+      ],
+      "call_sites": [
+        {
+          "source": "daxin-member/webroot/g/Scripts/module.js",
+          "module": "Waybet/add_edit_waybet"
+        }
+      ]
+    },
+    {
+      "end": "member",
+      "endpoint": "/WayBet/UpdateDragon",
+      "is_write_frontend_call": true,
+      "verification_status": "local_write_flow_verified",
+      "verification_evidence": [
+        "tests/test_waybet_write_flow.py",
+        "tools/verify_member_write_flows.py",
+        "capture-evidence/local-verification/member-write-flows.json"
+      ],
+      "call_sites": [
+        {
+          "source": "daxin-member/webroot/g/Scripts/module.js",
+          "module": "Waybet/add_edit_waybet"
+        }
+      ]
+    },
+    {
+      "end": "member",
+      "endpoint": "/WayBet/UpdateDraw",
+      "is_write_frontend_call": true,
+      "verification_status": "local_write_flow_verified",
+      "verification_evidence": [
+        "tests/test_waybet_write_flow.py",
+        "tools/verify_member_write_flows.py",
+        "capture-evidence/local-verification/member-write-flows.json"
+      ],
+      "call_sites": [
+        {
+          "source": "daxin-member/webroot/g/Scripts/module.js",
+          "module": "Waybet/add_edit_waybet"
+        }
+      ]
+    },
+    {
+      "end": "member",
+      "endpoint": "/WayBet/UpdatePosition",
+      "is_write_frontend_call": true,
+      "verification_status": "local_write_flow_verified",
+      "verification_evidence": [
+        "tests/test_waybet_write_flow.py",
+        "tools/verify_member_write_flows.py",
+        "capture-evidence/local-verification/member-write-flows.json",
+        "tools/verify_member_waybet_browser.py",
+        "capture-evidence/local-verification/member-waybet-browser.json"
+      ],
+      "call_sites": [
+        {
+          "source": "daxin-member/webroot/g/Scripts/module.js",
+          "module": "Waybet/add_edit_waybet"
+        }
+      ]
+    },
+    {
+      "end": "member",
+      "endpoint": "/WayBet/UpdateTrack",
+      "is_write_frontend_call": true,
+      "verification_status": "local_write_flow_verified",
+      "verification_evidence": [
+        "tests/test_waybet_write_flow.py",
+        "tools/verify_member_write_flows.py",
+        "capture-evidence/local-verification/member-write-flows.json"
+      ],
+      "call_sites": [
+        {
+          "source": "daxin-member/webroot/g/Scripts/module.js",
+          "module": "Waybet/add_edit_waybet"
+        }
+      ]
+    }
+  ],
+  "safe_code_guard_note": "F7(2026-12-09)：按前端调用点 usesafepassword/InfoS/Status==7/fn 回调契约审计分类。f7_unified_gated=两段式统一守卫已覆盖；f7_contract_ungated=前端无安全码处理，服务器不应返回 7/8；f7_safe_flow_self=安全码设置流程自身。审计证据 /opt/ops/tmp/f7-callsite-audit*.json；统一实现 shared/sim.py agent_safe_guard_for_path。",
+  "safe_code_guard_summary": {
+    "gated": 45,
+    "ungated": 25,
+    "self": 2
+  }
+}

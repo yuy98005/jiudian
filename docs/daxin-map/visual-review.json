@@ -1,0 +1,106 @@
+{
+  "generated_by": "manual + fresh screenshots",
+  "note": "raw pixel diff is only a locator; dynamic data/account/封盘/公告 differences are not visual defects",
+  "pairs": [
+    {
+      "id": "member-2001-liangm",
+      "real": "capture-evidence/member-pc/shots/pc-open.png",
+      "local": "capture-evidence/local-verification/member/2001/liangm.png",
+      "size": [
+        1650,
+        950
+      ],
+      "mean_abs_channel_diff": 2.052,
+      "diff_pixel_ratio_luma_gt24": 0.0331,
+      "review": "layout_close_dynamic_or_state_diff"
+    },
+    {
+      "id": "member-2102-zhengh",
+      "real": "capture-evidence/member-pc/shots/pc-game2102-open.png",
+      "local": "capture-evidence/local-verification/page-audit/member/2102/zhengh/page.png",
+      "size": [
+        1650,
+        950
+      ],
+      "mean_abs_channel_diff": 18.105,
+      "diff_pixel_ratio_luma_gt24": 0.7167,
+      "review": "layout_close_dynamic_or_state_diff"
+    },
+    {
+      "id": "member-2202-liangm",
+      "real": "capture-evidence/member-pc/shots/pc-game2202-open.png",
+      "local": "/opt/ops/tmp/fresh-member-2202-liangm.png",
+      "size": [
+        1650,
+        950
+      ],
+      "mean_abs_channel_diff": 1.229,
+      "diff_pixel_ratio_luma_gt24": 0.0385,
+      "review": "layout_close_dynamic_or_state_diff"
+    },
+    {
+      "id": "member-2300-zhengh",
+      "real": "capture-evidence/member-pc/shots/pc-game2300-open.png",
+      "local": "capture-evidence/local-verification/page-audit/member/2300/zhengh/page.png",
+      "size": [
+        1650,
+        950
+      ],
+      "mean_abs_channel_diff": 4.357,
+      "diff_pixel_ratio_luma_gt24": 0.1469,
+      "review": "layout_close_dynamic_or_state_diff"
+    },
+    {
+      "id": "agent-shell-followbet-list",
+      "real": "capture-evidence/agent-followbet-visual-20261209/followbet-list.png",
+      "local": "capture-evidence/local-visual/agent-followbet-20261209/followbet-list.png",
+      "size": [
+        1650,
+        950
+      ],
+      "mean_abs_channel_diff": 1.4189,
+      "diff_pixel_ratio_luma_gt8": 0.0171,
+      "review": "layout_match_dynamic_data_diff",
+      "note": "空态/共用表单同 hash 配对；差异主要为在线计数、账号显示和动态时间。非空编辑/列表/日志无真实基线。"
+    },
+    {
+      "id": "agent-shell-followbet-add-edit-form",
+      "real": "capture-evidence/agent-followbet-visual-20261209/followbet-add-edit-form.png",
+      "local": "capture-evidence/local-visual/agent-followbet-20261209/followbet-add-edit-form.png",
+      "size": [
+        1650,
+        950
+      ],
+      "mean_abs_channel_diff": 7.1577,
+      "diff_pixel_ratio_luma_gt8": 0.10994,
+      "review": "layout_match_dynamic_data_diff",
+      "note": "空态/共用表单同 hash 配对；差异主要为在线计数、账号显示和动态时间。非空编辑/列表/日志无真实基线。"
+    },
+    {
+      "id": "agent-shell-followbet-target-dialog",
+      "real": "capture-evidence/agent-followbet-visual-20261209/followbet-target-dialog.png",
+      "local": "capture-evidence/local-visual/agent-followbet-20261209/followbet-target-dialog.png",
+      "size": [
+        1650,
+        950
+      ],
+      "mean_abs_channel_diff": 3.2044,
+      "diff_pixel_ratio_luma_gt8": 0.06366,
+      "review": "layout_match_dynamic_data_diff",
+      "note": "空态/共用表单同 hash 配对；差异主要为在线计数、账号显示和动态时间。非空编辑/列表/日志无真实基线。"
+    },
+    {
+      "id": "agent-shell-followbet-log",
+      "real": "capture-evidence/agent-followbet-visual-20261209/followbet-log.png",
+      "local": "capture-evidence/local-visual/agent-followbet-20261209/followbet-log.png",
+      "size": [
+        1650,
+        950
+      ],
+      "mean_abs_channel_diff": 1.6181,
+      "diff_pixel_ratio_luma_gt8": 0.01811,
+      "review": "layout_match_dynamic_data_diff",
+      "note": "空态/共用表单同 hash 配对；差异主要为在线计数、账号显示和动态时间。非空编辑/列表/日志无真实基线。"
+    }
+  ]
+}

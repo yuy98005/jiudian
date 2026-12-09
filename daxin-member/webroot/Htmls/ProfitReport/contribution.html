@@ -1,0 +1,98 @@
+<div class="m5">
+    <div name="module" id="reportcontribution" class="report contribution" use="ProfitReport/report">
+        {{if Data.PathInfo}}
+        <div class="mb10">
+            {{Data.PathInfo.ReportName}}
+            {{each Data.PathInfo.NodeList as item i}}
+            -
+            {{item.NodeLevel | format_level_name}} [
+            {{if item.IsLink}}
+            <a href="javascript:///" class="fn-view-contribution" param='{"parentid":{{item.NodeId}},"childtype":{{item.ChildType}},"childlevel":"{{Data.NodeLevel}}","startDate":"{{Param.start}}","endDate":"{{Param.end}}"{{if i==0}},"SourceBackendId":0{{/if}}}'>{{item.NodeName}}</a>
+            {{else}}
+            {{item.NodeName}}
+            {{/if}}
+            ]
+            {{/each}}
+            {{Param.startDate}}
+            -
+            {{Param.endDate}}
+            <input type="button" class="btn fn-path-back" name="report" value="返回" />
+        </div>
+        {{/if}}
+        {{var LowerLevel = Data.ChildLevel}}
+        <table class="t-1 tr">
+            <thead>
+                <tr class="bg1">
+                    <td>{{LowerLevel | format_level_name}}</td>
+                    {{if Data.ChildLevel <= 2}}
+                    <td>贡献金额</td>
+                    <td>总金额</td>
+                    <td>贡献总盈亏</td>
+                    <td>百分比贡献盈亏</td>
+                    <td>实际贡献盈亏</td>
+                    <td>贡献度</td>
+                    {{else}}
+                    <td>占成金额</td>
+                    <td>占成总金额</td>
+                    <td>占成总盈亏</td>
+                    <td>百分比占成盈亏</td>
+                    <td>实际占成盈亏</td>
+                    <td>占成百分比</td>
+                    <td>贡献度</td>
+                    {{/if}}
+                </tr>
+            </thead>
+            <tbody class="bold hover">
+                {{var len = Data.DataList.length;}}
+                {{if len == 0}}
+                <tr>
+                    <td colspan="20" class="tc">暂无数据</td>
+                </tr>
+                {{else}}
+                {{each Data.DataList as item i}}
+                {{var hideSell = (item.ChildType==3);}}
+                {{var hideLast = (i==len-1);}}
+                {{var hideSellAndLast = (hideSell || hideLast)}}
+                {{var showName=(i==len-1) ? "合计" : (i==len-2) ? "小計" : item.ChildNickname }}
+                <tr class="{{if i + 1 == len}}bg-gray{{/if}}">
+                    <td>
+                        {{if i >= len-2}}
+                        {{showName}}
+                        {{else}}
+                        {{if item.ChildLevel!=1 && item.ChildLevel != 11}}
+                        <a href="javascript:///" class="fn-view-contribution" recordcount="{{item.BetCount}}" param='{"parentid":{{item.ChildId}},"childtype":{{item.ChildType}},"childlevel":{{Data.ChildLevel}}}'>{{item.ChildAccount}}</a>
+                        {{else}}
+                        {{item.ChildAccount}}
+                        {{/if}}
+                        {{/if}}
+                    </td>
+                    <td>{{item.HoldMoney}}</td>
+                    {{if i >= len-2}}
+                    <td></td>
+                    <td></td>
+                    {{else}}
+                    <td>{{item.TotalHoldMoney}}</td>
+                    <td><span {{if item.TotalProfitMoney < 0}} class="red" {{/if}}>{{item.TotalProfitMoney}}</span></td>
+                    {{/if}}
+                    <td><span {{if item.ContributionProfitPercent < 0}} class="red" {{/if}}>{{(item.ContributionProfitPercent).toFixed()}}</span></td>
+                    <td><span {{if item.ContributionProfitMoney < 0}} class="red" {{/if}}>{{item.ContributionProfitMoney}}</span></td>
+                    {{if Data.ChildLevel > 2}}
+                    {{if i >= len-2}}
+                    <td></td>
+                    {{else}}
+                    <td>{{if item.HoldMoney !=0}}{{((item.HoldMoney/item.TotalHoldMoney)*100).toFixed(2)}}{{else}}0{{/if}}%</td>
+                    {{/if}}
+                    {{/if}}
+                    {{if i >= len-2}}
+                    <td></td>
+                    {{else}}
+                    <td>{{item.ContributionPercent}}%</td>
+                    {{/if}}
+                </tr>
+                {{/each}}
+                {{/if}}
+            </tbody>
+        </table>
+        <div id="contribution_pager" class="mt10 tc"></div>
+    </div>
+</div>

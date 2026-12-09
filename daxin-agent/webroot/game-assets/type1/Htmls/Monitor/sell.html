@@ -1,0 +1,50 @@
+<div class="module m10">
+    <div name="module" id="monitor_sell" use="Monitor/sell">
+        {{var Data = Data[0]}}
+        <form autocomplete="off">
+            <input type="hidden" name="BetNo" value="{{Data.BetNo}}">
+            <input type="hidden" name="PeriodNo" value="{{Param.periodNo}}" />
+
+            <div class="tc">[{{Data.BetNo | format_betno_name}}] 后台补货</div>
+            <table class="t-1 tc mt10">
+                <thead>
+                    <tr class="bg1">
+                        <th>下注金额</th>
+                        <th>盘口</th>
+                        <th>退水(%)</th>
+                        <th>赔率</th>
+                    </tr>
+                </thead>
+                <tbody id="tbody">
+                    #template tpl_sell_option
+                </tbody>
+            </table>
+            <div class="mt10 tc">
+                {{if Privileges.MonitoringUpdate}}
+                <input type="submit" value="保存" id="btn_submit_sell">
+                {{/if}}
+                <input type="button" value="关闭" class="fn-close">
+            </div>
+        </form>
+        <script type="text/html" id="tpl_sell_option">
+            {{var Data = Data.length? Data[0]: Data}}
+            <tr>
+                <td>
+                    <input type="text" name="sellMoney" class="w90" positivedigits=true required autofocus value="{{Param.setMoney || 0}}">
+                </td>
+                <td>
+                    <select name="HandicapId">
+                        {{each Param.handicapIds as item}}
+                        <option value="{{item}}" {{if item == Data.HandicapId}} selected{{/if}}>{{item | format_handicap_name}}盘</option>
+                        {{/each}}
+                    </select>
+                </td>
+                <td>{{Data.WaterRate.mul(100)}}</td>
+                <td>
+                    {{Data.Odds}}
+                    <input type="hidden" name="Odds" value="{{Data.Odds}}" />
+                </td>
+            </tr>
+        </script>
+    </div>
+</div>

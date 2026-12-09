@@ -1,0 +1,149 @@
+{
+  "Data": {
+  "Level": 2,
+  "TodayProfit": 0,
+  "IsReadOnly": false,
+  "IsOpenSellCompanyFunction": false,
+  "IsAllowSell": false,
+  "HandicapIds": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9
+  ],
+  "CurrentPeriodNo": 20261207366,
+  "CurrentPeriod": {
+    "PeriodNo": 20261207366,
+    "PeriodStatus": 1,
+    "IsOpened": true,
+    "IsClosed": false,
+    "IsDrawed": false,
+    "IsSettled": false,
+    "DrawNumber": null,
+    "CloseCountDown": 51,
+    "DrawCountDown": 86
+  },
+  "LastDrawPeriodNo": 20261207365,
+  "LastDrawNumbers": [
+    16,
+    14,
+    3,
+    7,
+    10,
+    8,
+    11,
+    9
+  ],
+  "ProxyList": null,
+  "DoubleDragon": [
+    {
+      "BetNo": 404601,
+      "Name": "第四球 尾数 大",
+      "CountNo": 5
+    },
+    {
+      "BetNo": 405202,
+      "Name": "第五球 小",
+      "CountNo": 5
+    },
+    {
+      "BetNo": 400202,
+      "Name": "总和 小",
+      "CountNo": 3
+    },
+    {
+      "BetNo": 403202,
+      "Name": "第三球 小",
+      "CountNo": 3
+    },
+    {
+      "BetNo": 403701,
+      "Name": "第三球 合数 单",
+      "CountNo": 3
+    },
+    {
+      "BetNo": 406202,
+      "Name": "第六球 小",
+      "CountNo": 3
+    },
+    {
+      "BetNo": 408701,
+      "Name": "第八球 合数 单",
+      "CountNo": 2
+    },
+    {
+      "BetNo": 407301,
+      "Name": "第七球 单",
+      "CountNo": 2
+    },
+    {
+      "BetNo": 406702,
+      "Name": "第六球 合数 双",
+      "CountNo": 2
+    },
+    {
+      "BetNo": 406601,
+      "Name": "第六球 尾数 大",
+      "CountNo": 2
+    },
+    {
+      "BetNo": 406302,
+      "Name": "第六球 双",
+      "CountNo": 2
+    },
+    {
+      "BetNo": 405302,
+      "Name": "第五球 双",
+      "CountNo": 2
+    },
+    {
+      "BetNo": 404301,
+      "Name": "第四球 单",
+      "CountNo": 2
+    },
+    {
+      "BetNo": 403602,
+      "Name": "第三球 尾数 小",
+      "CountNo": 2
+    },
+    {
+      "BetNo": 402602,
+      "Name": "第二球 尾数 小",
+      "CountNo": 2
+    },
+    {
+      "BetNo": 402302,
+      "Name": "第二球 双",
+      "CountNo": 2
+    },
+    {
+      "BetNo": 401701,
+      "Name": "第一球 合数 单",
+      "CountNo": 2
+    },
+    {
+      "BetNo": 401601,
+      "Name": "第一球 尾数 大",
+      "CountNo": 2
+    }
+  ],
+  "RecentDrawResult": null,
+  "SellCompanyNames": null,
+  "SumMoney": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+  ],
+  "Datas": []
+},
+  "Status": 1
+}

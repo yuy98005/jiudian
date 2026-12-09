@@ -1,0 +1,939 @@
+
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="X-UA-Compatible" content="ie=edge">
+    <title>888</title>
+    <link rel="stylesheet" href="/g/Scripts/Libs/vant.min.css?v=261208113900TqG">
+    <link id="main_link" rel="stylesheet" href="/g/Styles/default.css?v=260930162208oRQ">
+    <script type="text/javascript" src="/g/Scripts/App/Libs/jquery.js?v=260930162422Ly1"></script>
+    <script type="text/javascript">
+        var arr_domain = location.hostname.split(".");
+
+        var SID = "(S(mock))";
+        var VERSION = "260930162208Ly1";
+        var Global = {
+            GameType: 1,
+            GameId: 2003,
+            BalanceGroup: 1,
+            Level: 11
+        };
+        if (location.href.indexOf("App/GetLatestDrawResult") === -1) {
+            parent.doc && parent.doc.triggerHandler("pageready", location.href);
+        }
+    </script>
+    <!--[if LTE IE 7]>
+        <script type="text/javascript" src="/g/Scripts/App/Libs/json2.js?v=260930162422Ly1"></script>
+    <![endif]-->
+</head>
+<body>
+    
+
+<script type="text/javascript">
+    Global.ENABLE_GAMES = parent.Global.ENABLE_GAMES;
+</script>
+<div name="module" id="header" class="header" use="Common/header">
+    <div class="bd" id="nav">
+        <a href="#!liangm?link=liangm" name="liangm">两面盘</a> |
+        <a href="#!1to10?link=1to10" name="1to10">1 ~ 10</a> |
+        <a href="#!1to5?link=1to5" name="1to5">1 ~ 5</a> |
+        <a href="#!6to10?link=6to10" name="6to10">6 ~ 10</a> |
+        <a href="#!guany?link=guany" name="guany">冠亚军组合</a>
+    </div>
+</div>
+<div class="aside">
+    <div class="wrap">
+        <div class="myinfo">
+            <div class="hd">账户信息</div>
+            <div class="bd">
+                <table class="t-1">
+                        <tr>
+                            <th width="90">信用额度 :</th>
+                            <td id="Credit"></td>
+                        </tr>
+                    <tr>
+                        <th width="90">信用余额 :</th>
+                        <td id="Balance"></td>
+                    </tr>
+                    <tr>
+                        <th width="90">下注金额 :</th>
+                        <td id="BetMoney"></td>
+                    </tr>
+                </table>
+            </div>
+        </div>
+
+        <div class="betview hide" id="bd_betitemlist">
+
+        </div>
+
+        <div class="last-order">
+            <div class="hd">
+                <div class="name">
+                    最新注单
+                </div>
+                <div class="fr">
+                    <span class="fn-refresh" id="btn_refresh"></span>
+                </div>
+            </div>
+            <div class="bd">
+                <table class="t-1 tc">
+                    <thead>
+                        <tr>
+                            <td>明细</td>
+                            <td>赔率</td>
+                            <td>金额</td>
+                            <td>时间</td>
+                        </tr>
+                    </thead>
+                    <tbody id="bd_betlist"></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="container" id="main">
+
+</div>
+
+
+<script type="text/html" id="tpl_preset">
+    <table class="t-2">
+        <tr>
+            <td width="161">
+                <span class="bettype">
+                    <span>投注类型:</span>
+                    <a href="javascript:void(0)" class="fn-bettype on" name="1">快捷</a>
+                    <a href="javascript:void(0)" class="fn-bettype" name="2">一般</a>
+                </span>
+            </td>
+            <td class="tc">
+                <span class="default-money">
+                    <label><input type="checkbox" id="pre_set">预设</label> 下注金额
+                </span>
+                <span class="inlineblock">
+                    <input type="text" class="w70 item-betmoney" id="pre_money" {{if !Data.Status}} disabled{{/if}}>
+                </span>
+                <!-- <span class="explain hide">说明</span> -->
+                <input type="submit" value="确认" class="btn" {{if !Data.Status}} disabled{{/if}}>
+                <input type="button" value="重置" class="btn fn-reset">
+            </td>
+            <td width="218" class="tr">
+                {{if Data.IsMultipleBet == 1}}
+                <label class="enable-multi-bet"><input type="checkbox" id="multi_set">倍数</label>
+                <label><input type="radio" name="multi_item" value="100" disabled checked>百倍</label>
+                <label><input type="radio" name="multi_item" value="1000" disabled>千倍</label>
+                <label><input type="radio" name="multi_item" value="10000" disabled>万倍</label>
+                {{/if}}
+            </td>
+        </tr>
+    </table>
+</script>
+
+
+<script type="text/html" id="tpl_periodinfo">
+    <div name="module" id="handicaptime" class="period-info" use="Bet/handicap_time">
+        <table class="t-2 period-info-brown">
+            <tr>
+                <td>
+                    <span class="game-name">英国飞艇</span>
+                    <span class="dash">-</span>
+                    <span class="playtype-name">{{Param.link | format_sub_nav}}</span>
+                </td>
+                <td class="today-profit">
+                    今日输赢：
+                    <span id="today_profit">{{Data.TodayProfit | format_mathround}}</span>
+                </td>
+                <td></td>
+                <td colspan="2" class="tr">
+                    <a href="javascript:;" class="fn-refresh-bet refresh-bet">刷新</a>
+                    <span class="inlineblock second" style="width:16px;"></span>秒
+                    <span class="bd-sound">
+                        <input type="button" value="提醒" class="fn-opensound">
+                        <div id="sound" class="sound hide">
+                            <div class="sound-bd">
+                                <table class="t-1">
+                                    <thead>
+                                        <tr class="bg1">
+                                            <th colspan="3" class="tc">提醒音效</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr>
+                                            <td>
+                                                <input type="radio" name="audio" value="0" />
+                                            </td>
+                                            <td>静音</td>
+                                            <td>&nbsp;</td>
+                                        </tr>
+                                        <tr>
+                                            <td>
+                                                <input type="radio" name="audio" value="1" />
+                                            </td>
+                                            <td>音效1</td>
+                                            <td>
+                                                <i class="ico ico-audio" value="1"></i>
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <td>
+                                                <input type="radio" name="audio" value="2" />
+                                            </td>
+                                            <td>音效2</td>
+                                            <td>
+                                                <i class="ico ico-audio" value="2"></i>
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <td>
+                                                <input type="radio" name="audio" value="3" />
+                                            </td>
+                                            <td>音效3</td>
+                                            <td>
+                                                <i class="ico ico-audio" value="3"></i>
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <td>
+                                                <input type="radio" name="audio" value="4" />
+                                            </td>
+                                            <td>音效4</td>
+                                            <td>
+                                                <i class="ico ico-audio" value="4"></i>
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <td>
+                                                <input type="radio" name="audio" value="5" />
+                                            </td>
+                                            <td>音效5</td>
+                                            <td>
+                                                <i class="ico ico-audio" value="5"></i>
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <td colspan="2">提醒时间</td>
+                                            <td>
+                                                <select id="remindtime">
+                                                    <option value="10">封盘前10秒</option>
+                                                    <option value="20">封盘前20秒</option>
+                                                    <option value="30">封盘前30秒</option>
+                                                    <option value="60">封盘前60秒</option>
+                                                    <option value="90">封盘前90秒</option>
+                                                    <option value="120">封盘前120秒</option>
+                                                    <option value="180">封盘前180秒</option>
+                                                </select>
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <td colspan="3" class="tc">
+                                                <input type="button" value="更新" class="fn-update" />
+                                                <input type="button" value="关闭" class="fn-close" />
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </span>
+
+                    <span>
+                        <span class="btn-recent-draw fn-history-result"></span>
+                    </span>
+                </td>
+            </tr>
+            <tr>
+                <td width="19%">
+                    <span class="current-period" id="PeriodId">{{Data.PeriodNo}}</span> 期
+                </td>
+                <td width="24%">
+                    距离封盘: <span class="close-time CloseTime"></span>
+                </td>
+
+                <td width="24%">
+                    距离开奖: <span class="draw-time DrawTime"></span>
+                </td>
+                <td colspan="2" class="tr"></td>
+            </tr>
+        </table>
+    </div>
+</script>
+
+<script type="text/html" id="tpl_orderconfirm">
+    <div class="clearfix"></div>
+    <table width="100%">
+        <tr>
+            <td width="10%">
+                <div class="hide">已经选中 <span id="selectCount" class="red"></span></div>
+            </td>
+            <td colspan="2">
+                <div class="mt10 tc">
+                    <span class=""><a href="javascript:void(0);" class="quickSelectedMoney"></a></span>
+
+                    <span class="bd-betmoney green">
+                        下注金额
+                        <span class="inlineblock">
+                            <input type="text" class="w120 item-betmoney" id="betmoney" name="betmoney" positivedigits="true" {{if !Data.Status}} disabled{{/if}}>
+                        </span>
+                    </span>
+                    <input type="submit" value="确认" class="btn" {{if !Data.Status}} disabled{{/if}} id="btn_orderconfirm">
+                    <input type="button" value="重置" class="btn fn-cancel">
+                    <span class="last-submit-link"><a href="javascript:void(0);" class="fn-repeat-bet"></a></span>
+                    <span class="waybet-link"><a href="#!waybet"></a></span>
+                </div>
+            </td>
+        </tr>
+    </table>
+</script>
+
+<script type="text/html" id="tpl_latest_notice">
+    <span class="bold red">公告:</span>
+    <pre>
+        {{Data.length ? Data[0].Content : "暂无公告"}}
+    </pre>
+</script>
+
+<script type="text/html" id="tpl_historymodel">
+    {{var HistoryIndex = HistoryIndex || 0}}
+    {{var CodehotIndex = CodehotIndex || 0}}
+    <div class="ftt mt20 historymodel">
+        <div class="mt10">
+            {{each Data.HistoryModel as item i}}
+            <div class="item-historymodel {{if i != 0}}hide{{/if}}">
+                <table class="t-1 switchable">
+                    <thead>
+                        <tr class="bg1">
+                            {{each item as _item j}}
+                            <td class="tab-historymodel {{if j == HistoryIndex}}on{{/if}}" target="#item-bd-{{i}}">
+                                {{_item.MarketTypeId | format_market_type_name}}
+                            </td>
+                            {{/each}}
+                        </tr>
+                    </thead>
+                </table>
+                <div id="item-bd-{{i}}">
+                    {{each item as _item j}}
+                    <div class="item-sub {{if j != HistoryIndex}}hide{{/if}}">
+                        <table class="t-1">
+                            <tbody>
+                                <tr>
+                                    {{each _item.StatHistoryData as a k}}
+                                    <td width="4%" class="vt {{if k % 2 == 0}}odd{{/if}}">{{#a}}</td>
+                                    {{/each}}
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    {{/each}}
+                </div>
+            </div>
+            {{/each}}
+        </div>
+    </div>
+</script>
+
+<script type="text/html" id="tpl_dragon">
+    <div class="rightside">
+        <div class="history-result-btn-open fn-history-result"></div>
+        <div class="history-result-btn-close hide fn-history-result"></div>
+
+        <div class="box box-notice">
+            <div class="hd" style="padding-left:8px;">
+                公告
+                <a href="javascript:;" class="fn-more-notice">
+                    <span>更多</span>
+                </a>
+            </div>
+            <pre class="bd" id="bd_latest_notice" template="tpl_latest_notice"></pre>
+        </div>
+
+        <div class="box box-ranklist mt10">
+            <div class="hd">
+                两面长龙排行
+            </div>
+            <div class="bd" id="bd_dragon_list">
+                <table class="t-1 t-1-auto">
+                    {{if !Data.DoubleDragons.length}}
+                    <tr>
+                        <td colspan="2">暂无数据!</td>
+                    </tr>
+                    {{else}}
+                    {{each Data.DoubleDragons as item}}
+                    <tr>
+                        <td class="tl">{{item.Name}}</td>
+                        <td class="red">{{item.CountNo}}期</td>
+                    </tr>
+                    {{/each}}
+                    {{/if}}
+                </table>
+            </div>
+        </div>
+        {{if Data.QuickSelects && Data.QuickSelects.length}}
+        <div class="box box-quickselect" id="quickselect">
+            <div onclick="location.href='#!info'" class="hd" style="cursor: pointer;"></div>
+            <div class="bd">
+                <table class="t-1 t-1-auto">
+                    <tbody>
+                        {{each Data.QuickSelects as item}}
+                        <tr>
+                            <td class="tl">
+                                <a href="javascript:;" class="fn-quickselect" name="{{item.QuickSelectId}}">{{item.Name}}</a>
+                            </td>
+                        </tr>
+                        {{/each}}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        {{/if}}
+    </div>
+</script>
+
+<script type="text/html" id="tpl_dragon_list">
+    <table class="t-1 t-1-auto">
+        {{if !Data.DoubleDragons.length}}
+        <tr>
+            <td colspan="2">暂无数据!</td>
+        </tr>
+        {{else}}
+        {{each Data.DoubleDragons as item}}
+        <tr>
+            <td class="tl">{{item.Name}}</td>
+            <td class="red">{{item.CountNo}}期</td>
+        </tr>
+        {{/each}}
+        {{/if}}
+    </table>
+</script>
+
+
+<script type="text/html" id="tpl_betitemlist">
+    <div class="hd">
+        <input type="button" value="关闭" class="w60 fn-close">
+    </div>
+    <div class="bd">
+        期数 {{Data.PeriodNo}}
+        <div class="betview-close-icon fn-close"></div>
+    </div>
+    <div class="ft">
+        <table cellpadding="0" cellspacing="0" width="100%">
+            <tr>
+                <td colspan="2" class="no-padding">
+                    <div class="scroll">
+                        <table width="100%">
+                            <tr>
+                                <td colspan="3" class="no-padding">
+                                    {{each Data.BetItems as item}}
+                                    <table class="item" width="100%">
+                                        <tr>
+                                            <td class="vt first" width="50">注单号</td>
+                                            <td>
+                                                <div class="wrap">
+                                                    <span class="green serial-no">{{item.BetId}}</span><br />
+                                                    <span class="blue bet-no">{{item.BetNo | format_name_by_betno}}</span>@<span class="red inlineblock odds">{{item.Odds}}</span>
+                                                </div>
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <td class="first">下注额</td>
+                                            <td>
+                                                {{if Data.BetItems[0].SubBetItem}}
+                                                {{Data.TotalBetMoney | format_thousands}}
+                                                {{else}}
+                                                {{item.BetMoney | format_thousands}}
+                                                {{/if}}
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <td class="first">可赢额</td>
+                                            <td>
+                                                {{item.SupposeWinMoney}}
+                                            </td>
+                                        </tr>
+                                        {{if item.Status != 1}}
+                                        <tr>
+                                            <td colspan="2" class="tc error-td">
+                                                <span class="error">
+                                                    {{item.FailReason}}
+                                                </span>
+                                            </td>
+                                        </tr>
+                                        {{/if}}
+                                    </table>
+                                    {{/each}}
+                                </td>
+                            </tr>
+
+                            {{if Data.BetItems[0].SubBetItem}}
+                            <tr class="t">
+                                <td class="first">序号</td>
+                                <td class="first">组合</td>
+                                <td class="first">下注金额</td>
+                            </tr>
+                            {{each Data.BetItems[0].SubBetItem as item i}}
+                            <tr>
+                                <td>{{i + 1}}</td>
+                                <td>
+                                    {{item}}
+                                </td>
+                                <td>
+                                    {{Data.BetItems[0].BetMoney | format_thousands }}
+                                </td>
+                            </tr>
+                            {{/each}}
+                            {{/if}}
+                        </table>
+                    </div>
+
+                </td>
+            </tr>
+
+            <tr>
+                <td width="65" class="name">数量</td>
+                <td class="bold">
+                    {{Data.TotalCount | format_thousands}}
+                </td>
+            </tr>
+            <tr>
+                <td class="name">总金额</td>
+                <td class="bold">
+                    {{Data.TotalBetMoney | format_thousands}}
+                </td>
+            </tr>
+        </table>
+    </div>
+</script>
+
+<script type="text/html" id="tpl_betlist">
+    {{if !Data.BetData || Data.BetData.length == 0}}
+    <tr><td colspan=4>暂无最新注单信息</td></tr>
+    {{else}}
+    {{each Data.BetData as item}}
+    <tr>
+        <td>
+            {{item.BetNoFullName.split(',').join(', ')}}
+        </td>
+        <td class='red'>
+            {{item.Odds}}
+        </td>
+        <td>
+            {{item.BetMoney | format_thousands}}
+        </td>
+        <td class="tr">
+            {{item.BetTime.split(' ')[1]}}
+        </td>
+    </tr>
+    {{/each}}
+    {{/if}}
+</script>
+
+
+<script type="text/html" id="tpl_historyresult">
+<div id="" class="historyresult">
+    <table>
+        <thead>
+            <tr class="tc">
+                <td>期数</td>
+                <td>时间</td>
+                <td class="tl">
+                    {{var title_arr = ['号码','大小','单双','亚冠/龙虎']}}
+                    {{var historyResultIndex = Param.historyResultIndex || 0 }}
+                    {{each title_arr as item i}}
+                    <div class="title fn-changeType {{historyResultIndex == i ? 'active' : ''}}" data-index="{{i}}">{{item}}</div>
+                    {{/each}}
+                </td>
+            </tr>
+        </thead>
+        <tbody data-index="0" class="{{historyResultIndex != 0 ? 'hide' : ''}}">
+            {{if !Data.RecentDraws || Data.RecentDraws.length == 0}}
+            <tr>
+                <td colspan="12">暂无数据!</td>
+            </tr>
+            {{else}}
+            {{each Data.RecentDraws as item i}}
+            <tr>
+                <td>{{item.PeriodNo | format_periodno_length}}</td>
+                <td>{{item.DrawTime.split(' ')[1]}}</td>
+                <td style="min-width:295px">
+                    {{if item.BigSmall}}
+                    {{var arr = []; arr.length = 10}}
+                    {{each arr as _item j}}
+                    <span class="ball-pk10 ball-{{item['Ball' + (j + 1)]}} mr5"></span>
+                    {{/each}}
+                    {{/if}}
+                </td>
+            </tr>
+            {{/each}}
+            {{/if}}
+        </tbody>
+        <tbody class="{{historyResultIndex != 1 ? 'hide' : ''}}" data-index="1">
+            {{if !Data.RecentDraws || Data.RecentDraws.length == 0}}
+            <tr>
+                <td colspan="12">暂无数据!</td>
+            </tr>
+            {{else}}
+            {{each Data.RecentDraws as item i}}
+            <tr>
+                <td>{{item.PeriodNo | format_periodno_length}}</td>
+                <td>{{item.DrawTime.split(' ')[1]}}</td>
+                <td style="min-width:295px">
+                    {{if item.BigSmall}}
+                    {{var arr = []; arr.length = 10}}
+                    {{each arr as _item j}}
+                    {{var bigsmall = item['Ball' + (j + 1)] < 6 ? '小' : '大';}}
+                    <span class="mr5 {{item['Ball' + (j + 1)] < 6 ? 'orange-bg' : 'blue-bg'}}">{{bigsmall}}</span>
+                    {{/each}}
+                    {{/if}}
+                </td>
+            </tr>
+            {{/each}}
+            {{/if}}
+        </tbody>
+        <tbody class="{{historyResultIndex != 2 ? 'hide' : ''}}" data-index="2">
+            {{if !Data.RecentDraws || Data.RecentDraws.length == 0}}
+            <tr>
+                <td colspan="12">暂无数据!</td>
+            </tr>
+            {{else}}
+            {{each Data.RecentDraws as item i}}
+            <tr>
+                <td>{{item.PeriodNo | format_periodno_length}}</td>
+                <td>{{item.DrawTime.split(' ')[1]}}</td>
+                <td style="min-width:295px">
+                    {{if item.BigSmall}}
+                    {{var arr = []; arr.length = 10}}
+                    {{each arr as _item j}}
+                    {{var singeldouble =  item['Ball' + (j + 1)] % 2 == 0 ? '双'  : '单';}}
+                    <span class="mr5 {{item['Ball' + (j + 1)] % 2 == 0 ? 'orange-bg' : 'blue-bg'}}">{{singeldouble}}</span>
+                    {{/each}}
+                    {{/if}}
+                </td>
+            </tr>
+            {{/each}}
+            {{/if}}
+        </tbody>
+        <tbody class="{{historyResultIndex != 3 ? 'hide' : ''}}" data-index="3">
+            {{if !Data.RecentDraws || Data.RecentDraws.length == 0}}
+            <tr>
+                <td colspan="12">暂无数据!</td>
+            </tr>
+            {{else}}
+            {{each Data.RecentDraws as item i}}
+            <tr>
+                <td>{{item.PeriodNo | format_periodno_length}}</td>
+                <td>{{item.DrawTime.split(' ')[1]}}</td>
+                <td style="min-width:295px">
+                    {{if item.BigSmall}}
+                    <span class="mr5 red">{{item.SumValue}}</span>
+                    <span class="mr5 {{item.BigSmall | game_result_color}}">{{item.BigSmall}}</span>
+                    <span class="mr5 {{item.SingleDouble | game_result_color}}">{{item.SingleDouble}}</span>
+                    {{var arr = []; arr.length = 5}}
+                    {{each arr as _item j}}
+                    {{var DragonTiger = item['Code' + (j + 1) + 'DragonTiger'];}}
+                    <span class="mr5 {{DragonTiger | game_result_bgcolor}}">{{DragonTiger}}</span>
+                    {{/each}}
+                    {{/if}}
+                </td>
+            </tr>
+            {{/each}}
+            {{/if}}
+        </tbody>
+    </table>
+</div>
+</script>
+
+
+
+<script type="text/html" id="tpl_waybet_description_type1">
+    <div class="description">
+        <div class="title">设置说明：</div>
+        <p>
+            <span class="item">指定位置投注：</span>可以设置每个游戏每一期固定投注你选指定的每一种玩法。
+            <br>
+            <span class="highlight">例如：如果点击第一球大和第一球1.2.3，那每一期下注的玩法都是第一球大和第一球1.2.3。</span>
+            <br>
+            <span class="item">自定义方式名称：</span>填写自己设置的方式名称
+        </p>
+        <p>
+            <div class="item">金额模式：</div>
+            <ol>
+                <li>
+                    固定投注是每期固定投注一样的下注金额
+                </li>
+                <li>
+                    翻倍投注，中翻倍，则不中可以选择退回上一个金额或者回到第一个金额。
+                    <br>
+                    不中翻倍，则中可以选择退回上一个金额或者回到第一个金额。
+                </li>
+            </ol>
+        </p>
+        <p>
+            <span>如果选择中翻倍模式，投注多个号码或者加俩面，其中一项中奖，只有该项翻倍，其他不翻。</span> <br />
+            <span class="red">例如：投注一球1~5号，2号中奖，则下一期只有2号翻倍，其他不翻。</span>
+        </p>
+        <p>
+            <span>如果选择不中翻倍模式，投注多个号码或者加俩面，其中一项中奖，只有该项不翻倍，其他都翻倍。</span> <br />
+            <span class="red">例如：投注一球1~5号，2号中奖，则下一期只有2号不翻倍，其他都翻倍。</span>
+        </p>
+        <div class="item">
+            投注金额：
+        </div>
+        <ol>
+            <li>
+                固定投注，只需填写一个金额
+            </li>
+            <li>
+                翻倍投注，最多可以填写20个金额
+            </li>
+        </ol>
+        <p>
+            <span class="item">当日止盈金额：</span>设置1000说明这个方式组赢到1000自动停止不投注。
+            <br>
+            <span class="item">当日止损金额：</span>设置1000说明这个方式组输到1000自动停止不投注。
+        </p>
+    </div>
+</script>
+
+<script type="text/html" id="tpl_waybet_description_type2">
+    <div class="description">
+        <div class="title">设置说明：</div>
+        <p>
+            <span class="item">跟上期两面：</span>可以设置上期的开奖结果来设置下一期你设置的玩法正跟或者反跟。
+            <br>
+            <span class="highlight">例如：点击了第一球的大小和单双再单击正跟，如果上期开奖结果是第一球开大单，那本期就会下注大单。 如果点击反跟的的话，就会下注小双。</span>
+            <br>
+            <span class="item">自定义方式名称：</span>填写自己设置的方式名称
+        </p>
+        <p>
+            <div class="item">金额模式：</div>
+            <ol>
+                <li>
+                    固定投注是每期固定投注一样的下注金额
+                </li>
+                <li>
+                    翻倍投注，中翻倍，则不中可以选择退回上一个金额或者回到第一个金额。
+                    <br>
+                    不中翻倍，则中可以选择退回上一个金额或者回到第一个金额。
+                </li>
+            </ol>
+        </p>
+        <p>
+            <div class="item">
+                投注金额：
+            </div>
+            <ol>
+                <li>
+                    固定投注，只需填写一个金额
+                </li>
+                <li>
+                    翻倍投注，最多可以填写20个金额
+                </li>
+            </ol>
+        </p>
+        <p>
+            <span class="item">当日止盈金额：</span>设置1000说明这个方式组赢到1000自动停止不投注。
+            <br>
+            <span class="item">当日止损金额：</span>设置1000说明这个方式组输到1000自动停止不投注。
+        </p>
+    </div>
+</script>
+
+<script type="text/html" id="tpl_waybet_description_type3">
+    <div class="description">
+        <div class="title">设置说明：</div>
+        <p>
+            <span class="item">长龙投注：</span>可以设置你每一期要投注规定几期的长龙以及那些玩法。
+            <br>
+            <span class="highlight">例如：点击两面类型的大小和单双，投注条件点击长龙长度只等于以及设置2，那本期就会投注的是长龙两期的大小单双。如果投注条件点击长龙长度等于或大于以及设置2，那本期就会投注是长龙两期以及两期以上的大小单双。</span>
+            <br>
+            <span class="item">自定义方式名称：</span>填写自己设置的方式名称
+        </p>
+        <p>
+            <div class="item">金额模式：</div>
+            <ol>
+                <li>
+                    固定投注是每期固定投注一样的下注金额
+                </li>
+                <li>
+                    翻倍模式(前提要先选择投注条件长龙等于或者大于才显示翻倍模式)
+                    <br>
+                    一.设置正跟长龙翻倍投注，只能中翻倍
+                    <br />
+                    二.设置反跟长龙翻倍投注，只能不中翻倍
+                </li>
+            </ol>
+        </p>
+        <p>
+            <div class="item">
+                投注金额：
+            </div>
+            <ol>
+                <li>
+                    固定投注，只需填写一个金额
+                </li>
+                <li>
+                    翻倍投注，最多可以填写20个金额
+                </li>
+            </ol>
+        </p>
+        <p>
+            <span class="item">当日止盈金额：</span>设置1000说明这个方式组赢到1000自动停止不投注。
+            <br>
+            <span class="item">当日止损金额：</span>设置1000说明这个方式组输到1000自动停止不投注。
+        </p>
+    </div>
+</script>
+
+<script type="text/html" id="tpl_waybet_description_type4">
+    <div class="description">
+        <div class="title">设置说明：</div>
+        <p>
+            <span class="item">开某投某：</span>可以设置符合你的玩法条件来投注下期的玩法。
+            <br>
+            <span class="highlight">例如：点击位置第一球，玩法大，再点击下面"则投注"的玩法小以及特码1.2.3，再点添加。如果上期第一球开大，那本期就会下小以及特码123，如果出小，那就不投注，再等下期开奖结果。</span>
+            <br>
+            <span class="item">自定义方式名称：</span>填写自己设置的方式名称
+        </p>
+        <p>
+            <div class="item">金额模式：</div>
+            <ol>
+                <li>
+                    固定投注是每期固定投注一样的下注金额
+                </li>
+                <li>
+                    翻倍投注，中翻倍，则不中可以选择退回上一个金额或者回到第一个金额。
+                    <br>
+                    不中翻倍，则中可以选择退回上一个金额或者回到第一个金额。
+                </li>
+            </ol>
+        </p>
+        <p>
+            <div class="item">
+                投注金额：
+            </div>
+            <ol>
+                <li>
+                    固定投注，只需填写一个金额
+                </li>
+                <li>
+                    翻倍投注，最多可以填写20个金额
+                </li>
+            </ol>
+        </p>
+        <p>
+            <span class="item">当日止盈金额：</span>设置1000说明这个方式组赢到1000自动停止不投注。
+            <br>
+            <span class="item">当日止损金额：</span>设置1000说明这个方式组输到1000自动停止不投注。
+        </p>
+    </div>
+</script>
+
+<script type="text/html" id="tpl_waybet_description_type5">
+    <div class="description">
+        <div class="title">设置说明：</div>
+        <p>
+            <span class="item">追号：</span>可以根据你设置的车号，下期会根据你设置的车号的位置来投注你设置下注的车号。
+            <br>
+            <span class="highlight">例如：点击追随上期车号1的位置，再点击并投注1.4.7，再点添加。如果上期的1车号是在冠军的位置，那本期就会在冠军的位置下注1.4.7。</span>
+            <br>
+            <span class="item">自定义方式名称：</span>填写自己设置的方式名称
+        </p>
+        <p>
+            <div class="item">金额模式：</div>
+            <ol>
+                <li>
+                    固定投注是每期固定投注一样的下注金额
+                </li>
+                <li>
+                    翻倍投注，中翻倍，则不中可以选择退回上一个金额或者回到第一个金额。
+                    <br>
+                    不中翻倍，则中可以选择退回上一个金额或者回到第一个金额。
+                </li>
+            </ol>
+        </p>
+        <p>
+            <div class="item">
+                投注金额：
+            </div>
+            <ol>
+                <li>
+                    固定投注，只需填写一个金额
+                </li>
+                <li>
+                    翻倍投注，最多可以填写20个金额
+                </li>
+            </ol>
+        </p>
+        <p>
+            <span class="item">当日止盈金额：</span>设置1000说明这个方式组赢到1000自动停止不投注。
+            <br>
+            <span class="item">当日止损金额：</span>设置1000说明这个方式组输到1000自动停止不投注。
+        </p>
+    </div>
+</script>
+
+
+
+
+
+<script type="text/html" id="tpl_common">
+    <input type="hidden" name="SettingId" value="{{Data.SettingId}}" />
+    <div class="mt5">
+        自定义方式名称：<input type="text" placeholder="默认使用&quot;方式+序号&quot;总长度不超過16中英数符号,不允许特殊符号" name="SettingName" style="width:400px;" value="{{Data.SettingName}}" maxlength="16">
+    </div>
+
+    <div class="mt5">
+        <span class="red">*</span>金额模式：
+        <label class="mr20"><input type="radio" name="MoneyMode" {{if !Data.MoneyMode || Data.MoneyMode == 0}} checked{{/if}} value="0">固定投注</label>
+        <label class="lb_bet_double {{if Param.type == 3 && Data.LengthType == 1}}hide{{/if}}"><input type="radio" class="bet_double" {{if Data.MoneyMode == 1 || Data.MoneyMode == 2}} checked{{/if}}>翻倍投注</label>
+
+        <div class="mt5 double_type {{if !Data.MoneyMode || Data.MoneyMode == 0}}hide{{/if}}">
+            <span class="red">*</span>翻倍方式：
+            <label class="mr20"><input type="radio" name="MoneyMode" value="1" {{if Data.MoneyMode == 1}} checked{{/if}} />中翻倍</label>
+            <label><input type="radio" name="MoneyMode" value="2" {{if Data.MoneyMode == 2}} checked{{/if}} />不中翻倍</label>
+        </div>
+
+        <div class="mt5 after_double {{if !Data.MoneyMode || Data.MoneyMode == 0}}hide{{/if}}">
+            若翻倍后<span class="txt_status red">{{if Data.MoneyMode==2}}中{{else}}不中{{/if}}</span>，之后的投注金额：
+            <label class="mr20"><input type="radio" name="MoneyReturnMode" value="1" {{if Data.MoneyReturnMode != -1}} checked{{/if}} />回到第一个金额</label>
+            <label><input type="radio" name="MoneyReturnMode" value="-1" {{if Data.MoneyReturnMode == -1}} checked{{/if}} />退回上一个金额</label>
+        </div>
+    </div>
+
+    <div class="mt5">
+        <span class="red">*</span>投注金额： <br>
+        <div>
+            <textarea name="MoneyBetList" cols="60" rows="2" required betmoney="{{if !Data.MoneyMode || Data.MoneyMode == 0}}1{{else}}true{{/if}}" placeholder="输入多个金额用&quot;英文逗号&quot;隔开，最多20个金额，达到最后一个时再翻取最后一个。">{{Data.MoneyBetList}}</textarea>
+            <span class="red vt inlineblock bold ml10">输入金额最小不能小于单注，最大不<br />能大于单场</span>
+        </div>
+
+    </div>
+
+    <div class="mt5">
+        当日止盈金额：<input type="text" name="MaxWinMoney" min=0 digits="true" value="{{Data.MaxWinMoney}}" placeholder="可填可不填">
+    </div>
+
+    <div class="mt5">
+        当日止损金额：<input type="text" name="MaxLoseMoney" min=0 digits="true" value="{{Data.MaxLoseMoney}}" placeholder="可填可不填">
+    </div>
+    <div class="red vt bold mt5 tc">注意:修改任何资料，请先停止方案。</div>
+    <div class="ft tc">
+        <input type="submit" value="确认" class="btn">
+        <input type="button" value="取消" class="btn fn-back">
+    </div>
+</script>
+
+
+
+
+            <script type="text/javascript" src="/g/Scripts/app.js?v=260930162422Ly1?v=260930162422Ly1"></script>
+
+
+            <script type="text/javascript" src="/g/Scripts/module.js?v=260930162422Ly1"></script>
+
+</body>
+</html>

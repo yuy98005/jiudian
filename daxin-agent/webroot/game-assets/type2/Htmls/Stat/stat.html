@@ -1,0 +1,317 @@
+<div class="module m5">
+    <div name="module" id="liability" class="monitor mt5" use="Stat/stat">
+        <div class="monitor-hd {{if Data.PeriodId == 0}}hide{{/if}}">
+            <div id="bd_periodinfo">
+                #include Stat/periodinfo
+            </div>
+            <div class="subnav mt5">
+                <a class="item {{if Param.link == 1}}on{{/if}}" href="javascript:;" data-href="#!stat?link=1&marketTypeIds=1011">
+                    1~5单码
+                    <br> <span class="summoney">{{Data.SumMoney[0] | format_mathround}}</span>
+                </a>
+                <a class="item {{if Param.link == 2}}on{{/if}}" href="javascript:;" data-href="#!stat?link=2&marketTypeIds=1012,1013">
+                    两面盘
+                    <br> <span class="summoney">{{Data.SumMoney[1] | format_mathround}}</span>
+                </a>
+                <a class="item {{if Param.link == 3}}on{{/if}}" href="javascript:;" data-href="#!stat?link=3&marketTypeIds=1014">
+                    龙虎
+                    <br> <span class="summoney">{{Data.SumMoney[2] | format_mathround}}</span>
+                </a>
+                <a class="item {{if Param.link == 4}}on{{/if}}" href="javascript:;" data-href="#!stat?link=4&marketTypeIds=1125">
+                    前三
+                    <br> <span class="summoney">{{Data.SumMoney[3] | format_mathround}}</span>
+                </a>
+                <a class="item {{if Param.link == 5}}on{{/if}}" href="javascript:;" data-href="#!stat?link=5&marketTypeIds=1135">
+                    中三
+                    <br> <span class="summoney">{{Data.SumMoney[4] | format_mathround}}</span>
+                </a>
+                <a class="item {{if Param.link == 6}}on{{/if}}" href="javascript:;" data-href="#!stat?link=6&marketTypeIds=1145">
+                    后三
+                    <br> <span class="summoney">{{Data.SumMoney[5] | format_mathround}}</span>
+                </a>
+                <!--<a class="item {{if Param.link == 8}}on{{/if}}" href="javascript:;" data-href="#!stat?link=8&marketTypeIds=1001">
+                    总和特码
+                    <br> <span class="summoney">{{Data.SumMoney[6] | format_mathround}}</span>
+                </a>
+                <a class="item {{if Param.link == 9}}on{{/if}}" href="javascript:;" data-href="#!stat?link=9&marketTypeIds=1800">
+                    色波
+                    <br> <span class="summoney">{{Data.SumMoney[7] | format_mathround}}</span>
+                </a>
+                <a class="item {{if Param.link == 10}}on{{/if}}" href="javascript:;" data-href="#!stat?link=10&marketTypeIds=1810">
+                    四季
+                    <br> <span class="summoney">{{Data.SumMoney[8] | format_mathround}}</span>
+                </a>
+                <a class="item {{if Param.link == 11}}on{{/if}}" href="javascript:;" data-href="#!stat?link=11&marketTypeIds=1820">
+                    五行
+                    <br> <span class="summoney">{{Data.SumMoney[9] | format_mathround}}</span>
+                </a>
+                <a class="item {{if Param.link == 12}}on{{/if}}" href="javascript:;" data-href="#!stat?link=12&marketTypeIds=1110">
+                    比大小
+                    <br> <span class="summoney">{{Data.SumMoney[10] | format_mathround}}</span>
+                </a>-->
+            </div>
+            <div class="control">
+                <div class="fl">
+                    <form autocomplete="off">
+                        {{if Level === -1}}
+                            <input type="button" value="补仓明细" class="btn fn-sell-detail" />
+                        {{/if}}
+                        <a href="javascript:;" class="liability-refresh fn-refresh">
+                            <i class="ico-refresh"></i>
+                            刷新 <span id="second"></span>
+                        </a>
+                        <select id="sel_timespan">
+                            <option value="-1">不刷新</option>
+                            <option value="10">10</option>
+                            <option value="30">30</option>
+                            <option value="60">60</option>
+                            <option value="90">90</option>
+                        </select>
+                        <span id="bd_package_handicap_info">
+                            #template tpl_package_handicap_info
+                            <script type="text/html" id="tpl_package_handicap_info">
+                                <select name="handicapId">
+                                    {{each Data.HandicapIds as item}}
+                                    <option value="{{item}}">{{item | format_handicap_name}}盘</option>
+                                    {{/each}}
+                                </select>
+                            </script>
+                        </span>
+                        {{if !Data.IsReadOnly}}
+                        <select id="odds_step">
+                            <option value="0.0001">0.0001</option>
+                            <option value="0.0002">0.0002</option>
+                            <option value="0.0003">0.0003</option>
+                            <option value="0.0005">0.0005</option>
+                            <option value="0.001">0.001</option>
+                            <option value="0.002">0.002</option>
+                            <option value="0.003">0.003</option>
+                            <option value="0.005">0.005</option>
+                            <option value="0.01">0.01</option>
+                            <option value="0.02">0.02</option>
+                            <option value="0.03">0.03</option>
+                            <option value="0.05">0.05</option>
+                            <option value="0.1">0.1</option>
+                            <option value="0.2">0.2</option>
+                            <option value="0.3">0.3</option>
+                            <option value="0.5">0.5</option>
+                            <option value="1">1</option>
+                            <option value="2">2</option>
+                            <option value="3">3</option>
+                            <option value="5">5</option>
+                        </select>
+                        {{/if}}
+
+                         {{if Param.link == 1 || Param.link == 2}}
+                            <label>
+                                <input type="radio" name="marketTypeIds" value="{{if Param.link == 1}}1011{{else}}1012,1013{{/if}}" checked>第一球
+                            </label>
+                            <label>
+                                <input type="radio" name="marketTypeIds" value="{{if Param.link == 1}}1021{{else}}1022,1023{{/if}}">第二球
+                            </label>
+                            <label>
+                                <input type="radio" name="marketTypeIds" value="{{if Param.link == 1}}1031{{else}}1032,1033{{/if}}">第三球
+                            </label>
+                            <label>
+                                <input type="radio" name="marketTypeIds" value="{{if Param.link == 1}}1041{{else}}1042,1043{{/if}}">第四球
+                            </label>
+                            <label>
+                                <input type="radio" name="marketTypeIds" value="{{if Param.link == 1}}1051{{else}}1052,1053{{/if}}">第五球
+                            </label>
+                            {{if Param.link == 2}}
+                            <label>
+                                <input type="radio" name="marketTypeIds" value="1002,1003">总和大小
+                            </label>
+                            {{/if}}
+                        {{else if Param.link == 12}}
+                            <label>
+                                <input type="radio" name="marketTypeIds" value="1110" checked>一比一
+                            </label>
+                            <label>
+                                <input type="radio" name="marketTypeIds" value="1120">一比二
+                            </label>
+                            <label>
+                                <input type="radio" name="marketTypeIds" value="1130">一比三
+                            </label>
+                            <label>
+                                <input type="radio" name="marketTypeIds" value="1140">一比四
+                            </label>
+                        {{else}}
+                            <input type="hidden" name="marketTypeIds" value="{{Param.marketTypeIds}}" />
+                        {{/if}}
+
+                        {{if Data.ProxyList && Data.ProxyList.length != 0}}
+                        <span class="ml20" id="bd_company_list">
+                            #template tpl_company_list
+                            <script type="text/html" id="tpl_company_list">
+                                选择{{if Level == 0}}公司{{else}}一级代理{{/if}}
+                                <select name="subCompanyId" id="subCompanyId">
+                                    <option value="0">{{if Level == 0}}总控{{else}}公司{{/if}}后台</option>
+                                    {{each Data.ProxyList as item}}
+                                        <option value="{{item.Key}}" {{if Param.subCompanyId == item.Key}} selected{{/if}}>{{item.Value}}</option>
+                                    {{/each}}
+                                </select>
+                            </script>
+                        </span>
+                        {{/if}}
+                    </form>
+                </div>
+                <div class="clearfix"></div>
+            </div>
+        </div>
+
+        {{if Data.PeriodNo == 0}}
+        暂无赛事!
+        {{else}}
+        <div class="monitor-bd">
+            <div class="bd mt5">
+                <table cellspacing="0" cellpadding="0" width="100%">
+                    <tr>
+                        <td class="vt">
+                            <table class="t-1">
+                                <thead>
+                                    <tr class="bg1">
+                                        <th>序号</th>
+                                        <th>投注选项</th>
+                                        <th>注数</th>
+                                        <th>下注金额</th>
+                                        <th>占成</th>
+                                        <th>退水</th>
+                                        <th>彩金</th>
+                                        <th>平均赔率</th>
+                                        <th>预计盈亏</th>
+                                        {{if Data.IsOpenSellCompanyFunction && Level === 1}}
+                                            <th>补仓</th>
+                                        {{/if}}
+                                        <th>赔率</th>
+                                        <!--{{if Data.IsOpenSellCompanyFunction && Level === 0}}
+                                            {{each Data.SellCompanyNames as item}}
+                                                <th>{{item}}</th>
+                                            {{/each}}
+                                        {{/if}}-->
+                                    </tr>
+                                </thead>
+                                <tbody id="bd_stat_body">
+                                    #template tpl_list
+                                </tbody>
+                            </table>
+                        </td>
+
+                        <td width="155" valign="top" id="bd_doubledragondata">
+                            {{if Param.link < 8}}
+                                #template tpl_doubledragondata
+                            {{else}}
+                                #template tpl_fantandata
+                            {{/if}}
+                            <script type="text/html" id="tpl_doubledragondata">
+                                <div class="ml5 static-data">
+                                    <div class="static-header double-dragon-header">两面长龙排行</div>
+                                    <table class="t-1">
+                                        <tbody>
+                                            {{if !Data.DoubleDragon || !Data.DoubleDragon.length}}
+                                            <tr>
+                                                <td colspan="3">暂无数据!</td>
+                                            </tr>
+                                            {{else}}
+                                            {{each Data.DoubleDragon as item}}
+                                            <tr>
+                                                <td class="bg-blue blue no-border-right">{{item.BetNo | format_prename}}</td>
+                                                <td class="bg-blue blue no-border-left">{{item.BetNo | format_sufname}}</td>
+                                                <td class="bg-pink red">{{item.CountNo}}期</td>
+                                            </tr>
+                                            {{/each}}
+                                            {{/if}}
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </script>
+                            <script type="text/html" id="tpl_fantandata">
+                                <div class="static-data ml5">
+                                    <div class="static-header double-dragon-header">走势图</div>
+                                    <table class="t-1">
+                                        <tbody>
+                                            {{if !Data.RecentDrawResult || !Data.RecentDrawResult.length}}
+                                            <tr>
+                                                <td colspan="5">暂无数据!</td>
+                                            </tr>
+                                            {{else}}
+                                            {{each Data.RecentDrawResult as item}}
+                                            <tr>
+                                                <td class="bg-pink red no-border-right">{{item.SumValue}}</td>
+                                                <td class="bg-siji blue">{{item.SiJi}}</td>
+                                                <td class="bg-wuxing blue no-border-left">{{item.WuXing}}</td>
+                                            </tr>
+                                            {{/each}}
+                                            {{/if}}
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </script>
+                        </td>
+                    </tr>
+                </table>
+            </div>
+        </div>
+        {{/if}}
+    </div>
+</div>
+
+
+<script type="text/html" id="tpl_list">
+    {{if !Data.Datas || !Data.Datas.length}}
+    <tr>
+        <td colspan="{{11 + (Data.IsOpenSellCompanyFunction && Data.SellCompanyNames ? Data.SellCompanyNames.length : 0)}}">暂无数据!</td>
+    </tr>
+    {{else}}
+    {{each Data.Datas as item i}}
+    <tr id="{{item.BetNo}}" class="betnos" oddsValue="{{item.Odds}}" betchildids="{{item.CompareNumber}}">
+        <td>
+            {{item.SerialNumber}}
+        </td>
+        <td>
+            <a href="javascript:;" class="fn-view">
+                {{item.BetNoFullName}}
+            </a>
+        </td>
+        <td>{{item.BetCount | format_thousands}}</td>
+        <td>{{item.BetMoney | format_mathround}}</td>
+        <td class="{{if item.RiskMoney < 0}}red{{/if}}">{{item.RiskMoney | format_mathround}}</td>
+        <td class="{{if item.WaterMoney < 0}}red{{/if}}">{{item.WaterMoney | format_mathround}}</td>
+        <td class="{{if item.ProfitMoney < 0}}red{{/if}}">{{item.ProfitMoney | format_mathround}}</td>
+        <td>{{item.AvgOdds | format_mathround:4}}</td>
+        <td class="{{if item.PreProfitMoney < 0}}red{{/if}}">
+            {{if  Level < 2}}
+                {{item.PreProfitMoney | format_mathround}}
+            {{else}}
+                <a href="javascript:;" class="fn-sell {{if item.PreProfitMoney < 0}}red{{/if}}">{{item.PreProfitMoney | format_mathround}}</a>
+            {{/if}}
+        </td>
+        {{if Data.IsOpenSellCompanyFunction && Level === 1}}
+        <td class="{{if item.AllSellMoney}}red{{/if}}">
+            <a href="javascript:;" class="fn-sell {{if Param.subCompanyId && Param.subCompanyId != 0}}disabled{{/if}}">{{item.AllSellMoney | format_mathround:4}}</a>
+        </td>
+        {{/if}}
+        <td betno="{{item.BetNo}}">
+            {{if !Data.IsReadOnly}}
+                <a href="javascript:void(0)" class="ico ico-oddsup fn-itemodds" name="1"></a>
+                <a href="javascript:void(0)" class="ico ico-oddsdown fn-itemodds" name="0"></a>
+                <span class="Odds">{{item.Odds | format_mathround:4}}</span>
+            {{else}}
+                {{item.Odds | format_mathround:4}}
+            {{/if}}
+        </td>
+        <!--{{if Data.IsOpenSellCompanyFunction && Level === 0}}
+            {{each item.SellCompanyOdds as odds}}
+                <td>
+                    {{if odds == 0}}
+                    --
+                    {{else}}
+                    {{odds | format_mathround:4}}
+                    {{/if}}
+                </td>
+            {{/each}}
+        {{/if}}-->
+    </tr>
+    {{/each}}
+    {{/if}}
+</script>

@@ -1,0 +1,21 @@
+# 本地证据包和原始抓取快照：体积大，且可能含浏览器会话/敏感请求细节。
+capture-evidence/
+*/capture/
+mirror-grab/capture/
+
+# 本地 Devin 会话配置、账号/权限技能和本机状态。
+.devin/
+
+# 本地开发密钥。首次安装用 tools/ensure_local_rsa_key.py 重新生成。
+shared/local_rsa_private.pem
+shared/local_rsa_public.hex
+
+# Python 缓存和测试临时状态。
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# Go/系统临时产物。
+*.test
+*.log
+.DS_Store

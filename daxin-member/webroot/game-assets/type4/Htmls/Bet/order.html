@@ -1,0 +1,157 @@
+<div name="module" id="order" class="order"  use="Bet/order">
+    <form autocomplete="off">
+        {{if Param[0].Quick}}
+        <div class="tc" style="padding:18px 0">
+            {{each Param as item}}
+            <span class="blue">{{item.BetNo | format_name_by_betno}}</span> @
+            <span class="red2 bold" id="odds_{{item.BetNo}}">{{item.Odds}}</span> x
+            <span class="inlineblock">
+                <input type="text" class="w70 item-betmoney" name="{{item.BetNo}}" required positivedigits="true" autofocus />
+            </span>
+            {{/each}}
+        </div>
+        {{else}}
+        <div class="wrapper">
+            {{if !Param[0].BetMoney}}
+            <div class="tc mb10 quick-set-money">
+                快速设定金额：<span class="inlineblock"><input type="text" class="w90 fn-quick-set-money item-betmoney"></span>
+            </div>
+            {{/if}}
+            <div class="hd">
+                <table class="t-1">
+                    <colgroup>
+                        <col width="140" />
+                        <col width="100" />
+                        <col />
+                    </colgroup>
+                    <thead>
+                        <tr class="bg1">
+                            <td>明细</td>
+                            <td>赔率</td>
+                            <td>下注金额</td>
+                        </tr>
+                    </thead>
+                </table>
+            </div>
+            <div class="bd">
+                <div class="module">
+                    <table class="t-1">
+                        <colgroup>
+                            <col width="140" />
+                            <col width="100" />
+                            <col />
+                        </colgroup>
+                        {{each Param as item i}}
+                        {{if item.SubIds}}
+                        <tr>
+                            <td>{{item.BetNo | format_prename}}</td>
+                            <td class="odds" id="odds_{{item.BetNo}}">{{item.Odds}}</td>
+                            <td>
+                                {{item.BetMoney | format_thousands}}
+                            </td>
+                        </tr>
+                        <tr>
+                            <td colspan="3">
+                                号码：{{item.SubIds}}
+                            </td>
+                        </tr>
+                        {{else if item.GuoGuan}}
+                        <tr>
+                            <td>{{item.BetNo | format_sufname}}</td>
+                            <td class="odds" id="odds_{{item.BetNo}}">{{item.Odds}}</td>
+                            <td>
+                                {{item.BetMoney | format_thousands}}
+                            </td>
+                        </tr>
+                        <tr>
+                            <td colspan="3">
+                                号码：总和 {{ item.GuoGuan | format_guoguan_order_name}}
+                            </td>
+                        </tr>
+                        {{else if item.Compare}}
+                        <tr>
+                            <td>{{item.BetNo | format_sufname}} {{ item.Compare.replace(/:/g,',')}}</td>
+                            <td class="odds" id="odds_{{item.BetNo}}">{{item.Odds}}</td>
+                            <td>
+                                {{item.BetMoney | format_thousands}}
+                            </td>
+                        </tr>
+                        {{else if item.BetOptions}}
+                        <tr>
+                            <td>{{item.BetNo | format_sufname}} {{ item.BetOptions}}</td>
+                            <td class="odds" id="odds_{{item.BetNo}}">{{item.Odds}}</td>
+                            <td>
+                                <div class="betmoney">
+                                    <span class="x" name="{{item.BetNo}}"></span>
+                                    {{if item.BetMoney}}
+                                    {{item.BetMoney | format_thousands}}
+                                    {{else}}
+                                    {{if item.Paused}}
+                                    <span class="deepblue">已停押</span>
+                                    {{else}}
+                                    <input type="text" class="w60" name="{{item.BetNo}}" required positivedigits="true" />
+                                    {{/if}}
+                                    {{/if}}
+
+                                </div>
+                            </td>
+                        </tr>
+                        {{else}}
+
+                        <tr>
+                            <td>
+                                {{item.BetNo | format_name_by_betno}}
+                                {{if item.OddsExtend}}
+                                    <br />开两骰<br />开叄骰
+                                {{/if}}
+                            </td>
+                            <td class="odds {{if item.Status == 2}}flag-oddschange{{/if}}" id="odds_{{item.BetNo}}">{{item.Odds}}
+                                {{if item.OddsExtend}}
+                                    <br />{{item.OddsExtend[0]}}<br />{{item.OddsExtend[1]}}
+                                {{/if}}
+                            </td>
+                            <td>
+                                <div class="betmoney">
+                                    <span class="x" name="{{item.BetNo}}"></span>
+                                    {{if item.BetMoney}}
+                                    {{item.BetMoney | format_thousands}}
+                                    {{else}}
+                                    {{if item.Paused}}
+                                    <span class="deepblue">已停押</span>
+                                    {{else}}
+                                    <input type="text" class="w60" name="{{item.BetNo}}" required positivedigits="true" />
+                                    {{/if}}
+                                    {{/if}}
+
+                                </div>
+                            </td>
+                        </tr>
+                        {{/if}}
+                        {{/each}}
+                    </table>
+                </div>
+            </div>
+            <div class="ft">
+                <table class="t-1">
+                    <colgroup>
+                        <col width="140" />
+                        <col />
+                    </colgroup>
+                    <tr>
+                        <td>
+                            注数：<span id="betcount">{{Param.BetCount | format_thousands}}</span>
+                        </td>
+                        <td colspan="2">
+                            总金额：<span id="totalmoney">{{Param.BetCount * Param.BetMoney | format_thousands}}</span>
+                        </td>
+                    </tr>
+                </table>
+            </div>
+        </div>
+        {{/if}}
+        <div class="form-ft">
+            <input type="submit" value="确认" class="btn" id="btn_submit" {{if !Param[0].Quick}} autofocus{{/if}}>
+            <input type="button" value="取消" class="btn fn-close">
+        </div>
+    </form>
+</div>

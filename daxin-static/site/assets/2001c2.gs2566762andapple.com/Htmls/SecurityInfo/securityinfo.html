@@ -1,0 +1,68 @@
+﻿<div class="module mh5 mt5">
+    <div id="securityinfo" name="module" class="securityinfo" use="SecurityInfo/security_info">
+        <div class="caption">
+            {{Data.MemberLevel | format_level_name}} {{Data.Nickname}}
+        </div>
+        <table class="t-1 tc mt5">
+            <thead>
+                <tr class="bg1">
+                    <th colspan="8">基本信息</th>
+                </tr>
+            </thead>
+            <tbody>
+                #template tpl_info
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<script type="text/html" id="tpl_info">
+    <tr>
+        <th width="12.5%" class="name">绑订 IP</th>
+        <td width="12.5%"><input type="button" class="btn fn-ip-bind-unbind" value="绑订 / 解绑" /></td>
+        <th width="12.5%" class="name">谷歌验证</th>
+        <td width="12.5%">
+            {{if Data.IsBindingOtp == true}}
+            <span>启用</span>
+            {{else}}
+            <input type="button" class="btn fn-otp-bind" value="开启验证" />
+            {{/if}}
+        </td>
+    </tr>
+</script>
+
+<script type="test/html" id="tpl_ip_bind_unbind">
+    <div name="module" id="ip_bind_unbind" use="SecurityInfo/security_info">
+        <form autocomplete="off">
+            <div class="wrapper">
+                <table class="t-1 tc mt2">
+                    <thead>
+                        <tr class="bg1">
+                            <th width="70%">IP</th>
+                            <th width="30%">操作</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {{each [0,1,2] as i}}
+                        <tr>
+                            <td>
+                                {{if Data.BindIp[i]}}
+                                <div class="binding-ip">{{Data.BindIp[i]}}</div>
+                                {{else}}
+                                <input type="text" name="ip{{i}}" value="" class="binding-ip w170" />
+                                {{/if}}
+                            </td>
+                            <td>
+                                <a href="javascript:void(0)" data-input="ip{{i}}" data-ip="{{Data.BindIp[i]}}" class="fn-delete-bind-ip">删除</a>
+                            </td>
+                        </tr>
+                        {{/each}}
+                    </tbody>
+                </table>
+            </div>
+            <div class="tc mt10 mb10">
+                <input type="submit" value="确认" autofocus>
+            </div>
+        </form>
+    </div>
+</script>

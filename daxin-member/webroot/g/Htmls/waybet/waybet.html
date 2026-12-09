@@ -1,0 +1,118 @@
+<div class="module">
+    <div name="module" id="waybet" class="waybet" use="Waybet/waybet">
+        <div class="game_list mt10" id="game_list">
+            <span class="item {{if Param.gameid == ""}}active{{/if}}">全部</span>
+            {{each ENABLE_GAMES as item}}
+            {{if item.GameType < 5 || item.GameId == 2402}}
+            <span id="{{item.GameId}}" class="item {{if Param.gameid == item.GameId}}active{{/if}}">{{item.GameName}}</span>
+            {{/if}}
+            {{/each}}
+        </div>
+        <div class="hd mt5">
+            <a href="#!waybet.add?index={{Data.Settings.length + 1}}" class="btn mr20 fn-add">添加方案</a>
+            <a href="javascript:;" class="btn fn-status" type="batch" name="0">批量启动</a>
+            <a href="javascript:;" class="btn fn-status" type="batch" name="1">批量停止</a>
+            <a href="javascript:;" class="btn fn-remove" type="batch">批量删除</a>
+            <span class="red ml20 f14">(方式投一旦启用，会员帐号登出后，方式投会继续运行，除非止盈止损或者手动设置才会停止运行)</span>
+        </div>
+
+        <div class="bd mt5" id="tbody">
+            #template tpl_list
+        </div>
+    </div>
+</div>
+
+<script type="text/html" id="tpl_detail">
+    <div style="height:500px; overflow:auto; padding:10px">
+        <table class="t-1 tc" style="width:600px">
+            <thead>
+                <tr class="bg1">
+                    <td>投注位置</td>
+                    <td>投注内容</td>
+                </tr>
+            </thead>
+            <tbody class="fn-hover">
+                {{each Data as item}}
+                <tr>
+                    <td>{{item.Position}}</td>
+                    <td>{{item.Content}}</td>
+                </tr>
+                {{/each}}
+            </tbody>
+        </table>
+    </div>
+</script>
+
+<script type="text/html" id="tpl_list">
+    <table class="t-1 tc">
+        <thead>
+            <tr class="bg1">
+                <td>
+                    <label>
+                        <input type="checkbox" class="checkall" />全选
+                    </label>
+                </td>
+                <td>序号</td>
+                {{if !Param.gameid}}
+                    <td>游戏</td>
+                {{/if}}
+                <td>方案名称</td>
+                <td>方式</td>
+                <td>投注金额</td>
+                <td>止损金额</td>
+                <td>止盈金额</td>
+                <td>今日盈亏</td>
+                <td>操作</td>
+            </tr>
+        </thead>
+        <tbody class="fn-hover">
+
+            {{if  !Data || !Data.Settings.length}}
+            <tr>
+                <td colspan="20">暂无数据!</td>
+            </tr>
+            {{else}}
+            {{each Data.Settings as item i}}
+            <tr id="{{item.SettingId}}" gameid="{{item.GameId}}">
+                <!--全选-->
+                <td><input type="checkbox" value="{{item.SettingId}}" name="{{item.GameId}}" /></td>
+
+                <!--序号-->
+                <td>{{i + 1}}</td>
+                <!--游戏-->
+                {{if !Param.gameid}}
+                    <td>{{item.GameName}}</td>
+                {{/if}}
+                <!--方案名称-->
+                <td>{{item.SettingName || item.WayBetName}}</td>
+
+                <!--方式-->
+                <td>{{item.WayBetName}}</td>
+
+                <!--投注金额-->
+                <td>{{item.BetMoney}}</td>
+
+                <!--止损金额-->
+                <td>{{item.MaxLoseMoney | format_thousands}}</td>
+
+                <!--止盈金额-->
+                <td>{{item.MaxWinMoney | format_thousands}}</td>
+
+                <!--今日盈亏-->
+                <td>{{#item.TodayProfitMoney | format_value_green}}</td>
+
+                <!--操作-->
+                <td class="format-control-waybet">
+                    <a href="javascript:;" class="fn-view" name="{{i}}">详情</a>
+                    {{if Param.gameid}}
+                    <a href="#!waybet.add|{{Data.EditAction[item.WayBetId]}}?Id={{item.SettingId}}&type={{item.WayBetId}}&index={{i+1}}">| 修改 |</a>
+                    <a href="javascript:;" class="fn-remove">删除</a>
+                    {{/if}}
+                    <a href="javascript:;" class="fn-status {{if item.IsEnabled == 0}}waybeton{{else}} waybetoff{{/if}}" name="{{item.IsEnabled ? '1' : '0'}}"></a>
+                </td>
+            </tr>
+            {{/each}}
+            {{/if}}
+        </tbody>
+    </table>
+</script>

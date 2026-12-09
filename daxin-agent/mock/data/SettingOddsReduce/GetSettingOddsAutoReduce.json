@@ -1,0 +1,340 @@
+{
+ "Status": 1,
+ "Data": {
+  "TypeDatas": [
+   {
+    "TypeId": 1,
+    "StatusRate": {
+     "SettingStatus": 1,
+     "RelativeDropMultiple": 0
+    },
+    "Details": [
+     {
+      "TypeId": 1,
+      "NumOfPeriod": 1,
+      "MissOutOddsReduce": 0,
+      "RepeatOddsReduce": 0
+     },
+     {
+      "TypeId": 1,
+      "NumOfPeriod": 2,
+      "MissOutOddsReduce": 0,
+      "RepeatOddsReduce": 0
+     },
+     {
+      "TypeId": 1,
+      "NumOfPeriod": 3,
+      "MissOutOddsReduce": 0,
+      "RepeatOddsReduce": 0
+     },
+     {
+      "TypeId": 1,
+      "NumOfPeriod": 4,
+      "MissOutOddsReduce": 0,
+      "RepeatOddsReduce": 0
+     },
+     {
+      "TypeId": 1,
+      "NumOfPeriod": 5,
+      "MissOutOddsReduce": 0,
+      "RepeatOddsReduce": 0
+     },
+     {
+      "TypeId": 1,
+      "NumOfPeriod": 6,
+      "MissOutOddsReduce": 0,
+      "RepeatOddsReduce": 0
+     },
+     {
+      "TypeId": 1,
+      "NumOfPeriod": 7,
+      "MissOutOddsReduce": 0,
+      "RepeatOddsReduce": 0
+     },
+     {
+      "TypeId": 1,
+      "NumOfPeriod": 8,
+      "MissOutOddsReduce": 0,
+      "RepeatOddsReduce": 0
+     },
+     {
+      "TypeId": 1,
+      "NumOfPeriod": 9,
+      "MissOutOddsReduce": 0,
+      "RepeatOddsReduce": 0
+     },
+     {
+      "TypeId": 1,
+      "NumOfPeriod": 10,
+      "MissOutOddsReduce": 0,
+      "RepeatOddsReduce": 0
+     },
+     {
+      "TypeId": 1,
+      "NumOfPeriod": 11,
+      "MissOutOddsReduce": 0,
+      "RepeatOddsReduce": 0
+     },
+     {
+      "TypeId": 1,
+      "NumOfPeriod": 12,
+      "MissOutOddsReduce": 0,
+      "RepeatOddsReduce": 0
+     },
+     {
+      "TypeId": 1,
+      "NumOfPeriod": 13,
+      "MissOutOddsReduce": 0,
+      "RepeatOddsReduce": 0
+     },
+     {
+      "TypeId": 1,
+      "NumOfPeriod": 14,
+      "MissOutOddsReduce": 0,
+      "RepeatOddsReduce": 0
+     },
+     {
+      "TypeId": 1,
+      "NumOfPeriod": 15,
+      "MissOutOddsReduce": 0,
+      "RepeatOddsReduce": 0
+     },
+     {
+      "TypeId": 1,
+      "NumOfPeriod": 16,
+      "MissOutOddsReduce": 0,
+      "RepeatOddsReduce": 0
+     },
+     {
+      "TypeId": 1,
+      "NumOfPeriod": 17,
+      "MissOutOddsReduce": 0,
+      "RepeatOddsReduce": 0
+     },
+     {
+      "TypeId": 1,
+      "NumOfPeriod": 18,
+      "MissOutOddsReduce": 0,
+      "RepeatOddsReduce": 0
+     },
+     {
+      "TypeId": 1,
+      "NumOfPeriod": 19,
+      "MissOutOddsReduce": 0,
+      "RepeatOddsReduce": 0
+     },
+     {
+      "TypeId": 1,
+      "NumOfPeriod": 20,
+      "MissOutOddsReduce": 0,
+      "RepeatOddsReduce": 0
+     },
+     {
+      "TypeId": 1,
+      "NumOfPeriod": 21,
+      "MissOutOddsReduce": 0,
+      "RepeatOddsReduce": 0
+     },
+     {
+      "TypeId": 1,
+      "NumOfPeriod": 22,
+      "MissOutOddsReduce": 0,
+      "RepeatOddsReduce": 0
+     },
+     {
+      "TypeId": 1,
+      "NumOfPeriod": 23,
+      "MissOutOddsReduce": 0,
+      "RepeatOddsReduce": 0
+     },
+     {
+      "TypeId": 1,
+      "NumOfPeriod": 24,
+      "MissOutOddsReduce": 0,
+      "RepeatOddsReduce": 0
+     },
+     {
+      "TypeId": 1,
+      "NumOfPeriod": 25,
+      "MissOutOddsReduce": 0,
+      "RepeatOddsReduce": 0
+     }
+    ]
+   },
+   {
+    "TypeId": 2,
+    "StatusRate": {
+     "SettingStatus": 1,
+     "RelativeDropMultiple": 0
+    },
+    "Details": [
+     {
+      "TypeId": 2,
+      "NumOfPeriod": 1,
+      "MissOutOddsReduce": 0,
+      "RepeatOddsReduce": 0
+     },
+     {
+      "TypeId": 2,
+      "NumOfPeriod": 2,
+      "MissOutOddsReduce": 0,
+      "RepeatOddsReduce": 0
+     },
+     {
+      "TypeId": 2,
+      "NumOfPeriod": 3,
+      "MissOutOddsReduce": 0,
+      "RepeatOddsReduce": 0
+     },
+     {
+      "TypeId": 2,
+      "NumOfPeriod": 4,
+      "MissOutOddsReduce": 0,
+      "RepeatOddsReduce": 0
+     },
+     {
+      "TypeId": 2,
+      "NumOfPeriod": 5,
+      "MissOutOddsReduce": 0,
+      "RepeatOddsReduce": 0
+     },
+     {
+      "TypeId": 2,
+      "NumOfPeriod": 6,
+      "MissOutOddsReduce": 0,
+      "RepeatOddsReduce": 0
+     },
+     {
+      "TypeId": 2,
+      "NumOfPeriod": 7,
+      "MissOutOddsReduce": 0,
+      "RepeatOddsReduce": 0
+     },
+     {
+      "TypeId": 2,
+      "NumOfPeriod": 8,
+      "MissOutOddsReduce": 0,
+      "RepeatOddsReduce": 0
+     },
+     {
+      "TypeId": 2,
+      "NumOfPeriod": 9,
+      "MissOutOddsReduce": 0,
+      "RepeatOddsReduce": 0
+     },
+     {
+      "TypeId": 2,
+      "NumOfPeriod": 10,
+      "MissOutOddsReduce": 0,
+      "RepeatOddsReduce": 0
+     },
+     {
+      "TypeId": 2,
+      "NumOfPeriod": 11,
+      "MissOutOddsReduce": 0,
+      "RepeatOddsReduce": 0
+     },
+     {
+      "TypeId": 2,
+      "NumOfPeriod": 12,
+      "MissOutOddsReduce": 0,
+      "RepeatOddsReduce": 0
+     },
+     {
+      "TypeId": 2,
+      "NumOfPeriod": 13,
+      "MissOutOddsReduce": 0,
+      "RepeatOddsReduce": 0
+     },
+     {
+      "TypeId": 2,
+      "NumOfPeriod": 14,
+      "MissOutOddsReduce": 0,
+      "RepeatOddsReduce": 0
+     },
+     {
+      "TypeId": 2,
+      "NumOfPeriod": 15,
+      "MissOutOddsReduce": 0,
+      "RepeatOddsReduce": 0
+     },
+     {
+      "TypeId": 2,
+      "NumOfPeriod": 16,
+      "MissOutOddsReduce": 0,
+      "RepeatOddsReduce": 0
+     },
+     {
+      "TypeId": 2,
+      "NumOfPeriod": 17,
+      "MissOutOddsReduce": 0,
+      "RepeatOddsReduce": 0
+     },
+     {
+      "TypeId": 2,
+      "NumOfPeriod": 18,
+      "MissOutOddsReduce": 0,
+      "RepeatOddsReduce": 0
+     },
+     {
+      "TypeId": 2,
+      "NumOfPeriod": 19,
+      "MissOutOddsReduce": 0,
+      "RepeatOddsReduce": 0
+     },
+     {
+      "TypeId": 2,
+      "NumOfPeriod": 20,
+      "MissOutOddsReduce": 0,
+      "RepeatOddsReduce": 0
+     },
+     {
+      "TypeId": 2,
+      "NumOfPeriod": 21,
+      "MissOutOddsReduce": 0,
+      "RepeatOddsReduce": 0
+     },
+     {
+      "TypeId": 2,
+      "NumOfPeriod": 22,
+      "MissOutOddsReduce": 0,
+      "RepeatOddsReduce": 0
+     },
+     {
+      "TypeId": 2,
+      "NumOfPeriod": 23,
+      "MissOutOddsReduce": 0,
+      "RepeatOddsReduce": 0
+     },
+     {
+      "TypeId": 2,
+      "NumOfPeriod": 24,
+      "MissOutOddsReduce": 0,
+      "RepeatOddsReduce": 0
+     },
+     {
+      "TypeId": 2,
+      "NumOfPeriod": 25,
+      "MissOutOddsReduce": 0,
+      "RepeatOddsReduce": 0
+     }
+    ]
+   }
+  ],
+  "Main": [],
+  "Details": [],
+  "SettingOddsAutoReduce": [],
+  "SyncGameList": [
+   {
+    "GameId": 2002,
+    "GameName": "英国极速赛车",
+    "GameType": 1
+   },
+   {
+    "GameId": 2003,
+    "GameName": "英国飞艇",
+    "GameType": 1
+   }
+  ]
+ }
+}

@@ -1,0 +1,65 @@
+<div class="module m5">
+    <div name="module" id="add_operator" use="OperatorGroup/operatorgroup.edit">
+        <input type="button" value="返回" onclick="history.back()" />
+        <form autocomplete="off" fn="edit_info">
+            <input type="hidden" name="GroupId" value="{{Data.GroupId}}" />
+            <table class="t-1 mt10">
+                <thead>
+                    <tr class="bg1">
+                        <td colspan="2" id="title">{{if Data.GroupId}}修改{{else}}新增{{/if}}管理员组</td>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td class="name" width="100">名称</td>
+                        <td>
+                            <input tpye="text" name="GroupName" value="{{Data.GroupName}}" required maxlength="32" />
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="name">权限</td>
+                        <td id="bd_permission_common"></td>
+                    </tr>
+                    <tr>
+                        <td class="name">备注</td>
+                        <td>
+                            <textarea name="Remark" cols="50" rows="10">{{Data.Remark}}</textarea>
+                        </td>
+                    </tr>
+                    {{if Privileges.OperatorGroupUpdate}}
+                    <tr>
+                        <td></td>
+                        <td>
+                            <input type="submit" value="保存" class="btn" />
+                        </td>
+                    </tr>
+                    {{/if}}
+                </tbody>
+            </table>
+        </form>
+    </div>
+</div>
+
+<script type="text/html" id="tpl_list">
+    <div>
+        <a href="javascript:///" class="mr5 fn-check-all" type="{{Param.Type}}" name="1">全选</a>
+        <a href="javascript:///" class="fn-check-all" type="{{Param.Type}}" name="0">反选</a>
+    </div>
+    <table class="t-1 no-border mt10">
+        {{each Param.Data as item i}}
+        <tr class="bg2">
+            <td colspan="10">
+                {{item.name}}
+            </td>
+        </tr>
+        <tr>
+            {{each item.list as _item j}}
+            <td>
+                <label><input type="checkbox" name="PrivilegeId" value="{{_item.PrivilegeId}}" {{if _item.IsChecked}} checked="checked"{{/if}} />{{_item.Name}}</label>
+            </td>
+            {{/each}}
+        </tr>
+        {{/each}}
+    </table>
+</script>
+

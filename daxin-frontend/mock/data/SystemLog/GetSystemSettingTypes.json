@@ -1,0 +1,51 @@
+{
+ "Data": {
+  "List": [
+   {
+    "SystemSettingTypeId": 1,
+    "SystemSettingTypeName": "基本设定"
+   },
+   {
+    "SystemSettingTypeId": 2,
+    "SystemSettingTypeName": "独立控赔一级代理"
+   },
+   {
+    "SystemSettingTypeId": 3,
+    "SystemSettingTypeName": "水位设置"
+   },
+   {
+    "SystemSettingTypeId": 4,
+    "SystemSettingTypeName": "自动跳水设定"
+   },
+   {
+    "SystemSettingTypeId": 5,
+    "SystemSettingTypeName": "投注限制"
+   },
+   {
+    "SystemSettingTypeId": 6,
+    "SystemSettingTypeName": "自降赔率"
+   },
+   {
+    "SystemSettingTypeId": 7,
+    "SystemSettingTypeName": "一级代理设置"
+   },
+   {
+    "SystemSettingTypeId": 8,
+    "SystemSettingTypeName": "补货设定"
+   },
+   {
+    "SystemSettingTypeId": 10,
+    "SystemSettingTypeName": "杂项设定"
+   },
+   {
+    "SystemSettingTypeId": 13,
+    "SystemSettingTypeName": "外调公司补货"
+   },
+   {
+    "SystemSettingTypeId": 14,
+    "SystemSettingTypeName": "预警设置"
+   }
+  ]
+ },
+ "Status": 1
+}

@@ -1,0 +1,186 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""monitor 即时注单联动单元测试：会员注单应汇总到管理/代理 monitor 数据结构。"""
+import json
+import os
+import shutil
+import sys
+import unittest
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.join(ROOT, 'shared'))
+
+import daxin_test_isolation  # noqa: F401
+import sim  # noqa: E402
+
+
+class MonitorLinkageTest(unittest.TestCase):
+    def setUp(self):
+        self._files = {}
+        for fp in (sim.STATE_FILE, sim.BETS_FILE):
+            with open(fp, 'rb') as f:
+                self._files[fp] = f.read()
+        self._orig_period_info = sim.period_info
+        real_info = sim.period_info()
+        self.fake_info = dict(real_info)
+        self.fake_info.update({
+            'is_closed': False,
+            'close_cd': 100,
+            'draw_cd': 127,
+        })
+        sim.period_info = lambda ts=None, game_id=None: self.fake_info
+        sim._save_json(sim.STATE_FILE, {
+            'open': True, 'paused': False, 'balance': 100000.0,
+            'credit': 100000.0, 'adjust': {},
+        })
+        sim._save_json(sim.BETS_FILE, [])
+
+    def tearDown(self):
+        sim.period_info = self._orig_period_info
+        for fp, data in self._files.items():
+            tmp = fp + '.restoretmp'
+            with open(tmp, 'wb') as f:
+                f.write(data)
+            os.replace(tmp, fp)
+
+    def test_current_period_bets_drive_monitor_rows_and_totals(self):
+        visible_rows = sim.api_bet_data({}, {}, 2001)['Data']['OddsDatas']
+        odds_by_betno = {int(r['BetNo']): float(r['Odds']) for r in visible_rows}
+        result = sim.place_bet([
+            {'BetNo': 201201, 'BetNoFullName': '冠军 大', 'Odds': odds_by_betno[201201], 'BetMoney': 100},
+            {'BetNo': 201202, 'BetNoFullName': '冠军 小', 'Odds': odds_by_betno[201202], 'BetMoney': 25},
+            {'BetNo': 200103, 'BetNoFullName': '冠亚和 3', 'Odds': odds_by_betno[200103], 'BetMoney': 10},
+        ])
+        self.assertEqual(result['Status'], 1)
+
+        # 非当前期/已撤单数据不得进入 monitor 汇总。
+        bets = sim._bets()
+        bets.extend([
+            {'PeriodNo': self.fake_info['prev_no'], 'BetNo': 201201, 'BetMoney': 999, 'IsCancel': False},
+            {'PeriodNo': self.fake_info['period_no'], 'BetNo': 201201, 'BetMoney': 999, 'IsCancel': True},
+        ])
+        sim._save_json(sim.BETS_FILE, bets)
+
+        payload = sim.api_monitor_init({})
+        self.assertEqual(payload['Status'], 1)
+        main = payload['Data']['MainData']
+        rows = {int(r['BetNo']): r for r in main['OddsData']}
+
+        self.assertEqual(rows[201201]['TotalMoney'], 100)
+        self.assertEqual(rows[201202]['TotalMoney'], 25)
+        group_total = 125.0
+        self.assertAlmostEqual(rows[201201]['HoldMoney'], round(group_total - 100 * rows[201201]['Odds'], 2), places=2)
+        self.assertAlmostEqual(rows[201202]['HoldMoney'], round(group_total - 25 * rows[201202]['Odds'], 2), places=2)
+        self.assertEqual(rows[200103]['TotalMoney'], 10)
+
+        # 顶部四分类：冠亚和只计 2001-2003；两面盘和 1-5 都包含冠军两面。
+        self.assertEqual(main['SumMoney'][0], 10)
+        self.assertEqual(main['SumMoney'][1], 125)
+        self.assertEqual(main['SumMoney'][2], 125)
+        self.assertEqual(main['SumMoney'][3], 0)
+
+        stat = {int(r['MarketTypeId']): r['SumMoney'] for r in main['TotalStatData']}
+        self.assertEqual(stat[201], 125)
+        self.assertEqual(stat[2001], 10)
+        self.assertEqual(stat[2002], 0)
+
+    def test_cancelled_and_previous_period_bets_are_excluded(self):
+        sim._save_json(sim.BETS_FILE, [
+            {'PeriodNo': self.fake_info['period_no'], 'BetNo': 201201, 'BetMoney': 100, 'IsCancel': True},
+            {'PeriodNo': self.fake_info['prev_no'], 'BetNo': 201201, 'BetMoney': 100, 'IsCancel': False},
+        ])
+        main = sim.api_monitor_init({})['Data']['MainData']
+        row = next(r for r in main['OddsData'] if int(r['BetNo']) == 201201)
+        self.assertEqual(row['TotalMoney'], 0)
+        self.assertEqual(row['HoldMoney'], 0)
+        self.assertEqual(main['SumMoney'], [0, 0, 0, 0])
+
+
+class MonitorBetListSchemaTest(unittest.TestCase):
+    def test_getbetlist_static_mock_matches_betdetail_template_contract(self):
+        fp = os.path.join(ROOT, 'daxin-agent/mock/data/Monitor/GetBetList.json')
+        with open(fp, encoding='utf-8') as f:
+            payload = json.load(f)
+        self.assertEqual(payload['Status'], 1)
+        data = payload['Data']
+        # 真实站目前只有裸调“参数错误bl1”证据；正确上下文成功结构按真实模板契约推断。
+        for key in ('BetList', 'Condition', 'CurrentMemberLevel', 'TotalBetMoney', 'TotalHoldMoney'):
+            self.assertIn(key, data)
+        for key in ('RecordCount', 'PageCount', 'PageIndex', 'PageSize'):
+            self.assertIn(key, data['Condition'])
+        self.assertGreaterEqual(len(data['BetList']), 1)
+        row = data['BetList'][0]
+        for key in (
+            'BetId', 'HandicapName', 'BetNoFullName', 'BetTime', 'MemberAccount',
+            'BetMoney', 'Odds', 'ReturnWaterRate', 'HoldMoney', 'SellStatus', 'BetStatus',
+        ):
+            self.assertIn(key, row)
+        self.assertAlmostEqual(data['TotalBetMoney'], sum(float(r.get('BetMoney') or 0) for r in data['BetList']))
+        self.assertAlmostEqual(data['TotalHoldMoney'], sum(float(r.get('HoldMoney') or 0) for r in data['BetList']))
+
+    def test_getbetlist_requires_context_and_is_game_isolated(self):
+        old = {}
+        for fp in (sim.STATE_FILE, sim.BETS_FILE):
+            with open(fp, 'rb') as f:
+                old[fp] = f.read()
+        try:
+            cur_period = str(sim.period_info(game_id=2300)['period_no'])
+            sim._save_json(sim.BETS_FILE, [
+                {'BetId': 1, 'GameId': 2300, 'GameName': '英国快三', 'HandicapName': 'P1',
+                 'BetNo': 1300104, 'PeriodNo': cur_period,
+                 'BetNoFullName': '1301 66', 'BetTime': '2026-12-08 01:00:00', 'Account': 'm1',
+                 'BetMoney': 55, 'Odds': 153.3, 'ResultStatus': '输'},
+                {'BetId': 2, 'GameId': 2001, 'GameName': '英国赛车', 'HandicapName': 'P2',
+                 'BetNo': 201201, 'PeriodNo': cur_period,
+                 'BetNoFullName': '冠军 大', 'BetTime': '2026-12-08 01:01:00', 'Account': 'm2',
+                 'BetMoney': 10, 'Odds': 1.98, 'ResultStatus': '赢'},
+                # 同游戏但不同投注项：betNo 过滤必须把它排除。
+                {'BetId': 3, 'GameId': 2300, 'GameName': '英国快三', 'HandicapName': 'P1',
+                 'BetNo': 1300105, 'PeriodNo': cur_period,
+                 'BetNoFullName': '1301 其他', 'BetTime': '2026-12-08 01:02:00', 'Account': 'm1',
+                 'BetMoney': 33, 'Odds': 2.0, 'ResultStatus': '未结算'},
+                # 同投注项但非当前期：即时注单详情只看当前期。
+                {'BetId': 4, 'GameId': 2300, 'GameName': '英国快三', 'HandicapName': 'P0',
+                 'BetNo': 1300104, 'PeriodNo': '19990101001',
+                 'BetNoFullName': '1301 66', 'BetTime': '2026-12-07 01:00:00', 'Account': 'm1',
+                 'BetMoney': 77, 'Odds': 153.3, 'ResultStatus': '输'},
+            ])
+            bare = sim.api_monitor_bet_list({}, 2300)
+            self.assertEqual(bare, {'Status': 2, 'Data': '参数错误bl1'})
+            got = sim.api_monitor_bet_list({'betNo': ['1300104'], 'pageSize': ['20']}, 2300)
+            self.assertEqual(got['Status'], 1)
+            self.assertEqual(got['Data']['RecordCount'], 1)
+            self.assertEqual(got['Data']['BetList'][0]['BetId'], 1)
+            self.assertEqual(got['Data']['GameList'][0]['GameId'], 2300)
+            empty = sim.api_monitor_bet_list({'betNo': ['1300104']}, 2301)
+            self.assertEqual(empty['Status'], 1)
+            self.assertEqual(empty['Data']['BetList'], [])
+            self.assertEqual(empty['Data']['Condition']['RecordCount'], 0)
+        finally:
+            for fp, data in old.items():
+                with open(fp, 'wb') as f:
+                    f.write(data)
+
+    def test_getrealbetlist_dynamic_schema_follows_game_context(self):
+        payload = sim.api_monitor_real_bet_list({
+            'GameIds': ['2300'], 'IsRefresh': ['1'], 'SubCompanyId': ['0'],
+            'pageindex': ['1'], 'pagesize': [''], 'betMoney': [''], 'Account': [''],
+        }, 2300)
+        self.assertEqual(payload['Status'], 1)
+        data = payload['Data']
+        self.assertEqual(data['CurrentGameId'], 2300)
+        checked = [x['GameId'] for x in data['GameList'] if x['IsChecked']]
+        self.assertEqual(checked, [2300])
+        cond = data['Condition']
+        self.assertEqual(cond['GameIds'], [2300])
+        self.assertEqual(cond['SubCompanyId'], 0)
+        self.assertEqual(cond['IsRefresh'], 1)
+        self.assertEqual(cond['PageIndex'], 1)
+        self.assertEqual(cond['PageSize'], 30)
+        self.assertIn('RecordCount', cond)
+        self.assertIn('PageCount', cond)
+        self.assertEqual(data['BetList'], [])
+
+
+if __name__ == '__main__':
+    unittest.main(verbosity=2)

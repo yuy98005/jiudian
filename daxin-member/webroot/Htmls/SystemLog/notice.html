@@ -1,0 +1,75 @@
+<div name="module" id="notice" class="setting" use="SystemLog/log">
+    #include SystemLog/menu
+    <div class="right-container">
+        <form autocomplete="off">
+            <input type="hidden" name="pageindex" value="1" />
+            <input type="hidden" name="pagesize" value="" />
+            <table class="t-1">
+                <thead>
+                    <tr class="bg1">
+                        <th colspan="20">公告日志</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td width="50">日期</td>
+                        <td width="90">
+                            <input type="text" name="Date" class="w120 datepicker" />
+                        </td>
+                        <td>
+                            <input type="submit" value="查询" class="btn" />
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </form>
+        <table class="t-1 mt10">
+            <thead>
+                <tr class="bg1">
+                    <td style="width:140px;">日期/时间</td>
+                    <td style="width:75px;">操作者名称</td>
+                    <td style="width:200px;">操作</td>
+                    <td>修改项</td>
+                    <td>变动前值</td>
+                    <td>变动后值</td>
+                </tr>
+            </thead>
+            <tbody id="tbody" class="hover">
+                #template tpl_list
+            </tbody>
+        </table>
+
+        <div id="pager" class="mt10 tc"></div>
+    </div>
+</div>
+
+<script type="text/html" id="tpl_list">
+    {{if Data.Details.length == 0}}
+        <tr>
+            <td colspan="20" class="tc">暂无数据</td>
+        </tr>
+    {{else}}
+        {{each Data.Details as item i}}
+            <tr>
+                <td>
+                    {{item.CreatedTime}}
+                </td>
+                <td>
+                    {{item.CreatedAccount}}
+                </td>
+                <td>
+                    {{item.Operation}}
+                </td>
+                <td style="word-break:break-all;">
+                    {{item.UpdateItem}}
+                </td>
+                <td style="word-break:break-all;">
+                    {{item.BeforeValue}}
+                </td>
+                <td style="word-break:break-all;">
+                    {{item.AfterValue}}
+                </td>
+            </tr>
+        {{/each}}
+    {{/if}}
+</script>

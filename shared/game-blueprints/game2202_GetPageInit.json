@@ -1,0 +1,528 @@
+{
+  "Data": {
+    "Level": 2,
+    "IsReadOnly": false,
+    "IsUseQuickOdds": false,
+    "IsAllowSell": false,
+    "HoldSellMoney": 0,
+    "HandicapIds": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9
+    ],
+    "PrevPeriod": {
+      "PeriodNo": 20261207317,
+      "PeriodStatus": 4,
+      "IsOpened": false,
+      "IsClosed": true,
+      "IsDrawed": false,
+      "IsSettled": true,
+      "DrawNumber": [
+        1,
+        8,
+        9,
+        19,
+        11,
+        4,
+        15,
+        2
+      ],
+      "CloseCountDown": 0,
+      "DrawCountDown": 0
+    },
+    "ProxyList": null,
+    "DoubleDragonData": [
+      {
+        "BetNo": 408202,
+        "Name": "第八球 小",
+        "CountNo": 9
+      },
+      {
+        "BetNo": 402601,
+        "Name": "第二球 尾数 大",
+        "CountNo": 7
+      },
+      {
+        "BetNo": 406602,
+        "Name": "第六球 尾数 小",
+        "CountNo": 6
+      },
+      {
+        "BetNo": 405702,
+        "Name": "第五球 合数 双",
+        "CountNo": 4
+      },
+      {
+        "BetNo": 403401,
+        "Name": "第三球 龙",
+        "CountNo": 3
+      },
+      {
+        "BetNo": 405602,
+        "Name": "第五球 尾数 小",
+        "CountNo": 3
+      },
+      {
+        "BetNo": 406202,
+        "Name": "第六球 小",
+        "CountNo": 3
+      },
+      {
+        "BetNo": 407702,
+        "Name": "第七球 合数 双",
+        "CountNo": 3
+      },
+      {
+        "BetNo": 400202,
+        "Name": "总和 小",
+        "CountNo": 2
+      },
+      {
+        "BetNo": 400301,
+        "Name": "总和 单",
+        "CountNo": 2
+      },
+      {
+        "BetNo": 400601,
+        "Name": "总尾 大",
+        "CountNo": 2
+      },
+      {
+        "BetNo": 401301,
+        "Name": "第一球 单",
+        "CountNo": 2
+      },
+      {
+        "BetNo": 402702,
+        "Name": "第二球 合数 双",
+        "CountNo": 2
+      },
+      {
+        "BetNo": 403301,
+        "Name": "第三球 单",
+        "CountNo": 2
+      },
+      {
+        "BetNo": 404201,
+        "Name": "第四球 大",
+        "CountNo": 2
+      },
+      {
+        "BetNo": 404401,
+        "Name": "第四球 龙",
+        "CountNo": 2
+      }
+    ],
+    "MissData": [
+      0,
+      0,
+      3,
+      0,
+      3,
+      4,
+      1,
+      0,
+      0,
+      2,
+      0,
+      1,
+      4,
+      9,
+      0,
+      2,
+      1,
+      6,
+      0,
+      2
+    ],
+    "MainData": {
+      "LastDrawPeriodNo": 20261207317,
+      "CurrentPeriod": {
+        "PeriodNo": 20261207318,
+        "PeriodStatus": 2,
+        "IsOpened": false,
+        "IsClosed": true,
+        "IsDrawed": false,
+        "IsSettled": false,
+        "DrawNumber": null,
+        "CloseCountDown": 0,
+        "DrawCountDown": 23
+      },
+      "SumMoney": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "TotalStatData": [
+        {
+          "MarketTypeId": 401,
+          "MarketTypeName": "第一球",
+          "SumMoney": 0
+        },
+        {
+          "MarketTypeId": 402,
+          "MarketTypeName": "第二球",
+          "SumMoney": 0
+        },
+        {
+          "MarketTypeId": 403,
+          "MarketTypeName": "第三球",
+          "SumMoney": 0
+        },
+        {
+          "MarketTypeId": 404,
+          "MarketTypeName": "第四球",
+          "SumMoney": 0
+        },
+        {
+          "MarketTypeId": 405,
+          "MarketTypeName": "第五球",
+          "SumMoney": 0
+        },
+        {
+          "MarketTypeId": 406,
+          "MarketTypeName": "第六球",
+          "SumMoney": 0
+        },
+        {
+          "MarketTypeId": 407,
+          "MarketTypeName": "第七球",
+          "SumMoney": 0
+        },
+        {
+          "MarketTypeId": 408,
+          "MarketTypeName": "第八球",
+          "SumMoney": 0
+        },
+        {
+          "MarketTypeId": 4002,
+          "MarketTypeName": "总数大小",
+          "SumMoney": 0
+        },
+        {
+          "MarketTypeId": 4003,
+          "MarketTypeName": "总数单双",
+          "SumMoney": 0
+        },
+        {
+          "MarketTypeId": 4006,
+          "MarketTypeName": "总数尾大小",
+          "SumMoney": 0
+        },
+        {
+          "MarketTypeId": 4201,
+          "MarketTypeName": "正码",
+          "SumMoney": 0
+        },
+        {
+          "MarketTypeId": 4310,
+          "MarketTypeName": "任选二",
+          "SumMoney": 0
+        },
+        {
+          "MarketTypeId": 4320,
+          "MarketTypeName": "任选二连组",
+          "SumMoney": 0
+        },
+        {
+          "MarketTypeId": 4330,
+          "MarketTypeName": "任选三",
+          "SumMoney": 0
+        },
+        {
+          "MarketTypeId": 4340,
+          "MarketTypeName": "选三前组",
+          "SumMoney": 0
+        },
+        {
+          "MarketTypeId": 4350,
+          "MarketTypeName": "任选四",
+          "SumMoney": 0
+        },
+        {
+          "MarketTypeId": 4360,
+          "MarketTypeName": "任选五",
+          "SumMoney": 0
+        }
+      ],
+      "OddsData": [
+        {
+          "MarketTypeId": 4002,
+          "BetNo": 400201,
+          "Odds": 1.9826,
+          "IsPaused": false,
+          "TotalMoney": 0,
+          "HoldMoney": 0,
+          "RiskMoney": 0,
+          "MaxLoss": 0
+        },
+        {
+          "MarketTypeId": 4002,
+          "BetNo": 400202,
+          "Odds": 1.9808,
+          "IsPaused": false,
+          "TotalMoney": 0,
+          "HoldMoney": 0,
+          "RiskMoney": 0,
+          "MaxLoss": 0
+        },
+        {
+          "MarketTypeId": 4003,
+          "BetNo": 400301,
+          "Odds": 1.9826,
+          "IsPaused": false,
+          "TotalMoney": 0,
+          "HoldMoney": 0,
+          "RiskMoney": 0,
+          "MaxLoss": 0
+        },
+        {
+          "MarketTypeId": 4003,
+          "BetNo": 400302,
+          "Odds": 1.9808,
+          "IsPaused": false,
+          "TotalMoney": 0,
+          "HoldMoney": 0,
+          "RiskMoney": 0,
+          "MaxLoss": 0
+        },
+        {
+          "MarketTypeId": 4006,
+          "BetNo": 400601,
+          "Odds": 1.9826,
+          "IsPaused": false,
+          "TotalMoney": 0,
+          "HoldMoney": 0,
+          "RiskMoney": 0,
+          "MaxLoss": 0
+        },
+        {
+          "MarketTypeId": 4006,
+          "BetNo": 400602,
+          "Odds": 1.9808,
+          "IsPaused": false,
+          "TotalMoney": 0,
+          "HoldMoney": 0,
+          "RiskMoney": 0,
+          "MaxLoss": 0
+        },
+        {
+          "MarketTypeId": 4201,
+          "BetNo": 420101,
+          "Odds": 2.378,
+          "IsPaused": false,
+          "TotalMoney": 0,
+          "HoldMoney": 0,
+          "RiskMoney": 0,
+          "MaxLoss": 0
+        },
+        {
+          "MarketTypeId": 4201,
+          "BetNo": 420102,
+          "Odds": 2.378,
+          "IsPaused": false,
+          "TotalMoney": 0,
+          "HoldMoney": 0,
+          "RiskMoney": 0,
+          "MaxLoss": 0
+        },
+        {
+          "MarketTypeId": 4201,
+          "BetNo": 420103,
+          "Odds": 2.378,
+          "IsPaused": false,
+          "TotalMoney": 0,
+          "HoldMoney": 0,
+          "RiskMoney": 0,
+          "MaxLoss": 0
+        },
+        {
+          "MarketTypeId": 4201,
+          "BetNo": 420104,
+          "Odds": 2.378,
+          "IsPaused": false,
+          "TotalMoney": 0,
+          "HoldMoney": 0,
+          "RiskMoney": 0,
+          "MaxLoss": 0
+        },
+        {
+          "MarketTypeId": 4201,
+          "BetNo": 420105,
+          "Odds": 2.378,
+          "IsPaused": false,
+          "TotalMoney": 0,
+          "HoldMoney": 0,
+          "RiskMoney": 0,
+          "MaxLoss": 0
+        },
+        {
+          "MarketTypeId": 4201,
+          "BetNo": 420106,
+          "Odds": 2.378,
+          "IsPaused": false,
+          "TotalMoney": 0,
+          "HoldMoney": 0,
+          "RiskMoney": 0,
+          "MaxLoss": 0
+        },
+        {
+          "MarketTypeId": 4201,
+          "BetNo": 420107,
+          "Odds": 2.378,
+          "IsPaused": false,
+          "TotalMoney": 0,
+          "HoldMoney": 0,
+          "RiskMoney": 0,
+          "MaxLoss": 0
+        },
+        {
+          "MarketTypeId": 4201,
+          "BetNo": 420108,
+          "Odds": 2.378,
+          "IsPaused": false,
+          "TotalMoney": 0,
+          "HoldMoney": 0,
+          "RiskMoney": 0,
+          "MaxLoss": 0
+        },
+        {
+          "MarketTypeId": 4201,
+          "BetNo": 420109,
+          "Odds": 2.378,
+          "IsPaused": false,
+          "TotalMoney": 0,
+          "HoldMoney": 0,
+          "RiskMoney": 0,
+          "MaxLoss": 0
+        },
+        {
+          "MarketTypeId": 4201,
+          "BetNo": 420110,
+          "Odds": 2.378,
+          "IsPaused": false,
+          "TotalMoney": 0,
+          "HoldMoney": 0,
+          "RiskMoney": 0,
+          "MaxLoss": 0
+        },
+        {
+          "MarketTypeId": 4201,
+          "BetNo": 420111,
+          "Odds": 2.378,
+          "IsPaused": false,
+          "TotalMoney": 0,
+          "HoldMoney": 0,
+          "RiskMoney": 0,
+          "MaxLoss": 0
+        },
+        {
+          "MarketTypeId": 4201,
+          "BetNo": 420112,
+          "Odds": 2.378,
+          "IsPaused": false,
+          "TotalMoney": 0,
+          "HoldMoney": 0,
+          "RiskMoney": 0,
+          "MaxLoss": 0
+        },
+        {
+          "MarketTypeId": 4201,
+          "BetNo": 420113,
+          "Odds": 2.378,
+          "IsPaused": false,
+          "TotalMoney": 0,
+          "HoldMoney": 0,
+          "RiskMoney": 0,
+          "MaxLoss": 0
+        },
+        {
+          "MarketTypeId": 4201,
+          "BetNo": 420114,
+          "Odds": 2.378,
+          "IsPaused": false,
+          "TotalMoney": 0,
+          "HoldMoney": 0,
+          "RiskMoney": 0,
+          "MaxLoss": 0
+        },
+        {
+          "MarketTypeId": 4201,
+          "BetNo": 420115,
+          "Odds": 2.378,
+          "IsPaused": false,
+          "TotalMoney": 0,
+          "HoldMoney": 0,
+          "RiskMoney": 0,
+          "MaxLoss": 0
+        },
+        {
+          "MarketTypeId": 4201,
+          "BetNo": 420116,
+          "Odds": 2.378,
+          "IsPaused": false,
+          "TotalMoney": 0,
+          "HoldMoney": 0,
+          "RiskMoney": 0,
+          "MaxLoss": 0
+        },
+        {
+          "MarketTypeId": 4201,
+          "BetNo": 420117,
+          "Odds": 2.378,
+          "IsPaused": false,
+          "TotalMoney": 0,
+          "HoldMoney": 0,
+          "RiskMoney": 0,
+          "MaxLoss": 0
+        },
+        {
+          "MarketTypeId": 4201,
+          "BetNo": 420118,
+          "Odds": 2.378,
+          "IsPaused": false,
+          "TotalMoney": 0,
+          "HoldMoney": 0,
+          "RiskMoney": 0,
+          "MaxLoss": 0
+        },
+        {
+          "MarketTypeId": 4201,
+          "BetNo": 420119,
+          "Odds": 2.378,
+          "IsPaused": false,
+          "TotalMoney": 0,
+          "HoldMoney": 0,
+          "RiskMoney": 0,
+          "MaxLoss": 0
+        },
+        {
+          "MarketTypeId": 4201,
+          "BetNo": 420120,
+          "Odds": 2.378,
+          "IsPaused": false,
+          "TotalMoney": 0,
+          "HoldMoney": 0,
+          "RiskMoney": 0,
+          "MaxLoss": 0
+        }
+      ],
+      "TodayProfit": 0
+    }
+  },
+  "Status": 1
+}

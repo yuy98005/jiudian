@@ -1,0 +1,74 @@
+<div class="m5">
+    <div name="module" id="report" class="report list" use="Report/report.sell">
+        {{var LowerLevel = Data.ChildLevel}}
+        <table class="t-1 tr">
+            <thead>
+                <tr class="bg1">
+                    <td>注单编号</td>
+                    <td>下注时间</td>
+                    <td>期数</td>
+                    <td>玩法</td>
+                    <td>盘口</td>
+                    <td>金额</td>
+                    <td>退水</td>
+                    <td>补货奖金</td>
+                    <td>补货退水</td>                    
+                    <td>补货结果</td>
+                    <td>
+                        注单状态
+                        <select id="reportresult">
+                            <option value="0">全部</option>
+                            {{if Param.settleStatus == 1}}
+                                <option value="1">赢</option>
+                                <option value="2">输</option>
+                                <option value="3">和</option>
+                                <option value="4">已注销</option>
+                            {{else}}
+                                <option value="5">未结算</option>
+                            {{/if}}
+                        </select>
+                    </td>
+                </tr>
+            </thead>
+            <tbody class="bold hover" id="tbody">
+                #template tpl_list
+                <script type="text/html" id="tpl_list">
+                    {{if !Data.DataList || Data.DataList.length == 0}}
+                        <tr>
+                            <td colspan="20" class="tc">暂无数据</td>
+                        </tr>
+                    {{else}}
+                        {{each Data.DataList as item i}}
+                            {{var len = Data.DataList.length;}}
+                            {{var hideLast = (i==len-1);}}
+                            <tr class="{{if i == Data.DataList.length - 1}}bg-gray{{/if}}">
+                                <td>{{#item.BetId | format_value_general:0,hideLast}}</td>
+                                <td>{{item.BetTime}}</td>
+                                <td>{{item.PeriodNo}}</td>
+                                <td>
+                                    {{if item.BetNoName}}
+                                        {{item.BetNoName}}@{{item.Odds}}
+                                    {{/if}}
+                                </td>
+                                <td>
+                                    {{if item.HandicapId}}
+                                    {{item.HandicapId | format_handicap_name}}
+                                    {{else}}
+                                    总计
+                                    {{/if}}
+                                </td>
+                                <td>{{#item.BetMoney | format_value_general}}</td>
+                                <td>{{#item.MemberWaterRate | format_value_general:-3,hideLast}}</td>
+                                <td>{{#item.MemberResultMoney | format_value_green:2}}</td>
+                                <td>{{#item.MemberWaterMoney | format_value_general:2}}</td>                            
+                                <td>{{#item.MemberProfitMoney | format_value_green:2}}</td>
+                                <td>{{#item.ResultStatus | format_result_color}}</td>
+                            </tr>
+                        {{/each}}
+                    {{/if}}
+                </script>
+            </tbody>
+        </table>
+        <div id="pager" class="mt10 tc"></div>
+    </div>
+</div>

@@ -1,0 +1,126 @@
+﻿<div class="module m5">
+    <div name="module" id="add_operator" use="Operator/operator.add">
+        <input type="button" value="返回" onclick="history.back()" />
+        <form autocomplete="off" method="post">
+            <table class="t-1 mt10">
+                <thead>
+                    <tr class="bg1">
+                        <td colspan="2">新增管理员</td>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td class="name" width="100">账号</td>
+                        <td>
+                            <input type="text" name="Account" required maxlength="12" />
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="name">密码</td>
+                        <td>
+                            <input type="password" name="LoginPwd" id="LoginPwd" required maxlength="12" />
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="name">确认密码</td>
+                        <td>
+                            <input type="password" name="RePwd" equalto="#LoginPwd" required maxlength="12" />
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="name">名</td>
+                        <td>
+                            <input type="text" name="FirstName" required maxlength="16" />
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="name">姓</td>
+                        <td>
+                            <input type="text" name="LastName" required maxlength="16" />
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="name">电话号码</td>
+                        <td>
+                            <input type="text" name="Telephone" maxlength="20" />
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="name">管理员组</td>
+                        <td>
+                            <table>
+                                {{each Data.Data as item i}}
+                                {{if i % 10 == 0}}
+                                <tr>
+                                    {{/if}}
+                                    <td class="tl">
+                                        <label>
+                                            <input name="group" type="radio" value="{{item.GroupId}}" {{if i == 0}} checked="checked" {{/if}} class="item-group" />{{item.GroupName}}
+                                        </label>
+                                    </td>
+                                    {{if i % 10 == 9 || i == Data.Data.length -1}}
+                                </tr>
+                                {{/if}}
+                                {{/each}}
+                            </table>
+                        </td>
+                    </tr>
+                    {{if Level === 0 && !IsSubAccount}}
+                    <tr>
+                        <td class="name">启用游戏</td>
+                        <td>
+                            <table>
+                                {{each ENABLE_GAMES as item i}}
+                                {{if i % 10 == 0}}
+                                <tr>
+                                    {{/if}}
+                                    <td class="tl">
+                                        <label>
+                                            <input name="game" type="checkbox" value="{{item.GameId}}" checked="checked" class="item-game" />{{item.GameName}}
+                                        </label>
+                                    </td>
+                                    {{if i % 10 == 9 || i == ENABLE_GAMES.length -1}}
+                                </tr>
+                                {{/if}}
+                                {{/each}}
+                            </table>
+                        </td>
+                    </tr>
+                    {{/if}}
+                    <tr>
+                        <td class="name">是否有效</td>
+                        <td>
+                            <label><input type="radio" name="IsDisabled" value="false" checked="checked" /> 启用</label>
+                            <label><input type="radio" name="IsDisabled" value="true" /> 停用</label>
+                        </td>
+                    </tr>
+                    {{if Level === 0 && !IsSubAccount}}
+                    <tr>
+                        <td class="name">可查看位数</td>
+                        <td>
+                            <select name="HideDigits" style="width: 50pt;">
+                                <option value="0" selected="selected">0</option>
+                                <option value="1">-1</option>
+                                <option value="2">-2</option>
+                                <option value="3">-3</option>
+                                <option value="4">-4</option>
+                            </select>
+                        </td>
+                    </tr>
+                    {{/if}}
+                    <tr>
+                        <td class="name">备注</td>
+                        <td>
+                            <textarea name="Remark" cols="30" rows="10"></textarea>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+            {{if Privileges.OperatorUpdate}}
+            <div class="mt10 tc">
+                <input type="submit" class="btn" value="保存" />
+            </div>
+            {{/if}}
+        </form>
+    </div>
+</div>

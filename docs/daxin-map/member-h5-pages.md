@@ -1,0 +1,108 @@
+# 会员 H5 页面/玩法映射（证据版）
+
+来源：`/opt/workspaces/other-project/capture-evidence/member-h5-deep`。
+
+## 游戏结构
+
+- `2001`：路由 14 条；玩法：两面盘、1 ~ 10、1 ~ 5、6 ~ 10、冠亚军组合
+- `2002`：路由 14 条；玩法：两面盘、1 ~ 10、1 ~ 5、6 ~ 10、冠亚军组合
+- `2003`：路由 14 条；玩法：两面盘、1 ~ 10、1 ~ 5、6 ~ 10、冠亚军组合
+- `2102`：路由 14 条；玩法：整合、两面盘、第一球、第二球、第三球、第四球、第五球
+- `2103`：路由 14 条；玩法：整合、两面盘、第一球、第二球、第三球、第四球、第五球
+- `2202`：路由 14 条；玩法：两面盘、第一球、第二球、第三球、第四球、第五球、第六球、第七球、第八球、正码、连码
+- `2203`：路由 14 条；玩法：两面盘、第一球、第二球、第三球、第四球、第五球、第六球、第七球、第八球、正码、连码
+- `2300`：路由 12 条；玩法：整合、鱼虾蟹
+- `2301`：路由 12 条；玩法：整合、鱼虾蟹
+
+## 路由证据摘要
+
+- 游戏 `2001` 路由 `/bet`：无 XHR
+- 游戏 `2001` 路由 `/info`：/App/GetPersonalInfo[200]x1
+- 游戏 `2001` 路由 `/waybet`：/WayBet/List[200]x1
+- 游戏 `2001` 路由 `/quickselect`：/App/GetPersonalInfo[200]x1
+- 游戏 `2001` 路由 `/weekstat`：/App/GetHistory[200]x1
+- 游戏 `2001` 路由 `/doubledragons`：/Bet/GetBetData[200]x1
+- 游戏 `2001` 路由 `/unsettle`：/Member/GetBetDateDetail[200]x1
+- 游戏 `2001` 路由 `/settle`：/Member/GetBetDateDetail[200]x1
+- 游戏 `2001` 路由 `/result`：/App/GetDrawResults[200]x1
+- 游戏 `2001` 路由 `/rule`：/App/GetRules[200]x1
+- 游戏 `2002` 路由 `/bet`：无 XHR
+- 游戏 `2002` 路由 `/info`：/App/GetPersonalInfo[200]x1
+- 游戏 `2002` 路由 `/waybet`：/Url/NetTestGet[200]x1；/WayBet/List[200]x1
+- 游戏 `2002` 路由 `/quickselect`：/App/GetPersonalInfo[200]x1
+- 游戏 `2002` 路由 `/weekstat`：/App/GetHistory[200]x1
+- 游戏 `2002` 路由 `/doubledragons`：/Bet/GetBetData[200]x1
+- 游戏 `2002` 路由 `/unsettle`：/Member/GetBetDateDetail[200]x1
+- 游戏 `2002` 路由 `/settle`：/Member/GetBetDateDetail[200]x1
+- 游戏 `2002` 路由 `/result`：/App/GetDrawResults[200]x1
+- 游戏 `2002` 路由 `/rule`：/App/GetRules[200]x1
+- 游戏 `2003` 路由 `/bet`：无 XHR
+- 游戏 `2003` 路由 `/info`：/App/GetPersonalInfo[200]x1
+- 游戏 `2003` 路由 `/waybet`：/WayBet/List[200]x1
+- 游戏 `2003` 路由 `/quickselect`：/App/GetPersonalInfo[200]x1
+- 游戏 `2003` 路由 `/weekstat`：/App/GetHistory[200]x1
+- 游戏 `2003` 路由 `/doubledragons`：/Bet/GetBetData[200]x1
+- 游戏 `2003` 路由 `/unsettle`：/Member/GetBetDateDetail[200]x1
+- 游戏 `2003` 路由 `/settle`：/Member/GetBetDateDetail[200]x1
+- 游戏 `2003` 路由 `/result`：/App/GetDrawResults[200]x1
+- 游戏 `2003` 路由 `/rule`：/App/GetRules[200]x1
+- 游戏 `2102` 路由 `/bet`：无 XHR
+- 游戏 `2102` 路由 `/info`：/App/GetPersonalInfo[200]x1；/Url/NetTestGet[200]x1
+- 游戏 `2102` 路由 `/waybet`：/WayBet/List[200]x1
+- 游戏 `2102` 路由 `/quickselect`：/App/GetPersonalInfo[200]x1
+- 游戏 `2102` 路由 `/weekstat`：/App/GetHistory[200]x1
+- 游戏 `2102` 路由 `/doubledragons`：/Bet/GetBetData[200]x1
+- 游戏 `2102` 路由 `/unsettle`：/Member/GetBetDateDetail[200]x1
+- 游戏 `2102` 路由 `/settle`：/Member/GetBetDateDetail[200]x1
+- 游戏 `2102` 路由 `/result`：/App/GetDrawResults[200]x1
+- 游戏 `2102` 路由 `/rule`：/App/GetRules[200]x1
+- 游戏 `2103` 路由 `/bet`：无 XHR
+- 游戏 `2103` 路由 `/info`：/App/GetPersonalInfo[200]x1
+- 游戏 `2103` 路由 `/waybet`：/WayBet/List[200]x1
+- 游戏 `2103` 路由 `/quickselect`：/App/GetPersonalInfo[200]x1
+- 游戏 `2103` 路由 `/weekstat`：/App/GetHistory[200]x1
+- 游戏 `2103` 路由 `/doubledragons`：/Bet/GetBetData[200]x1
+- 游戏 `2103` 路由 `/unsettle`：/Member/GetBetDateDetail[200]x1
+- 游戏 `2103` 路由 `/settle`：/Member/GetBetDateDetail[200]x1
+- 游戏 `2103` 路由 `/result`：/App/GetDrawResults[200]x1
+- 游戏 `2103` 路由 `/rule`：/App/GetRules[200]x1
+- 游戏 `2202` 路由 `/bet`：无 XHR
+- 游戏 `2202` 路由 `/info`：/App/GetPersonalInfo[200]x1
+- 游戏 `2202` 路由 `/waybet`：/WayBet/List[200]x1
+- 游戏 `2202` 路由 `/quickselect`：/App/GetPersonalInfo[200]x1
+- 游戏 `2202` 路由 `/weekstat`：/App/GetHistory[200]x1
+- 游戏 `2202` 路由 `/doubledragons`：/Bet/GetBetData[200]x1
+- 游戏 `2202` 路由 `/unsettle`：/Member/GetBetDateDetail[200]x1
+- 游戏 `2202` 路由 `/settle`：/Member/GetBetDateDetail[200]x1
+- 游戏 `2202` 路由 `/result`：/App/GetDrawResults[200]x1
+- 游戏 `2202` 路由 `/rule`：/App/GetRules[200]x1
+- 游戏 `2203` 路由 `/bet`：无 XHR
+- 游戏 `2203` 路由 `/info`：/App/GetPersonalInfo[200]x1
+- 游戏 `2203` 路由 `/waybet`：/WayBet/List[200]x1
+- 游戏 `2203` 路由 `/quickselect`：/App/GetPersonalInfo[200]x1
+- 游戏 `2203` 路由 `/weekstat`：/App/GetHistory[200]x1
+- 游戏 `2203` 路由 `/doubledragons`：/Bet/GetBetData[200]x1
+- 游戏 `2203` 路由 `/unsettle`：/Member/GetBetDateDetail[200]x1
+- 游戏 `2203` 路由 `/settle`：/Member/GetBetDateDetail[200]x1；/Url/NetTestGet[200]x1
+- 游戏 `2203` 路由 `/result`：/App/GetDrawResults[200]x1
+- 游戏 `2203` 路由 `/rule`：/App/GetRules[200]x1
+- 游戏 `2300` 路由 `/bet`：无 XHR
+- 游戏 `2300` 路由 `/info`：/App/GetPersonalInfo[200]x1
+- 游戏 `2300` 路由 `/waybet`：/WayBet/List[200]x1
+- 游戏 `2300` 路由 `/quickselect`：/Bet/GetBetData[200]x1；/Member/MemberInfo[200]x1
+- 游戏 `2300` 路由 `/weekstat`：/App/GetHistory[200]x1
+- 游戏 `2300` 路由 `/doubledragons`：/Bet/GetBetData[200]x1；/Member/MemberInfo[200]x1
+- 游戏 `2300` 路由 `/unsettle`：/Member/GetBetDateDetail[200]x1
+- 游戏 `2300` 路由 `/settle`：/Member/GetBetDateDetail[200]x1
+- 游戏 `2300` 路由 `/result`：/App/GetDrawResults[200]x1
+- 游戏 `2300` 路由 `/rule`：/App/GetRules[200]x1
+- 游戏 `2301` 路由 `/bet`：无 XHR
+- 游戏 `2301` 路由 `/info`：/App/GetPersonalInfo[200]x1
+- 游戏 `2301` 路由 `/waybet`：/WayBet/List[200]x1
+- 游戏 `2301` 路由 `/quickselect`：/Bet/GetBetData[200]x1；/Member/MemberInfo[200]x1
+- 游戏 `2301` 路由 `/weekstat`：/App/GetHistory[200]x1
+- 游戏 `2301` 路由 `/doubledragons`：/Bet/GetBetData[200]x1；/Member/MemberInfo[200]x1
+- 游戏 `2301` 路由 `/unsettle`：/Member/GetBetDateDetail[200]x1
+- 游戏 `2301` 路由 `/settle`：/Member/GetBetDateDetail[200]x1
+- 游戏 `2301` 路由 `/result`：/App/GetDrawResults[200]x1
+- 游戏 `2301` 路由 `/rule`：/App/GetRules[200]x1

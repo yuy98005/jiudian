@@ -1,0 +1,20 @@
+{
+ "Data": {
+  "MemberId": 4327790,
+  "Account": "zzkk68888",
+  "FirstName": "a",
+  "LastName": "a",
+  "Telephone": "",
+  "HideDigits": 0,
+  "Remark": "",
+  "Groups": [
+   {
+    "GroupId": 68665,
+    "GroupName": "1",
+    "IsChecked": true
+   }
+  ],
+  "Games": null
+ },
+ "Status": 1
+}

@@ -1,0 +1,119 @@
+<div class="module m5">
+    <div name="module" id="OddsGapSetting" use="Member/OddsGapSetting">
+        <form autocomplete="off">
+            <div class="item mt10">
+                <div class="t">
+                    <table class="t-1 mt10">
+                        <tbody>
+                            <tr>
+                                <td width="50" class="tr">{{Data.MemberLevel | format_level_name}}</td>
+                                <td>{{Data.Account}}</td>
+                                <td>
+                                    游戏：
+                                    <select class="fn-change-game" name="GameId">
+                                        {{each ENABLE_GAMES as item}}
+                                        {{if item.GameType == 5}}
+                                        <option value="{{item.GameId}}" {{if item.GameId== Data.GameId}} selected{{/if}}>{{item.GameName}}</option>
+                                        {{/if}}
+                                        {{/each}}
+                                    </select>
+                                </td>
+                                {{if Privileges.AccountUpdate}}
+                                <td width="50" class="tr">
+                                    <input type="submit" id="btn_submit" class="btn" value="保存" />
+                                </td>
+                                {{/if}}
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div style="overflow-y: scroll; height: 420pt;">
+                    <table class="t-1 mt10">
+                        <thead>
+                            <tr class="bg1">
+                                <td class="t" colspan="2">玩法</td>
+                                <td>赔率差分</td>
+                                <td class="t">剩余差分</td>
+                            </tr>
+                        </thead>
+                        <tbody id="tbody" class="fn-hover">
+                            #template tpl_odds_gap_setting_list
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script type="text/html" id="tpl_odds_gap_setting_list">
+    {{if !Data.OddsGapSetting || Data.OddsGapSetting.length == 0}}
+    <tr>
+        <td colspan="3" class="tc">暂无数据!</td>
+    </tr>
+    {{else}}
+    {{each Data.OddsGapSetting as item i }}
+    {{if format_water_hd_group(item.MarketTypeId) != undefined}}
+    <tr class="bg1 tc group-hd"><td colspan="50">{{item.MarketTypeId | format_water_hd_group}}</td></tr>
+    {{/if}}
+    <tr data-markettype class="tc">
+        {{if format_check_water_multi_group(item.MarketTypeId) > -1}}
+        {{if item.MarketTypeId == 2087 ||  item.MarketTypeId == 2091}}
+        <td class="name" rowspan="4">
+            七码单大
+        </td>
+        {{/if}}
+        {{if item.MarketTypeId == 2095 ||  item.MarketTypeId == 2099}}
+        <td class="name" rowspan="4">
+            七码双小
+        </td>
+        {{/if}}
+        {{if item.MarketTypeId == 2103 ||  item.MarketTypeId == 2106}}
+        <td class="name" rowspan="3">
+            肖
+        </td>
+        {{/if}}
+        {{if item.MarketTypeId == 2109 ||  item.MarketTypeId == 2112}}
+        <td class="name" rowspan="3">
+            尾
+        </td>
+        {{/if}}
+        {{if item.MarketTypeId == 2122}}
+        <td class="name" rowspan="5">
+            红
+        </td>
+        {{/if}}
+        {{if item.MarketTypeId == 2127}}
+        <td class="name" rowspan="5">
+            蓝
+        </td>
+        {{/if}}
+        {{if item.MarketTypeId == 2132}}
+        <td class="name" rowspan="5">
+            绿
+        </td>
+        {{/if}}
+        <td class="name">
+            {{item.MarketTypeId | format_water_markettype_name}}
+        </td>
+        {{else}}
+        <td class="name" colspan="2">
+            {{item.MarketTypeId | format_water_markettype_name}}
+        </td>
+        {{/if}}
+        <td>
+            {{if Privileges.AccountUpdate}}
+            <input id="gap1_{{i}}" type="number" class="gap1 limit" required maxlength="10" markettypeid="{{item.MarketTypeId}}" value="{{item.Gap1}}" max="0" size="8" step="0.0001" />
+            {{if item.Remaining2 != null}} / <input id="gap2_{{i}}" type="number" class="limit" required maxlength="10" markettypeid="{{item.MarketTypeId}}" value="{{item.Gap2}}" max="0" size="8" step="0.0001" />{{/if}}
+            {{else}}
+            {{item.Gap1}}
+            {{if item.Remaining2 != null}} / {{item.Gap2}}{{/if}}
+            {{/if}}
+        </td>
+        <td>
+            {{item.Remaining1}}{{if item.Remaining2 != null}} / {{item.Remaining2}}{{/if}}
+        </td>
+    </tr>
+    {{/each}}
+    {{/if}}
+</script>

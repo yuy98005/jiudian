@@ -1,0 +1,522 @@
+﻿<!DOCTYPE HTML>
+<html lang="zh-cn">
+<head>
+    <title>测速</title>
+    <meta charset="utf-8">
+    <script type="text/javascript">
+        document.domain = document.domain;
+    </script>
+    <style>
+        html {
+            height: 100%;
+        }
+
+        body {
+            font-size: 14px;
+            padding: 0;
+            margin: 0;
+            height: 100%;
+            overflow: hidden;
+            font-family: SimSun,Arial,"Arial Narrow",HELVETICA;
+            color: #333;
+            background-color: #fff;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+            table td {
+                height: 30px;
+                padding: 0 5px;
+                border: 1px solid #ccc;
+            }
+
+            table thead td {
+                background: #f8f8f8;
+            }
+
+        .main {
+            margin: 20px;
+        }
+
+        .green {
+            color: green
+        }
+
+        .yellow {
+            color: #8B8925
+        }
+
+        .red {
+            color: red;
+        }
+
+        .bg-highlight {
+            background-color: #faebd7;
+        }
+
+        .fl {
+            float: left;
+        }
+
+        .fr {
+            float: right;
+        }
+
+        .bold {
+            font-weight: bold;
+        }
+
+        .mt10 {
+            margin-top: 10px;
+        }
+
+        .current {
+            font-weight: bold;
+            color: #549809;
+        }
+
+        .hide {
+            display: none;
+        }
+
+        .black {
+            font-size: 16px;
+            color: #000;
+        }
+
+        .fn-view1, .fn-view2 {
+            position: relative;
+            cursor: pointer;
+            color: blue;
+        }
+
+        .popup {
+            cursor: default;
+            z-index: 1;
+            position: absolute;
+            width: 260px;
+            right: 0;
+            background: #fff;
+            box-shadow: 0 0 3px 0px #dbdbdb;
+            color: #333;
+            display: none;
+            border: 1px solid #dbdbdb;
+        }
+
+            .popup .hd {
+                height: 30px;
+                border-bottom: 1px solid #f1f1f1;
+                padding: 0 5px;
+            }
+
+                .popup .hd .fl {
+                    line-height: 30px;
+                }
+
+                .popup .hd .fr {
+                    cursor: pointer;
+                    width: 20px;
+                    height: 20px;
+                    line-height: 20px;
+                    text-align: center;
+                    margin: 5px 0 0;
+                    border-radius: 100%;
+                }
+
+                    .popup .hd .fr:hover {
+                        background: #f2f2f2;
+                    }
+
+            .popup .bd {
+                height: 150px;
+                overflow: auto;
+                padding: 5px;
+                line-height: 20px;
+            }
+    </style>
+</head>
+
+<body>
+    <div class="main">
+        <div class="popup" id="popup">
+            <div class="hd">
+                <div class="fl">
+                    <span id="line" class="red"></span>网络状况
+                </div>
+                <div class="fr" id="btn_close">×</div>
+            </div>
+            <div class="bd" id="wrap_cache">
+
+            </div>
+        </div>
+
+        <table width="100%">
+            <thead>
+                <tr>
+                    <td width="25%" colspan="3">当前IP：<span id="uip"></span></td>
+                </tr>
+                <tr>
+                    <td width="25%" colspan="3" class="tl-text">当前时间：<span id="serverTime"></span></td>
+                </tr>
+                <tr>
+                    <td width="60%">线路</td>
+                    <td width="25%">时间</td>
+                    <td></td>
+                </tr>
+            </thead>
+            <tbody id="tbody"></tbody>
+        </table>
+
+        <table width="100%" cellpadding="0" cellspacing="0" class="t-1 mt10">
+            <thead>
+                <tr>
+                    <td colspan="3">
+                        参考站点测试
+                    </td>
+                </tr>
+                <tr>
+                    <td width="60%">线路</td>
+                    <td width="25%">时间</td>
+                    <td></td>
+                </tr>
+            </thead>
+            <tbody id="tbody_refer"></tbody>
+        </table>
+    </div>
+    <script type="text/javascript" src="https://ajax.aspnetcdn.com/ajax/jQuery/jquery-1.12.4.min.js"></script>
+    <script type="text/javascript">
+        function getQueryString(name) {
+            var reg = new RegExp('(^|&)' + name + '=([^&]*)(&|$)', 'i');
+            var r = window.location.search.substr(1).match(reg);
+            if (r != null) {
+                return unescape(r[2]);
+            }
+            return null;
+        }
+        var _this = this;
+        var arr_line = [], href = location.host.split(".");
+        var CONFIG = {
+            Max_Line: 0, //线路条数
+            Refer_Line: ["https://www.hinet.net", "https://www.baidu.com"],
+            Display_Line: ["www.hinet.net", "www.baidu.com"]
+        }
+
+        this.$tbody = $("#tbody");
+        this.$tbody_refer = $("#tbody_refer");
+        this.$my_ip = $("#my_ip");
+        this.$popup = $("#popup").on("click", "#btn_close", function () {
+            _this.closeCache();
+            return false;
+        });
+        this.$wrap_cache = $("#wrap_cache");
+        this.$line = $("#line");
+        this.ip = null;
+        this.cache = [];
+        this.timer_popup;
+        this.stop_polling = false;
+        this.net_test_status = {};
+        this.timeout = 4000;
+
+        this.urlLinesArray = [];
+        this.token = getQueryString("token");
+
+        if (this.$tbody.is(":visible")) {
+            startSpeedTesting();
+        }
+
+        function startSpeedTesting() {
+            if (this.urlLinesArray.length > 0) {
+                arr_line = arr_line.concat(this.urlLinesArray);
+                CONFIG.Max_Line = this.urlLinesArray.length;
+                render();
+                ref_render();
+            } else {
+                $.ajax({
+                    url: "/" + this.token + "/Url/GetUrlList",
+                    type: "POST",
+                    cache: false,
+                    data: {},
+                    dataType: "json",
+                    success: function (x) {
+                        if (x.Status == 1) {
+                            if (!x.Data.Urls.length || !$.isArray(x.Data.Urls)) {
+                                //当取不到线路时，直接显示提示消息
+                                alert("获取线路失败，请刷新后重试");
+                                //location.href = "/";
+                            }
+                            else {
+                                //arr_line = x.Data.Urls;
+                                //checkLine(arr_line);
+                                CONFIG.Max_Line = x.Data.Urls.length;
+
+                                for (var idx = 0; idx < x.Data.Urls.length; idx++) {
+                                    arr_line.push(x.Data.Urls[idx]);
+                                    //arr_line.push("localhost:53705"); // for testing
+                                }
+                                render();
+                                ref_render();
+                            }
+                        }
+                        else {
+                            alert(x.Data.Urls);
+                            //location.href = "/";
+                        }
+                    },
+                    error: function (XMLHttpRequest) {
+                        alert("线路测速失败，请刷新后重试！");
+                        //if (XMLHttpRequest.responseText && XMLHttpRequest.responseText.indexOf("tn_code") > -1) {
+                        //    location.href = "/";
+                        //} else {
+                        //    if (getCookie("robot7") != null) {
+                        //        alert("线路测速失败，请刷新后重试！" + GetResponseInfo(XMLHttpRequest));
+                        //    } else {
+                        //        window.location.reload();
+                        //    }
+                        //}
+                    }
+                });
+            }
+        }
+
+        function showCache(t) {
+            var cssRule, index = t.getAttribute("name"), str = "";
+            if (t.className == "fn-view1") {
+                cssRule = { top: 20, bottom: "auto" };
+            } else {
+                cssRule = { top: "auto", bottom: 20 };
+            }
+            this.$popup.css(cssRule).appendTo(t).slideDown();
+
+            if (index == "20") {
+                this.$line.html(CONFIG.Display_Line[0]);
+            } else if (index == "21") {
+                this.$line.html(CONFIG.Display_Line[1]);
+            } else {
+                this.$line.html(this.arr_line[index]);
+            }
+
+            this.$wrap_cache.html("");
+            if (this.timer_popup) {
+                clearInterval(this.timer_popup);
+            }
+            this.timer_popup = setInterval(function () {
+                showLine.apply(t);
+            }, 1000);
+            function showLine() {
+                str = "";
+                if (_this.cache[index]) {
+                    $.each(_this.cache[index], function (i, item) {
+                        str += "<div class='item'>" + item + "</div>";
+                    });
+                    _this.$wrap_cache.html(str).scrollTop(1000);
+                }
+            }
+            showLine.apply(t);
+        }
+
+        function closeCache() {
+            if (this.timer_popup) {
+                clearInterval(this.timer_popup);
+            }
+            this.$popup.hide();
+            return false;
+        }
+
+        function setStatus(time) {
+            var str_status;
+            if (time < 100) {
+                str_status = "<span class='green'>" + time + "毫秒</span>";
+            } else if (time >= 100 && time < 200) {
+                str_status = "<span class='yellow'>" + time + "毫秒</span>";
+            } else if (time == 9999) {
+                str_status = "<span class='red'>超时</span>";
+            } else {
+                str_status = "<span class='red'>" + time + "毫秒</span>";
+            }
+            return str_status;
+        }
+
+        function ref_render() {
+            var _this = this, str_html = "", speed = "", crt;
+            $.each(CONFIG.Refer_Line, function (i, item) {
+                str_html = "";
+                crt = location.host == item ? "current" : "";
+                speed = "测速中...";
+                str_html += "<tr>";
+                str_html += "<td><span class='" + crt + "'>" + CONFIG.Display_Line[i];
+                str_html += "</span></td><td id='time2" + i + "'>" + speed + "</td><td><span class='" + (i + CONFIG.Max_Line < 6 ? "fn-view1" : "fn-view2") + "' name='2" + i + "'>详情</span></td>";
+                str_html += "</tr>";
+                _this.$tbody_refer.append(str_html);
+            });
+            ref_main();
+        }
+
+        function render() {
+            var _this = this, str_html = "", speed = "", crt;
+            $.each(arr_line, function (i, item) {
+                str_html = "";
+                crt = location.host == item ? "current" : "";
+                speed = "测速中...";
+                str_html += "<tr>";
+                str_html += "<td><span class='" + crt + "'>" + item;
+                str_html += "</span></td><td id='time" + i + "'>" + speed + "</td><td><span class='" + (i < 6 ? "fn-view1" : "fn-view2") + "' name='" + i + "'>详情</span></td>";
+                str_html += "</tr>";
+                _this.$tbody.append(str_html);
+            });
+            main();
+        }
+
+
+        function main() {
+            var _this = this;
+            var arr, req = {};
+            var protocol = location.protocol;
+            $.each(arr_line, function (i, item) {
+                req[i] = function () {
+                    _this.net_test_status["line" + i] = false;
+
+                    if (_this.stop_polling) {
+                        return;
+                    }
+                    var t1 = $.now();
+                    var url = item + "/NetTest2/Test";
+
+                    arr = item.split(".");
+                    if (arr.length == 2) {
+                        arr.unshift("");
+                    }
+
+                    window["NetTestCallback" + i] = function () {
+                        _this.net_test_status["line" + i] = true;
+                    };
+
+                    $.ajax({
+                        url: protocol + "//" + url,
+                        dataType: "jsonp",
+                        jsonp: "jsonp",
+                        timeout: _this.timeout,
+                        jsonpCallback: "NetTestCallback" + i,
+                        complete: function (xhr, status) {
+                            _this.testEnd(t1, $.now(), i);
+                            setTimeout(function () {
+                                req[i]();
+                            }, 1000);
+                        }
+                    });
+                }
+                req[i]();
+            });
+        }
+
+        function ref_main() {
+            var _this = this;
+            var ref_arr, ref_req = {};
+
+            $.each(CONFIG.Refer_Line, function (i, item) {
+                ref_req[i] = function () {
+                    if (_this.stop_polling) {
+                        return;
+                    }
+                    var t1 = $.now();
+                    var url = item;
+
+                    ref_arr = item.split(".");
+                    if (ref_arr.length == 2) {
+                        ref_arr.unshift("");
+                    }
+
+                    $.ajax({
+                        url: url,
+                        dataType: "jsonp",
+                        jsonp: "jsonp",
+                        jsonpCallback: "callback" + i,
+                        success: function (x) {
+                            _this.setIP(x);
+                        },
+                        complete: function (xhr, status) {
+                            _this.testEnd(t1, $.now(), i + 20); // +20 to shift index
+                            setTimeout(function () {
+                                ref_req[i]();
+                            }, 1000);
+                        }
+                    });
+
+                }
+                ref_req[i]();
+            });
+
+            setTimeout(function () {
+                _this.stop_polling = true;
+                alert('测速已结束，如需要请再次点击测速。');
+            }, 60000);
+
+            $.ajax({
+                url: "/" + this.token + "/Url/NetTestGet",
+                cache: false,
+                success: function (x) {
+                    var r = JSON.parse(x);
+                    if (r.Status == 1 && r.Data) {
+                        $('#uip').html(r.Data.ClientIp);
+                        $('#serverTime').html(r.Data.ServerTime);
+                    }
+                }
+            });
+        }
+
+        function testEnd(t1, t2, index) {
+            var _t = t2 - t1;
+            if (index < 20) {
+                if (_this.net_test_status["line" + index] == true) {
+                    if (index > 0 && index < 8) { // 4,5,8线 加 200
+                        _t += 100;
+                    }
+                } else {
+                    _t = 9999;
+                }
+            }
+
+            var str = this.setStatus(_t);
+            if (!this["$time" + index]) {
+                this["$time" + index] = document.getElementById("time" + index);
+            }
+
+            // 確定時間後, 如果時間異常 -> 代表 stop_polling 已經為 true
+            //                    正常 -> 接著發生 stop_polling 也不影響, 照常寫入
+            if (_this.stop_polling) {
+                return true;
+            }
+
+            this["$time" + index].innerHTML = str;
+            if (!this.cache[index]) {
+                this.cache[index] = [str];
+            } else {
+                this.cache[index].push([str]);
+                if (this.cache[index].length > 30) {
+                    this.cache[index].shift();
+                }
+            }
+        }
+
+        $(document).on("click", ".fn-window", function () {
+            var url = this.getAttribute("_href");
+            if (window.opener) {
+                window.opener.location.href = url;
+            } else {
+                window.open(url);
+            }
+            return false;
+        });
+
+        $(document).on("click", ".fn-view1, .fn-view2", function () {
+            _this.showCache(this);
+            return false;
+        });
+        $(document).on("click", function () {
+            _this.closeCache();
+        });
+    </script>
+</body>
+</html>

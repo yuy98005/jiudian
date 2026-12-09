@@ -1,0 +1,175 @@
+﻿<div class="module m5">
+    <div name="module" id="subcompany" class="subcompany" use="SubCompany/list">
+        <form autocomplete="off">
+            <input type="hidden" name="pageindex" value="1" />
+            <input type="hidden" name="pagesize" value="" />
+            <table class="t-1">
+                <thead>
+                    <tr class="bg1">
+                        <th colspan="20">一级代理设置</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td width="100">一级代理账号：</td>
+                        <td width="90">
+                            <input type="text" name="keyword" class="w90" />
+                        </td>
+                        <td>
+                            <input type="submit" value="查询" class="btn mr20" />
+                            {{if Privileges.SubCompanyUpdate}}
+                            <a href="javascript:///" class="btn fn-add">新增</a>
+                            {{/if}}
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </form>
+        <form id="form2" autocomplete="off">
+            <table class="t-1 mt10">
+                <thead>
+                    <tr class="bg1">
+                        <td>一级代理账号</td>
+                        <td>系统名称</td>
+                        <td>安全码</td>
+                        {{if Privileges.SubCompanyUpdate}}
+                        <td>操作</td>
+                        {{/if}}
+                    </tr>
+                </thead>
+                <tbody id="tbody" class="hover">
+                    #template tpl_list
+                </tbody>
+            </table>
+        </form>
+        <div id="pager" class="mt10 tc"></div>
+    </div>
+</div>
+
+<script type="text/html" id="tpl_list">
+    {{if Data.Details.length == 0}}
+    <tr>
+        <td colspan="20" class="tc">暂无数据</td>
+    </tr>
+    {{else}}
+    {{each Data.Details as item i}}
+    <tr>
+        <td>
+            {{item.Account}}
+        </td>
+        <td>
+            <input type="text" name="SystemName" id="SystemName{{i}}" value="{{item.SystemName}}" maxlength="20" required />
+        </td>
+        <td>
+            <input type="text" name="SafeCode" id="SafeCode{{i}}" value="{{item.SafeCode}}" minlength="6" maxlength="6" required />
+            <span class="gray mt5 mb10">6个字母数字组成（123abc）</span>
+        </td>
+
+        {{if Privileges.SubCompanyUpdate}}
+        <td>
+            <input type="hidden" name="SafeCodeType" value="3" />
+            <input type="hidden" name="Id" value="{{item.Id}}" />
+            <a href="javascript:///" class="btn fn-edit">修改</a>
+            <a href="javascript:///" class="btn fn-remove" name="{{item.SubCompanyId}}">删除</a>
+        </td>
+        {{/if}}
+    </tr>
+    {{/each}}
+    {{/if}}
+</script>
+
+<script type="text/html" id="tpl_subcompany">
+    <div class="module m5">
+        <div name="module" id="select_subcompany" use="SubCompany/select">
+            <form autocomplete="off">
+                <input type="hidden" name="pageindex" value="1" />
+                <input type="hidden" name="pagesize" value="" />
+                <div>
+                    <input type="text" name="keyword" placeholder="模糊查询一级代理名" /> <input type="submit" value="查询" class="btn" />
+                </div>
+                <div class="clearfix"></div>
+            </form>
+            <div class="mt10" style="height:400px; overflow:auto">
+                <table class="t-1">
+                    <thead>
+                        <tr class="bg1">
+                            <td colspan="2">选择一级代理</td>
+                        </tr>
+                    </thead>
+                    <tbody class="hover" id="tbody2">
+                        #template tpl_list2
+                    </tbody>
+                </table>
+            </div>
+            <div id="pager2" class="tc" style="height:19px; padding:10px 0"></div>
+        </div>
+    </div>
+</script>
+
+<script type="text/html" id="tpl_list2">
+    {{if Data.Details.length == 0}}
+    <tr>
+        <td colspan="2">暂无数据!</td>
+    </tr>
+    {{else}}
+    {{each Data.Details as item}}
+    <tr>
+        <td>
+            <span class="blue">{{item.Account}}</span>{{if item.Nickname}} ({{item.Nickname}}){{/if}}
+        </td>
+        <td width="60" class="tc">
+            <input type="button" class="btn fn-select" value="选择" param="account={{item.Account}}&nickname={{item.Nickname}}&subcompany_id={{item.SubCompanyId}}" />
+        </td>
+    </tr>
+    {{/each}}
+    {{/if}}
+</script>
+
+<script type="text/html" id="tpl_add_subcompany">
+    <div class="module m5">
+        <div name="module" id="add_subcompany" use="SubCompany/add">
+            <form autocomplete="off">
+                <input type="hidden" name="SubCompanyId" value="{{Param.subcompany_id}}" />
+                <table class="t-1">
+                    <thead>
+                        <tr class="bg1">
+                            <td colspan="2">新增一级代理设置</td>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>
+                                一级代理账号
+                            </td>
+                            <td>
+                                <span class="blue">{{Param.account}}</span> {{if Param.nickname}}({{Param.nickname}}){{/if}}
+                            </td>
+                        </tr>
+                        <tr>
+                            <td>系统名称</td>
+                            <td>
+                                <input type="text" name="SystemName" required />
+                            </td>
+                        </tr>
+                        <tr>
+                            <td>安全码</td>
+                            <td>
+                                <input type="text" name="SafeCode" required minlength="6" />
+                                <div>
+                                    6个字母数字组成(abc123 / aa1234 / 12345a)
+                                </div>
+                            </td>
+                        </tr>
+
+                    </tbody>
+                </table>
+                <div class="tc mt10">
+                    <input type="hidden" name="SafeCodeType" value="3" />
+                    {{if Privileges.SubCompanyUpdate}}
+                    <input type="submit" value="保存" class="btn" />
+                    {{/if}}
+                </div>
+            </form>
+        </div>
+    </div>
+</script>

@@ -1,0 +1,98 @@
+{{var hasBingoGame = ENABLE_GAMES.some(function(g) { return [2402,2007,2008,2106,2107,2108,2109].indexOf(g.GameId) >= 0; })}}
+<div class="module mh5 mt5">
+    <div name="module" id="followlist" class="followbet" use="Followbet/followbet">
+        <div class="caption">
+            跟投
+            <input type="button" value="刷新 30" id="second" class="fn-refresh btn" />
+            {{if Privileges.FollowBetUpdate}}
+            <a href="#!followbet.add|edit?followBetSettingId=0" class="btn fn-add">新增</a>
+            {{/if}}
+        </div>
+        <div class="mt5">
+            <table class="t-1 tc">
+                <thead>
+                    <tr class="bg1">
+                        <td colspan="2"></td>
+                        {{if hasBingoGame}}<td colspan="2">跟投对象</td>{{else}}<td>跟投对象</td>{{/if}}
+                        <td></td>
+                        {{if hasBingoGame}}<td colspan="2">投注会员</td>{{else}}<td>投注会员</td>{{/if}}
+                        <td colspan="3"></td>
+                    </tr>
+                    <tr class="sub">
+                        <td>序号</td>
+                        <td>组名</td>
+                        <td>高频彩</td>
+                        {{if hasBingoGame}}<td>宾果彩</td>{{else}}<td style="display:none">宾果彩</td>{{/if}}
+                        <td>跟投比例(%)</td>
+                        <td>高频彩</td>
+                        {{if hasBingoGame}}<td>宾果彩</td>{{else}}<td style="display:none">宾果彩</td>{{/if}}
+                        <td>盈亏</td>
+                        <td>状态</td>
+                        {{if Privileges.FollowBetUpdate }}
+                        <td>操作</td>
+                        {{/if}}
+                    </tr>
+                </thead>
+                <tbody id="tbody" class="fn-hover">
+                    #template tpl_list
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<script type="text/html" id="tpl_list">
+    {{var hasBingoGame = ENABLE_GAMES.some(function(g) { return [2402,2007,2008,2106,2107,2108,2109].indexOf(g.GameId) >= 0; })}}
+    {{if !Data.Details.length}}
+    <tr>
+        <td colspan="20" class="tc">暂无数据!</td>
+    </tr>
+    {{else}}
+    {{each Data.Details as item i}}
+    <tr>
+        <td>{{(i + 1)}}</td>
+        <td>{{item.FollowBetName}}</td>
+        <td>
+            信用(基本)额度：{{item.TargetCredit | format_mathround}}<br />
+            信用(现金)余额：{{item.TargetBalance | format_mathround}}
+        </td>
+        {{if hasBingoGame}}<td>{{else}}<td style="display:none">{{/if}}
+            信用(基本)额度：{{item.TargetCreditMarkSixTw | format_mathround}}<br />
+            信用(现金)余额：{{item.TargetBalanceMarkSixTw | format_mathround}}
+        </td>
+        <td>{{item.FollowBetRate}}</td>
+        <td>
+            信用(基本)额度：{{item.MemberCredit | format_mathround}}<br />
+            信用(现金)余额：{{item.MemberBalance | format_mathround}}
+        </td>
+        {{if hasBingoGame}}<td>{{else}}<td style="display:none">{{/if}}
+            信用(基本)额度：{{item.MemberCreditMarkSixTw | format_mathround}}<br />
+            信用(现金)余额：{{item.MemberBalanceMarkSixTw | format_mathround}}
+        </td>
+        <td class="{{if item.MemberProfit < 0}}red{{/if}}">{{item.MemberProfit | format_mathround}}</td>
+        <td>
+            {{if item.FollowBetStatus == 1}}
+            跟投中
+            {{else}}
+            未启动
+            {{/if}}
+        </td>
+        {{if Privileges.FollowBetUpdate }}
+        <td id="{{item.FollowBetSettingId}}">
+            <a href="javascript:;" name="{{item.FollowBetStatus}}" class="fn-switch {{if item.FollowBetStatus >= 2 }} gray disabled {{/if}}"{{if item.FollowBetStatus >= 2 }} disabled {{/if}}>
+                {{if item.FollowBetStatus == 1}}停止
+                {{else if item.FollowBetStatus == 2}}启动作业中
+                {{else if item.FollowBetStatus == 3}}停止作业中
+                {{else}}跟投
+                {{/if}}
+            </a> |
+            <a href="javascript:;" class="fn-forcestop {{if item.SwitchingTime < 60 || item.FollowBetStatus < 2 }} hide {{/if}}">停止 |</a>
+            <a href="#!followbet.add|edit?followBetSettingId={{item.FollowBetSettingId}}">修改</a> |
+            <a href="javascript:;" class="fn-delete" data-status="{{item.FollowBetStatus}}">删除</a> |
+            <a href="#!followbet.log?followBetSettingId={{item.FollowBetSettingId}}">日志</a>
+        </td>
+        {{/if}}
+    </tr>
+    {{/each}}
+    {{/if}}
+</script>

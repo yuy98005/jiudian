@@ -1,0 +1,69 @@
+<div class="module">
+    <div name="module" id="bet" class="bet zongh {{if !Data.Status || Data.EnabledStatus != 1}}handicap-closed{{/if}}" use="Bet/bet">
+        {{var noShow = false}}
+        {{if noShow}}
+        未开盘
+        {{else}}
+        <div id="bd_periodinfo">
+            {{include 'tpl_periodinfo'}}
+        </div>
+
+        <div id="bd_historyresult" class="hide">
+            {{include 'tpl_historyresult'}}
+        </div>
+
+        <div class="bd" id="bd_bet">
+            <form autocomplete="off">
+                <div class="hdd">
+                    {{include 'tpl_preset'}}
+                </div>
+                <div class="bdd">
+                    <div>
+                        <a href="#!zongh?link=zongh&m=8&statno=7" class="tab-zonghe-sebo active">总和特码</a>
+                        <a href="#!sebo?link=sebo&m=9&statno=8" class="tab-zonghe-sebo">色波/四季/五行</a>
+                    </div>
+                    {{each Data.OddsData as item i}}
+                    <div class="s_5_2_2 mt10">
+                        <div class="betgroup">
+                            {{each item as _item j}}
+                                {{if j % 10 == 0 }}
+                                <div class="zonghe-div">
+                                    <div class="t">
+                                        <span class="name">号码</span>
+                                        <span class="odds">赔率</span>
+                                        <span class="stake">下注金额</span>
+                                    </div>
+                                {{/if}}
+                                <a href="javascript:void(0)" {{if !_item.Odds}} name="empty" {{/if}} class="item {{if _item.IsPaused == 1}}status-stop{{/if}}" id="{{_item.BetNo}}" tabindex="-1">
+                                    <span class="name"><i class="ball-sum ball-{{_item.BetNo | format_sufname}}"></i></span>
+                                    <span class="odds">{{if _item.Odds}}<span class="status1">{{_item.Odds}}</span><span class="status0">封盘</span>{{/if}}</span>
+                                    <span class="stake">
+                                        {{if _item.Odds}}
+                                            <input type="text" class="item-betmoney" name="item-betmoney{{i}}_{{j}}" positivedigits="true" {{if !Data.Status || _item.IsPaused == 1}} disabled{{/if}}>
+                                        {{/if}}
+                                    </span>
+                                </a>
+                                {{if j % 10 == 9 || j == 44 }}
+                                    </div>
+                                {{/if}}
+                            {{/each}}
+                        </div>
+                    </div>
+                    {{/each}}
+                </div>
+                {{include 'tpl_orderconfirm'}}
+            </form>
+            <div id="bd_historymodel">
+                {{include 'tpl_historymodel'}}
+            </div>
+        </div>
+        {{/if}}
+    </div>
+    <div id="bd_dragon">
+        <!-- 有noshow的情况 -->
+        {{if noShow }}
+        {{else}}
+            {{include 'tpl_SSCRecentData'}}
+        {{/if}}
+    </div>
+</div>

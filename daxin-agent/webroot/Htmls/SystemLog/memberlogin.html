@@ -1,0 +1,55 @@
+<div name="module" id="memberlogin" class="setting m5" use="SystemLog/log">
+    <input type="button" value="返回" class="btn fn-back" />
+    <div class="container mt10">
+        #include SystemLog/guide-log
+        <form autocomplete="off">
+            <input type="hidden" name="pageindex" value="1" />
+            <input type="hidden" name="pagesize" value="" />
+            <input type="hidden" name="memberid" value="{{Param.memberid}}" />
+        </form>
+        <table class="t-1 mt5">
+            <thead>
+                <tr class="bg1">
+                    <td style="width: 150px;">登录时间</td>
+                    {{if Level == 0 || Level == 1}}
+                    <td style="width: 150px;">登录IP</td>
+                    {{/if}}
+                    <td style="width: 150px;">登出时间</td>
+                    <td>登出原因</td>
+                </tr>
+            </thead>
+            <tbody id="tbody" class="hover">
+                #template tpl_list
+            </tbody>
+        </table>
+
+        <div id="pager" class="mt10 tc"></div>
+    </div>
+</div>
+
+<script type="text/html" id="tpl_list">
+    {{if !Data.Data.length}}
+    <tr>
+        <td colspan="20" class="tc">暂无数据</td>
+    </tr>
+    {{else}}
+    {{each Data.Data as item i}}
+    <tr>
+        <td>
+            {{item.LoginTime}}
+        </td>
+        {{if Level == 0 || Level == 1}}
+        <td>
+            {{item.ClientIp}}
+        </td>
+        {{/if}}
+        <td>
+            {{item.LogoutTime}}
+        </td>
+        <td>
+            {{item.LogoutReason}}
+        </td>
+    </tr>
+    {{/each}}
+    {{/if}}
+</script>

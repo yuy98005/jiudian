@@ -1,0 +1,104 @@
+<div name="module" id="betlist" class="monitor-betlist" use="Monitor/betlist">
+    <div class="module m5" style="margin-top:0; padding-top:5px;">
+        <div>
+            <label class="mr5"><input type="checkbox" value="0" class="item" />全部</label>
+            {{each Data.GameList as item}}
+                <label class="mr5"><input type="checkbox" value="{{item.GameId}}" {{if item.IsChecked}}checked{{/if}} class="item" />{{item.GameName}}</label>
+            {{/each}}
+        </div>
+        <div class="hd mt5">
+            <form autocomplete="off">
+                <input type="hidden" name="pageindex" value="1" />
+                <input type="hidden" name="pagesize" value="" />
+                注额低于的注单不滚入本列表
+                <input type="text" name="betMoney" class="w90" digits="true">
+                &nbsp;&nbsp;&nbsp;&nbsp;
+                账号
+                <input type="text" name="Account" class="w120">
+                <input type="button" value="刷新" class="fn-refresh">
+                <select class="sel_timespan">
+                    <option value="2">2</option>
+                    <option value="3" selected>3</option>
+                    <option value="5">5</option>
+                    <option value="10">10</option>
+                </select>
+                <span class="second"></span>
+
+                <div class="fr">
+                    <div id="page_betlist"></div>
+                </div>
+            </form>
+        </div>
+        <div class="bd mt5">
+            <table class="t-1">
+                <thead>
+                    <tr class="bg1">
+                        <th>游戏</th>
+                        <th>注单ID/TIME</th>
+                        {{var len = Level == 0? 11: 10}}
+                        {{var arr = []; arr.length = len}}
+                        {{each arr as item i}}
+                            <th>{{i | format_level_name:11-i}}</th>
+                        {{/each}}
+                        <th>退水(%)</th>
+                        <th>明细</th>
+                        <th>下注金额/{{Level | format_level_name}}占成</th>
+                    </tr>
+                </thead>
+                <tbody class="fn-hover" id="betlist_tbody">
+                    #template tpl_betlist_list
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<script type="text/html" id="tpl_betlist_list">
+    {{if !Data.BetList || !Data.BetList.length}}
+    <tr>
+        <td colspan="20" class="tc">暂无数据!</td>
+    </tr>
+    {{else}}
+    {{each Data.BetList as item}}
+    <tr>
+        <td>
+            {{item.GameName}}
+        </td>
+        <td>
+            {{item.BetId}}
+            <br>
+            {{item.BetTime}}
+        </td>
+        {{each item.Proxies as _item j}}
+            <td>
+                {{if _item.Account}}
+                    {{_item.Account}}<br />
+                    {{if j != 0}}
+                        {{_item.HoldRate}}%
+                    {{/if}}
+                {{else}}
+                    -
+                {{/if}}
+            </td>
+        {{/each}}
+        <td>{{item.ReturnWaterRate}}%</td>
+        <td>
+            <span class="blue">{{item.BetNoFullName}}</span>
+            <br>
+            <span class="red">{{item.Odds}}</span>
+            {{if item.OddsExtension != null}}
+                <br /><span class="blue">开两骰
+                <br /><span class="red">{{item.OddsExtension[0]}}</span>
+                <br /><span class="blue">开叄骰</span>
+                <br /><span class="red">{{item.OddsExtension[1]}}</span>
+            {{/if}}
+        </td>
+        <td>
+            {{item.BetMoney | format_thousands}}
+            /
+            <span class="red"> {{ item.HoldMoney | format_value_general}} </span>
+        </td>
+    </tr>
+    {{/each}}
+    {{/if}}
+</script>

@@ -1,0 +1,427 @@
+{
+  "Data": {
+    "Level": 2,
+    "IsReadOnly": false,
+    "IsUseQuickOdds": false,
+    "IsAllowSell": false,
+    "HoldSellMoney": 0,
+    "HandicapIds": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9
+    ],
+    "PrevPeriod": {
+      "PeriodNo": 20261207259,
+      "PeriodStatus": 4,
+      "IsOpened": false,
+      "IsClosed": true,
+      "IsDrawed": false,
+      "IsSettled": true,
+      "DrawNumber": [
+        6,
+        4,
+        7,
+        1,
+        3,
+        9,
+        8,
+        10,
+        2,
+        5
+      ],
+      "CloseCountDown": 0,
+      "DrawCountDown": 0
+    },
+    "ProxyList": null,
+    "DoubleDragonData": [
+      {
+        "BetNo": 204301,
+        "Name": "第四名 单",
+        "CountNo": 6
+      },
+      {
+        "BetNo": 203301,
+        "Name": "第三名 单",
+        "CountNo": 4
+      },
+      {
+        "BetNo": 200302,
+        "Name": "冠亚和 双",
+        "CountNo": 3
+      },
+      {
+        "BetNo": 204202,
+        "Name": "第四名 小",
+        "CountNo": 3
+      },
+      {
+        "BetNo": 208302,
+        "Name": "第八名 双",
+        "CountNo": 3
+      },
+      {
+        "BetNo": 209302,
+        "Name": "第九名 双",
+        "CountNo": 3
+      },
+      {
+        "BetNo": 210301,
+        "Name": "第十名 单",
+        "CountNo": 3
+      },
+      {
+        "BetNo": 201201,
+        "Name": "冠军 大",
+        "CountNo": 2
+      },
+      {
+        "BetNo": 201302,
+        "Name": "冠军 双",
+        "CountNo": 2
+      },
+      {
+        "BetNo": 202302,
+        "Name": "亚军 双",
+        "CountNo": 2
+      },
+      {
+        "BetNo": 202401,
+        "Name": "亚军 龙",
+        "CountNo": 2
+      },
+      {
+        "BetNo": 203402,
+        "Name": "第三名 虎",
+        "CountNo": 2
+      },
+      {
+        "BetNo": 204402,
+        "Name": "第四名 虎",
+        "CountNo": 2
+      },
+      {
+        "BetNo": 205301,
+        "Name": "第五名 单",
+        "CountNo": 2
+      },
+      {
+        "BetNo": 208201,
+        "Name": "第八名 大",
+        "CountNo": 2
+      },
+      {
+        "BetNo": 209202,
+        "Name": "第九名 小",
+        "CountNo": 2
+      }
+    ],
+    "FantanData": null,
+    "MainData": {
+      "LastDrawPeriodNo": 20261207259,
+      "CurrentPeriod": {
+        "PeriodNo": 20261207260,
+        "PeriodStatus": 1,
+        "IsOpened": true,
+        "IsClosed": false,
+        "IsDrawed": false,
+        "IsSettled": false,
+        "DrawNumber": null,
+        "CloseCountDown": 120,
+        "DrawCountDown": 195
+      },
+      "SumMoney": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "TotalStatData": [
+        {
+          "MarketTypeId": 201,
+          "MarketTypeName": "冠军",
+          "SumMoney": 0
+        },
+        {
+          "MarketTypeId": 202,
+          "MarketTypeName": "亚军",
+          "SumMoney": 0
+        },
+        {
+          "MarketTypeId": 203,
+          "MarketTypeName": "第三名",
+          "SumMoney": 0
+        },
+        {
+          "MarketTypeId": 204,
+          "MarketTypeName": "第四名",
+          "SumMoney": 0
+        },
+        {
+          "MarketTypeId": 205,
+          "MarketTypeName": "第五名",
+          "SumMoney": 0
+        },
+        {
+          "MarketTypeId": 206,
+          "MarketTypeName": "第六名",
+          "SumMoney": 0
+        },
+        {
+          "MarketTypeId": 207,
+          "MarketTypeName": "第七名",
+          "SumMoney": 0
+        },
+        {
+          "MarketTypeId": 208,
+          "MarketTypeName": "第八名",
+          "SumMoney": 0
+        },
+        {
+          "MarketTypeId": 209,
+          "MarketTypeName": "第九名",
+          "SumMoney": 0
+        },
+        {
+          "MarketTypeId": 210,
+          "MarketTypeName": "第十名",
+          "SumMoney": 0
+        },
+        {
+          "MarketTypeId": 2001,
+          "MarketTypeName": "冠亚和",
+          "SumMoney": 0
+        },
+        {
+          "MarketTypeId": 2002,
+          "MarketTypeName": "冠亚和大小",
+          "SumMoney": 0
+        },
+        {
+          "MarketTypeId": 2003,
+          "MarketTypeName": "冠亚和单双",
+          "SumMoney": 0
+        }
+      ],
+      "OddsData": [
+        {
+          "MarketTypeId": 2001,
+          "BetNo": 200103,
+          "Odds": 42.113,
+          "IsPaused": false,
+          "TotalMoney": 0,
+          "HoldMoney": 0,
+          "RiskMoney": 0,
+          "MaxLoss": 0
+        },
+        {
+          "MarketTypeId": 2001,
+          "BetNo": 200104,
+          "Odds": 42.113,
+          "IsPaused": false,
+          "TotalMoney": 0,
+          "HoldMoney": 0,
+          "RiskMoney": 0,
+          "MaxLoss": 0
+        },
+        {
+          "MarketTypeId": 2001,
+          "BetNo": 200105,
+          "Odds": 21.976,
+          "IsPaused": false,
+          "TotalMoney": 0,
+          "HoldMoney": 0,
+          "RiskMoney": 0,
+          "MaxLoss": 0
+        },
+        {
+          "MarketTypeId": 2001,
+          "BetNo": 200106,
+          "Odds": 21.976,
+          "IsPaused": false,
+          "TotalMoney": 0,
+          "HoldMoney": 0,
+          "RiskMoney": 0,
+          "MaxLoss": 0
+        },
+        {
+          "MarketTypeId": 2001,
+          "BetNo": 200107,
+          "Odds": 13.99,
+          "IsPaused": false,
+          "TotalMoney": 0,
+          "HoldMoney": 0,
+          "RiskMoney": 0,
+          "MaxLoss": 0
+        },
+        {
+          "MarketTypeId": 2001,
+          "BetNo": 200108,
+          "Odds": 13.99,
+          "IsPaused": false,
+          "TotalMoney": 0,
+          "HoldMoney": 0,
+          "RiskMoney": 0,
+          "MaxLoss": 0
+        },
+        {
+          "MarketTypeId": 2001,
+          "BetNo": 200109,
+          "Odds": 10.79,
+          "IsPaused": false,
+          "TotalMoney": 0,
+          "HoldMoney": 0,
+          "RiskMoney": 0,
+          "MaxLoss": 0
+        },
+        {
+          "MarketTypeId": 2001,
+          "BetNo": 200110,
+          "Odds": 10.79,
+          "IsPaused": false,
+          "TotalMoney": 0,
+          "HoldMoney": 0,
+          "RiskMoney": 0,
+          "MaxLoss": 0
+        },
+        {
+          "MarketTypeId": 2001,
+          "BetNo": 200111,
+          "Odds": 8.48,
+          "IsPaused": false,
+          "TotalMoney": 0,
+          "HoldMoney": 0,
+          "RiskMoney": 0,
+          "MaxLoss": 0
+        },
+        {
+          "MarketTypeId": 2001,
+          "BetNo": 200112,
+          "Odds": 10.79,
+          "IsPaused": false,
+          "TotalMoney": 0,
+          "HoldMoney": 0,
+          "RiskMoney": 0,
+          "MaxLoss": 0
+        },
+        {
+          "MarketTypeId": 2001,
+          "BetNo": 200113,
+          "Odds": 10.79,
+          "IsPaused": false,
+          "TotalMoney": 0,
+          "HoldMoney": 0,
+          "RiskMoney": 0,
+          "MaxLoss": 0
+        },
+        {
+          "MarketTypeId": 2001,
+          "BetNo": 200114,
+          "Odds": 13.99,
+          "IsPaused": false,
+          "TotalMoney": 0,
+          "HoldMoney": 0,
+          "RiskMoney": 0,
+          "MaxLoss": 0
+        },
+        {
+          "MarketTypeId": 2001,
+          "BetNo": 200115,
+          "Odds": 13.99,
+          "IsPaused": false,
+          "TotalMoney": 0,
+          "HoldMoney": 0,
+          "RiskMoney": 0,
+          "MaxLoss": 0
+        },
+        {
+          "MarketTypeId": 2001,
+          "BetNo": 200116,
+          "Odds": 21.976,
+          "IsPaused": false,
+          "TotalMoney": 0,
+          "HoldMoney": 0,
+          "RiskMoney": 0,
+          "MaxLoss": 0
+        },
+        {
+          "MarketTypeId": 2001,
+          "BetNo": 200117,
+          "Odds": 21.976,
+          "IsPaused": false,
+          "TotalMoney": 0,
+          "HoldMoney": 0,
+          "RiskMoney": 0,
+          "MaxLoss": 0
+        },
+        {
+          "MarketTypeId": 2001,
+          "BetNo": 200118,
+          "Odds": 42.113,
+          "IsPaused": false,
+          "TotalMoney": 0,
+          "HoldMoney": 0,
+          "RiskMoney": 0,
+          "MaxLoss": 0
+        },
+        {
+          "MarketTypeId": 2001,
+          "BetNo": 200119,
+          "Odds": 42.113,
+          "IsPaused": false,
+          "TotalMoney": 0,
+          "HoldMoney": 0,
+          "RiskMoney": 0,
+          "MaxLoss": 0
+        },
+        {
+          "MarketTypeId": 2002,
+          "BetNo": 200201,
+          "Odds": 2.1982,
+          "IsPaused": false,
+          "TotalMoney": 0,
+          "HoldMoney": 0,
+          "RiskMoney": 0,
+          "MaxLoss": 0
+        },
+        {
+          "MarketTypeId": 2002,
+          "BetNo": 200202,
+          "Odds": 1.7817,
+          "IsPaused": false,
+          "TotalMoney": 0,
+          "HoldMoney": 0,
+          "RiskMoney": 0,
+          "MaxLoss": 0
+        },
+        {
+          "MarketTypeId": 2003,
+          "BetNo": 200301,
+          "Odds": 1.7817,
+          "IsPaused": false,
+          "TotalMoney": 0,
+          "HoldMoney": 0,
+          "RiskMoney": 0,
+          "MaxLoss": 0
+        },
+        {
+          "MarketTypeId": 2003,
+          "BetNo": 200302,
+          "Odds": 2.1982,
+          "IsPaused": false,
+          "TotalMoney": 0,
+          "HoldMoney": 0,
+          "RiskMoney": 0,
+          "MaxLoss": 0
+        }
+      ],
+      "TodayProfit": 0
+    }
+  },
+  "Status": 1
+}

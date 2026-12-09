@@ -1,0 +1,35 @@
+﻿<div name="module" id="basic" class="setting" use="Setting/basic">
+    #include Setting/menu
+    <div class="container">
+        <form autocomplete="off" class="mt5">
+            <input type="hidden" name="Id" value="">
+            <table class="t-1 tc">
+                <thead>
+                    <tr class="bg1">
+                        <td colspan="2">&nbsp;</td>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td class="name tr" width="220">封盘时间提前：</td>
+                        <td class="tl">
+                            {{if Privileges.SystemSettingUpdate}}
+                            <input type="text" class="w90" name="PeriodCloseSeconds" required digits=true value="{{Data.PeriodCloseSeconds}}" />
+                            {{else}}
+                            <span>{{Data.PeriodCloseSeconds}}</span>
+                            {{/if}}
+                            秒 (建议不低于{{Data.MinPeriodCloseSeconds}}秒)
+                        </td>
+                    </tr>
+                    {{if Privileges.SystemSettingUpdate}}
+                    <tr>
+                        <td colspan="2">
+                            <input type="submit" id="btn_submit" value="修改" class="btn">
+                        </td>
+                    </tr>
+                    {{/if}}
+                </tbody>
+            </table>
+        </form>
+    </div>
+</div>

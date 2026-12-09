@@ -1,0 +1,1927 @@
+{
+  "Data": {
+    "Details": [
+      {
+        "PeriodNo": 20261207372,
+        "DrawTime": "2026-12-07 18:36:10",
+        "Ball1": 1,
+        "Ball2": 1,
+        "Ball3": 4,
+        "SumValue": 6,
+        "BigSmall": "小",
+        "SingleDouble": "双"
+      },
+      {
+        "PeriodNo": 20261207371,
+        "DrawTime": "2026-12-07 18:33:10",
+        "Ball1": 6,
+        "Ball2": 4,
+        "Ball3": 1,
+        "SumValue": 11,
+        "BigSmall": "大",
+        "SingleDouble": "单"
+      },
+      {
+        "PeriodNo": 20261207370,
+        "DrawTime": "2026-12-07 18:30:10",
+        "Ball1": 2,
+        "Ball2": 5,
+        "Ball3": 4,
+        "SumValue": 11,
+        "BigSmall": "大",
+        "SingleDouble": "单"
+      },
+      {
+        "PeriodNo": 20261207369,
+        "DrawTime": "2026-12-07 18:27:10",
+        "Ball1": 1,
+        "Ball2": 2,
+        "Ball3": 4,
+        "SumValue": 7,
+        "BigSmall": "小",
+        "SingleDouble": "单"
+      },
+      {
+        "PeriodNo": 20261207368,
+        "DrawTime": "2026-12-07 18:24:10",
+        "Ball1": 5,
+        "Ball2": 3,
+        "Ball3": 3,
+        "SumValue": 11,
+        "BigSmall": "大",
+        "SingleDouble": "单"
+      },
+      {
+        "PeriodNo": 20261207367,
+        "DrawTime": "2026-12-07 18:21:10",
+        "Ball1": 5,
+        "Ball2": 2,
+        "Ball3": 4,
+        "SumValue": 11,
+        "BigSmall": "大",
+        "SingleDouble": "单"
+      },
+      {
+        "PeriodNo": 20261207366,
+        "DrawTime": "2026-12-07 18:18:10",
+        "Ball1": 2,
+        "Ball2": 4,
+        "Ball3": 3,
+        "SumValue": 9,
+        "BigSmall": "小",
+        "SingleDouble": "单"
+      },
+      {
+        "PeriodNo": 20261207365,
+        "DrawTime": "2026-12-07 18:15:10",
+        "Ball1": 3,
+        "Ball2": 2,
+        "Ball3": 4,
+        "SumValue": 9,
+        "BigSmall": "小",
+        "SingleDouble": "单"
+      },
+      {
+        "PeriodNo": 20261207364,
+        "DrawTime": "2026-12-07 18:12:10",
+        "Ball1": 2,
+        "Ball2": 2,
+        "Ball3": 6,
+        "SumValue": 10,
+        "BigSmall": "小",
+        "SingleDouble": "双"
+      },
+      {
+        "PeriodNo": 20261207363,
+        "DrawTime": "2026-12-07 18:09:10",
+        "Ball1": 2,
+        "Ball2": 2,
+        "Ball3": 5,
+        "SumValue": 9,
+        "BigSmall": "小",
+        "SingleDouble": "单"
+      },
+      {
+        "PeriodNo": 20261207362,
+        "DrawTime": "2026-12-07 18:06:10",
+        "Ball1": 1,
+        "Ball2": 1,
+        "Ball3": 6,
+        "SumValue": 8,
+        "BigSmall": "小",
+        "SingleDouble": "双"
+      },
+      {
+        "PeriodNo": 20261207361,
+        "DrawTime": "2026-12-07 18:03:10",
+        "Ball1": 2,
+        "Ball2": 3,
+        "Ball3": 3,
+        "SumValue": 8,
+        "BigSmall": "小",
+        "SingleDouble": "双"
+      },
+      {
+        "PeriodNo": 20261207360,
+        "DrawTime": "2026-12-07 18:00:10",
+        "Ball1": 4,
+        "Ball2": 3,
+        "Ball3": 3,
+        "SumValue": 10,
+        "BigSmall": "小",
+        "SingleDouble": "双"
+      },
+      {
+        "PeriodNo": 20261207359,
+        "DrawTime": "2026-12-07 17:57:10",
+        "Ball1": 4,
+        "Ball2": 2,
+        "Ball3": 3,
+        "SumValue": 9,
+        "BigSmall": "小",
+        "SingleDouble": "单"
+      },
+      {
+        "PeriodNo": 20261207358,
+        "DrawTime": "2026-12-07 17:54:10",
+        "Ball1": 4,
+        "Ball2": 5,
+        "Ball3": 2,
+        "SumValue": 11,
+        "BigSmall": "大",
+        "SingleDouble": "单"
+      },
+      {
+        "PeriodNo": 20261207357,
+        "DrawTime": "2026-12-07 17:51:10",
+        "Ball1": 4,
+        "Ball2": 5,
+        "Ball3": 6,
+        "SumValue": 15,
+        "BigSmall": "大",
+        "SingleDouble": "单"
+      },
+      {
+        "PeriodNo": 20261207356,
+        "DrawTime": "2026-12-07 17:48:10",
+        "Ball1": 3,
+        "Ball2": 5,
+        "Ball3": 2,
+        "SumValue": 10,
+        "BigSmall": "小",
+        "SingleDouble": "双"
+      },
+      {
+        "PeriodNo": 20261207355,
+        "DrawTime": "2026-12-07 17:45:10",
+        "Ball1": 6,
+        "Ball2": 3,
+        "Ball3": 1,
+        "SumValue": 10,
+        "BigSmall": "小",
+        "SingleDouble": "双"
+      },
+      {
+        "PeriodNo": 20261207354,
+        "DrawTime": "2026-12-07 17:42:10",
+        "Ball1": 2,
+        "Ball2": 5,
+        "Ball3": 5,
+        "SumValue": 12,
+        "BigSmall": "大",
+        "SingleDouble": "双"
+      },
+      {
+        "PeriodNo": 20261207353,
+        "DrawTime": "2026-12-07 17:39:10",
+        "Ball1": 2,
+        "Ball2": 5,
+        "Ball3": 3,
+        "SumValue": 10,
+        "BigSmall": "小",
+        "SingleDouble": "双"
+      },
+      {
+        "PeriodNo": 20261207352,
+        "DrawTime": "2026-12-07 17:36:10",
+        "Ball1": 3,
+        "Ball2": 6,
+        "Ball3": 2,
+        "SumValue": 11,
+        "BigSmall": "大",
+        "SingleDouble": "单"
+      },
+      {
+        "PeriodNo": 20261207351,
+        "DrawTime": "2026-12-07 17:33:10",
+        "Ball1": 1,
+        "Ball2": 1,
+        "Ball3": 2,
+        "SumValue": 4,
+        "BigSmall": "小",
+        "SingleDouble": "双"
+      },
+      {
+        "PeriodNo": 20261207350,
+        "DrawTime": "2026-12-07 17:30:10",
+        "Ball1": 5,
+        "Ball2": 4,
+        "Ball3": 1,
+        "SumValue": 10,
+        "BigSmall": "小",
+        "SingleDouble": "双"
+      },
+      {
+        "PeriodNo": 20261207349,
+        "DrawTime": "2026-12-07 17:27:10",
+        "Ball1": 3,
+        "Ball2": 4,
+        "Ball3": 2,
+        "SumValue": 9,
+        "BigSmall": "小",
+        "SingleDouble": "单"
+      },
+      {
+        "PeriodNo": 20261207348,
+        "DrawTime": "2026-12-07 17:24:10",
+        "Ball1": 3,
+        "Ball2": 2,
+        "Ball3": 4,
+        "SumValue": 9,
+        "BigSmall": "小",
+        "SingleDouble": "单"
+      },
+      {
+        "PeriodNo": 20261207347,
+        "DrawTime": "2026-12-07 17:21:10",
+        "Ball1": 1,
+        "Ball2": 5,
+        "Ball3": 1,
+        "SumValue": 7,
+        "BigSmall": "小",
+        "SingleDouble": "单"
+      },
+      {
+        "PeriodNo": 20261207346,
+        "DrawTime": "2026-12-07 17:18:10",
+        "Ball1": 4,
+        "Ball2": 5,
+        "Ball3": 4,
+        "SumValue": 13,
+        "BigSmall": "大",
+        "SingleDouble": "单"
+      },
+      {
+        "PeriodNo": 20261207345,
+        "DrawTime": "2026-12-07 17:15:10",
+        "Ball1": 3,
+        "Ball2": 2,
+        "Ball3": 5,
+        "SumValue": 10,
+        "BigSmall": "小",
+        "SingleDouble": "双"
+      },
+      {
+        "PeriodNo": 20261207344,
+        "DrawTime": "2026-12-07 17:12:10",
+        "Ball1": 3,
+        "Ball2": 4,
+        "Ball3": 5,
+        "SumValue": 12,
+        "BigSmall": "大",
+        "SingleDouble": "双"
+      },
+      {
+        "PeriodNo": 20261207343,
+        "DrawTime": "2026-12-07 17:09:10",
+        "Ball1": 1,
+        "Ball2": 2,
+        "Ball3": 2,
+        "SumValue": 5,
+        "BigSmall": "小",
+        "SingleDouble": "单"
+      },
+      {
+        "PeriodNo": 20261207342,
+        "DrawTime": "2026-12-07 17:06:10",
+        "Ball1": 1,
+        "Ball2": 4,
+        "Ball3": 5,
+        "SumValue": 10,
+        "BigSmall": "小",
+        "SingleDouble": "双"
+      },
+      {
+        "PeriodNo": 20261207341,
+        "DrawTime": "2026-12-07 17:03:10",
+        "Ball1": 4,
+        "Ball2": 5,
+        "Ball3": 1,
+        "SumValue": 10,
+        "BigSmall": "小",
+        "SingleDouble": "双"
+      },
+      {
+        "PeriodNo": 20261207340,
+        "DrawTime": "2026-12-07 17:00:10",
+        "Ball1": 2,
+        "Ball2": 4,
+        "Ball3": 1,
+        "SumValue": 7,
+        "BigSmall": "小",
+        "SingleDouble": "单"
+      },
+      {
+        "PeriodNo": 20261207339,
+        "DrawTime": "2026-12-07 16:57:10",
+        "Ball1": 1,
+        "Ball2": 4,
+        "Ball3": 3,
+        "SumValue": 8,
+        "BigSmall": "小",
+        "SingleDouble": "双"
+      },
+      {
+        "PeriodNo": 20261207338,
+        "DrawTime": "2026-12-07 16:54:10",
+        "Ball1": 2,
+        "Ball2": 4,
+        "Ball3": 4,
+        "SumValue": 10,
+        "BigSmall": "小",
+        "SingleDouble": "双"
+      },
+      {
+        "PeriodNo": 20261207337,
+        "DrawTime": "2026-12-07 16:51:10",
+        "Ball1": 3,
+        "Ball2": 5,
+        "Ball3": 1,
+        "SumValue": 9,
+        "BigSmall": "小",
+        "SingleDouble": "单"
+      },
+      {
+        "PeriodNo": 20261207336,
+        "DrawTime": "2026-12-07 16:48:10",
+        "Ball1": 2,
+        "Ball2": 3,
+        "Ball3": 5,
+        "SumValue": 10,
+        "BigSmall": "小",
+        "SingleDouble": "双"
+      },
+      {
+        "PeriodNo": 20261207335,
+        "DrawTime": "2026-12-07 16:45:10",
+        "Ball1": 1,
+        "Ball2": 4,
+        "Ball3": 1,
+        "SumValue": 6,
+        "BigSmall": "小",
+        "SingleDouble": "双"
+      },
+      {
+        "PeriodNo": 20261207334,
+        "DrawTime": "2026-12-07 16:42:10",
+        "Ball1": 1,
+        "Ball2": 2,
+        "Ball3": 6,
+        "SumValue": 9,
+        "BigSmall": "小",
+        "SingleDouble": "单"
+      },
+      {
+        "PeriodNo": 20261207333,
+        "DrawTime": "2026-12-07 16:39:10",
+        "Ball1": 3,
+        "Ball2": 5,
+        "Ball3": 4,
+        "SumValue": 12,
+        "BigSmall": "大",
+        "SingleDouble": "双"
+      },
+      {
+        "PeriodNo": 20261207332,
+        "DrawTime": "2026-12-07 16:36:10",
+        "Ball1": 1,
+        "Ball2": 2,
+        "Ball3": 2,
+        "SumValue": 5,
+        "BigSmall": "小",
+        "SingleDouble": "单"
+      },
+      {
+        "PeriodNo": 20261207331,
+        "DrawTime": "2026-12-07 16:33:10",
+        "Ball1": 1,
+        "Ball2": 2,
+        "Ball3": 4,
+        "SumValue": 7,
+        "BigSmall": "小",
+        "SingleDouble": "单"
+      },
+      {
+        "PeriodNo": 20261207330,
+        "DrawTime": "2026-12-07 16:30:10",
+        "Ball1": 3,
+        "Ball2": 5,
+        "Ball3": 6,
+        "SumValue": 14,
+        "BigSmall": "大",
+        "SingleDouble": "双"
+      },
+      {
+        "PeriodNo": 20261207329,
+        "DrawTime": "2026-12-07 16:27:10",
+        "Ball1": 6,
+        "Ball2": 3,
+        "Ball3": 1,
+        "SumValue": 10,
+        "BigSmall": "小",
+        "SingleDouble": "双"
+      },
+      {
+        "PeriodNo": 20261207328,
+        "DrawTime": "2026-12-07 16:24:10",
+        "Ball1": 6,
+        "Ball2": 1,
+        "Ball3": 5,
+        "SumValue": 12,
+        "BigSmall": "大",
+        "SingleDouble": "双"
+      },
+      {
+        "PeriodNo": 20261207327,
+        "DrawTime": "2026-12-07 16:21:10",
+        "Ball1": 4,
+        "Ball2": 5,
+        "Ball3": 1,
+        "SumValue": 10,
+        "BigSmall": "小",
+        "SingleDouble": "双"
+      },
+      {
+        "PeriodNo": 20261207326,
+        "DrawTime": "2026-12-07 16:18:10",
+        "Ball1": 6,
+        "Ball2": 3,
+        "Ball3": 5,
+        "SumValue": 14,
+        "BigSmall": "大",
+        "SingleDouble": "双"
+      },
+      {
+        "PeriodNo": 20261207325,
+        "DrawTime": "2026-12-07 16:15:10",
+        "Ball1": 1,
+        "Ball2": 3,
+        "Ball3": 3,
+        "SumValue": 7,
+        "BigSmall": "小",
+        "SingleDouble": "单"
+      },
+      {
+        "PeriodNo": 20261207324,
+        "DrawTime": "2026-12-07 16:12:10",
+        "Ball1": 6,
+        "Ball2": 5,
+        "Ball3": 6,
+        "SumValue": 17,
+        "BigSmall": "大",
+        "SingleDouble": "单"
+      },
+      {
+        "PeriodNo": 20261207323,
+        "DrawTime": "2026-12-07 16:09:10",
+        "Ball1": 2,
+        "Ball2": 6,
+        "Ball3": 4,
+        "SumValue": 12,
+        "BigSmall": "大",
+        "SingleDouble": "双"
+      },
+      {
+        "PeriodNo": 20261207322,
+        "DrawTime": "2026-12-07 16:06:10",
+        "Ball1": 4,
+        "Ball2": 4,
+        "Ball3": 3,
+        "SumValue": 11,
+        "BigSmall": "大",
+        "SingleDouble": "单"
+      },
+      {
+        "PeriodNo": 20261207321,
+        "DrawTime": "2026-12-07 16:03:10",
+        "Ball1": 6,
+        "Ball2": 3,
+        "Ball3": 6,
+        "SumValue": 15,
+        "BigSmall": "大",
+        "SingleDouble": "单"
+      },
+      {
+        "PeriodNo": 20261207320,
+        "DrawTime": "2026-12-07 16:00:10",
+        "Ball1": 5,
+        "Ball2": 6,
+        "Ball3": 3,
+        "SumValue": 14,
+        "BigSmall": "大",
+        "SingleDouble": "双"
+      },
+      {
+        "PeriodNo": 20261207319,
+        "DrawTime": "2026-12-07 15:57:10",
+        "Ball1": 6,
+        "Ball2": 4,
+        "Ball3": 3,
+        "SumValue": 13,
+        "BigSmall": "大",
+        "SingleDouble": "单"
+      },
+      {
+        "PeriodNo": 20261207318,
+        "DrawTime": "2026-12-07 15:54:10",
+        "Ball1": 4,
+        "Ball2": 4,
+        "Ball3": 3,
+        "SumValue": 11,
+        "BigSmall": "大",
+        "SingleDouble": "单"
+      },
+      {
+        "PeriodNo": 20261207317,
+        "DrawTime": "2026-12-07 15:51:10",
+        "Ball1": 1,
+        "Ball2": 2,
+        "Ball3": 5,
+        "SumValue": 8,
+        "BigSmall": "小",
+        "SingleDouble": "双"
+      },
+      {
+        "PeriodNo": 20261207316,
+        "DrawTime": "2026-12-07 15:48:10",
+        "Ball1": 5,
+        "Ball2": 3,
+        "Ball3": 6,
+        "SumValue": 14,
+        "BigSmall": "大",
+        "SingleDouble": "双"
+      },
+      {
+        "PeriodNo": 20261207315,
+        "DrawTime": "2026-12-07 15:45:10",
+        "Ball1": 3,
+        "Ball2": 1,
+        "Ball3": 5,
+        "SumValue": 9,
+        "BigSmall": "小",
+        "SingleDouble": "单"
+      },
+      {
+        "PeriodNo": 20261207314,
+        "DrawTime": "2026-12-07 15:42:10",
+        "Ball1": 5,
+        "Ball2": 2,
+        "Ball3": 4,
+        "SumValue": 11,
+        "BigSmall": "大",
+        "SingleDouble": "单"
+      },
+      {
+        "PeriodNo": 20261207313,
+        "DrawTime": "2026-12-07 15:39:10",
+        "Ball1": 1,
+        "Ball2": 2,
+        "Ball3": 4,
+        "SumValue": 7,
+        "BigSmall": "小",
+        "SingleDouble": "单"
+      },
+      {
+        "PeriodNo": 20261207312,
+        "DrawTime": "2026-12-07 15:36:10",
+        "Ball1": 1,
+        "Ball2": 3,
+        "Ball3": 4,
+        "SumValue": 8,
+        "BigSmall": "小",
+        "SingleDouble": "双"
+      },
+      {
+        "PeriodNo": 20261207311,
+        "DrawTime": "2026-12-07 15:33:10",
+        "Ball1": 6,
+        "Ball2": 6,
+        "Ball3": 4,
+        "SumValue": 16,
+        "BigSmall": "大",
+        "SingleDouble": "双"
+      },
+      {
+        "PeriodNo": 20261207310,
+        "DrawTime": "2026-12-07 15:30:10",
+        "Ball1": 6,
+        "Ball2": 5,
+        "Ball3": 4,
+        "SumValue": 15,
+        "BigSmall": "大",
+        "SingleDouble": "单"
+      },
+      {
+        "PeriodNo": 20261207309,
+        "DrawTime": "2026-12-07 15:27:10",
+        "Ball1": 1,
+        "Ball2": 1,
+        "Ball3": 2,
+        "SumValue": 4,
+        "BigSmall": "小",
+        "SingleDouble": "双"
+      },
+      {
+        "PeriodNo": 20261207308,
+        "DrawTime": "2026-12-07 15:24:10",
+        "Ball1": 3,
+        "Ball2": 2,
+        "Ball3": 5,
+        "SumValue": 10,
+        "BigSmall": "小",
+        "SingleDouble": "双"
+      },
+      {
+        "PeriodNo": 20261207307,
+        "DrawTime": "2026-12-07 15:21:10",
+        "Ball1": 5,
+        "Ball2": 6,
+        "Ball3": 2,
+        "SumValue": 13,
+        "BigSmall": "大",
+        "SingleDouble": "单"
+      },
+      {
+        "PeriodNo": 20261207306,
+        "DrawTime": "2026-12-07 15:18:10",
+        "Ball1": 6,
+        "Ball2": 4,
+        "Ball3": 6,
+        "SumValue": 16,
+        "BigSmall": "大",
+        "SingleDouble": "双"
+      },
+      {
+        "PeriodNo": 20261207305,
+        "DrawTime": "2026-12-07 15:15:10",
+        "Ball1": 3,
+        "Ball2": 4,
+        "Ball3": 4,
+        "SumValue": 11,
+        "BigSmall": "大",
+        "SingleDouble": "单"
+      },
+      {
+        "PeriodNo": 20261207304,
+        "DrawTime": "2026-12-07 15:12:10",
+        "Ball1": 6,
+        "Ball2": 5,
+        "Ball3": 4,
+        "SumValue": 15,
+        "BigSmall": "大",
+        "SingleDouble": "单"
+      },
+      {
+        "PeriodNo": 20261207303,
+        "DrawTime": "2026-12-07 15:09:10",
+        "Ball1": 1,
+        "Ball2": 4,
+        "Ball3": 4,
+        "SumValue": 9,
+        "BigSmall": "小",
+        "SingleDouble": "单"
+      },
+      {
+        "PeriodNo": 20261207302,
+        "DrawTime": "2026-12-07 15:06:10",
+        "Ball1": 2,
+        "Ball2": 1,
+        "Ball3": 3,
+        "SumValue": 6,
+        "BigSmall": "小",
+        "SingleDouble": "双"
+      },
+      {
+        "PeriodNo": 20261207301,
+        "DrawTime": "2026-12-07 15:03:10",
+        "Ball1": 3,
+        "Ball2": 1,
+        "Ball3": 6,
+        "SumValue": 10,
+        "BigSmall": "小",
+        "SingleDouble": "双"
+      },
+      {
+        "PeriodNo": 20261207300,
+        "DrawTime": "2026-12-07 15:00:10",
+        "Ball1": 6,
+        "Ball2": 1,
+        "Ball3": 1,
+        "SumValue": 8,
+        "BigSmall": "小",
+        "SingleDouble": "双"
+      },
+      {
+        "PeriodNo": 20261207299,
+        "DrawTime": "2026-12-07 14:57:10",
+        "Ball1": 2,
+        "Ball2": 2,
+        "Ball3": 4,
+        "SumValue": 8,
+        "BigSmall": "小",
+        "SingleDouble": "双"
+      },
+      {
+        "PeriodNo": 20261207298,
+        "DrawTime": "2026-12-07 14:54:10",
+        "Ball1": 4,
+        "Ball2": 2,
+        "Ball3": 6,
+        "SumValue": 12,
+        "BigSmall": "大",
+        "SingleDouble": "双"
+      },
+      {
+        "PeriodNo": 20261207297,
+        "DrawTime": "2026-12-07 14:51:10",
+        "Ball1": 5,
+        "Ball2": 1,
+        "Ball3": 4,
+        "SumValue": 10,
+        "BigSmall": "小",
+        "SingleDouble": "双"
+      },
+      {
+        "PeriodNo": 20261207296,
+        "DrawTime": "2026-12-07 14:48:10",
+        "Ball1": 6,
+        "Ball2": 2,
+        "Ball3": 5,
+        "SumValue": 13,
+        "BigSmall": "大",
+        "SingleDouble": "单"
+      },
+      {
+        "PeriodNo": 20261207295,
+        "DrawTime": "2026-12-07 14:45:10",
+        "Ball1": 2,
+        "Ball2": 6,
+        "Ball3": 1,
+        "SumValue": 9,
+        "BigSmall": "小",
+        "SingleDouble": "单"
+      },
+      {
+        "PeriodNo": 20261207294,
+        "DrawTime": "2026-12-07 14:42:10",
+        "Ball1": 2,
+        "Ball2": 1,
+        "Ball3": 6,
+        "SumValue": 9,
+        "BigSmall": "小",
+        "SingleDouble": "单"
+      },
+      {
+        "PeriodNo": 20261207293,
+        "DrawTime": "2026-12-07 14:39:10",
+        "Ball1": 4,
+        "Ball2": 4,
+        "Ball3": 5,
+        "SumValue": 13,
+        "BigSmall": "大",
+        "SingleDouble": "单"
+      },
+      {
+        "PeriodNo": 20261207292,
+        "DrawTime": "2026-12-07 14:36:10",
+        "Ball1": 2,
+        "Ball2": 4,
+        "Ball3": 3,
+        "SumValue": 9,
+        "BigSmall": "小",
+        "SingleDouble": "单"
+      },
+      {
+        "PeriodNo": 20261207291,
+        "DrawTime": "2026-12-07 14:33:10",
+        "Ball1": 6,
+        "Ball2": 2,
+        "Ball3": 3,
+        "SumValue": 11,
+        "BigSmall": "大",
+        "SingleDouble": "单"
+      },
+      {
+        "PeriodNo": 20261207290,
+        "DrawTime": "2026-12-07 14:30:10",
+        "Ball1": 6,
+        "Ball2": 5,
+        "Ball3": 4,
+        "SumValue": 15,
+        "BigSmall": "大",
+        "SingleDouble": "单"
+      },
+      {
+        "PeriodNo": 20261207289,
+        "DrawTime": "2026-12-07 14:27:10",
+        "Ball1": 5,
+        "Ball2": 5,
+        "Ball3": 1,
+        "SumValue": 11,
+        "BigSmall": "大",
+        "SingleDouble": "单"
+      },
+      {
+        "PeriodNo": 20261207288,
+        "DrawTime": "2026-12-07 14:24:10",
+        "Ball1": 2,
+        "Ball2": 3,
+        "Ball3": 5,
+        "SumValue": 10,
+        "BigSmall": "小",
+        "SingleDouble": "双"
+      },
+      {
+        "PeriodNo": 20261207287,
+        "DrawTime": "2026-12-07 14:21:10",
+        "Ball1": 3,
+        "Ball2": 6,
+        "Ball3": 2,
+        "SumValue": 11,
+        "BigSmall": "大",
+        "SingleDouble": "单"
+      },
+      {
+        "PeriodNo": 20261207286,
+        "DrawTime": "2026-12-07 14:18:10",
+        "Ball1": 1,
+        "Ball2": 4,
+        "Ball3": 2,
+        "SumValue": 7,
+        "BigSmall": "小",
+        "SingleDouble": "单"
+      },
+      {
+        "PeriodNo": 20261207285,
+        "DrawTime": "2026-12-07 14:15:10",
+        "Ball1": 1,
+        "Ball2": 2,
+        "Ball3": 3,
+        "SumValue": 6,
+        "BigSmall": "小",
+        "SingleDouble": "双"
+      },
+      {
+        "PeriodNo": 20261207284,
+        "DrawTime": "2026-12-07 14:12:10",
+        "Ball1": 1,
+        "Ball2": 6,
+        "Ball3": 1,
+        "SumValue": 8,
+        "BigSmall": "小",
+        "SingleDouble": "双"
+      },
+      {
+        "PeriodNo": 20261207283,
+        "DrawTime": "2026-12-07 14:09:10",
+        "Ball1": 3,
+        "Ball2": 3,
+        "Ball3": 3,
+        "SumValue": 0,
+        "BigSmall": "通吃",
+        "SingleDouble": "通吃"
+      },
+      {
+        "PeriodNo": 20261207282,
+        "DrawTime": "2026-12-07 14:06:10",
+        "Ball1": 4,
+        "Ball2": 3,
+        "Ball3": 3,
+        "SumValue": 10,
+        "BigSmall": "小",
+        "SingleDouble": "双"
+      },
+      {
+        "PeriodNo": 20261207281,
+        "DrawTime": "2026-12-07 14:03:10",
+        "Ball1": 1,
+        "Ball2": 5,
+        "Ball3": 4,
+        "SumValue": 10,
+        "BigSmall": "小",
+        "SingleDouble": "双"
+      },
+      {
+        "PeriodNo": 20261207280,
+        "DrawTime": "2026-12-07 14:00:10",
+        "Ball1": 6,
+        "Ball2": 2,
+        "Ball3": 2,
+        "SumValue": 10,
+        "BigSmall": "小",
+        "SingleDouble": "双"
+      },
+      {
+        "PeriodNo": 20261207279,
+        "DrawTime": "2026-12-07 13:57:10",
+        "Ball1": 4,
+        "Ball2": 2,
+        "Ball3": 1,
+        "SumValue": 7,
+        "BigSmall": "小",
+        "SingleDouble": "单"
+      },
+      {
+        "PeriodNo": 20261207278,
+        "DrawTime": "2026-12-07 13:54:10",
+        "Ball1": 1,
+        "Ball2": 6,
+        "Ball3": 1,
+        "SumValue": 8,
+        "BigSmall": "小",
+        "SingleDouble": "双"
+      },
+      {
+        "PeriodNo": 20261207277,
+        "DrawTime": "2026-12-07 13:51:10",
+        "Ball1": 1,
+        "Ball2": 1,
+        "Ball3": 3,
+        "SumValue": 5,
+        "BigSmall": "小",
+        "SingleDouble": "单"
+      },
+      {
+        "PeriodNo": 20261207276,
+        "DrawTime": "2026-12-07 13:48:10",
+        "Ball1": 2,
+        "Ball2": 1,
+        "Ball3": 6,
+        "SumValue": 9,
+        "BigSmall": "小",
+        "SingleDouble": "单"
+      },
+      {
+        "PeriodNo": 20261207275,
+        "DrawTime": "2026-12-07 13:45:10",
+        "Ball1": 5,
+        "Ball2": 1,
+        "Ball3": 5,
+        "SumValue": 11,
+        "BigSmall": "大",
+        "SingleDouble": "单"
+      },
+      {
+        "PeriodNo": 20261207274,
+        "DrawTime": "2026-12-07 13:42:10",
+        "Ball1": 5,
+        "Ball2": 3,
+        "Ball3": 5,
+        "SumValue": 13,
+        "BigSmall": "大",
+        "SingleDouble": "单"
+      },
+      {
+        "PeriodNo": 20261207273,
+        "DrawTime": "2026-12-07 13:39:10",
+        "Ball1": 3,
+        "Ball2": 2,
+        "Ball3": 5,
+        "SumValue": 10,
+        "BigSmall": "小",
+        "SingleDouble": "双"
+      },
+      {
+        "PeriodNo": 20261207272,
+        "DrawTime": "2026-12-07 13:36:10",
+        "Ball1": 4,
+        "Ball2": 4,
+        "Ball3": 4,
+        "SumValue": 0,
+        "BigSmall": "通吃",
+        "SingleDouble": "通吃"
+      },
+      {
+        "PeriodNo": 20261207271,
+        "DrawTime": "2026-12-07 13:33:10",
+        "Ball1": 6,
+        "Ball2": 4,
+        "Ball3": 6,
+        "SumValue": 16,
+        "BigSmall": "大",
+        "SingleDouble": "双"
+      },
+      {
+        "PeriodNo": 20261207270,
+        "DrawTime": "2026-12-07 13:30:10",
+        "Ball1": 2,
+        "Ball2": 5,
+        "Ball3": 1,
+        "SumValue": 8,
+        "BigSmall": "小",
+        "SingleDouble": "双"
+      },
+      {
+        "PeriodNo": 20261207269,
+        "DrawTime": "2026-12-07 13:27:10",
+        "Ball1": 4,
+        "Ball2": 3,
+        "Ball3": 5,
+        "SumValue": 12,
+        "BigSmall": "大",
+        "SingleDouble": "双"
+      },
+      {
+        "PeriodNo": 20261207268,
+        "DrawTime": "2026-12-07 13:24:10",
+        "Ball1": 6,
+        "Ball2": 3,
+        "Ball3": 6,
+        "SumValue": 15,
+        "BigSmall": "大",
+        "SingleDouble": "单"
+      },
+      {
+        "PeriodNo": 20261207267,
+        "DrawTime": "2026-12-07 13:21:10",
+        "Ball1": 1,
+        "Ball2": 3,
+        "Ball3": 3,
+        "SumValue": 7,
+        "BigSmall": "小",
+        "SingleDouble": "单"
+      },
+      {
+        "PeriodNo": 20261207266,
+        "DrawTime": "2026-12-07 13:18:10",
+        "Ball1": 3,
+        "Ball2": 2,
+        "Ball3": 3,
+        "SumValue": 8,
+        "BigSmall": "小",
+        "SingleDouble": "双"
+      },
+      {
+        "PeriodNo": 20261207265,
+        "DrawTime": "2026-12-07 13:15:10",
+        "Ball1": 5,
+        "Ball2": 2,
+        "Ball3": 6,
+        "SumValue": 13,
+        "BigSmall": "大",
+        "SingleDouble": "单"
+      },
+      {
+        "PeriodNo": 20261207264,
+        "DrawTime": "2026-12-07 13:12:10",
+        "Ball1": 5,
+        "Ball2": 4,
+        "Ball3": 2,
+        "SumValue": 11,
+        "BigSmall": "大",
+        "SingleDouble": "单"
+      },
+      {
+        "PeriodNo": 20261207263,
+        "DrawTime": "2026-12-07 13:09:10",
+        "Ball1": 5,
+        "Ball2": 1,
+        "Ball3": 4,
+        "SumValue": 10,
+        "BigSmall": "小",
+        "SingleDouble": "双"
+      },
+      {
+        "PeriodNo": 20261207262,
+        "DrawTime": "2026-12-07 13:06:10",
+        "Ball1": 3,
+        "Ball2": 5,
+        "Ball3": 2,
+        "SumValue": 10,
+        "BigSmall": "小",
+        "SingleDouble": "双"
+      },
+      {
+        "PeriodNo": 20261207261,
+        "DrawTime": "2026-12-07 13:03:10",
+        "Ball1": 2,
+        "Ball2": 3,
+        "Ball3": 1,
+        "SumValue": 6,
+        "BigSmall": "小",
+        "SingleDouble": "双"
+      },
+      {
+        "PeriodNo": 20261207260,
+        "DrawTime": "2026-12-07 13:00:10",
+        "Ball1": 4,
+        "Ball2": 1,
+        "Ball3": 5,
+        "SumValue": 10,
+        "BigSmall": "小",
+        "SingleDouble": "双"
+      },
+      {
+        "PeriodNo": 20261207259,
+        "DrawTime": "2026-12-07 12:57:10",
+        "Ball1": 3,
+        "Ball2": 5,
+        "Ball3": 3,
+        "SumValue": 11,
+        "BigSmall": "大",
+        "SingleDouble": "单"
+      },
+      {
+        "PeriodNo": 20261207258,
+        "DrawTime": "2026-12-07 12:54:10",
+        "Ball1": 5,
+        "Ball2": 4,
+        "Ball3": 4,
+        "SumValue": 13,
+        "BigSmall": "大",
+        "SingleDouble": "单"
+      },
+      {
+        "PeriodNo": 20261207257,
+        "DrawTime": "2026-12-07 12:51:10",
+        "Ball1": 2,
+        "Ball2": 5,
+        "Ball3": 3,
+        "SumValue": 10,
+        "BigSmall": "小",
+        "SingleDouble": "双"
+      },
+      {
+        "PeriodNo": 20261207256,
+        "DrawTime": "2026-12-07 12:48:10",
+        "Ball1": 5,
+        "Ball2": 5,
+        "Ball3": 6,
+        "SumValue": 16,
+        "BigSmall": "大",
+        "SingleDouble": "双"
+      },
+      {
+        "PeriodNo": 20261207255,
+        "DrawTime": "2026-12-07 12:45:10",
+        "Ball1": 5,
+        "Ball2": 3,
+        "Ball3": 2,
+        "SumValue": 10,
+        "BigSmall": "小",
+        "SingleDouble": "双"
+      },
+      {
+        "PeriodNo": 20261207254,
+        "DrawTime": "2026-12-07 12:42:10",
+        "Ball1": 5,
+        "Ball2": 3,
+        "Ball3": 4,
+        "SumValue": 12,
+        "BigSmall": "大",
+        "SingleDouble": "双"
+      },
+      {
+        "PeriodNo": 20261207253,
+        "DrawTime": "2026-12-07 12:39:10",
+        "Ball1": 1,
+        "Ball2": 4,
+        "Ball3": 2,
+        "SumValue": 7,
+        "BigSmall": "小",
+        "SingleDouble": "单"
+      },
+      {
+        "PeriodNo": 20261207252,
+        "DrawTime": "2026-12-07 12:36:10",
+        "Ball1": 3,
+        "Ball2": 2,
+        "Ball3": 3,
+        "SumValue": 8,
+        "BigSmall": "小",
+        "SingleDouble": "双"
+      },
+      {
+        "PeriodNo": 20261207251,
+        "DrawTime": "2026-12-07 12:33:10",
+        "Ball1": 6,
+        "Ball2": 4,
+        "Ball3": 5,
+        "SumValue": 15,
+        "BigSmall": "大",
+        "SingleDouble": "单"
+      },
+      {
+        "PeriodNo": 20261207250,
+        "DrawTime": "2026-12-07 12:30:10",
+        "Ball1": 1,
+        "Ball2": 6,
+        "Ball3": 2,
+        "SumValue": 9,
+        "BigSmall": "小",
+        "SingleDouble": "单"
+      },
+      {
+        "PeriodNo": 20261207249,
+        "DrawTime": "2026-12-07 12:27:10",
+        "Ball1": 3,
+        "Ball2": 5,
+        "Ball3": 4,
+        "SumValue": 12,
+        "BigSmall": "大",
+        "SingleDouble": "双"
+      },
+      {
+        "PeriodNo": 20261207248,
+        "DrawTime": "2026-12-07 12:24:10",
+        "Ball1": 5,
+        "Ball2": 3,
+        "Ball3": 1,
+        "SumValue": 9,
+        "BigSmall": "小",
+        "SingleDouble": "单"
+      },
+      {
+        "PeriodNo": 20261207247,
+        "DrawTime": "2026-12-07 12:21:10",
+        "Ball1": 3,
+        "Ball2": 2,
+        "Ball3": 5,
+        "SumValue": 10,
+        "BigSmall": "小",
+        "SingleDouble": "双"
+      },
+      {
+        "PeriodNo": 20261207246,
+        "DrawTime": "2026-12-07 12:18:10",
+        "Ball1": 1,
+        "Ball2": 4,
+        "Ball3": 3,
+        "SumValue": 8,
+        "BigSmall": "小",
+        "SingleDouble": "双"
+      },
+      {
+        "PeriodNo": 20261207245,
+        "DrawTime": "2026-12-07 12:15:10",
+        "Ball1": 5,
+        "Ball2": 5,
+        "Ball3": 2,
+        "SumValue": 12,
+        "BigSmall": "大",
+        "SingleDouble": "双"
+      },
+      {
+        "PeriodNo": 20261207244,
+        "DrawTime": "2026-12-07 12:12:10",
+        "Ball1": 5,
+        "Ball2": 5,
+        "Ball3": 3,
+        "SumValue": 13,
+        "BigSmall": "大",
+        "SingleDouble": "单"
+      },
+      {
+        "PeriodNo": 20261207243,
+        "DrawTime": "2026-12-07 12:09:10",
+        "Ball1": 2,
+        "Ball2": 1,
+        "Ball3": 4,
+        "SumValue": 7,
+        "BigSmall": "小",
+        "SingleDouble": "单"
+      },
+      {
+        "PeriodNo": 20261207242,
+        "DrawTime": "2026-12-07 12:06:10",
+        "Ball1": 6,
+        "Ball2": 3,
+        "Ball3": 6,
+        "SumValue": 15,
+        "BigSmall": "大",
+        "SingleDouble": "单"
+      },
+      {
+        "PeriodNo": 20261207241,
+        "DrawTime": "2026-12-07 12:03:10",
+        "Ball1": 4,
+        "Ball2": 6,
+        "Ball3": 2,
+        "SumValue": 12,
+        "BigSmall": "大",
+        "SingleDouble": "双"
+      },
+      {
+        "PeriodNo": 20261207240,
+        "DrawTime": "2026-12-07 12:00:10",
+        "Ball1": 4,
+        "Ball2": 4,
+        "Ball3": 6,
+        "SumValue": 14,
+        "BigSmall": "大",
+        "SingleDouble": "双"
+      },
+      {
+        "PeriodNo": 20261207239,
+        "DrawTime": "2026-12-07 11:57:10",
+        "Ball1": 3,
+        "Ball2": 6,
+        "Ball3": 4,
+        "SumValue": 13,
+        "BigSmall": "大",
+        "SingleDouble": "单"
+      },
+      {
+        "PeriodNo": 20261207238,
+        "DrawTime": "2026-12-07 11:54:10",
+        "Ball1": 4,
+        "Ball2": 4,
+        "Ball3": 2,
+        "SumValue": 10,
+        "BigSmall": "小",
+        "SingleDouble": "双"
+      },
+      {
+        "PeriodNo": 20261207237,
+        "DrawTime": "2026-12-07 11:51:10",
+        "Ball1": 6,
+        "Ball2": 4,
+        "Ball3": 3,
+        "SumValue": 13,
+        "BigSmall": "大",
+        "SingleDouble": "单"
+      },
+      {
+        "PeriodNo": 20261207236,
+        "DrawTime": "2026-12-07 11:48:10",
+        "Ball1": 4,
+        "Ball2": 2,
+        "Ball3": 5,
+        "SumValue": 11,
+        "BigSmall": "大",
+        "SingleDouble": "单"
+      },
+      {
+        "PeriodNo": 20261207235,
+        "DrawTime": "2026-12-07 11:45:10",
+        "Ball1": 6,
+        "Ball2": 4,
+        "Ball3": 3,
+        "SumValue": 13,
+        "BigSmall": "大",
+        "SingleDouble": "单"
+      },
+      {
+        "PeriodNo": 20261207234,
+        "DrawTime": "2026-12-07 11:42:10",
+        "Ball1": 3,
+        "Ball2": 6,
+        "Ball3": 3,
+        "SumValue": 12,
+        "BigSmall": "大",
+        "SingleDouble": "双"
+      },
+      {
+        "PeriodNo": 20261207233,
+        "DrawTime": "2026-12-07 11:39:10",
+        "Ball1": 6,
+        "Ball2": 5,
+        "Ball3": 2,
+        "SumValue": 13,
+        "BigSmall": "大",
+        "SingleDouble": "单"
+      },
+      {
+        "PeriodNo": 20261207232,
+        "DrawTime": "2026-12-07 11:36:10",
+        "Ball1": 3,
+        "Ball2": 1,
+        "Ball3": 2,
+        "SumValue": 6,
+        "BigSmall": "小",
+        "SingleDouble": "双"
+      },
+      {
+        "PeriodNo": 20261207231,
+        "DrawTime": "2026-12-07 11:33:10",
+        "Ball1": 2,
+        "Ball2": 2,
+        "Ball3": 1,
+        "SumValue": 5,
+        "BigSmall": "小",
+        "SingleDouble": "单"
+      },
+      {
+        "PeriodNo": 20261207230,
+        "DrawTime": "2026-12-07 11:30:10",
+        "Ball1": 1,
+        "Ball2": 5,
+        "Ball3": 5,
+        "SumValue": 11,
+        "BigSmall": "大",
+        "SingleDouble": "单"
+      },
+      {
+        "PeriodNo": 20261207229,
+        "DrawTime": "2026-12-07 11:27:10",
+        "Ball1": 5,
+        "Ball2": 4,
+        "Ball3": 6,
+        "SumValue": 15,
+        "BigSmall": "大",
+        "SingleDouble": "单"
+      },
+      {
+        "PeriodNo": 20261207228,
+        "DrawTime": "2026-12-07 11:24:10",
+        "Ball1": 6,
+        "Ball2": 1,
+        "Ball3": 4,
+        "SumValue": 11,
+        "BigSmall": "大",
+        "SingleDouble": "单"
+      },
+      {
+        "PeriodNo": 20261207227,
+        "DrawTime": "2026-12-07 11:21:10",
+        "Ball1": 6,
+        "Ball2": 2,
+        "Ball3": 2,
+        "SumValue": 10,
+        "BigSmall": "小",
+        "SingleDouble": "双"
+      },
+      {
+        "PeriodNo": 20261207226,
+        "DrawTime": "2026-12-07 11:18:10",
+        "Ball1": 3,
+        "Ball2": 6,
+        "Ball3": 2,
+        "SumValue": 11,
+        "BigSmall": "大",
+        "SingleDouble": "单"
+      },
+      {
+        "PeriodNo": 20261207225,
+        "DrawTime": "2026-12-07 11:15:10",
+        "Ball1": 1,
+        "Ball2": 2,
+        "Ball3": 2,
+        "SumValue": 5,
+        "BigSmall": "小",
+        "SingleDouble": "单"
+      },
+      {
+        "PeriodNo": 20261207224,
+        "DrawTime": "2026-12-07 11:12:10",
+        "Ball1": 3,
+        "Ball2": 3,
+        "Ball3": 6,
+        "SumValue": 12,
+        "BigSmall": "大",
+        "SingleDouble": "双"
+      },
+      {
+        "PeriodNo": 20261207223,
+        "DrawTime": "2026-12-07 11:09:10",
+        "Ball1": 1,
+        "Ball2": 1,
+        "Ball3": 3,
+        "SumValue": 5,
+        "BigSmall": "小",
+        "SingleDouble": "单"
+      },
+      {
+        "PeriodNo": 20261207222,
+        "DrawTime": "2026-12-07 11:06:10",
+        "Ball1": 5,
+        "Ball2": 5,
+        "Ball3": 1,
+        "SumValue": 11,
+        "BigSmall": "大",
+        "SingleDouble": "单"
+      },
+      {
+        "PeriodNo": 20261207221,
+        "DrawTime": "2026-12-07 11:03:10",
+        "Ball1": 5,
+        "Ball2": 6,
+        "Ball3": 1,
+        "SumValue": 12,
+        "BigSmall": "大",
+        "SingleDouble": "双"
+      },
+      {
+        "PeriodNo": 20261207220,
+        "DrawTime": "2026-12-07 11:00:10",
+        "Ball1": 5,
+        "Ball2": 5,
+        "Ball3": 4,
+        "SumValue": 14,
+        "BigSmall": "大",
+        "SingleDouble": "双"
+      },
+      {
+        "PeriodNo": 20261207219,
+        "DrawTime": "2026-12-07 10:57:10",
+        "Ball1": 1,
+        "Ball2": 1,
+        "Ball3": 3,
+        "SumValue": 5,
+        "BigSmall": "小",
+        "SingleDouble": "单"
+      },
+      {
+        "PeriodNo": 20261207218,
+        "DrawTime": "2026-12-07 10:54:10",
+        "Ball1": 1,
+        "Ball2": 5,
+        "Ball3": 1,
+        "SumValue": 7,
+        "BigSmall": "小",
+        "SingleDouble": "单"
+      },
+      {
+        "PeriodNo": 20261207217,
+        "DrawTime": "2026-12-07 10:51:10",
+        "Ball1": 5,
+        "Ball2": 5,
+        "Ball3": 4,
+        "SumValue": 14,
+        "BigSmall": "大",
+        "SingleDouble": "双"
+      },
+      {
+        "PeriodNo": 20261207216,
+        "DrawTime": "2026-12-07 10:48:10",
+        "Ball1": 4,
+        "Ball2": 5,
+        "Ball3": 6,
+        "SumValue": 15,
+        "BigSmall": "大",
+        "SingleDouble": "单"
+      },
+      {
+        "PeriodNo": 20261207215,
+        "DrawTime": "2026-12-07 10:45:10",
+        "Ball1": 3,
+        "Ball2": 3,
+        "Ball3": 5,
+        "SumValue": 11,
+        "BigSmall": "大",
+        "SingleDouble": "单"
+      },
+      {
+        "PeriodNo": 20261207214,
+        "DrawTime": "2026-12-07 10:42:10",
+        "Ball1": 4,
+        "Ball2": 4,
+        "Ball3": 5,
+        "SumValue": 13,
+        "BigSmall": "大",
+        "SingleDouble": "单"
+      },
+      {
+        "PeriodNo": 20261207213,
+        "DrawTime": "2026-12-07 10:39:10",
+        "Ball1": 2,
+        "Ball2": 1,
+        "Ball3": 3,
+        "SumValue": 6,
+        "BigSmall": "小",
+        "SingleDouble": "双"
+      },
+      {
+        "PeriodNo": 20261207212,
+        "DrawTime": "2026-12-07 10:36:10",
+        "Ball1": 2,
+        "Ball2": 2,
+        "Ball3": 4,
+        "SumValue": 8,
+        "BigSmall": "小",
+        "SingleDouble": "双"
+      },
+      {
+        "PeriodNo": 20261207211,
+        "DrawTime": "2026-12-07 10:33:10",
+        "Ball1": 3,
+        "Ball2": 4,
+        "Ball3": 3,
+        "SumValue": 10,
+        "BigSmall": "小",
+        "SingleDouble": "双"
+      },
+      {
+        "PeriodNo": 20261207210,
+        "DrawTime": "2026-12-07 10:30:10",
+        "Ball1": 5,
+        "Ball2": 4,
+        "Ball3": 6,
+        "SumValue": 15,
+        "BigSmall": "大",
+        "SingleDouble": "单"
+      },
+      {
+        "PeriodNo": 20261207209,
+        "DrawTime": "2026-12-07 10:27:10",
+        "Ball1": 1,
+        "Ball2": 4,
+        "Ball3": 2,
+        "SumValue": 7,
+        "BigSmall": "小",
+        "SingleDouble": "单"
+      },
+      {
+        "PeriodNo": 20261207208,
+        "DrawTime": "2026-12-07 10:24:10",
+        "Ball1": 3,
+        "Ball2": 1,
+        "Ball3": 5,
+        "SumValue": 9,
+        "BigSmall": "小",
+        "SingleDouble": "单"
+      },
+      {
+        "PeriodNo": 20261207207,
+        "DrawTime": "2026-12-07 10:21:10",
+        "Ball1": 2,
+        "Ball2": 6,
+        "Ball3": 1,
+        "SumValue": 9,
+        "BigSmall": "小",
+        "SingleDouble": "单"
+      },
+      {
+        "PeriodNo": 20261207206,
+        "DrawTime": "2026-12-07 10:18:10",
+        "Ball1": 1,
+        "Ball2": 1,
+        "Ball3": 3,
+        "SumValue": 5,
+        "BigSmall": "小",
+        "SingleDouble": "单"
+      },
+      {
+        "PeriodNo": 20261207205,
+        "DrawTime": "2026-12-07 10:15:10",
+        "Ball1": 4,
+        "Ball2": 1,
+        "Ball3": 4,
+        "SumValue": 9,
+        "BigSmall": "小",
+        "SingleDouble": "单"
+      },
+      {
+        "PeriodNo": 20261207204,
+        "DrawTime": "2026-12-07 10:12:10",
+        "Ball1": 1,
+        "Ball2": 3,
+        "Ball3": 2,
+        "SumValue": 6,
+        "BigSmall": "小",
+        "SingleDouble": "双"
+      },
+      {
+        "PeriodNo": 20261207203,
+        "DrawTime": "2026-12-07 10:09:10",
+        "Ball1": 1,
+        "Ball2": 5,
+        "Ball3": 3,
+        "SumValue": 9,
+        "BigSmall": "小",
+        "SingleDouble": "单"
+      },
+      {
+        "PeriodNo": 20261207202,
+        "DrawTime": "2026-12-07 10:06:10",
+        "Ball1": 1,
+        "Ball2": 6,
+        "Ball3": 2,
+        "SumValue": 9,
+        "BigSmall": "小",
+        "SingleDouble": "单"
+      },
+      {
+        "PeriodNo": 20261207201,
+        "DrawTime": "2026-12-07 10:03:10",
+        "Ball1": 3,
+        "Ball2": 4,
+        "Ball3": 1,
+        "SumValue": 8,
+        "BigSmall": "小",
+        "SingleDouble": "双"
+      },
+      {
+        "PeriodNo": 20261207200,
+        "DrawTime": "2026-12-07 10:00:10",
+        "Ball1": 1,
+        "Ball2": 1,
+        "Ball3": 5,
+        "SumValue": 7,
+        "BigSmall": "小",
+        "SingleDouble": "单"
+      },
+      {
+        "PeriodNo": 20261207199,
+        "DrawTime": "2026-12-07 09:57:10",
+        "Ball1": 2,
+        "Ball2": 4,
+        "Ball3": 4,
+        "SumValue": 10,
+        "BigSmall": "小",
+        "SingleDouble": "双"
+      },
+      {
+        "PeriodNo": 20261207198,
+        "DrawTime": "2026-12-07 09:54:10",
+        "Ball1": 5,
+        "Ball2": 2,
+        "Ball3": 1,
+        "SumValue": 8,
+        "BigSmall": "小",
+        "SingleDouble": "双"
+      },
+      {
+        "PeriodNo": 20261207197,
+        "DrawTime": "2026-12-07 09:51:10",
+        "Ball1": 2,
+        "Ball2": 6,
+        "Ball3": 6,
+        "SumValue": 14,
+        "BigSmall": "大",
+        "SingleDouble": "双"
+      },
+      {
+        "PeriodNo": 20261207196,
+        "DrawTime": "2026-12-07 09:48:10",
+        "Ball1": 5,
+        "Ball2": 1,
+        "Ball3": 4,
+        "SumValue": 10,
+        "BigSmall": "小",
+        "SingleDouble": "双"
+      },
+      {
+        "PeriodNo": 20261207195,
+        "DrawTime": "2026-12-07 09:45:10",
+        "Ball1": 2,
+        "Ball2": 3,
+        "Ball3": 1,
+        "SumValue": 6,
+        "BigSmall": "小",
+        "SingleDouble": "双"
+      },
+      {
+        "PeriodNo": 20261207194,
+        "DrawTime": "2026-12-07 09:42:10",
+        "Ball1": 1,
+        "Ball2": 2,
+        "Ball3": 1,
+        "SumValue": 4,
+        "BigSmall": "小",
+        "SingleDouble": "双"
+      },
+      {
+        "PeriodNo": 20261207193,
+        "DrawTime": "2026-12-07 09:39:10",
+        "Ball1": 1,
+        "Ball2": 2,
+        "Ball3": 2,
+        "SumValue": 5,
+        "BigSmall": "小",
+        "SingleDouble": "单"
+      },
+      {
+        "PeriodNo": 20261207192,
+        "DrawTime": "2026-12-07 09:36:10",
+        "Ball1": 4,
+        "Ball2": 5,
+        "Ball3": 1,
+        "SumValue": 10,
+        "BigSmall": "小",
+        "SingleDouble": "双"
+      },
+      {
+        "PeriodNo": 20261207191,
+        "DrawTime": "2026-12-07 09:33:10",
+        "Ball1": 3,
+        "Ball2": 1,
+        "Ball3": 1,
+        "SumValue": 5,
+        "BigSmall": "小",
+        "SingleDouble": "单"
+      },
+      {
+        "PeriodNo": 20261207190,
+        "DrawTime": "2026-12-07 09:30:10",
+        "Ball1": 2,
+        "Ball2": 3,
+        "Ball3": 4,
+        "SumValue": 9,
+        "BigSmall": "小",
+        "SingleDouble": "单"
+      },
+      {
+        "PeriodNo": 20261207189,
+        "DrawTime": "2026-12-07 09:27:10",
+        "Ball1": 2,
+        "Ball2": 2,
+        "Ball3": 4,
+        "SumValue": 8,
+        "BigSmall": "小",
+        "SingleDouble": "双"
+      },
+      {
+        "PeriodNo": 20261207188,
+        "DrawTime": "2026-12-07 09:24:10",
+        "Ball1": 2,
+        "Ball2": 1,
+        "Ball3": 1,
+        "SumValue": 4,
+        "BigSmall": "小",
+        "SingleDouble": "双"
+      },
+      {
+        "PeriodNo": 20261207187,
+        "DrawTime": "2026-12-07 09:21:10",
+        "Ball1": 5,
+        "Ball2": 1,
+        "Ball3": 5,
+        "SumValue": 11,
+        "BigSmall": "大",
+        "SingleDouble": "单"
+      },
+      {
+        "PeriodNo": 20261207186,
+        "DrawTime": "2026-12-07 09:18:10",
+        "Ball1": 1,
+        "Ball2": 1,
+        "Ball3": 4,
+        "SumValue": 6,
+        "BigSmall": "小",
+        "SingleDouble": "双"
+      },
+      {
+        "PeriodNo": 20261207185,
+        "DrawTime": "2026-12-07 09:15:10",
+        "Ball1": 4,
+        "Ball2": 4,
+        "Ball3": 3,
+        "SumValue": 11,
+        "BigSmall": "大",
+        "SingleDouble": "单"
+      },
+      {
+        "PeriodNo": 20261207184,
+        "DrawTime": "2026-12-07 09:12:10",
+        "Ball1": 3,
+        "Ball2": 4,
+        "Ball3": 3,
+        "SumValue": 10,
+        "BigSmall": "小",
+        "SingleDouble": "双"
+      },
+      {
+        "PeriodNo": 20261207183,
+        "DrawTime": "2026-12-07 09:09:10",
+        "Ball1": 3,
+        "Ball2": 4,
+        "Ball3": 2,
+        "SumValue": 9,
+        "BigSmall": "小",
+        "SingleDouble": "单"
+      },
+      {
+        "PeriodNo": 20261207182,
+        "DrawTime": "2026-12-07 09:06:10",
+        "Ball1": 2,
+        "Ball2": 2,
+        "Ball3": 5,
+        "SumValue": 9,
+        "BigSmall": "小",
+        "SingleDouble": "单"
+      },
+      {
+        "PeriodNo": 20261207181,
+        "DrawTime": "2026-12-07 09:03:10",
+        "Ball1": 5,
+        "Ball2": 1,
+        "Ball3": 4,
+        "SumValue": 10,
+        "BigSmall": "小",
+        "SingleDouble": "双"
+      }
+    ]
+  },
+  "Status": 1
+}

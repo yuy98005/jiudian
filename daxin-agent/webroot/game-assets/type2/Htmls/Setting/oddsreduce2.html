@@ -1,0 +1,241 @@
+<div name="module" id="oddsreduce" class="setting oddsreduce" use="Setting/oddsreduce2">
+    #include Setting/menu
+    <div class="container">
+        <form autocomplete="off" id="form_container" class="mt5">
+            <div id="tbody">
+                #template tpl_content
+                <script type="text/html" id="tpl_content">
+                    <table class="t-1 tc mt10">
+                        <thead>
+                            <tr class="bg1">
+                                <td></td>
+                                <td>累计占成</td>
+                                <td>下调步阶</td>
+                                <td></td>
+                            </tr>
+                        </thead>
+                        <tbody class="hover">
+                            {{each Data.Main as item i}}
+                            <tr data-marketcategoryid>
+                                <th class="name">
+                                    {{if item.MarketCategoryId == 1800}}
+                                    色波/四季/五行
+                                    {{else}}
+                                    {{item.MarketCategoryId | format_marketcategory_name}}
+                                    {{/if}}
+                                    <input type="hidden" name="MarketCategoryId" value="{{item.MarketCategoryId}}">
+                                    <input type="hidden" name="SettingOddsReduceId" value="{{item.SettingOddsReduceId}}">
+                                </th>
+                                <td><input type="text" class="w80" required positivedigits="true" name="HoldMoney" id="HoldMoney{{i}}" value="{{item.HoldMoney}}" lessThan="[name=ExceedHoldMoney1_{{item.MarketCategoryId}}]" data-msg-lessthan="需小于超出占成1"></td>
+                                <td><input type="text" class="w80" required min=0 name="OddsReduce" value="{{item.OddsReduce}}"></td>
+                                <td>
+                                    <input type="button" class="btn fn-copy" name="{{Data.CopyArr[i]}}" value="复制" />
+                                </td>
+                            </tr>
+                            {{/each}}
+                        </tbody>
+                    </table>
+
+                    <table width="100%">
+                        <tr>
+                            <td width="50%" class="vt">
+                                <table class="t-1 tc mt10  pr5">
+                                    <thead>
+                                        <tr class="bg1">
+                                            <td></td>
+                                            <td>累计占成</td>
+                                            <td>下调步阶</td>
+                                        </tr>
+                                    </thead>
+                                    <tbody class="hover">
+                                        {{each Data.Details1 as item i}}
+                                        <tr data-typeid="{{item.ItemValue}}">
+                                            <th class="name">
+                                                {{item.ItemValue | format_typeid_name}}
+                                                <input type="hidden" name="ItemType" value="{{item.ItemType}}">
+                                                <input type="hidden" name="ItemValue" value="{{item.ItemValue}}">
+                                                <input type="hidden" name="SettingOddsReduceId" value="{{item.SettingOddsReduceId}}">
+                                            </th>
+                                            <td><input type="text" class="w80" name="HoldMoney" id="_HoldMoney{{i}}" value="{{item.HoldMoney}}" required positivedigits="true" lessThan="[name=ExceedHoldMoney1_{{item.ItemType}}_{{item.ItemValue}}]" data-msg-lessthan="需小于超出占成1"></td>
+                                            <td><input type="text" class="w80" name="OddsReduce" id="_OddsReduce{{i}}" value="{{item.OddsReduce}}" required min=0></td>
+                                        </tr>
+                                        {{/each}}
+                                    </tbody>
+                                </table>
+                            </td>
+                            <td width="50%" class="vt">
+                                <table class="t-1 tc mt10">
+                                    <thead>
+                                        <tr class="bg1">
+                                            <td></td>
+                                            <td>累计占成</td>
+                                            <td>下调步阶</td>
+                                        </tr>
+                                    </thead>
+                                    <tbody class="hover">
+                                        {{each Data.Details2 as item i}}
+                                        <tr data-typeid="{{item.ItemValue}}">
+                                            <th class="name">
+                                                {{item.ItemValue | format_typeid_name}}
+                                                <input type="hidden" name="ItemType" value="{{item.ItemType}}">
+                                                <input type="hidden" name="ItemValue" value="{{item.ItemValue}}">
+                                                <input type="hidden" name="SettingOddsReduceId" value="{{item.SettingOddsReduceId}}">
+                                            </th>
+                                            <td><input type="text" class="w80" name="HoldMoney" id="_HoldMoney{{i}}" value="{{item.HoldMoney}}" required positivedigits="true" lessThan="[name=ExceedHoldMoney1_{{item.ItemType}}_{{item.ItemValue}}]" data-msg-lessthan="需小于超出占成1"></td>
+                                            <td><input type="text" class="w80" name="OddsReduce" id="_OddsReduce{{i}}" value="{{item.OddsReduce}}" required min=0></td>
+                                        </tr>
+                                        {{/each}}
+                                    </tbody>
+                                </table>
+                            </td>
+                        </tr>
+                    </table>
+
+                    {{var itemName = ['第一球', '第二球','第三球','第四球','第五球']}}
+                    <!--<table class="t-1 tc mt10">
+                        <thead>
+                        <tr class="bg1">
+                            <td></td>
+                            <td></td>
+                            <td>累计占成</td>
+                            <td>下调步阶</td>
+                        </tr>
+                        </thead>
+                        <tbody class="hover">
+                        {{each Data.Details3 as item i}}
+                        <tr data-typeid="{{item.ItemValue}}">
+                            {{if i % 4 == 0}}
+                            <th class="name" rowspan="4">{{itemName[i/4]}}</th>
+                            {{/if}}
+                            <th class="name">
+                                {{item.ItemValue | format_typeid_name}}
+                                <input type="hidden" name="ItemType" value="{{item.ItemType}}">
+                                <input type="hidden" name="ItemValue" value="{{item.ItemValue}}">
+                                <input type="hidden" name="SettingOddsReduceId" value="{{item.SettingOddsReduceId}}">
+                            </th>
+                            <td><input type="text" class="w80" name="HoldMoney" id="_HoldMoney{{i}}" value="{{item.HoldMoney}}" required positivedigits="true" lessThan="[name=ExceedHoldMoney1_{{item.ItemType}}_{{item.ItemValue}}]" data-msg-lessthan="需小于超出占成1"></td>
+                            <td><input type="text" class="w80" name="OddsReduce" id="_OddsReduce{{i}}" value="{{item.OddsReduce}}" required min=0></td>
+                        </tr>
+                        {{/each}}
+                        </tbody>
+                    </table>-->
+
+                    <table class="t-1 tc mt10 hide">
+                        <thead>
+                            <tr class="bg1">
+                                <td></td>
+                                <td></td>
+                                <td>累计占成</td>
+                                <td>下调步阶</td>
+                            </tr>
+                        </thead>
+                        <tbody class="hover">
+                            {{each Data.Details4 as item i}}
+                            <tr data-typeid="{{item.ItemValue}}">
+                                {{if i == 0}}
+                                <th class="name" rowspan="2">色波</th>
+                                {{/if}}
+
+                                {{if i == 2}}
+                                <th class="name" rowspan="2">四季</th>
+                                {{/if}}
+                                <th class="name" {{if i =="4"}} colspan="2" {{/if}}>
+                                    {{item.ItemValue | format_typeid_name}}
+                                    <input type="hidden" name="ItemType" value="{{item.ItemType}}">
+                                    <input type="hidden" name="ItemValue" value="{{item.ItemValue}}">
+                                    <input type="hidden" name="SettingOddsReduceId" value="{{item.SettingOddsReduceId}}">
+                                </th>
+                                <td><input type="text" class="w80" name="HoldMoney" id="_HoldMoney{{i}}" value="{{item.HoldMoney}}" required positivedigits="true" lessThan="[name=ExceedHoldMoney1_{{item.ItemType}}_{{item.ItemValue}}]" data-msg-lessthan="需小于超出占成1"></td>
+                                <td><input type="text" class="w80" name="OddsReduce" id="_OddsReduce{{i}}" value="{{item.OddsReduce}}" required min=0></td>
+                            </tr>
+                            {{/each}}
+                        </tbody>
+                    </table>
+                    <table width="100%" class="hide">
+                        <tr>
+                            <td width="50%" class="vt pr5">
+                                <table class="t-1 tc mt10">
+                                    <thead>
+                                        <tr class="bg1">
+                                            <td></td>
+                                            <td></td>
+                                            <td>累计占成</td>
+                                            <td>下调步阶</td>
+                                        </tr>
+                                    </thead>
+                                    <tbody class="hover">
+                                        {{each Data.Details5 as item i}}
+                                        <tr data-typeid="{{item.ItemValue}}">
+                                            {{if i === 0}}
+                                            <th class="name" rowspan="12">总和特码</th>
+                                            {{/if}}
+                                            <th class="name">
+                                                {{format_typeid_name(item.ItemValue).replace('特码','')}}
+                                                <input type="hidden" name="ItemType" value="{{item.ItemType}}">
+                                                <input type="hidden" name="ItemValue" value="{{item.ItemValue}}">
+                                                <input type="hidden" name="SettingOddsReduceId" value="{{item.SettingOddsReduceId}}">
+                                            </th>
+                                            <td><input type="text" class="w80" name="HoldMoney" id="_HoldMoney{{i}}" value="{{item.HoldMoney}}" required positivedigits="true" lessThan="[name=ExceedHoldMoney1_{{item.ItemType}}_{{item.ItemValue}}]" data-msg-lessthan="需小于超出占成1"></td>
+                                            <td><input type="text" class="w80" name="OddsReduce" id="_OddsReduce{{i}}" value="{{item.OddsReduce}}" required min=0></td>
+                                        </tr>
+                                        {{/each}}
+                                    </tbody>
+                                </table>
+                            </td>
+                            <td width="50%" class="vt">
+                                <table class="t-1 tc mt10">
+                                    <thead>
+                                        <tr class="bg1">
+                                            <td></td>
+                                            <td>累计占成</td>
+                                            <td>下调步阶</td>
+                                        </tr>
+                                    </thead>
+                                    <tbody class="hover">
+                                        {{each Data.Details6 as item i}}
+                                        <tr data-typeid="{{item.ItemValue}}">
+                                            <th class="name">
+                                                {{item.ItemValue | format_typeid_name}}
+                                                <input type="hidden" name="ItemType" value="{{item.ItemType}}">
+                                                <input type="hidden" name="ItemValue" value="{{item.ItemValue}}">
+                                                <input type="hidden" name="SettingOddsReduceId" value="{{item.SettingOddsReduceId}}">
+                                            </th>
+                                            <td><input type="text" class="w80" name="HoldMoney" id="_HoldMoney{{i}}" value="{{item.HoldMoney}}" required positivedigits="true" lessThan="[name=ExceedHoldMoney1_{{item.ItemType}}_{{item.ItemValue}}]" data-msg-lessthan="需小于超出占成1"></td>
+                                            <td><input type="text" class="w80" name="OddsReduce" id="_OddsReduce{{i}}" value="{{item.OddsReduce}}" required min=0></td>
+                                        </tr>
+                                        {{/each}}
+                                    </tbody>
+                                </table>
+                            </td>
+                        </tr>
+                    </table>
+
+                    {{if Data.SyncGameList.length >0}}
+                    <div class="t-1">
+                        快速套用:
+                        <label class="ml5"><input type="checkbox" id="fn-check-allgame" /> 全部</label>
+                        {{each Data.SyncGameList as item i}}
+                        <label>
+                            <input type="checkbox" name="SyncGameIds" value="{{item.GameId}}" /> {{item.GameName}}
+                        </label>
+                        {{/each}}
+                        <label class="red">＊已勾选之游戏，会一并更新同选项之水位设置</label>
+                    </div>
+                    {{/if}}
+
+                    <div class="mt10 tc">
+                        <label class="mr20">
+                            <input type="radio" name="IsEnabled" value="1" {{if Data.IsEnabled == 1}} checked{{/if}} /> 启用自动跳水
+                        </label>
+                        <label class="mr20">
+                            <input type="radio" name="IsEnabled" value="0" {{if Data.IsEnabled == 0}} checked{{/if}} /> 停用自动跳水
+                        </label>
+                        <input type="submit" class="btn" id="btn_submit" value="修改">
+                    </div>
+
+                </script>
+            </div>
+        </form>
+    </div>
+</div>
+

@@ -1,0 +1,169 @@
+<div class="module m5">
+    <div name="module" id="selldetail" use="Stat/detail">
+        <div class="monitor-hd {{if Data.PeriodNo == 0}}hide{{/if}}">
+            <div id="bd_periodinfo">
+                {{[], Data.CurrentPeriodNo = Param.PeriodNo, Data.TodayProfit = Param.TodayProfit, Data.is_sell_detail = true}}
+                #include Stat/periodinfo
+            </div>
+            <div class="control mt5">
+                <form autocomplete="off">
+                    <a href="javascript:;" class="btn" onclick="history.back()">返回</a>
+                    <input type="hidden" id="MarketTypeId" value="{{Param.MarketTypeIds}}">
+                    补仓明细
+                    玩法选择
+                    <select name="MarketCategoryIds" id="MarketCategoryIds">
+                        <option value="" selected>全部</option>
+                        {{each Data.MarketCategorys as item}}
+                            <option value="{{item.MarketCategoryId}}">{{item.CategoryName}}</option>
+                        {{/each}}
+                    </select>
+                    期数
+                    <select name="PeriodId" id="PeriodId">
+                        {{each Data.Periods as item}}
+                            <option value="{{item}}">{{item}}</option>
+                        {{/each}}
+                    </select>
+                </form>
+            </div>
+        </div>
+
+        {{if Data.PeriodNo == 0}}
+            暂无赛事!
+        {{else}}
+            <div class="monitor-bd">
+                <div class="bd mt5">
+                    <table cellspacing="0" cellpadding="0" width="100%">
+                        <tr>
+                            <td class="vt">
+                                <table class="t-1">
+                                    <thead>
+                                        <tr class="bg1">
+                                            <th>注单号</th>
+                                            <th>补货标识</th>
+                                            <th>玩法</th>
+                                            <th>补货时间</th>
+                                            <th>操作者</th>
+                                            <th>补货后台</th>
+                                            <th>补货会员</th>
+                                            <th>补货金额</th>
+                                            <th>盘口</th>
+                                            <th>赔率</th>
+                                            <th>退水(%)</th>
+                                            <th>注单状态</th>
+                                            <th>操作</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="tbody">
+                                        #template tpl_list
+                                    </tbody>
+                                </table>
+                            </td>
+                        </tr>
+                    </table>
+                </div>
+            </div>
+        {{/if}}
+    </div>
+</div>
+
+<script type="text/html" id="tpl_list">
+    {{if !Data.Datas || !Data.Datas.length}}
+    <tr>
+        <td colspan="13">暂无数据!</td>
+    </tr>
+    {{else}}
+    {{each Data.Datas as item i}}
+    <tr id="{{item.BetNo}}">
+        <td>{{item.BetId}}</td>
+        <td>{{item.BetWayName}}</td>
+        <td>
+            {{item.BetNoFullName}}
+            {{if item.BetChildIds}}
+            / {{item.BetChildIds}}
+            {{/if}}
+            {{if item.OddsExtension}}
+                <br />开两骰
+                <br />开叄骰
+            {{/if}}
+        </td>
+        <td>{{item.BetTime}}</td>
+        <td>{{item.OperatorAccount}}</td>
+        <td>{{item.SellCompanySystemName || '--'}}</td>
+        <td>{{item.SellAccount || '--'}}</td>
+        <td>{{item.BetMoney | format_mathround:2}}</td>
+        <td>{{item.HandicapName}}</td>
+        <td>
+            {{item.Odds}}
+            {{if item.OddsExtension}}
+                <br />{{item.OddsExtension[0]}}
+                <br />{{item.OddsExtension[1]}}
+            {{/if}}
+        </td>
+        <td>{{item.MemberReturnWaterRate | format_mathround:2}}</td>
+        <td>
+            {{if item.IsCancel == 1}}
+                已取消
+            {{else}}
+                {{if item.SettleStatus == 0}}
+                    未结算
+                {{else if item.SettleStatus == 1}}
+                    已结算
+                {{else if item.SettleStatus == 2}}
+                    已退款
+                {{/if}}
+            {{/if}}
+        </td>
+        <td logicdate="{{item.LogicDate}}" betid="{{item.BetId}}">
+            {{if item.IsDisplayActionButton}}
+                <!-- 外调且还没关盘 -->
+                <a href="javascript:;" class="fn-cancel" name="{{item.BetId}}" data-index="{{i}}" value="{{item.IsCancel}}">{{item.IsCancel == 1 ? "恢复" : "取消注单"}}</a>
+                {{if item.IsCancel != 1}}
+                    /
+                    <a href="javascript:;" class="fn-edit" data-index="{{i}}">修改</a>
+                {{/if}}
+            {{else}}
+                --
+            {{/if}}
+        </td>
+    </tr>
+    {{/each}}
+    {{/if}}
+</script>
+
+<script type="text/html" id="tpl_edit_sell">
+    <div class="module m5">
+        <div name="module" id="edit_outgoing_sell" use="Stat/editsell">
+            <form autocomplete="off">
+                <input type="hidden" name="BetId" value="{{Param.BetId}}" />
+                <input type="hidden" name="PeriodNo" value="{{Param.PeriodNo}}" />
+                <table class="t-1 tc mt10">
+                    <thead>
+                        <tr class="bg1">
+                            <th>退水(%)</th>
+                            <th>赔率</th>
+                            <th>金额</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>
+                                <input type="text" name="Water" value="{{Param.MemberReturnWaterRate}}" required min=0>%
+                            </td>
+                            <td>
+                                <input type="text" name="Odds" value="{{Param.Odds}}" required min=1>
+                            </td>
+                            <td>
+                                <input type="text" name="Money" class="w90" value="{{Param.BetMoney}}" positivedigits=true required autofocus>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+                <div class="mt10 tc">
+                    <input type="submit" value="保存" class="btn" id="btn_confirm_edit_sell">
+                    <input type="button" value="关闭" class="btn fn-close">
+                </div>
+                <div class="mt10"></div>
+            </form>
+        </div>
+    </div>
+</script>

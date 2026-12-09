@@ -1,0 +1,192 @@
+﻿<div class="module m5">
+    <div name="module" id="oddslog" use="OddsLog/oddslog">
+        <div class="mt10">
+            <div class="fl">
+                <form autocomplete="off" id="SearchForm">
+                    <div type="text/html" id="tpl_searchform">
+                        操作类型:
+                        <select id="RecordType">
+                            {{if Level == 0}}
+                            <option value="2">停押记录</option>
+                            <option value="3">账号管理</option>
+                            <option value="6">系统设定</option>
+                            {{/if}}
+                            {{if Level == 1}}
+                            <option value="1">赔率变化</option>
+                            <option value="2">停押记录</option>
+                            <option value="3">账号管理</option>
+                            <option value="4">开关盘记录</option>
+                            <option value="5">开奖结果</option>
+                            <option value="6">系统设定</option>
+                            <!--<option value="8">外调日志</option>-->
+                            <option value="9">快速调赔</option>
+                            {{/if}}
+                            {{if Level == 1}}
+                            <option value="10">一级代理赔率变化</option>
+                            {{else if Level > 1}}
+                            <option value="10">调赔记录</option>
+                            {{/if}}
+                        </select>
+
+                        <div class="inlineblock">
+                            操作时间:
+                            <input type="text" name="Date" id="Date" class="idate w90" dateISO=true>
+                        </div>
+
+                        <div class="inlineblock">
+                            期数:
+                            <select name="Period" id="PeriodId" class="w120">
+                                <script type="text/html" id="tpl_periods">
+                                    <option value="0">全部</option>
+                                    {{each Data.Periods as item i}}
+                                    <option value="{{item}}" {{if i === 0}} selected{{/if}}>{{item}}</option>
+                                    {{/each}}
+                                </script>
+                            </select>
+                        </div>
+
+                        {{if Level == 1}}
+                        <div class="inlineblock">
+                            一级代理:
+                            <select name="SubCompanyId" id="SubCompanyId">
+                                <script type="text/html" id="tpl_subcompanylist">
+                                    <option value="">全部</option>
+                                    {{each Data.List as item}}
+                                    <option value="{{item.SubcompanyId}}">{{item.SubcompanyName}}</option>
+                                    {{/each}}
+                                </script>
+                            </select>
+                        </div>
+                        {{/if}}
+
+                        <div class="inlineblock">
+                            系统设定类型:
+                            <select name="SystemSettingTypeId" id="SysSettingTypeId">
+                                <script type="text/html" id="tpl_SysSettingTypeId">
+                                    {{each Data.List as item}}
+                                    <option value="{{item.SystemSettingTypeId}}">{{item.SystemSettingTypeName}}</option>
+                                    {{/each}}
+                                </script>
+                            </select>
+                        </div>
+
+                        <div class="inlineblock">
+                            玩法:
+                            <select name="marketType" id="MarketType" class="w120">
+                                <script type="text/html" id="tpl_marketType">
+                                    <option value="0">全部</option>
+                                    {{each Data.List as item}}
+                                    <option value="{{item.PlayTypeId}}">{{item.PlayTypeName}}</option>
+                                    {{/each}}
+                                </script>
+                            </select>
+                        </div>
+                        <script type="text/html" id="tpl_categoryType">
+                            <option value="0">全部</option>
+                            {{each Data.List as item}}
+                            <option value="{{item.CategoryPlayTypeId}}">{{item.CategoryPlayTypeName}}</option>
+                            {{/each}}
+                        </script>
+                        <input type="submit" value="查询" class="btn">
+                    </div>
+                </form>
+            </div>
+            <div id="pager" class="fr"></div>
+            <div class="clearfix"></div>
+        </div>
+
+
+
+        <div id="LogContainer">
+            #template tpl_header
+        </div>
+    </div>
+</div>
+
+<script type="text/html" id="tpl_header">
+    <table class="t-1 tc mt10">
+        <thead id="thead">
+            <tr class="bg1">
+                {{p = Presenter ? Presenter.Display : {} }}
+                {{Presenter = Presenter ? Presenter : {} }}
+                {{if Level == 0 && p.CompanyName}}
+                <th width="160">公司</th>
+                {{/if}}
+                {{if p.CreatedTimeString}}
+                <th width="160">日期/时间</th>
+                {{/if}}
+                {{if p.PeriodNo}}
+                <th width="120">期数</th> {{/if}}
+                {{if p.HandicapBelong}}
+                <th width="120">盘口归属</th> {{/if}}
+                {{if p.OperatorAccount}}
+                <th width="200">操作者名称</th> {{/if}}
+                {{if p.OperateIp}}
+                <th width="120">IP</th> {{/if}}
+                {{if p.OperateStatus}}
+                <th width="120">操作</th> {{/if}}
+                {{if p.SellMember}}
+                <th width="120">补货后台/会员</th> {{/if}}
+                {{if p.SerialNo}}
+                <th width="120">注单号</th> {{/if}}
+                {{if (Presenter.RecordType == "6" && Level == 0) || (Presenter.RecordType != "6" && p.MemberAccount)}}
+                <th width="120">账号</th> {{/if}}
+                {{if p.MemberLevel}}
+                <th width="120">用户级别</th> {{/if}}
+                {{if p.SettingTypeId}}
+                <th width="120">操作类型</th> {{/if}}
+                {{if p.OperatorName || p.Description}}
+                <th width="180">操作</th> {{/if}}
+                {{if p.SubCompany}}
+                <th width="120">一级代理帐号</th>
+                {{/if}}
+                {{if p.CategoryName}}
+                <th width="180">玩法</th> {{/if}}
+                {{if p.BetNoName}}
+                <th width="120">{{if Presenter.RecordType === "8"}}号码{{else}}投注选项{{/if}}</th> {{/if}}
+                {{if p.HandicapName}}
+                <th width="120">盘口</th> {{/if}}
+                {{if p.BeforeValue}}
+                <th>变动前值</th>
+                {{/if}}
+                {{if p.AfterValue}}
+                <th>变动后值</th>
+                {{/if}}
+                {{if p.ChangeValue}}
+                <th>变动值</th> {{/if}}
+            </tr>
+        </thead>
+        <tbody class="fn-hover" id="tbody">
+            #template tpl_list
+        </tbody>
+    </table>
+</script>
+
+<script type="text/html" id="tpl_list">
+    {{p = Presenter ? Presenter.Display : {} }}
+    {{Presenter = Presenter ? Presenter : {} }}
+    {{if !Data.Details || Data.Details.length === 0}}
+    <tr>
+        <td colspan="12">暂无数据!</td>
+    </tr>
+    {{else}}
+    {{each Data.Details as item}}
+    <tr>
+        {{columns = ['CompanyName','CreatedTimeString','CreatedDate','PeriodNo','HandicapBelong','OperatorAccount','OperatorName','OperateIp','OperateStatus','SellMember','SerialNo','MemberAccount','MemberLevel','SettingTypeId','Description','OperateName','SubCompany','CategoryName','BetNoName','HandicapName','BeforeValue','AfterValue','ChangeValue']}}
+        {{each columns as c}}
+        {{if typeof(item[c]) !== 'undefined' && p[c]}}
+        {{if ((c == "CompanyName" || (c == "MemberAccount" && Presenter.RecordType == "6")) && Level == 0) || (c != "CompanyName" && (Presenter.RecordType != "6" || c != "MemberAccount")) }}
+        <td class="{{if item[c] < 0 && item[c] !== "/"}}red{{/if}}">
+            {{if item[c] === "/"}}
+            -
+            {{else}}
+            {{#item[c] | format_oddslog:c}}
+            {{/if}}
+        </td>
+        {{/if}}
+        {{/if}}
+        {{/each}}
+    </tr>
+    {{/each}}
+    {{/if}}
+</script>

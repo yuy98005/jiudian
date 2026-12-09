@@ -1,0 +1,136 @@
+package bet
+
+import (
+	"encoding/json"
+	"net/http"
+	"strconv"
+	"strings"
+
+	"github.com/gin-gonic/gin"
+)
+
+type TokenParser interface {
+	ParseToken(token string) (int64, bool)
+}
+
+type Handler struct {
+	service      *Service
+	auth         TokenParser
+	bridgeSecret string
+}
+
+func NewHandler(service *Service, auth TokenParser, bridgeSecret ...string) *Handler {
+	secret := ""
+	if len(bridgeSecret) > 0 {
+		secret = bridgeSecret[0]
+	}
+	return &Handler{service: service, auth: auth, bridgeSecret: secret}
+}
+
+func (h *Handler) memberID(c *gin.Context) (int64, bool) {
+	header := c.GetHeader("Authorization")
+	if strings.HasPrefix(header, "Bearer ") {
+		return h.auth.ParseToken(strings.TrimPrefix(header, "Bearer "))
+	}
+	// 前端零改造桥接：Python 仿真登录成功后签发 HMAC cookie，Go 校验签名而不是裸 member_id。
+	if cookie, err := c.Cookie("daxin_go_session"); err == nil {
+		if parser, ok := h.auth.(interface {
+			ParseBridgeSessionCookie(string, string) (int64, bool)
+		}); ok {
+			return parser.ParseBridgeSessionCookie(cookie, h.bridgeSecret)
+		}
+	}
+	return 0, false
+}
+
+func firstNonEmpty(values ...string) string {
+	for _, value := range values {
+		if strings.TrimSpace(value) != "" {
+			return strings.TrimSpace(value)
+		}
+	}
+	return ""
+}
+
+func parseGameID(c *gin.Context, existing int) int {
+	if existing != 0 {
+		return existing
+	}
+	raw := firstNonEmpty(
+		c.Query("game_id"), c.Query("gameId"), c.Query("GameId"),
+		c.PostForm("game_id"), c.PostForm("gameId"), c.PostForm("GameId"),
+		c.GetHeader("X-Game-Id"),
+	)
+	if cookie, err := c.Cookie("GameId"); err == nil {
+		raw = firstNonEmpty(raw, cookie)
+	}
+	gameID, _ := strconv.Atoi(raw)
+	return gameID
+}
+
+// parsePlaceRequest 同时支持后端原生 JSON 与原站表单 betParams=JSON。
+// 原站请求本身不带 gameId（游戏语境来自游戏域）；本地兼容层接受 query/form/header/cookie 注入。
+func parsePlaceRequest(c *gin.Context) (PlaceRequest, error) {
+	var req PlaceRequest
+	contentType := strings.ToLower(c.GetHeader("Content-Type"))
+	if strings.Contains(contentType, "application/json") {
+		if err := c.ShouldBindJSON(&req); err != nil {
+			return req, err
+		}
+	} else if encoded := c.PostForm("betParams"); encoded != "" {
+		if err := json.Unmarshal([]byte(encoded), &req); err != nil {
+			return req, err
+		}
+	} else if err := c.ShouldBind(&req); err != nil {
+		return req, err
+	}
+	req.GameID = parseGameID(c, req.GameID)
+	return req, nil
+}
+
+func (h *Handler) DoBet(c *gin.Context) {
+	memberID, ok := h.memberID(c)
+	if !ok {
+		c.JSON(http.StatusUnauthorized, gin.H{"Status": 0, "Message": "token 无效"})
+		return
+	}
+	req, err := parsePlaceRequest(c)
+	if err != nil || req.GameID == 0 {
+		c.JSON(http.StatusBadRequest, gin.H{"Status": 0, "Message": "投注参数错误"})
+		return
+	}
+	outcome, err := h.service.Place(c.Request.Context(), memberID, req)
+	if err != nil {
+		c.JSON(http.StatusInternalServerError, gin.H{"Status": 0, "Message": "下注系统错误"})
+		return
+	}
+	if outcome.Status != 1 {
+		c.JSON(http.StatusOK, gin.H{"Status": outcome.Status, "Data": outcome.Message})
+		return
+	}
+	c.JSON(http.StatusOK, gin.H{"Status": 1, "Data": outcome.Data})
+}
+
+func (h *Handler) History(c *gin.Context) {
+	memberID, ok := h.memberID(c)
+	if !ok {
+		c.JSON(http.StatusUnauthorized, gin.H{"Status": 0, "Message": "token 无效"})
+		return
+	}
+	limit, _ := strconv.Atoi(c.DefaultQuery("limit", "50"))
+	rows, err := h.service.History(c.Request.Context(), memberID, limit)
+	if err != nil {
+		c.JSON(http.StatusInternalServerError, gin.H{"Status": 0, "Message": "注单查询错误"})
+		return
+	}
+	c.JSON(http.StatusOK, gin.H{"Status": 1, "Data": rows})
+}
+
+func (h *Handler) RegisterRoutes(r *gin.Engine) {
+	g := r.Group("/api/bet")
+	g.POST("/do", h.DoBet)
+	g.GET("/history", h.History)
+	// 原站 PC/H5 路径兼容；真正零改造上线还需外层游戏域注入 gameId。
+	r.POST("/Bet/DoBet/", h.DoBet)
+	r.POST("/Bet/DoBet", h.DoBet)
+}

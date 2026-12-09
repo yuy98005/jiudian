@@ -1,0 +1,59 @@
+<div class="module m5">
+    <div name="module" id="monitor_company_sell" use="Monitor/sell">
+        <form autocomplete="off">
+            <input type="hidden" name="Odds" value="{{Data.BetOdds}}" />
+            <input type="hidden" name="caller" value="{{Param.caller}}" />
+            <div class="tc">[{{Param.betNo | format_betno_name}}] 后台补货</div>
+            <table class="t-1 tc mt10">
+                <thead>
+                    <tr class="bg1">
+                        <th>可补货总控</th>
+                        <th>补货投注帐号</th>
+                        <th>盘口</th>
+                        <th>退水(%)</th>
+                        <th>赔率</th>
+                        <th>操作</th>
+                        <th>金额</th>
+                    </tr>
+                </thead>
+                <tbody id="tbody">
+                    #template tpl_list
+                </tbody>
+            </table>
+            <div class="mt10 tc">
+                {{if Privileges.MonitoringUpdate}}
+                <input type="submit" id="btn_submit_sell" value="保存">
+                {{/if}}
+                <input type="button" value="关闭" class="fn-close">
+            </div>
+        </form>
+    </div>
+
+    <script type="text/html" id="tpl_list">
+        {{each Data as item i}}
+        <tr>
+            <td>外调补货</td>
+            <td></td>
+            <td></td>
+            <td>
+                <input type="text" class="w40" name="WaterRate" value="{{item.WaterRate.mul(100)}}" number=true>%
+            </td>
+            <td>
+                <input type="text" class="w40" odds="true" name="Odds" value="{{item.Odds}}" number=true>
+            </td>
+            <td>
+                <input type="hidden" name="HandicapId" value="{{item.HandicapId}}">
+                <input type="hidden" name="BetNo" value="{{item.BetNo}}" />
+                <input type="hidden" name="InnerSellSettingId" value="0" />
+                <input type="radio" class="doSell" name="doSell" value="1">
+            </td>
+            {{if i === 0}}
+            <td rowspan="{{Data.length}}">
+                <input type="text" class="w40" id="SellMoney" name="SellMoney" value="{{Data.SellMoney || Param.SellMoney}}" required positivedigits=true>
+            </td>
+            {{/if}}
+            {{/each}}
+
+
+    </script>
+</div>

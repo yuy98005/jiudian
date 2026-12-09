@@ -1,0 +1,136 @@
+<div class="m5">
+    <div name="module" id="report" class="report list" use="Report/report">
+        <input type="button" class="btn" name="report" value="返回" onclick="history.back()" /> {{Param.startDate}} - {{Param.endDate}}
+        {{var LowerLevel = Data.ChildLevel}}
+        <table class="t-1 tr mt5">
+            <thead>
+                <tr class="bg1">
+                    <td>序号</td>
+                    <td>玩法分类</td>
+                    <td>注数</td>
+                    <td>下注金额</td>
+                    <td class="hide_member_profit">会员奖金</td>
+                    <td class="hide_member_profit">会员退水</td>
+                    <td><a href="javascript:///" class="fn-toggle-hide" name="show_full_member_profit">会员盈亏</a></td>
+                    {{if Data.CurrentLevel == 0}}
+                    <td>公司占成</td>
+                    <td>公司盈亏</td>
+                    {{/if}}
+                    <td>{{LowerLevel | format_level_name}}占成上缴</td>
+                    {{if Data.CurrentLevel < 2}}
+                    <td>{{LowerLevel | format_level_name}}上缴(%)</td>
+                    {{/if}}
+                    <td>{{LowerLevel | format_level_name}}盈亏上缴</td>
+                    <td>{{Data.CurrentLevel | format_level_name}}占成%</td>
+                    <td>{{Data.CurrentLevel | format_level_name}}占成</td>
+                    <!-- level 0 hidden -->
+                    {{if Data.CurrentLevel > 0}}
+                    <td>{{Data.CurrentLevel | format_level_name}}佣金差</td>
+                    {{/if}}
+                    <!-- level > 0 hidden -->
+                    {{if Data.CurrentLevel == 1}}
+                    <td>补货奖金</td>
+                    <td>补货退水</td>
+                    {{/if}}
+                    {{if Data.CurrentLevel > 0 && Data.CurrentLevel < 3}}
+                    <td class="hide_parent_profit">{{Data.CurrentLevel | format_level_name}}盈亏</td>
+                    <td class="hide_parent_profit">{{Data.CurrentLevel | format_level_name}}赔率差</td>
+                    {{/if}}
+                    <td>{{if Data.CurrentLevel > 0 && Data.CurrentLevel < 3}}<a href="javascript:///" class="fn-toggle-hide" name="show_parent_profit">{{/if}}{{Data.CurrentLevel | format_level_name}}总盈亏{{if Data.CurrentLevel < 3}}</a>{{/if}}</td>
+
+                    <!-- level 0 hidden -->
+                    {{if Data.CurrentLevel > 0}}
+                    <td>{{Data.CurrentLevel | format_level_name}}占成上缴</td>
+                    <td>{{Data.CurrentLevel | format_level_name}}盈亏上缴</td>
+                    {{/if}}
+                    {{if Param.IsTradingBackendFieldsVisible === 'true'}}
+                    <td class="report_hd_blue">上缴比例%</td>
+                    {{/if}}
+                    {{if Param.IsEnabledOddsRecudeFieldsVisible === 'true'}}
+                    <td class="report_hd_blue">控总公司赔率差</td>
+                    {{/if}}
+                    {{if Param.IsTradingBackendFieldsVisible === 'true'}}
+                    <td class="report_hd_blue">上缴控总盈亏</td>
+                    {{/if}}
+                </tr>
+            </thead>
+            <tbody class="bold hover">
+                {{if !Data.DataList || Data.DataList.length == 0 }}
+                <tr>
+                    <td colspan="24" class="tc">暂无数据</td>
+                </tr>
+                {{else}}
+                {{var len = Data.DataList.length;}}
+                {{each Data.DataList as item i}}
+                {{var hideSell = (item.ChildType==3);}}
+                {{var hideLast =  (i>=len-2);}}
+                {{if i>=len-2}}
+                {{var showName=(i==len-1) ? "总计" : "小计" }}
+                {{else}}
+                {{var showName = item.CategoryName }}
+                {{/if}}
+                <tr class="{{if i + 1 >= len-1}}bg-gray{{/if}}">
+                    <td>
+                        {{i < Data.DataList.length - 2? (Data.PageIndex -1) * Data.PageSize + (i+1): ''}}
+                    </td>
+                    <td>
+                        {{if i >= Data.DataList.length - 2}}
+                        {{showName}}
+                        {{else}}
+                        <a href="javascript:///" class="fn-view-ledger" param='{"marketcategoryid":{{item.MarketCategoryId}},"childtype":{{item.ChildType}},"betno":{{item.BetNo}},"ledgerlargerid":{{item.LedgerLargerId}},"gameIds":{{item.GameId}}}'>{{showName}}</a>
+                        {{/if}}
+                    </td>
+                    <td>{{#item.BetCount | format_value_general}}</td>
+                    <td>{{#item.BetMoney | format_value_general}}</td>
+                    <td class="hide_member_profit">{{#item.MemberResultMoney | format_value_general}}</td>
+                    <td class="hide_member_profit">{{item.MemberWaterMoney}}</td>
+                    <td>{{#item.MemberProfitMoney | format_value_general}}</td>
+                    {{if Data.CurrentLevel == 0}}
+                    <td>{{#item.ChildHoldMoney | format_value_general}}</td>
+                    <td>{{#item.ChildProfitMoney | format_value_general}}</td>
+                    {{/if}}
+                    <td>{{#item.ChildHoldMoneyTurnOver  | format_value_general}}</td>
+                    {{if Data.CurrentLevel < 2}}
+                    <td>{{#item.ChildHoldMoneyTurnOverRate | format_value_general:-2,hideLast}}</td>
+                    {{/if}}
+                    <td class="bg_pink">{{#item.ChildProfitMoneyTurnOver | format_value_general}}</td>
+                    <td>
+                        {{#item.ParentHoldMoneyRate | format_value_general:-2,hideLast}}
+                    </td><!--占成%-->
+                    <td>{{#item.ParentHoldMoney | format_value_general}}</td><!--占成-->
+                    <!-- level 0 hidden -->
+                    {{if Data.CurrentLevel > 0}}
+                    <td>{{item.ParentDiffWaterMoney}}</td>
+                    {{/if}}
+                    <!-- level == 0 hidden -->
+                    {{if Data.CurrentLevel == 1}}
+                    <td>{{#item.ParentSellRewardMoney | format_value_general:0, false, i, len}}</td>
+                    <td>{{#item.ParentSellWaterMoney | format_value_general:0, false, i, len}}</td>
+                    {{/if}}
+                    {{if Data.CurrentLevel > 0 && Data.CurrentLevel < 3}}
+                    <td class="hide_parent_profit bg_pink">{{#item.ParentProfitMoney | format_value_general}}</td>
+                    <td class="hide_parent_profit">{{#item.ParentOddsDiffMoney | format_value_general}}</td>
+                    {{/if}}
+                    <td>{{#item.ParentTotalProfitMoney | format_value_general}}</td><!--总盈亏-->
+                    <!-- level 0 hidden -->
+                    {{if Data.CurrentLevel > 0}}
+                    <td>{{#item.ParentHoldMoneyTurnOver  | format_value_general}}</td>
+                    <td class="bg_pink">{{#item.ParentProfitMoneyTurnOver | format_value_general}}</td>
+                    {{/if}}
+                    {{if Param.IsTradingBackendFieldsVisible === 'true'}}
+                    <td>{{#item.TradingBackendPayRate | format_value_general}}%</td>
+                    {{/if}}
+                    {{if Param.IsEnabledOddsRecudeFieldsVisible === 'true'}}
+                    <td>{{#item.TradingBackendOddsDiffMoney | format_value_general}}</td>
+                    {{/if}}
+                    {{if Param.IsTradingBackendFieldsVisible === 'true'}}
+                    <td>{{#item.TradingBackendProfitMoneyTurnOver | format_value_general}}</td>
+                    {{/if}}
+                </tr>
+                {{/each}}
+                {{/if}}
+            </tbody>
+        </table>
+        <div id="ledger_summary_pager" class="mt10 tc"></div>
+    </div>
+</div>

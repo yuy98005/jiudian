@@ -1,0 +1,23 @@
+{
+  "Data": {
+  "GameName": "英国极速快乐彩",
+  "PeriodNo": 202612070611,
+  "Ball1": 14,
+  "Ball2": 19,
+  "Ball3": 12,
+  "Ball4": 4,
+  "Ball5": 18,
+  "Ball6": 10,
+  "Ball7": 9,
+  "Ball8": 16,
+  "SumValue": 102,
+  "BigSmall": "总和大",
+  "SingleDouble": "总和双",
+  "TailBigSmall": "总尾小",
+  "Code1DragonTiger": "虎",
+  "Code2DragonTiger": "龙",
+  "Code3DragonTiger": "龙",
+  "Code4DragonTiger": "虎"
+},
+  "Status": 1
+}

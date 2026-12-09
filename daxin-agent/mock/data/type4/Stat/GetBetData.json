@@ -1,0 +1,231 @@
+{
+  "Data": {
+    "Level": 2,
+    "TodayProfit": 0,
+    "IsReadOnly": false,
+    "IsOpenSellCompanyFunction": false,
+    "IsAllowSell": false,
+    "HandicapIds": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9
+    ],
+    "CurrentPeriodNo": 20261207373,
+    "CurrentPeriod": {
+      "PeriodNo": 20261207373,
+      "PeriodStatus": 1,
+      "IsOpened": true,
+      "IsClosed": false,
+      "IsDrawed": false,
+      "IsSettled": false,
+      "DrawNumber": null,
+      "CloseCountDown": 125,
+      "DrawCountDown": 160
+    },
+    "LastDrawPeriodNo": 20261207372,
+    "LastDrawNumbers": [
+      1,
+      1,
+      4
+    ],
+    "ProxyList": null,
+    "RecentDrawResultData": [
+      {
+        "PeriodNo": 20261207372,
+        "Ball1": 1,
+        "Ball2": 1,
+        "Ball3": 4,
+        "SumValue": 6,
+        "BigSmall": "小",
+        "SingleDouble": "双"
+      },
+      {
+        "PeriodNo": 20261207371,
+        "Ball1": 6,
+        "Ball2": 4,
+        "Ball3": 1,
+        "SumValue": 11,
+        "BigSmall": "大",
+        "SingleDouble": "单"
+      },
+      {
+        "PeriodNo": 20261207370,
+        "Ball1": 2,
+        "Ball2": 5,
+        "Ball3": 4,
+        "SumValue": 11,
+        "BigSmall": "大",
+        "SingleDouble": "单"
+      },
+      {
+        "PeriodNo": 20261207369,
+        "Ball1": 1,
+        "Ball2": 2,
+        "Ball3": 4,
+        "SumValue": 7,
+        "BigSmall": "小",
+        "SingleDouble": "单"
+      },
+      {
+        "PeriodNo": 20261207368,
+        "Ball1": 5,
+        "Ball2": 3,
+        "Ball3": 3,
+        "SumValue": 11,
+        "BigSmall": "大",
+        "SingleDouble": "单"
+      },
+      {
+        "PeriodNo": 20261207367,
+        "Ball1": 5,
+        "Ball2": 2,
+        "Ball3": 4,
+        "SumValue": 11,
+        "BigSmall": "大",
+        "SingleDouble": "单"
+      },
+      {
+        "PeriodNo": 20261207366,
+        "Ball1": 2,
+        "Ball2": 4,
+        "Ball3": 3,
+        "SumValue": 9,
+        "BigSmall": "小",
+        "SingleDouble": "单"
+      },
+      {
+        "PeriodNo": 20261207365,
+        "Ball1": 3,
+        "Ball2": 2,
+        "Ball3": 4,
+        "SumValue": 9,
+        "BigSmall": "小",
+        "SingleDouble": "单"
+      },
+      {
+        "PeriodNo": 20261207364,
+        "Ball1": 2,
+        "Ball2": 2,
+        "Ball3": 6,
+        "SumValue": 10,
+        "BigSmall": "小",
+        "SingleDouble": "双"
+      },
+      {
+        "PeriodNo": 20261207363,
+        "Ball1": 2,
+        "Ball2": 2,
+        "Ball3": 5,
+        "SumValue": 9,
+        "BigSmall": "小",
+        "SingleDouble": "单"
+      },
+      {
+        "PeriodNo": 20261207362,
+        "Ball1": 1,
+        "Ball2": 1,
+        "Ball3": 6,
+        "SumValue": 8,
+        "BigSmall": "小",
+        "SingleDouble": "双"
+      },
+      {
+        "PeriodNo": 20261207361,
+        "Ball1": 2,
+        "Ball2": 3,
+        "Ball3": 3,
+        "SumValue": 8,
+        "BigSmall": "小",
+        "SingleDouble": "双"
+      },
+      {
+        "PeriodNo": 20261207360,
+        "Ball1": 4,
+        "Ball2": 3,
+        "Ball3": 3,
+        "SumValue": 10,
+        "BigSmall": "小",
+        "SingleDouble": "双"
+      },
+      {
+        "PeriodNo": 20261207359,
+        "Ball1": 4,
+        "Ball2": 2,
+        "Ball3": 3,
+        "SumValue": 9,
+        "BigSmall": "小",
+        "SingleDouble": "单"
+      },
+      {
+        "PeriodNo": 20261207358,
+        "Ball1": 4,
+        "Ball2": 5,
+        "Ball3": 2,
+        "SumValue": 11,
+        "BigSmall": "大",
+        "SingleDouble": "单"
+      },
+      {
+        "PeriodNo": 20261207357,
+        "Ball1": 4,
+        "Ball2": 5,
+        "Ball3": 6,
+        "SumValue": 15,
+        "BigSmall": "大",
+        "SingleDouble": "单"
+      },
+      {
+        "PeriodNo": 20261207356,
+        "Ball1": 3,
+        "Ball2": 5,
+        "Ball3": 2,
+        "SumValue": 10,
+        "BigSmall": "小",
+        "SingleDouble": "双"
+      },
+      {
+        "PeriodNo": 20261207355,
+        "Ball1": 6,
+        "Ball2": 3,
+        "Ball3": 1,
+        "SumValue": 10,
+        "BigSmall": "小",
+        "SingleDouble": "双"
+      },
+      {
+        "PeriodNo": 20261207354,
+        "Ball1": 2,
+        "Ball2": 5,
+        "Ball3": 5,
+        "SumValue": 12,
+        "BigSmall": "大",
+        "SingleDouble": "双"
+      },
+      {
+        "PeriodNo": 20261207353,
+        "Ball1": 2,
+        "Ball2": 5,
+        "Ball3": 3,
+        "SumValue": 10,
+        "BigSmall": "小",
+        "SingleDouble": "双"
+      }
+    ],
+    "SellCompanyNames": null,
+    "SumMoney": [
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "Datas": []
+  },
+  "Status": 1
+}

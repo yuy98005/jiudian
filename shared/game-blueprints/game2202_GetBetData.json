@@ -1,0 +1,2511 @@
+{
+  "Data": {
+    "PeriodNo": 20261207255,
+    "ActualCloseTime": 89.0,
+    "CloseTime": 124.0,
+    "IsPaused": 0,
+    "IsMultipleBet": 1,
+    "TodayProfit": 0,
+    "PrevPeriodNo": 20261207254,
+    "PrevDrawNumbers": [
+      6,
+      2,
+      9,
+      1,
+      4,
+      19,
+      5,
+      11
+    ],
+    "SumValue": 57,
+    "FantanSum": 0,
+    "FantanCode": 0,
+    "MissData": [
+      "0",
+      "0",
+      "7",
+      "0",
+      "0",
+      "0",
+      "2",
+      "1",
+      "0",
+      "1",
+      "0",
+      "4",
+      "4",
+      "1",
+      "7",
+      "1",
+      "1",
+      "1",
+      "0",
+      "7"
+    ],
+    "OddsDatas": [
+      {
+        "MarketTypeId": 4002,
+        "BetNo": 400201,
+        "Odds": 1.9826,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 4002,
+        "BetNo": 400202,
+        "Odds": 1.9808,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 4003,
+        "BetNo": 400301,
+        "Odds": 1.9826,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 4003,
+        "BetNo": 400302,
+        "Odds": 1.9808,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 4006,
+        "BetNo": 400601,
+        "Odds": 1.9826,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 4006,
+        "BetNo": 400602,
+        "Odds": 1.9808,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 4011,
+        "BetNo": 401101,
+        "Odds": 19.808,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 4011,
+        "BetNo": 401102,
+        "Odds": 19.808,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 4011,
+        "BetNo": 401103,
+        "Odds": 19.808,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 4011,
+        "BetNo": 401104,
+        "Odds": 19.808,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 4011,
+        "BetNo": 401105,
+        "Odds": 19.808,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 4011,
+        "BetNo": 401106,
+        "Odds": 19.808,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 4011,
+        "BetNo": 401107,
+        "Odds": 19.808,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 4011,
+        "BetNo": 401108,
+        "Odds": 19.808,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 4011,
+        "BetNo": 401109,
+        "Odds": 19.808,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 4011,
+        "BetNo": 401110,
+        "Odds": 19.808,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 4011,
+        "BetNo": 401111,
+        "Odds": 19.808,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 4011,
+        "BetNo": 401112,
+        "Odds": 19.808,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 4011,
+        "BetNo": 401113,
+        "Odds": 19.808,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 4011,
+        "BetNo": 401114,
+        "Odds": 19.808,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 4011,
+        "BetNo": 401115,
+        "Odds": 19.808,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 4011,
+        "BetNo": 401116,
+        "Odds": 19.808,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 4011,
+        "BetNo": 401117,
+        "Odds": 19.808,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 4011,
+        "BetNo": 401118,
+        "Odds": 19.808,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 4011,
+        "BetNo": 401119,
+        "Odds": 19.808,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 4011,
+        "BetNo": 401120,
+        "Odds": 19.808,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 4012,
+        "BetNo": 401201,
+        "Odds": 1.9826,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 4012,
+        "BetNo": 401202,
+        "Odds": 1.9826,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 4013,
+        "BetNo": 401301,
+        "Odds": 1.9826,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 4013,
+        "BetNo": 401302,
+        "Odds": 1.9826,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 4014,
+        "BetNo": 401401,
+        "Odds": 1.9826,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 4014,
+        "BetNo": 401402,
+        "Odds": 1.9826,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 4016,
+        "BetNo": 401601,
+        "Odds": 1.9826,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 4016,
+        "BetNo": 401602,
+        "Odds": 1.9826,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 4017,
+        "BetNo": 401701,
+        "Odds": 1.9826,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 4017,
+        "BetNo": 401702,
+        "Odds": 1.9826,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 4018,
+        "BetNo": 401801,
+        "Odds": 3.516,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 4018,
+        "BetNo": 401802,
+        "Odds": 3.516,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 4018,
+        "BetNo": 401803,
+        "Odds": 3.516,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 4018,
+        "BetNo": 401804,
+        "Odds": 3.516,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 4019,
+        "BetNo": 401901,
+        "Odds": 2.695,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 4019,
+        "BetNo": 401902,
+        "Odds": 2.695,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 4019,
+        "BetNo": 401903,
+        "Odds": 2.792,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 4021,
+        "BetNo": 402101,
+        "Odds": 19.808,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 4021,
+        "BetNo": 402102,
+        "Odds": 19.808,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 4021,
+        "BetNo": 402103,
+        "Odds": 19.808,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 4021,
+        "BetNo": 402104,
+        "Odds": 19.808,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 4021,
+        "BetNo": 402105,
+        "Odds": 19.808,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 4021,
+        "BetNo": 402106,
+        "Odds": 19.808,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 4021,
+        "BetNo": 402107,
+        "Odds": 19.808,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 4021,
+        "BetNo": 402108,
+        "Odds": 19.808,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 4021,
+        "BetNo": 402109,
+        "Odds": 19.808,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 4021,
+        "BetNo": 402110,
+        "Odds": 19.808,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 4021,
+        "BetNo": 402111,
+        "Odds": 19.808,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 4021,
+        "BetNo": 402112,
+        "Odds": 19.808,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 4021,
+        "BetNo": 402113,
+        "Odds": 19.808,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 4021,
+        "BetNo": 402114,
+        "Odds": 19.808,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 4021,
+        "BetNo": 402115,
+        "Odds": 19.808,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 4021,
+        "BetNo": 402116,
+        "Odds": 19.808,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 4021,
+        "BetNo": 402117,
+        "Odds": 19.808,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 4021,
+        "BetNo": 402118,
+        "Odds": 19.808,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 4021,
+        "BetNo": 402119,
+        "Odds": 19.808,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 4021,
+        "BetNo": 402120,
+        "Odds": 19.808,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 4022,
+        "BetNo": 402201,
+        "Odds": 1.9826,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 4022,
+        "BetNo": 402202,
+        "Odds": 1.9826,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 4023,
+        "BetNo": 402301,
+        "Odds": 1.9826,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 4023,
+        "BetNo": 402302,
+        "Odds": 1.9826,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 4024,
+        "BetNo": 402401,
+        "Odds": 1.9826,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 4024,
+        "BetNo": 402402,
+        "Odds": 1.9826,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 4026,
+        "BetNo": 402601,
+        "Odds": 1.9826,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 4026,
+        "BetNo": 402602,
+        "Odds": 1.9826,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 4027,
+        "BetNo": 402701,
+        "Odds": 1.9826,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 4027,
+        "BetNo": 402702,
+        "Odds": 1.9826,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 4028,
+        "BetNo": 402801,
+        "Odds": 3.516,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 4028,
+        "BetNo": 402802,
+        "Odds": 3.516,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 4028,
+        "BetNo": 402803,
+        "Odds": 3.516,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 4028,
+        "BetNo": 402804,
+        "Odds": 3.516,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 4029,
+        "BetNo": 402901,
+        "Odds": 2.695,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 4029,
+        "BetNo": 402902,
+        "Odds": 2.695,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 4029,
+        "BetNo": 402903,
+        "Odds": 2.792,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 4031,
+        "BetNo": 403101,
+        "Odds": 19.808,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 4031,
+        "BetNo": 403102,
+        "Odds": 19.808,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 4031,
+        "BetNo": 403103,
+        "Odds": 19.808,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 4031,
+        "BetNo": 403104,
+        "Odds": 19.808,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 4031,
+        "BetNo": 403105,
+        "Odds": 19.808,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 4031,
+        "BetNo": 403106,
+        "Odds": 19.808,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 4031,
+        "BetNo": 403107,
+        "Odds": 19.808,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 4031,
+        "BetNo": 403108,
+        "Odds": 19.808,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 4031,
+        "BetNo": 403109,
+        "Odds": 19.808,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 4031,
+        "BetNo": 403110,
+        "Odds": 19.808,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 4031,
+        "BetNo": 403111,
+        "Odds": 19.808,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 4031,
+        "BetNo": 403112,
+        "Odds": 19.808,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 4031,
+        "BetNo": 403113,
+        "Odds": 19.808,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 4031,
+        "BetNo": 403114,
+        "Odds": 19.808,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 4031,
+        "BetNo": 403115,
+        "Odds": 19.808,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 4031,
+        "BetNo": 403116,
+        "Odds": 19.808,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 4031,
+        "BetNo": 403117,
+        "Odds": 19.808,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 4031,
+        "BetNo": 403118,
+        "Odds": 19.808,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 4031,
+        "BetNo": 403119,
+        "Odds": 19.808,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 4031,
+        "BetNo": 403120,
+        "Odds": 19.808,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 4032,
+        "BetNo": 403201,
+        "Odds": 1.9826,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 4032,
+        "BetNo": 403202,
+        "Odds": 1.9826,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 4033,
+        "BetNo": 403301,
+        "Odds": 1.9826,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 4033,
+        "BetNo": 403302,
+        "Odds": 1.9826,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 4034,
+        "BetNo": 403401,
+        "Odds": 1.9826,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 4034,
+        "BetNo": 403402,
+        "Odds": 1.9826,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 4036,
+        "BetNo": 403601,
+        "Odds": 1.9826,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 4036,
+        "BetNo": 403602,
+        "Odds": 1.9826,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 4037,
+        "BetNo": 403701,
+        "Odds": 1.9826,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 4037,
+        "BetNo": 403702,
+        "Odds": 1.9826,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 4038,
+        "BetNo": 403801,
+        "Odds": 3.516,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 4038,
+        "BetNo": 403802,
+        "Odds": 3.516,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 4038,
+        "BetNo": 403803,
+        "Odds": 3.516,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 4038,
+        "BetNo": 403804,
+        "Odds": 3.516,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 4039,
+        "BetNo": 403901,
+        "Odds": 2.695,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 4039,
+        "BetNo": 403902,
+        "Odds": 2.695,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 4039,
+        "BetNo": 403903,
+        "Odds": 2.792,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 4041,
+        "BetNo": 404101,
+        "Odds": 19.808,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 4041,
+        "BetNo": 404102,
+        "Odds": 19.808,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 4041,
+        "BetNo": 404103,
+        "Odds": 19.808,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 4041,
+        "BetNo": 404104,
+        "Odds": 19.808,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 4041,
+        "BetNo": 404105,
+        "Odds": 19.808,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 4041,
+        "BetNo": 404106,
+        "Odds": 19.808,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 4041,
+        "BetNo": 404107,
+        "Odds": 19.808,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 4041,
+        "BetNo": 404108,
+        "Odds": 19.808,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 4041,
+        "BetNo": 404109,
+        "Odds": 19.808,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 4041,
+        "BetNo": 404110,
+        "Odds": 19.808,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 4041,
+        "BetNo": 404111,
+        "Odds": 19.808,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 4041,
+        "BetNo": 404112,
+        "Odds": 19.808,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 4041,
+        "BetNo": 404113,
+        "Odds": 19.808,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 4041,
+        "BetNo": 404114,
+        "Odds": 19.808,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 4041,
+        "BetNo": 404115,
+        "Odds": 19.808,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 4041,
+        "BetNo": 404116,
+        "Odds": 19.808,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 4041,
+        "BetNo": 404117,
+        "Odds": 19.808,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 4041,
+        "BetNo": 404118,
+        "Odds": 19.808,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 4041,
+        "BetNo": 404119,
+        "Odds": 19.808,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 4041,
+        "BetNo": 404120,
+        "Odds": 19.808,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 4042,
+        "BetNo": 404201,
+        "Odds": 1.9826,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 4042,
+        "BetNo": 404202,
+        "Odds": 1.9826,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 4043,
+        "BetNo": 404301,
+        "Odds": 1.9826,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 4043,
+        "BetNo": 404302,
+        "Odds": 1.9826,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 4044,
+        "BetNo": 404401,
+        "Odds": 1.9826,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 4044,
+        "BetNo": 404402,
+        "Odds": 1.9826,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 4046,
+        "BetNo": 404601,
+        "Odds": 1.9826,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 4046,
+        "BetNo": 404602,
+        "Odds": 1.9826,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 4047,
+        "BetNo": 404701,
+        "Odds": 1.9826,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 4047,
+        "BetNo": 404702,
+        "Odds": 1.9826,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 4048,
+        "BetNo": 404801,
+        "Odds": 3.516,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 4048,
+        "BetNo": 404802,
+        "Odds": 3.516,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 4048,
+        "BetNo": 404803,
+        "Odds": 3.516,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 4048,
+        "BetNo": 404804,
+        "Odds": 3.516,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 4049,
+        "BetNo": 404901,
+        "Odds": 2.695,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 4049,
+        "BetNo": 404902,
+        "Odds": 2.695,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 4049,
+        "BetNo": 404903,
+        "Odds": 2.792,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 4051,
+        "BetNo": 405101,
+        "Odds": 19.808,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 4051,
+        "BetNo": 405102,
+        "Odds": 19.808,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 4051,
+        "BetNo": 405103,
+        "Odds": 19.808,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 4051,
+        "BetNo": 405104,
+        "Odds": 19.808,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 4051,
+        "BetNo": 405105,
+        "Odds": 19.808,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 4051,
+        "BetNo": 405106,
+        "Odds": 19.808,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 4051,
+        "BetNo": 405107,
+        "Odds": 19.808,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 4051,
+        "BetNo": 405108,
+        "Odds": 19.808,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 4051,
+        "BetNo": 405109,
+        "Odds": 19.808,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 4051,
+        "BetNo": 405110,
+        "Odds": 19.808,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 4051,
+        "BetNo": 405111,
+        "Odds": 19.808,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 4051,
+        "BetNo": 405112,
+        "Odds": 19.808,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 4051,
+        "BetNo": 405113,
+        "Odds": 19.808,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 4051,
+        "BetNo": 405114,
+        "Odds": 19.808,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 4051,
+        "BetNo": 405115,
+        "Odds": 19.808,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 4051,
+        "BetNo": 405116,
+        "Odds": 19.808,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 4051,
+        "BetNo": 405117,
+        "Odds": 19.808,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 4051,
+        "BetNo": 405118,
+        "Odds": 19.808,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 4051,
+        "BetNo": 405119,
+        "Odds": 19.808,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 4051,
+        "BetNo": 405120,
+        "Odds": 19.808,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 4052,
+        "BetNo": 405201,
+        "Odds": 1.9826,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 4052,
+        "BetNo": 405202,
+        "Odds": 1.9826,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 4053,
+        "BetNo": 405301,
+        "Odds": 1.9826,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 4053,
+        "BetNo": 405302,
+        "Odds": 1.9826,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 4056,
+        "BetNo": 405601,
+        "Odds": 1.9826,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 4056,
+        "BetNo": 405602,
+        "Odds": 1.9826,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 4057,
+        "BetNo": 405701,
+        "Odds": 1.9826,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 4057,
+        "BetNo": 405702,
+        "Odds": 1.9826,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 4058,
+        "BetNo": 405801,
+        "Odds": 3.516,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 4058,
+        "BetNo": 405802,
+        "Odds": 3.516,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 4058,
+        "BetNo": 405803,
+        "Odds": 3.516,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 4058,
+        "BetNo": 405804,
+        "Odds": 3.516,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 4059,
+        "BetNo": 405901,
+        "Odds": 2.695,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 4059,
+        "BetNo": 405902,
+        "Odds": 2.695,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 4059,
+        "BetNo": 405903,
+        "Odds": 2.792,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 4061,
+        "BetNo": 406101,
+        "Odds": 19.808,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 4061,
+        "BetNo": 406102,
+        "Odds": 19.808,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 4061,
+        "BetNo": 406103,
+        "Odds": 19.808,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 4061,
+        "BetNo": 406104,
+        "Odds": 19.808,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 4061,
+        "BetNo": 406105,
+        "Odds": 19.808,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 4061,
+        "BetNo": 406106,
+        "Odds": 19.808,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 4061,
+        "BetNo": 406107,
+        "Odds": 19.808,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 4061,
+        "BetNo": 406108,
+        "Odds": 19.808,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 4061,
+        "BetNo": 406109,
+        "Odds": 19.808,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 4061,
+        "BetNo": 406110,
+        "Odds": 19.808,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 4061,
+        "BetNo": 406111,
+        "Odds": 19.808,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 4061,
+        "BetNo": 406112,
+        "Odds": 19.808,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 4061,
+        "BetNo": 406113,
+        "Odds": 19.808,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 4061,
+        "BetNo": 406114,
+        "Odds": 19.808,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 4061,
+        "BetNo": 406115,
+        "Odds": 19.808,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 4061,
+        "BetNo": 406116,
+        "Odds": 19.808,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 4061,
+        "BetNo": 406117,
+        "Odds": 19.808,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 4061,
+        "BetNo": 406118,
+        "Odds": 19.808,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 4061,
+        "BetNo": 406119,
+        "Odds": 19.808,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 4061,
+        "BetNo": 406120,
+        "Odds": 19.808,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 4062,
+        "BetNo": 406201,
+        "Odds": 1.9826,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 4062,
+        "BetNo": 406202,
+        "Odds": 1.9826,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 4063,
+        "BetNo": 406301,
+        "Odds": 1.9826,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 4063,
+        "BetNo": 406302,
+        "Odds": 1.9826,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 4066,
+        "BetNo": 406601,
+        "Odds": 1.9826,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 4066,
+        "BetNo": 406602,
+        "Odds": 1.9826,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 4067,
+        "BetNo": 406701,
+        "Odds": 1.9826,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 4067,
+        "BetNo": 406702,
+        "Odds": 1.9826,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 4068,
+        "BetNo": 406801,
+        "Odds": 3.516,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 4068,
+        "BetNo": 406802,
+        "Odds": 3.516,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 4068,
+        "BetNo": 406803,
+        "Odds": 3.516,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 4068,
+        "BetNo": 406804,
+        "Odds": 3.516,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 4069,
+        "BetNo": 406901,
+        "Odds": 2.695,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 4069,
+        "BetNo": 406902,
+        "Odds": 2.695,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 4069,
+        "BetNo": 406903,
+        "Odds": 2.792,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 4071,
+        "BetNo": 407101,
+        "Odds": 19.808,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 4071,
+        "BetNo": 407102,
+        "Odds": 19.808,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 4071,
+        "BetNo": 407103,
+        "Odds": 19.808,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 4071,
+        "BetNo": 407104,
+        "Odds": 19.808,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 4071,
+        "BetNo": 407105,
+        "Odds": 19.808,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 4071,
+        "BetNo": 407106,
+        "Odds": 19.808,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 4071,
+        "BetNo": 407107,
+        "Odds": 19.808,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 4071,
+        "BetNo": 407108,
+        "Odds": 19.808,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 4071,
+        "BetNo": 407109,
+        "Odds": 19.808,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 4071,
+        "BetNo": 407110,
+        "Odds": 19.808,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 4071,
+        "BetNo": 407111,
+        "Odds": 19.808,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 4071,
+        "BetNo": 407112,
+        "Odds": 19.808,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 4071,
+        "BetNo": 407113,
+        "Odds": 19.808,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 4071,
+        "BetNo": 407114,
+        "Odds": 19.808,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 4071,
+        "BetNo": 407115,
+        "Odds": 19.808,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 4071,
+        "BetNo": 407116,
+        "Odds": 19.808,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 4071,
+        "BetNo": 407117,
+        "Odds": 19.808,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 4071,
+        "BetNo": 407118,
+        "Odds": 19.808,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 4071,
+        "BetNo": 407119,
+        "Odds": 19.808,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 4071,
+        "BetNo": 407120,
+        "Odds": 19.808,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 4072,
+        "BetNo": 407201,
+        "Odds": 1.9826,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 4072,
+        "BetNo": 407202,
+        "Odds": 1.9826,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 4073,
+        "BetNo": 407301,
+        "Odds": 1.9826,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 4073,
+        "BetNo": 407302,
+        "Odds": 1.9826,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 4076,
+        "BetNo": 407601,
+        "Odds": 1.9826,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 4076,
+        "BetNo": 407602,
+        "Odds": 1.9826,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 4077,
+        "BetNo": 407701,
+        "Odds": 1.9826,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 4077,
+        "BetNo": 407702,
+        "Odds": 1.9826,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 4078,
+        "BetNo": 407801,
+        "Odds": 3.516,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 4078,
+        "BetNo": 407802,
+        "Odds": 3.516,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 4078,
+        "BetNo": 407803,
+        "Odds": 3.516,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 4078,
+        "BetNo": 407804,
+        "Odds": 3.516,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 4079,
+        "BetNo": 407901,
+        "Odds": 2.695,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 4079,
+        "BetNo": 407902,
+        "Odds": 2.695,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 4079,
+        "BetNo": 407903,
+        "Odds": 2.792,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 4081,
+        "BetNo": 408101,
+        "Odds": 19.808,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 4081,
+        "BetNo": 408102,
+        "Odds": 19.808,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 4081,
+        "BetNo": 408103,
+        "Odds": 19.808,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 4081,
+        "BetNo": 408104,
+        "Odds": 19.808,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 4081,
+        "BetNo": 408105,
+        "Odds": 19.808,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 4081,
+        "BetNo": 408106,
+        "Odds": 19.808,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 4081,
+        "BetNo": 408107,
+        "Odds": 19.808,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 4081,
+        "BetNo": 408108,
+        "Odds": 19.808,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 4081,
+        "BetNo": 408109,
+        "Odds": 19.808,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 4081,
+        "BetNo": 408110,
+        "Odds": 19.808,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 4081,
+        "BetNo": 408111,
+        "Odds": 19.808,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 4081,
+        "BetNo": 408112,
+        "Odds": 19.808,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 4081,
+        "BetNo": 408113,
+        "Odds": 19.808,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 4081,
+        "BetNo": 408114,
+        "Odds": 19.808,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 4081,
+        "BetNo": 408115,
+        "Odds": 19.808,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 4081,
+        "BetNo": 408116,
+        "Odds": 19.808,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 4081,
+        "BetNo": 408117,
+        "Odds": 19.808,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 4081,
+        "BetNo": 408118,
+        "Odds": 19.808,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 4081,
+        "BetNo": 408119,
+        "Odds": 19.808,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 4081,
+        "BetNo": 408120,
+        "Odds": 19.808,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 4082,
+        "BetNo": 408201,
+        "Odds": 1.9826,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 4082,
+        "BetNo": 408202,
+        "Odds": 1.9826,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 4083,
+        "BetNo": 408301,
+        "Odds": 1.9826,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 4083,
+        "BetNo": 408302,
+        "Odds": 1.9826,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 4086,
+        "BetNo": 408601,
+        "Odds": 1.9826,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 4086,
+        "BetNo": 408602,
+        "Odds": 1.9826,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 4087,
+        "BetNo": 408701,
+        "Odds": 1.9826,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 4087,
+        "BetNo": 408702,
+        "Odds": 1.9826,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 4088,
+        "BetNo": 408801,
+        "Odds": 3.516,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 4088,
+        "BetNo": 408802,
+        "Odds": 3.516,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 4088,
+        "BetNo": 408803,
+        "Odds": 3.516,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 4088,
+        "BetNo": 408804,
+        "Odds": 3.516,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 4089,
+        "BetNo": 408901,
+        "Odds": 2.695,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 4089,
+        "BetNo": 408902,
+        "Odds": 2.695,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 4089,
+        "BetNo": 408903,
+        "Odds": 2.792,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 4201,
+        "BetNo": 420101,
+        "Odds": 2.378,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 4201,
+        "BetNo": 420102,
+        "Odds": 2.378,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 4201,
+        "BetNo": 420103,
+        "Odds": 2.378,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 4201,
+        "BetNo": 420104,
+        "Odds": 2.378,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 4201,
+        "BetNo": 420105,
+        "Odds": 2.378,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 4201,
+        "BetNo": 420106,
+        "Odds": 2.378,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 4201,
+        "BetNo": 420107,
+        "Odds": 2.378,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 4201,
+        "BetNo": 420108,
+        "Odds": 2.378,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 4201,
+        "BetNo": 420109,
+        "Odds": 2.378,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 4201,
+        "BetNo": 420110,
+        "Odds": 2.378,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 4201,
+        "BetNo": 420111,
+        "Odds": 2.378,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 4201,
+        "BetNo": 420112,
+        "Odds": 2.378,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 4201,
+        "BetNo": 420113,
+        "Odds": 2.378,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 4201,
+        "BetNo": 420114,
+        "Odds": 2.378,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 4201,
+        "BetNo": 420115,
+        "Odds": 2.378,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 4201,
+        "BetNo": 420116,
+        "Odds": 2.378,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 4201,
+        "BetNo": 420117,
+        "Odds": 2.378,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 4201,
+        "BetNo": 420118,
+        "Odds": 2.378,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 4201,
+        "BetNo": 420119,
+        "Odds": 2.378,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 4201,
+        "BetNo": 420120,
+        "Odds": 2.378,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 4310,
+        "BetNo": 431000,
+        "Odds": 5.8,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 4320,
+        "BetNo": 432000,
+        "Odds": 20.7,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 4330,
+        "BetNo": 433000,
+        "Odds": 17.3,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 4340,
+        "BetNo": 434000,
+        "Odds": 452,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 4350,
+        "BetNo": 435000,
+        "Odds": 52,
+        "IsPaused": 0
+      },
+      {
+        "MarketTypeId": 4360,
+        "BetNo": 436000,
+        "Odds": 201,
+        "IsPaused": 0
+      }
+    ],
+    "RecentDraws": [
+      {
+        "PeriodNo": 20261207254,
+        "PeriodLogicDay": 20261207,
+        "OpenTime": "2026-12-07 12:39:10",
+        "ActualOpenTime": "2026-12-07 12:39:10",
+        "CloseTime": "2026-12-07 12:41:35",
+        "ActualCloseTime": "2026-12-07 12:41:35",
+        "DrawTime": "2026-12-07 12:42:10",
+        "ActualDrawTime": "2026-12-07 12:42:14",
+        "PeriodStatus": 4,
+        "EnabledStatus": 1,
+        "GroupNo": 2,
+        "Ball1": 6,
+        "Ball2": 2,
+        "Ball3": 9,
+        "Ball4": 1,
+        "Ball5": 4,
+        "Ball6": 19,
+        "Ball7": 5,
+        "Ball8": 11,
+        "SumValue": 57,
+        "BigSmall": "总和小",
+        "SingleDouble": "总和单",
+        "TailBigSmall": "总尾大",
+        "Code1DragonTiger": "虎",
+        "Code2DragonTiger": "虎",
+        "Code3DragonTiger": "虎",
+        "Code4DragonTiger": "虎",
+        "BetCount": 0,
+        "CompanyProfit": 0,
+        "DrawCount": 1,
+        "SettlementElapsed": 62,
+        "DrawSource": 1,
+        "NextGroupNo": 1,
+        "MemberId": 0,
+        "CompanyPeriodNo": 0,
+        "PeriodStatusStr": "已结算"
+      },
+      {
+        "PeriodNo": 20261207253,
+        "PeriodLogicDay": 20261207,
+        "OpenTime": "2026-12-07 12:36:10",
+        "ActualOpenTime": "2026-12-07 12:36:10",
+        "CloseTime": "2026-12-07 12:38:35",
+        "ActualCloseTime": "2026-12-07 12:38:35",
+        "DrawTime": "2026-12-07 12:39:10",
+        "ActualDrawTime": "2026-12-07 12:39:14",
+        "PeriodStatus": 4,
+        "EnabledStatus": 1,
+        "GroupNo": 1,
+        "Ball1": 18,
+        "Ball2": 10,
+        "Ball3": 11,
+        "Ball4": 8,
+        "Ball5": 16,
+        "Ball6": 17,
+        "Ball7": 4,
+        "Ball8": 14,
+        "SumValue": 98,
+        "BigSmall": "总和大",
+        "SingleDouble": "总和双",
+        "TailBigSmall": "总尾大",
+        "Code1DragonTiger": "龙",
+        "Code2DragonTiger": "龙",
+        "Code3DragonTiger": "虎",
+        "Code4DragonTiger": "虎",
+        "BetCount": 0,
+        "CompanyProfit": 0,
+        "DrawCount": 1,
+        "SettlementElapsed": 62,
+        "DrawSource": 1,
+        "NextGroupNo": 2,
+        "MemberId": 0,
+        "CompanyPeriodNo": 0,
+        "PeriodStatusStr": "已结算"
+      },
+      {
+        "PeriodNo": 20261207252,
+        "PeriodLogicDay": 20261207,
+        "OpenTime": "2026-12-07 12:33:10",
+        "ActualOpenTime": "2026-12-07 12:33:10",
+        "CloseTime": "2026-12-07 12:35:35",
+        "ActualCloseTime": "2026-12-07 12:35:35",
+        "DrawTime": "2026-12-07 12:36:10",
+        "ActualDrawTime": "2026-12-07 12:36:15",
+        "PeriodStatus": 4,
+        "EnabledStatus": 1,
+        "GroupNo": 2,
+        "Ball1": 1,
+        "Ball2": 18,
+        "Ball3": 11,
+        "Ball4": 14,
+        "Ball5": 5,
+        "Ball6": 6,
+        "Ball7": 4,
+        "Ball8": 7,
+        "SumValue": 66,
+        "BigSmall": "总和小",
+        "SingleDouble": "总和双",
+        "TailBigSmall": "总尾大",
+        "Code1DragonTiger": "虎",
+        "Code2DragonTiger": "龙",
+        "Code3DragonTiger": "龙",
+        "Code4DragonTiger": "龙",
+        "BetCount": 0,
+        "CompanyProfit": 0,
+        "DrawCount": 1,
+        "SettlementElapsed": 62,
+        "DrawSource": 1,
+        "NextGroupNo": 1,
+        "MemberId": 0,
+        "CompanyPeriodNo": 0,
+        "PeriodStatusStr": "已结算"
+      },
+      {
+        "PeriodNo": 20261207251,
+        "PeriodLogicDay": 20261207,
+        "OpenTime": "2026-12-07 12:30:10",
+        "ActualOpenTime": "2026-12-07 12:30:10",
+        "CloseTime": "2026-12-07 12:32:35",
+        "ActualCloseTime": "2026-12-07 12:32:35",
+        "DrawTime": "2026-12-07 12:33:10",
+        "ActualDrawTime": "2026-12-07 12:33:15",
+        "PeriodStatus": 4,
+        "EnabledStatus": 1,
+        "GroupNo": 1,
+        "Ball1": 17,
+        "Ball2": 11,
+        "Ball3": 6,
+        "Ball4": 19,
+        "Ball5": 1,
+        "Ball6": 9,
+        "Ball7": 10,
+        "Ball8": 4,
+        "SumValue": 77,
+        "BigSmall": "总和小",
+        "SingleDouble": "总和单",
+        "TailBigSmall": "总尾大",
+        "Code1DragonTiger": "龙",
+        "Code2DragonTiger": "龙",
+        "Code3DragonTiger": "虎",
+        "Code4DragonTiger": "龙",
+        "BetCount": 0,
+        "CompanyProfit": 0,
+        "DrawCount": 1,
+        "SettlementElapsed": 46,
+        "DrawSource": 1,
+        "NextGroupNo": 2,
+        "MemberId": 0,
+        "CompanyPeriodNo": 0,
+        "PeriodStatusStr": "已结算"
+      },
+      {
+        "PeriodNo": 20261207250,
+        "PeriodLogicDay": 20261207,
+        "OpenTime": "2026-12-07 12:27:10",
+        "ActualOpenTime": "2026-12-07 12:27:10",
+        "CloseTime": "2026-12-07 12:29:35",
+        "ActualCloseTime": "2026-12-07 12:29:35",
+        "DrawTime": "2026-12-07 12:30:10",
+        "ActualDrawTime": "2026-12-07 12:30:15",
+        "PeriodStatus": 4,
+        "EnabledStatus": 1,
+        "GroupNo": 2,
+        "Ball1": 17,
+        "Ball2": 8,
+        "Ball3": 10,
+        "Ball4": 6,
+        "Ball5": 7,
+        "Ball6": 13,
+        "Ball7": 1,
+        "Ball8": 12,
+        "SumValue": 74,
+        "BigSmall": "总和小",
+        "SingleDouble": "总和双",
+        "TailBigSmall": "总尾小",
+        "Code1DragonTiger": "龙",
+        "Code2DragonTiger": "龙",
+        "Code3DragonTiger": "虎",
+        "Code4DragonTiger": "虎",
+        "BetCount": 0,
+        "CompanyProfit": 0,
+        "DrawCount": 1,
+        "SettlementElapsed": 61,
+        "DrawSource": 1,
+        "NextGroupNo": 1,
+        "MemberId": 0,
+        "CompanyPeriodNo": 0,
+        "PeriodStatusStr": "已结算"
+      }
+    ],
+    "HistoryStats": [
+      {
+        "MarketTypeId": "4002",
+        "StatHistoryData": [
+          "小",
+          "大",
+          "小<br>小<br>小<br>小<br>小",
+          "大",
+          "小<br>小<br>小<br>小",
+          "大",
+          "小<br>小<br>小<br>小<br>小<br>小",
+          "大<br>大<br>大<br>大",
+          "小",
+          "大",
+          "小<br>小",
+          "大",
+          "小",
+          "大<br>大",
+          "小",
+          "大",
+          "小",
+          "大",
+          "小",
+          "大<br>大",
+          "小<br>小",
+          "大<br>大<br>大<br>大<br>大",
+          "小",
+          "和",
+          "大<br>大"
+        ]
+      },
+      {
+        "MarketTypeId": "4003",
+        "StatHistoryData": [
+          "单",
+          "双<br>双",
+          "单",
+          "双",
+          "单",
+          "双",
+          "单",
+          "双",
+          "单",
+          "双<br>双<br>双",
+          "单<br>单",
+          "双",
+          "单",
+          "双<br>双",
+          "单",
+          "双<br>双<br>双",
+          "单<br>单",
+          "双<br>双",
+          "单<br>单",
+          "双",
+          "单<br>单",
+          "双",
+          "单<br>单",
+          "双",
+          "单<br>单<br>单"
+        ]
+      },
+      {
+        "MarketTypeId": "4006",
+        "StatHistoryData": [
+          "大<br>大<br>大<br>大",
+          "小",
+          "大<br>大<br>大<br>大<br>大<br>大<br>大",
+          "小<br>小",
+          "大",
+          "小<br>小",
+          "大",
+          "小<br>小<br>小<br>小",
+          "大",
+          "小",
+          "大<br>大",
+          "小",
+          "大",
+          "小<br>小<br>小<br>小<br>小",
+          "大",
+          "小",
+          "大",
+          "小",
+          "大",
+          "小",
+          "大",
+          "小",
+          "大",
+          "小<br>小",
+          "大"
+        ]
+      }
+    ],
+    "QuickSelects": [
+      {
+        "QuickSelectId": 1,
+        "Name": "1-8球大",
+        "IsSelected": 0,
+        "IsDefault": 1,
+        "IsFixedNo": 1,
+        "SortNo": 0
+      },
+      {
+        "QuickSelectId": 2,
+        "Name": "1-8球小",
+        "IsSelected": 0,
+        "IsDefault": 1,
+        "IsFixedNo": 1,
+        "SortNo": 0
+      },
+      {
+        "QuickSelectId": 3,
+        "Name": "1-8球单",
+        "IsSelected": 0,
+        "IsDefault": 1,
+        "IsFixedNo": 1,
+        "SortNo": 0
+      },
+      {
+        "QuickSelectId": 4,
+        "Name": "1-8球双",
+        "IsSelected": 0,
+        "IsDefault": 1,
+        "IsFixedNo": 1,
+        "SortNo": 0
+      },
+      {
+        "QuickSelectId": 5,
+        "Name": "1-8球尾大",
+        "IsSelected": 0,
+        "IsDefault": 1,
+        "IsFixedNo": 1,
+        "SortNo": 0
+      },
+      {
+        "QuickSelectId": 6,
+        "Name": "1-8球尾小",
+        "IsSelected": 0,
+        "IsDefault": 1,
+        "IsFixedNo": 1,
+        "SortNo": 0
+      },
+      {
+        "QuickSelectId": 7,
+        "Name": "1-8球合单",
+        "IsSelected": 0,
+        "IsDefault": 1,
+        "IsFixedNo": 1,
+        "SortNo": 0
+      },
+      {
+        "QuickSelectId": 8,
+        "Name": "1-8球合双",
+        "IsSelected": 0,
+        "IsDefault": 1,
+        "IsFixedNo": 1,
+        "SortNo": 0
+      },
+      {
+        "QuickSelectId": 9,
+        "Name": "1-4球龙",
+        "IsSelected": 0,
+        "IsDefault": 1,
+        "IsFixedNo": 1,
+        "SortNo": 0
+      },
+      {
+        "QuickSelectId": 10,
+        "Name": "1-4球虎",
+        "IsSelected": 0,
+        "IsDefault": 1,
+        "IsFixedNo": 1,
+        "SortNo": 0
+      },
+      {
+        "QuickSelectId": 41021,
+        "Name": "1-8球大小追同",
+        "IsSelected": 0,
+        "IsDefault": 1,
+        "IsFixedNo": 0,
+        "SortNo": 0
+      },
+      {
+        "QuickSelectId": 41022,
+        "Name": "1-8球大小追反",
+        "IsSelected": 0,
+        "IsDefault": 1,
+        "IsFixedNo": 0,
+        "SortNo": 0
+      },
+      {
+        "QuickSelectId": 41031,
+        "Name": "1-8球单双追同",
+        "IsSelected": 0,
+        "IsDefault": 1,
+        "IsFixedNo": 0,
+        "SortNo": 0
+      },
+      {
+        "QuickSelectId": 41032,
+        "Name": "1-8球单双追反",
+        "IsSelected": 0,
+        "IsDefault": 1,
+        "IsFixedNo": 0,
+        "SortNo": 0
+      },
+      {
+        "QuickSelectId": 41061,
+        "Name": "1-8球尾大小追同",
+        "IsSelected": 0,
+        "IsDefault": 1,
+        "IsFixedNo": 0,
+        "SortNo": 0
+      },
+      {
+        "QuickSelectId": 41062,
+        "Name": "1-8球尾大小追反",
+        "IsSelected": 0,
+        "IsDefault": 1,
+        "IsFixedNo": 0,
+        "SortNo": 0
+      },
+      {
+        "QuickSelectId": 41071,
+        "Name": "1-8球合单双追同",
+        "IsSelected": 0,
+        "IsDefault": 1,
+        "IsFixedNo": 0,
+        "SortNo": 0
+      },
+      {
+        "QuickSelectId": 41072,
+        "Name": "1-8球合单双追反",
+        "IsSelected": 0,
+        "IsDefault": 1,
+        "IsFixedNo": 0,
+        "SortNo": 0
+      },
+      {
+        "QuickSelectId": 43021,
+        "Name": "长龙>=2 追同",
+        "IsSelected": 0,
+        "IsDefault": 1,
+        "IsFixedNo": 0,
+        "SortNo": 0
+      },
+      {
+        "QuickSelectId": 43022,
+        "Name": "长龙>=2 追反",
+        "IsSelected": 0,
+        "IsDefault": 1,
+        "IsFixedNo": 0,
+        "SortNo": 0
+      }
+    ],
+    "DoubleDragons": [
+      {
+        "BetNo": 407202,
+        "Name": "第七球 小",
+        "CountNo": 5
+      },
+      {
+        "BetNo": 406601,
+        "Name": "第六球 尾数 大",
+        "CountNo": 4
+      },
+      {
+        "BetNo": 400601,
+        "Name": "总尾 大",
+        "CountNo": 4
+      },
+      {
+        "BetNo": 402302,
+        "Name": "第二球 双",
+        "CountNo": 3
+      },
+      {
+        "BetNo": 406702,
+        "Name": "第六球 合数 双",
+        "CountNo": 3
+      },
+      {
+        "BetNo": 403301,
+        "Name": "第三球 单",
+        "CountNo": 3
+      },
+      {
+        "BetNo": 404402,
+        "Name": "第四球 虎",
+        "CountNo": 2
+      },
+      {
+        "BetNo": 408602,
+        "Name": "第八球 尾数 小",
+        "CountNo": 2
+      },
+      {
+        "BetNo": 408201,
+        "Name": "第八球 大",
+        "CountNo": 2
+      },
+      {
+        "BetNo": 406301,
+        "Name": "第六球 单",
+        "CountNo": 2
+      },
+      {
+        "BetNo": 406201,
+        "Name": "第六球 大",
+        "CountNo": 2
+      },
+      {
+        "BetNo": 405302,
+        "Name": "第五球 双",
+        "CountNo": 2
+      },
+      {
+        "BetNo": 404202,
+        "Name": "第四球 小",
+        "CountNo": 2
+      },
+      {
+        "BetNo": 403402,
+        "Name": "第三球 虎",
+        "CountNo": 2
+      },
+      {
+        "BetNo": 402602,
+        "Name": "第二球 尾数 小",
+        "CountNo": 2
+      },
+      {
+        "BetNo": 402202,
+        "Name": "第二球 小",
+        "CountNo": 2
+      },
+      {
+        "BetNo": 401601,
+        "Name": "第一球 尾数 大",
+        "CountNo": 2
+      },
+      {
+        "BetNo": 401302,
+        "Name": "第一球 双",
+        "CountNo": 2
+      }
+    ],
+    "ColdHotData": [],
+    "StatModel": null,
+    "KLSFRecentData": null,
+    "EnabledStatus": 1
+  },
+  "Status": 1
+}

@@ -1,0 +1,13 @@
+{
+ "Data": {
+  "PeriodNo": 0,
+  "PackageCount": 0,
+  "PageIndex": 0,
+  "PageCount": 0,
+  "RecordCount": 0,
+  "Bets": [],
+  "BetMoneySum": 0,
+  "ProfitMoneySum": 0
+ },
+ "Status": 1
+}

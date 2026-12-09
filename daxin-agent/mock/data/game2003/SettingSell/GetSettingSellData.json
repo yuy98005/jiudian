@@ -1,0 +1,37 @@
+{
+  "Data": {
+  "SettingSellData": [
+    {
+      "MarketCategoryId": 2011,
+      "SettingValue": 0,
+      "SellType": 1
+    },
+    {
+      "MarketCategoryId": 2012,
+      "SettingValue": 0,
+      "SellType": 1
+    },
+    {
+      "MarketCategoryId": 2014,
+      "SettingValue": 0,
+      "SellType": 1
+    },
+    {
+      "MarketCategoryId": 2002,
+      "SettingValue": 0,
+      "SellType": 1
+    },
+    {
+      "MarketCategoryId": 2003,
+      "SettingValue": 0,
+      "SellType": 1
+    },
+    {
+      "MarketCategoryId": 2001,
+      "SettingValue": 0,
+      "SellType": 1
+    }
+  ]
+},
+  "Status": 1
+}

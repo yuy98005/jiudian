@@ -1,0 +1,418 @@
+{
+  "generated_by": "tools/build_agent_setting_permission_boundary_b9.py",
+  "generated_at": "2026-12-08 23:49:39",
+  "persona": {
+    "account_role": "一级代理/中間商",
+    "Level": 2,
+    "IsAllowAutoReduceOdds": 1,
+    "IsAllowSell": 0,
+    "IsAllowExtraMenu": 1,
+    "evidence": "capture-evidence/agent-setting-oddsreduce2-9games-b9/pages/agent-game2001-setting_oddsreduce2-rendered.html（Global 初始值；其余游戏同次取证渲染页可复核）"
+  },
+  "capture_policy": {
+    "readonly": true,
+    "write_like_requests_observed": 0,
+    "session_policy": "一次登录只扫一个敏感 setting 模块；游戏间 25 秒冷却；失败不重试；结束登出 shell",
+    "evidence_dirs": [
+      "capture-evidence/agent-setting-oddsreduce2-9games-b9",
+      "capture-evidence/agent-setting-sell-9games-b9"
+    ]
+  },
+  "permission_model_source": [
+    "daxin-agent/webroot/game-assets/type1/Htmls/Setting/menu.html",
+    "daxin-agent/webroot/game-assets/type2/Htmls/Setting/menu.html",
+    "daxin-agent/webroot/game-assets/type3/Htmls/Setting/menu.html",
+    "daxin-agent/webroot/game-assets/type4/Htmls/Setting/menu.html"
+  ],
+  "modules": {
+    "setting.basic": {
+      "endpoint": "/SettingBasic/GetBasicSetting",
+      "menu_visible": false,
+      "menu_rule": "Level == 1（Level == 0 的 basic 入口在真实模板中注释掉）",
+      "boundary": "permission_boundary_level1_or_hidden",
+      "b9_action": "未重复扫描；既有可读证据为业务错误，无真实成功 schema",
+      "game_results": {
+        "2001": {
+          "classification": "not_scanned_in_b9"
+        },
+        "2002": {
+          "classification": "not_scanned_in_b9"
+        },
+        "2003": {
+          "classification": "not_scanned_in_b9"
+        },
+        "2102": {
+          "classification": "not_scanned_in_b9"
+        },
+        "2103": {
+          "classification": "not_scanned_in_b9"
+        },
+        "2202": {
+          "classification": "not_scanned_in_b9"
+        },
+        "2203": {
+          "classification": "not_scanned_in_b9"
+        },
+        "2300": {
+          "classification": "not_scanned_in_b9"
+        },
+        "2301": {
+          "classification": "not_scanned_in_b9"
+        }
+      }
+    },
+    "setting.betlimit": {
+      "endpoint": "/SettingBetLimit/GetSetting",
+      "menu_visible": false,
+      "menu_rule": "Level == 0 或 Level == 1",
+      "boundary": "permission_boundary_level0_or_level1",
+      "b9_action": "未扫描；当前 Level=2 菜单不渲染该入口",
+      "game_results": {
+        "2001": {
+          "classification": "not_scanned_in_b9"
+        },
+        "2002": {
+          "classification": "not_scanned_in_b9"
+        },
+        "2003": {
+          "classification": "not_scanned_in_b9"
+        },
+        "2102": {
+          "classification": "not_scanned_in_b9"
+        },
+        "2103": {
+          "classification": "not_scanned_in_b9"
+        },
+        "2202": {
+          "classification": "not_scanned_in_b9"
+        },
+        "2203": {
+          "classification": "not_scanned_in_b9"
+        },
+        "2300": {
+          "classification": "not_scanned_in_b9"
+        },
+        "2301": {
+          "classification": "not_scanned_in_b9"
+        }
+      }
+    },
+    "setting.odds": {
+      "endpoint": "/SettingOddsWater/GetSettingOdds",
+      "menu_visible": false,
+      "menu_rule": "Level == 0 或 Level == 1",
+      "boundary": "permission_boundary_level0_or_level1",
+      "b9_action": "未扫描；当前 Level=2 菜单不渲染该入口",
+      "game_results": {
+        "2001": {
+          "classification": "not_scanned_in_b9"
+        },
+        "2002": {
+          "classification": "not_scanned_in_b9"
+        },
+        "2003": {
+          "classification": "not_scanned_in_b9"
+        },
+        "2102": {
+          "classification": "not_scanned_in_b9"
+        },
+        "2103": {
+          "classification": "not_scanned_in_b9"
+        },
+        "2202": {
+          "classification": "not_scanned_in_b9"
+        },
+        "2203": {
+          "classification": "not_scanned_in_b9"
+        },
+        "2300": {
+          "classification": "not_scanned_in_b9"
+        },
+        "2301": {
+          "classification": "not_scanned_in_b9"
+        }
+      }
+    },
+    "setting.oddsdrop": {
+      "endpoint": "/SettingOddsReduce/GetSettingOddsAutoReduce",
+      "menu_visible": false,
+      "menu_rule": "Level == 1",
+      "boundary": "permission_boundary_level1",
+      "b9_action": "未扫描；当前 Level=2 菜单不渲染该入口",
+      "game_results": {
+        "2001": {
+          "classification": "not_scanned_in_b9"
+        },
+        "2002": {
+          "classification": "not_scanned_in_b9"
+        },
+        "2003": {
+          "classification": "not_scanned_in_b9"
+        },
+        "2102": {
+          "classification": "not_scanned_in_b9"
+        },
+        "2103": {
+          "classification": "not_scanned_in_b9"
+        },
+        "2202": {
+          "classification": "not_scanned_in_b9"
+        },
+        "2203": {
+          "classification": "not_scanned_in_b9"
+        },
+        "2300": {
+          "classification": "not_scanned_in_b9"
+        },
+        "2301": {
+          "classification": "not_scanned_in_b9"
+        }
+      }
+    },
+    "setting.oddsreduce": {
+      "endpoint": "/SettingOddsReduce/GetSettingOddsReduce",
+      "menu_visible": false,
+      "menu_rule": "Level == 1",
+      "boundary": "permission_boundary_level1",
+      "b9_action": "未扫描；当前 Level=2 菜单不渲染该入口",
+      "game_results": {
+        "2001": {
+          "classification": "not_scanned_in_b9"
+        },
+        "2002": {
+          "classification": "not_scanned_in_b9"
+        },
+        "2003": {
+          "classification": "not_scanned_in_b9"
+        },
+        "2102": {
+          "classification": "not_scanned_in_b9"
+        },
+        "2103": {
+          "classification": "not_scanned_in_b9"
+        },
+        "2202": {
+          "classification": "not_scanned_in_b9"
+        },
+        "2203": {
+          "classification": "not_scanned_in_b9"
+        },
+        "2300": {
+          "classification": "not_scanned_in_b9"
+        },
+        "2301": {
+          "classification": "not_scanned_in_b9"
+        }
+      }
+    },
+    "setting.other": {
+      "endpoint": "/SettingExtra/GetExtraSetting",
+      "menu_visible": false,
+      "menu_rule": "Level == 1，或 Level == 0 且 IsAllowExtraMenu == 1",
+      "boundary": "permission_boundary_level1_or_level0_extra_menu",
+      "b9_action": "未重复扫描；既有 type4 可读证据为业务错误，无真实成功 schema",
+      "game_results": {
+        "2001": {
+          "classification": "not_scanned_in_b9"
+        },
+        "2002": {
+          "classification": "not_scanned_in_b9"
+        },
+        "2003": {
+          "classification": "not_scanned_in_b9"
+        },
+        "2102": {
+          "classification": "not_scanned_in_b9"
+        },
+        "2103": {
+          "classification": "not_scanned_in_b9"
+        },
+        "2202": {
+          "classification": "not_scanned_in_b9"
+        },
+        "2203": {
+          "classification": "not_scanned_in_b9"
+        },
+        "2300": {
+          "classification": "not_scanned_in_b9"
+        },
+        "2301": {
+          "classification": "not_scanned_in_b9"
+        }
+      }
+    },
+    "setting.oddsreduce2": {
+      "endpoint": "/SettingSubCompanyOddsReduce/GetSubCompanySettingOddsReduce",
+      "menu_visible": true,
+      "menu_rule": "Level == 2 且 IsAllowAutoReduceOdds == 1 且 Privileges.SystemSettingView",
+      "boundary": "authorized_for_current_persona",
+      "b9_action": "B9 已按单模块/单会话低频扫描 9 游戏，全部返回真实成功 schema",
+      "game_results": {
+        "2001": {
+          "classification": "success_schema",
+          "http_status": 200,
+          "sha256": "8449218eb01d290587fc2c4a24bd617386d3c47c1764201b6a4cde57f40bae6e",
+          "bytes": 2377,
+          "capture_dir": "agent-setting-oddsreduce2-9games-b9"
+        },
+        "2002": {
+          "classification": "success_schema",
+          "http_status": 200,
+          "sha256": "ce8e35b46d0a2bda27ba1192809afc6b5bf9e689585e4280f9a57e93bd362263",
+          "bytes": 2371,
+          "capture_dir": "agent-setting-oddsreduce2-9games-b9"
+        },
+        "2003": {
+          "classification": "success_schema",
+          "http_status": 200,
+          "sha256": "de8fc06627cca73decf4d3baa0d2a445794350ffb01288c971380dd4717d24b2",
+          "bytes": 2377,
+          "capture_dir": "agent-setting-oddsreduce2-9games-b9"
+        },
+        "2102": {
+          "classification": "success_schema",
+          "http_status": 200,
+          "sha256": "bde1fb6811200da9b8ed3632868831e186a62fb908a75c4f049f8a7c71d3adf9",
+          "bytes": 2276,
+          "capture_dir": "agent-setting-oddsreduce2-9games-b9"
+        },
+        "2103": {
+          "classification": "success_schema",
+          "http_status": 200,
+          "sha256": "a16ce97442e7f48eb4396575ce197be0225c19e2f438f3353d057f79f149a7b6",
+          "bytes": 2270,
+          "capture_dir": "agent-setting-oddsreduce2-9games-b9"
+        },
+        "2202": {
+          "classification": "success_schema",
+          "http_status": 200,
+          "sha256": "2c3dc3b7212b69d6e9417953880e538403b835b199959407128fc7b8285964f2",
+          "bytes": 3449,
+          "capture_dir": "agent-setting-oddsreduce2-9games-b9"
+        },
+        "2203": {
+          "classification": "success_schema",
+          "http_status": 200,
+          "sha256": "7a480e634efe3a7b4e6fc7ff4878edd1fa7777795f07427ae52820c789aa5441",
+          "bytes": 3443,
+          "capture_dir": "agent-setting-oddsreduce2-9games-b9"
+        },
+        "2300": {
+          "classification": "success_schema",
+          "http_status": 200,
+          "sha256": "e662b10b8464d53407b6527ba0c5c9dc5fddc65cffb885c5b4f9a81ba4b55dfb",
+          "bytes": 2745,
+          "capture_dir": "agent-setting-oddsreduce2-9games-b9"
+        },
+        "2301": {
+          "classification": "success_schema",
+          "http_status": 200,
+          "sha256": "d3962edd0e80309d1c45f809bce28203cf8de3050501d2d853f9b40938a19031",
+          "bytes": 2739,
+          "capture_dir": "agent-setting-oddsreduce2-9games-b9"
+        }
+      },
+      "real_success_games": [
+        2001,
+        2002,
+        2003,
+        2102,
+        2103,
+        2202,
+        2203,
+        2300,
+        2301
+      ],
+      "real_success_count": 9
+    },
+    "setting.sell": {
+      "endpoint": "/SettingSell/GetSettingSellData",
+      "menu_visible": false,
+      "menu_rule": "Level > 1 且 IsAllowSell == 1；当前账号 IsAllowSell=0，所以菜单不渲染",
+      "boundary": "menu_hidden_but_read_api_success",
+      "b9_action": "B9 为裁决“菜单隐藏但服务端可读”的矛盾，按单模块/单会话低频扫描 9 游戏；全部返回真实成功 schema。结论是补货入口隐藏不等于 GET 权限拒绝。",
+      "game_results": {
+        "2001": {
+          "classification": "success_schema",
+          "http_status": 200,
+          "sha256": "a1c86168d1827981c5fd06d4589d77c6454f0fb13d2e07a0ebd644e3de37d033",
+          "bytes": 634,
+          "capture_dir": "agent-setting-sell-9games-b9"
+        },
+        "2002": {
+          "classification": "success_schema",
+          "http_status": 200,
+          "sha256": "a1c86168d1827981c5fd06d4589d77c6454f0fb13d2e07a0ebd644e3de37d033",
+          "bytes": 634,
+          "capture_dir": "agent-setting-sell-9games-b9"
+        },
+        "2003": {
+          "classification": "success_schema",
+          "http_status": 200,
+          "sha256": "a1c86168d1827981c5fd06d4589d77c6454f0fb13d2e07a0ebd644e3de37d033",
+          "bytes": 634,
+          "capture_dir": "agent-setting-sell-9games-b9"
+        },
+        "2102": {
+          "classification": "success_schema",
+          "http_status": 200,
+          "sha256": "765c0175b28aa7d27e00b87a2dd1c46c8ac78362a6c31cb79d8cf04d18fb60e1",
+          "bytes": 919,
+          "capture_dir": "agent-setting-sell-9games-b9"
+        },
+        "2103": {
+          "classification": "success_schema",
+          "http_status": 200,
+          "sha256": "765c0175b28aa7d27e00b87a2dd1c46c8ac78362a6c31cb79d8cf04d18fb60e1",
+          "bytes": 919,
+          "capture_dir": "agent-setting-sell-9games-b9"
+        },
+        "2202": {
+          "classification": "success_schema",
+          "http_status": 200,
+          "sha256": "5db0fd1682b3a1e54430e45cd92a7f2711ef5710157ddc2bc9a3a508e3a8a8ca",
+          "bytes": 1299,
+          "capture_dir": "agent-setting-sell-9games-b9"
+        },
+        "2203": {
+          "classification": "success_schema",
+          "http_status": 200,
+          "sha256": "5db0fd1682b3a1e54430e45cd92a7f2711ef5710157ddc2bc9a3a508e3a8a8ca",
+          "bytes": 1299,
+          "capture_dir": "agent-setting-sell-9games-b9"
+        },
+        "2300": {
+          "classification": "success_schema",
+          "http_status": 200,
+          "sha256": "9c5decff2edc930ffa84f9c9c7b14b73d135cbec7cc148bda4556414a5ba9d54",
+          "bytes": 736,
+          "capture_dir": "agent-setting-sell-9games-b9"
+        },
+        "2301": {
+          "classification": "success_schema",
+          "http_status": 200,
+          "sha256": "9c5decff2edc930ffa84f9c9c7b14b73d135cbec7cc148bda4556414a5ba9d54",
+          "bytes": 736,
+          "capture_dir": "agent-setting-sell-9games-b9"
+        }
+      },
+      "real_success_games": [
+        2001,
+        2002,
+        2003,
+        2102,
+        2103,
+        2202,
+        2203,
+        2300,
+        2301
+      ],
+      "real_success_count": 9
+    }
+  },
+  "notes": [
+    "menu_visible=False 是真实前端权限边界；不等于已证明服务端 GET 会拒绝。type1/type2 的多个旧响应只是登录失效/锁定噪音，不能当权限结论。",
+    "setting.sell 是特例：当前 persona 菜单隐藏，但 B9 真实页面流程 GET 在 9 游戏均成功；本地因此回写成功 schema，同时保持菜单隐藏。",
+    "basic/betlimit/odds/oddsdrop/oddsreduce/other 没有当前 persona 的真实成功 schema；这些页面在历史 mock 中的成功数据一律不得当作真实证据。basic 已按真实业务错误回写；其余五项的 type1/type2 通用 mock 仍是历史占位，因菜单不渲染不属于当前 persona 正常路径，待取得服务端边界证据后再替换。"
+  ]
+}

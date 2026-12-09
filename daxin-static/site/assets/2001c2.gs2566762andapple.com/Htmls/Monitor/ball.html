@@ -1,0 +1,160 @@
+﻿<div class="module mh5 mt5">
+    <div name="module" id="monitor" class="monitor pk10 {{if !Data.MainData.CurrentPeriod.IsOpened}}handicap-closed{{/if}}" use="Monitor/monitor">
+        #include Monitor/guide-monitor
+        {{if Data.PeriodId == 0}}
+        暂无赛事!
+        {{else}}
+        <div class="monitor-bd">
+            <div class="bd">
+                <table width="100%" cellpadding="0" cellspacing="0">
+                    <tr>
+                        <td class="vt">
+                            <table width="100%" cellpadding="0" cellspacing="0">
+                                <tr>
+                                    {{each Data.OddsData as item i}}
+                                    {{if i == 0 || i == 2 || i == 4 || i == 5}}
+                                    <td width="25%" class="vt">
+                                        <div class="mr5">
+                                            {{/if}}
+                                            <table class="t-1 mt5">
+                                                <colgroup>
+                                                    <col width="16%" />
+                                                    <col width="28%" />
+                                                    <col width="28%" />
+                                                    <col width="28%" />
+                                                </colgroup>
+                                                <thead>
+                                                    <tr class="bg1">
+                                                        <td colspan="4">
+                                                            {{if i == 5}}
+                                                            <div class="inner">
+                                                                总和-龙虎和
+                                                            </div>
+                                                            {{else}}
+                                                            <div class="inner">
+                                                                {{if item[0]}}
+                                                                    {{item[0].BetNo | format_prename}}
+                                                                {{else}}
+                                                                    {{if Param.m == 3}}
+                                                                        {{data = [{id:1011,name:"冠军"}, {id:1041,name:"第四名"}, {id:1021,name:"亚军"}, {id:1051,name:"第五名"}, {id:1031, name:"第三名"}]}}
+                                                                    {{else}}
+                                                                        {{data = [{id:1011,name:"第六名"}, {id:1041,name:"第九名"}, {id:1021,name:"第七名"}, {id:1051,name:"第十名"}, {id:1031, name:"第八名"}]}}
+                                                                    {{/if}}
+                                                                    {{data[i].name}}
+                                                                {{/if}}
+                                                            </div>
+                                                            {{/if}}
+                                                        </td>
+                                                    </tr>
+                                                </thead>
+                                                <tbody>
+                                                    {{each item as _item j}}
+                                                    {{if i == 5}}
+                                                    {{if j == 7 || j == 12 || j == 17}}
+                                                    <tr class="bg1">
+                                                        <td colspan="4">
+                                                            <div class="inner">
+                                                                {{if j == 7}}
+                                                                前三
+                                                                {{else if j == 12}}
+                                                                中三
+                                                                {{else}}
+                                                                后三
+                                                                {{/if}}
+                                                            </div>
+                                                        </td>
+                                                    </tr>
+                                                    {{/if}}
+                                                    {{/if}}
+                                                    <tr name="betno" id="{{_item.BetNo}}" marketType="{{_item.MarketTypeId}}" class="betno {{if _item.IsPaused == 1}}status-stop{{/if}}">
+                                                        <td class="t">
+                                                            {{#_item.BetNo | format_sufname:1}}
+                                                        </td>
+                                                        <td betno="{{_item.BetNo}}">
+                                                            {{if !Data.IsReadOnly}}
+                                                                <a href="javascript:;" class="ico ico-oddsup {{if !Data.IsReadOnly}}fn-itemodds{{/if}}" name="1"></a>
+                                                                <a href="javascript:;" class="ico ico-oddsdown {{if !Data.IsReadOnly}}fn-itemodds{{/if}}" name="0"></a>
+                                                                <a href="javascript:;" class="Odds">{{_item.Odds}}</a>
+                                                            {{else}}
+                                                                <span class="Odds">{{_item.Odds}}</span>
+                                                            {{/if}}
+                                                        </td>
+                                                        <td>
+                                                            <a href="javascript:;" class="TotalMoney green fn-view-detail {{if _item.TotalMoney < 0}}red{{/if}}">{{_item.TotalMoney | format_mathround}}</a>
+                                                        </td>
+                                                        <td>
+                                                            {{if Level === 0}}
+                                                                <!--<a href="javascript:;" class="HoldMoney {{if Param.subCompanyId && Param.subCompanyId != 0}}disabled{{/if}} {{if !Data.IsReadOnly}}fn-company-sell{{/if}} {{if _item.HoldMoney < 0}}red{{/if}}">{{_item.HoldMoney | format_mathround}}</a>-->
+                                                                <span class="HoldMoney {{if _item.HoldMoney < 0}}red{{/if}}">{{_item.HoldMoney | format_mathround}}</span>
+                                                            {{else}}
+                                                                <a href="javascript:;" class="HoldMoney fn-sell {{if _item.HoldMoney < 0}}red{{/if}}">{{_item.HoldMoney | format_mathround}}</a>
+                                                            {{/if}}
+                                                        </td>
+                                                    </tr>
+                                                    {{/each}}
+                                                </tbody>
+                                            </table>
+                                            {{if i == 1 || i == 3 || i == 4 || i == 5}}
+                                        </div>
+                                    </td>
+                                    {{/if}}
+                                    {{/each}}
+                                </tr>
+                                #template tpl_hedge
+                            </table>
+                        </td>
+                        <td width="155" valign="top" id="bd_totalcountdata">
+                            #template tpl_totalcountdata
+                            <script type="text/html" id="tpl_totalcountdata">
+                                <div class="mr5 mt5 static-data">
+                                    <div class="static-header total-count-data-header">
+                                        <span class="summoney">
+                                            {{Data.TotalSumMoney | format_mathround}}
+                                        </span>
+                                        总计
+                                    </div>
+                                    <table class="t-1">
+                                        <tbody>
+                                            {{each Data.MainData.TotalStatData as item i}}
+                                            <tr>
+                                                <td class="bg-pink2 no-border-right tl"><a href="#!monitor{{if i < 5}}.1to5?link=1to5{{else if i < 10}}.6to10?link=6to10{{else if i == 11 || i == 12}}.liangm?link=liangm{{/if}}">{{item.MarketTypeName}}</a></td>
+                                                <td class="bg-pink2 green no-border-left tr">{{item.SumMoney | format_mathround}}</td>
+                                            </tr>
+                                            {{/each}}
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </script>
+                        </td>
+                        <td width="155" valign="top" id="bd_doubledragondata">
+                            #template tpl_doubledragondata
+                            <script type="text/html" id="tpl_doubledragondata">
+                                <div class="mt5 static-data">
+                                    <div class="static-header double-dragon-header">两面长龙排行</div>
+                                    <table class="t-1">
+                                        <tbody>
+                                            {{if !Data.DoubleDragonData || !Data.DoubleDragonData.length}}
+                                            <tr>
+                                                <td colspan="3">暂无数据!</td>
+                                            </tr>
+                                            {{else}}
+                                            {{each Data.DoubleDragonData as item}}
+                                            <tr>
+                                                <td class="bg-blue blue no-border-right">{{item.BetNo | format_prename}}</td>
+                                                <td class="bg-blue blue no-border-left">{{item.BetNo | format_sufname}}</td>
+                                                <td class="bg-pink red">{{item.CountNo}}期</td>
+                                            </tr>
+                                            {{/each}}
+                                            {{/if}}
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </script>
+                        </td>
+                    </tr>
+                </table>
+            </div>
+        </div>
+        {{/if}}
+    </div>
+</div>

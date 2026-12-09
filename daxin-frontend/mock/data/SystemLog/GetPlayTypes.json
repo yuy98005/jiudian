@@ -1,0 +1,159 @@
+{
+ "Data": {
+  "List": [
+   {
+    "PlayTypeId": 2001,
+    "PlayTypeName": "冠亚和"
+   },
+   {
+    "PlayTypeId": 2002,
+    "PlayTypeName": "冠亚和大小"
+   },
+   {
+    "PlayTypeId": 2003,
+    "PlayTypeName": "冠亚和单双"
+   },
+   {
+    "PlayTypeId": 2011,
+    "PlayTypeName": "冠军"
+   },
+   {
+    "PlayTypeId": 2012,
+    "PlayTypeName": "冠军大小"
+   },
+   {
+    "PlayTypeId": 2013,
+    "PlayTypeName": "冠军单双"
+   },
+   {
+    "PlayTypeId": 2014,
+    "PlayTypeName": "冠军龙虎"
+   },
+   {
+    "PlayTypeId": 2021,
+    "PlayTypeName": "亚军"
+   },
+   {
+    "PlayTypeId": 2022,
+    "PlayTypeName": "亚军大小"
+   },
+   {
+    "PlayTypeId": 2023,
+    "PlayTypeName": "亚军单双"
+   },
+   {
+    "PlayTypeId": 2024,
+    "PlayTypeName": "亚军龙虎"
+   },
+   {
+    "PlayTypeId": 2031,
+    "PlayTypeName": "第三名"
+   },
+   {
+    "PlayTypeId": 2032,
+    "PlayTypeName": "第三名大小"
+   },
+   {
+    "PlayTypeId": 2033,
+    "PlayTypeName": "第三名单双"
+   },
+   {
+    "PlayTypeId": 2034,
+    "PlayTypeName": "第三名龙虎"
+   },
+   {
+    "PlayTypeId": 2041,
+    "PlayTypeName": "第四名"
+   },
+   {
+    "PlayTypeId": 2042,
+    "PlayTypeName": "第四名大小"
+   },
+   {
+    "PlayTypeId": 2043,
+    "PlayTypeName": "第四名单双"
+   },
+   {
+    "PlayTypeId": 2044,
+    "PlayTypeName": "第四名龙虎"
+   },
+   {
+    "PlayTypeId": 2051,
+    "PlayTypeName": "第五名"
+   },
+   {
+    "PlayTypeId": 2052,
+    "PlayTypeName": "第五名大小"
+   },
+   {
+    "PlayTypeId": 2053,
+    "PlayTypeName": "第五名单双"
+   },
+   {
+    "PlayTypeId": 2054,
+    "PlayTypeName": "第五名龙虎"
+   },
+   {
+    "PlayTypeId": 2061,
+    "PlayTypeName": "第六名"
+   },
+   {
+    "PlayTypeId": 2062,
+    "PlayTypeName": "第六名大小"
+   },
+   {
+    "PlayTypeId": 2063,
+    "PlayTypeName": "第六名单双"
+   },
+   {
+    "PlayTypeId": 2071,
+    "PlayTypeName": "第七名"
+   },
+   {
+    "PlayTypeId": 2072,
+    "PlayTypeName": "第七名大小"
+   },
+   {
+    "PlayTypeId": 2073,
+    "PlayTypeName": "第七名单双"
+   },
+   {
+    "PlayTypeId": 2081,
+    "PlayTypeName": "第八名"
+   },
+   {
+    "PlayTypeId": 2082,
+    "PlayTypeName": "第八名大小"
+   },
+   {
+    "PlayTypeId": 2083,
+    "PlayTypeName": "第八名单双"
+   },
+   {
+    "PlayTypeId": 2091,
+    "PlayTypeName": "第九名"
+   },
+   {
+    "PlayTypeId": 2092,
+    "PlayTypeName": "第九名大小"
+   },
+   {
+    "PlayTypeId": 2093,
+    "PlayTypeName": "第九名单双"
+   },
+   {
+    "PlayTypeId": 2101,
+    "PlayTypeName": "第十名"
+   },
+   {
+    "PlayTypeId": 2102,
+    "PlayTypeName": "第十名大小"
+   },
+   {
+    "PlayTypeId": 2103,
+    "PlayTypeName": "第十名单双"
+   }
+  ]
+ },
+ "Status": 1
+}

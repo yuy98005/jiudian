@@ -1,0 +1,198 @@
+{
+  "summary": {
+    "2001": {
+      "member": {
+        "passed": 12,
+        "upstream404_expected": 2,
+        "context_required": 3,
+        "api_only": 5
+      },
+      "agent": {
+        "context_required": 2,
+        "passed": 22,
+        "upstream404_expected": 2,
+        "dialog_only": 3,
+        "upstream_business_error_expected": 1,
+        "fragment_only": 1
+      }
+    },
+    "2002": {
+      "member": {
+        "passed": 12,
+        "upstream404_expected": 2,
+        "context_required": 3,
+        "api_only": 5
+      },
+      "agent": {
+        "context_required": 2,
+        "passed": 21,
+        "upstream404_expected": 2,
+        "dialog_only": 3,
+        "upstream_business_error_expected": 2,
+        "fragment_only": 1
+      }
+    },
+    "2003": {
+      "member": {
+        "passed": 12,
+        "upstream404_expected": 2,
+        "context_required": 3,
+        "api_only": 5
+      },
+      "agent": {
+        "context_required": 2,
+        "passed": 21,
+        "upstream404_expected": 2,
+        "dialog_only": 3,
+        "upstream_business_error_expected": 2,
+        "fragment_only": 1
+      }
+    },
+    "2102": {
+      "member": {
+        "passed": 16,
+        "upstream404_expected": 2,
+        "upstream_business_error_expected": 1,
+        "context_required": 3,
+        "api_only": 4
+      },
+      "agent": {
+        "context_required": 2,
+        "passed": 18,
+        "upstream404_expected": 3,
+        "dialog_only": 3,
+        "upstream_business_error_expected": 2,
+        "fragment_only": 1
+      }
+    },
+    "2103": {
+      "member": {
+        "passed": 16,
+        "upstream404_expected": 2,
+        "upstream_business_error_expected": 1,
+        "context_required": 3,
+        "api_only": 4
+      },
+      "agent": {
+        "context_required": 2,
+        "passed": 18,
+        "upstream404_expected": 3,
+        "dialog_only": 3,
+        "upstream_business_error_expected": 2,
+        "fragment_only": 1
+      }
+    },
+    "2202": {
+      "member": {
+        "passed": 18,
+        "upstream404_expected": 2,
+        "context_required": 3,
+        "api_only": 4
+      },
+      "agent": {
+        "context_required": 2,
+        "passed": 22,
+        "upstream404_expected": 2,
+        "dialog_only": 3,
+        "upstream_business_error_expected": 8,
+        "fragment_only": 1
+      }
+    },
+    "2203": {
+      "member": {
+        "passed": 18,
+        "upstream404_expected": 2,
+        "context_required": 3,
+        "api_only": 4
+      },
+      "agent": {
+        "context_required": 2,
+        "passed": 22,
+        "upstream404_expected": 2,
+        "dialog_only": 3,
+        "upstream_business_error_expected": 8,
+        "fragment_only": 1
+      }
+    },
+    "2300": {
+      "member": {
+        "passed": 9,
+        "upstream404_expected": 2,
+        "context_required": 3,
+        "api_only": 3
+      },
+      "agent": {
+        "context_required": 2,
+        "passed": 12,
+        "upstream404_expected": 2,
+        "dialog_only": 3,
+        "upstream_business_error_expected": 8,
+        "fragment_only": 1
+      }
+    },
+    "2301": {
+      "member": {
+        "passed": 9,
+        "upstream404_expected": 2,
+        "context_required": 3,
+        "api_only": 3
+      },
+      "agent": {
+        "context_required": 2,
+        "passed": 12,
+        "upstream404_expected": 2,
+        "dialog_only": 3,
+        "upstream_business_error_expected": 8,
+        "fragment_only": 1
+      }
+    }
+  },
+  "hard_failures": [],
+  "context_bare_errors": [
+    {
+      "game_id": "2001",
+      "end": "member",
+      "key": "history.detail"
+    },
+    {
+      "game_id": "2002",
+      "end": "member",
+      "key": "history.detail"
+    },
+    {
+      "game_id": "2003",
+      "end": "member",
+      "key": "history.detail"
+    },
+    {
+      "game_id": "2102",
+      "end": "member",
+      "key": "history.detail"
+    },
+    {
+      "game_id": "2103",
+      "end": "member",
+      "key": "history.detail"
+    },
+    {
+      "game_id": "2202",
+      "end": "member",
+      "key": "history.detail"
+    },
+    {
+      "game_id": "2203",
+      "end": "member",
+      "key": "history.detail"
+    },
+    {
+      "game_id": "2300",
+      "end": "member",
+      "key": "history.detail"
+    },
+    {
+      "game_id": "2301",
+      "end": "member",
+      "key": "history.detail"
+    }
+  ]
+}

@@ -1,0 +1,105 @@
+{
+  "Data": {
+  "Privileges": [
+    {
+      "PrivilegeId": 44,
+      "Name": "账户管理",
+      "CategoryName": "账户管理",
+      "ShowOrder": 0,
+      "IsChecked": true
+    },
+    {
+      "PrivilegeId": 45,
+      "Name": "即时注单",
+      "CategoryName": "即时注单",
+      "ShowOrder": 0,
+      "IsChecked": true
+    },
+    {
+      "PrivilegeId": 46,
+      "Name": "盈亏统计",
+      "CategoryName": "盈亏统计",
+      "ShowOrder": 0,
+      "IsChecked": true
+    },
+    {
+      "PrivilegeId": 47,
+      "Name": "调赔记录",
+      "CategoryName": "调赔记录",
+      "ShowOrder": 0,
+      "IsChecked": true
+    },
+    {
+      "PrivilegeId": 48,
+      "Name": "报表",
+      "CategoryName": "报表",
+      "ShowOrder": 0,
+      "IsChecked": true
+    },
+    {
+      "PrivilegeId": 49,
+      "Name": "开奖结果",
+      "CategoryName": "开奖结果",
+      "ShowOrder": 0,
+      "IsChecked": true
+    },
+    {
+      "PrivilegeId": 50,
+      "Name": "系统设定",
+      "CategoryName": "系统设置",
+      "ShowOrder": 0,
+      "IsChecked": true
+    },
+    {
+      "PrivilegeId": 51,
+      "Name": "管理员",
+      "CategoryName": "管理员",
+      "ShowOrder": 0,
+      "IsChecked": true
+    },
+    {
+      "PrivilegeId": 52,
+      "Name": "管理员组",
+      "CategoryName": "管理员组",
+      "ShowOrder": 0,
+      "IsChecked": true
+    },
+    {
+      "PrivilegeId": 53,
+      "Name": "个人资讯",
+      "CategoryName": "个人中心",
+      "ShowOrder": 0,
+      "IsChecked": true
+    },
+    {
+      "PrivilegeId": 60,
+      "Name": "安全设置",
+      "CategoryName": "个人中心",
+      "ShowOrder": 0,
+      "IsChecked": true
+    },
+    {
+      "PrivilegeId": 54,
+      "Name": "游戏规则",
+      "CategoryName": "个人中心",
+      "ShowOrder": 0,
+      "IsChecked": true
+    },
+    {
+      "PrivilegeId": 55,
+      "Name": "修改密码",
+      "CategoryName": "个人中心",
+      "ShowOrder": 0,
+      "IsChecked": true
+    },
+    {
+      "PrivilegeId": 56,
+      "Name": "跟投",
+      "CategoryName": "跟投",
+      "ShowOrder": 0,
+      "IsChecked": true
+    }
+  ]
+},
+  "Status": 1
+}

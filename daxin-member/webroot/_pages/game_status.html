@@ -1,0 +1,102 @@
+<html lang="en"><head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="X-UA-Compatible" content="ie=edge">
+    <title>888</title>
+    <link id="main_link" rel="stylesheet" href="/Styles/default.css?v=260930162208Ffq">
+    <script type="text/javascript" src="/Scripts/App/Libs/jquery.js?v=260930162422vEU"></script>
+    <script type="text/javascript">
+        var arr_domain = location.hostname.split(".");
+
+        var SID = "(S(mock))";
+        var VERSION = "260930162208vEU";
+        var Global = {
+            GameType: 1,
+            GameId: 2001,
+            BalanceGroup: 1,
+            Level: 11
+        };
+        if (location.href.indexOf("App/GetLatestDrawResult") === -1) {
+            parent.doc && parent.doc.triggerHandler("pageready", location.href);
+        }
+    </script>
+    <!--[if LTE IE 7]>
+        <script type="text/javascript" src="/Scripts/App/Libs/json2.js?v=260930162422vEU"></script>
+    <![endif]-->
+<link rel="stylesheet" href="/Scripts/App/Plugins/Layer/theme/default/layer.css?v=3.1.1" id="layuicss-layer">    <style>.result-view table,.result-view td,.result-view tr,.result-view tbody{color:inherit}</style>
+</head>
+<body>
+    
+<div name="module" id="result_view" class="result-view" use="Result/view">
+    <div id="tbody">
+        
+    </div>
+    <script type="text/html" id="tpl_list">
+        {{if Data && Data != 'null'}}
+        <table>
+            <tr>
+                <td>{{Data.GameName}}</td>
+                <td>
+                    <div class="hd">
+                        {{if Data.GameType == 1}}
+                            {{var arr = []; arr.length = 10}}
+                            {{each arr as item i}}
+                            <i class="ball-pk10 ball-{{Data['Ball' + (i + 1)]}}"></i>
+                            {{/each}}
+                        {{else if Data.GameType == 2}}
+                            {{var arr = []; arr.length = 5}}
+                            {{each arr as item i}}
+                            <i class="ball-ssc ball-{{Data['Ball' + (i + 1)]}}"></i>
+                            {{/each}}
+                        {{else if Data.GameType == 3}}
+                            {{var arr = []; arr.length = 8}}
+                            {{each arr as item i}}
+                            <i class="ball-klsf ball-{{Data['Ball' + (i + 1)]}}"></i>
+                            {{/each}}
+                        {{else if Data.GameType == 4}}
+                            {{var arr = []; arr.length = 3}}
+                            {{each arr as item i}}
+                            <i class="ball-k3 ball-{{Data['Ball' + (i + 1)]}}"></i>
+                            {{/each}}
+                        {{/if}}
+                    </div>
+                </td>
+            </tr>
+            <tr>
+                <td>{{Data.PeriodNo}}期开奖</td>
+                <td>
+                    <div class="state">{{Data.SumValue}}</div>
+                    <div class="state">{{Data.BigSmall.substr(-1)}}</div>
+                    <div class="state">{{Data.SingleDouble.substr(-1)}}</div>
+                    {{if Data.GameType == 1}}
+                        {{var arr = []; arr.length = 5}}
+                        {{each arr as item i}}
+                        <div class="state">{{Data['Code'+ (i + 1) +'DragonTiger']}}</div>
+                        {{/each}}
+                    {{else if Data.GameType == 2}}
+                        <div class="state">{{Data.DragonTiger}}</div>
+                        <div class="state">{{Data.FrontThree}}</div>
+                        <div class="state">{{Data.MiddleThree}}</div>
+                        <div class="state">{{Data.BackThree}}</div>
+                    {{else if Data.GameType == 3}}
+                        <div class="state">{{Data.TailBigSmall.substr(-1)}}</div>
+                        {{var arr = []; arr.length = 4}}
+                        {{each arr as item i}}
+                        <div class="state">{{Data['Code'+ (i + 1) +'DragonTiger']}}</div>
+                        {{/each}}
+                    {{/if}}
+                </td>
+            </tr>
+        </table>
+        {{/if}}
+    </script>
+</div>
+
+            <script type="text/javascript" src="/Scripts/app.js?v=260930162422vEU?v=260930162422vEU"></script><iframe src="/Htmls/domain.html" style="width:0; height:0" frameborder="0"></iframe>
+
+
+            <script type="text/javascript" src="/Scripts/module.js?v=260930162422vEU"></script>
+
+
+
+</body></html>

@@ -1,0 +1,131 @@
+﻿<div class="m5">
+    <div name="module" id="report" class="report" use="Report/report">
+        <form autocomplete="off">
+            <table class="t-1">
+                <thead>
+                    <tr class="bg1">
+                        <th colspan="2">报表</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td class="name">游戏</td>
+                        <td>
+                            <div class="mt5">
+                                <input type="button" class="btn btn_select_all" value="全部选择" />
+                                <input type="button" class="btn_select_none" value="全部不选择" />
+                            </div>
+                            <div id="gamechecklist" class="gamechecklist" style="font-size:14px;"></div>
+                            <script type="text/html" id="tpl_gamechecklist">
+                                {{each Data.Group as GroupItem i}}
+                                <div class="mt10">
+                                    <span class="inlineblock">{{Data.gameGroupName[i]}}</span>
+                                    <span class="inlineblock">
+                                        <hr style="width:400px;height:0px; background:#a4d4f9;" />
+                                    </span>
+                                    <span class="inlineblock">
+                                        <label class="mr10"><input type="checkbox" class="checkbox_all" balanceGroup_all="{{i}}" checked />全部选择</label>
+                                        <label><input type="checkbox" class="checkbox_all_none" balanceGroup_all_none="{{i}}" />全部不选</label>
+                                    </span>
+                                </div>
+                                <div>
+                                    {{each GroupItem as item j}}
+                                    {{if (j) % 5 == 0}}<div id="" style="display: flex;">{{/if}}
+                                        <div class="w120"><label><input type="checkbox" class="checkbox checkbox_game" id="game_lottery_type{{item.GameId}}" value="{{item.GameId}}" gameGroup="{{item.gameGroup}}" />{{item.GameName}}</label></div>
+									{{if (j+1) % 5 == 0}}</div>{{/if}}
+                                    {{/each}}
+                                </div>
+                                {{/each}}
+                            </script>
+                        </td>
+                    </tr>
+                    <tr class="tr_game_time">
+                        <td class="name" width="30%">赛事时间</td>
+                        <td>
+                            <input type="text" name="startDate" class="datepicker" required dateISO="true" />
+                            到
+                            <input type="text" name="endDate" class="datepicker mr5" required dateISO="true" />
+                            <input type="button" value=" 今天 " name="1" class="fn-date mr5" />
+                            <input type="button" value=" 昨天 " name="2" class="fn-date mr5" />
+                            <input type="button" value=" 本周 " name="3" class="fn-date mr5" />
+                            <input type="button" value=" 上周 " name="4" class="fn-date mr5" />
+                            <input type="button" value=" 本月 " name="5" class="fn-date mr5" />
+                            <input type="button" value=" 上月 " name="6" class="fn-date mr5" />
+                            <span class="red">查询最近报表天数为{{Data.LimitDays}}天</span>
+                        </td>
+                    </tr>
+                    <tr class="tr_monthly_game_time hide">
+                        <td class="name" width="30%">赛事时间</td>
+                        <td>
+                            {{each Data.Last3Months as item i}}
+                            <label><input type="checkbox" class="Last3Months" value="{{item}}" /> {{item}}月</label>
+                            {{/each}}
+                        </td>
+                    </tr>
+                    <tr class="tr_periodNo">
+                        <td class="name">期数</td>
+                        <td>
+                            <select name="periodNo" id="periodNo"></select>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="name">类别</td>
+                        <td>
+                            {{if Privileges.ReportAward}}
+                            <label class="mr20"><input type="radio" class="fn-reportType" name="reportType" value="0" checked />总账</label>
+                            {{/if}}
+                            {{if Privileges.ReportAward && IsAllowMarketCategoryReport === 1}}
+                            <label class="mr20"><input type="radio" class="fn-reportType" name="reportType" value="1" />分类账</label>
+                            {{/if}}
+                            {{if Privileges.ReportMainMarketCategory && IsAllowMarketCategoryReport === 1}}
+                            <label class="reportType2 mr20"><input type="radio" class="fn-reportType" name="reportType" value="2" />大项分类账</label>
+                            {{/if}}
+                            {{if Level > 1}}
+                            <label class="reportType3 mr20"><input type="radio" class="fn-reportType" name="reportType" value="3" />我的占成</label>
+                            {{/if}}
+                            {{if Level > 0}}
+                            <!--暫時隱藏貢獻度報表-->
+                            <!--<label class=" reportType7 mr20"><input type="radio" name="reportType" value="7" />贡献度报表 </label>-->
+                            {{/if}}
+                            {{if Level == 0}}
+                            {{if Privileges.ReportBackendTotal}}
+                            <label class="reportType8 mr20"><input type="radio" class="fn-reportType" name="reportType" value="8" />总控总报表</label>
+                            {{/if}}
+                            {{if Privileges.ReportMonth}}
+                            <label class="reportType9 mr20"><input type="radio" class="fn-reportType" name="reportType" value="9" />月报表</label>
+                            {{/if}}
+                            <label class="reportType10 mr20"><input type="radio" class="fn-reportType" name="reportType" value="10" />跨盘占成报表</label>
+                            {{/if}}
+                            {{if Data.IsTradingBackendCompany == true && (IsSubAccount == false || Privileges.ReportHoldMoneyDiscount) && (Level == 1 || (Level == 2 && Data.IsAllowHoldMoneyDiscountReport == true))}}
+                            <label class="mr20"><input type="radio" class="fn-reportType" name="reportType" value="11" />股份货量比</label>
+                            {{/if}}
+                        </td>
+                    </tr>
+                    <tr class="tr_settleStatus">
+                        <td class="name">已结算</td>
+                        <td>
+                            <label class="mr20"><input type="radio" name="settleStatus" value="1" checked />已结算</label>
+                            <label class="lb_settleStatus0"><input type="radio" name="settleStatus" value="0" />未结算</label>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+            <div class="tc mt10">
+                <input type="submit" class="btn" value="查询" />
+            </div>
+        </form>
+    </div>
+</div>
+
+<script type="text/html" id="tpl_period">
+    <option value="0">全部</option>
+    {{if !Data.Periods}}
+        {{each Data as item i}}
+        <option value="{{item.Period}}">{{item.EventName}}</option>
+        {{/each}}
+    {{else}}
+        {{each Data.Periods as item i}}
+        <option value="{{item}}">{{item}}{{Param.Data.gameId}}</option>
+        {{/each}}
+    {{/if}}
+</script>

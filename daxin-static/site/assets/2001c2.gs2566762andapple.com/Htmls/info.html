@@ -1,0 +1,121 @@
+﻿<div class="module mh5 mt5">
+    <div id="info" name="module" class="info" use="Info/info">
+        <table class="t-1 tc mt10">
+            <thead>
+                <tr class="bg1">
+                    <th colspan="8">基本信息</th>
+                </tr>
+            </thead>
+            <tbody>
+                {{if Level < 2}}
+                #template tpl_info_level0or1
+                {{else}}
+                #template tpl_info
+                {{/if}}
+            </tbody>
+        </table>
+        {{if Level > 1}}
+        <div id="tpl_setting_container">
+            #template tpl_setting
+        </div>
+        {{/if}}
+    </div>
+</div>
+
+<script type="text/html" id="tpl_info_level0or1">
+    <tr>
+        <th width="12.5%" class="name">账号</th>
+        <td width="12.5%">{{Data.Account}}</td>
+        <th width="12.5%" class="name">名称</th>
+        <td width="12.5%">{{Data.Nickname}}</td>
+    </tr>
+</script>
+
+<script type="text/html" id="tpl_info">
+    <tr>
+        <th width="12.5%" class="name">账号</th>
+        <td width="12.5%">{{Data.Account}}</td>
+        <th width="12.5%" class="name">名称</th>
+        <td width="12.5%">{{Data.Nickname}}</td>
+        <th width="12.5%" class="name">{{if MoneyType == 2}}基本{{else}}信用{{/if}}额度</th>
+        <td width="12.5%">{{Data.Credit | format_mathround}}</td>
+        <th width="12.5%" class="name">{{if Data.MoneyType == 2}}余额汇总{{/if}}</th>
+        <td width="12.5%">{{if Data.MoneyType == 2}}{{Data.LowerTotalBalance | format_mathround}}{{/if}}</td>
+    </tr>
+    <tr>
+        <th class="name">盘口</th>
+        <td>{{Data.HandicapNames}}</td>
+        <th class="name">状态</th>
+        <td>
+            {{Data.Status}}
+        </td>
+        <th class="name">倍数投注</th>
+        <td>
+            {{if Data.IsMultipleBet != null}}{{if Data.IsMultipleBet === false}}不允许{{else}}允许{{/if}}{{/if}}
+        </td>
+        <th class="name">自己及下级占成数</th>
+        <td>{{if Data.TotalHoldRate != null}}{{Data.TotalHoldRate}}%{{/if}}</td>
+    </tr>
+</script>
+
+<script type="text/html" id="tpl_setting">
+    {{if Data.LimitWaters}}
+    <table class="t-1 tc mt5">
+        <thead>
+            <tr class="bg1">
+                <th></th>
+                <th {{if Data.MarketTypeSubFlag}} colspan="2" {{/if}}>单注最低</th>
+                <th>单注最高</th>
+                <th>单项最高</th>
+                {{each Data.HandicapIds as handicapId i}}
+                <th {{if Data.GameType == 5}} colspan="2" {{/if}}>退水{{handicapId | format_handicap_name}} %</th>
+                {{/each}}
+            </tr>
+        </thead>
+        <tbody class="hover">
+            {{each Data.LimitWaters as setting i}}
+            <tr class="fn-change-value">
+                {{if setting.MarketTypeName == '冠亚和'}}
+                {{if setting.MarketTypeSubName =='大'}}
+                <td class="name" rowspan="9">{{setting.MarketTypeName}}</td>
+                {{/if}}
+                {{else if setting.MarketTypeName == '1~8中发白'}}
+                {{if setting.MarketTypeSubName =='中 发'}}
+                <td class="name" rowspan="2">{{setting.MarketTypeName}}</td>
+                {{/if}}
+                {{else if setting.MarketTypeName.indexOf('连肖') > 0 || setting.MarketTypeName.indexOf('连尾') > 0}}
+                {{if setting.MarketTypeSubName =='中'}}
+                <td class="name" rowspan="2">{{setting.MarketTypeName}}</td>
+                {{/if}}
+                {{else}}
+                {{if setting.MarketTypeSubName == ""}}
+                <td class="name">{{setting.MarketTypeName}}</td>
+                {{/if}}
+                {{/if}}
+
+                {{if Data.MarketTypeSubFlag}}
+                <td>{{setting.MarketTypeSubName}}</td>
+                {{/if}}
+
+                <td>
+                    {{setting.OneBetMin}}
+                </td>
+                <td>
+                    {{setting.OneBetMax}}
+                </td>
+                <td>
+                    {{setting.OneItemMax}}
+                </td>
+                {{each setting.WaterSettingList as water j}}
+                {{if setting.WaterSettingList.length > 0}}
+                <td {{if setting.WaterRowSpanCount > 0}} rowspan="{{setting.WaterRowSpanCount}}" {{/if}} {{if Data.GameType == 5 && setting.WaterSettingList.length == Data.HandicapIds.length}} colspan="2" {{/if}} ">
+                    {{if setting.WaterSettingList.length != Data.HandicapIds.length}}{{water.MarketTypeName}}：{{/if}}{{water.ReturnWaterRate}}
+                </td>
+                {{/if}}
+                {{/each}}
+            </tr>
+            {{/each}}
+        </tbody>
+    </table>
+    {{/if}}
+</script>

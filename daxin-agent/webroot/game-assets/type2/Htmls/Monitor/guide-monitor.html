@@ -1,0 +1,221 @@
+<div class="monitor-hd {{if Data.MainData.CurrentPeriod.PeriodNo == 0}}hide{{/if}}">
+    <div class="hd">
+        <div id="bd_periodinfo">
+            {{include 'tpl_periodinfo'}}
+        </div>
+    </div>
+    <div class="bd mt5">
+        <div class="subnav">
+            {{each Data.SumMoneyData as item i}}
+            <a class="item {{if !Param.link && i == 0 || Param.link == item.module}}on{{/if}}" href="{{item.link}}">
+                {{item.name}}
+                <br>
+                <span class="summoney">{{item.sum | format_mathround}}</span>
+            </a>
+            {{/each}}
+            <div class="item fn-download">注单列表</div>
+        </div>
+        <div class="control">
+            <div class="fl">
+                <form autocomplete="off">
+                    <span id="bd_package_handicap_info">
+                        #template tpl_package_handicap_info
+                        <script type="text/htm" id="tpl_package_handicap_info">
+                            <select name="handicapId">
+                                {{each Data.HandicapIds as item}}
+                                <option value="{{item}}">{{item | format_handicap_name}}盘</option>
+                                {{/each}}
+                            </select>
+                        </script>
+                    </span>
+                    <select id="sel_timespan">
+                        <option value="1">1</option>
+                        <option value="2">2</option>
+                        <option value="3">3</option>
+                        <option value="5">5</option>
+                        <option value="10">10</option>
+                        <option value="20">20</option>
+                        <option value="30">30</option>
+                        <option value="50">50</option>
+                    </select>
+                    <span id="second" class="second tc"></span>
+                    <a href="javascript:;" class="button fn-refresh btn-orange">刷新</a>
+                    <select name="statMoney">
+                        <option value="1">实货</option>
+                        <option value="0">虚货</option>
+                    </select>
+
+                    <!-- 总控才有的权限  -->
+                    {{if !Data.IsReadOnly}}
+                    <select id="odds_step">
+                        <option value="0.0001">0.0001</option>
+                        <option value="0.0002">0.0002</option>
+                        <option value="0.0003">0.0003</option>
+                        <option value="0.0005">0.0005</option>
+                        <option value="0.001">0.001</option>
+                        <option value="0.002">0.002</option>
+                        <option value="0.003">0.003</option>
+                        <option value="0.005" selected>0.005</option>
+                        <option value="0.01">0.01</option>
+                        <option value="0.02">0.02</option>
+                        <option value="0.03">0.03</option>
+                        <option value="0.05">0.05</option>
+                        <option value="0.1">0.1</option>
+                        <option value="0.2">0.2</option>
+                        <option value="0.3">0.3</option>
+                        <option value="0.5">0.5</option>
+                        <option value="1">1</option>
+                        <option value="2">2</option>
+                        <option value="3">3</option>
+                        <option value="5">5</option>
+                    </select>
+                    {{if Param.m != 11}}
+                    <select id="sel_betnos">
+                        <option value="0">全部</option>
+                        {{if Param.link == "zongh"}}
+                        <!--<option value="4">比大小</option>-->
+                        <!--<option value="5">特码</option>
+                        <option value="6">色波</option>
+                        <option value="7">五行</option>
+                        <option value="8">四季</option>-->
+                        {{else}}
+                        <option value="1">号码</option>
+                        <option value="2">两面盘</option>
+                        {{/if}}
+                    </select>
+
+                    <input type="button" value=" 全部 - " class="{{if !Data.IsReadOnly}}fn-fullodds{{/if}}" name="0" />
+                    <input type="button" value=" 全部 + " class="{{if !Data.IsReadOnly}}fn-fullodds{{/if}}" name="1" />
+                    {{/if}}
+					{{if Level==1}}
+						<input type="button" class="fn-betlist" value="实时滚单" />
+					{{/if}}
+                    {{/if}}
+
+                    {{if Data.ProxyList && Data.ProxyList.length != 0}}
+                    <span class="ml20">
+                        选择{{if Level == 0}}公司{{else}}一级代理{{/if}}
+                        <select name="subCompanyId" id="subCompanyId">
+                            <option value="0">{{if Level == 0}}总控{{else}}公司{{/if}}后台</option>
+                            {{each Data.ProxyList as item}}
+                            <option value="{{item.Key}}" {{if Param.subCompanyId == item.Key}} selected{{/if}}>{{item.Value}}</option>
+                            {{/each}}
+                        </select>
+                    </span>
+                    {{/if}}
+
+                    <!-- 是否有快速调赔 -->
+                    {{if Data.IsUseQuickOdds}}
+                    <input type="button" value="快速调赔" class="fn-tiaopeilist" />
+                    {{/if}}
+
+                </form>
+                <iframe id="ifr_download" class="hide"></iframe>
+            </div>
+            {{if !Data.IsReadOnly}}
+            <div class="fr">
+                <input type="button" class="{{if !Data.IsReadOnly}}fn-status{{/if}}" name="1" value="关闭" />
+                <select id="closeMarketType" name="closeMarketType">
+                    #template tpl_marktype_class
+                </select>
+                <input type="button" class="{{if !Data.IsReadOnly}}fn-status{{/if}}" name="0" value="开启" />
+                <select id="openMarketType" name="openMarketType">
+                    #template tpl_marktype_class
+                </select>
+            </div>
+            {{/if}}
+            <div class="clearfix"></div>
+        </div>
+    </div>
+
+    <div id="dialog_odds" class="dialog-odds hide">
+        <script type="text/html" id="tpl_dialog_odds">
+            <div name="module" id="monitor_changeodds" use="Monitor/changeodds">
+                <form autocomplete="off">
+                    <input type="hidden" name="subCompanyId" value="{{Param.subCompanyId}}">
+                    <input type="hidden" name="betno" value="{{Param.betno}}">
+                    <table class="t-2">
+                        <tbody>
+                            <tr>
+                                <td class="name" width="55">玩法</td>
+                                <td>{{Param.betno | format_prename}}</td>
+                            </tr>
+                            <tr>
+                                <td class="name">投注选项</td>
+                                <td>{{Param.betno | format_sufname}}</td>
+                            </tr>
+                            <tr>
+                                <td class="name">&nbsp;</td>
+                                <td>
+                                    <input type="hidden" name="beforeOdds" value="{{Param.odds}}">
+                                    <input type="text" name="afterOdds" value="{{Param.odds}}" class="w60" required odds="4">
+                                </td>
+                            </tr>
+                            <tr>
+                                <td class="name">&nbsp;</td>
+                                <td>
+                                    {{if Privileges.MonitoringUpdate}}
+                                    <input type="submit" id="btn_submit_changeodds" value="更新">
+                                    {{/if}}
+                                    <input type="button" value="关闭" class="fn-close-dialog-odds" />
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </form>
+            </div>
+        </script>
+    </div>
+</div>
+
+<script type="text/html" id="tpl_marktype_class">
+    {{var System = 1;}}
+    {{if Param.link == "zongh"}}
+    <option value="{{System}}001,{{System}}800,{{System}}810,{{System}}820,
+                        {{System}}111,{{System}}112,{{System}}113,{{System}}114,{{System}}115">
+        全部
+    </option>
+    <option value="{{System}}001">总和特码</option>
+    <option value="{{System}}800">色波</option>
+    <option value="{{System}}810">四季</option>
+    <option value="{{System}}820">五行</option>
+    <!--<option value="{{System}}111,{{System}}112,{{System}}113,{{System}}114,{{System}}115">比大小</option>-->
+    {{else}}
+    <option value="{{System}}011,{{System}}012,{{System}}013,
+                        {{System}}021,{{System}}022,{{System}}023,
+                        {{System}}031,{{System}}032,{{System}}033,
+                        {{System}}041,{{System}}042,{{System}}043,
+                        {{System}}051,{{System}}052,{{System}}053,
+                        {{System}}002,{{System}}003,{{System}}014,
+                        {{System}}125,{{System}}135,{{System}}145">
+        全部
+    </option>
+    <option value="{{System}}011,{{System}}012,{{System}}013">第一球</option>
+    <option value="{{System}}021,{{System}}022,{{System}}023">第二球</option>
+    <option value="{{System}}031,{{System}}032,{{System}}033">第三球</option>
+    <option value="{{System}}041,{{System}}042,{{System}}043">第四球</option>
+    <option value="{{System}}051,{{System}}052,{{System}}053">第五球</option>
+    <option value="{{System}}002,{{System}}003,{{System}}014">总和-龙虎和</option>
+    <option value="{{System}}125">前三</option>
+    <option value="{{System}}135">中三</option>
+    <option value="{{System}}145">后三</option>
+    {{/if}}
+</script>
+
+<script type="text/html" id="tpl_hedge">
+    {{if Level > 1}}
+    <!--<tr>
+        <td colspan="4">
+            <form autocomplete="off" class="mt5">
+                补货设定:
+                <input type="text" name="SettingValue" digits=true required value="{{Data.HoldSellMoney}}">
+                <input type="submit" id="btn_submit_holdsell" value="提交">
+                <br>-->
+                <!--<span class="red">
+                    *当补货金额小于0时，只能手动补货，不能自动补货。
+                </span>-->
+            <!--</form>
+        </td>
+    </tr>-->
+    {{/if}}
+</script>

@@ -1,0 +1,19 @@
+{
+ "Data": {
+  "MemberLevel": 1,
+  "Account": "demo001",
+  "Nickname": "cat cat",
+  "MoneyType": 0,
+  "Credit": 0,
+  "LowerTotalBalance": 0,
+  "HandicapIds": null,
+  "HandicapNames": null,
+  "Status": null,
+  "IsMultipleBet": null,
+  "TotalHoldRate": null,
+  "LimitWaters": null,
+  "GameType": 0,
+  "MarketTypeSubFlag": false
+ },
+ "Status": 1
+}

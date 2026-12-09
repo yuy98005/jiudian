@@ -1,0 +1,181 @@
+<div name="module" id="oddsdrop" class="setting" use="Setting/oddsdrop">
+    #include Setting/menu
+    <div class="container">
+        <div class="module">
+            <form autocomplete="off" id="form_container" class="mt5">
+                {{if Data.SubCompanys }}
+                <div class="mt5 mb10">
+                    选择公司：
+                    <select name="SubCompanyId">
+                        #template tpl_subcompanylist
+                        <script type="text/html" id="tpl_subcompanylist">
+                            {{each Data.SubCompanys as item}}
+                            <option value="{{item.MemberId}}">{{item.Account}}</option>
+                            {{/each}}
+                        </script>
+                    </select>
+                </div>
+                {{/if}}
+
+                <div id="tbody">
+                    #template tpl_content
+                </div>
+
+            </form>
+        </div>
+    </div>
+</div>
+
+<script type="text/html" id="tpl_content">
+    <!--<input type="hidden" name="LotteryId" value="1">-->
+    <input type="hidden" name="SubCompanyId" id="SubCompanyId" value="{{Param.SubCompanyId}}">
+    <table class="t-1">
+        <thead>
+        <tr class="bg1">
+            <th colspan="2">&nbsp;</th>
+        </tr>
+        </thead>
+        <tbody>
+        {{each Data.TypeDatas as data i}}
+        <tr data-typedata="{{data.TypeId}}">
+            <td class="name" width="110">{{i === 0 ? "两面自动降赔率" : "遗漏自动降赔率"}}</td>
+            <td>
+                <div>
+                    <label class="mr20"><input type="radio" name="SettingStatus{{data.TypeId}}" value="1" {{if !Privileges.SystemSettingUpdate}} disabled{{/if}} {{if data.StatusRate.SettingStatus == 1}} checked{{/if}}>有效</label>
+                    <label class="mr20"><input type="radio" name="SettingStatus{{data.TypeId}}" value="0" {{if !Privileges.SystemSettingUpdate}} disabled{{/if}} {{if data.StatusRate.SettingStatus == 0}} checked{{/if}}>停用</label>
+                    {{if i === 0 }}
+                    <span class="red">同路 [号码] 随大路降赔率比例</span>
+                    {{if Privileges.SystemSettingUpdate}}
+                    <input class="w60" required nonnegative="true" integer="true" lessthan20="true" name="RelativeDropMultiple{{data.TypeId}}" value="{{data.StatusRate.RelativeDropMultiple}}" />
+                    {{else}}
+                    <span>{{data.StatusRate.RelativeDropMultiple}}</span>
+                    {{/if}}
+                    <span class="red">(0为不降陪)</span>
+                    {{/if}}
+                </div>
+                <div class="mt10">
+                    <div class="inlineblock tr mr20 vt">
+                        {{each data.Details as item j}}
+                        {{if i === 1 && j % ((data.Details.length + 1) / 2) === 0}}
+                        <div class="mr20">下调步阶</div>
+                        {{/if}}
+                        <div class="item">
+                            <input type="hidden" name="TypeId" value="{{item.TypeId}}" />
+                            <input type="hidden" name="NumOfPeriod" value="{{item.NumOfPeriod}}" />
+                            <span class="bold">{{item.NumOfPeriod}}</span>期
+                            {{if Privileges.SystemSettingUpdate}}
+                            {{i === 0 ? "没出降" : "遗漏"}}
+                            <input type="text" class="w80" required oddsdrop="true" name="MissOutOddsReduce" id="MissOutOddsReduce{{j}}" value="{{item.MissOutOddsReduce}}">
+                            {{if i === 0}}
+                            连出降
+                            <input type="text" class="w80" required oddsdrop="true" name="RepeatOddsReduce" id="RepeatOddsReduce{{j}}" value="{{item.RepeatOddsReduce}}">
+                            {{/if}}
+                            {{else}}
+                            {{i === 0 ? "没出降" : "遗漏"}}
+                                <span class="w50 inlineblock tl">{{item.MissOutOddsReduce}}</span>
+                                {{if i === 0}}
+                                连出降
+                                <span class="w50 inlineblock tl">{{item.RepeatOddsReduce}}</span>
+                                {{/if}}
+                                {{/if}}
+                            </div>
+
+                            {{if j === (data.Details.length - 1) / 2}}
+                        </div>
+                        <div class="inlineblock tr">
+                            {{/if}}
+                            {{/each}}
+
+                            {{if i === 0}}
+                            <div class="tc">超过<span class="bold">25</span>期，按照<span class="bold">25</span>期降</div>
+                            {{/if}}
+                        </div>
+                    </div>
+                    {{if i === 0}}
+                    <div class="mt10">
+                        <span class="red">
+                            注：1.增大同路 [号码] 倍数可能会出现同路号码赔率小于2情况，请慎重修改 ! <br />
+                            &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+                            2.本动作必须在官网出上期结果后执行，如官网结果延迟将导致本动作延迟或失败
+                        </span>
+                    </div>
+                    {{else}}
+                    <div class="mt10">
+                        <span class="red">
+                            注：本动作必须在官网出上期结果后执行，如官网结果延迟将导致本动作延迟或失败
+                        </span>
+                    </div>
+                    {{/if}}
+                </td>
+            </tr>
+            {{/each}}
+            {{if Privileges.SystemSettingUpdate}}
+            <tr>
+                <td colspan="2" class="tc">
+                    <input type="submit" class="btn" id="btn_submit" value="修改">
+                </td>
+            </tr>
+            {{/if}}
+        </tbody>
+    </table>
+</script>
+
+
+<script type="text/html" id="tpl_subcompany">
+    <div name="module" id="add_subcompany" class="m5" use="Setting/subcompany">
+        <div class="hd">
+            <form fn="do_search" autocomplete="off">
+                <div class="fl">
+                    <input type="text" name="keyword" placeholder="模糊查询公司名" />
+                    <input type="hidden" name="pageindex" value="1" />
+                    <input type="submit" class="btn" id="btn_search" />
+                </div>
+                <div class="fr">
+                    <div id="page_companylist"></div>
+                </div>
+                <div class="clearfix"></div>
+            </form>
+            <table class="t-1 mt5">
+                <thead>
+                    <tr class="bg1">
+                        <td width="100" class="tc">
+                            <input type="checkbox" class="check-all" />
+                        </td>
+                        <td>
+                            公司
+                        </td>
+                    </tr>
+                </thead>
+            </table>
+        </div>
+        <div class="bd" style="max-height:400px; overflow-y:auto;">
+            <table class="t-1">
+                <tbody class="hover" id="bd_companylist">
+                    #template tpl_subcomplay_list
+                </tbody>
+            </table>
+        </div>
+        <div class="ft mt5 tc">
+            <input type="button" class="btn" id="btn_confirm" value="确定选择" />
+        </div>
+    </div>
+</script>
+
+<script type="text/html" id="tpl_subcomplay_list">
+    {{if !Data.Details.length}}
+    <tr>
+        <td colspan="10" class="tc">暂无数据!</td>
+    </tr>
+    {{else}}
+    {{each Data.Details as item i}}
+    <tr>
+        <td width="100" class="tc">
+            <input type="checkbox" class="check-item" name="{{item.Account}}" value="{{item.SubCompanyId}}" />
+        </td>
+        <td>
+            {{item.Account}}
+        </td>
+    </tr>
+    {{/each}}
+    {{/if}}
+</script>

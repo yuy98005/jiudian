@@ -1,0 +1,2102 @@
+{
+  "Data": {
+    "MemberLevel": 2,
+    "Account": "zzkk68888",
+    "Nickname": "a a",
+    "MoneyType": 1,
+    "Credit": 500,
+    "LowerTotalBalance": 0,
+    "HandicapIds": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9
+    ],
+    "HandicapNames": "A,B,C,D,E,F,G,H,I",
+    "Status": "正常",
+    "IsMultipleBet": true,
+    "TotalHoldRate": 90.0,
+    "LimitWaters": [
+      {
+        "MarketTypeId": 13101,
+        "MarketTypeName": "4点",
+        "MarketTypeSubName": "",
+        "OneBetMin": 2,
+        "OneBetMax": 2000,
+        "OneItemMax": 20000,
+        "WaterSettingList": [
+          {
+            "HandicapId": 1,
+            "MarketTypeId": 13101,
+            "MarketTypeName": "",
+            "ReturnWaterRate": 0.85,
+            "ReturnWaterRateLimit": 0
+          },
+          {
+            "HandicapId": 2,
+            "MarketTypeId": 13101,
+            "MarketTypeName": "",
+            "ReturnWaterRate": 2.85,
+            "ReturnWaterRateLimit": 0
+          },
+          {
+            "HandicapId": 3,
+            "MarketTypeId": 13101,
+            "MarketTypeName": "",
+            "ReturnWaterRate": 3.85,
+            "ReturnWaterRateLimit": 0
+          },
+          {
+            "HandicapId": 4,
+            "MarketTypeId": 13101,
+            "MarketTypeName": "",
+            "ReturnWaterRate": 0.87,
+            "ReturnWaterRateLimit": 0
+          },
+          {
+            "HandicapId": 5,
+            "MarketTypeId": 13101,
+            "MarketTypeName": "",
+            "ReturnWaterRate": 2.87,
+            "ReturnWaterRateLimit": 0
+          },
+          {
+            "HandicapId": 6,
+            "MarketTypeId": 13101,
+            "MarketTypeName": "",
+            "ReturnWaterRate": 3.87,
+            "ReturnWaterRateLimit": 0
+          },
+          {
+            "HandicapId": 7,
+            "MarketTypeId": 13101,
+            "MarketTypeName": "",
+            "ReturnWaterRate": 0.86,
+            "ReturnWaterRateLimit": 0
+          },
+          {
+            "HandicapId": 8,
+            "MarketTypeId": 13101,
+            "MarketTypeName": "",
+            "ReturnWaterRate": 2.86,
+            "ReturnWaterRateLimit": 0
+          },
+          {
+            "HandicapId": 9,
+            "MarketTypeId": 13101,
+            "MarketTypeName": "",
+            "ReturnWaterRate": 3.86,
+            "ReturnWaterRateLimit": 0
+          }
+        ],
+        "WaterRowSpanCount": 0
+      },
+      {
+        "MarketTypeId": 13102,
+        "MarketTypeName": "5点",
+        "MarketTypeSubName": "",
+        "OneBetMin": 2,
+        "OneBetMax": 2000,
+        "OneItemMax": 20000,
+        "WaterSettingList": [
+          {
+            "HandicapId": 1,
+            "MarketTypeId": 13102,
+            "MarketTypeName": "",
+            "ReturnWaterRate": 0.85,
+            "ReturnWaterRateLimit": 0
+          },
+          {
+            "HandicapId": 2,
+            "MarketTypeId": 13102,
+            "MarketTypeName": "",
+            "ReturnWaterRate": 2.85,
+            "ReturnWaterRateLimit": 0
+          },
+          {
+            "HandicapId": 3,
+            "MarketTypeId": 13102,
+            "MarketTypeName": "",
+            "ReturnWaterRate": 3.85,
+            "ReturnWaterRateLimit": 0
+          },
+          {
+            "HandicapId": 4,
+            "MarketTypeId": 13102,
+            "MarketTypeName": "",
+            "ReturnWaterRate": 0.87,
+            "ReturnWaterRateLimit": 0
+          },
+          {
+            "HandicapId": 5,
+            "MarketTypeId": 13102,
+            "MarketTypeName": "",
+            "ReturnWaterRate": 2.87,
+            "ReturnWaterRateLimit": 0
+          },
+          {
+            "HandicapId": 6,
+            "MarketTypeId": 13102,
+            "MarketTypeName": "",
+            "ReturnWaterRate": 3.87,
+            "ReturnWaterRateLimit": 0
+          },
+          {
+            "HandicapId": 7,
+            "MarketTypeId": 13102,
+            "MarketTypeName": "",
+            "ReturnWaterRate": 0.86,
+            "ReturnWaterRateLimit": 0
+          },
+          {
+            "HandicapId": 8,
+            "MarketTypeId": 13102,
+            "MarketTypeName": "",
+            "ReturnWaterRate": 2.86,
+            "ReturnWaterRateLimit": 0
+          },
+          {
+            "HandicapId": 9,
+            "MarketTypeId": 13102,
+            "MarketTypeName": "",
+            "ReturnWaterRate": 3.86,
+            "ReturnWaterRateLimit": 0
+          }
+        ],
+        "WaterRowSpanCount": 0
+      },
+      {
+        "MarketTypeId": 13103,
+        "MarketTypeName": "6点",
+        "MarketTypeSubName": "",
+        "OneBetMin": 2,
+        "OneBetMax": 2000,
+        "OneItemMax": 20000,
+        "WaterSettingList": [
+          {
+            "HandicapId": 1,
+            "MarketTypeId": 13103,
+            "MarketTypeName": "",
+            "ReturnWaterRate": 0.85,
+            "ReturnWaterRateLimit": 0
+          },
+          {
+            "HandicapId": 2,
+            "MarketTypeId": 13103,
+            "MarketTypeName": "",
+            "ReturnWaterRate": 2.85,
+            "ReturnWaterRateLimit": 0
+          },
+          {
+            "HandicapId": 3,
+            "MarketTypeId": 13103,
+            "MarketTypeName": "",
+            "ReturnWaterRate": 3.85,
+            "ReturnWaterRateLimit": 0
+          },
+          {
+            "HandicapId": 4,
+            "MarketTypeId": 13103,
+            "MarketTypeName": "",
+            "ReturnWaterRate": 0.87,
+            "ReturnWaterRateLimit": 0
+          },
+          {
+            "HandicapId": 5,
+            "MarketTypeId": 13103,
+            "MarketTypeName": "",
+            "ReturnWaterRate": 2.87,
+            "ReturnWaterRateLimit": 0
+          },
+          {
+            "HandicapId": 6,
+            "MarketTypeId": 13103,
+            "MarketTypeName": "",
+            "ReturnWaterRate": 3.87,
+            "ReturnWaterRateLimit": 0
+          },
+          {
+            "HandicapId": 7,
+            "MarketTypeId": 13103,
+            "MarketTypeName": "",
+            "ReturnWaterRate": 0.86,
+            "ReturnWaterRateLimit": 0
+          },
+          {
+            "HandicapId": 8,
+            "MarketTypeId": 13103,
+            "MarketTypeName": "",
+            "ReturnWaterRate": 2.86,
+            "ReturnWaterRateLimit": 0
+          },
+          {
+            "HandicapId": 9,
+            "MarketTypeId": 13103,
+            "MarketTypeName": "",
+            "ReturnWaterRate": 3.86,
+            "ReturnWaterRateLimit": 0
+          }
+        ],
+        "WaterRowSpanCount": 0
+      },
+      {
+        "MarketTypeId": 13104,
+        "MarketTypeName": "7点",
+        "MarketTypeSubName": "",
+        "OneBetMin": 2,
+        "OneBetMax": 2000,
+        "OneItemMax": 20000,
+        "WaterSettingList": [
+          {
+            "HandicapId": 1,
+            "MarketTypeId": 13104,
+            "MarketTypeName": "",
+            "ReturnWaterRate": 0.85,
+            "ReturnWaterRateLimit": 0
+          },
+          {
+            "HandicapId": 2,
+            "MarketTypeId": 13104,
+            "MarketTypeName": "",
+            "ReturnWaterRate": 2.85,
+            "ReturnWaterRateLimit": 0
+          },
+          {
+            "HandicapId": 3,
+            "MarketTypeId": 13104,
+            "MarketTypeName": "",
+            "ReturnWaterRate": 3.85,
+            "ReturnWaterRateLimit": 0
+          },
+          {
+            "HandicapId": 4,
+            "MarketTypeId": 13104,
+            "MarketTypeName": "",
+            "ReturnWaterRate": 0.87,
+            "ReturnWaterRateLimit": 0
+          },
+          {
+            "HandicapId": 5,
+            "MarketTypeId": 13104,
+            "MarketTypeName": "",
+            "ReturnWaterRate": 2.87,
+            "ReturnWaterRateLimit": 0
+          },
+          {
+            "HandicapId": 6,
+            "MarketTypeId": 13104,
+            "MarketTypeName": "",
+            "ReturnWaterRate": 3.87,
+            "ReturnWaterRateLimit": 0
+          },
+          {
+            "HandicapId": 7,
+            "MarketTypeId": 13104,
+            "MarketTypeName": "",
+            "ReturnWaterRate": 0.86,
+            "ReturnWaterRateLimit": 0
+          },
+          {
+            "HandicapId": 8,
+            "MarketTypeId": 13104,
+            "MarketTypeName": "",
+            "ReturnWaterRate": 2.86,
+            "ReturnWaterRateLimit": 0
+          },
+          {
+            "HandicapId": 9,
+            "MarketTypeId": 13104,
+            "MarketTypeName": "",
+            "ReturnWaterRate": 3.86,
+            "ReturnWaterRateLimit": 0
+          }
+        ],
+        "WaterRowSpanCount": 0
+      },
+      {
+        "MarketTypeId": 13105,
+        "MarketTypeName": "8点",
+        "MarketTypeSubName": "",
+        "OneBetMin": 2,
+        "OneBetMax": 2000,
+        "OneItemMax": 20000,
+        "WaterSettingList": [
+          {
+            "HandicapId": 1,
+            "MarketTypeId": 13105,
+            "MarketTypeName": "",
+            "ReturnWaterRate": 0.85,
+            "ReturnWaterRateLimit": 0
+          },
+          {
+            "HandicapId": 2,
+            "MarketTypeId": 13105,
+            "MarketTypeName": "",
+            "ReturnWaterRate": 2.85,
+            "ReturnWaterRateLimit": 0
+          },
+          {
+            "HandicapId": 3,
+            "MarketTypeId": 13105,
+            "MarketTypeName": "",
+            "ReturnWaterRate": 3.85,
+            "ReturnWaterRateLimit": 0
+          },
+          {
+            "HandicapId": 4,
+            "MarketTypeId": 13105,
+            "MarketTypeName": "",
+            "ReturnWaterRate": 0.87,
+            "ReturnWaterRateLimit": 0
+          },
+          {
+            "HandicapId": 5,
+            "MarketTypeId": 13105,
+            "MarketTypeName": "",
+            "ReturnWaterRate": 2.87,
+            "ReturnWaterRateLimit": 0
+          },
+          {
+            "HandicapId": 6,
+            "MarketTypeId": 13105,
+            "MarketTypeName": "",
+            "ReturnWaterRate": 3.87,
+            "ReturnWaterRateLimit": 0
+          },
+          {
+            "HandicapId": 7,
+            "MarketTypeId": 13105,
+            "MarketTypeName": "",
+            "ReturnWaterRate": 0.86,
+            "ReturnWaterRateLimit": 0
+          },
+          {
+            "HandicapId": 8,
+            "MarketTypeId": 13105,
+            "MarketTypeName": "",
+            "ReturnWaterRate": 2.86,
+            "ReturnWaterRateLimit": 0
+          },
+          {
+            "HandicapId": 9,
+            "MarketTypeId": 13105,
+            "MarketTypeName": "",
+            "ReturnWaterRate": 3.86,
+            "ReturnWaterRateLimit": 0
+          }
+        ],
+        "WaterRowSpanCount": 0
+      },
+      {
+        "MarketTypeId": 13106,
+        "MarketTypeName": "9点",
+        "MarketTypeSubName": "",
+        "OneBetMin": 2,
+        "OneBetMax": 2000,
+        "OneItemMax": 20000,
+        "WaterSettingList": [
+          {
+            "HandicapId": 1,
+            "MarketTypeId": 13106,
+            "MarketTypeName": "",
+            "ReturnWaterRate": 0.85,
+            "ReturnWaterRateLimit": 0
+          },
+          {
+            "HandicapId": 2,
+            "MarketTypeId": 13106,
+            "MarketTypeName": "",
+            "ReturnWaterRate": 2.85,
+            "ReturnWaterRateLimit": 0
+          },
+          {
+            "HandicapId": 3,
+            "MarketTypeId": 13106,
+            "MarketTypeName": "",
+            "ReturnWaterRate": 3.85,
+            "ReturnWaterRateLimit": 0
+          },
+          {
+            "HandicapId": 4,
+            "MarketTypeId": 13106,
+            "MarketTypeName": "",
+            "ReturnWaterRate": 0.87,
+            "ReturnWaterRateLimit": 0
+          },
+          {
+            "HandicapId": 5,
+            "MarketTypeId": 13106,
+            "MarketTypeName": "",
+            "ReturnWaterRate": 2.87,
+            "ReturnWaterRateLimit": 0
+          },
+          {
+            "HandicapId": 6,
+            "MarketTypeId": 13106,
+            "MarketTypeName": "",
+            "ReturnWaterRate": 3.87,
+            "ReturnWaterRateLimit": 0
+          },
+          {
+            "HandicapId": 7,
+            "MarketTypeId": 13106,
+            "MarketTypeName": "",
+            "ReturnWaterRate": 0.86,
+            "ReturnWaterRateLimit": 0
+          },
+          {
+            "HandicapId": 8,
+            "MarketTypeId": 13106,
+            "MarketTypeName": "",
+            "ReturnWaterRate": 2.86,
+            "ReturnWaterRateLimit": 0
+          },
+          {
+            "HandicapId": 9,
+            "MarketTypeId": 13106,
+            "MarketTypeName": "",
+            "ReturnWaterRate": 3.86,
+            "ReturnWaterRateLimit": 0
+          }
+        ],
+        "WaterRowSpanCount": 0
+      },
+      {
+        "MarketTypeId": 13107,
+        "MarketTypeName": "10点",
+        "MarketTypeSubName": "",
+        "OneBetMin": 2,
+        "OneBetMax": 2000,
+        "OneItemMax": 20000,
+        "WaterSettingList": [
+          {
+            "HandicapId": 1,
+            "MarketTypeId": 13107,
+            "MarketTypeName": "",
+            "ReturnWaterRate": 0.85,
+            "ReturnWaterRateLimit": 0
+          },
+          {
+            "HandicapId": 2,
+            "MarketTypeId": 13107,
+            "MarketTypeName": "",
+            "ReturnWaterRate": 2.85,
+            "ReturnWaterRateLimit": 0
+          },
+          {
+            "HandicapId": 3,
+            "MarketTypeId": 13107,
+            "MarketTypeName": "",
+            "ReturnWaterRate": 3.85,
+            "ReturnWaterRateLimit": 0
+          },
+          {
+            "HandicapId": 4,
+            "MarketTypeId": 13107,
+            "MarketTypeName": "",
+            "ReturnWaterRate": 0.87,
+            "ReturnWaterRateLimit": 0
+          },
+          {
+            "HandicapId": 5,
+            "MarketTypeId": 13107,
+            "MarketTypeName": "",
+            "ReturnWaterRate": 2.87,
+            "ReturnWaterRateLimit": 0
+          },
+          {
+            "HandicapId": 6,
+            "MarketTypeId": 13107,
+            "MarketTypeName": "",
+            "ReturnWaterRate": 3.87,
+            "ReturnWaterRateLimit": 0
+          },
+          {
+            "HandicapId": 7,
+            "MarketTypeId": 13107,
+            "MarketTypeName": "",
+            "ReturnWaterRate": 0.86,
+            "ReturnWaterRateLimit": 0
+          },
+          {
+            "HandicapId": 8,
+            "MarketTypeId": 13107,
+            "MarketTypeName": "",
+            "ReturnWaterRate": 2.86,
+            "ReturnWaterRateLimit": 0
+          },
+          {
+            "HandicapId": 9,
+            "MarketTypeId": 13107,
+            "MarketTypeName": "",
+            "ReturnWaterRate": 3.86,
+            "ReturnWaterRateLimit": 0
+          }
+        ],
+        "WaterRowSpanCount": 0
+      },
+      {
+        "MarketTypeId": 13108,
+        "MarketTypeName": "11点",
+        "MarketTypeSubName": "",
+        "OneBetMin": 2,
+        "OneBetMax": 2000,
+        "OneItemMax": 20000,
+        "WaterSettingList": [
+          {
+            "HandicapId": 1,
+            "MarketTypeId": 13108,
+            "MarketTypeName": "",
+            "ReturnWaterRate": 0.85,
+            "ReturnWaterRateLimit": 0
+          },
+          {
+            "HandicapId": 2,
+            "MarketTypeId": 13108,
+            "MarketTypeName": "",
+            "ReturnWaterRate": 2.85,
+            "ReturnWaterRateLimit": 0
+          },
+          {
+            "HandicapId": 3,
+            "MarketTypeId": 13108,
+            "MarketTypeName": "",
+            "ReturnWaterRate": 3.85,
+            "ReturnWaterRateLimit": 0
+          },
+          {
+            "HandicapId": 4,
+            "MarketTypeId": 13108,
+            "MarketTypeName": "",
+            "ReturnWaterRate": 0.87,
+            "ReturnWaterRateLimit": 0
+          },
+          {
+            "HandicapId": 5,
+            "MarketTypeId": 13108,
+            "MarketTypeName": "",
+            "ReturnWaterRate": 2.87,
+            "ReturnWaterRateLimit": 0
+          },
+          {
+            "HandicapId": 6,
+            "MarketTypeId": 13108,
+            "MarketTypeName": "",
+            "ReturnWaterRate": 3.87,
+            "ReturnWaterRateLimit": 0
+          },
+          {
+            "HandicapId": 7,
+            "MarketTypeId": 13108,
+            "MarketTypeName": "",
+            "ReturnWaterRate": 0.86,
+            "ReturnWaterRateLimit": 0
+          },
+          {
+            "HandicapId": 8,
+            "MarketTypeId": 13108,
+            "MarketTypeName": "",
+            "ReturnWaterRate": 2.86,
+            "ReturnWaterRateLimit": 0
+          },
+          {
+            "HandicapId": 9,
+            "MarketTypeId": 13108,
+            "MarketTypeName": "",
+            "ReturnWaterRate": 3.86,
+            "ReturnWaterRateLimit": 0
+          }
+        ],
+        "WaterRowSpanCount": 0
+      },
+      {
+        "MarketTypeId": 13109,
+        "MarketTypeName": "12点",
+        "MarketTypeSubName": "",
+        "OneBetMin": 2,
+        "OneBetMax": 2000,
+        "OneItemMax": 20000,
+        "WaterSettingList": [
+          {
+            "HandicapId": 1,
+            "MarketTypeId": 13109,
+            "MarketTypeName": "",
+            "ReturnWaterRate": 0.85,
+            "ReturnWaterRateLimit": 0
+          },
+          {
+            "HandicapId": 2,
+            "MarketTypeId": 13109,
+            "MarketTypeName": "",
+            "ReturnWaterRate": 2.85,
+            "ReturnWaterRateLimit": 0
+          },
+          {
+            "HandicapId": 3,
+            "MarketTypeId": 13109,
+            "MarketTypeName": "",
+            "ReturnWaterRate": 3.85,
+            "ReturnWaterRateLimit": 0
+          },
+          {
+            "HandicapId": 4,
+            "MarketTypeId": 13109,
+            "MarketTypeName": "",
+            "ReturnWaterRate": 0.87,
+            "ReturnWaterRateLimit": 0
+          },
+          {
+            "HandicapId": 5,
+            "MarketTypeId": 13109,
+            "MarketTypeName": "",
+            "ReturnWaterRate": 2.87,
+            "ReturnWaterRateLimit": 0
+          },
+          {
+            "HandicapId": 6,
+            "MarketTypeId": 13109,
+            "MarketTypeName": "",
+            "ReturnWaterRate": 3.87,
+            "ReturnWaterRateLimit": 0
+          },
+          {
+            "HandicapId": 7,
+            "MarketTypeId": 13109,
+            "MarketTypeName": "",
+            "ReturnWaterRate": 0.86,
+            "ReturnWaterRateLimit": 0
+          },
+          {
+            "HandicapId": 8,
+            "MarketTypeId": 13109,
+            "MarketTypeName": "",
+            "ReturnWaterRate": 2.86,
+            "ReturnWaterRateLimit": 0
+          },
+          {
+            "HandicapId": 9,
+            "MarketTypeId": 13109,
+            "MarketTypeName": "",
+            "ReturnWaterRate": 3.86,
+            "ReturnWaterRateLimit": 0
+          }
+        ],
+        "WaterRowSpanCount": 0
+      },
+      {
+        "MarketTypeId": 13110,
+        "MarketTypeName": "13点",
+        "MarketTypeSubName": "",
+        "OneBetMin": 2,
+        "OneBetMax": 2000,
+        "OneItemMax": 20000,
+        "WaterSettingList": [
+          {
+            "HandicapId": 1,
+            "MarketTypeId": 13110,
+            "MarketTypeName": "",
+            "ReturnWaterRate": 0.85,
+            "ReturnWaterRateLimit": 0
+          },
+          {
+            "HandicapId": 2,
+            "MarketTypeId": 13110,
+            "MarketTypeName": "",
+            "ReturnWaterRate": 2.85,
+            "ReturnWaterRateLimit": 0
+          },
+          {
+            "HandicapId": 3,
+            "MarketTypeId": 13110,
+            "MarketTypeName": "",
+            "ReturnWaterRate": 3.85,
+            "ReturnWaterRateLimit": 0
+          },
+          {
+            "HandicapId": 4,
+            "MarketTypeId": 13110,
+            "MarketTypeName": "",
+            "ReturnWaterRate": 0.87,
+            "ReturnWaterRateLimit": 0
+          },
+          {
+            "HandicapId": 5,
+            "MarketTypeId": 13110,
+            "MarketTypeName": "",
+            "ReturnWaterRate": 2.87,
+            "ReturnWaterRateLimit": 0
+          },
+          {
+            "HandicapId": 6,
+            "MarketTypeId": 13110,
+            "MarketTypeName": "",
+            "ReturnWaterRate": 3.87,
+            "ReturnWaterRateLimit": 0
+          },
+          {
+            "HandicapId": 7,
+            "MarketTypeId": 13110,
+            "MarketTypeName": "",
+            "ReturnWaterRate": 0.86,
+            "ReturnWaterRateLimit": 0
+          },
+          {
+            "HandicapId": 8,
+            "MarketTypeId": 13110,
+            "MarketTypeName": "",
+            "ReturnWaterRate": 2.86,
+            "ReturnWaterRateLimit": 0
+          },
+          {
+            "HandicapId": 9,
+            "MarketTypeId": 13110,
+            "MarketTypeName": "",
+            "ReturnWaterRate": 3.86,
+            "ReturnWaterRateLimit": 0
+          }
+        ],
+        "WaterRowSpanCount": 0
+      },
+      {
+        "MarketTypeId": 13111,
+        "MarketTypeName": "14点",
+        "MarketTypeSubName": "",
+        "OneBetMin": 2,
+        "OneBetMax": 2000,
+        "OneItemMax": 20000,
+        "WaterSettingList": [
+          {
+            "HandicapId": 1,
+            "MarketTypeId": 13111,
+            "MarketTypeName": "",
+            "ReturnWaterRate": 0.85,
+            "ReturnWaterRateLimit": 0
+          },
+          {
+            "HandicapId": 2,
+            "MarketTypeId": 13111,
+            "MarketTypeName": "",
+            "ReturnWaterRate": 2.85,
+            "ReturnWaterRateLimit": 0
+          },
+          {
+            "HandicapId": 3,
+            "MarketTypeId": 13111,
+            "MarketTypeName": "",
+            "ReturnWaterRate": 3.85,
+            "ReturnWaterRateLimit": 0
+          },
+          {
+            "HandicapId": 4,
+            "MarketTypeId": 13111,
+            "MarketTypeName": "",
+            "ReturnWaterRate": 0.87,
+            "ReturnWaterRateLimit": 0
+          },
+          {
+            "HandicapId": 5,
+            "MarketTypeId": 13111,
+            "MarketTypeName": "",
+            "ReturnWaterRate": 2.87,
+            "ReturnWaterRateLimit": 0
+          },
+          {
+            "HandicapId": 6,
+            "MarketTypeId": 13111,
+            "MarketTypeName": "",
+            "ReturnWaterRate": 3.87,
+            "ReturnWaterRateLimit": 0
+          },
+          {
+            "HandicapId": 7,
+            "MarketTypeId": 13111,
+            "MarketTypeName": "",
+            "ReturnWaterRate": 0.86,
+            "ReturnWaterRateLimit": 0
+          },
+          {
+            "HandicapId": 8,
+            "MarketTypeId": 13111,
+            "MarketTypeName": "",
+            "ReturnWaterRate": 2.86,
+            "ReturnWaterRateLimit": 0
+          },
+          {
+            "HandicapId": 9,
+            "MarketTypeId": 13111,
+            "MarketTypeName": "",
+            "ReturnWaterRate": 3.86,
+            "ReturnWaterRateLimit": 0
+          }
+        ],
+        "WaterRowSpanCount": 0
+      },
+      {
+        "MarketTypeId": 13112,
+        "MarketTypeName": "15点",
+        "MarketTypeSubName": "",
+        "OneBetMin": 2,
+        "OneBetMax": 2000,
+        "OneItemMax": 20000,
+        "WaterSettingList": [
+          {
+            "HandicapId": 1,
+            "MarketTypeId": 13112,
+            "MarketTypeName": "",
+            "ReturnWaterRate": 0.85,
+            "ReturnWaterRateLimit": 0
+          },
+          {
+            "HandicapId": 2,
+            "MarketTypeId": 13112,
+            "MarketTypeName": "",
+            "ReturnWaterRate": 2.85,
+            "ReturnWaterRateLimit": 0
+          },
+          {
+            "HandicapId": 3,
+            "MarketTypeId": 13112,
+            "MarketTypeName": "",
+            "ReturnWaterRate": 3.85,
+            "ReturnWaterRateLimit": 0
+          },
+          {
+            "HandicapId": 4,
+            "MarketTypeId": 13112,
+            "MarketTypeName": "",
+            "ReturnWaterRate": 0.87,
+            "ReturnWaterRateLimit": 0
+          },
+          {
+            "HandicapId": 5,
+            "MarketTypeId": 13112,
+            "MarketTypeName": "",
+            "ReturnWaterRate": 2.87,
+            "ReturnWaterRateLimit": 0
+          },
+          {
+            "HandicapId": 6,
+            "MarketTypeId": 13112,
+            "MarketTypeName": "",
+            "ReturnWaterRate": 3.87,
+            "ReturnWaterRateLimit": 0
+          },
+          {
+            "HandicapId": 7,
+            "MarketTypeId": 13112,
+            "MarketTypeName": "",
+            "ReturnWaterRate": 0.86,
+            "ReturnWaterRateLimit": 0
+          },
+          {
+            "HandicapId": 8,
+            "MarketTypeId": 13112,
+            "MarketTypeName": "",
+            "ReturnWaterRate": 2.86,
+            "ReturnWaterRateLimit": 0
+          },
+          {
+            "HandicapId": 9,
+            "MarketTypeId": 13112,
+            "MarketTypeName": "",
+            "ReturnWaterRate": 3.86,
+            "ReturnWaterRateLimit": 0
+          }
+        ],
+        "WaterRowSpanCount": 0
+      },
+      {
+        "MarketTypeId": 13113,
+        "MarketTypeName": "16点",
+        "MarketTypeSubName": "",
+        "OneBetMin": 2,
+        "OneBetMax": 2000,
+        "OneItemMax": 20000,
+        "WaterSettingList": [
+          {
+            "HandicapId": 1,
+            "MarketTypeId": 13113,
+            "MarketTypeName": "",
+            "ReturnWaterRate": 0.85,
+            "ReturnWaterRateLimit": 0
+          },
+          {
+            "HandicapId": 2,
+            "MarketTypeId": 13113,
+            "MarketTypeName": "",
+            "ReturnWaterRate": 2.85,
+            "ReturnWaterRateLimit": 0
+          },
+          {
+            "HandicapId": 3,
+            "MarketTypeId": 13113,
+            "MarketTypeName": "",
+            "ReturnWaterRate": 3.85,
+            "ReturnWaterRateLimit": 0
+          },
+          {
+            "HandicapId": 4,
+            "MarketTypeId": 13113,
+            "MarketTypeName": "",
+            "ReturnWaterRate": 0.87,
+            "ReturnWaterRateLimit": 0
+          },
+          {
+            "HandicapId": 5,
+            "MarketTypeId": 13113,
+            "MarketTypeName": "",
+            "ReturnWaterRate": 2.87,
+            "ReturnWaterRateLimit": 0
+          },
+          {
+            "HandicapId": 6,
+            "MarketTypeId": 13113,
+            "MarketTypeName": "",
+            "ReturnWaterRate": 3.87,
+            "ReturnWaterRateLimit": 0
+          },
+          {
+            "HandicapId": 7,
+            "MarketTypeId": 13113,
+            "MarketTypeName": "",
+            "ReturnWaterRate": 0.86,
+            "ReturnWaterRateLimit": 0
+          },
+          {
+            "HandicapId": 8,
+            "MarketTypeId": 13113,
+            "MarketTypeName": "",
+            "ReturnWaterRate": 2.86,
+            "ReturnWaterRateLimit": 0
+          },
+          {
+            "HandicapId": 9,
+            "MarketTypeId": 13113,
+            "MarketTypeName": "",
+            "ReturnWaterRate": 3.86,
+            "ReturnWaterRateLimit": 0
+          }
+        ],
+        "WaterRowSpanCount": 0
+      },
+      {
+        "MarketTypeId": 13114,
+        "MarketTypeName": "17点",
+        "MarketTypeSubName": "",
+        "OneBetMin": 2,
+        "OneBetMax": 2000,
+        "OneItemMax": 20000,
+        "WaterSettingList": [
+          {
+            "HandicapId": 1,
+            "MarketTypeId": 13114,
+            "MarketTypeName": "",
+            "ReturnWaterRate": 0.85,
+            "ReturnWaterRateLimit": 0
+          },
+          {
+            "HandicapId": 2,
+            "MarketTypeId": 13114,
+            "MarketTypeName": "",
+            "ReturnWaterRate": 2.85,
+            "ReturnWaterRateLimit": 0
+          },
+          {
+            "HandicapId": 3,
+            "MarketTypeId": 13114,
+            "MarketTypeName": "",
+            "ReturnWaterRate": 3.85,
+            "ReturnWaterRateLimit": 0
+          },
+          {
+            "HandicapId": 4,
+            "MarketTypeId": 13114,
+            "MarketTypeName": "",
+            "ReturnWaterRate": 0.87,
+            "ReturnWaterRateLimit": 0
+          },
+          {
+            "HandicapId": 5,
+            "MarketTypeId": 13114,
+            "MarketTypeName": "",
+            "ReturnWaterRate": 2.87,
+            "ReturnWaterRateLimit": 0
+          },
+          {
+            "HandicapId": 6,
+            "MarketTypeId": 13114,
+            "MarketTypeName": "",
+            "ReturnWaterRate": 3.87,
+            "ReturnWaterRateLimit": 0
+          },
+          {
+            "HandicapId": 7,
+            "MarketTypeId": 13114,
+            "MarketTypeName": "",
+            "ReturnWaterRate": 0.86,
+            "ReturnWaterRateLimit": 0
+          },
+          {
+            "HandicapId": 8,
+            "MarketTypeId": 13114,
+            "MarketTypeName": "",
+            "ReturnWaterRate": 2.86,
+            "ReturnWaterRateLimit": 0
+          },
+          {
+            "HandicapId": 9,
+            "MarketTypeId": 13114,
+            "MarketTypeName": "",
+            "ReturnWaterRate": 3.86,
+            "ReturnWaterRateLimit": 0
+          }
+        ],
+        "WaterRowSpanCount": 0
+      },
+      {
+        "MarketTypeId": 13115,
+        "MarketTypeName": "三军1/鱼",
+        "MarketTypeSubName": "",
+        "OneBetMin": 2,
+        "OneBetMax": 20000,
+        "OneItemMax": 100000,
+        "WaterSettingList": [
+          {
+            "HandicapId": 1,
+            "MarketTypeId": 13115,
+            "MarketTypeName": "",
+            "ReturnWaterRate": 0.85,
+            "ReturnWaterRateLimit": 0
+          },
+          {
+            "HandicapId": 2,
+            "MarketTypeId": 13115,
+            "MarketTypeName": "",
+            "ReturnWaterRate": 2.85,
+            "ReturnWaterRateLimit": 0
+          },
+          {
+            "HandicapId": 3,
+            "MarketTypeId": 13115,
+            "MarketTypeName": "",
+            "ReturnWaterRate": 3.85,
+            "ReturnWaterRateLimit": 0
+          },
+          {
+            "HandicapId": 4,
+            "MarketTypeId": 13115,
+            "MarketTypeName": "",
+            "ReturnWaterRate": 0.87,
+            "ReturnWaterRateLimit": 0
+          },
+          {
+            "HandicapId": 5,
+            "MarketTypeId": 13115,
+            "MarketTypeName": "",
+            "ReturnWaterRate": 2.87,
+            "ReturnWaterRateLimit": 0
+          },
+          {
+            "HandicapId": 6,
+            "MarketTypeId": 13115,
+            "MarketTypeName": "",
+            "ReturnWaterRate": 3.87,
+            "ReturnWaterRateLimit": 0
+          },
+          {
+            "HandicapId": 7,
+            "MarketTypeId": 13115,
+            "MarketTypeName": "",
+            "ReturnWaterRate": 0.86,
+            "ReturnWaterRateLimit": 0
+          },
+          {
+            "HandicapId": 8,
+            "MarketTypeId": 13115,
+            "MarketTypeName": "",
+            "ReturnWaterRate": 2.86,
+            "ReturnWaterRateLimit": 0
+          },
+          {
+            "HandicapId": 9,
+            "MarketTypeId": 13115,
+            "MarketTypeName": "",
+            "ReturnWaterRate": 3.86,
+            "ReturnWaterRateLimit": 0
+          }
+        ],
+        "WaterRowSpanCount": 0
+      },
+      {
+        "MarketTypeId": 13116,
+        "MarketTypeName": "三军2/虾",
+        "MarketTypeSubName": "",
+        "OneBetMin": 2,
+        "OneBetMax": 20000,
+        "OneItemMax": 100000,
+        "WaterSettingList": [
+          {
+            "HandicapId": 1,
+            "MarketTypeId": 13116,
+            "MarketTypeName": "",
+            "ReturnWaterRate": 0.85,
+            "ReturnWaterRateLimit": 0
+          },
+          {
+            "HandicapId": 2,
+            "MarketTypeId": 13116,
+            "MarketTypeName": "",
+            "ReturnWaterRate": 2.85,
+            "ReturnWaterRateLimit": 0
+          },
+          {
+            "HandicapId": 3,
+            "MarketTypeId": 13116,
+            "MarketTypeName": "",
+            "ReturnWaterRate": 3.85,
+            "ReturnWaterRateLimit": 0
+          },
+          {
+            "HandicapId": 4,
+            "MarketTypeId": 13116,
+            "MarketTypeName": "",
+            "ReturnWaterRate": 0.87,
+            "ReturnWaterRateLimit": 0
+          },
+          {
+            "HandicapId": 5,
+            "MarketTypeId": 13116,
+            "MarketTypeName": "",
+            "ReturnWaterRate": 2.87,
+            "ReturnWaterRateLimit": 0
+          },
+          {
+            "HandicapId": 6,
+            "MarketTypeId": 13116,
+            "MarketTypeName": "",
+            "ReturnWaterRate": 3.87,
+            "ReturnWaterRateLimit": 0
+          },
+          {
+            "HandicapId": 7,
+            "MarketTypeId": 13116,
+            "MarketTypeName": "",
+            "ReturnWaterRate": 0.86,
+            "ReturnWaterRateLimit": 0
+          },
+          {
+            "HandicapId": 8,
+            "MarketTypeId": 13116,
+            "MarketTypeName": "",
+            "ReturnWaterRate": 2.86,
+            "ReturnWaterRateLimit": 0
+          },
+          {
+            "HandicapId": 9,
+            "MarketTypeId": 13116,
+            "MarketTypeName": "",
+            "ReturnWaterRate": 3.86,
+            "ReturnWaterRateLimit": 0
+          }
+        ],
+        "WaterRowSpanCount": 0
+      },
+      {
+        "MarketTypeId": 13117,
+        "MarketTypeName": "三军3/葫芦",
+        "MarketTypeSubName": "",
+        "OneBetMin": 2,
+        "OneBetMax": 20000,
+        "OneItemMax": 100000,
+        "WaterSettingList": [
+          {
+            "HandicapId": 1,
+            "MarketTypeId": 13117,
+            "MarketTypeName": "",
+            "ReturnWaterRate": 0.85,
+            "ReturnWaterRateLimit": 0
+          },
+          {
+            "HandicapId": 2,
+            "MarketTypeId": 13117,
+            "MarketTypeName": "",
+            "ReturnWaterRate": 2.85,
+            "ReturnWaterRateLimit": 0
+          },
+          {
+            "HandicapId": 3,
+            "MarketTypeId": 13117,
+            "MarketTypeName": "",
+            "ReturnWaterRate": 3.85,
+            "ReturnWaterRateLimit": 0
+          },
+          {
+            "HandicapId": 4,
+            "MarketTypeId": 13117,
+            "MarketTypeName": "",
+            "ReturnWaterRate": 0.87,
+            "ReturnWaterRateLimit": 0
+          },
+          {
+            "HandicapId": 5,
+            "MarketTypeId": 13117,
+            "MarketTypeName": "",
+            "ReturnWaterRate": 2.87,
+            "ReturnWaterRateLimit": 0
+          },
+          {
+            "HandicapId": 6,
+            "MarketTypeId": 13117,
+            "MarketTypeName": "",
+            "ReturnWaterRate": 3.87,
+            "ReturnWaterRateLimit": 0
+          },
+          {
+            "HandicapId": 7,
+            "MarketTypeId": 13117,
+            "MarketTypeName": "",
+            "ReturnWaterRate": 0.86,
+            "ReturnWaterRateLimit": 0
+          },
+          {
+            "HandicapId": 8,
+            "MarketTypeId": 13117,
+            "MarketTypeName": "",
+            "ReturnWaterRate": 2.86,
+            "ReturnWaterRateLimit": 0
+          },
+          {
+            "HandicapId": 9,
+            "MarketTypeId": 13117,
+            "MarketTypeName": "",
+            "ReturnWaterRate": 3.86,
+            "ReturnWaterRateLimit": 0
+          }
+        ],
+        "WaterRowSpanCount": 0
+      },
+      {
+        "MarketTypeId": 13118,
+        "MarketTypeName": "三军4/金钱",
+        "MarketTypeSubName": "",
+        "OneBetMin": 2,
+        "OneBetMax": 20000,
+        "OneItemMax": 100000,
+        "WaterSettingList": [
+          {
+            "HandicapId": 1,
+            "MarketTypeId": 13118,
+            "MarketTypeName": "",
+            "ReturnWaterRate": 0.85,
+            "ReturnWaterRateLimit": 0
+          },
+          {
+            "HandicapId": 2,
+            "MarketTypeId": 13118,
+            "MarketTypeName": "",
+            "ReturnWaterRate": 2.85,
+            "ReturnWaterRateLimit": 0
+          },
+          {
+            "HandicapId": 3,
+            "MarketTypeId": 13118,
+            "MarketTypeName": "",
+            "ReturnWaterRate": 3.85,
+            "ReturnWaterRateLimit": 0
+          },
+          {
+            "HandicapId": 4,
+            "MarketTypeId": 13118,
+            "MarketTypeName": "",
+            "ReturnWaterRate": 0.87,
+            "ReturnWaterRateLimit": 0
+          },
+          {
+            "HandicapId": 5,
+            "MarketTypeId": 13118,
+            "MarketTypeName": "",
+            "ReturnWaterRate": 2.87,
+            "ReturnWaterRateLimit": 0
+          },
+          {
+            "HandicapId": 6,
+            "MarketTypeId": 13118,
+            "MarketTypeName": "",
+            "ReturnWaterRate": 3.87,
+            "ReturnWaterRateLimit": 0
+          },
+          {
+            "HandicapId": 7,
+            "MarketTypeId": 13118,
+            "MarketTypeName": "",
+            "ReturnWaterRate": 0.86,
+            "ReturnWaterRateLimit": 0
+          },
+          {
+            "HandicapId": 8,
+            "MarketTypeId": 13118,
+            "MarketTypeName": "",
+            "ReturnWaterRate": 2.86,
+            "ReturnWaterRateLimit": 0
+          },
+          {
+            "HandicapId": 9,
+            "MarketTypeId": 13118,
+            "MarketTypeName": "",
+            "ReturnWaterRate": 3.86,
+            "ReturnWaterRateLimit": 0
+          }
+        ],
+        "WaterRowSpanCount": 0
+      },
+      {
+        "MarketTypeId": 13119,
+        "MarketTypeName": "三军5/蟹",
+        "MarketTypeSubName": "",
+        "OneBetMin": 2,
+        "OneBetMax": 20000,
+        "OneItemMax": 100000,
+        "WaterSettingList": [
+          {
+            "HandicapId": 1,
+            "MarketTypeId": 13119,
+            "MarketTypeName": "",
+            "ReturnWaterRate": 0.85,
+            "ReturnWaterRateLimit": 0
+          },
+          {
+            "HandicapId": 2,
+            "MarketTypeId": 13119,
+            "MarketTypeName": "",
+            "ReturnWaterRate": 2.85,
+            "ReturnWaterRateLimit": 0
+          },
+          {
+            "HandicapId": 3,
+            "MarketTypeId": 13119,
+            "MarketTypeName": "",
+            "ReturnWaterRate": 3.85,
+            "ReturnWaterRateLimit": 0
+          },
+          {
+            "HandicapId": 4,
+            "MarketTypeId": 13119,
+            "MarketTypeName": "",
+            "ReturnWaterRate": 0.87,
+            "ReturnWaterRateLimit": 0
+          },
+          {
+            "HandicapId": 5,
+            "MarketTypeId": 13119,
+            "MarketTypeName": "",
+            "ReturnWaterRate": 2.87,
+            "ReturnWaterRateLimit": 0
+          },
+          {
+            "HandicapId": 6,
+            "MarketTypeId": 13119,
+            "MarketTypeName": "",
+            "ReturnWaterRate": 3.87,
+            "ReturnWaterRateLimit": 0
+          },
+          {
+            "HandicapId": 7,
+            "MarketTypeId": 13119,
+            "MarketTypeName": "",
+            "ReturnWaterRate": 0.86,
+            "ReturnWaterRateLimit": 0
+          },
+          {
+            "HandicapId": 8,
+            "MarketTypeId": 13119,
+            "MarketTypeName": "",
+            "ReturnWaterRate": 2.86,
+            "ReturnWaterRateLimit": 0
+          },
+          {
+            "HandicapId": 9,
+            "MarketTypeId": 13119,
+            "MarketTypeName": "",
+            "ReturnWaterRate": 3.86,
+            "ReturnWaterRateLimit": 0
+          }
+        ],
+        "WaterRowSpanCount": 0
+      },
+      {
+        "MarketTypeId": 13120,
+        "MarketTypeName": "三军6/鸡",
+        "MarketTypeSubName": "",
+        "OneBetMin": 2,
+        "OneBetMax": 20000,
+        "OneItemMax": 100000,
+        "WaterSettingList": [
+          {
+            "HandicapId": 1,
+            "MarketTypeId": 13120,
+            "MarketTypeName": "",
+            "ReturnWaterRate": 0.85,
+            "ReturnWaterRateLimit": 0
+          },
+          {
+            "HandicapId": 2,
+            "MarketTypeId": 13120,
+            "MarketTypeName": "",
+            "ReturnWaterRate": 2.85,
+            "ReturnWaterRateLimit": 0
+          },
+          {
+            "HandicapId": 3,
+            "MarketTypeId": 13120,
+            "MarketTypeName": "",
+            "ReturnWaterRate": 3.85,
+            "ReturnWaterRateLimit": 0
+          },
+          {
+            "HandicapId": 4,
+            "MarketTypeId": 13120,
+            "MarketTypeName": "",
+            "ReturnWaterRate": 0.87,
+            "ReturnWaterRateLimit": 0
+          },
+          {
+            "HandicapId": 5,
+            "MarketTypeId": 13120,
+            "MarketTypeName": "",
+            "ReturnWaterRate": 2.87,
+            "ReturnWaterRateLimit": 0
+          },
+          {
+            "HandicapId": 6,
+            "MarketTypeId": 13120,
+            "MarketTypeName": "",
+            "ReturnWaterRate": 3.87,
+            "ReturnWaterRateLimit": 0
+          },
+          {
+            "HandicapId": 7,
+            "MarketTypeId": 13120,
+            "MarketTypeName": "",
+            "ReturnWaterRate": 0.86,
+            "ReturnWaterRateLimit": 0
+          },
+          {
+            "HandicapId": 8,
+            "MarketTypeId": 13120,
+            "MarketTypeName": "",
+            "ReturnWaterRate": 2.86,
+            "ReturnWaterRateLimit": 0
+          },
+          {
+            "HandicapId": 9,
+            "MarketTypeId": 13120,
+            "MarketTypeName": "",
+            "ReturnWaterRate": 3.86,
+            "ReturnWaterRateLimit": 0
+          }
+        ],
+        "WaterRowSpanCount": 0
+      },
+      {
+        "MarketTypeId": 13123,
+        "MarketTypeName": "长牌",
+        "MarketTypeSubName": "",
+        "OneBetMin": 2,
+        "OneBetMax": 5000,
+        "OneItemMax": 30000,
+        "WaterSettingList": [
+          {
+            "HandicapId": 1,
+            "MarketTypeId": 13123,
+            "MarketTypeName": "",
+            "ReturnWaterRate": 0.85,
+            "ReturnWaterRateLimit": 0
+          },
+          {
+            "HandicapId": 2,
+            "MarketTypeId": 13123,
+            "MarketTypeName": "",
+            "ReturnWaterRate": 2.85,
+            "ReturnWaterRateLimit": 0
+          },
+          {
+            "HandicapId": 3,
+            "MarketTypeId": 13123,
+            "MarketTypeName": "",
+            "ReturnWaterRate": 3.85,
+            "ReturnWaterRateLimit": 0
+          },
+          {
+            "HandicapId": 4,
+            "MarketTypeId": 13123,
+            "MarketTypeName": "",
+            "ReturnWaterRate": 0.87,
+            "ReturnWaterRateLimit": 0
+          },
+          {
+            "HandicapId": 5,
+            "MarketTypeId": 13123,
+            "MarketTypeName": "",
+            "ReturnWaterRate": 2.87,
+            "ReturnWaterRateLimit": 0
+          },
+          {
+            "HandicapId": 6,
+            "MarketTypeId": 13123,
+            "MarketTypeName": "",
+            "ReturnWaterRate": 3.87,
+            "ReturnWaterRateLimit": 0
+          },
+          {
+            "HandicapId": 7,
+            "MarketTypeId": 13123,
+            "MarketTypeName": "",
+            "ReturnWaterRate": 0.86,
+            "ReturnWaterRateLimit": 0
+          },
+          {
+            "HandicapId": 8,
+            "MarketTypeId": 13123,
+            "MarketTypeName": "",
+            "ReturnWaterRate": 2.86,
+            "ReturnWaterRateLimit": 0
+          },
+          {
+            "HandicapId": 9,
+            "MarketTypeId": 13123,
+            "MarketTypeName": "",
+            "ReturnWaterRate": 3.86,
+            "ReturnWaterRateLimit": 0
+          }
+        ],
+        "WaterRowSpanCount": 0
+      },
+      {
+        "MarketTypeId": 13124,
+        "MarketTypeName": "短牌",
+        "MarketTypeSubName": "",
+        "OneBetMin": 2,
+        "OneBetMax": 5000,
+        "OneItemMax": 30000,
+        "WaterSettingList": [
+          {
+            "HandicapId": 1,
+            "MarketTypeId": 13124,
+            "MarketTypeName": "",
+            "ReturnWaterRate": 0.85,
+            "ReturnWaterRateLimit": 0
+          },
+          {
+            "HandicapId": 2,
+            "MarketTypeId": 13124,
+            "MarketTypeName": "",
+            "ReturnWaterRate": 2.85,
+            "ReturnWaterRateLimit": 0
+          },
+          {
+            "HandicapId": 3,
+            "MarketTypeId": 13124,
+            "MarketTypeName": "",
+            "ReturnWaterRate": 3.85,
+            "ReturnWaterRateLimit": 0
+          },
+          {
+            "HandicapId": 4,
+            "MarketTypeId": 13124,
+            "MarketTypeName": "",
+            "ReturnWaterRate": 0.87,
+            "ReturnWaterRateLimit": 0
+          },
+          {
+            "HandicapId": 5,
+            "MarketTypeId": 13124,
+            "MarketTypeName": "",
+            "ReturnWaterRate": 2.87,
+            "ReturnWaterRateLimit": 0
+          },
+          {
+            "HandicapId": 6,
+            "MarketTypeId": 13124,
+            "MarketTypeName": "",
+            "ReturnWaterRate": 3.87,
+            "ReturnWaterRateLimit": 0
+          },
+          {
+            "HandicapId": 7,
+            "MarketTypeId": 13124,
+            "MarketTypeName": "",
+            "ReturnWaterRate": 0.86,
+            "ReturnWaterRateLimit": 0
+          },
+          {
+            "HandicapId": 8,
+            "MarketTypeId": 13124,
+            "MarketTypeName": "",
+            "ReturnWaterRate": 2.86,
+            "ReturnWaterRateLimit": 0
+          },
+          {
+            "HandicapId": 9,
+            "MarketTypeId": 13124,
+            "MarketTypeName": "",
+            "ReturnWaterRate": 3.86,
+            "ReturnWaterRateLimit": 0
+          }
+        ],
+        "WaterRowSpanCount": 0
+      },
+      {
+        "MarketTypeId": 13125,
+        "MarketTypeName": "总和大",
+        "MarketTypeSubName": "",
+        "OneBetMin": 2,
+        "OneBetMax": 50000,
+        "OneItemMax": 100000,
+        "WaterSettingList": [
+          {
+            "HandicapId": 1,
+            "MarketTypeId": 13125,
+            "MarketTypeName": "",
+            "ReturnWaterRate": 0.85,
+            "ReturnWaterRateLimit": 0
+          },
+          {
+            "HandicapId": 2,
+            "MarketTypeId": 13125,
+            "MarketTypeName": "",
+            "ReturnWaterRate": 2.85,
+            "ReturnWaterRateLimit": 0
+          },
+          {
+            "HandicapId": 3,
+            "MarketTypeId": 13125,
+            "MarketTypeName": "",
+            "ReturnWaterRate": 3.85,
+            "ReturnWaterRateLimit": 0
+          },
+          {
+            "HandicapId": 4,
+            "MarketTypeId": 13125,
+            "MarketTypeName": "",
+            "ReturnWaterRate": 0.87,
+            "ReturnWaterRateLimit": 0
+          },
+          {
+            "HandicapId": 5,
+            "MarketTypeId": 13125,
+            "MarketTypeName": "",
+            "ReturnWaterRate": 2.87,
+            "ReturnWaterRateLimit": 0
+          },
+          {
+            "HandicapId": 6,
+            "MarketTypeId": 13125,
+            "MarketTypeName": "",
+            "ReturnWaterRate": 3.87,
+            "ReturnWaterRateLimit": 0
+          },
+          {
+            "HandicapId": 7,
+            "MarketTypeId": 13125,
+            "MarketTypeName": "",
+            "ReturnWaterRate": 0.86,
+            "ReturnWaterRateLimit": 0
+          },
+          {
+            "HandicapId": 8,
+            "MarketTypeId": 13125,
+            "MarketTypeName": "",
+            "ReturnWaterRate": 2.86,
+            "ReturnWaterRateLimit": 0
+          },
+          {
+            "HandicapId": 9,
+            "MarketTypeId": 13125,
+            "MarketTypeName": "",
+            "ReturnWaterRate": 3.86,
+            "ReturnWaterRateLimit": 0
+          }
+        ],
+        "WaterRowSpanCount": 0
+      },
+      {
+        "MarketTypeId": 13126,
+        "MarketTypeName": "总和小",
+        "MarketTypeSubName": "",
+        "OneBetMin": 2,
+        "OneBetMax": 50000,
+        "OneItemMax": 100000,
+        "WaterSettingList": [
+          {
+            "HandicapId": 1,
+            "MarketTypeId": 13126,
+            "MarketTypeName": "",
+            "ReturnWaterRate": 0.85,
+            "ReturnWaterRateLimit": 0
+          },
+          {
+            "HandicapId": 2,
+            "MarketTypeId": 13126,
+            "MarketTypeName": "",
+            "ReturnWaterRate": 2.85,
+            "ReturnWaterRateLimit": 0
+          },
+          {
+            "HandicapId": 3,
+            "MarketTypeId": 13126,
+            "MarketTypeName": "",
+            "ReturnWaterRate": 3.85,
+            "ReturnWaterRateLimit": 0
+          },
+          {
+            "HandicapId": 4,
+            "MarketTypeId": 13126,
+            "MarketTypeName": "",
+            "ReturnWaterRate": 0.87,
+            "ReturnWaterRateLimit": 0
+          },
+          {
+            "HandicapId": 5,
+            "MarketTypeId": 13126,
+            "MarketTypeName": "",
+            "ReturnWaterRate": 2.87,
+            "ReturnWaterRateLimit": 0
+          },
+          {
+            "HandicapId": 6,
+            "MarketTypeId": 13126,
+            "MarketTypeName": "",
+            "ReturnWaterRate": 3.87,
+            "ReturnWaterRateLimit": 0
+          },
+          {
+            "HandicapId": 7,
+            "MarketTypeId": 13126,
+            "MarketTypeName": "",
+            "ReturnWaterRate": 0.86,
+            "ReturnWaterRateLimit": 0
+          },
+          {
+            "HandicapId": 8,
+            "MarketTypeId": 13126,
+            "MarketTypeName": "",
+            "ReturnWaterRate": 2.86,
+            "ReturnWaterRateLimit": 0
+          },
+          {
+            "HandicapId": 9,
+            "MarketTypeId": 13126,
+            "MarketTypeName": "",
+            "ReturnWaterRate": 3.86,
+            "ReturnWaterRateLimit": 0
+          }
+        ],
+        "WaterRowSpanCount": 0
+      },
+      {
+        "MarketTypeId": 13127,
+        "MarketTypeName": "总和单",
+        "MarketTypeSubName": "",
+        "OneBetMin": 2,
+        "OneBetMax": 50000,
+        "OneItemMax": 100000,
+        "WaterSettingList": [
+          {
+            "HandicapId": 1,
+            "MarketTypeId": 13127,
+            "MarketTypeName": "",
+            "ReturnWaterRate": 0.85,
+            "ReturnWaterRateLimit": 0
+          },
+          {
+            "HandicapId": 2,
+            "MarketTypeId": 13127,
+            "MarketTypeName": "",
+            "ReturnWaterRate": 2.85,
+            "ReturnWaterRateLimit": 0
+          },
+          {
+            "HandicapId": 3,
+            "MarketTypeId": 13127,
+            "MarketTypeName": "",
+            "ReturnWaterRate": 3.85,
+            "ReturnWaterRateLimit": 0
+          },
+          {
+            "HandicapId": 4,
+            "MarketTypeId": 13127,
+            "MarketTypeName": "",
+            "ReturnWaterRate": 0.87,
+            "ReturnWaterRateLimit": 0
+          },
+          {
+            "HandicapId": 5,
+            "MarketTypeId": 13127,
+            "MarketTypeName": "",
+            "ReturnWaterRate": 2.87,
+            "ReturnWaterRateLimit": 0
+          },
+          {
+            "HandicapId": 6,
+            "MarketTypeId": 13127,
+            "MarketTypeName": "",
+            "ReturnWaterRate": 3.87,
+            "ReturnWaterRateLimit": 0
+          },
+          {
+            "HandicapId": 7,
+            "MarketTypeId": 13127,
+            "MarketTypeName": "",
+            "ReturnWaterRate": 0.86,
+            "ReturnWaterRateLimit": 0
+          },
+          {
+            "HandicapId": 8,
+            "MarketTypeId": 13127,
+            "MarketTypeName": "",
+            "ReturnWaterRate": 2.86,
+            "ReturnWaterRateLimit": 0
+          },
+          {
+            "HandicapId": 9,
+            "MarketTypeId": 13127,
+            "MarketTypeName": "",
+            "ReturnWaterRate": 3.86,
+            "ReturnWaterRateLimit": 0
+          }
+        ],
+        "WaterRowSpanCount": 0
+      },
+      {
+        "MarketTypeId": 13128,
+        "MarketTypeName": "总和双",
+        "MarketTypeSubName": "",
+        "OneBetMin": 2,
+        "OneBetMax": 50000,
+        "OneItemMax": 100000,
+        "WaterSettingList": [
+          {
+            "HandicapId": 1,
+            "MarketTypeId": 13128,
+            "MarketTypeName": "",
+            "ReturnWaterRate": 0.85,
+            "ReturnWaterRateLimit": 0
+          },
+          {
+            "HandicapId": 2,
+            "MarketTypeId": 13128,
+            "MarketTypeName": "",
+            "ReturnWaterRate": 2.85,
+            "ReturnWaterRateLimit": 0
+          },
+          {
+            "HandicapId": 3,
+            "MarketTypeId": 13128,
+            "MarketTypeName": "",
+            "ReturnWaterRate": 3.85,
+            "ReturnWaterRateLimit": 0
+          },
+          {
+            "HandicapId": 4,
+            "MarketTypeId": 13128,
+            "MarketTypeName": "",
+            "ReturnWaterRate": 0.87,
+            "ReturnWaterRateLimit": 0
+          },
+          {
+            "HandicapId": 5,
+            "MarketTypeId": 13128,
+            "MarketTypeName": "",
+            "ReturnWaterRate": 2.87,
+            "ReturnWaterRateLimit": 0
+          },
+          {
+            "HandicapId": 6,
+            "MarketTypeId": 13128,
+            "MarketTypeName": "",
+            "ReturnWaterRate": 3.87,
+            "ReturnWaterRateLimit": 0
+          },
+          {
+            "HandicapId": 7,
+            "MarketTypeId": 13128,
+            "MarketTypeName": "",
+            "ReturnWaterRate": 0.86,
+            "ReturnWaterRateLimit": 0
+          },
+          {
+            "HandicapId": 8,
+            "MarketTypeId": 13128,
+            "MarketTypeName": "",
+            "ReturnWaterRate": 2.86,
+            "ReturnWaterRateLimit": 0
+          },
+          {
+            "HandicapId": 9,
+            "MarketTypeId": 13128,
+            "MarketTypeName": "",
+            "ReturnWaterRate": 3.86,
+            "ReturnWaterRateLimit": 0
+          }
+        ],
+        "WaterRowSpanCount": 0
+      },
+      {
+        "MarketTypeId": 13129,
+        "MarketTypeName": "全骰",
+        "MarketTypeSubName": "",
+        "OneBetMin": 2,
+        "OneBetMax": 500,
+        "OneItemMax": 5000,
+        "WaterSettingList": [
+          {
+            "HandicapId": 1,
+            "MarketTypeId": 13129,
+            "MarketTypeName": "",
+            "ReturnWaterRate": 0.85,
+            "ReturnWaterRateLimit": 0
+          },
+          {
+            "HandicapId": 2,
+            "MarketTypeId": 13129,
+            "MarketTypeName": "",
+            "ReturnWaterRate": 2.85,
+            "ReturnWaterRateLimit": 0
+          },
+          {
+            "HandicapId": 3,
+            "MarketTypeId": 13129,
+            "MarketTypeName": "",
+            "ReturnWaterRate": 3.85,
+            "ReturnWaterRateLimit": 0
+          },
+          {
+            "HandicapId": 4,
+            "MarketTypeId": 13129,
+            "MarketTypeName": "",
+            "ReturnWaterRate": 0.87,
+            "ReturnWaterRateLimit": 0
+          },
+          {
+            "HandicapId": 5,
+            "MarketTypeId": 13129,
+            "MarketTypeName": "",
+            "ReturnWaterRate": 2.87,
+            "ReturnWaterRateLimit": 0
+          },
+          {
+            "HandicapId": 6,
+            "MarketTypeId": 13129,
+            "MarketTypeName": "",
+            "ReturnWaterRate": 3.87,
+            "ReturnWaterRateLimit": 0
+          },
+          {
+            "HandicapId": 7,
+            "MarketTypeId": 13129,
+            "MarketTypeName": "",
+            "ReturnWaterRate": 0.86,
+            "ReturnWaterRateLimit": 0
+          },
+          {
+            "HandicapId": 8,
+            "MarketTypeId": 13129,
+            "MarketTypeName": "",
+            "ReturnWaterRate": 2.86,
+            "ReturnWaterRateLimit": 0
+          },
+          {
+            "HandicapId": 9,
+            "MarketTypeId": 13129,
+            "MarketTypeName": "",
+            "ReturnWaterRate": 3.86,
+            "ReturnWaterRateLimit": 0
+          }
+        ],
+        "WaterRowSpanCount": 0
+      },
+      {
+        "MarketTypeId": 13130,
+        "MarketTypeName": "围骰",
+        "MarketTypeSubName": "",
+        "OneBetMin": 2,
+        "OneBetMax": 500,
+        "OneItemMax": 5000,
+        "WaterSettingList": [
+          {
+            "HandicapId": 1,
+            "MarketTypeId": 13130,
+            "MarketTypeName": "",
+            "ReturnWaterRate": 0.85,
+            "ReturnWaterRateLimit": 0
+          },
+          {
+            "HandicapId": 2,
+            "MarketTypeId": 13130,
+            "MarketTypeName": "",
+            "ReturnWaterRate": 2.85,
+            "ReturnWaterRateLimit": 0
+          },
+          {
+            "HandicapId": 3,
+            "MarketTypeId": 13130,
+            "MarketTypeName": "",
+            "ReturnWaterRate": 3.85,
+            "ReturnWaterRateLimit": 0
+          },
+          {
+            "HandicapId": 4,
+            "MarketTypeId": 13130,
+            "MarketTypeName": "",
+            "ReturnWaterRate": 0.87,
+            "ReturnWaterRateLimit": 0
+          },
+          {
+            "HandicapId": 5,
+            "MarketTypeId": 13130,
+            "MarketTypeName": "",
+            "ReturnWaterRate": 2.87,
+            "ReturnWaterRateLimit": 0
+          },
+          {
+            "HandicapId": 6,
+            "MarketTypeId": 13130,
+            "MarketTypeName": "",
+            "ReturnWaterRate": 3.87,
+            "ReturnWaterRateLimit": 0
+          },
+          {
+            "HandicapId": 7,
+            "MarketTypeId": 13130,
+            "MarketTypeName": "",
+            "ReturnWaterRate": 0.86,
+            "ReturnWaterRateLimit": 0
+          },
+          {
+            "HandicapId": 8,
+            "MarketTypeId": 13130,
+            "MarketTypeName": "",
+            "ReturnWaterRate": 2.86,
+            "ReturnWaterRateLimit": 0
+          },
+          {
+            "HandicapId": 9,
+            "MarketTypeId": 13130,
+            "MarketTypeName": "",
+            "ReturnWaterRate": 3.86,
+            "ReturnWaterRateLimit": 0
+          }
+        ],
+        "WaterRowSpanCount": 0
+      }
+    ],
+    "GameType": 4,
+    "MarketTypeSubFlag": false
+  },
+  "Status": 1
+}

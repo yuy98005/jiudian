@@ -1,0 +1,32 @@
+{
+  "Data": {
+    "SearchModel": {
+      "MemberLevel": 3,
+      "ParentId": 0,
+      "Status": 1,
+      "MoneyType": 0,
+      "MemberType": 0,
+      "Account": null,
+      "RecordCount": 0,
+      "PageIndex": 1,
+      "PageSize": 30
+    },
+    "MemberList": [],
+    "BalanceGroupSummary": [
+      {
+        "BalanceGroup": 1,
+        "BalanceGroupName": "高频彩",
+        "TotalBalance": 0
+      }
+    ],
+    "CompetitionSummary": null,
+    "IsSupportMiddleSell": true,
+    "IsSupportFollowBet": true,
+    "IsSupportWayBet": true,
+    "IsOnlySevenStarGame": null,
+    "IsEnableMaxLostLimit": true,
+    "MaxMemberLevel": 2,
+    "MemberLevelLimit": 10
+  },
+  "Status": 1
+}

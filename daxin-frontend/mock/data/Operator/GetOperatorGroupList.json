@@ -1,0 +1,41 @@
+{
+ "Data": {
+  "Data": [
+   {
+    "GroupId": 51196,
+    "GroupName": "0",
+    "UpdatedTime": "2025-05-13 19:18:29"
+   },
+   {
+    "GroupId": 51204,
+    "GroupName": "1",
+    "UpdatedTime": "2025-10-18 01:16:45"
+   },
+   {
+    "GroupId": 51369,
+    "GroupName": "2",
+    "UpdatedTime": "2025-06-16 20:30:49"
+   },
+   {
+    "GroupId": 51514,
+    "GroupName": "3",
+    "UpdatedTime": "2025-05-23 22:41:45"
+   },
+   {
+    "GroupId": 67995,
+    "GroupName": "GUA",
+    "UpdatedTime": "2026-11-11 03:25:21"
+   },
+   {
+    "GroupId": 56010,
+    "GroupName": "kankan",
+    "UpdatedTime": "2026-11-20 19:50:14"
+   }
+  ],
+  "PageIndex": 1,
+  "PageSize": 30,
+  "RecordCount": 6,
+  "PageCount": 1
+ },
+ "Status": 1
+}

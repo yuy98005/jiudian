@@ -1,0 +1,80 @@
+﻿<div class="module m5">
+    <div name="module" id="operator_group" class="operator" use="OperatorGroup/operatorgroup.list">
+        <form autocomplete="off">
+            <input type="hidden" name="pageindex" value="1" />
+            <input type="hidden" name="pagesize" value="" />
+            <table class="t-1">
+                <thead>
+                    <tr class="bg1">
+                        <th colspan="20">管理员组</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td style="width: 50px;">名称</td>
+                        <td style="width: 90px;">
+                            <input type="text" name="keyword" class="w90" />
+                        </td>
+                        <td>
+                            <input type="submit" value="查询" class="btn mr20" />
+                            {{if Privileges.OperatorGroupUpdate}}
+                            <a href="#!operator_group.add" class="btn">新增</a>
+                            {{/if}}
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </form>
+        <table class="t-1 mt10">
+            <thead>
+                <tr class="bg1">
+                    <td style="width: 50px;">序号</td>
+                    <td style="width: 50px;">编号</td>
+                    <td>名称</td>
+                    <td style="width: 150px;">更新时间</td>
+                    <td style="width: 100px;">操作</td>
+                </tr>
+            </thead>
+            <tbody id="tbody" class="hover">
+                #template tpl_list
+            </tbody>
+        </table>
+
+        <div id="pager" class="mt10 tc"></div>
+    </div>
+</div>
+
+<script type="text/html" id="tpl_list">
+    {{if Data.Data.length == 0}}
+    <tr>
+        <td colspan="20" class="tc">暂无数据</td>
+    </tr>
+    {{else}}
+    {{each Data.Data as item i}}
+    <tr>
+        <td style="text-align: center;">
+            {{(Data.PageIndex -1) * Data.PageSize + (i+1)}}
+        </td>
+        <td style="text-align: center;">
+            {{item.GroupId}}
+        </td>
+        <td>
+            {{item.GroupName}}
+        </td>
+        <td style="text-align: center;">
+            {{item.UpdatedTime}}
+        </td>
+        {{if Privileges.OperatorGroupUpdate}}
+        <td style="text-align: center;" class="listop">
+            <a href="#!operator_group.edit?groupid={{item.GroupId}}">修改</a>
+            <a href="javascript:///" class="fn-remove" name="{{item.GroupId}}">删除</a>
+        </td>
+        {{else}}
+        <td style="text-align: center;">
+            <a href="#!operator_group.edit?groupid={{item.GroupId}}">查看</a>
+        </td>
+        {{/if}}
+    </tr>
+    {{/each}}
+    {{/if}}
+</script>

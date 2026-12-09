@@ -1,0 +1,198 @@
+<div class="module mh5 mt5">
+    <div name="module" id="add_followbet" class="followbet" use="Followbet/add_followbet">
+        <form autocomplete="off" method="post">
+            <input type="hidden" name="FollowBetSettingId" value="{{Data.FollowBetSettingId}}" />
+            <input type="hidden" name="FollowBetTargetIds" id="FollowBetTargetIds" value="{{if Data.FollowBetTargetIds}}{{Data.FollowBetTargetIds.join(',')}}{{/if}}" />
+            {{if Data.FollowBetSettingId == 0}}新增{{else}}修改{{/if}}跟投 <input type="button" onclick="top.history.back()" value="返回" />
+            <div class="mt5">
+                <table class="t-1 follow_bet_setting">
+                    <thead>
+                        <tr class="bg1">
+                            <td colspan="2">跟投对象设置</td>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td width="80">组名</td>
+                            <td>
+                                <input type="text" maxlength="16" id="FollowBetName" name="FollowBetName" value="{{Data.FollowBetName}}" required />
+                            </td>
+                        </tr>
+                        <tr>
+                            <td>选择账号</td>
+                            <td>
+                                <span class="memberlist">
+                                    <div class="hd fn-list">账号列表 ▼</div>
+                                </span>
+                                <span id="TargetMemberNames">{{#Data.TargetMemberNames.join(", ")}}</span>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td>跟投比例</td>
+                            <td>
+                                <input type="text" class="w60" id="FollowBetRate" name="FollowBetRate" value="{{Data.FollowBetRate}}" required digits="true" range="1,999999" /> %
+                            </td>
+                        </tr>
+                        <tr>
+                            <td>游戏选择</td>
+                            <td>
+                                {{var followGameCount = 0}}
+                                {{each ENABLE_GAMES as lottery}}
+                                {{if lottery.IsEnableFollowBet}}
+                                <!--{{followGameCount++}}-->
+                                {{/if}}
+                                {{/each}}
+                                {{if followGameCount > 2}}
+                                <label class="mr20">
+                                    <input type="checkbox" class="fn-select-all" {{if !Data.GameIds || Data.GameIds[0] === 0 || Data.GameIds.length === followGameCount}} checked="checked" {{/if}} />全部
+                                </label>
+                                {{/if}}
+                                {{if followGameCount === 0}}
+                                暫無游戏可选
+                                {{else}}
+                                {{each ENABLE_GAMES as lottery}}
+                                {{if lottery.IsEnableFollowBet}}
+                                <label class="mr20">
+                                    <input type="checkbox" value="{{lottery.GameId}}" name="GameIds" {{if !Data.GameIds || Data.GameIds[0] === 0 || Data.LotterySelected[lottery.GameId]}} checked="checked" {{/if}} />{{lottery.GameName}}
+                                </label>
+                                {{/if}}
+                                {{/each}}
+                                {{/if}}
+                            </td>
+                        </tr>
+                        <tr>
+                            <td>正跟反跟</td>
+                            <td>
+                                <label class="mr20">
+                                    <input type="radio" value="1" name="FollowBetOrientation" {{if Data.FollowBetOrientation == 1 || !Data.FollowBetOrientation}} checked="checked" {{/if}} />正跟 (全部)
+                                </label>
+                                <label class="mr20">
+                                    <input type="radio" value="2" name="FollowBetOrientation" {{if Data.FollowBetOrientation == 2}} checked="checked" {{/if}} />反跟 (两面)
+                                </label>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+                <div class="red f14">
+                    设置投注会员请注意会员的单注，如拆单超过100笔，系统将判断异常，停止这个投注会员的跟投功能。<br />（例如：投注会员俩面单注2，跟投对象下俩面大500，要拆成250笔，系统会判断异常，将停止该会员跟投）
+                </div>
+            </div>
+            <div class="mt10">
+                <div>
+                    投注会员
+                </div>
+                <table class="t-1 tc mt5 follow_bet_members">
+                    <thead>
+                        <tr class="bg1">
+                            <td colspan="6">投注会员设置</td>
+                        </tr>
+                        <tr class="sub">
+                            <td>序号</td>
+                            <td>网名</td>
+                            <td>安全码</td>
+                            <td>账号</td>
+                            <td>密码</td>
+                            <td>分配比例(%)</td>
+                        </tr>
+                    </thead>
+                    <tbody id="tbody">
+                        {{arr = [], arr.length = 5}}
+                        {{each arr as item i}}
+                        <tr>
+                            <td>{{i + 1}}</td>
+                            <td>
+                                <input type="text" _name="SystemName" name="SystemName{{i}}" value="{{Data.FollowBetMembers[i] && Data.FollowBetMembers[i].SystemName}}" readonly="readonly" placeholder="保存验证成功后, 自动取得网名" style="width:200px" />
+                            </td>
+                            <td>
+                                <input type="text" value="{{Data.FollowBetMembers[i] && Data.FollowBetMembers[i].SafeCode}}" _name="SafeCode" name="SafeCode{{i}}" />
+                            </td>
+                            <td>
+                                <input type="text" value="{{Data.FollowBetMembers[i] && Data.FollowBetMembers[i].Account}}" _name="Account" name="Account{{i}}" placeholder="请输入原帐号" />
+                            </td>
+                            <td>
+                                <input type="password" _name="Password" name="Password{{i}}" {{if Data.FollowBetMembers[i]}} placeholder="不修改请留空" {{/if}} />
+                            </td>
+                            <td>
+                                <input type="text" value="{{Data.FollowBetMembers[i] && Data.FollowBetMembers[i].DispatchRate}}" _name="DispatchRate" name="DispatchRate{{i}}" range="0,100" />
+                            </td>
+                        </tr>
+                        {{/each}}
+                    </tbody>
+                </table>
+            </div>
+            <div class="tc mt10">
+                <input type="submit" value="修改确认" class="btn" />
+                <div class="red mt10">
+                    <div class="inlineblock tl">
+                        按下修改时会确认帐号密码是否正确，如不正确会提示错误的会员资讯，并且无法存入<br />
+                        输入错误10次，跟坄功能禁用一天，隔日自动解除。
+                    </div>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script type="text/html" id="tpl_members">
+    <div class="m5" name="module" id="member_list" use="Followbet/add_followbet">
+        <form autocomplete="off" fn="do_render_member">
+            <table class="t-1">
+                <thead>
+                    <tr class="bg1">
+                        <td colspan="20">&nbsp;</td>
+                    </tr>
+                    <tr>
+                        <td class="name" width="80">
+                            层级：
+                        </td>
+                        <td width="80">
+                            <select name="memberlevel">
+                                {{each Data as item i}}
+                                <option value="{{i}}" {{if i == 0}}selected{{/if}}>
+                                    {{i | format_level_name}}
+                                </option>
+                                {{/each}}
+                            </select>
+                        </td>
+                        <td class="name" width="80">
+                            账号：
+                        </td>
+                        <td width="120">
+                            <input type="text" class="w120" name="account" />
+                        </td>
+                        <td>
+                            <input type="submit" value="查询" class="btn" />
+                        </td>
+                    </tr>
+                </thead>
+            </table>
+        </form>
+        <div style="height:312px; overflow:auto" id="all_members">
+            <table class="t-1 mt10">
+                <tbody id="tbody_all_members">
+                   
+                </tbody>
+            </table>
+        </div>
+        <div class="mt5 tc">
+            <input type="button" class="btn" value="确 定" id="btn_confirm_member" />
+        </div>
+    </div>
+</script>
+
+<script type="text/html" id="tpl_members_item">
+    {{if Param.OverMaxCount == true}}
+    <tr>
+        <td colspan="20" class="tc red">目前只显示前150条资料</td>
+    </tr>
+    {{/if}}
+    <tr>
+        <td>
+            {{each Data as item i}}
+            {{if item}}
+            <label class="item-member inlineblock w120 mt5"><input type="checkbox" value="{{item.MemberId}}" {{if item.Selected}} checked{{/if}} name="{{Param.MemberLevel}}_{{i}}" /> {{item.Account}} <span class="red">{{item.MemberStatus}}</span></label>
+            {{/if}}
+            {{/each}}
+        </td>
+    </tr>
+</script>

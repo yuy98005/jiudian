@@ -1,0 +1,97 @@
+﻿<div class="module m5">
+    <div name="module" id="savedraw_log" class="savedraw_log" use="SaveDrawLog/list">
+        <form autocomplete="off">
+            <table class="t-1">
+                <thead>
+                    <tr class="bg1">
+                        <th colspan="20">存取日志</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td class="name">日期</td>
+                        <td>
+                            <input type="text" name="StartTime" class="datepicker" />
+                            到
+                            <input type="text" name="EndTime" class="datepicker" />
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="name">类别</td>
+                        <td>
+                            <label class="mr20">
+                                <input type="radio" name="SearchType" value="1" checked />上级存取记录
+                            </label>
+                            <label class="mr20">
+                                <input type="radio" name="SearchType" value="2" />下级存取记录
+                            </label>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="name">&nbsp;</td>
+                        <td>
+                            <input type="submit" value="查询" class="btn" />
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </form>
+        <table class="t-1 mt10">
+            <thead>
+                <tr class="bg1">
+                    <td>序号</td>
+                    <td>操作者</td>
+                    <td>时间</td>
+                    <td>方式</td>
+                    <td>操作内容</td>
+                    <td>余额</td>
+                    <td>被操作对象</td>
+                </tr>
+            </thead>
+            <tbody id="tbody" class="hover"></tbody>
+        </table>
+
+        <div id="pager" class="mt10 tc"></div>
+    </div>
+</div>
+
+<script type="text/html" id="tpl_list">
+    {{if !Data.ListData}}
+    <tr>
+        <td colspan="20" class="tc">暂无数据</td>
+    </tr>
+    {{else}}
+    {{each Data.ListData as item i}}
+    <tr>
+        <td>
+            {{(Data.PageIndex -1) * Data.PageSize + (i+1)}}
+        </td>
+        <td>
+            {{item.OperatorAccount}}
+        </td>
+        <td>
+            {{item.Time}}
+        </td>
+        <td>
+            {{item.OperatorType}}
+        </td>
+        <td>
+            {{item.OperatorContent}}
+        </td>
+        <td>
+            {{item.AfterBalance}}
+        </td>
+        <td>
+            {{item.MemberAccount}}
+        </td>
+    </tr>
+    {{/each}}
+    {{/if}}
+    <tr>
+        <td></td>
+        <td>总计</td>
+        <td colspan="5">
+            <span class="mr20 green">存：{{Data.SaveTotalMoney}}</span><span class="ml20 blue">取：{{Data.GetTotalMoney}}</span>
+        </td>
+    </tr>
+</script>

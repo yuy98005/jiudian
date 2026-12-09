@@ -1,0 +1,89 @@
+<div class="m5">
+    <div name="module" id="reportdiscountdetaillist" class="report list" use="Report/report">
+        {{if Data.PathInfo}}
+            <div class="mb10">
+                {{Data.PathInfo.ReportName}}
+                {{each Data.PathInfo.NodeList as item}}
+                    -
+                    {{item.NodeLevel | format_level_name}} [
+                        {{if item.IsLink}}
+                            <a href="javascript:///" class="fn-view-report" param='{"parentid":{{item.NodeId}},"childtype":{{item.ChildType}},"childlevel":"{{Data.NodeLevel}}","startDate":"{{Param.start}}","endDate":"{{Param.end}}"}'>{{item.NodeName}}</a>
+                        {{else}}
+                            {{item.NodeName}}
+                        {{/if}}
+                    ]
+                {{/each}}
+                {{Param.startDate}}
+                -
+                {{Param.endDate}}
+                <input type="button" class="btn fn-path-back" name="report" value="返回" />
+            </div>
+        {{else}}
+            <input type="button" class="btn" name="report" value="返回" onclick="history.back()" /> {{Param.startDate}} - {{Param.endDate}}
+        {{/if}}
+        <div id="game_list" class="game_list">
+            {{each Data.GameList as item}}
+            <span class="item {{if Data.CurrentGameId == item.GameId}}active{{/if}}" id="{{item.GameId}}">{{item.GameName}}</span>
+            {{/each}}
+        </div>
+        {{var LowerLevel = Data.ChildLevel}}
+        <table class="t-1 tr mt5">
+            <thead>
+                <tr class="bg1">
+                    <td>注单ID</td>
+                    <td>日期/时间</td>
+                    <td id="period_th">期数</td>
+                    <td>游戏</td>
+                    <td>投注选项</td>
+                    <td>盘口</td>
+                    <td>下注金额</td>
+                    <td>折扣数</td>
+                    <td>会员折扣货量</td>
+                    <td>您的折扣占成</td>
+                    <td>赚取货量</td>
+                </tr>
+            </thead>
+            <tbody class="bold hover" id="tbody">
+                #template tpl_list
+                <script type="text/html" id="tpl_list">
+                    {{if !Data.DataList || Data.DataList.length == 0 }}
+                    <tr>
+                        <td colspan="11" class="tc">暂无数据</td>
+                    </tr>
+                    {{else}}
+                    {{each Data.DataList as item i}}
+                    {{var len = Data.DataList.length;}}
+                    {{var hideLast = (i>=len-2);}}
+                    <tr class="{{if i >= len - 2}}bg-gray bg2{{/if}}{{if item.IsCancel == 1}}cancel{{/if}}">
+                        <td>{{if i < len - 2}}{{if item.IsCancel == 1}}<del>{{item.BetId}}</del>{{else}}{{item.BetId}}{{/if}}{{/if}}</td>
+                        <td>{{if item.IsCancel == 1}}<del>{{item.BetTime}}</del>{{else}}{{item.BetTime}}{{/if}}</td>
+                        <td>{{if item.IsCancel == 1}}<del>{{item.PeriodNo}}</del>{{else}}{{item.PeriodNo}}{{/if}}</td>
+                        <td>{{if item.IsCancel == 1}}<del>{{item.GameName}}</del>{{else}}{{item.GameName}}{{/if}}</td>
+                        <td>
+                            {{if item.HandicapId}}
+                            {{if item.IsCancel == 1}}<del>{{item.BetNoName}}</del>{{else}}{{item.BetNoName}}{{/if}}
+                            {{else}}
+                            {{if i==len-2}}小计{{else if i==len-1}}总计{{/if}}
+                            {{/if}}
+                        </td>
+                        <td>
+                            {{if item.HandicapId}}
+                            {{if item.HandicapId == "-"}}-{{else}}
+                            {{if item.IsCancel == 1}}<del>{{item.HandicapId | format_handicap_name}}</del>{{else}}{{item.HandicapId | format_handicap_name}}{{/if}}
+                            {{/if}}
+                            {{/if}}
+                        </td>
+                        <td>{{if item.IsCancel == 1}}<del>{{#item.BetMoney | format_value_general}}</del>{{else}}{{#item.BetMoney | format_value_general}}{{/if}}</td>
+                        <td>{{#item.MemberDiscountRate | format_percent:2, hideLast}}</td>
+                        <td>{{if item.IsCancel == 1}}<del>{{#item.MemberDiscountMoney | format_value_general}}</del>{{else}}{{#item.MemberDiscountMoney | format_value_general}}{{/if}}</td>
+                        <td>{{if item.IsCancel == 1}}<del>{{#item.YourDiscountMoney | format_value_general}}</del>{{else}}{{#item.YourDiscountMoney | format_value_general}}{{/if}}</td>
+                        <td>{{if item.IsCancel == 1}}<del>{{#item.EarnHoldMoney | format_value_general}}</del>{{else}}{{#item.EarnHoldMoney | format_value_general}}{{/if}}</td>
+                    </tr>
+                    {{/each}}
+                    {{/if}}
+                </script>
+            </tbody>
+        </table>
+        <div id="pager" class="mt10 tc"></div>
+    </div>
+</div>

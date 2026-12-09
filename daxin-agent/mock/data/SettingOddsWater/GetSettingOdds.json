@@ -1,0 +1,1046 @@
+{
+ "Data": {
+  "Companies": null,
+  "MemberId": 2141,
+  "IsAllowOverOdds": false,
+  "OddsType": 0,
+  "IsAllowEditOddsWater": false,
+  "SettingOddsWaterRate": [
+   {
+    "HandicapId": 1,
+    "MarketTypeId": 21001,
+    "Odds": 9.9135,
+    "Gap": 0.0,
+    "MaxOdds": 9.9135,
+    "BackendMaxOdds": 0.0,
+    "ReturnWaterRate": 0.865
+   },
+   {
+    "HandicapId": 1,
+    "MarketTypeId": 21002,
+    "Odds": 1.9827,
+    "Gap": 0.0,
+    "MaxOdds": 1.9827,
+    "BackendMaxOdds": 0.0,
+    "ReturnWaterRate": 0.865
+   },
+   {
+    "HandicapId": 1,
+    "MarketTypeId": 21003,
+    "Odds": 1.9827,
+    "Gap": 0.0,
+    "MaxOdds": 1.9827,
+    "BackendMaxOdds": 0.0,
+    "ReturnWaterRate": 0.865
+   },
+   {
+    "HandicapId": 1,
+    "MarketTypeId": 21004,
+    "Odds": 2.1982,
+    "Gap": 0.0,
+    "MaxOdds": 2.1982,
+    "BackendMaxOdds": 0.0,
+    "ReturnWaterRate": 0.865
+   },
+   {
+    "HandicapId": 1,
+    "MarketTypeId": 21005,
+    "Odds": 1.7817,
+    "Gap": 0.0,
+    "MaxOdds": 1.7817,
+    "BackendMaxOdds": 0.0,
+    "ReturnWaterRate": 0.865
+   },
+   {
+    "HandicapId": 1,
+    "MarketTypeId": 21006,
+    "Odds": 1.7817,
+    "Gap": 0.0,
+    "MaxOdds": 1.7817,
+    "BackendMaxOdds": 0.0,
+    "ReturnWaterRate": 0.865
+   },
+   {
+    "HandicapId": 1,
+    "MarketTypeId": 21007,
+    "Odds": 2.1982,
+    "Gap": 0.0,
+    "MaxOdds": 2.1982,
+    "BackendMaxOdds": 0.0,
+    "ReturnWaterRate": 0.865
+   },
+   {
+    "HandicapId": 1,
+    "MarketTypeId": 21008,
+    "Odds": 42.113,
+    "Gap": 0.0,
+    "MaxOdds": 42.113,
+    "BackendMaxOdds": 0.0,
+    "ReturnWaterRate": 0.865
+   },
+   {
+    "HandicapId": 1,
+    "MarketTypeId": 21009,
+    "Odds": 21.976,
+    "Gap": 0.0,
+    "MaxOdds": 21.976,
+    "BackendMaxOdds": 0.0,
+    "ReturnWaterRate": 0.865
+   },
+   {
+    "HandicapId": 1,
+    "MarketTypeId": 21010,
+    "Odds": 13.99,
+    "Gap": 0.0,
+    "MaxOdds": 13.99,
+    "BackendMaxOdds": 0.0,
+    "ReturnWaterRate": 0.865
+   },
+   {
+    "HandicapId": 1,
+    "MarketTypeId": 21011,
+    "Odds": 10.79,
+    "Gap": 0.0,
+    "MaxOdds": 10.79,
+    "BackendMaxOdds": 0.0,
+    "ReturnWaterRate": 0.865
+   },
+   {
+    "HandicapId": 1,
+    "MarketTypeId": 21012,
+    "Odds": 8.48,
+    "Gap": 0.0,
+    "MaxOdds": 8.48,
+    "BackendMaxOdds": 0.0,
+    "ReturnWaterRate": 0.865
+   },
+   {
+    "HandicapId": 2,
+    "MarketTypeId": 21001,
+    "Odds": 9.9135,
+    "Gap": -0.214,
+    "MaxOdds": 9.9135,
+    "BackendMaxOdds": 0.0,
+    "ReturnWaterRate": 3.005
+   },
+   {
+    "HandicapId": 2,
+    "MarketTypeId": 21002,
+    "Odds": 1.9827,
+    "Gap": -0.0428,
+    "MaxOdds": 1.9827,
+    "BackendMaxOdds": 0.0,
+    "ReturnWaterRate": 3.005
+   },
+   {
+    "HandicapId": 2,
+    "MarketTypeId": 21003,
+    "Odds": 1.9827,
+    "Gap": -0.0428,
+    "MaxOdds": 1.9827,
+    "BackendMaxOdds": 0.0,
+    "ReturnWaterRate": 3.005
+   },
+   {
+    "HandicapId": 2,
+    "MarketTypeId": 21004,
+    "Odds": 2.1982,
+    "Gap": -0.0481,
+    "MaxOdds": 2.1982,
+    "BackendMaxOdds": 0.0,
+    "ReturnWaterRate": 3.005
+   },
+   {
+    "HandicapId": 2,
+    "MarketTypeId": 21005,
+    "Odds": 1.7817,
+    "Gap": -0.0385,
+    "MaxOdds": 1.7817,
+    "BackendMaxOdds": 0.0,
+    "ReturnWaterRate": 3.005
+   },
+   {
+    "HandicapId": 2,
+    "MarketTypeId": 21006,
+    "Odds": 1.7817,
+    "Gap": -0.0385,
+    "MaxOdds": 1.7817,
+    "BackendMaxOdds": 0.0,
+    "ReturnWaterRate": 3.005
+   },
+   {
+    "HandicapId": 2,
+    "MarketTypeId": 21007,
+    "Odds": 2.1982,
+    "Gap": -0.0481,
+    "MaxOdds": 2.1982,
+    "BackendMaxOdds": 0.0,
+    "ReturnWaterRate": 3.005
+   },
+   {
+    "HandicapId": 2,
+    "MarketTypeId": 21008,
+    "Odds": 42.113,
+    "Gap": -0.963,
+    "MaxOdds": 42.113,
+    "BackendMaxOdds": 0.0,
+    "ReturnWaterRate": 3.005
+   },
+   {
+    "HandicapId": 2,
+    "MarketTypeId": 21009,
+    "Odds": 21.976,
+    "Gap": -0.482,
+    "MaxOdds": 21.976,
+    "BackendMaxOdds": 0.0,
+    "ReturnWaterRate": 3.005
+   },
+   {
+    "HandicapId": 2,
+    "MarketTypeId": 21010,
+    "Odds": 13.99,
+    "Gap": -0.321,
+    "MaxOdds": 13.99,
+    "BackendMaxOdds": 0.0,
+    "ReturnWaterRate": 3.005
+   },
+   {
+    "HandicapId": 2,
+    "MarketTypeId": 21011,
+    "Odds": 10.79,
+    "Gap": -0.241,
+    "MaxOdds": 10.79,
+    "BackendMaxOdds": 0.0,
+    "ReturnWaterRate": 3.005
+   },
+   {
+    "HandicapId": 2,
+    "MarketTypeId": 21012,
+    "Odds": 8.48,
+    "Gap": -0.193,
+    "MaxOdds": 8.48,
+    "BackendMaxOdds": 0.0,
+    "ReturnWaterRate": 3.005
+   },
+   {
+    "HandicapId": 3,
+    "MarketTypeId": 21001,
+    "Odds": 9.9135,
+    "Gap": -0.3,
+    "MaxOdds": 9.9135,
+    "BackendMaxOdds": 0.0,
+    "ReturnWaterRate": 3.865
+   },
+   {
+    "HandicapId": 3,
+    "MarketTypeId": 21002,
+    "Odds": 1.9827,
+    "Gap": -0.06,
+    "MaxOdds": 1.9827,
+    "BackendMaxOdds": 0.0,
+    "ReturnWaterRate": 3.865
+   },
+   {
+    "HandicapId": 3,
+    "MarketTypeId": 21003,
+    "Odds": 1.9827,
+    "Gap": -0.06,
+    "MaxOdds": 1.9827,
+    "BackendMaxOdds": 0.0,
+    "ReturnWaterRate": 3.865
+   },
+   {
+    "HandicapId": 3,
+    "MarketTypeId": 21004,
+    "Odds": 2.1982,
+    "Gap": -0.0675,
+    "MaxOdds": 2.1982,
+    "BackendMaxOdds": 0.0,
+    "ReturnWaterRate": 3.865
+   },
+   {
+    "HandicapId": 3,
+    "MarketTypeId": 21005,
+    "Odds": 1.7817,
+    "Gap": -0.054,
+    "MaxOdds": 1.7817,
+    "BackendMaxOdds": 0.0,
+    "ReturnWaterRate": 3.865
+   },
+   {
+    "HandicapId": 3,
+    "MarketTypeId": 21006,
+    "Odds": 1.7817,
+    "Gap": -0.054,
+    "MaxOdds": 1.7817,
+    "BackendMaxOdds": 0.0,
+    "ReturnWaterRate": 3.865
+   },
+   {
+    "HandicapId": 3,
+    "MarketTypeId": 21007,
+    "Odds": 2.1982,
+    "Gap": -0.0675,
+    "MaxOdds": 2.1982,
+    "BackendMaxOdds": 0.0,
+    "ReturnWaterRate": 3.865
+   },
+   {
+    "HandicapId": 3,
+    "MarketTypeId": 21008,
+    "Odds": 42.113,
+    "Gap": -1.35,
+    "MaxOdds": 42.113,
+    "BackendMaxOdds": 0.0,
+    "ReturnWaterRate": 3.865
+   },
+   {
+    "HandicapId": 3,
+    "MarketTypeId": 21009,
+    "Odds": 21.976,
+    "Gap": -0.675,
+    "MaxOdds": 21.976,
+    "BackendMaxOdds": 0.0,
+    "ReturnWaterRate": 3.865
+   },
+   {
+    "HandicapId": 3,
+    "MarketTypeId": 21010,
+    "Odds": 13.99,
+    "Gap": -0.45,
+    "MaxOdds": 13.99,
+    "BackendMaxOdds": 0.0,
+    "ReturnWaterRate": 3.865
+   },
+   {
+    "HandicapId": 3,
+    "MarketTypeId": 21011,
+    "Odds": 10.79,
+    "Gap": -0.338,
+    "MaxOdds": 10.79,
+    "BackendMaxOdds": 0.0,
+    "ReturnWaterRate": 3.865
+   },
+   {
+    "HandicapId": 3,
+    "MarketTypeId": 21012,
+    "Odds": 8.48,
+    "Gap": -0.27,
+    "MaxOdds": 8.48,
+    "BackendMaxOdds": 0.0,
+    "ReturnWaterRate": 3.865
+   },
+   {
+    "HandicapId": 4,
+    "MarketTypeId": 21001,
+    "Odds": 9.9135,
+    "Gap": -0.003,
+    "MaxOdds": 9.9135,
+    "BackendMaxOdds": 0.0,
+    "ReturnWaterRate": 0.895
+   },
+   {
+    "HandicapId": 4,
+    "MarketTypeId": 21002,
+    "Odds": 1.9827,
+    "Gap": -0.0006,
+    "MaxOdds": 1.9827,
+    "BackendMaxOdds": 0.0,
+    "ReturnWaterRate": 0.895
+   },
+   {
+    "HandicapId": 4,
+    "MarketTypeId": 21003,
+    "Odds": 1.9827,
+    "Gap": -0.0006,
+    "MaxOdds": 1.9827,
+    "BackendMaxOdds": 0.0,
+    "ReturnWaterRate": 0.895
+   },
+   {
+    "HandicapId": 4,
+    "MarketTypeId": 21004,
+    "Odds": 2.1982,
+    "Gap": -0.0007,
+    "MaxOdds": 2.1982,
+    "BackendMaxOdds": 0.0,
+    "ReturnWaterRate": 0.895
+   },
+   {
+    "HandicapId": 4,
+    "MarketTypeId": 21005,
+    "Odds": 1.7817,
+    "Gap": -0.0005,
+    "MaxOdds": 1.7817,
+    "BackendMaxOdds": 0.0,
+    "ReturnWaterRate": 0.895
+   },
+   {
+    "HandicapId": 4,
+    "MarketTypeId": 21006,
+    "Odds": 1.7817,
+    "Gap": -0.0005,
+    "MaxOdds": 1.7817,
+    "BackendMaxOdds": 0.0,
+    "ReturnWaterRate": 0.895
+   },
+   {
+    "HandicapId": 4,
+    "MarketTypeId": 21007,
+    "Odds": 2.1982,
+    "Gap": -0.0007,
+    "MaxOdds": 2.1982,
+    "BackendMaxOdds": 0.0,
+    "ReturnWaterRate": 0.895
+   },
+   {
+    "HandicapId": 4,
+    "MarketTypeId": 21008,
+    "Odds": 42.113,
+    "Gap": -0.0135,
+    "MaxOdds": 42.113,
+    "BackendMaxOdds": 0.0,
+    "ReturnWaterRate": 0.895
+   },
+   {
+    "HandicapId": 4,
+    "MarketTypeId": 21009,
+    "Odds": 21.976,
+    "Gap": -0.0068,
+    "MaxOdds": 21.976,
+    "BackendMaxOdds": 0.0,
+    "ReturnWaterRate": 0.895
+   },
+   {
+    "HandicapId": 4,
+    "MarketTypeId": 21010,
+    "Odds": 13.99,
+    "Gap": -0.0045,
+    "MaxOdds": 13.99,
+    "BackendMaxOdds": 0.0,
+    "ReturnWaterRate": 0.895
+   },
+   {
+    "HandicapId": 4,
+    "MarketTypeId": 21011,
+    "Odds": 10.79,
+    "Gap": -0.0034,
+    "MaxOdds": 10.79,
+    "BackendMaxOdds": 0.0,
+    "ReturnWaterRate": 0.895
+   },
+   {
+    "HandicapId": 4,
+    "MarketTypeId": 21012,
+    "Odds": 8.48,
+    "Gap": -0.0027,
+    "MaxOdds": 8.48,
+    "BackendMaxOdds": 0.0,
+    "ReturnWaterRate": 0.895
+   },
+   {
+    "HandicapId": 5,
+    "MarketTypeId": 21001,
+    "Odds": 9.9135,
+    "Gap": -0.203,
+    "MaxOdds": 9.9135,
+    "BackendMaxOdds": 0.0,
+    "ReturnWaterRate": 2.895
+   },
+   {
+    "HandicapId": 5,
+    "MarketTypeId": 21002,
+    "Odds": 1.9827,
+    "Gap": -0.0406,
+    "MaxOdds": 1.9827,
+    "BackendMaxOdds": 0.0,
+    "ReturnWaterRate": 2.895
+   },
+   {
+    "HandicapId": 5,
+    "MarketTypeId": 21003,
+    "Odds": 1.9827,
+    "Gap": -0.0406,
+    "MaxOdds": 1.9827,
+    "BackendMaxOdds": 0.0,
+    "ReturnWaterRate": 2.895
+   },
+   {
+    "HandicapId": 5,
+    "MarketTypeId": 21004,
+    "Odds": 2.1982,
+    "Gap": -0.0457,
+    "MaxOdds": 2.1982,
+    "BackendMaxOdds": 0.0,
+    "ReturnWaterRate": 2.895
+   },
+   {
+    "HandicapId": 5,
+    "MarketTypeId": 21005,
+    "Odds": 1.7817,
+    "Gap": -0.0365,
+    "MaxOdds": 1.7817,
+    "BackendMaxOdds": 0.0,
+    "ReturnWaterRate": 2.895
+   },
+   {
+    "HandicapId": 5,
+    "MarketTypeId": 21006,
+    "Odds": 1.7817,
+    "Gap": -0.0365,
+    "MaxOdds": 1.7817,
+    "BackendMaxOdds": 0.0,
+    "ReturnWaterRate": 2.895
+   },
+   {
+    "HandicapId": 5,
+    "MarketTypeId": 21007,
+    "Odds": 2.1982,
+    "Gap": -0.0457,
+    "MaxOdds": 2.1982,
+    "BackendMaxOdds": 0.0,
+    "ReturnWaterRate": 2.895
+   },
+   {
+    "HandicapId": 5,
+    "MarketTypeId": 21008,
+    "Odds": 42.113,
+    "Gap": -0.9135,
+    "MaxOdds": 42.113,
+    "BackendMaxOdds": 0.0,
+    "ReturnWaterRate": 2.895
+   },
+   {
+    "HandicapId": 5,
+    "MarketTypeId": 21009,
+    "Odds": 21.976,
+    "Gap": -0.4568,
+    "MaxOdds": 21.976,
+    "BackendMaxOdds": 0.0,
+    "ReturnWaterRate": 2.895
+   },
+   {
+    "HandicapId": 5,
+    "MarketTypeId": 21010,
+    "Odds": 13.99,
+    "Gap": -0.3045,
+    "MaxOdds": 13.99,
+    "BackendMaxOdds": 0.0,
+    "ReturnWaterRate": 2.895
+   },
+   {
+    "HandicapId": 5,
+    "MarketTypeId": 21011,
+    "Odds": 10.79,
+    "Gap": -0.2284,
+    "MaxOdds": 10.79,
+    "BackendMaxOdds": 0.0,
+    "ReturnWaterRate": 2.895
+   },
+   {
+    "HandicapId": 5,
+    "MarketTypeId": 21012,
+    "Odds": 8.48,
+    "Gap": -0.1827,
+    "MaxOdds": 8.48,
+    "BackendMaxOdds": 0.0,
+    "ReturnWaterRate": 2.895
+   },
+   {
+    "HandicapId": 6,
+    "MarketTypeId": 21001,
+    "Odds": 9.9135,
+    "Gap": -0.303,
+    "MaxOdds": 9.9135,
+    "BackendMaxOdds": 0.0,
+    "ReturnWaterRate": 3.895
+   },
+   {
+    "HandicapId": 6,
+    "MarketTypeId": 21002,
+    "Odds": 1.9827,
+    "Gap": -0.0606,
+    "MaxOdds": 1.9827,
+    "BackendMaxOdds": 0.0,
+    "ReturnWaterRate": 3.895
+   },
+   {
+    "HandicapId": 6,
+    "MarketTypeId": 21003,
+    "Odds": 1.9827,
+    "Gap": -0.0606,
+    "MaxOdds": 1.9827,
+    "BackendMaxOdds": 0.0,
+    "ReturnWaterRate": 3.895
+   },
+   {
+    "HandicapId": 6,
+    "MarketTypeId": 21004,
+    "Odds": 2.1982,
+    "Gap": -0.0682,
+    "MaxOdds": 2.1982,
+    "BackendMaxOdds": 0.0,
+    "ReturnWaterRate": 3.895
+   },
+   {
+    "HandicapId": 6,
+    "MarketTypeId": 21005,
+    "Odds": 1.7817,
+    "Gap": -0.0545,
+    "MaxOdds": 1.7817,
+    "BackendMaxOdds": 0.0,
+    "ReturnWaterRate": 3.895
+   },
+   {
+    "HandicapId": 6,
+    "MarketTypeId": 21006,
+    "Odds": 1.7817,
+    "Gap": -0.0545,
+    "MaxOdds": 1.7817,
+    "BackendMaxOdds": 0.0,
+    "ReturnWaterRate": 3.895
+   },
+   {
+    "HandicapId": 6,
+    "MarketTypeId": 21007,
+    "Odds": 2.1982,
+    "Gap": -0.0682,
+    "MaxOdds": 2.1982,
+    "BackendMaxOdds": 0.0,
+    "ReturnWaterRate": 3.895
+   },
+   {
+    "HandicapId": 6,
+    "MarketTypeId": 21008,
+    "Odds": 42.113,
+    "Gap": -1.3635,
+    "MaxOdds": 42.113,
+    "BackendMaxOdds": 0.0,
+    "ReturnWaterRate": 3.895
+   },
+   {
+    "HandicapId": 6,
+    "MarketTypeId": 21009,
+    "Odds": 21.976,
+    "Gap": -0.6818,
+    "MaxOdds": 21.976,
+    "BackendMaxOdds": 0.0,
+    "ReturnWaterRate": 3.895
+   },
+   {
+    "HandicapId": 6,
+    "MarketTypeId": 21010,
+    "Odds": 13.99,
+    "Gap": -0.4545,
+    "MaxOdds": 13.99,
+    "BackendMaxOdds": 0.0,
+    "ReturnWaterRate": 3.895
+   },
+   {
+    "HandicapId": 6,
+    "MarketTypeId": 21011,
+    "Odds": 10.79,
+    "Gap": -0.3409,
+    "MaxOdds": 10.79,
+    "BackendMaxOdds": 0.0,
+    "ReturnWaterRate": 3.895
+   },
+   {
+    "HandicapId": 6,
+    "MarketTypeId": 21012,
+    "Odds": 8.48,
+    "Gap": -0.2727,
+    "MaxOdds": 8.48,
+    "BackendMaxOdds": 0.0,
+    "ReturnWaterRate": 3.895
+   },
+   {
+    "HandicapId": 7,
+    "MarketTypeId": 21001,
+    "Odds": 9.9135,
+    "Gap": -0.012,
+    "MaxOdds": 9.9135,
+    "BackendMaxOdds": 0.0,
+    "ReturnWaterRate": 0.985
+   },
+   {
+    "HandicapId": 7,
+    "MarketTypeId": 21002,
+    "Odds": 1.9827,
+    "Gap": -0.0024,
+    "MaxOdds": 1.9827,
+    "BackendMaxOdds": 0.0,
+    "ReturnWaterRate": 0.985
+   },
+   {
+    "HandicapId": 7,
+    "MarketTypeId": 21003,
+    "Odds": 1.9827,
+    "Gap": -0.0024,
+    "MaxOdds": 1.9827,
+    "BackendMaxOdds": 0.0,
+    "ReturnWaterRate": 0.985
+   },
+   {
+    "HandicapId": 7,
+    "MarketTypeId": 21004,
+    "Odds": 2.1982,
+    "Gap": -0.0027,
+    "MaxOdds": 2.1982,
+    "BackendMaxOdds": 0.0,
+    "ReturnWaterRate": 0.985
+   },
+   {
+    "HandicapId": 7,
+    "MarketTypeId": 21005,
+    "Odds": 1.7817,
+    "Gap": -0.0022,
+    "MaxOdds": 1.7817,
+    "BackendMaxOdds": 0.0,
+    "ReturnWaterRate": 0.985
+   },
+   {
+    "HandicapId": 7,
+    "MarketTypeId": 21006,
+    "Odds": 1.7817,
+    "Gap": -0.0022,
+    "MaxOdds": 1.7817,
+    "BackendMaxOdds": 0.0,
+    "ReturnWaterRate": 0.985
+   },
+   {
+    "HandicapId": 7,
+    "MarketTypeId": 21007,
+    "Odds": 2.1982,
+    "Gap": -0.0027,
+    "MaxOdds": 2.1982,
+    "BackendMaxOdds": 0.0,
+    "ReturnWaterRate": 0.985
+   },
+   {
+    "HandicapId": 7,
+    "MarketTypeId": 21008,
+    "Odds": 42.113,
+    "Gap": -0.054,
+    "MaxOdds": 42.113,
+    "BackendMaxOdds": 0.0,
+    "ReturnWaterRate": 0.985
+   },
+   {
+    "HandicapId": 7,
+    "MarketTypeId": 21009,
+    "Odds": 21.976,
+    "Gap": -0.027,
+    "MaxOdds": 21.976,
+    "BackendMaxOdds": 0.0,
+    "ReturnWaterRate": 0.985
+   },
+   {
+    "HandicapId": 7,
+    "MarketTypeId": 21010,
+    "Odds": 13.99,
+    "Gap": -0.018,
+    "MaxOdds": 13.99,
+    "BackendMaxOdds": 0.0,
+    "ReturnWaterRate": 0.985
+   },
+   {
+    "HandicapId": 7,
+    "MarketTypeId": 21011,
+    "Odds": 10.79,
+    "Gap": -0.014,
+    "MaxOdds": 10.79,
+    "BackendMaxOdds": 0.0,
+    "ReturnWaterRate": 0.985
+   },
+   {
+    "HandicapId": 7,
+    "MarketTypeId": 21012,
+    "Odds": 8.48,
+    "Gap": -0.011,
+    "MaxOdds": 8.48,
+    "BackendMaxOdds": 0.0,
+    "ReturnWaterRate": 0.985
+   },
+   {
+    "HandicapId": 8,
+    "MarketTypeId": 21001,
+    "Odds": 9.9135,
+    "Gap": -0.212,
+    "MaxOdds": 9.9135,
+    "BackendMaxOdds": 0.0,
+    "ReturnWaterRate": 2.985
+   },
+   {
+    "HandicapId": 8,
+    "MarketTypeId": 21002,
+    "Odds": 1.9827,
+    "Gap": -0.0424,
+    "MaxOdds": 1.9827,
+    "BackendMaxOdds": 0.0,
+    "ReturnWaterRate": 2.985
+   },
+   {
+    "HandicapId": 8,
+    "MarketTypeId": 21003,
+    "Odds": 1.9827,
+    "Gap": -0.0424,
+    "MaxOdds": 1.9827,
+    "BackendMaxOdds": 0.0,
+    "ReturnWaterRate": 2.985
+   },
+   {
+    "HandicapId": 8,
+    "MarketTypeId": 21004,
+    "Odds": 2.1982,
+    "Gap": -0.0477,
+    "MaxOdds": 2.1982,
+    "BackendMaxOdds": 0.0,
+    "ReturnWaterRate": 2.985
+   },
+   {
+    "HandicapId": 8,
+    "MarketTypeId": 21005,
+    "Odds": 1.7817,
+    "Gap": -0.0382,
+    "MaxOdds": 1.7817,
+    "BackendMaxOdds": 0.0,
+    "ReturnWaterRate": 2.985
+   },
+   {
+    "HandicapId": 8,
+    "MarketTypeId": 21006,
+    "Odds": 1.7817,
+    "Gap": -0.0382,
+    "MaxOdds": 1.7817,
+    "BackendMaxOdds": 0.0,
+    "ReturnWaterRate": 2.985
+   },
+   {
+    "HandicapId": 8,
+    "MarketTypeId": 21007,
+    "Odds": 2.1982,
+    "Gap": -0.0477,
+    "MaxOdds": 2.1982,
+    "BackendMaxOdds": 0.0,
+    "ReturnWaterRate": 2.985
+   },
+   {
+    "HandicapId": 8,
+    "MarketTypeId": 21008,
+    "Odds": 42.113,
+    "Gap": -0.954,
+    "MaxOdds": 42.113,
+    "BackendMaxOdds": 0.0,
+    "ReturnWaterRate": 2.985
+   },
+   {
+    "HandicapId": 8,
+    "MarketTypeId": 21009,
+    "Odds": 21.976,
+    "Gap": -0.477,
+    "MaxOdds": 21.976,
+    "BackendMaxOdds": 0.0,
+    "ReturnWaterRate": 2.985
+   },
+   {
+    "HandicapId": 8,
+    "MarketTypeId": 21010,
+    "Odds": 13.99,
+    "Gap": -0.318,
+    "MaxOdds": 13.99,
+    "BackendMaxOdds": 0.0,
+    "ReturnWaterRate": 2.985
+   },
+   {
+    "HandicapId": 8,
+    "MarketTypeId": 21011,
+    "Odds": 10.79,
+    "Gap": -0.239,
+    "MaxOdds": 10.79,
+    "BackendMaxOdds": 0.0,
+    "ReturnWaterRate": 2.985
+   },
+   {
+    "HandicapId": 8,
+    "MarketTypeId": 21012,
+    "Odds": 8.48,
+    "Gap": -0.191,
+    "MaxOdds": 8.48,
+    "BackendMaxOdds": 0.0,
+    "ReturnWaterRate": 2.985
+   },
+   {
+    "HandicapId": 9,
+    "MarketTypeId": 21001,
+    "Odds": 9.9135,
+    "Gap": -0.312,
+    "MaxOdds": 9.9135,
+    "BackendMaxOdds": 0.0,
+    "ReturnWaterRate": 3.985
+   },
+   {
+    "HandicapId": 9,
+    "MarketTypeId": 21002,
+    "Odds": 1.9827,
+    "Gap": -0.0624,
+    "MaxOdds": 1.9827,
+    "BackendMaxOdds": 0.0,
+    "ReturnWaterRate": 3.985
+   },
+   {
+    "HandicapId": 9,
+    "MarketTypeId": 21003,
+    "Odds": 1.9827,
+    "Gap": -0.0624,
+    "MaxOdds": 1.9827,
+    "BackendMaxOdds": 0.0,
+    "ReturnWaterRate": 3.985
+   },
+   {
+    "HandicapId": 9,
+    "MarketTypeId": 21004,
+    "Odds": 2.1982,
+    "Gap": -0.0702,
+    "MaxOdds": 2.1982,
+    "BackendMaxOdds": 0.0,
+    "ReturnWaterRate": 3.985
+   },
+   {
+    "HandicapId": 9,
+    "MarketTypeId": 21005,
+    "Odds": 1.7817,
+    "Gap": -0.0562,
+    "MaxOdds": 1.7817,
+    "BackendMaxOdds": 0.0,
+    "ReturnWaterRate": 3.985
+   },
+   {
+    "HandicapId": 9,
+    "MarketTypeId": 21006,
+    "Odds": 1.7817,
+    "Gap": -0.0562,
+    "MaxOdds": 1.7817,
+    "BackendMaxOdds": 0.0,
+    "ReturnWaterRate": 3.985
+   },
+   {
+    "HandicapId": 9,
+    "MarketTypeId": 21007,
+    "Odds": 2.1982,
+    "Gap": -0.0702,
+    "MaxOdds": 2.1982,
+    "BackendMaxOdds": 0.0,
+    "ReturnWaterRate": 3.985
+   },
+   {
+    "HandicapId": 9,
+    "MarketTypeId": 21008,
+    "Odds": 42.113,
+    "Gap": -1.404,
+    "MaxOdds": 42.113,
+    "BackendMaxOdds": 0.0,
+    "ReturnWaterRate": 3.985
+   },
+   {
+    "HandicapId": 9,
+    "MarketTypeId": 21009,
+    "Odds": 21.976,
+    "Gap": -0.702,
+    "MaxOdds": 21.976,
+    "BackendMaxOdds": 0.0,
+    "ReturnWaterRate": 3.985
+   },
+   {
+    "HandicapId": 9,
+    "MarketTypeId": 21010,
+    "Odds": 13.99,
+    "Gap": -0.468,
+    "MaxOdds": 13.99,
+    "BackendMaxOdds": 0.0,
+    "ReturnWaterRate": 3.985
+   },
+   {
+    "HandicapId": 9,
+    "MarketTypeId": 21011,
+    "Odds": 10.79,
+    "Gap": -0.351,
+    "MaxOdds": 10.79,
+    "BackendMaxOdds": 0.0,
+    "ReturnWaterRate": 3.985
+   },
+   {
+    "HandicapId": 9,
+    "MarketTypeId": 21012,
+    "Odds": 8.48,
+    "Gap": -0.281,
+    "MaxOdds": 8.48,
+    "BackendMaxOdds": 0.0,
+    "ReturnWaterRate": 3.985
+   }
+  ],
+  "SettingOddsWaterLimit": [
+   {
+    "MarketTypeId": 21001,
+    "MaxOdds": 10
+   },
+   {
+    "MarketTypeId": 21002,
+    "MaxOdds": 2
+   },
+   {
+    "MarketTypeId": 21003,
+    "MaxOdds": 2
+   },
+   {
+    "MarketTypeId": 21004,
+    "MaxOdds": 2.25
+   },
+   {
+    "MarketTypeId": 21005,
+    "MaxOdds": 1.8
+   },
+   {
+    "MarketTypeId": 21006,
+    "MaxOdds": 1.8
+   },
+   {
+    "MarketTypeId": 21007,
+    "MaxOdds": 2.25
+   },
+   {
+    "MarketTypeId": 21008,
+    "MaxOdds": 45
+   },
+   {
+    "MarketTypeId": 21009,
+    "MaxOdds": 22.5
+   },
+   {
+    "MarketTypeId": 21010,
+    "MaxOdds": 15
+   },
+   {
+    "MarketTypeId": 21011,
+    "MaxOdds": 11.25
+   },
+   {
+    "MarketTypeId": 21012,
+    "MaxOdds": 9
+   }
+  ],
+  "SyncGameList": [
+   {
+    "GameId": 2002,
+    "GameName": "英国极速赛车",
+    "GameType": 1
+   },
+   {
+    "GameId": 2003,
+    "GameName": "英国飞艇",
+    "GameType": 1
+   }
+  ]
+ },
+ "Status": 1
+}

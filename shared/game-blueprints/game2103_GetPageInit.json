@@ -1,0 +1,1050 @@
+{
+  "Data": {
+    "Level": 2,
+    "IsReadOnly": false,
+    "IsUseQuickOdds": false,
+    "IsAllowSell": false,
+    "HoldSellMoney": 0,
+    "HandicapIds": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9
+    ],
+    "PrevPeriod": {
+      "PeriodNo": 202612071040,
+      "PeriodStatus": 4,
+      "IsOpened": false,
+      "IsClosed": true,
+      "IsDrawed": false,
+      "IsSettled": true,
+      "DrawNumber": [
+        6,
+        4,
+        2,
+        3,
+        1
+      ],
+      "CloseCountDown": 0,
+      "DrawCountDown": 0
+    },
+    "ProxyList": null,
+    "DoubleDragonData": [
+      {
+        "BetNo": 103302,
+        "Name": "第三球 双",
+        "CountNo": 6
+      },
+      {
+        "BetNo": 101401,
+        "Name": "第一球 龙",
+        "CountNo": 4
+      },
+      {
+        "BetNo": 105202,
+        "Name": "第五球 小",
+        "CountNo": 4
+      },
+      {
+        "BetNo": 101302,
+        "Name": "第一球 双",
+        "CountNo": 3
+      }
+    ],
+    "RecentDrawResultData": null,
+    "FantanData": null,
+    "MainData": {
+      "LastDrawPeriodNo": 202612071040,
+      "CurrentPeriod": {
+        "PeriodNo": 202612071041,
+        "PeriodStatus": 1,
+        "IsOpened": true,
+        "IsClosed": false,
+        "IsDrawed": false,
+        "IsSettled": false,
+        "DrawNumber": null,
+        "CloseCountDown": 1,
+        "DrawCountDown": 17
+      },
+      "SumMoney": [
+        0
+      ],
+      "TotalStatData": [
+        {
+          "MarketTypeId": 101,
+          "MarketTypeName": "第一球",
+          "SumMoney": 0
+        },
+        {
+          "MarketTypeId": 102,
+          "MarketTypeName": "第二球",
+          "SumMoney": 0
+        },
+        {
+          "MarketTypeId": 103,
+          "MarketTypeName": "第三球",
+          "SumMoney": 0
+        },
+        {
+          "MarketTypeId": 104,
+          "MarketTypeName": "第四球",
+          "SumMoney": 0
+        },
+        {
+          "MarketTypeId": 105,
+          "MarketTypeName": "第五球",
+          "SumMoney": 0
+        },
+        {
+          "MarketTypeId": 1004,
+          "MarketTypeName": "总和-龙虎和",
+          "SumMoney": 0
+        },
+        {
+          "MarketTypeId": 1125,
+          "MarketTypeName": "前三",
+          "SumMoney": 0
+        },
+        {
+          "MarketTypeId": 1135,
+          "MarketTypeName": "中三",
+          "SumMoney": 0
+        },
+        {
+          "MarketTypeId": 1145,
+          "MarketTypeName": "后三",
+          "SumMoney": 0
+        }
+      ],
+      "OddsData": [
+        {
+          "MarketTypeId": 1002,
+          "BetNo": 100201,
+          "Odds": 1.9827,
+          "IsPaused": false,
+          "TotalMoney": 0,
+          "HoldMoney": 0,
+          "RiskMoney": 0,
+          "MaxLoss": 0
+        },
+        {
+          "MarketTypeId": 1002,
+          "BetNo": 100202,
+          "Odds": 1.9827,
+          "IsPaused": false,
+          "TotalMoney": 0,
+          "HoldMoney": 0,
+          "RiskMoney": 0,
+          "MaxLoss": 0
+        },
+        {
+          "MarketTypeId": 1003,
+          "BetNo": 100301,
+          "Odds": 1.9827,
+          "IsPaused": false,
+          "TotalMoney": 0,
+          "HoldMoney": 0,
+          "RiskMoney": 0,
+          "MaxLoss": 0
+        },
+        {
+          "MarketTypeId": 1003,
+          "BetNo": 100302,
+          "Odds": 1.9827,
+          "IsPaused": false,
+          "TotalMoney": 0,
+          "HoldMoney": 0,
+          "RiskMoney": 0,
+          "MaxLoss": 0
+        },
+        {
+          "MarketTypeId": 1011,
+          "BetNo": 101100,
+          "Odds": 9.9135,
+          "IsPaused": false,
+          "TotalMoney": 0,
+          "HoldMoney": 0,
+          "RiskMoney": 0,
+          "MaxLoss": 0
+        },
+        {
+          "MarketTypeId": 1011,
+          "BetNo": 101101,
+          "Odds": 9.9135,
+          "IsPaused": false,
+          "TotalMoney": 0,
+          "HoldMoney": 0,
+          "RiskMoney": 0,
+          "MaxLoss": 0
+        },
+        {
+          "MarketTypeId": 1011,
+          "BetNo": 101102,
+          "Odds": 9.9135,
+          "IsPaused": false,
+          "TotalMoney": 0,
+          "HoldMoney": 0,
+          "RiskMoney": 0,
+          "MaxLoss": 0
+        },
+        {
+          "MarketTypeId": 1011,
+          "BetNo": 101103,
+          "Odds": 9.9135,
+          "IsPaused": false,
+          "TotalMoney": 0,
+          "HoldMoney": 0,
+          "RiskMoney": 0,
+          "MaxLoss": 0
+        },
+        {
+          "MarketTypeId": 1011,
+          "BetNo": 101104,
+          "Odds": 9.9135,
+          "IsPaused": false,
+          "TotalMoney": 0,
+          "HoldMoney": 0,
+          "RiskMoney": 0,
+          "MaxLoss": 0
+        },
+        {
+          "MarketTypeId": 1011,
+          "BetNo": 101105,
+          "Odds": 9.9135,
+          "IsPaused": false,
+          "TotalMoney": 0,
+          "HoldMoney": 0,
+          "RiskMoney": 0,
+          "MaxLoss": 0
+        },
+        {
+          "MarketTypeId": 1011,
+          "BetNo": 101106,
+          "Odds": 9.9135,
+          "IsPaused": false,
+          "TotalMoney": 0,
+          "HoldMoney": 0,
+          "RiskMoney": 0,
+          "MaxLoss": 0
+        },
+        {
+          "MarketTypeId": 1011,
+          "BetNo": 101107,
+          "Odds": 9.9135,
+          "IsPaused": false,
+          "TotalMoney": 0,
+          "HoldMoney": 0,
+          "RiskMoney": 0,
+          "MaxLoss": 0
+        },
+        {
+          "MarketTypeId": 1011,
+          "BetNo": 101108,
+          "Odds": 9.9135,
+          "IsPaused": false,
+          "TotalMoney": 0,
+          "HoldMoney": 0,
+          "RiskMoney": 0,
+          "MaxLoss": 0
+        },
+        {
+          "MarketTypeId": 1011,
+          "BetNo": 101109,
+          "Odds": 9.9135,
+          "IsPaused": false,
+          "TotalMoney": 0,
+          "HoldMoney": 0,
+          "RiskMoney": 0,
+          "MaxLoss": 0
+        },
+        {
+          "MarketTypeId": 1012,
+          "BetNo": 101201,
+          "Odds": 1.9827,
+          "IsPaused": false,
+          "TotalMoney": 0,
+          "HoldMoney": 0,
+          "RiskMoney": 0,
+          "MaxLoss": 0
+        },
+        {
+          "MarketTypeId": 1012,
+          "BetNo": 101202,
+          "Odds": 1.9827,
+          "IsPaused": false,
+          "TotalMoney": 0,
+          "HoldMoney": 0,
+          "RiskMoney": 0,
+          "MaxLoss": 0
+        },
+        {
+          "MarketTypeId": 1013,
+          "BetNo": 101301,
+          "Odds": 1.9827,
+          "IsPaused": false,
+          "TotalMoney": 0,
+          "HoldMoney": 0,
+          "RiskMoney": 0,
+          "MaxLoss": 0
+        },
+        {
+          "MarketTypeId": 1013,
+          "BetNo": 101302,
+          "Odds": 1.9827,
+          "IsPaused": false,
+          "TotalMoney": 0,
+          "HoldMoney": 0,
+          "RiskMoney": 0,
+          "MaxLoss": 0
+        },
+        {
+          "MarketTypeId": 1014,
+          "BetNo": 101401,
+          "Odds": 1.9827,
+          "IsPaused": false,
+          "TotalMoney": 0,
+          "HoldMoney": 0,
+          "RiskMoney": 0,
+          "MaxLoss": 0
+        },
+        {
+          "MarketTypeId": 1014,
+          "BetNo": 101402,
+          "Odds": 1.9827,
+          "IsPaused": false,
+          "TotalMoney": 0,
+          "HoldMoney": 0,
+          "RiskMoney": 0,
+          "MaxLoss": 0
+        },
+        {
+          "MarketTypeId": 1014,
+          "BetNo": 101403,
+          "Odds": 9.004,
+          "IsPaused": false,
+          "TotalMoney": 0,
+          "HoldMoney": 0,
+          "RiskMoney": 0,
+          "MaxLoss": 0
+        },
+        {
+          "MarketTypeId": 1021,
+          "BetNo": 102100,
+          "Odds": 9.9135,
+          "IsPaused": false,
+          "TotalMoney": 0,
+          "HoldMoney": 0,
+          "RiskMoney": 0,
+          "MaxLoss": 0
+        },
+        {
+          "MarketTypeId": 1021,
+          "BetNo": 102101,
+          "Odds": 9.9135,
+          "IsPaused": false,
+          "TotalMoney": 0,
+          "HoldMoney": 0,
+          "RiskMoney": 0,
+          "MaxLoss": 0
+        },
+        {
+          "MarketTypeId": 1021,
+          "BetNo": 102102,
+          "Odds": 9.9135,
+          "IsPaused": false,
+          "TotalMoney": 0,
+          "HoldMoney": 0,
+          "RiskMoney": 0,
+          "MaxLoss": 0
+        },
+        {
+          "MarketTypeId": 1021,
+          "BetNo": 102103,
+          "Odds": 9.9135,
+          "IsPaused": false,
+          "TotalMoney": 0,
+          "HoldMoney": 0,
+          "RiskMoney": 0,
+          "MaxLoss": 0
+        },
+        {
+          "MarketTypeId": 1021,
+          "BetNo": 102104,
+          "Odds": 9.9135,
+          "IsPaused": false,
+          "TotalMoney": 0,
+          "HoldMoney": 0,
+          "RiskMoney": 0,
+          "MaxLoss": 0
+        },
+        {
+          "MarketTypeId": 1021,
+          "BetNo": 102105,
+          "Odds": 9.9135,
+          "IsPaused": false,
+          "TotalMoney": 0,
+          "HoldMoney": 0,
+          "RiskMoney": 0,
+          "MaxLoss": 0
+        },
+        {
+          "MarketTypeId": 1021,
+          "BetNo": 102106,
+          "Odds": 9.9135,
+          "IsPaused": false,
+          "TotalMoney": 0,
+          "HoldMoney": 0,
+          "RiskMoney": 0,
+          "MaxLoss": 0
+        },
+        {
+          "MarketTypeId": 1021,
+          "BetNo": 102107,
+          "Odds": 9.9135,
+          "IsPaused": false,
+          "TotalMoney": 0,
+          "HoldMoney": 0,
+          "RiskMoney": 0,
+          "MaxLoss": 0
+        },
+        {
+          "MarketTypeId": 1021,
+          "BetNo": 102108,
+          "Odds": 9.9135,
+          "IsPaused": false,
+          "TotalMoney": 0,
+          "HoldMoney": 0,
+          "RiskMoney": 0,
+          "MaxLoss": 0
+        },
+        {
+          "MarketTypeId": 1021,
+          "BetNo": 102109,
+          "Odds": 9.9135,
+          "IsPaused": false,
+          "TotalMoney": 0,
+          "HoldMoney": 0,
+          "RiskMoney": 0,
+          "MaxLoss": 0
+        },
+        {
+          "MarketTypeId": 1022,
+          "BetNo": 102201,
+          "Odds": 1.9827,
+          "IsPaused": false,
+          "TotalMoney": 0,
+          "HoldMoney": 0,
+          "RiskMoney": 0,
+          "MaxLoss": 0
+        },
+        {
+          "MarketTypeId": 1022,
+          "BetNo": 102202,
+          "Odds": 1.9827,
+          "IsPaused": false,
+          "TotalMoney": 0,
+          "HoldMoney": 0,
+          "RiskMoney": 0,
+          "MaxLoss": 0
+        },
+        {
+          "MarketTypeId": 1023,
+          "BetNo": 102301,
+          "Odds": 1.9827,
+          "IsPaused": false,
+          "TotalMoney": 0,
+          "HoldMoney": 0,
+          "RiskMoney": 0,
+          "MaxLoss": 0
+        },
+        {
+          "MarketTypeId": 1023,
+          "BetNo": 102302,
+          "Odds": 1.9827,
+          "IsPaused": false,
+          "TotalMoney": 0,
+          "HoldMoney": 0,
+          "RiskMoney": 0,
+          "MaxLoss": 0
+        },
+        {
+          "MarketTypeId": 1031,
+          "BetNo": 103100,
+          "Odds": 9.9135,
+          "IsPaused": false,
+          "TotalMoney": 0,
+          "HoldMoney": 0,
+          "RiskMoney": 0,
+          "MaxLoss": 0
+        },
+        {
+          "MarketTypeId": 1031,
+          "BetNo": 103101,
+          "Odds": 9.9135,
+          "IsPaused": false,
+          "TotalMoney": 0,
+          "HoldMoney": 0,
+          "RiskMoney": 0,
+          "MaxLoss": 0
+        },
+        {
+          "MarketTypeId": 1031,
+          "BetNo": 103102,
+          "Odds": 9.9135,
+          "IsPaused": false,
+          "TotalMoney": 0,
+          "HoldMoney": 0,
+          "RiskMoney": 0,
+          "MaxLoss": 0
+        },
+        {
+          "MarketTypeId": 1031,
+          "BetNo": 103103,
+          "Odds": 9.9135,
+          "IsPaused": false,
+          "TotalMoney": 0,
+          "HoldMoney": 0,
+          "RiskMoney": 0,
+          "MaxLoss": 0
+        },
+        {
+          "MarketTypeId": 1031,
+          "BetNo": 103104,
+          "Odds": 9.9135,
+          "IsPaused": false,
+          "TotalMoney": 0,
+          "HoldMoney": 0,
+          "RiskMoney": 0,
+          "MaxLoss": 0
+        },
+        {
+          "MarketTypeId": 1031,
+          "BetNo": 103105,
+          "Odds": 9.9135,
+          "IsPaused": false,
+          "TotalMoney": 0,
+          "HoldMoney": 0,
+          "RiskMoney": 0,
+          "MaxLoss": 0
+        },
+        {
+          "MarketTypeId": 1031,
+          "BetNo": 103106,
+          "Odds": 9.9135,
+          "IsPaused": false,
+          "TotalMoney": 0,
+          "HoldMoney": 0,
+          "RiskMoney": 0,
+          "MaxLoss": 0
+        },
+        {
+          "MarketTypeId": 1031,
+          "BetNo": 103107,
+          "Odds": 9.9135,
+          "IsPaused": false,
+          "TotalMoney": 0,
+          "HoldMoney": 0,
+          "RiskMoney": 0,
+          "MaxLoss": 0
+        },
+        {
+          "MarketTypeId": 1031,
+          "BetNo": 103108,
+          "Odds": 9.9135,
+          "IsPaused": false,
+          "TotalMoney": 0,
+          "HoldMoney": 0,
+          "RiskMoney": 0,
+          "MaxLoss": 0
+        },
+        {
+          "MarketTypeId": 1031,
+          "BetNo": 103109,
+          "Odds": 9.9135,
+          "IsPaused": false,
+          "TotalMoney": 0,
+          "HoldMoney": 0,
+          "RiskMoney": 0,
+          "MaxLoss": 0
+        },
+        {
+          "MarketTypeId": 1032,
+          "BetNo": 103201,
+          "Odds": 1.9827,
+          "IsPaused": false,
+          "TotalMoney": 0,
+          "HoldMoney": 0,
+          "RiskMoney": 0,
+          "MaxLoss": 0
+        },
+        {
+          "MarketTypeId": 1032,
+          "BetNo": 103202,
+          "Odds": 1.9827,
+          "IsPaused": false,
+          "TotalMoney": 0,
+          "HoldMoney": 0,
+          "RiskMoney": 0,
+          "MaxLoss": 0
+        },
+        {
+          "MarketTypeId": 1033,
+          "BetNo": 103301,
+          "Odds": 1.9827,
+          "IsPaused": false,
+          "TotalMoney": 0,
+          "HoldMoney": 0,
+          "RiskMoney": 0,
+          "MaxLoss": 0
+        },
+        {
+          "MarketTypeId": 1033,
+          "BetNo": 103302,
+          "Odds": 1.9827,
+          "IsPaused": false,
+          "TotalMoney": 0,
+          "HoldMoney": 0,
+          "RiskMoney": 0,
+          "MaxLoss": 0
+        },
+        {
+          "MarketTypeId": 1041,
+          "BetNo": 104100,
+          "Odds": 9.9135,
+          "IsPaused": false,
+          "TotalMoney": 0,
+          "HoldMoney": 0,
+          "RiskMoney": 0,
+          "MaxLoss": 0
+        },
+        {
+          "MarketTypeId": 1041,
+          "BetNo": 104101,
+          "Odds": 9.9135,
+          "IsPaused": false,
+          "TotalMoney": 0,
+          "HoldMoney": 0,
+          "RiskMoney": 0,
+          "MaxLoss": 0
+        },
+        {
+          "MarketTypeId": 1041,
+          "BetNo": 104102,
+          "Odds": 9.9135,
+          "IsPaused": false,
+          "TotalMoney": 0,
+          "HoldMoney": 0,
+          "RiskMoney": 0,
+          "MaxLoss": 0
+        },
+        {
+          "MarketTypeId": 1041,
+          "BetNo": 104103,
+          "Odds": 9.9135,
+          "IsPaused": false,
+          "TotalMoney": 0,
+          "HoldMoney": 0,
+          "RiskMoney": 0,
+          "MaxLoss": 0
+        },
+        {
+          "MarketTypeId": 1041,
+          "BetNo": 104104,
+          "Odds": 9.9135,
+          "IsPaused": false,
+          "TotalMoney": 0,
+          "HoldMoney": 0,
+          "RiskMoney": 0,
+          "MaxLoss": 0
+        },
+        {
+          "MarketTypeId": 1041,
+          "BetNo": 104105,
+          "Odds": 9.9135,
+          "IsPaused": false,
+          "TotalMoney": 0,
+          "HoldMoney": 0,
+          "RiskMoney": 0,
+          "MaxLoss": 0
+        },
+        {
+          "MarketTypeId": 1041,
+          "BetNo": 104106,
+          "Odds": 9.9135,
+          "IsPaused": false,
+          "TotalMoney": 0,
+          "HoldMoney": 0,
+          "RiskMoney": 0,
+          "MaxLoss": 0
+        },
+        {
+          "MarketTypeId": 1041,
+          "BetNo": 104107,
+          "Odds": 9.9135,
+          "IsPaused": false,
+          "TotalMoney": 0,
+          "HoldMoney": 0,
+          "RiskMoney": 0,
+          "MaxLoss": 0
+        },
+        {
+          "MarketTypeId": 1041,
+          "BetNo": 104108,
+          "Odds": 9.9135,
+          "IsPaused": false,
+          "TotalMoney": 0,
+          "HoldMoney": 0,
+          "RiskMoney": 0,
+          "MaxLoss": 0
+        },
+        {
+          "MarketTypeId": 1041,
+          "BetNo": 104109,
+          "Odds": 9.9135,
+          "IsPaused": false,
+          "TotalMoney": 0,
+          "HoldMoney": 0,
+          "RiskMoney": 0,
+          "MaxLoss": 0
+        },
+        {
+          "MarketTypeId": 1042,
+          "BetNo": 104201,
+          "Odds": 1.9827,
+          "IsPaused": false,
+          "TotalMoney": 0,
+          "HoldMoney": 0,
+          "RiskMoney": 0,
+          "MaxLoss": 0
+        },
+        {
+          "MarketTypeId": 1042,
+          "BetNo": 104202,
+          "Odds": 1.9827,
+          "IsPaused": false,
+          "TotalMoney": 0,
+          "HoldMoney": 0,
+          "RiskMoney": 0,
+          "MaxLoss": 0
+        },
+        {
+          "MarketTypeId": 1043,
+          "BetNo": 104301,
+          "Odds": 1.9827,
+          "IsPaused": false,
+          "TotalMoney": 0,
+          "HoldMoney": 0,
+          "RiskMoney": 0,
+          "MaxLoss": 0
+        },
+        {
+          "MarketTypeId": 1043,
+          "BetNo": 104302,
+          "Odds": 1.9827,
+          "IsPaused": false,
+          "TotalMoney": 0,
+          "HoldMoney": 0,
+          "RiskMoney": 0,
+          "MaxLoss": 0
+        },
+        {
+          "MarketTypeId": 1051,
+          "BetNo": 105100,
+          "Odds": 9.9135,
+          "IsPaused": false,
+          "TotalMoney": 0,
+          "HoldMoney": 0,
+          "RiskMoney": 0,
+          "MaxLoss": 0
+        },
+        {
+          "MarketTypeId": 1051,
+          "BetNo": 105101,
+          "Odds": 9.9135,
+          "IsPaused": false,
+          "TotalMoney": 0,
+          "HoldMoney": 0,
+          "RiskMoney": 0,
+          "MaxLoss": 0
+        },
+        {
+          "MarketTypeId": 1051,
+          "BetNo": 105102,
+          "Odds": 9.9135,
+          "IsPaused": false,
+          "TotalMoney": 0,
+          "HoldMoney": 0,
+          "RiskMoney": 0,
+          "MaxLoss": 0
+        },
+        {
+          "MarketTypeId": 1051,
+          "BetNo": 105103,
+          "Odds": 9.9135,
+          "IsPaused": false,
+          "TotalMoney": 0,
+          "HoldMoney": 0,
+          "RiskMoney": 0,
+          "MaxLoss": 0
+        },
+        {
+          "MarketTypeId": 1051,
+          "BetNo": 105104,
+          "Odds": 9.9135,
+          "IsPaused": false,
+          "TotalMoney": 0,
+          "HoldMoney": 0,
+          "RiskMoney": 0,
+          "MaxLoss": 0
+        },
+        {
+          "MarketTypeId": 1051,
+          "BetNo": 105105,
+          "Odds": 9.9135,
+          "IsPaused": false,
+          "TotalMoney": 0,
+          "HoldMoney": 0,
+          "RiskMoney": 0,
+          "MaxLoss": 0
+        },
+        {
+          "MarketTypeId": 1051,
+          "BetNo": 105106,
+          "Odds": 9.9135,
+          "IsPaused": false,
+          "TotalMoney": 0,
+          "HoldMoney": 0,
+          "RiskMoney": 0,
+          "MaxLoss": 0
+        },
+        {
+          "MarketTypeId": 1051,
+          "BetNo": 105107,
+          "Odds": 9.9135,
+          "IsPaused": false,
+          "TotalMoney": 0,
+          "HoldMoney": 0,
+          "RiskMoney": 0,
+          "MaxLoss": 0
+        },
+        {
+          "MarketTypeId": 1051,
+          "BetNo": 105108,
+          "Odds": 9.9135,
+          "IsPaused": false,
+          "TotalMoney": 0,
+          "HoldMoney": 0,
+          "RiskMoney": 0,
+          "MaxLoss": 0
+        },
+        {
+          "MarketTypeId": 1051,
+          "BetNo": 105109,
+          "Odds": 9.9135,
+          "IsPaused": false,
+          "TotalMoney": 0,
+          "HoldMoney": 0,
+          "RiskMoney": 0,
+          "MaxLoss": 0
+        },
+        {
+          "MarketTypeId": 1052,
+          "BetNo": 105201,
+          "Odds": 1.9827,
+          "IsPaused": false,
+          "TotalMoney": 0,
+          "HoldMoney": 0,
+          "RiskMoney": 0,
+          "MaxLoss": 0
+        },
+        {
+          "MarketTypeId": 1052,
+          "BetNo": 105202,
+          "Odds": 1.9827,
+          "IsPaused": false,
+          "TotalMoney": 0,
+          "HoldMoney": 0,
+          "RiskMoney": 0,
+          "MaxLoss": 0
+        },
+        {
+          "MarketTypeId": 1053,
+          "BetNo": 105301,
+          "Odds": 1.9827,
+          "IsPaused": false,
+          "TotalMoney": 0,
+          "HoldMoney": 0,
+          "RiskMoney": 0,
+          "MaxLoss": 0
+        },
+        {
+          "MarketTypeId": 1053,
+          "BetNo": 105302,
+          "Odds": 1.9827,
+          "IsPaused": false,
+          "TotalMoney": 0,
+          "HoldMoney": 0,
+          "RiskMoney": 0,
+          "MaxLoss": 0
+        },
+        {
+          "MarketTypeId": 1125,
+          "BetNo": 112501,
+          "Odds": 69.14,
+          "IsPaused": false,
+          "TotalMoney": 0,
+          "HoldMoney": 0,
+          "RiskMoney": 0,
+          "MaxLoss": 0
+        },
+        {
+          "MarketTypeId": 1125,
+          "BetNo": 112502,
+          "Odds": 13.345,
+          "IsPaused": false,
+          "TotalMoney": 0,
+          "HoldMoney": 0,
+          "RiskMoney": 0,
+          "MaxLoss": 0
+        },
+        {
+          "MarketTypeId": 1125,
+          "BetNo": 112503,
+          "Odds": 2.867,
+          "IsPaused": false,
+          "TotalMoney": 0,
+          "HoldMoney": 0,
+          "RiskMoney": 0,
+          "MaxLoss": 0
+        },
+        {
+          "MarketTypeId": 1125,
+          "BetNo": 112504,
+          "Odds": 2.071,
+          "IsPaused": false,
+          "TotalMoney": 0,
+          "HoldMoney": 0,
+          "RiskMoney": 0,
+          "MaxLoss": 0
+        },
+        {
+          "MarketTypeId": 1125,
+          "BetNo": 112505,
+          "Odds": 2.624,
+          "IsPaused": false,
+          "TotalMoney": 0,
+          "HoldMoney": 0,
+          "RiskMoney": 0,
+          "MaxLoss": 0
+        },
+        {
+          "MarketTypeId": 1135,
+          "BetNo": 113501,
+          "Odds": 69.14,
+          "IsPaused": false,
+          "TotalMoney": 0,
+          "HoldMoney": 0,
+          "RiskMoney": 0,
+          "MaxLoss": 0
+        },
+        {
+          "MarketTypeId": 1135,
+          "BetNo": 113502,
+          "Odds": 13.345,
+          "IsPaused": false,
+          "TotalMoney": 0,
+          "HoldMoney": 0,
+          "RiskMoney": 0,
+          "MaxLoss": 0
+        },
+        {
+          "MarketTypeId": 1135,
+          "BetNo": 113503,
+          "Odds": 2.867,
+          "IsPaused": false,
+          "TotalMoney": 0,
+          "HoldMoney": 0,
+          "RiskMoney": 0,
+          "MaxLoss": 0
+        },
+        {
+          "MarketTypeId": 1135,
+          "BetNo": 113504,
+          "Odds": 2.071,
+          "IsPaused": false,
+          "TotalMoney": 0,
+          "HoldMoney": 0,
+          "RiskMoney": 0,
+          "MaxLoss": 0
+        },
+        {
+          "MarketTypeId": 1135,
+          "BetNo": 113505,
+          "Odds": 2.624,
+          "IsPaused": false,
+          "TotalMoney": 0,
+          "HoldMoney": 0,
+          "RiskMoney": 0,
+          "MaxLoss": 0
+        },
+        {
+          "MarketTypeId": 1145,
+          "BetNo": 114501,
+          "Odds": 69.14,
+          "IsPaused": false,
+          "TotalMoney": 0,
+          "HoldMoney": 0,
+          "RiskMoney": 0,
+          "MaxLoss": 0
+        },
+        {
+          "MarketTypeId": 1145,
+          "BetNo": 114502,
+          "Odds": 13.345,
+          "IsPaused": false,
+          "TotalMoney": 0,
+          "HoldMoney": 0,
+          "RiskMoney": 0,
+          "MaxLoss": 0
+        },
+        {
+          "MarketTypeId": 1145,
+          "BetNo": 114503,
+          "Odds": 2.867,
+          "IsPaused": false,
+          "TotalMoney": 0,
+          "HoldMoney": 0,
+          "RiskMoney": 0,
+          "MaxLoss": 0
+        },
+        {
+          "MarketTypeId": 1145,
+          "BetNo": 114504,
+          "Odds": 2.071,
+          "IsPaused": false,
+          "TotalMoney": 0,
+          "HoldMoney": 0,
+          "RiskMoney": 0,
+          "MaxLoss": 0
+        },
+        {
+          "MarketTypeId": 1145,
+          "BetNo": 114505,
+          "Odds": 2.624,
+          "IsPaused": false,
+          "TotalMoney": 0,
+          "HoldMoney": 0,
+          "RiskMoney": 0,
+          "MaxLoss": 0
+        }
+      ],
+      "TodayProfit": 0
+    }
+  },
+  "Status": 1
+}

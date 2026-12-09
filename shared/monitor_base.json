@@ -1,0 +1,156 @@
+{
+  "Level": 2,
+  "IsReadOnly": false,
+  "IsUseQuickOdds": false,
+  "IsAllowSell": false,
+  "HoldSellMoney": 0,
+  "HandicapIds": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9
+  ],
+  "ProxyList": [
+    {
+      "Key": 2810526,
+      "Value": "bb33bb"
+    },
+    {
+      "Key": 4324837,
+      "Value": "jjkk811"
+    },
+    {
+      "Key": 2439087,
+      "Value": "wt333"
+    },
+    {
+      "Key": 2811718,
+      "Value": "wt333e"
+    },
+    {
+      "Key": 3153697,
+      "Value": "wt333k"
+    },
+    {
+      "Key": 3025179,
+      "Value": "wt555d"
+    },
+    {
+      "Key": 2441000,
+      "Value": "zzk318"
+    },
+    {
+      "Key": 3202126,
+      "Value": "zzk318f"
+    },
+    {
+      "Key": 2704935,
+      "Value": "zzk368a"
+    },
+    {
+      "Key": 2527707,
+      "Value": "zzk411"
+    },
+    {
+      "Key": 2558401,
+      "Value": "zzk411b"
+    },
+    {
+      "Key": 2845320,
+      "Value": "zzk412a"
+    },
+    {
+      "Key": 3138724,
+      "Value": "zzk417c"
+    },
+    {
+      "Key": 2967222,
+      "Value": "zzk418d"
+    },
+    {
+      "Key": 3214425,
+      "Value": "zzk428"
+    },
+    {
+      "Key": 3090656,
+      "Value": "zzk467"
+    },
+    {
+      "Key": 4019015,
+      "Value": "zzk509s"
+    }
+  ],
+  "TotalStatData": [
+    {
+      "MarketTypeId": 201,
+      "MarketTypeName": "冠军",
+      "SumMoney": 1158
+    },
+    {
+      "MarketTypeId": 202,
+      "MarketTypeName": "亚军",
+      "SumMoney": 1111
+    },
+    {
+      "MarketTypeId": 203,
+      "MarketTypeName": "第三名",
+      "SumMoney": 1215
+    },
+    {
+      "MarketTypeId": 204,
+      "MarketTypeName": "第四名",
+      "SumMoney": 1083
+    },
+    {
+      "MarketTypeId": 205,
+      "MarketTypeName": "第五名",
+      "SumMoney": 693
+    },
+    {
+      "MarketTypeId": 206,
+      "MarketTypeName": "第六名",
+      "SumMoney": 473
+    },
+    {
+      "MarketTypeId": 207,
+      "MarketTypeName": "第七名",
+      "SumMoney": 149
+    },
+    {
+      "MarketTypeId": 208,
+      "MarketTypeName": "第八名",
+      "SumMoney": 139
+    },
+    {
+      "MarketTypeId": 209,
+      "MarketTypeName": "第九名",
+      "SumMoney": 147
+    },
+    {
+      "MarketTypeId": 210,
+      "MarketTypeName": "第十名",
+      "SumMoney": 278
+    },
+    {
+      "MarketTypeId": 2001,
+      "MarketTypeName": "冠亚和",
+      "SumMoney": 24
+    },
+    {
+      "MarketTypeId": 2002,
+      "MarketTypeName": "冠亚和大小",
+      "SumMoney": 5
+    },
+    {
+      "MarketTypeId": 2003,
+      "MarketTypeName": "冠亚和单双",
+      "SumMoney": 0
+    }
+  ],
+  "TodayProfit": -3215
+}

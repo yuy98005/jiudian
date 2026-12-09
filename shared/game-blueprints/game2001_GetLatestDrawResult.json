@@ -1,0 +1,25 @@
+{
+  "Data": {
+  "GameName": "英国赛车",
+  "PeriodNo": 20261207253,
+  "Ball1": 3,
+  "Ball2": 9,
+  "Ball3": 2,
+  "Ball4": 5,
+  "Ball5": 10,
+  "Ball6": 8,
+  "Ball7": 7,
+  "Ball8": 4,
+  "Ball9": 6,
+  "Ball10": 1,
+  "SumValue": 12,
+  "BigSmall": "冠亚大",
+  "SingleDouble": "冠亚双",
+  "Code1DragonTiger": "龙",
+  "Code2DragonTiger": "龙",
+  "Code3DragonTiger": "虎",
+  "Code4DragonTiger": "虎",
+  "Code5DragonTiger": "龙"
+},
+  "Status": 1
+}

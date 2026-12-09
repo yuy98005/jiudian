@@ -1,0 +1,64 @@
+<div name="module" id="membermanage" class="setting m5" use="SystemLog/log">
+    <input type="button" value="返回" class="btn fn-back" />
+    <div class="container mt10">
+        #include SystemLog/guide-log
+        <form autocomplete="off">
+            <input type="hidden" name="pageindex" value="1" />
+            <input type="hidden" name="pagesize" value="" />
+            <input type="hidden" name="gameid" value="{{Param.gameid}}" />
+            <input type="hidden" name="memberid" value="{{Param.memberid}}" />
+        </form>
+        <table class="t-1 mt5">
+            <thead>
+                <tr class="bg1">
+                    <td style="width: 150px;">操作者</td>
+                    <td style="width: 250px;">操作</td>
+                    <td>变动前值</td>
+                    <td>变动后值</td>
+                    <td style="width: 150px;">操作时间</td>
+                    {{if Level == 0  || Level == 1}}
+                    <td>操作IP</td>
+                    {{/if}}
+                </tr>
+            </thead>
+            <tbody id="tbody" class="hover">
+                #template tpl_list
+            </tbody>
+        </table>
+
+        <div id="pager" class="mt10 tc"></div>
+    </div>
+</div>
+
+<script type="text/html" id="tpl_list">
+    {{if !Data.Details.length}}
+    <tr>
+        <td colspan="20" class="tc">暂无数据</td>
+    </tr>
+    {{else}}
+    {{each Data.Details as item i}}
+    <tr>
+        <td>
+            {{item.OperatorAccount}}<span class="gray">{{if item.OperatorLevel >= 0}}({{item.OperatorLevel | format_level_name}}){{/if}}</span>
+        </td>
+        <td>
+            {{item.Description}}
+        </td>
+        <td>
+            {{item.BeforeDescription}}
+        </td>
+        <td>
+            {{item.AfterDescription}}
+        </td>
+        <td>
+            {{item.CreatedTime}}
+        </td>
+        {{if Level == 0 || Level == 1 }}
+        <td>
+            {{item.CreatedIp}}
+        </td>
+        {{/if}}
+    </tr>
+    {{/each}}
+    {{/if}}
+</script>

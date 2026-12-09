@@ -1,0 +1,8 @@
+{
+ "Data": {
+  "PeriodCloseSeconds": 27,
+  "MinPeriodCloseSeconds": 15,
+  "MaxPeriodCloseSeconds": 90
+ },
+ "Status": 1
+}

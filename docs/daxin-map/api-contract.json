@@ -1,0 +1,1675 @@
+{
+ "total": 140,
+ "write_count": 61,
+ "endpoints": [
+  {
+   "endpoint": "/App/GetBetChildList",
+   "ends": [
+    "member"
+   ],
+   "write": false,
+   "sim_impl": [],
+   "server_dynamic": [],
+   "ref_count": 6
+  },
+  {
+   "endpoint": "/App/GetBetDetails",
+   "ends": [
+    "member"
+   ],
+   "write": false,
+   "sim_impl": [],
+   "server_dynamic": [],
+   "ref_count": 5
+  },
+  {
+   "endpoint": "/App/GetDrawResults",
+   "ends": [
+    "member"
+   ],
+   "write": false,
+   "sim_impl": [],
+   "server_dynamic": [],
+   "ref_count": 10
+  },
+  {
+   "endpoint": "/App/GetHistory",
+   "ends": [
+    "member"
+   ],
+   "write": false,
+   "sim_impl": [],
+   "server_dynamic": [
+    "member"
+   ],
+   "ref_count": 15
+  },
+  {
+   "endpoint": "/App/GetLatestDrawResult",
+   "ends": [
+    "member"
+   ],
+   "write": false,
+   "sim_impl": [],
+   "server_dynamic": [
+    "member"
+   ],
+   "ref_count": 6
+  },
+  {
+   "endpoint": "/App/GetPackageBets",
+   "ends": [
+    "admin",
+    "agent",
+    "member"
+   ],
+   "write": false,
+   "sim_impl": [],
+   "server_dynamic": [
+    "admin",
+    "agent",
+    "member"
+   ],
+   "ref_count": 11
+  },
+  {
+   "endpoint": "/App/GetPersonalInfo",
+   "ends": [
+    "member"
+   ],
+   "write": false,
+   "sim_impl": [],
+   "server_dynamic": [
+    "member"
+   ],
+   "ref_count": 9
+  },
+  {
+   "endpoint": "/App/GetRules",
+   "ends": [
+    "member"
+   ],
+   "write": false,
+   "sim_impl": [],
+   "server_dynamic": [
+    "admin",
+    "agent",
+    "member"
+   ],
+   "ref_count": 9
+  },
+  {
+   "endpoint": "/App/GetStatus",
+   "ends": [
+    "admin",
+    "agent"
+   ],
+   "write": false,
+   "sim_impl": [],
+   "server_dynamic": [
+    "admin",
+    "agent",
+    "member"
+   ],
+   "ref_count": 5
+  },
+  {
+   "endpoint": "/App/Index",
+   "ends": [
+    "admin",
+    "agent",
+    "member"
+   ],
+   "write": false,
+   "sim_impl": [],
+   "server_dynamic": [
+    "admin",
+    "agent",
+    "member"
+   ],
+   "ref_count": 5
+  },
+  {
+   "endpoint": "/App/LogoutSuccess",
+   "ends": [
+    "member"
+   ],
+   "write": false,
+   "sim_impl": [],
+   "server_dynamic": [],
+   "ref_count": 2
+  },
+  {
+   "endpoint": "/App/Rule",
+   "ends": [
+    "admin",
+    "agent"
+   ],
+   "write": false,
+   "sim_impl": [],
+   "server_dynamic": [
+    "admin",
+    "agent",
+    "member"
+   ],
+   "ref_count": 5
+  },
+  {
+   "endpoint": "/App/TestSpeed",
+   "ends": [
+    "admin",
+    "agent",
+    "member"
+   ],
+   "write": false,
+   "sim_impl": [],
+   "server_dynamic": [
+    "admin",
+    "agent",
+    "member"
+   ],
+   "ref_count": 1
+  },
+  {
+   "endpoint": "/Bet/DoBet",
+   "ends": [
+    "member"
+   ],
+   "write": true,
+   "sim_impl": [
+    "api_do_bet"
+   ],
+   "server_dynamic": [],
+   "ref_count": 9
+  },
+  {
+   "endpoint": "/Bet/GetBetData",
+   "ends": [
+    "member"
+   ],
+   "write": false,
+   "sim_impl": [
+    "api_stat_get_bet_data"
+   ],
+   "server_dynamic": [],
+   "ref_count": 15
+  },
+  {
+   "endpoint": "/FollowBet/ChangeStatus",
+   "ends": [
+    "admin",
+    "agent"
+   ],
+   "write": false,
+   "sim_impl": [
+    "api_followbet_change_status"
+   ],
+   "server_dynamic": [],
+   "ref_count": 2
+  },
+  {
+   "endpoint": "/FollowBet/DeleteFollowBetSetting",
+   "ends": [
+    "admin",
+    "agent"
+   ],
+   "write": true,
+   "sim_impl": [],
+   "server_dynamic": [],
+   "ref_count": 2
+  },
+  {
+   "endpoint": "/Games/GetHoldMoney",
+   "ends": [
+    "admin",
+    "agent"
+   ],
+   "write": false,
+   "sim_impl": [
+    "api_member_get_hold_money_discount"
+   ],
+   "server_dynamic": [],
+   "ref_count": 1
+  },
+  {
+   "endpoint": "/Games/SetMemberGameSort",
+   "ends": [
+    "admin",
+    "agent",
+    "member"
+   ],
+   "write": true,
+   "sim_impl": [
+    "api_unset_member_game_sort",
+    "api_set_member_game_sort"
+   ],
+   "server_dynamic": [],
+   "ref_count": 1
+  },
+  {
+   "endpoint": "/Games/UnMemberGameSort",
+   "ends": [
+    "admin",
+    "agent",
+    "member"
+   ],
+   "write": false,
+   "sim_impl": [],
+   "server_dynamic": [],
+   "ref_count": 1
+  },
+  {
+   "endpoint": "/Member/AcceptAgreement",
+   "ends": [
+    "member"
+   ],
+   "write": false,
+   "sim_impl": [
+    "api_member_accept_agreement"
+   ],
+   "server_dynamic": [],
+   "ref_count": 2
+  },
+  {
+   "endpoint": "/Member/AddMemberBindingIps",
+   "ends": [
+    "admin",
+    "agent",
+    "member"
+   ],
+   "write": true,
+   "sim_impl": [
+    "api_add_member_binding_ips"
+   ],
+   "server_dynamic": [],
+   "ref_count": 2
+  },
+  {
+   "endpoint": "/Member/ApplyQuickMemberLimitWater",
+   "ends": [
+    "admin",
+    "agent"
+   ],
+   "write": false,
+   "sim_impl": [],
+   "server_dynamic": [],
+   "ref_count": 6
+  },
+  {
+   "endpoint": "/Member/BindGaOtpCode",
+   "ends": [
+    "admin",
+    "agent",
+    "member"
+   ],
+   "write": false,
+   "sim_impl": [],
+   "server_dynamic": [],
+   "ref_count": 2
+  },
+  {
+   "endpoint": "/Member/ChangeJointOdds",
+   "ends": [
+    "admin",
+    "agent"
+   ],
+   "write": false,
+   "sim_impl": [],
+   "server_dynamic": [],
+   "ref_count": 1
+  },
+  {
+   "endpoint": "/Member/ChangePassword",
+   "ends": [
+    "admin",
+    "agent",
+    "member"
+   ],
+   "write": false,
+   "sim_impl": [
+    "api_member_change_password",
+    "api_agent_change_password"
+   ],
+   "server_dynamic": [],
+   "ref_count": 3
+  },
+  {
+   "endpoint": "/Member/CreateMember",
+   "ends": [
+    "admin",
+    "agent"
+   ],
+   "write": true,
+   "sim_impl": [
+    "api_agent_create_member"
+   ],
+   "server_dynamic": [],
+   "ref_count": 6
+  },
+  {
+   "endpoint": "/Member/DeleteMember",
+   "ends": [
+    "admin",
+    "agent"
+   ],
+   "write": true,
+   "sim_impl": [
+    "api_agent_delete_member",
+    "api_delete_member_binding_ip"
+   ],
+   "server_dynamic": [],
+   "ref_count": 1
+  },
+  {
+   "endpoint": "/Member/DeleteMemberBindingIp",
+   "ends": [
+    "admin",
+    "agent",
+    "member"
+   ],
+   "write": true,
+   "sim_impl": [
+    "api_delete_member_binding_ip"
+   ],
+   "server_dynamic": [],
+   "ref_count": 2
+  },
+  {
+   "endpoint": "/Member/DisableMember",
+   "ends": [
+    "admin",
+    "agent"
+   ],
+   "write": false,
+   "sim_impl": [],
+   "server_dynamic": [],
+   "ref_count": 1
+  },
+  {
+   "endpoint": "/Member/DoGaOtpLogin",
+   "ends": [
+    "admin",
+    "agent",
+    "member"
+   ],
+   "write": false,
+   "sim_impl": [],
+   "server_dynamic": [],
+   "ref_count": 2
+  },
+  {
+   "endpoint": "/Member/DoLogin",
+   "ends": [
+    "admin",
+    "agent",
+    "member"
+   ],
+   "write": true,
+   "sim_impl": [
+    "api_agent_do_login",
+    "api_h5_do_login"
+   ],
+   "server_dynamic": [],
+   "ref_count": 2
+  },
+  {
+   "endpoint": "/Member/DoSaveDraw",
+   "ends": [
+    "admin",
+    "agent"
+   ],
+   "write": true,
+   "sim_impl": [
+    "api_agent_do_save_draw"
+   ],
+   "server_dynamic": [],
+   "ref_count": 1
+  },
+  {
+   "endpoint": "/Member/ExtendPassword",
+   "ends": [
+    "admin",
+    "agent",
+    "member"
+   ],
+   "write": false,
+   "sim_impl": [],
+   "server_dynamic": [],
+   "ref_count": 2
+  },
+  {
+   "endpoint": "/Member/GetActualHoldRate",
+   "ends": [
+    "admin",
+    "agent"
+   ],
+   "write": false,
+   "sim_impl": [
+    "api_member_get_actual_hold_rate"
+   ],
+   "server_dynamic": [],
+   "ref_count": 1
+  },
+  {
+   "endpoint": "/Member/GetAgreement",
+   "ends": [
+    "member"
+   ],
+   "write": false,
+   "sim_impl": [],
+   "server_dynamic": [
+    "member"
+   ],
+   "ref_count": 2
+  },
+  {
+   "endpoint": "/Member/GetBetDateDetail",
+   "ends": [
+    "member"
+   ],
+   "write": false,
+   "sim_impl": [],
+   "server_dynamic": [],
+   "ref_count": 15
+  },
+  {
+   "endpoint": "/Member/GetBetDateSummary",
+   "ends": [
+    "member"
+   ],
+   "write": false,
+   "sim_impl": [],
+   "server_dynamic": [],
+   "ref_count": 15
+  },
+  {
+   "endpoint": "/Member/GetBetPeriodSummary",
+   "ends": [
+    "member"
+   ],
+   "write": false,
+   "sim_impl": [],
+   "server_dynamic": [],
+   "ref_count": 11
+  },
+  {
+   "endpoint": "/Member/GetCaptcha",
+   "ends": [
+    "admin",
+    "agent",
+    "member"
+   ],
+   "write": false,
+   "sim_impl": [],
+   "server_dynamic": [],
+   "ref_count": 2
+  },
+  {
+   "endpoint": "/Member/GetGaQrCode",
+   "ends": [
+    "admin",
+    "agent",
+    "member"
+   ],
+   "write": false,
+   "sim_impl": [],
+   "server_dynamic": [],
+   "ref_count": 3
+  },
+  {
+   "endpoint": "/Member/GetHoldMoneyDiscount",
+   "ends": [
+    "admin",
+    "agent"
+   ],
+   "write": false,
+   "sim_impl": [
+    "api_member_get_hold_money_discount"
+   ],
+   "server_dynamic": [],
+   "ref_count": 2
+  },
+  {
+   "endpoint": "/Member/GetLimitWaterSetting",
+   "ends": [
+    "admin",
+    "agent"
+   ],
+   "write": true,
+   "sim_impl": [],
+   "server_dynamic": [],
+   "ref_count": 6
+  },
+  {
+   "endpoint": "/Member/GetLoginLog",
+   "ends": [
+    "admin",
+    "agent"
+   ],
+   "write": false,
+   "sim_impl": [],
+   "server_dynamic": [],
+   "ref_count": 3
+  },
+  {
+   "endpoint": "/Member/GetLoginNonce",
+   "ends": [
+    "admin",
+    "agent",
+    "member"
+   ],
+   "write": false,
+   "sim_impl": [
+    "api_h5_get_login_nonce"
+   ],
+   "server_dynamic": [],
+   "ref_count": 2
+  },
+  {
+   "endpoint": "/Member/GetLowerMember",
+   "ends": [
+    "admin",
+    "agent"
+   ],
+   "write": false,
+   "sim_impl": [],
+   "server_dynamic": [],
+   "ref_count": 3
+  },
+  {
+   "endpoint": "/Member/GetLowerMemberCount",
+   "ends": [
+    "admin",
+    "agent"
+   ],
+   "write": false,
+   "sim_impl": [],
+   "server_dynamic": [],
+   "ref_count": 6
+  },
+  {
+   "endpoint": "/Member/GetManageLog",
+   "ends": [
+    "admin",
+    "agent"
+   ],
+   "write": false,
+   "sim_impl": [],
+   "server_dynamic": [],
+   "ref_count": 3
+  },
+  {
+   "endpoint": "/Member/GetMemberList",
+   "ends": [
+    "admin",
+    "agent"
+   ],
+   "write": false,
+   "sim_impl": [],
+   "server_dynamic": [],
+   "ref_count": 5
+  },
+  {
+   "endpoint": "/Member/GetMemberQuickLimitWater",
+   "ends": [
+    "admin",
+    "agent"
+   ],
+   "write": false,
+   "sim_impl": [],
+   "server_dynamic": [],
+   "ref_count": 5
+  },
+  {
+   "endpoint": "/Member/GetMemberSecurityInfo",
+   "ends": [
+    "admin",
+    "agent"
+   ],
+   "write": false,
+   "sim_impl": [],
+   "server_dynamic": [],
+   "ref_count": 5
+  },
+  {
+   "endpoint": "/Member/GetMemberSetting",
+   "ends": [
+    "admin",
+    "agent"
+   ],
+   "write": true,
+   "sim_impl": [],
+   "server_dynamic": [],
+   "ref_count": 5
+  },
+  {
+   "endpoint": "/Member/GetOddsGapSetting",
+   "ends": [
+    "admin",
+    "agent"
+   ],
+   "write": true,
+   "sim_impl": [
+    "api_member_get_odds_gap_setting"
+   ],
+   "server_dynamic": [],
+   "ref_count": 1
+  },
+  {
+   "endpoint": "/Member/GetPersonalSettingInfo",
+   "ends": [
+    "admin",
+    "agent"
+   ],
+   "write": true,
+   "sim_impl": [],
+   "server_dynamic": [],
+   "ref_count": 5
+  },
+  {
+   "endpoint": "/Member/GetQuickSelectBetOddsData",
+   "ends": [
+    "member"
+   ],
+   "write": false,
+   "sim_impl": [],
+   "server_dynamic": [],
+   "ref_count": 9
+  },
+  {
+   "endpoint": "/Member/GetSafeCodeNonce",
+   "ends": [
+    "admin",
+    "agent"
+   ],
+   "write": false,
+   "sim_impl": [],
+   "server_dynamic": [],
+   "ref_count": 1
+  },
+  {
+   "endpoint": "/Member/GetSaveDraw",
+   "ends": [
+    "admin",
+    "agent"
+   ],
+   "write": true,
+   "sim_impl": [
+    "api_agent_get_save_draw"
+   ],
+   "server_dynamic": [],
+   "ref_count": 1
+  },
+  {
+   "endpoint": "/Member/GetSaveDrawLog",
+   "ends": [
+    "admin",
+    "agent"
+   ],
+   "write": true,
+   "sim_impl": [],
+   "server_dynamic": [],
+   "ref_count": 2
+  },
+  {
+   "endpoint": "/Member/LockMember",
+   "ends": [
+    "admin",
+    "agent"
+   ],
+   "write": true,
+   "sim_impl": [],
+   "server_dynamic": [],
+   "ref_count": 1
+  },
+  {
+   "endpoint": "/Member/Login",
+   "ends": [
+    "admin",
+    "agent",
+    "member"
+   ],
+   "write": false,
+   "sim_impl": [
+    "api_agent_do_login",
+    "api_h5_do_login"
+   ],
+   "server_dynamic": [
+    "admin",
+    "agent",
+    "member"
+   ],
+   "ref_count": 4
+  },
+  {
+   "endpoint": "/Member/Logout",
+   "ends": [
+    "admin",
+    "agent",
+    "member"
+   ],
+   "write": false,
+   "sim_impl": [
+    "api_h5_logout",
+    "api_agent_logout"
+   ],
+   "server_dynamic": [],
+   "ref_count": 3
+  },
+  {
+   "endpoint": "/Member/MemberInfo",
+   "ends": [
+    "member"
+   ],
+   "write": false,
+   "sim_impl": [
+    "api_member_info"
+   ],
+   "server_dynamic": [],
+   "ref_count": 10
+  },
+  {
+   "endpoint": "/Member/PauseMember",
+   "ends": [
+    "admin",
+    "agent"
+   ],
+   "write": false,
+   "sim_impl": [],
+   "server_dynamic": [],
+   "ref_count": 1
+  },
+  {
+   "endpoint": "/Member/RecycleBalance",
+   "ends": [
+    "admin",
+    "agent"
+   ],
+   "write": false,
+   "sim_impl": [
+    "api_agent_recycle_balance"
+   ],
+   "server_dynamic": [],
+   "ref_count": 1
+  },
+  {
+   "endpoint": "/Member/ResetMemberBindingIp",
+   "ends": [
+    "admin",
+    "agent"
+   ],
+   "write": true,
+   "sim_impl": [],
+   "server_dynamic": [],
+   "ref_count": 1
+  },
+  {
+   "endpoint": "/Member/ResetMemberBindingOtp",
+   "ends": [
+    "admin",
+    "agent"
+   ],
+   "write": true,
+   "sim_impl": [],
+   "server_dynamic": [],
+   "ref_count": 1
+  },
+  {
+   "endpoint": "/Member/ResetSafeCode",
+   "ends": [
+    "admin",
+    "agent"
+   ],
+   "write": true,
+   "sim_impl": [
+    "api_agent_reset_safe_code"
+   ],
+   "server_dynamic": [],
+   "ref_count": 1
+  },
+  {
+   "endpoint": "/Member/ResumeDisabledMember",
+   "ends": [
+    "admin",
+    "agent"
+   ],
+   "write": false,
+   "sim_impl": [],
+   "server_dynamic": [],
+   "ref_count": 1
+  },
+  {
+   "endpoint": "/Member/ResumeLockedMember",
+   "ends": [
+    "admin",
+    "agent"
+   ],
+   "write": true,
+   "sim_impl": [],
+   "server_dynamic": [],
+   "ref_count": 1
+  },
+  {
+   "endpoint": "/Member/ResumePausedMember",
+   "ends": [
+    "admin",
+    "agent"
+   ],
+   "write": false,
+   "sim_impl": [],
+   "server_dynamic": [],
+   "ref_count": 1
+  },
+  {
+   "endpoint": "/Member/SetCustomAccount",
+   "ends": [
+    "admin",
+    "agent",
+    "member"
+   ],
+   "write": true,
+   "sim_impl": [
+    "api_agent_set_custom_account"
+   ],
+   "server_dynamic": [],
+   "ref_count": 2
+  },
+  {
+   "endpoint": "/Member/SetSafeCode",
+   "ends": [
+    "admin",
+    "agent"
+   ],
+   "write": true,
+   "sim_impl": [
+    "api_agent_reset_safe_code",
+    "api_agent_set_safe_code"
+   ],
+   "server_dynamic": [],
+   "ref_count": 8
+  },
+  {
+   "endpoint": "/Member/SkipOtp",
+   "ends": [
+    "admin",
+    "agent",
+    "member"
+   ],
+   "write": false,
+   "sim_impl": [
+    "api_agent_skip_otp"
+   ],
+   "server_dynamic": [],
+   "ref_count": 2
+  },
+  {
+   "endpoint": "/Member/SkipSafeCode",
+   "ends": [
+    "admin",
+    "agent"
+   ],
+   "write": false,
+   "sim_impl": [
+    "api_agent_skip_safe_code"
+   ],
+   "server_dynamic": [],
+   "ref_count": 8
+  },
+  {
+   "endpoint": "/Member/UnCustomAccount",
+   "ends": [
+    "admin",
+    "agent"
+   ],
+   "write": false,
+   "sim_impl": [
+    "api_agent_uncustom_account"
+   ],
+   "server_dynamic": [],
+   "ref_count": 1
+  },
+  {
+   "endpoint": "/Member/UpdateActualHoldRate",
+   "ends": [
+    "admin",
+    "agent"
+   ],
+   "write": true,
+   "sim_impl": [
+    "api_member_update_actual_hold_rate"
+   ],
+   "server_dynamic": [],
+   "ref_count": 2
+  },
+  {
+   "endpoint": "/Member/UpdateHoldMoneyDiscount",
+   "ends": [
+    "admin",
+    "agent"
+   ],
+   "write": true,
+   "sim_impl": [
+    "api_member_update_hold_money_discount"
+   ],
+   "server_dynamic": [],
+   "ref_count": 2
+  },
+  {
+   "endpoint": "/Member/UpdateMemberLimitWater",
+   "ends": [
+    "admin",
+    "agent"
+   ],
+   "write": true,
+   "sim_impl": [
+    "api_agent_update_member_limit_water"
+   ],
+   "server_dynamic": [],
+   "ref_count": 6
+  },
+  {
+   "endpoint": "/Member/UpdateMemberQuickSelect",
+   "ends": [
+    "member"
+   ],
+   "write": true,
+   "sim_impl": [
+    "api_update_member_quickselect"
+   ],
+   "server_dynamic": [],
+   "ref_count": 9
+  },
+  {
+   "endpoint": "/Member/UpdateMemberSetting",
+   "ends": [
+    "admin",
+    "agent"
+   ],
+   "write": true,
+   "sim_impl": [
+    "api_agent_update_member_setting"
+   ],
+   "server_dynamic": [],
+   "ref_count": 6
+  },
+  {
+   "endpoint": "/Member/UpdateOddsGapSetting",
+   "ends": [
+    "admin",
+    "agent"
+   ],
+   "write": true,
+   "sim_impl": [
+    "api_member_update_odds_gap_setting"
+   ],
+   "server_dynamic": [],
+   "ref_count": 2
+  },
+  {
+   "endpoint": "/Monitor/ClearQuickOdds",
+   "ends": [
+    "admin",
+    "agent"
+   ],
+   "write": false,
+   "sim_impl": [],
+   "server_dynamic": [],
+   "ref_count": 6
+  },
+  {
+   "endpoint": "/Monitor/GetPageInit",
+   "ends": [
+    "admin",
+    "agent"
+   ],
+   "write": false,
+   "sim_impl": [],
+   "server_dynamic": [],
+   "ref_count": 6
+  },
+  {
+   "endpoint": "/Monitor/GetPageRefresh",
+   "ends": [
+    "admin",
+    "agent"
+   ],
+   "write": false,
+   "sim_impl": [],
+   "server_dynamic": [],
+   "ref_count": 6
+  },
+  {
+   "endpoint": "/Monitor/GetSellMember",
+   "ends": [
+    "admin",
+    "agent"
+   ],
+   "write": false,
+   "sim_impl": [],
+   "server_dynamic": [],
+   "ref_count": 6
+  },
+  {
+   "endpoint": "/Monitor/UpdateMultiOdds",
+   "ends": [
+    "admin",
+    "agent"
+   ],
+   "write": true,
+   "sim_impl": [],
+   "server_dynamic": [],
+   "ref_count": 6
+  },
+  {
+   "endpoint": "/Monitor/UpdateOdds",
+   "ends": [
+    "admin",
+    "agent"
+   ],
+   "write": true,
+   "sim_impl": [
+    "api_member_update_odds_gap_setting",
+    "api_update_odds"
+   ],
+   "server_dynamic": [],
+   "ref_count": 8
+  },
+  {
+   "endpoint": "/Monitor/UpdateOddsForMultiSubCompany",
+   "ends": [
+    "admin",
+    "agent"
+   ],
+   "write": true,
+   "sim_impl": [],
+   "server_dynamic": [],
+   "ref_count": 6
+  },
+  {
+   "endpoint": "/Monitor/UpdateQuickOdds",
+   "ends": [
+    "admin",
+    "agent"
+   ],
+   "write": true,
+   "sim_impl": [],
+   "server_dynamic": [],
+   "ref_count": 6
+  },
+  {
+   "endpoint": "/Monitor/UpdateStatus",
+   "ends": [
+    "admin",
+    "agent"
+   ],
+   "write": true,
+   "sim_impl": [],
+   "server_dynamic": [],
+   "ref_count": 6
+  },
+  {
+   "endpoint": "/Notice/DeleteNoticeData",
+   "ends": [
+    "admin",
+    "agent"
+   ],
+   "write": true,
+   "sim_impl": [],
+   "server_dynamic": [],
+   "ref_count": 2
+  },
+  {
+   "endpoint": "/Notice/GetLatestNotices",
+   "ends": [
+    "admin",
+    "agent",
+    "member"
+   ],
+   "write": false,
+   "sim_impl": [],
+   "server_dynamic": [],
+   "ref_count": 2
+  },
+  {
+   "endpoint": "/Notice/GetNoticeData",
+   "ends": [
+    "member"
+   ],
+   "write": false,
+   "sim_impl": [],
+   "server_dynamic": [],
+   "ref_count": 1
+  },
+  {
+   "endpoint": "/Notice/GetUpdateData",
+   "ends": [
+    "admin",
+    "agent",
+    "member"
+   ],
+   "write": true,
+   "sim_impl": [],
+   "server_dynamic": [],
+   "ref_count": 2
+  },
+  {
+   "endpoint": "/Operator/CreateOperator",
+   "ends": [
+    "admin",
+    "agent"
+   ],
+   "write": true,
+   "sim_impl": [],
+   "server_dynamic": [],
+   "ref_count": 2
+  },
+  {
+   "endpoint": "/Operator/DeleteOperatorGroup",
+   "ends": [
+    "admin",
+    "agent"
+   ],
+   "write": true,
+   "sim_impl": [],
+   "server_dynamic": [],
+   "ref_count": 2
+  },
+  {
+   "endpoint": "/Operator/GetPrivilegeList",
+   "ends": [
+    "admin",
+    "agent"
+   ],
+   "write": false,
+   "sim_impl": [],
+   "server_dynamic": [],
+   "ref_count": 2
+  },
+  {
+   "endpoint": "/Operator/ResetMemberBindingOtp",
+   "ends": [
+    "admin",
+    "agent"
+   ],
+   "write": true,
+   "sim_impl": [],
+   "server_dynamic": [],
+   "ref_count": 2
+  },
+  {
+   "endpoint": "/Operator/UnlockOperator",
+   "ends": [
+    "admin",
+    "agent"
+   ],
+   "write": true,
+   "sim_impl": [],
+   "server_dynamic": [],
+   "ref_count": 2
+  },
+  {
+   "endpoint": "/Operator/UpdateOperator",
+   "ends": [
+    "admin",
+    "agent"
+   ],
+   "write": true,
+   "sim_impl": [],
+   "server_dynamic": [],
+   "ref_count": 2
+  },
+  {
+   "endpoint": "/Operator/UpdateOperatorCompanyMapping",
+   "ends": [
+    "admin",
+    "agent"
+   ],
+   "write": true,
+   "sim_impl": [],
+   "server_dynamic": [],
+   "ref_count": 2
+  },
+  {
+   "endpoint": "/Operator/UpdateOperatorGroupMapping",
+   "ends": [
+    "admin",
+    "agent"
+   ],
+   "write": true,
+   "sim_impl": [],
+   "server_dynamic": [],
+   "ref_count": 2
+  },
+  {
+   "endpoint": "/Operator/UpdateOperatorPassword",
+   "ends": [
+    "admin",
+    "agent"
+   ],
+   "write": true,
+   "sim_impl": [],
+   "server_dynamic": [],
+   "ref_count": 2
+  },
+  {
+   "endpoint": "/Period/FastClose",
+   "ends": [
+    "admin",
+    "agent"
+   ],
+   "write": true,
+   "sim_impl": [],
+   "server_dynamic": [],
+   "ref_count": 5
+  },
+  {
+   "endpoint": "/Period/FastOpen",
+   "ends": [
+    "admin",
+    "agent"
+   ],
+   "write": true,
+   "sim_impl": [
+    "api_fast_openclose"
+   ],
+   "server_dynamic": [],
+   "ref_count": 5
+  },
+  {
+   "endpoint": "/Report/GetCompanyGames",
+   "ends": [
+    "admin",
+    "agent"
+   ],
+   "write": false,
+   "sim_impl": [],
+   "server_dynamic": [],
+   "ref_count": 8
+  },
+  {
+   "endpoint": "/Report/GetContributionSummery",
+   "ends": [
+    "admin",
+    "agent"
+   ],
+   "write": false,
+   "sim_impl": [],
+   "server_dynamic": [],
+   "ref_count": 1
+  },
+  {
+   "endpoint": "/Report/GetLedgerSummary",
+   "ends": [
+    "admin",
+    "agent"
+   ],
+   "write": false,
+   "sim_impl": [],
+   "server_dynamic": [],
+   "ref_count": 1
+  },
+  {
+   "endpoint": "/Report/GetPeriodData",
+   "ends": [
+    "admin",
+    "agent"
+   ],
+   "write": false,
+   "sim_impl": [],
+   "server_dynamic": [],
+   "ref_count": 10
+  },
+  {
+   "endpoint": "/Report/GetReportBetDetail",
+   "ends": [
+    "admin",
+    "agent"
+   ],
+   "write": false,
+   "sim_impl": [],
+   "server_dynamic": [],
+   "ref_count": 10
+  },
+  {
+   "endpoint": "/Report/GetReportBetDetailSerial",
+   "ends": [
+    "admin",
+    "agent"
+   ],
+   "write": false,
+   "sim_impl": [],
+   "server_dynamic": [],
+   "ref_count": 10
+  },
+  {
+   "endpoint": "/Report/GetReportDiscountBetDetail",
+   "ends": [
+    "admin",
+    "agent"
+   ],
+   "write": false,
+   "sim_impl": [],
+   "server_dynamic": [],
+   "ref_count": 2
+  },
+  {
+   "endpoint": "/Report/GetReportDiscountMemberSummary",
+   "ends": [
+    "admin",
+    "agent"
+   ],
+   "write": false,
+   "sim_impl": [],
+   "server_dynamic": [],
+   "ref_count": 1
+  },
+  {
+   "endpoint": "/Report/GetReportDiscountSummary",
+   "ends": [
+    "admin",
+    "agent"
+   ],
+   "write": false,
+   "sim_impl": [],
+   "server_dynamic": [],
+   "ref_count": 1
+  },
+  {
+   "endpoint": "/Report/GetReportLimitDays",
+   "ends": [
+    "admin",
+    "agent"
+   ],
+   "write": false,
+   "sim_impl": [],
+   "server_dynamic": [],
+   "ref_count": 1
+  },
+  {
+   "endpoint": "/Report/GetReportMemberSummary",
+   "ends": [
+    "admin",
+    "agent"
+   ],
+   "write": false,
+   "sim_impl": [],
+   "server_dynamic": [],
+   "ref_count": 1
+  },
+  {
+   "endpoint": "/Report/GetReportSummary",
+   "ends": [
+    "admin",
+    "agent"
+   ],
+   "write": false,
+   "sim_impl": [],
+   "server_dynamic": [],
+   "ref_count": 1
+  },
+  {
+   "endpoint": "/Report/GetSellLedgerSummary",
+   "ends": [
+    "admin",
+    "agent"
+   ],
+   "write": false,
+   "sim_impl": [],
+   "server_dynamic": [],
+   "ref_count": 1
+  },
+  {
+   "endpoint": "/Report/GetSellReportDetail",
+   "ends": [
+    "admin",
+    "agent"
+   ],
+   "write": false,
+   "sim_impl": [],
+   "server_dynamic": [],
+   "ref_count": 8
+  },
+  {
+   "endpoint": "/Report/GetSellReportSummary",
+   "ends": [
+    "admin",
+    "agent"
+   ],
+   "write": false,
+   "sim_impl": [],
+   "server_dynamic": [],
+   "ref_count": 1
+  },
+  {
+   "endpoint": "/SettingBasic/UpdateBasicSetting",
+   "ends": [
+    "admin",
+    "agent"
+   ],
+   "write": true,
+   "sim_impl": [],
+   "server_dynamic": [],
+   "ref_count": 6
+  },
+  {
+   "endpoint": "/SettingBetLimit/UpdateSetting",
+   "ends": [
+    "admin",
+    "agent"
+   ],
+   "write": true,
+   "sim_impl": [],
+   "server_dynamic": [],
+   "ref_count": 6
+  },
+  {
+   "endpoint": "/SettingExtra/SetSafePassword",
+   "ends": [
+    "admin",
+    "agent"
+   ],
+   "write": true,
+   "sim_impl": [],
+   "server_dynamic": [],
+   "ref_count": 6
+  },
+  {
+   "endpoint": "/SettingExtra/UpdateExtraSetting",
+   "ends": [
+    "admin",
+    "agent"
+   ],
+   "write": true,
+   "sim_impl": [],
+   "server_dynamic": [],
+   "ref_count": 6
+  },
+  {
+   "endpoint": "/SettingOddsReduce/UpdateSettingOddsAutoReduce",
+   "ends": [
+    "admin",
+    "agent"
+   ],
+   "write": true,
+   "sim_impl": [],
+   "server_dynamic": [],
+   "ref_count": 6
+  },
+  {
+   "endpoint": "/SettingOddsReduce/UpdateSettingOddsReduce",
+   "ends": [
+    "admin",
+    "agent"
+   ],
+   "write": true,
+   "sim_impl": [],
+   "server_dynamic": [],
+   "ref_count": 6
+  },
+  {
+   "endpoint": "/SettingOddsWater/UpdateSettingOdds",
+   "ends": [
+    "admin",
+    "agent"
+   ],
+   "write": true,
+   "sim_impl": [],
+   "server_dynamic": [],
+   "ref_count": 6
+  },
+  {
+   "endpoint": "/SettingSell/UpdateOneSettingSell",
+   "ends": [
+    "admin",
+    "agent"
+   ],
+   "write": true,
+   "sim_impl": [],
+   "server_dynamic": [],
+   "ref_count": 6
+  },
+  {
+   "endpoint": "/SettingSell/UpdateSettingSell",
+   "ends": [
+    "admin",
+    "agent"
+   ],
+   "write": true,
+   "sim_impl": [],
+   "server_dynamic": [],
+   "ref_count": 6
+  },
+  {
+   "endpoint": "/SettingSubCompanyOddsReduce/UpdateSubCompanySettingOddsReduce",
+   "ends": [
+    "admin",
+    "agent"
+   ],
+   "write": true,
+   "sim_impl": [],
+   "server_dynamic": [],
+   "ref_count": 6
+  },
+  {
+   "endpoint": "/Stat/GetBetData",
+   "ends": [
+    "admin",
+    "agent"
+   ],
+   "write": false,
+   "sim_impl": [
+    "api_stat_get_bet_data"
+   ],
+   "server_dynamic": [],
+   "ref_count": 6
+  },
+  {
+   "endpoint": "/Stat/ReSetOutgoingData",
+   "ends": [
+    "admin",
+    "agent"
+   ],
+   "write": true,
+   "sim_impl": [],
+   "server_dynamic": [],
+   "ref_count": 6
+  },
+  {
+   "endpoint": "/Stat/UpdateCompanyOuterBet",
+   "ends": [
+    "admin",
+    "agent"
+   ],
+   "write": true,
+   "sim_impl": [],
+   "server_dynamic": [],
+   "ref_count": 6
+  },
+  {
+   "endpoint": "/SubCompany/CreateSubCompany",
+   "ends": [
+    "admin",
+    "agent"
+   ],
+   "write": true,
+   "sim_impl": [],
+   "server_dynamic": [],
+   "ref_count": 2
+  },
+  {
+   "endpoint": "/SubCompany/Delete",
+   "ends": [
+    "admin",
+    "agent"
+   ],
+   "write": true,
+   "sim_impl": [
+    "api_agent_delete_member",
+    "api_operator_group_delete"
+   ],
+   "server_dynamic": [],
+   "ref_count": 2
+  },
+  {
+   "endpoint": "/SubCompany/UpdateSubCompany",
+   "ends": [
+    "admin",
+    "agent"
+   ],
+   "write": true,
+   "sim_impl": [],
+   "server_dynamic": [],
+   "ref_count": 2
+  },
+  {
+   "endpoint": "/Url/NetTestGet",
+   "ends": [
+    "member"
+   ],
+   "write": false,
+   "sim_impl": [],
+   "server_dynamic": [
+    "admin",
+    "agent",
+    "member"
+   ],
+   "ref_count": 1
+  },
+  {
+   "endpoint": "/WayBet/Delete",
+   "ends": [
+    "member"
+   ],
+   "write": true,
+   "sim_impl": [
+    "api_agent_delete_member",
+    "api_operator_group_delete"
+   ],
+   "server_dynamic": [],
+   "ref_count": 10
+  },
+  {
+   "endpoint": "/WayBet/List",
+   "ends": [
+    "member"
+   ],
+   "write": false,
+   "sim_impl": [
+    "api_operator_privilege_list",
+    "api_monitor_real_bet_list"
+   ],
+   "server_dynamic": [],
+   "ref_count": 4
+  },
+  {
+   "endpoint": "/WayBet/SuspendOrRun",
+   "ends": [
+    "member"
+   ],
+   "write": false,
+   "sim_impl": [],
+   "server_dynamic": [],
+   "ref_count": 4
+  }
+ ]
+}

@@ -1,0 +1,1335 @@
+{
+  "created_at": "2026-12-06T22:10:29+0800",
+  "entry_url": "https://kkf2258.net",
+  "page_delay_seconds": 5.0,
+  "asset_delay_seconds": 1.0,
+  "pages": [
+    {
+      "name": "01-entry.html",
+      "url": "https://kkf2258.net/",
+      "file": "pages/01-entry.html"
+    },
+    {
+      "name": "02-testspeed.html",
+      "url": "https://kkf2258.net/App/TestSpeed",
+      "file": "pages/02-testspeed.html"
+    },
+    {
+      "name": "03-login.html",
+      "url": "https://c2.gs2566762andapple.com/(S(session))/Member/Login?Token=<masked>&device=0",
+      "file": "pages/03-login.html"
+    },
+    {
+      "name": "04-after-login.html",
+      "url": "https://c2.gs2566762andapple.com/(S(session))/App/Index#!lastnews%3FDataLimit%3D30",
+      "file": "pages/04-after-login.html"
+    },
+    {
+      "name": "frames/frame-01.html",
+      "url": "https://2001c2.gs2566762andapple.com/(S(session))/App/Status?Token=<masked>",
+      "file": "pages/frames/frame-01.html"
+    },
+    {
+      "name": "frames/frame-02.html",
+      "url": "https://2001c2.gs2566762andapple.com/(S(session))/App/Index?Token=<masked>",
+      "file": "pages/frames/frame-02.html"
+    }
+  ],
+  "assets": [
+    {
+      "url": "https://kkf2258.net/Styles/ai_backend.css?v=261028135734xU3",
+      "file": "assets/kkf2258.net/Styles/ai_backend__q-ffdc54c0.css",
+      "bytes": 18179,
+      "status": 200
+    },
+    {
+      "url": "https://kkf2258.net/Scripts/App/Libs/jquery.js?v=261206063022lOo",
+      "file": "assets/kkf2258.net/Scripts/App/Libs/jquery__q-ccc468ea.js",
+      "bytes": 133403,
+      "status": 200
+    },
+    {
+      "url": "https://kkf2258.net/Scripts/TestSpeedAI.js?v=261206063022lOo",
+      "file": "assets/kkf2258.net/Scripts/TestSpeedAI__q-ccc468ea.js",
+      "bytes": 7609,
+      "status": 200
+    },
+    {
+      "url": "https://kkf2258.net/Images/AI/kai-jiang-line.png",
+      "file": "assets/kkf2258.net/Images/AI/kai-jiang-line.png",
+      "bytes": 5507,
+      "status": 200
+    },
+    {
+      "url": "https://c2.gs2566762andapple.com/Styles/ai_company.css?v=261028135738t9x",
+      "file": "assets/c2.gs2566762andapple.com/Styles/ai_company__q-f42a71da.css",
+      "bytes": 5807,
+      "status": 200
+    },
+    {
+      "url": "https://c2.gs2566762andapple.com/Scripts/App/Libs/jquery.js?v=261028135952jy1",
+      "file": "assets/c2.gs2566762andapple.com/Scripts/App/Libs/jquery__q-71cf868d.js",
+      "bytes": 97163,
+      "status": 200
+    },
+    {
+      "url": "https://c2.gs2566762andapple.com/Scripts/app.js?v=261028135952jy1",
+      "file": "assets/c2.gs2566762andapple.com/Scripts/app__q-71cf868d.js",
+      "bytes": 108945,
+      "status": 200
+    },
+    {
+      "url": "https://c2.gs2566762andapple.com/Scripts/App/Plugins/Layer/theme/default/layer.css?v=3.1.1",
+      "file": "assets/c2.gs2566762andapple.com/Scripts/App/Plugins/Layer/theme/default/layer__q-cf891709.css",
+      "bytes": 14367,
+      "status": 200
+    },
+    {
+      "url": "https://c2.gs2566762andapple.com/Scripts/module.js?v=261028135952jy1",
+      "file": "assets/c2.gs2566762andapple.com/Scripts/module__q-71cf868d.js",
+      "bytes": 113105,
+      "status": 200
+    },
+    {
+      "url": "https://c2.gs2566762andapple.com/Scripts/Member/login.js",
+      "file": "assets/c2.gs2566762andapple.com/Scripts/Member/login.js",
+      "bytes": 3023,
+      "status": 200
+    },
+    {
+      "url": "https://c2.gs2566762andapple.com/Styles/default.css?v=261028135738t9x",
+      "file": "assets/c2.gs2566762andapple.com/Styles/default__q-f42a71da.css",
+      "bytes": 18671,
+      "status": 200
+    },
+    {
+      "url": "https://c2.gs2566762andapple.com/Scripts/Common/header.js",
+      "file": "assets/c2.gs2566762andapple.com/Scripts/Common/header.js",
+      "bytes": 45234,
+      "status": 200
+    },
+    {
+      "url": "https://c2.gs2566762andapple.com/Images/Default/ico_setting.png",
+      "file": "assets/c2.gs2566762andapple.com/Images/Default/ico_setting.png",
+      "bytes": 1127,
+      "status": 200
+    },
+    {
+      "url": "https://kkf2258.net/Images/AI/back/bg_pc.jpg",
+      "file": "assets/kkf2258.net/Images/AI/back/bg_pc.jpg",
+      "bytes": 205748,
+      "status": 200
+    },
+    {
+      "url": "https://kkf2258.net/Images/Hotel/back/img_sixtroptimizationn_browser.png",
+      "file": "assets/kkf2258.net/Images/Hotel/back/img_sixtroptimizationn_browser.png",
+      "bytes": 17294,
+      "status": 200
+    },
+    {
+      "url": "https://kkf2258.net/Images/AI/back/logo.png",
+      "file": "assets/kkf2258.net/Images/AI/back/logo.png",
+      "bytes": 25817,
+      "status": 200
+    },
+    {
+      "url": "https://kkf2258.net/Images/AI/ico_good.png",
+      "file": "assets/kkf2258.net/Images/AI/ico_good.png",
+      "bytes": 285,
+      "status": 200
+    },
+    {
+      "url": "https://kkf2258.net/Images/Hotel/back/kai-jiang.png",
+      "file": "assets/kkf2258.net/Images/Hotel/back/kai-jiang.png",
+      "bytes": 8425,
+      "status": 200
+    },
+    {
+      "url": "https://c2.gs2566762andapple.com/Images/AI/Login/bg_pc.jpg",
+      "file": "assets/c2.gs2566762andapple.com/Images/AI/Login/bg_pc.jpg",
+      "bytes": 205748,
+      "status": 200
+    },
+    {
+      "url": "https://c2.gs2566762andapple.com/Images/AI/Login/icon-pwd.png",
+      "file": "assets/c2.gs2566762andapple.com/Images/AI/Login/icon-pwd.png",
+      "bytes": 628,
+      "status": 200
+    },
+    {
+      "url": "https://c2.gs2566762andapple.com/Images/AI/Login/icon-acc.png",
+      "file": "assets/c2.gs2566762andapple.com/Images/AI/Login/icon-acc.png",
+      "bytes": 508,
+      "status": 200
+    },
+    {
+      "url": "https://c2.gs2566762andapple.com/Images/AI/Login/logo.png",
+      "file": "assets/c2.gs2566762andapple.com/Images/AI/Login/logo.png",
+      "bytes": 25817,
+      "status": 200
+    },
+    {
+      "url": "https://c2.gs2566762andapple.com/Images/AI/Login/icon-captcha.png",
+      "file": "assets/c2.gs2566762andapple.com/Images/AI/Login/icon-captcha.png",
+      "bytes": 467,
+      "status": 200
+    },
+    {
+      "url": "https://c2.gs2566762andapple.com/Htmls/ProfitReport/Ledger/list.html",
+      "file": "assets/c2.gs2566762andapple.com/Htmls/ProfitReport/Ledger/list.html",
+      "bytes": 10861,
+      "status": 200
+    },
+    {
+      "url": "https://c2.gs2566762andapple.com/Htmls/Report/Discount/list.html",
+      "file": "assets/c2.gs2566762andapple.com/Htmls/Report/Discount/list.html",
+      "bytes": 8433,
+      "status": 200
+    },
+    {
+      "url": "https://c2.gs2566762andapple.com/Htmls/OperatorGroup/list.html",
+      "file": "assets/c2.gs2566762andapple.com/Htmls/OperatorGroup/list.html",
+      "bytes": 2880,
+      "status": 200
+    },
+    {
+      "url": "https://c2.gs2566762andapple.com/Htmls/Report/member-summary.html",
+      "file": "assets/c2.gs2566762andapple.com/Htmls/Report/member-summary.html",
+      "bytes": 3189,
+      "status": 200
+    },
+    {
+      "url": "https://c2.gs2566762andapple.com/Htmls/TotalReport/member-summary.html",
+      "file": "assets/c2.gs2566762andapple.com/Htmls/TotalReport/member-summary.html",
+      "bytes": 3147,
+      "status": 200
+    },
+    {
+      "url": "https://c2.gs2566762andapple.com/Htmls/TotalReport/list.html",
+      "file": "assets/c2.gs2566762andapple.com/Htmls/TotalReport/list.html",
+      "bytes": 8958,
+      "status": 200
+    },
+    {
+      "url": "https://c2.gs2566762andapple.com/Htmls/Report/Ledger/list.html",
+      "file": "assets/c2.gs2566762andapple.com/Htmls/Report/Ledger/list.html",
+      "bytes": 7988,
+      "status": 200
+    },
+    {
+      "url": "https://c2.gs2566762andapple.com/Htmls/SystemLog/notice.html",
+      "file": "assets/c2.gs2566762andapple.com/Htmls/SystemLog/notice.html",
+      "bytes": 2551,
+      "status": 200
+    },
+    {
+      "url": "https://c2.gs2566762andapple.com/Htmls/Report/report.html",
+      "file": "assets/c2.gs2566762andapple.com/Htmls/Report/report.html",
+      "bytes": 8145,
+      "status": 200
+    },
+    {
+      "url": "https://c2.gs2566762andapple.com/Htmls/TotalReport/Ledger/list.html",
+      "file": "assets/c2.gs2566762andapple.com/Htmls/TotalReport/Ledger/list.html",
+      "bytes": 5890,
+      "status": 200
+    },
+    {
+      "url": "https://c2.gs2566762andapple.com/Htmls/ReportSell/list.html",
+      "file": "assets/c2.gs2566762andapple.com/Htmls/ReportSell/list.html",
+      "bytes": 2358,
+      "status": 200
+    },
+    {
+      "url": "https://c2.gs2566762andapple.com/Htmls/TradingBackendReport/report.html",
+      "file": "assets/c2.gs2566762andapple.com/Htmls/TradingBackendReport/report.html",
+      "bytes": 10340,
+      "status": 200
+    },
+    {
+      "url": "https://c2.gs2566762andapple.com/Htmls/TotalReport/detail.html",
+      "file": "assets/c2.gs2566762andapple.com/Htmls/TotalReport/detail.html",
+      "bytes": 20742,
+      "status": 200
+    },
+    {
+      "url": "https://c2.gs2566762andapple.com/Htmls/ReportSell/Ledger/list.html",
+      "file": "assets/c2.gs2566762andapple.com/Htmls/ReportSell/Ledger/list.html",
+      "bytes": 2257,
+      "status": 200
+    },
+    {
+      "url": "https://c2.gs2566762andapple.com/Htmls/lastnews.html",
+      "file": "assets/c2.gs2566762andapple.com/Htmls/lastnews.html",
+      "bytes": 6411,
+      "status": 200
+    },
+    {
+      "url": "https://c2.gs2566762andapple.com/Htmls/followbet/add.html",
+      "file": "assets/c2.gs2566762andapple.com/Htmls/followbet/add.html",
+      "bytes": 10432,
+      "status": 200
+    },
+    {
+      "url": "https://c2.gs2566762andapple.com/Htmls/TradingBackendReport/Ledger/list.html",
+      "file": "assets/c2.gs2566762andapple.com/Htmls/TradingBackendReport/Ledger/list.html",
+      "bytes": 5136,
+      "status": 200
+    },
+    {
+      "url": "https://c2.gs2566762andapple.com/Htmls/ProfitReport/Ledger/list-myhold.html",
+      "file": "assets/c2.gs2566762andapple.com/Htmls/ProfitReport/Ledger/list-myhold.html",
+      "bytes": 4297,
+      "status": 200
+    },
+    {
+      "url": "https://c2.gs2566762andapple.com/Htmls/TotalReport/report.html",
+      "file": "assets/c2.gs2566762andapple.com/Htmls/TotalReport/report.html",
+      "bytes": 5730,
+      "status": 200
+    },
+    {
+      "url": "https://c2.gs2566762andapple.com/Htmls/ProfitReport/member-summary.html",
+      "file": "assets/c2.gs2566762andapple.com/Htmls/ProfitReport/member-summary.html",
+      "bytes": 2600,
+      "status": 200
+    },
+    {
+      "url": "https://c2.gs2566762andapple.com/Htmls/Account/parent.html",
+      "file": "assets/c2.gs2566762andapple.com/Htmls/Account/parent.html",
+      "bytes": 3934,
+      "status": 200
+    },
+    {
+      "url": "https://c2.gs2566762andapple.com/Htmls/Operator/loginlog.html",
+      "file": "assets/c2.gs2566762andapple.com/Htmls/Operator/loginlog.html",
+      "bytes": 1892,
+      "status": 200
+    },
+    {
+      "url": "https://c2.gs2566762andapple.com/Htmls/TradingBackendReport/Ledger/list-larger.html",
+      "file": "assets/c2.gs2566762andapple.com/Htmls/TradingBackendReport/Ledger/list-larger.html",
+      "bytes": 3804,
+      "status": 200
+    },
+    {
+      "url": "https://c2.gs2566762andapple.com/Htmls/SubCompany/list.html",
+      "file": "assets/c2.gs2566762andapple.com/Htmls/SubCompany/list.html",
+      "bytes": 6850,
+      "status": 200
+    },
+    {
+      "url": "https://c2.gs2566762andapple.com/Htmls/ReportSell/date.html",
+      "file": "assets/c2.gs2566762andapple.com/Htmls/ReportSell/date.html",
+      "bytes": 2143,
+      "status": 200
+    },
+    {
+      "url": "https://c2.gs2566762andapple.com/Htmls/Notice/list.html",
+      "file": "assets/c2.gs2566762andapple.com/Htmls/Notice/list.html",
+      "bytes": 9335,
+      "status": 200
+    },
+    {
+      "url": "https://c2.gs2566762andapple.com/Htmls/SystemLog/memberlogin.html",
+      "file": "assets/c2.gs2566762andapple.com/Htmls/SystemLog/memberlogin.html",
+      "bytes": 1672,
+      "status": 200
+    },
+    {
+      "url": "https://c2.gs2566762andapple.com/Htmls/domain.html",
+      "file": "assets/c2.gs2566762andapple.com/Htmls/domain.html",
+      "bytes": 121,
+      "status": 200
+    },
+    {
+      "url": "https://c2.gs2566762andapple.com/Htmls/TradingBackendReport/member-summary.html",
+      "file": "assets/c2.gs2566762andapple.com/Htmls/TradingBackendReport/member-summary.html",
+      "bytes": 3189,
+      "status": 200
+    },
+    {
+      "url": "https://c2.gs2566762andapple.com/Htmls/TradingBackendReport/contribution.html",
+      "file": "assets/c2.gs2566762andapple.com/Htmls/TradingBackendReport/contribution.html",
+      "bytes": 4538,
+      "status": 200
+    },
+    {
+      "url": "https://c2.gs2566762andapple.com/Htmls/TotalReport/Ledger/list-larger.html",
+      "file": "assets/c2.gs2566762andapple.com/Htmls/TotalReport/Ledger/list-larger.html",
+      "bytes": 3114,
+      "status": 200
+    },
+    {
+      "url": "https://c2.gs2566762andapple.com/Htmls/Operator/add.html",
+      "file": "assets/c2.gs2566762andapple.com/Htmls/Operator/add.html",
+      "bytes": 5840,
+      "status": 200
+    },
+    {
+      "url": "https://c2.gs2566762andapple.com/Htmls/Report/list.html",
+      "file": "assets/c2.gs2566762andapple.com/Htmls/Report/list.html",
+      "bytes": 15968,
+      "status": 200
+    },
+    {
+      "url": "https://c2.gs2566762andapple.com/Htmls/Operator/list.html",
+      "file": "assets/c2.gs2566762andapple.com/Htmls/Operator/list.html",
+      "bytes": 6446,
+      "status": 200
+    },
+    {
+      "url": "https://c2.gs2566762andapple.com/Htmls/SystemLog/membermanage.html",
+      "file": "assets/c2.gs2566762andapple.com/Htmls/SystemLog/membermanage.html",
+      "bytes": 2085,
+      "status": 200
+    },
+    {
+      "url": "https://c2.gs2566762andapple.com/Htmls/Report/Ledger/list-larger.html",
+      "file": "assets/c2.gs2566762andapple.com/Htmls/Report/Ledger/list-larger.html",
+      "bytes": 3804,
+      "status": 200
+    },
+    {
+      "url": "https://c2.gs2566762andapple.com/Htmls/followbet/log.html",
+      "file": "assets/c2.gs2566762andapple.com/Htmls/followbet/log.html",
+      "bytes": 3408,
+      "status": 200
+    },
+    {
+      "url": "https://c2.gs2566762andapple.com/Htmls/Report/detail.html",
+      "file": "assets/c2.gs2566762andapple.com/Htmls/Report/detail.html",
+      "bytes": 17891,
+      "status": 200
+    },
+    {
+      "url": "https://c2.gs2566762andapple.com/Htmls/Report/Discount/detail.html",
+      "file": "assets/c2.gs2566762andapple.com/Htmls/Report/Discount/detail.html",
+      "bytes": 5033,
+      "status": 200
+    },
+    {
+      "url": "https://c2.gs2566762andapple.com/Htmls/TradingBackendReport/list.html",
+      "file": "assets/c2.gs2566762andapple.com/Htmls/TradingBackendReport/list.html",
+      "bytes": 19728,
+      "status": 200
+    },
+    {
+      "url": "https://c2.gs2566762andapple.com/Htmls/OperatorGroup/edit.html",
+      "file": "assets/c2.gs2566762andapple.com/Htmls/OperatorGroup/edit.html",
+      "bytes": 2554,
+      "status": 200
+    },
+    {
+      "url": "https://c2.gs2566762andapple.com/Htmls/followbet/list.html",
+      "file": "assets/c2.gs2566762andapple.com/Htmls/followbet/list.html",
+      "bytes": 4642,
+      "status": 200
+    },
+    {
+      "url": "https://c2.gs2566762andapple.com/Htmls/ProfitReport/list.html",
+      "file": "assets/c2.gs2566762andapple.com/Htmls/ProfitReport/list.html",
+      "bytes": 11467,
+      "status": 200
+    },
+    {
+      "url": "https://c2.gs2566762andapple.com/Htmls/ProfitReport/contribution.html",
+      "file": "assets/c2.gs2566762andapple.com/Htmls/ProfitReport/contribution.html",
+      "bytes": 4598,
+      "status": 200
+    },
+    {
+      "url": "https://c2.gs2566762andapple.com/Htmls/ProfitReport/Ledger/list-larger.html",
+      "file": "assets/c2.gs2566762andapple.com/Htmls/ProfitReport/Ledger/list-larger.html",
+      "bytes": 3812,
+      "status": 200
+    },
+    {
+      "url": "https://c2.gs2566762andapple.com/Htmls/SetUserSafePassword/SetUserSafePassword.html",
+      "file": "assets/c2.gs2566762andapple.com/Htmls/SetUserSafePassword/SetUserSafePassword.html",
+      "bytes": 1051,
+      "status": 200
+    },
+    {
+      "url": "https://c2.gs2566762andapple.com/Htmls/Report/Discount/member-summary.html",
+      "file": "assets/c2.gs2566762andapple.com/Htmls/Report/Discount/member-summary.html",
+      "bytes": 2851,
+      "status": 200
+    },
+    {
+      "url": "https://c2.gs2566762andapple.com/Htmls/SaveDrawLog/list.html",
+      "file": "assets/c2.gs2566762andapple.com/Htmls/SaveDrawLog/list.html",
+      "bytes": 3148,
+      "status": 200
+    },
+    {
+      "url": "https://c2.gs2566762andapple.com/Htmls/TradingBackendReport/detail.html",
+      "file": "assets/c2.gs2566762andapple.com/Htmls/TradingBackendReport/detail.html",
+      "bytes": 22486,
+      "status": 200
+    },
+    {
+      "url": "https://c2.gs2566762andapple.com/Htmls/ProfitReport/detail.html",
+      "file": "assets/c2.gs2566762andapple.com/Htmls/ProfitReport/detail.html",
+      "bytes": 15054,
+      "status": 200
+    },
+    {
+      "url": "https://c2.gs2566762andapple.com/Htmls/TotalReport/Ledger/list-myhold.html",
+      "file": "assets/c2.gs2566762andapple.com/Htmls/TotalReport/Ledger/list-myhold.html",
+      "bytes": 2625,
+      "status": 200
+    },
+    {
+      "url": "https://c2.gs2566762andapple.com/Htmls/Operator/edit.html",
+      "file": "assets/c2.gs2566762andapple.com/Htmls/Operator/edit.html",
+      "bytes": 7890,
+      "status": 200
+    },
+    {
+      "url": "https://c2.gs2566762andapple.com/Htmls/ReportSell/detail.html",
+      "file": "assets/c2.gs2566762andapple.com/Htmls/ReportSell/detail.html",
+      "bytes": 3699,
+      "status": 200
+    },
+    {
+      "url": "https://c2.gs2566762andapple.com/Htmls/ReportSell/report.html",
+      "file": "assets/c2.gs2566762andapple.com/Htmls/ReportSell/report.html",
+      "bytes": 2773,
+      "status": 200
+    },
+    {
+      "url": "https://c2.gs2566762andapple.com/Htmls/TradingBackendReport/Ledger/list-myhold.html",
+      "file": "assets/c2.gs2566762andapple.com/Htmls/TradingBackendReport/Ledger/list-myhold.html",
+      "bytes": 4249,
+      "status": 200
+    },
+    {
+      "url": "https://c2.gs2566762andapple.com/Htmls/password.html",
+      "file": "assets/c2.gs2566762andapple.com/Htmls/password.html",
+      "bytes": 1682,
+      "status": 200
+    },
+    {
+      "url": "https://c2.gs2566762andapple.com/Htmls/ProfitReport/report.html",
+      "file": "assets/c2.gs2566762andapple.com/Htmls/ProfitReport/report.html",
+      "bytes": 8014,
+      "status": 200
+    },
+    {
+      "url": "https://c2.gs2566762andapple.com/Htmls/Report/Ledger/list-myhold.html",
+      "file": "assets/c2.gs2566762andapple.com/Htmls/Report/Ledger/list-myhold.html",
+      "bytes": 4249,
+      "status": 200
+    },
+    {
+      "url": "https://c2.gs2566762andapple.com/Scripts/App/Plugins/Layer/theme/default/loading-1.gif",
+      "file": "assets/c2.gs2566762andapple.com/Scripts/App/Plugins/Layer/theme/default/loading-1.gif",
+      "bytes": 701,
+      "status": 200
+    },
+    {
+      "url": "https://c2.gs2566762andapple.com/Scripts/App/Plugins/Layer/theme/default/icon.png",
+      "file": "assets/c2.gs2566762andapple.com/Scripts/App/Plugins/Layer/theme/default/icon.png",
+      "bytes": 11493,
+      "status": 200
+    },
+    {
+      "url": "https://c2.gs2566762andapple.com/Scripts/App/Plugins/Layer/theme/default/loading-0.gif",
+      "file": "assets/c2.gs2566762andapple.com/Scripts/App/Plugins/Layer/theme/default/loading-0.gif",
+      "bytes": 5793,
+      "status": 200
+    },
+    {
+      "url": "https://c2.gs2566762andapple.com/Scripts/App/Plugins/Layer/theme/default/loading-2.gif",
+      "file": "assets/c2.gs2566762andapple.com/Scripts/App/Plugins/Layer/theme/default/loading-2.gif",
+      "bytes": 1787,
+      "status": 200
+    },
+    {
+      "url": "https://c2.gs2566762andapple.com/Scripts/App/Plugins/Layer/theme/default/icon-ext.png",
+      "file": "assets/c2.gs2566762andapple.com/Scripts/App/Plugins/Layer/theme/default/icon-ext.png",
+      "bytes": 5911,
+      "status": 200
+    },
+    {
+      "url": "https://c2.gs2566762andapple.com/Htmls/Operator/list-companydata.html",
+      "file": "assets/c2.gs2566762andapple.com/Htmls/Operator/list-companydata.html",
+      "bytes": 1938,
+      "status": 200
+    },
+    {
+      "url": "https://c2.gs2566762andapple.com/Htmls/Account/submembers-log.html",
+      "file": "assets/c2.gs2566762andapple.com/Htmls/Account/submembers-log.html",
+      "bytes": 1454,
+      "status": 200
+    },
+    {
+      "url": "https://c2.gs2566762andapple.com/Images/Default/Login/img_pc-bg-gradient.png",
+      "file": "assets/c2.gs2566762andapple.com/Images/Default/Login/img_pc-bg-gradient.png",
+      "bytes": 4846,
+      "status": 200
+    },
+    {
+      "url": "https://c2.gs2566762andapple.com/Images/Default/img_backend-top-tab-repeat.jpg",
+      "file": "assets/c2.gs2566762andapple.com/Images/Default/img_backend-top-tab-repeat.jpg",
+      "bytes": 866,
+      "status": 200
+    },
+    {
+      "url": "https://c2.gs2566762andapple.com/Images/Default/bg-nav-after.png",
+      "file": "assets/c2.gs2566762andapple.com/Images/Default/bg-nav-after.png",
+      "bytes": 2803,
+      "status": 200
+    },
+    {
+      "url": "https://c2.gs2566762andapple.com/Images/Default/header_limit_bg.png?v=2",
+      "file": "assets/c2.gs2566762andapple.com/Images/Default/header_limit_bg__q-f67bbdbf.png",
+      "bytes": 2275,
+      "status": 200
+    },
+    {
+      "url": "https://c2.gs2566762andapple.com/Images/Default/ico_arrow-up.png",
+      "file": "assets/c2.gs2566762andapple.com/Images/Default/ico_arrow-up.png",
+      "bytes": 234,
+      "status": 200
+    },
+    {
+      "url": "https://c2.gs2566762andapple.com/Images/Default/ico_arrow-down.png",
+      "file": "assets/c2.gs2566762andapple.com/Images/Default/ico_arrow-down.png",
+      "bytes": 237,
+      "status": 200
+    },
+    {
+      "url": "https://c2.gs2566762andapple.com/Images/Default/Login/ico_password.png",
+      "file": "assets/c2.gs2566762andapple.com/Images/Default/Login/ico_password.png",
+      "bytes": 400,
+      "status": 200
+    },
+    {
+      "url": "https://c2.gs2566762andapple.com/Images/Default/ico_service.png",
+      "file": "assets/c2.gs2566762andapple.com/Images/Default/ico_service.png",
+      "bytes": 553,
+      "status": 200
+    },
+    {
+      "url": "https://c2.gs2566762andapple.com/Images/Default/img_backend-top-tab-left.jpg",
+      "file": "assets/c2.gs2566762andapple.com/Images/Default/img_backend-top-tab-left.jpg",
+      "bytes": 2627,
+      "status": 200
+    },
+    {
+      "url": "https://c2.gs2566762andapple.com/Images/Default/Login/ico_verification-code.png",
+      "file": "assets/c2.gs2566762andapple.com/Images/Default/Login/ico_verification-code.png",
+      "bytes": 583,
+      "status": 200
+    },
+    {
+      "url": "https://c2.gs2566762andapple.com/Images/Default/Login/ico_user.png",
+      "file": "assets/c2.gs2566762andapple.com/Images/Default/Login/ico_user.png",
+      "bytes": 561,
+      "status": 200
+    },
+    {
+      "url": "https://c2.gs2566762andapple.com/Images/Default/Login/img_h5-bg-gradient.png",
+      "file": "assets/c2.gs2566762andapple.com/Images/Default/Login/img_h5-bg-gradient.png",
+      "bytes": 4599,
+      "status": 200
+    },
+    {
+      "url": "https://c2.gs2566762andapple.com/Images/Default/logo1023.png",
+      "file": "assets/c2.gs2566762andapple.com/Images/Default/logo1023.png",
+      "bytes": 8940,
+      "status": 200
+    },
+    {
+      "url": "https://c2.gs2566762andapple.com/Images/Default/ico-backend.png",
+      "file": "assets/c2.gs2566762andapple.com/Images/Default/ico-backend.png",
+      "bytes": 4329,
+      "status": 200
+    },
+    {
+      "url": "https://c2.gs2566762andapple.com/Htmls/Account/OddsGapSetting.html",
+      "file": "assets/c2.gs2566762andapple.com/Htmls/Account/OddsGapSetting.html",
+      "bytes": 4934,
+      "status": 200
+    },
+    {
+      "url": "https://c2.gs2566762andapple.com/Htmls/Account/submembers.html",
+      "file": "assets/c2.gs2566762andapple.com/Htmls/Account/submembers.html",
+      "bytes": 1993,
+      "status": 200
+    },
+    {
+      "url": "https://c2.gs2566762andapple.com/Htmls/Account/ActualHoldRate.html",
+      "file": "assets/c2.gs2566762andapple.com/Htmls/Account/ActualHoldRate.html",
+      "bytes": 2007,
+      "status": 200
+    },
+    {
+      "url": "https://c2.gs2566762andapple.com/Htmls/net-test.html?token=",
+      "file": "assets/c2.gs2566762andapple.com/Htmls/net-test__q-972a7b0a.html",
+      "bytes": 17329,
+      "status": 200
+    },
+    {
+      "url": "https://c2.gs2566762andapple.com/Htmls/BindOTP/bindOTP.html",
+      "file": "assets/c2.gs2566762andapple.com/Htmls/BindOTP/bindOTP.html",
+      "bytes": 4246,
+      "status": 200
+    },
+    {
+      "url": "https://c2.gs2566762andapple.com/Htmls/Account/hold-money-discount.html",
+      "file": "assets/c2.gs2566762andapple.com/Htmls/Account/hold-money-discount.html",
+      "bytes": 1954,
+      "status": 200
+    },
+    {
+      "url": "https://c2.gs2566762andapple.com/Htmls/SystemLog/menu.html",
+      "file": "assets/c2.gs2566762andapple.com/Htmls/SystemLog/menu.html",
+      "bytes": 307,
+      "status": 200
+    },
+    {
+      "url": "https://c2.gs2566762andapple.com/Htmls/SystemLog/guide-log.html",
+      "file": "assets/c2.gs2566762andapple.com/Htmls/SystemLog/guide-log.html",
+      "bytes": 730,
+      "status": 200
+    },
+    {
+      "url": "https://c2.gs2566762andapple.com/Images/qrcode-dl-android.jpeg",
+      "file": "assets/c2.gs2566762andapple.com/Images/qrcode-dl-android.jpeg",
+      "bytes": 3713,
+      "status": 200
+    },
+    {
+      "url": "https://c2.gs2566762andapple.com/Images/qrcode-dl-ios.jpeg",
+      "file": "assets/c2.gs2566762andapple.com/Images/qrcode-dl-ios.jpeg",
+      "bytes": 31931,
+      "status": 200
+    },
+    {
+      "url": "https://2001c2.gs2566762andapple.com/Scripts/app.js?v=261028140000AFa",
+      "file": "assets/2001c2.gs2566762andapple.com/Scripts/app__q-e79f0bb4.js",
+      "bytes": 125708,
+      "status": 200
+    },
+    {
+      "url": "https://2001c2.gs2566762andapple.com/Scripts/module.js?v=261028140000AFa",
+      "file": "assets/2001c2.gs2566762andapple.com/Scripts/module__q-e79f0bb4.js",
+      "bytes": 142236,
+      "status": 200
+    },
+    {
+      "url": "https://2001c2.gs2566762andapple.com/Scripts/App/Libs/jquery.js?v=261028140000AFa",
+      "file": "assets/2001c2.gs2566762andapple.com/Scripts/App/Libs/jquery__q-e79f0bb4.js",
+      "bytes": 97163,
+      "status": 200
+    },
+    {
+      "url": "https://2001c2.gs2566762andapple.com/Scripts/Common/header.js",
+      "file": "assets/2001c2.gs2566762andapple.com/Scripts/Common/header.js",
+      "bytes": 987,
+      "status": 200
+    },
+    {
+      "url": "https://2001c2.gs2566762andapple.com/Styles/default.css?v=261028135742q4E",
+      "file": "assets/2001c2.gs2566762andapple.com/Styles/default__q-f7b353e4.css",
+      "bytes": 16014,
+      "status": 200
+    },
+    {
+      "url": "https://2001c2.gs2566762andapple.com/Scripts/App/Plugins/Layer/theme/default/layer.css?v=3.1.1",
+      "file": "assets/2001c2.gs2566762andapple.com/Scripts/App/Plugins/Layer/theme/default/layer__q-cf891709.css",
+      "bytes": 14367,
+      "status": 200
+    },
+    {
+      "url": "https://2001c2.gs2566762andapple.com/Scripts/App/Libs/require.css.js",
+      "file": "assets/2001c2.gs2566762andapple.com/Scripts/App/Libs/require.css.js",
+      "bytes": 1419,
+      "status": 200
+    },
+    {
+      "url": "https://2001c2.gs2566762andapple.com/Scripts/App/Plugins/DatePicker/jquery.ui.min.js",
+      "file": "assets/2001c2.gs2566762andapple.com/Scripts/App/Plugins/DatePicker/jquery.ui.min.js",
+      "bytes": 36675,
+      "status": 200
+    },
+    {
+      "url": "https://2001c2.gs2566762andapple.com/Scripts/App/Plugins/DatePicker/jquery-ui.min.css",
+      "file": "assets/2001c2.gs2566762andapple.com/Scripts/App/Plugins/DatePicker/jquery-ui.min.css",
+      "bytes": 19064,
+      "status": 200
+    },
+    {
+      "url": "https://2001c2.gs2566762andapple.com/Scripts/App/Plugins/DatePicker/jquery-ui-timepicker.min.js",
+      "file": "assets/2001c2.gs2566762andapple.com/Scripts/App/Plugins/DatePicker/jquery-ui-timepicker.min.js",
+      "bytes": 41441,
+      "status": 200
+    },
+    {
+      "url": "https://2001c2.gs2566762andapple.com/Scripts/App/Plugins/DatePicker/jquery-ui-timepicker.min.css",
+      "file": "assets/2001c2.gs2566762andapple.com/Scripts/App/Plugins/DatePicker/jquery-ui-timepicker.min.css",
+      "bytes": 1901,
+      "status": 200
+    },
+    {
+      "url": "https://2001c2.gs2566762andapple.com/Scripts/App/Plugins/Autocomplete/jquery.autocomplete.min.js",
+      "file": "assets/2001c2.gs2566762andapple.com/Scripts/App/Plugins/Autocomplete/jquery.autocomplete.min.js",
+      "bytes": 13083,
+      "status": 200
+    },
+    {
+      "url": "https://2001c2.gs2566762andapple.com/Scripts/App/Plugins/Autocomplete/jquery.autocomplete.css",
+      "file": "assets/2001c2.gs2566762andapple.com/Scripts/App/Plugins/Autocomplete/jquery.autocomplete.css",
+      "bytes": 744,
+      "status": 200
+    },
+    {
+      "url": "https://2001c2.gs2566762andapple.com/Scripts/App/Plugins/Calendar/jquery.calendar.js",
+      "file": "assets/2001c2.gs2566762andapple.com/Scripts/App/Plugins/Calendar/jquery.calendar.js",
+      "bytes": 14300,
+      "status": 200
+    },
+    {
+      "url": "https://2001c2.gs2566762andapple.com/Scripts/App/Plugins/Calendar/jquery.calendar.css",
+      "file": "assets/2001c2.gs2566762andapple.com/Scripts/App/Plugins/Calendar/jquery.calendar.css",
+      "bytes": 1979,
+      "status": 200
+    },
+    {
+      "url": "https://2001c2.gs2566762andapple.com/Htmls/Monitor/tiaopei.html",
+      "file": "assets/2001c2.gs2566762andapple.com/Htmls/Monitor/tiaopei.html",
+      "bytes": 15579,
+      "status": 200
+    },
+    {
+      "url": "https://2001c2.gs2566762andapple.com/Htmls/OddsLog/oddslog.html",
+      "file": "assets/2001c2.gs2566762andapple.com/Htmls/OddsLog/oddslog.html",
+      "bytes": 9074,
+      "status": 200
+    },
+    {
+      "url": "https://2001c2.gs2566762andapple.com/Htmls/Account/account_returnwater.html",
+      "file": "assets/2001c2.gs2566762andapple.com/Htmls/Account/account_returnwater.html",
+      "bytes": 34375,
+      "status": 200
+    },
+    {
+      "url": "https://2001c2.gs2566762andapple.com/Htmls/Setting/betlimit.html",
+      "file": "assets/2001c2.gs2566762andapple.com/Htmls/Setting/betlimit.html",
+      "bytes": 4794,
+      "status": 200
+    },
+    {
+      "url": "https://2001c2.gs2566762andapple.com/Htmls/Stat/stat.html",
+      "file": "assets/2001c2.gs2566762andapple.com/Htmls/Stat/stat.html",
+      "bytes": 15406,
+      "status": 200
+    },
+    {
+      "url": "https://2001c2.gs2566762andapple.com/Htmls/Monitor/sell.html",
+      "file": "assets/2001c2.gs2566762andapple.com/Htmls/Monitor/sell.html",
+      "bytes": 2093,
+      "status": 200
+    },
+    {
+      "url": "https://2001c2.gs2566762andapple.com/Htmls/Setting/oddsreduce2.html",
+      "file": "assets/2001c2.gs2566762andapple.com/Htmls/Setting/oddsreduce2.html",
+      "bytes": 7401,
+      "status": 200
+    },
+    {
+      "url": "https://2001c2.gs2566762andapple.com/Htmls/Setting/oddsreduce.html",
+      "file": "assets/2001c2.gs2566762andapple.com/Htmls/Setting/oddsreduce.html",
+      "bytes": 18182,
+      "status": 200
+    },
+    {
+      "url": "https://2001c2.gs2566762andapple.com/Htmls/Monitor/betdetail.html",
+      "file": "assets/2001c2.gs2566762andapple.com/Htmls/Monitor/betdetail.html",
+      "bytes": 3621,
+      "status": 200
+    },
+    {
+      "url": "https://2001c2.gs2566762andapple.com/Htmls/Account/account_basic.html",
+      "file": "assets/2001c2.gs2566762andapple.com/Htmls/Account/account_basic.html",
+      "bytes": 82504,
+      "status": 200
+    },
+    {
+      "url": "https://2001c2.gs2566762andapple.com/Htmls/Monitor/liangm.html",
+      "file": "assets/2001c2.gs2566762andapple.com/Htmls/Monitor/liangm.html",
+      "bytes": 11323,
+      "status": 200
+    },
+    {
+      "url": "https://2001c2.gs2566762andapple.com/Htmls/domain.html",
+      "file": "assets/2001c2.gs2566762andapple.com/Htmls/domain.html",
+      "bytes": 121,
+      "status": 200
+    },
+    {
+      "url": "https://2001c2.gs2566762andapple.com/Htmls/OddsLog/dialog.oddslog.html",
+      "file": "assets/2001c2.gs2566762andapple.com/Htmls/OddsLog/dialog.oddslog.html",
+      "bytes": 1298,
+      "status": 200
+    },
+    {
+      "url": "https://2001c2.gs2566762andapple.com/Htmls/SetUserSafePassword/SetUserSafePassword.html",
+      "file": "assets/2001c2.gs2566762andapple.com/Htmls/SetUserSafePassword/SetUserSafePassword.html",
+      "bytes": 1051,
+      "status": 200
+    },
+    {
+      "url": "https://2001c2.gs2566762andapple.com/Htmls/Monitor/company-sell.html",
+      "file": "assets/2001c2.gs2566762andapple.com/Htmls/Monitor/company-sell.html",
+      "bytes": 2405,
+      "status": 200
+    },
+    {
+      "url": "https://2001c2.gs2566762andapple.com/Htmls/info.html",
+      "file": "assets/2001c2.gs2566762andapple.com/Htmls/info.html",
+      "bytes": 4842,
+      "status": 200
+    },
+    {
+      "url": "https://2001c2.gs2566762andapple.com/Htmls/Monitor/betlist.html",
+      "file": "assets/2001c2.gs2566762andapple.com/Htmls/Monitor/betlist.html",
+      "bytes": 3945,
+      "status": 200
+    },
+    {
+      "url": "https://2001c2.gs2566762andapple.com/Htmls/Setting/other.html",
+      "file": "assets/2001c2.gs2566762andapple.com/Htmls/Setting/other.html",
+      "bytes": 6223,
+      "status": 200
+    },
+    {
+      "url": "https://2001c2.gs2566762andapple.com/Htmls/Setting/oddsdrop.html",
+      "file": "assets/2001c2.gs2566762andapple.com/Htmls/Setting/oddsdrop.html",
+      "bytes": 8261,
+      "status": 200
+    },
+    {
+      "url": "https://2001c2.gs2566762andapple.com/Htmls/Stat/detail.html",
+      "file": "assets/2001c2.gs2566762andapple.com/Htmls/Stat/detail.html",
+      "bytes": 6846,
+      "status": 200
+    },
+    {
+      "url": "https://2001c2.gs2566762andapple.com/Htmls/Account/list.html",
+      "file": "assets/2001c2.gs2566762andapple.com/Htmls/Account/list.html",
+      "bytes": 25402,
+      "status": 200
+    },
+    {
+      "url": "https://2001c2.gs2566762andapple.com/Htmls/Setting/blank.html",
+      "file": "assets/2001c2.gs2566762andapple.com/Htmls/Setting/blank.html",
+      "bytes": 102,
+      "status": 200
+    },
+    {
+      "url": "https://2001c2.gs2566762andapple.com/Htmls/DrawResult/result.html",
+      "file": "assets/2001c2.gs2566762andapple.com/Htmls/DrawResult/result.html",
+      "bytes": 3346,
+      "status": 200
+    },
+    {
+      "url": "https://2001c2.gs2566762andapple.com/Htmls/Setting/odds.html",
+      "file": "assets/2001c2.gs2566762andapple.com/Htmls/Setting/odds.html",
+      "bytes": 9716,
+      "status": 200
+    },
+    {
+      "url": "https://2001c2.gs2566762andapple.com/Htmls/Monitor/ball.html",
+      "file": "assets/2001c2.gs2566762andapple.com/Htmls/Monitor/ball.html",
+      "bytes": 11677,
+      "status": 200
+    },
+    {
+      "url": "https://2001c2.gs2566762andapple.com/Htmls/Setting/basic.html",
+      "file": "assets/2001c2.gs2566762andapple.com/Htmls/Setting/basic.html",
+      "bytes": 1500,
+      "status": 200
+    },
+    {
+      "url": "https://2001c2.gs2566762andapple.com/Htmls/Setting/sell.html",
+      "file": "assets/2001c2.gs2566762andapple.com/Htmls/Setting/sell.html",
+      "bytes": 4156,
+      "status": 200
+    },
+    {
+      "url": "https://2001c2.gs2566762andapple.com/Htmls/SecurityInfo/securityinfo.html",
+      "file": "assets/2001c2.gs2566762andapple.com/Htmls/SecurityInfo/securityinfo.html",
+      "bytes": 2611,
+      "status": 200
+    },
+    {
+      "url": "https://2001c2.gs2566762andapple.com/Htmls/Monitor/monitor.html",
+      "file": "assets/2001c2.gs2566762andapple.com/Htmls/Monitor/monitor.html",
+      "bytes": 9165,
+      "status": 200
+    },
+    {
+      "url": "https://2001c2.gs2566762andapple.com/Htmls/Account/list-holdsetting.html",
+      "file": "assets/2001c2.gs2566762andapple.com/Htmls/Account/list-holdsetting.html",
+      "bytes": 3281,
+      "status": 200
+    },
+    {
+      "url": "https://2001c2.gs2566762andapple.com/Htmls/Stat/periodinfo.html",
+      "file": "assets/2001c2.gs2566762andapple.com/Htmls/Stat/periodinfo.html",
+      "bytes": 5677,
+      "status": 200
+    },
+    {
+      "url": "https://2001c2.gs2566762andapple.com/Images/Default/ico.png",
+      "file": "assets/2001c2.gs2566762andapple.com/Images/Default/ico.png",
+      "bytes": 13191,
+      "status": 200
+    },
+    {
+      "url": "https://2001c2.gs2566762andapple.com/Images/Default/vertical_bg.png",
+      "file": "assets/2001c2.gs2566762andapple.com/Images/Default/vertical_bg.png",
+      "bytes": 1930,
+      "status": 200
+    },
+    {
+      "url": "https://2001c2.gs2566762andapple.com/Images/Default/icon_refresh.png",
+      "file": "assets/2001c2.gs2566762andapple.com/Images/Default/icon_refresh.png",
+      "bytes": 3123,
+      "status": 200
+    },
+    {
+      "url": "https://2001c2.gs2566762andapple.com/Images/Default/ball-pk10.png",
+      "file": "assets/2001c2.gs2566762andapple.com/Images/Default/ball-pk10.png",
+      "bytes": 2560,
+      "status": 200
+    },
+    {
+      "url": "https://2001c2.gs2566762andapple.com/Images/Default/btn-status.png",
+      "file": "assets/2001c2.gs2566762andapple.com/Images/Default/btn-status.png",
+      "bytes": 1534,
+      "status": 200
+    },
+    {
+      "url": "https://2001c2.gs2566762andapple.com/Images/Default/tongji.png",
+      "file": "assets/2001c2.gs2566762andapple.com/Images/Default/tongji.png",
+      "bytes": 3891,
+      "status": 200
+    },
+    {
+      "url": "https://2001c2.gs2566762andapple.com/Images/Default/btn-backend.png",
+      "file": "assets/2001c2.gs2566762andapple.com/Images/Default/btn-backend.png",
+      "bytes": 13486,
+      "status": 200
+    },
+    {
+      "url": "https://2001c2.gs2566762andapple.com/Images/Default/ico-audio.gif",
+      "file": "assets/2001c2.gs2566762andapple.com/Images/Default/ico-audio.gif",
+      "bytes": 81,
+      "status": 200
+    },
+    {
+      "url": "https://2001c2.gs2566762andapple.com/Images/Default/ico-backend.png",
+      "file": "assets/2001c2.gs2566762andapple.com/Images/Default/ico-backend.png",
+      "bytes": 5782,
+      "status": 200
+    },
+    {
+      "url": "https://2001c2.gs2566762andapple.com/Scripts/App/Plugins/Layer/theme/default/icon.png",
+      "file": "assets/2001c2.gs2566762andapple.com/Scripts/App/Plugins/Layer/theme/default/icon.png",
+      "bytes": 11493,
+      "status": 200
+    },
+    {
+      "url": "https://2001c2.gs2566762andapple.com/Scripts/App/Plugins/Layer/theme/default/loading-2.gif",
+      "file": "assets/2001c2.gs2566762andapple.com/Scripts/App/Plugins/Layer/theme/default/loading-2.gif",
+      "bytes": 1787,
+      "status": 200
+    },
+    {
+      "url": "https://2001c2.gs2566762andapple.com/Scripts/App/Plugins/Layer/theme/default/icon-ext.png",
+      "file": "assets/2001c2.gs2566762andapple.com/Scripts/App/Plugins/Layer/theme/default/icon-ext.png",
+      "bytes": 5911,
+      "status": 200
+    },
+    {
+      "url": "https://2001c2.gs2566762andapple.com/Scripts/App/Plugins/Layer/theme/default/loading-1.gif",
+      "file": "assets/2001c2.gs2566762andapple.com/Scripts/App/Plugins/Layer/theme/default/loading-1.gif",
+      "bytes": 701,
+      "status": 200
+    },
+    {
+      "url": "https://2001c2.gs2566762andapple.com/Scripts/App/Plugins/Layer/theme/default/loading-0.gif",
+      "file": "assets/2001c2.gs2566762andapple.com/Scripts/App/Plugins/Layer/theme/default/loading-0.gif",
+      "bytes": 5793,
+      "status": 200
+    },
+    {
+      "url": "https://2001c2.gs2566762andapple.com/Scripts/App/Plugins/DatePicker/images/ui-icons_555555_256x240.png",
+      "file": "assets/2001c2.gs2566762andapple.com/Scripts/App/Plugins/DatePicker/images/ui-icons_555555_256x240.png",
+      "bytes": 6988,
+      "status": 200
+    },
+    {
+      "url": "https://2001c2.gs2566762andapple.com/Scripts/App/Plugins/DatePicker/images/ui-icons_444444_256x240.png",
+      "file": "assets/2001c2.gs2566762andapple.com/Scripts/App/Plugins/DatePicker/images/ui-icons_444444_256x240.png",
+      "bytes": 6992,
+      "status": 200
+    },
+    {
+      "url": "https://2001c2.gs2566762andapple.com/Htmls/Setting/menu.html",
+      "file": "assets/2001c2.gs2566762andapple.com/Htmls/Setting/menu.html",
+      "bytes": 3391,
+      "status": 200
+    },
+    {
+      "url": "https://2001c2.gs2566762andapple.com/Htmls/Monitor/guide-monitor.html",
+      "file": "assets/2001c2.gs2566762andapple.com/Htmls/Monitor/guide-monitor.html",
+      "bytes": 12249,
+      "status": 200
+    },
+    {
+      "url": "https://c2.gs2566762andapple.com/Scripts/App/Libs/require.css.js",
+      "file": "assets/c2.gs2566762andapple.com/Scripts/App/Libs/require.css.js",
+      "bytes": 1419,
+      "status": 200
+    },
+    {
+      "url": "https://c2.gs2566762andapple.com/Scripts/App/Plugins/DatePicker/jquery.ui.min.js",
+      "file": "assets/c2.gs2566762andapple.com/Scripts/App/Plugins/DatePicker/jquery.ui.min.js",
+      "bytes": 36675,
+      "status": 200
+    },
+    {
+      "url": "https://c2.gs2566762andapple.com/Scripts/App/Plugins/DatePicker/jquery-ui.min.css",
+      "file": "assets/c2.gs2566762andapple.com/Scripts/App/Plugins/DatePicker/jquery-ui.min.css",
+      "bytes": 19064,
+      "status": 200
+    },
+    {
+      "url": "https://c2.gs2566762andapple.com/Scripts/App/Plugins/DatePicker/jquery-ui-timepicker.min.js",
+      "file": "assets/c2.gs2566762andapple.com/Scripts/App/Plugins/DatePicker/jquery-ui-timepicker.min.js",
+      "bytes": 41441,
+      "status": 200
+    },
+    {
+      "url": "https://c2.gs2566762andapple.com/Scripts/App/Plugins/DatePicker/jquery-ui-timepicker.min.css",
+      "file": "assets/c2.gs2566762andapple.com/Scripts/App/Plugins/DatePicker/jquery-ui-timepicker.min.css",
+      "bytes": 1901,
+      "status": 200
+    },
+    {
+      "url": "https://c2.gs2566762andapple.com/Scripts/App/Plugins/Autocomplete/jquery.autocomplete.min.js",
+      "file": "assets/c2.gs2566762andapple.com/Scripts/App/Plugins/Autocomplete/jquery.autocomplete.min.js",
+      "bytes": 13083,
+      "status": 200
+    },
+    {
+      "url": "https://c2.gs2566762andapple.com/Scripts/App/Plugins/Autocomplete/jquery.autocomplete.css",
+      "file": "assets/c2.gs2566762andapple.com/Scripts/App/Plugins/Autocomplete/jquery.autocomplete.css",
+      "bytes": 744,
+      "status": 200
+    },
+    {
+      "url": "https://c2.gs2566762andapple.com/Scripts/App/Plugins/Calendar/jquery.calendar.js",
+      "file": "assets/c2.gs2566762andapple.com/Scripts/App/Plugins/Calendar/jquery.calendar.js",
+      "bytes": 14300,
+      "status": 200
+    },
+    {
+      "url": "https://c2.gs2566762andapple.com/Scripts/App/Plugins/Calendar/jquery.calendar.css",
+      "file": "assets/c2.gs2566762andapple.com/Scripts/App/Plugins/Calendar/jquery.calendar.css",
+      "bytes": 1979,
+      "status": 200
+    },
+    {
+      "url": "https://c2.gs2566762andapple.com/Scripts/App/Plugins/Sortable/sortable.min.js",
+      "file": "assets/c2.gs2566762andapple.com/Scripts/App/Plugins/Sortable/sortable.min.js",
+      "bytes": 49523,
+      "status": 200
+    },
+    {
+      "url": "https://c2.gs2566762andapple.com/Scripts/App/Plugins/DatePicker/images/ui-icons_444444_256x240.png",
+      "file": "assets/c2.gs2566762andapple.com/Scripts/App/Plugins/DatePicker/images/ui-icons_444444_256x240.png",
+      "bytes": 6992,
+      "status": 200
+    },
+    {
+      "url": "https://c2.gs2566762andapple.com/Scripts/App/Plugins/DatePicker/images/ui-icons_555555_256x240.png",
+      "file": "assets/c2.gs2566762andapple.com/Scripts/App/Plugins/DatePicker/images/ui-icons_555555_256x240.png",
+      "bytes": 6988,
+      "status": 200
+    },
+    {
+      "url": "https://c2.gs2566762andapple.com/Scripts/App/Libs/json2.js",
+      "file": "assets/c2.gs2566762andapple.com/Scripts/App/Libs/json2.js",
+      "bytes": 3647,
+      "status": 200
+    },
+    {
+      "url": "https://2001c2.gs2566762andapple.com/Scripts/App/Libs/json2.js",
+      "file": "assets/2001c2.gs2566762andapple.com/Scripts/App/Libs/json2.js",
+      "bytes": 3647,
+      "status": 200
+    },
+    {
+      "url": "https://kkf2258.net/Images/AI/front/kai-jiang.png",
+      "file": "assets/kkf2258.net/Images/AI/front/kai-jiang.png",
+      "bytes": 14302,
+      "status": 200
+    }
+  ],
+  "errors": [
+    {
+      "url": "https://c2.gs2566762andapple.com/Images/AI/ico_good.png",
+      "status": 404,
+      "final_url": "https://c2.gs2566762andapple.com/Images/AI/ico_good.png"
+    },
+    {
+      "url": "https://c2.gs2566762andapple.com/Htmls/Account/add.html",
+      "status": 404,
+      "final_url": "https://c2.gs2566762andapple.com/Htmls/Account/add.html"
+    },
+    {
+      "url": "https://c2.gs2566762andapple.com/Htmls/Account/edit.html",
+      "status": 404,
+      "final_url": "https://c2.gs2566762andapple.com/Htmls/Account/edit.html"
+    },
+    {
+      "url": "https://c2.gs2566762andapple.com/Images/Default/ico_search.png",
+      "status": 404,
+      "final_url": "https://c2.gs2566762andapple.com/Images/Default/ico_search.png"
+    },
+    {
+      "url": "https://2001c2.gs2566762andapple.com/Scripts/App/Plugins/Sortable/sortable.min.js",
+      "status": 404,
+      "final_url": "https://2001c2.gs2566762andapple.com/Scripts/App/Plugins/Sortable/sortable.min.js"
+    },
+    {
+      "url": "https://2001c2.gs2566762andapple.com/Htmls/Report/betpackagelist.html",
+      "status": 404,
+      "final_url": "https://2001c2.gs2566762andapple.com/Htmls/Report/betpackagelist.html"
+    },
+    {
+      "url": "https://2001c2.gs2566762andapple.com/Scripts/App/Plugins/DatePicker/images/ui-icons_cc0000_256x240.png",
+      "status": 404,
+      "final_url": "https://2001c2.gs2566762andapple.com/Scripts/App/Plugins/DatePicker/images/ui-icons_cc0000_256x240.png"
+    },
+    {
+      "url": "https://2001c2.gs2566762andapple.com/Scripts/App/Plugins/DatePicker/images/ui-icons_777777_256x240.png",
+      "status": 404,
+      "final_url": "https://2001c2.gs2566762andapple.com/Scripts/App/Plugins/DatePicker/images/ui-icons_777777_256x240.png"
+    },
+    {
+      "url": "https://2001c2.gs2566762andapple.com/Scripts/App/Plugins/DatePicker/images/ui-icons_ffffff_256x240.png",
+      "status": 404,
+      "final_url": "https://2001c2.gs2566762andapple.com/Scripts/App/Plugins/DatePicker/images/ui-icons_ffffff_256x240.png"
+    },
+    {
+      "url": "https://2001c2.gs2566762andapple.com/Scripts/App/Plugins/DatePicker/images/ui-icons_777620_256x240.png",
+      "status": 404,
+      "final_url": "https://2001c2.gs2566762andapple.com/Scripts/App/Plugins/DatePicker/images/ui-icons_777620_256x240.png"
+    },
+    {
+      "url": "https://c2.gs2566762andapple.com/Scripts/App/Plugins/DatePicker/images/ui-icons_ffffff_256x240.png",
+      "status": 404,
+      "final_url": "https://c2.gs2566762andapple.com/Scripts/App/Plugins/DatePicker/images/ui-icons_ffffff_256x240.png"
+    },
+    {
+      "url": "https://c2.gs2566762andapple.com/Scripts/App/Plugins/DatePicker/images/ui-icons_cc0000_256x240.png",
+      "status": 404,
+      "final_url": "https://c2.gs2566762andapple.com/Scripts/App/Plugins/DatePicker/images/ui-icons_cc0000_256x240.png"
+    },
+    {
+      "url": "https://c2.gs2566762andapple.com/Scripts/App/Plugins/DatePicker/images/ui-icons_777620_256x240.png",
+      "status": 404,
+      "final_url": "https://c2.gs2566762andapple.com/Scripts/App/Plugins/DatePicker/images/ui-icons_777620_256x240.png"
+    },
+    {
+      "url": "https://c2.gs2566762andapple.com/Scripts/App/Plugins/DatePicker/images/ui-icons_777777_256x240.png",
+      "status": 404,
+      "final_url": "https://c2.gs2566762andapple.com/Scripts/App/Plugins/DatePicker/images/ui-icons_777777_256x240.png"
+    }
+  ],
+  "counts": {
+    "pages": 6,
+    "assets": 191,
+    "errors": 14
+  },
+  "errors_artifacts": [
+    {
+      "url": "https://2001c2.gs2566762andapple.com/assets/2001c2.gs2566762andapple.com/Scripts/App/Libs/jquery__q-190d72ec.js",
+      "status": 404,
+      "final_url": "https://2001c2.gs2566762andapple.com/assets/2001c2.gs2566762andapple.com/Scripts/App/Libs/jquery__q-190d72ec.js"
+    },
+    {
+      "url": "https://2001c2.gs2566762andapple.com/assets/2001c2.gs2566762andapple.com/Scripts/module__q-190d72ec.js",
+      "status": 404,
+      "final_url": "https://2001c2.gs2566762andapple.com/assets/2001c2.gs2566762andapple.com/Scripts/module__q-190d72ec.js"
+    },
+    {
+      "url": "https://2001c2.gs2566762andapple.com/assets/2001c2.gs2566762andapple.com/Scripts/App/Libs/json2.js",
+      "status": 404,
+      "final_url": "https://2001c2.gs2566762andapple.com/assets/2001c2.gs2566762andapple.com/Scripts/App/Libs/json2.js"
+    },
+    {
+      "url": "https://2001c2.gs2566762andapple.com/assets/2001c2.gs2566762andapple.com/Styles/default__q-596bb54f.css",
+      "status": 404,
+      "final_url": "https://2001c2.gs2566762andapple.com/assets/2001c2.gs2566762andapple.com/Styles/default__q-596bb54f.css"
+    },
+    {
+      "url": "https://2001c2.gs2566762andapple.com/assets/2001c2.gs2566762andapple.com/Scripts/App/Plugins/Layer/theme/default/layer__q-cf891709.css",
+      "status": 404,
+      "final_url": "https://2001c2.gs2566762andapple.com/assets/2001c2.gs2566762andapple.com/Scripts/App/Plugins/Layer/theme/default/layer__q-cf891709.css"
+    },
+    {
+      "url": "https://2001c2.gs2566762andapple.com/assets/2001c2.gs2566762andapple.com/Scripts/app__q-190d72ec.js",
+      "status": 404,
+      "final_url": "https://2001c2.gs2566762andapple.com/assets/2001c2.gs2566762andapple.com/Scripts/app__q-190d72ec.js"
+    },
+    {
+      "url": "https://c2.gs2566762andapple.com/Scripts/css!App/Plugins/DatePicker/jquery-ui-timepicker.min.css",
+      "status": 404,
+      "final_url": "https://c2.gs2566762andapple.com/Scripts/css!App/Plugins/DatePicker/jquery-ui-timepicker.min.css"
+    },
+    {
+      "url": "https://c2.gs2566762andapple.com/Scripts/default/layer.css?v=",
+      "status": 404,
+      "final_url": "https://c2.gs2566762andapple.com/Scripts/default/layer.css?v="
+    },
+    {
+      "url": "https://c2.gs2566762andapple.com/Scripts/App/Libs/require.css",
+      "status": 404,
+      "final_url": "https://c2.gs2566762andapple.com/Scripts/App/Libs/require.css"
+    },
+    {
+      "url": "https://c2.gs2566762andapple.com/Scripts/css!App/Plugins/Calendar/jquery.calendar.css",
+      "status": 404,
+      "final_url": "https://c2.gs2566762andapple.com/Scripts/css!App/Plugins/Calendar/jquery.calendar.css"
+    },
+    {
+      "url": "https://c2.gs2566762andapple.com/Scripts/css!App/Plugins/DatePicker/jquery-ui.min.css",
+      "status": 404,
+      "final_url": "https://c2.gs2566762andapple.com/Scripts/css!App/Plugins/DatePicker/jquery-ui.min.css"
+    },
+    {
+      "url": "https://c2.gs2566762andapple.com/Scripts/css!App/Plugins/Autocomplete/jquery.autocomplete.css",
+      "status": 404,
+      "final_url": "https://c2.gs2566762andapple.com/Scripts/css!App/Plugins/Autocomplete/jquery.autocomplete.css"
+    },
+    {
+      "url": "https://c2.gs2566762andapple.com/Htmls/BindOTP/{{Data.QrCodeUrl}}",
+      "status": 404,
+      "final_url": "https://c2.gs2566762andapple.com/Htmls/BindOTP/%7B%7BData.QrCodeUrl%7D%7D"
+    },
+    {
+      "url": "https://2001c2.gs2566762andapple.com/Scripts/App/Libs/require.css",
+      "status": 404,
+      "final_url": "https://2001c2.gs2566762andapple.com/Scripts/App/Libs/require.css"
+    }
+  ]
+}

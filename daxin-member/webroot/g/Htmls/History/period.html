@@ -1,0 +1,76 @@
+<div name="module" id="history_period" use="History/history" class="history m5">
+
+    <div class="hd">
+        <span class="mr20">注单列表</span>
+        <span class="mr20">赛事时间：{{Data.TimeName}}</span>
+        <span class="mr20">游戏: {{Param.gameid | format_game_name}}</span>
+        下注状况：{{ {'0': '未结算', '1': '已结算', '2': '已注销'}[Param.SettleStatus] }}
+
+    <div class="mt10">
+        <input  class="fl" type="button" value="返回" onclick="history.back()" />
+        <div id="page_period" class="tr"></div>
+    </div>
+    </div>
+    
+    <div class="bd mt10">
+        <table class="t-1 tr">
+            <thead>
+                <tr class="bg1">
+                    <th>日期	</th>
+                    {{var isCompetition = false}}
+                    {{if Param.gameid == 2600 }}
+                    {{isCompetition = true}}
+                    {{/if}}
+                    <th>{{if isCompetition}}赛事{{else}}期数{{/if}}</th>
+                    <th>注数</th>
+                    <th>下注金额</th>
+                    <th>盈亏</th>
+</thead>
+            <tbody class="hover" id="tbody">
+                #template tpl_list
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<script type="text/html" id="tpl_list">
+    {{if !Data.Data.length}}
+    <tr>
+        <td colspan="20">暂无数据!</td>
+    </tr>
+    {{else}}
+    {{each Data.Data as item i}}
+    <tr>
+        <td>
+            <a href="#!history.detail?date={{Param.date}}&period={{item.PeriodNo}}&SettleStatus={{Param.SettleStatus}}&gameid={{Param.gameid}}&RecordCount={{item.BetCount}}">
+                {{Data.TimeName}}
+            </a>
+        </td>
+        <td>
+            {{isCompetition ? item.EventName : item.PeriodNo}}
+        </td>
+        <td>
+            {{item.BetCount}}
+        </td>
+        <td>
+            {{#item.BetMoney | format_value_general}}
+        </td>
+        <td class="{{if item.ProfitMoney < 0}}red{{else}}green{{/if}}">
+            {{#item.ProfitMoney | format_mathround:2}}
+        </td>
+    </tr>
+    {{/each}}
+    {{if Data.PageCount > 1}}
+    <tr class="bg2">
+        <td colspan="3" class="tc">小计</td>
+        <td>{{Data.SubTotalBetMoney}}</td>
+        <td>{{#Data.SubTotalMemberProfitMoney | format_value_green}}</td>
+    </tr>
+    {{/if}}
+    <tr class="bg2">
+        <td colspan="3" class="tc">总计</td>
+        <td>{{#Data.TotalBetMoney | format_value_general}}</td>
+        <td>{{#Data.TotalMemberProfitMoney | format_value_green}}</td>
+    </tr>
+    {{/if}}
+</script>

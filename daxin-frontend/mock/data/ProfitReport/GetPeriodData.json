@@ -1,0 +1,189 @@
+{
+ "Status": 1,
+ "Data": {
+  "DataList": [
+   {
+    "PeriodNo": 20261206001,
+    "LogicDate": "2026-12-06",
+    "BetCount": 273,
+    "BetMoney": 29914,
+    "HoldMoney": 2991.4,
+    "ProfitMoney": -1772.24,
+    "MemberResultMoney": 1772.24,
+    "WaterMoney": 149.57
+   },
+   {
+    "PeriodNo": 20261206002,
+    "LogicDate": "2026-12-06",
+    "BetCount": 325,
+    "BetMoney": 5221,
+    "HoldMoney": 522.1,
+    "ProfitMoney": -87.78,
+    "MemberResultMoney": 87.78,
+    "WaterMoney": 26.11
+   },
+   {
+    "PeriodNo": 20261206003,
+    "LogicDate": "2026-12-06",
+    "BetCount": 85,
+    "BetMoney": 30825,
+    "HoldMoney": 3082.5,
+    "ProfitMoney": -1286.16,
+    "MemberResultMoney": 1286.16,
+    "WaterMoney": 154.12
+   },
+   {
+    "PeriodNo": 20261206004,
+    "LogicDate": "2026-12-06",
+    "BetCount": 389,
+    "BetMoney": 48279,
+    "HoldMoney": 4827.9,
+    "ProfitMoney": -14.25,
+    "MemberResultMoney": 14.25,
+    "WaterMoney": 241.4
+   },
+   {
+    "PeriodNo": 20261206005,
+    "LogicDate": "2026-12-06",
+    "BetCount": 203,
+    "BetMoney": 21334,
+    "HoldMoney": 2133.4,
+    "ProfitMoney": 323.44,
+    "MemberResultMoney": -323.44,
+    "WaterMoney": 106.67
+   },
+   {
+    "PeriodNo": 20261206006,
+    "LogicDate": "2026-12-06",
+    "BetCount": 259,
+    "BetMoney": 71469,
+    "HoldMoney": 7146.9,
+    "ProfitMoney": -3610.22,
+    "MemberResultMoney": 3610.22,
+    "WaterMoney": 357.35
+   },
+   {
+    "PeriodNo": 20261206007,
+    "LogicDate": "2026-12-06",
+    "BetCount": 201,
+    "BetMoney": 47753,
+    "HoldMoney": 4775.3,
+    "ProfitMoney": -1700.77,
+    "MemberResultMoney": 1700.77,
+    "WaterMoney": 238.77
+   },
+   {
+    "PeriodNo": 20261206008,
+    "LogicDate": "2026-12-06",
+    "BetCount": 265,
+    "BetMoney": 77667,
+    "HoldMoney": 7766.7,
+    "ProfitMoney": -6184.93,
+    "MemberResultMoney": 6184.93,
+    "WaterMoney": 388.34
+   },
+   {
+    "PeriodNo": 20261206009,
+    "LogicDate": "2026-12-06",
+    "BetCount": 139,
+    "BetMoney": 54695,
+    "HoldMoney": 5469.5,
+    "ProfitMoney": 457.84,
+    "MemberResultMoney": -457.84,
+    "WaterMoney": 273.48
+   },
+   {
+    "PeriodNo": 20261206010,
+    "LogicDate": "2026-12-06",
+    "BetCount": 257,
+    "BetMoney": 85676,
+    "HoldMoney": 8567.6,
+    "ProfitMoney": -766.21,
+    "MemberResultMoney": 766.21,
+    "WaterMoney": 428.38
+   },
+   {
+    "PeriodNo": 20261206011,
+    "LogicDate": "2026-12-06",
+    "BetCount": 205,
+    "BetMoney": 76819,
+    "HoldMoney": 7681.9,
+    "ProfitMoney": 2565.45,
+    "MemberResultMoney": -2565.45,
+    "WaterMoney": 384.1
+   },
+   {
+    "PeriodNo": 20261206012,
+    "LogicDate": "2026-12-06",
+    "BetCount": 346,
+    "BetMoney": 42606,
+    "HoldMoney": 4260.6,
+    "ProfitMoney": -2827.79,
+    "MemberResultMoney": 2827.79,
+    "WaterMoney": 213.03
+   },
+   {
+    "PeriodNo": 20261206013,
+    "LogicDate": "2026-12-06",
+    "BetCount": 288,
+    "BetMoney": 84516,
+    "HoldMoney": 8451.6,
+    "ProfitMoney": 401.7,
+    "MemberResultMoney": -401.7,
+    "WaterMoney": 422.58
+   },
+   {
+    "PeriodNo": 20261206014,
+    "LogicDate": "2026-12-06",
+    "BetCount": 159,
+    "BetMoney": 62905,
+    "HoldMoney": 6290.5,
+    "ProfitMoney": -1840.25,
+    "MemberResultMoney": 1840.25,
+    "WaterMoney": 314.53
+   },
+   {
+    "PeriodNo": 20261206015,
+    "LogicDate": "2026-12-06",
+    "BetCount": 136,
+    "BetMoney": 72000,
+    "HoldMoney": 7200.0,
+    "ProfitMoney": -1748.9,
+    "MemberResultMoney": 1748.9,
+    "WaterMoney": 360.0
+   }
+  ],
+  "Details": [
+   {
+    "PeriodNo": 20261206001,
+    "LogicDate": "2026-12-06",
+    "BetCount": 389,
+    "BetMoney": 16114,
+    "HoldMoney": 1611.4,
+    "ProfitMoney": -879.73,
+    "MemberResultMoney": 879.73,
+    "WaterMoney": 80.57
+   },
+   {
+    "PeriodNo": 20261206002,
+    "LogicDate": "2026-12-06",
+    "BetCount": 97,
+    "BetMoney": 87960,
+    "HoldMoney": 8796.0,
+    "ProfitMoney": -80.77,
+    "MemberResultMoney": 80.77,
+    "WaterMoney": 439.8
+   },
+   {
+    "PeriodNo": 20261206003,
+    "LogicDate": "2026-12-06",
+    "BetCount": 165,
+    "BetMoney": 35784,
+    "HoldMoney": 3578.4,
+    "ProfitMoney": 273.65,
+    "MemberResultMoney": -273.65,
+    "WaterMoney": 178.92
+   }
+  ]
+ }
+}

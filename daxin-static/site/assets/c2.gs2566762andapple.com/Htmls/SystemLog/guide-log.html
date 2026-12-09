@@ -1,0 +1,14 @@
+<div class="guide">
+    <div class="fl">
+        位置：
+        {{if !Param.link}}
+            {{Param.account}} <span class="gray">({{Param.nickname}})登入记录</span>
+        {{else if Param.link == 'manage'}}
+            {{Param.account}} <span class="gray">({{Param.nickname}})管理日志</span>
+        {{/if}}
+    </div>
+    <div class="fr">
+        <a href="#!log.memberlogin?memberid={{Param.memberid}}&account={{Param.account}}&nickname={{Param.nickname}}&gameid={{Param.gameid}}">用户登入记录</a> |
+        <a href="#!log.membermanage?memberid={{Param.memberid}}&account={{Param.account}}&nickname={{Param.nickname}}&gameid={{Param.gameid}}&link=manage">账户管理日志</a>
+    </div>
+</div>

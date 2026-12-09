@@ -1,0 +1,279 @@
+{
+  "generated_by": "tools/verify_agent_shell_context.py",
+  "total": 25,
+  "rows": [
+    {
+      "key": "profit_report.detail",
+      "query": "?gameIds=2001&start=2026-12-07&end=2026-12-07",
+      "hash": "#!profit_report.detail%3FgameIds%3D2001%26start%3D2026-12-07%26end%3D2026-12-07",
+      "textlen": 1441,
+      "text": " -\n注单ID\t期数\t盘口\t投注选项\t日期/时间\t赔率\t下注金额\t退水\t会员赔率差I\t会员利润\t一级代理\t公司\t下注结果 \n全部\n未结算\n\n900000\t20261206005\t总计\t\t2026-12-06 12:49:52\t1.98\t20\t0%\t0\t0\tundefined\n900001\t20261206011\t总计\t\t2026-12-06 12:59:19\t1.98\t200\t0%\t0\t0\tundefined\n900002\t20261206011\t总计\t\t2026-12-06 12:04:37\t2.19\t100\t0%\t0\t0\tundefined\n900003\t20261206002\t总计\t\t2",
+      "template_error": false,
+      "visible_layers": [],
+      "pageerrors": [],
+      "console_errors": [],
+      "bad": [],
+      "classification": "passed"
+    },
+    {
+      "key": "profit_report.larger",
+      "query": "?gameIds=2001&start=2026-12-07&end=2026-12-07",
+      "classification": "fragment_only",
+      "note": "父报表页内的无 API 片段，不是独立 hash 页面"
+    },
+    {
+      "key": "profit_report.myhold",
+      "query": "?gameIds=2001&start=2026-12-07&end=2026-12-07",
+      "classification": "fragment_only",
+      "note": "父报表页内的无 API 片段，不是独立 hash 页面"
+    },
+    {
+      "key": "report.detail",
+      "query": "?gameIds=2001&start=2026-12-07&end=2026-12-07",
+      "hash": "#!report.detail%3FgameIds%3D2001%26start%3D2026-12-07%26end%3D2026-12-07",
+      "textlen": 1604,
+      "text": " -\n注单ID\t日期/时间\t期数\t游戏\t投注选项\t盘口\t下注金额\t退水\t会员结果\t您的结果\t下注结果 \n全部\n未结算\n\n900000\t2026-12-06 12:01:02\t20261206008\t英国赛车\t@2.19\t总计\t20\t0%\t0\t0\n0\tundefined\n900001\t2026-12-06 12:56:40\t20261206004\t英国赛车\t@1.78\t总计\t100\t0%\t0\t0\n0\tundefined\n900002\t2026-12-06 12:15:09\t20261206001\t英国赛车\t@1.78\t总计\t100\t0%\t0\t0\n0\tundefined\n900003\t2026-1",
+      "template_error": false,
+      "visible_layers": [],
+      "pageerrors": [],
+      "console_errors": [],
+      "bad": [],
+      "classification": "passed"
+    },
+    {
+      "key": "report.discount",
+      "query": "?gameIds=2001&start=2026-12-07&end=2026-12-07",
+      "hash": "#!report.discount%3FgameIds%3D2001%26start%3D2026-12-07%26end%3D2026-12-07",
+      "textlen": 331,
+      "text": "总账 -  排序模式：  公司名称  公司盈亏  总控盈亏 排序：  升序  降序 \n序号\t一级代理\t注数\t会员数\t下注金额\t会员折扣货量\t一级代理货量上缴\t一级代理折扣货量上缴\t一级代理上缴比例\t公司股份\n1\tzzk100\t25\t19\t23,946\t0\t22,749\t0\t0%\t0%\n2\tzzk101\t132\t14\t32,566\t0\t30,938\t0\t0%\t0%\n3\tzzk102\t70\t0\t84,611\t0\t16,922\t0\t0%\t0%\n\t小计\t78\t14\t61,981\t0\t58,882\t0\t\t\n\t总计\t155\t13\t46,293\t0\t4,629\t0\t\t\n10\n20\n30\n60\n100\n 第 ",
+      "template_error": false,
+      "visible_layers": [],
+      "pageerrors": [],
+      "console_errors": [],
+      "bad": [],
+      "classification": "passed"
+    },
+    {
+      "key": "report.discount_detail",
+      "query": "?gameIds=2001&start=2026-12-07&end=2026-12-07",
+      "hash": "#!report.discount_detail%3FgameIds%3D2001%26start%3D2026-12-07%26end%3D2026-12-07",
+      "textlen": 573,
+      "text": " -\n注单ID\t日期/时间\t期数\t游戏\t投注选项\t盘口\t下注金额\t折扣数\t会员折扣货量\t您的折扣占成\t赚取货量\n900000\t2026-12-06 12:26:55\t20261206003\t英国赛车\t\t\t500\t0%\t0\t0\t0\n900001\t2026-12-06 12:21:39\t20261206007\t英国赛车\t\t\t100\t0%\t0\t0\t0\n900002\t2026-12-06 12:20:40\t20261206008\t英国赛车\t\t\t50\t0%\t0\t0\t0\n900003\t2026-12-06 12:15:40\t20261206005\t英国赛车\t\t\t200\t0%\t0\t0\t0\n900004\t20",
+      "template_error": false,
+      "visible_layers": [],
+      "pageerrors": [],
+      "console_errors": [],
+      "bad": [],
+      "classification": "passed"
+    },
+    {
+      "key": "report.discount_member_summary",
+      "query": "?gameIds=2001&start=2026-12-07&end=2026-12-07",
+      "hash": "#!report.discount_member_summary%3FgameIds%3D2001%26start%3D2026-12-07%26end%3D2026-12-07",
+      "textlen": 86,
+      "text": "序号\t日期\t注数\t下注金额\t会员折扣货量\n暂无数据\n10\n20\n30\n60\n100\n 第 1 页 共 NaN 页 共 undefined 条 首页 上一页 下一页 尾页  ",
+      "template_error": false,
+      "visible_layers": [],
+      "pageerrors": [],
+      "console_errors": [],
+      "bad": [],
+      "classification": "passed"
+    },
+    {
+      "key": "report.larger",
+      "query": "?gameIds=2001&start=2026-12-07&end=2026-12-07",
+      "classification": "fragment_only",
+      "note": "父报表页内的无 API 片段，不是独立 hash 页面"
+    },
+    {
+      "key": "report.ledger",
+      "query": "?gameIds=2001&start=2026-12-07&end=2026-12-07",
+      "hash": "#!report.ledger%3FgameIds%3D2001%26start%3D2026-12-07%26end%3D2026-12-07",
+      "textlen": 476,
+      "text": " -\n序号\t玩法分类\t注数\t下注金额\t会员盈亏\t一级代理占成上缴\t一级代理盈亏上缴\t一级代理占成%\t一级代理占成\t一级代理总盈亏\n1\t\t63\t8,331\t-205\t0\t205\t0%\t0\t205\n2\t\t21\t36,093\t-1,397\t1,805\t1,397\t500%\t1,805\t1,397\n3\t\t59\t42,245\t1,207\t8,449\t-1,207\t2000%\t8,449\t-1,207\n4\t\t122\t85,259\t3,885\t4,263\t-3,885\t500%\t4,263\t-3,885\n5\t\t142\t74,579\t-1,276\t7,458\t1,276\t1000%\t7,458\t1,276\n6",
+      "template_error": false,
+      "visible_layers": [],
+      "pageerrors": [],
+      "console_errors": [],
+      "bad": [],
+      "classification": "passed"
+    },
+    {
+      "key": "report.list",
+      "query": "?gameIds=2001&start=2026-12-07&end=2026-12-07",
+      "hash": "#!report.list%3FgameIds%3D2001%26start%3D2026-12-07%26end%3D2026-12-07",
+      "textlen": 1105,
+      "text": "总账 -  排序模式：  公司名称  公司盈亏  总控盈亏 排序：  升序  降序 \n序号\t一级代理\t注数\t下注金额\t会员盈亏\t公司占成\t公司盈亏\t一级代理占成上缴\t一级代理上缴(%)\t一级代理盈亏上缴\t总控占成%\t总控占成\t总控总盈亏\t总控实占成%\t总控实占成\t总控实盈亏\n1\tzzk100\t33\t84,810\t-1,391\t0\t1,391\t0\t0%\t1,391\t0%\t0\t1,391\t0%\t0\t1,391\n2\tzzk101\t40\t30,256\t-241\t0\t241\t0\t0%\t241\t0%\t0\t241\t0%\t0\t241\n3\tzzk102\t27\t72,482\t1,823\t68,858\t-1,823",
+      "template_error": false,
+      "visible_layers": [],
+      "pageerrors": [],
+      "console_errors": [],
+      "bad": [],
+      "classification": "passed"
+    },
+    {
+      "key": "report.member_summary",
+      "query": "?gameIds=2001&start=2026-12-07&end=2026-12-07",
+      "hash": "#!report.member_summary%3FgameIds%3D2001%26start%3D2026-12-07%26end%3D2026-12-07",
+      "textlen": 94,
+      "text": "序号\t日期\t注数\t下注金额\t会员奖金\t会员退水\t会员盈亏\n暂无数据\n10\n20\n30\n60\n100\n 第 1 页 共 NaN 页 共 undefined 条 首页 上一页 下一页 尾页  ",
+      "template_error": false,
+      "visible_layers": [],
+      "pageerrors": [],
+      "console_errors": [],
+      "bad": [],
+      "classification": "passed"
+    },
+    {
+      "key": "report.myhold",
+      "query": "?gameIds=2001&start=2026-12-07&end=2026-12-07",
+      "classification": "fragment_only",
+      "note": "父报表页内的无 API 片段，不是独立 hash 页面"
+    },
+    {
+      "key": "report_sell.detail",
+      "query": "?gameIds=2001&start=2026-12-07&end=2026-12-07",
+      "hash": "#!report_sell.detail%3FgameIds%3D2001%26start%3D2026-12-07%26end%3D2026-12-07",
+      "textlen": 629,
+      "text": "注单编号\t下注时间\t期数\t玩法\t盘口\t金额\t退水\t补货奖金\t补货退水\t补货结果\t注单状态 \n全部\n未结算\n\n900,000\t2026-12-06 12:39:16\t20261206011\t\t总计\t500\t0%\t0\t0\t0\tundefined\n900,001\t2026-12-06 12:57:40\t20261206001\t\t总计\t500\t0%\t0\t0\t0\tundefined\n900,002\t2026-12-06 12:37:23\t20261206003\t\t总计\t100\t0%\t0\t0\t0\tundefined\n900,003\t2026-12-06 12:47:26\t20261206004\t\t总计\t5",
+      "template_error": false,
+      "visible_layers": [],
+      "pageerrors": [],
+      "console_errors": [],
+      "bad": [],
+      "classification": "passed"
+    },
+    {
+      "key": "total_report.detail",
+      "query": "?gameIds=2001&start=2026-12-07&end=2026-12-07",
+      "hash": "#!total_report.detail%3FgameIds%3D2001%26start%3D2026-12-07%26end%3D2026-12-07",
+      "textlen": 1604,
+      "text": " -\n注单ID\t日期/时间\t期数\t游戏\t投注选项\t盘口\t下注金额\t退水\t会员结果\t您的结果\t下注结果 \n全部\n未结算\n\n900000\t2026-12-06 12:01:02\t20261206008\t英国赛车\t@2.19\t总计\t20\t0%\t0\t0\n0\tundefined\n900001\t2026-12-06 12:56:40\t20261206004\t英国赛车\t@1.78\t总计\t100\t0%\t0\t0\n0\tundefined\n900002\t2026-12-06 12:15:09\t20261206001\t英国赛车\t@1.78\t总计\t100\t0%\t0\t0\n0\tundefined\n900003\t2026-1",
+      "template_error": false,
+      "visible_layers": [],
+      "pageerrors": [],
+      "console_errors": [],
+      "bad": [],
+      "classification": "passed"
+    },
+    {
+      "key": "total_report.larger",
+      "query": "?gameIds=2001&start=2026-12-07&end=2026-12-07",
+      "classification": "fragment_only",
+      "note": "父报表页内的无 API 片段，不是独立 hash 页面"
+    },
+    {
+      "key": "total_report.ledger",
+      "query": "?gameIds=2001&start=2026-12-07&end=2026-12-07",
+      "hash": "#!total_report.ledger%3FgameIds%3D2001%26start%3D2026-12-07%26end%3D2026-12-07",
+      "textlen": 475,
+      "text": " -\n序号\t玩法分类\t注数\t下注金额\t会员盈亏\t一级代理占成上缴\t一级代理盈亏上缴\t一级代理占成%\t一级代理占成\t一级代理盈亏\n1\t\t63\t8,331\t-205\t0\t205\t0%\t0\t205\n2\t\t21\t36,093\t-1,397\t1,805\t1,397\t500%\t1,805\t1,397\n3\t\t59\t42,245\t1,207\t8,449\t-1,207\t2000%\t8,449\t-1,207\n4\t\t122\t85,259\t3,885\t4,263\t-3,885\t500%\t4,263\t-3,885\n5\t\t142\t74,579\t-1,276\t7,458\t1,276\t1000%\t7,458\t1,276\n6\t",
+      "template_error": false,
+      "visible_layers": [],
+      "pageerrors": [],
+      "console_errors": [],
+      "bad": [],
+      "classification": "passed"
+    },
+    {
+      "key": "total_report.list",
+      "query": "?gameIds=2001&start=2026-12-07&end=2026-12-07",
+      "hash": "#!total_report.list%3FgameIds%3D2001%26start%3D2026-12-07%26end%3D2026-12-07",
+      "textlen": 809,
+      "text": "总账 - \n序号\t一级代理\t注数\t下注金额\t会员盈亏\t一级代理占成上缴\t一级代理上缴(%)\t一级代理盈亏上缴\t总控占成%\t总控占成\t补货奖金\t补货退水\t总控总盈亏\n1\tzzk100\t33\t84,810\t-1,391\t0\t0%\t1,391\t0%\t0\t-\t-\t1,391\n2\tzzk101\t40\t30,256\t-241\t0\t0%\t241\t0%\t0\t-\t-\t241\n3\tzzk102\t27\t72,482\t1,823\t68,858\t9500%\t-1,823\t9500%\t68,858\t-\t-\t-1,823\n4\tzzk103\t60\t13,280\t190\t664\t500%\t-190\t500%\t664\t-\t-\t-",
+      "template_error": false,
+      "visible_layers": [],
+      "pageerrors": [],
+      "console_errors": [],
+      "bad": [],
+      "classification": "passed"
+    },
+    {
+      "key": "total_report.member_summary",
+      "query": "?gameIds=2001&start=2026-12-07&end=2026-12-07",
+      "hash": "#!total_report.member_summary%3FgameIds%3D2001%26start%3D2026-12-07%26end%3D2026-12-07",
+      "textlen": 94,
+      "text": "序号\t日期\t注数\t下注金额\t会员奖金\t会员退水\t会员盈亏\n暂无数据\n10\n20\n30\n60\n100\n 第 1 页 共 NaN 页 共 undefined 条 首页 上一页 下一页 尾页  ",
+      "template_error": false,
+      "visible_layers": [],
+      "pageerrors": [],
+      "console_errors": [],
+      "bad": [],
+      "classification": "passed"
+    },
+    {
+      "key": "total_report.myhold",
+      "query": "?gameIds=2001&start=2026-12-07&end=2026-12-07",
+      "classification": "fragment_only",
+      "note": "父报表页内的无 API 片段，不是独立 hash 页面"
+    },
+    {
+      "key": "trading_backend_report.contribution",
+      "query": "?gameIds=2001&start=2026-12-07&end=2026-12-07",
+      "hash": "#!trading_backend_report.contribution%3FgameIds%3D2001%26start%3D2026-12-07%26end%3D2026-12-07",
+      "textlen": 124,
+      "text": "总账 - \n一级代理\t贡献金额\t总金额\t贡献总盈亏\t百分比贡献盈亏\t实际贡献盈亏\t贡献度\nzzk100\t\t\t\t0\t\t%\nzzk101\t\t\t\t0\t\t%\nzzk102\t\t\t\t0\t\t%\nzzk103\t\t\t\t0\t\t%\n小計\t\t\t\t0\t\t\n合计\t\t\t\t0\t\t",
+      "template_error": false,
+      "visible_layers": [],
+      "pageerrors": [],
+      "console_errors": [],
+      "bad": [],
+      "classification": "passed"
+    },
+    {
+      "key": "trading_backend_report.detail",
+      "query": "?gameIds=2001&start=2026-12-07&end=2026-12-07",
+      "hash": "#!trading_backend_report.detail%3FgameIds%3D2001%26start%3D2026-12-07%26end%3D2026-12-07",
+      "textlen": 1602,
+      "text": " -\n注单ID\t日期/时间\t期数\t游戏\t投注选项\t盘口\t下注金额\t退水\t会员结果\t您的结果\t下注结果 \n全部\n未结算\n\n900000\t2026-12-06 12:51:36\t20261206005\t英国赛车\t@2.19\t总计\t20\t0%\t0\t0\n0\tundefined\n900001\t2026-12-06 12:35:48\t20261206010\t英国赛车\t@1.98\t总计\t20\t0%\t0\t0\n0\tundefined\n900002\t2026-12-06 12:28:58\t20261206005\t英国赛车\t@1.78\t总计\t200\t0%\t0\t0\n0\tundefined\n900003\t2026-12",
+      "template_error": false,
+      "visible_layers": [],
+      "pageerrors": [],
+      "console_errors": [],
+      "bad": [],
+      "classification": "passed"
+    },
+    {
+      "key": "trading_backend_report.larger",
+      "query": "?gameIds=2001&start=2026-12-07&end=2026-12-07",
+      "classification": "fragment_only",
+      "note": "父报表页内的无 API 片段，不是独立 hash 页面"
+    },
+    {
+      "key": "trading_backend_report.list",
+      "query": "?gameIds=2001&start=2026-12-07&end=2026-12-07",
+      "hash": "#!trading_backend_report.list%3FgameIds%3D2001%26start%3D2026-12-07%26end%3D2026-12-07",
+      "textlen": 790,
+      "text": "总账 -  排序模式：  公司名称  公司盈亏  总控盈亏 排序：  升序  降序 \n序号\t一级代理\t注数\t下注金额\t会员盈亏\t公司占成\t公司盈亏\t上缴比例(%)\t控盘总控占成\t控盘总控补货奖金\t控盘总控补货退水\t控盘总控賠率差\t控盘总控总盈亏\n1\tzzk100\t40\t59,800\t3,358\t11,960\t-3,358\t0%\t11,960\t0\t0\t0\t0\n2\tzzk101\t24\t33,742\t-845\t6,748\t845\t0%\t6,748\t0\t0\t0\t0\n3\tzzk102\t30\t73,132\t-349\t0\t349\t0%\t0\t0\t0\t0\t0\n4\tzzk103\t28\t2,934\t171\t147\t",
+      "template_error": false,
+      "visible_layers": [],
+      "pageerrors": [],
+      "console_errors": [],
+      "bad": [],
+      "classification": "passed"
+    },
+    {
+      "key": "trading_backend_report.member_summary",
+      "query": "?gameIds=2001&start=2026-12-07&end=2026-12-07",
+      "hash": "#!trading_backend_report.member_summary%3FgameIds%3D2001%26start%3D2026-12-07%26end%3D2026-12-07",
+      "textlen": 94,
+      "text": "序号\t日期\t注数\t下注金额\t会员奖金\t会员退水\t会员盈亏\n暂无数据\n10\n20\n30\n60\n100\n 第 1 页 共 NaN 页 共 undefined 条 首页 上一页 下一页 尾页  ",
+      "template_error": false,
+      "visible_layers": [],
+      "pageerrors": [],
+      "console_errors": [],
+      "bad": [],
+      "classification": "passed"
+    },
+    {
+      "key": "trading_backend_report.myhold",
+      "query": "?gameIds=2001&start=2026-12-07&end=2026-12-07",
+      "classification": "fragment_only",
+      "note": "父报表页内的无 API 片段，不是独立 hash 页面"
+    }
+  ],
+  "summary": {
+    "passed": 17,
+    "fragment_only": 8
+  }
+}

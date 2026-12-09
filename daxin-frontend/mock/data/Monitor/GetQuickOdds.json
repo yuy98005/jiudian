@@ -1,0 +1,22 @@
+{
+ "Status": 1,
+ "Data": {
+  "OpenSelectedBetNo": [],
+  "DrawSelectedBetNo": [],
+  "OpenPartOdds": {},
+  "DrawPartOdds": {},
+  "OpenAllDiffOdds": 0,
+  "DrawAllDiffOdds": 0,
+  "IsOpenDrop": false,
+  "IsDrawDrop": false,
+  "CurrentGameId": 2001,
+  "GameList": [
+   {
+    "GameId": 2001,
+    "GameName": "英国赛车"
+   }
+  ],
+  "SubCompanies": [],
+  "QuickOdds": 1.98
+ }
+}

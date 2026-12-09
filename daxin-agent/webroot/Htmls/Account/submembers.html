@@ -1,0 +1,52 @@
+<div name="module" id="submembers" use="Account/submembers" class="submembers m5">
+    <div class="inner">
+        <div class="mt10 mb10" style="max-height:600px;overflow-y:auto;">
+            <table class="t-1 tc">
+                <thead>
+                    <tr class="bg1">
+                        <th>子管理员帐号</th>
+                        <th>最后登入时间</th>
+                        <th>管理员组</th>
+                        {{if Privileges.AccountLog}}
+                        <th>日志</th>
+                        {{/if}}
+                        {{if Privileges.AccountUpdate && !IsSubAccount && (Level != 0 || Data.MemberLevel == 1)}}
+                        <th>绑定</th>
+                        {{/if}}
+                    </tr>
+                </thead>
+                <tbody class="hover" id="tbody">
+                    #template tpl_list
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<script type="text/html" id="tpl_list">
+    {{if Data.Data.length == 0}}
+    <tr>
+        <td colspan="10" class="tc">暂无数据!</td>
+    </tr>
+    {{else}}
+    {{each Data.Data as item i}}
+    <tr>
+        <td>{{item.Account}}</td>
+        <td>{{item.LastLoginTime}}</td>
+        <td>{{item.GroupName}}</td>
+        {{if Privileges.AccountLog}}
+        <td><a href="javascript:void(0);" class="fn-log" data-memberid="{{item.MemberId}}">日志</a></td>
+        {{/if}}
+        {{if Privileges.AccountUpdate && !IsSubAccount && (Level != 0 || Data.MemberLevel == 1)}}
+        <td id="td_{{item.MemberId}}">
+            {{if item.IsBindingOtp}}
+            <a href="javascript:void(0);" class="fn-reset_binding_otp" data-levelname="{{Data.MemberLevel | format_level_name}}" data-account="{{item.Account}}" data-memberid="{{item.MemberId}}">解綁</a>
+            {{else}}
+            -
+            {{/if}}
+        </td>
+        {{/if}}
+    </tr>
+    {{/each}}
+    {{/if}}
+</script>

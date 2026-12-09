@@ -1,0 +1,198 @@
+<div class="m10 mt10 module">
+    <div name="module" id="info" class="info" use="Info/info">
+        <div class="tab-item">
+            <table class="t-1 tc">
+                <thead>
+                    <tr class="bg1">
+                        <th colspan="6" class="tl">个人资讯</th>
+                    </tr>
+                </thead>
+                <tbody class="fn-hover-single">
+                    <tr>
+                        <th class="name" width="20%">账号</th>
+                        <td>{{Data.Account}}</td>
+                        <th class="name" width="20%">名称</th>
+                        <td>{{Data.Nickname}}</td>
+                        {{if Data.MoneyType == 1}}
+                        <th class="name" width="20%">信用额度</th>
+                        <td>{{Data.Credit | format_thousands}}</td>
+                        {{/if}}
+                    </tr>
+                    <tr>
+                        <th class="name">状态</th>
+                        <td>{{Data.IsPaused ? "停押" : "启用"}}</td>
+                        <th class="name">盘口</th>
+                        <td>{{Data.HandicapNames}}</td>
+                        <th class="name" {{if Data.IsFromApi}}style="display: none;"{{/if}}>绑订 IP</th>
+                        <td {{if Data.IsFromApi}}style="display: none;"{{/if}}><input type="button" class="btn fn-ip-bind-unbind" value="绑订 / 解绑" /></td>
+                    </tr>
+                    <tr {{if Data.IsFromApi}}style="display: none;"{{/if}}>
+                        <th class="name">谷歌验证</th>
+                        <td>
+                            {{if Data.IsBindingOtp == true}}
+                            <span>启用</span>
+                            {{else}}
+                            <input type="button" class="btn fn-otp-bind" value="开启验证" />
+                            {{/if}}
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <div class="settings mt10">
+                <form autocomplete="off">
+                    <table class="t-1">
+                        <thead>
+                            <tr class="bg1">
+                                <td>快选项目设置</td>
+                            </tr>
+                        </thead>
+                    </table>
+                    <div class="bdd">
+                        <table class="setting-items">
+                            <tr class="vt">
+                                <td width="50%" class="pr20">
+                                    <table class="t-2">
+                                        {{each Data.MemberQuickSelectList as item i}}
+                                        {{if i < 54}}
+                                        {{if i % 4 == 0}}
+                                        <tr>
+                                            {{/if}}
+                                            <td class="nowrap">
+                                                <label class="mr20">
+                                                    <input type="checkbox" name="quickselect" value="{{item.QuickSelectId}}" {{if item.IsSelected}} checked{{/if}} />{{item.Name}}
+                                                </label>
+                                            </td>
+                                            {{/if}}
+                                            {{/each}}
+                                    </table>
+                                </td>
+                                <td width="50%">
+                                    <table class="t-2">
+                                        {{each Data.MemberQuickSelectList as item i}}
+                                        {{if i > 53}}
+                                        {{if i % 4 == 0}}
+                                        <tr>
+                                            {{/if}}
+                                            <td class="nowrap">
+                                                <label class="mr20">
+                                                    <input type="checkbox" name="quickselect" value="{{item.QuickSelectId}}" {{if item.IsSelected}} checked{{/if}} />{{item.Name}}
+                                                </label>
+                                            </td>
+                                            {{/if}}
+                                            {{/each}}
+                                    </table>
+
+                                </td>
+                            </tr>
+                        </table>
+                    </div>
+                    <div class="ftt mt10">
+                        <input type="submit" id="btn_submit" value="保存" class="btn" />
+                    </div>
+                </form>
+            </div>
+            <div class="mt10">
+                #template tpl_setting
+            </div>
+        </div>
+    </div>
+</div>
+
+<script type="text/html" id="tpl_setting">
+    {{if Data.LimitWaters}}
+    <table class="t-1 tc mt5">
+        <thead>
+            <tr class="bg1">
+                <th></th>
+                <th {{if Data.MarketTypeSubFlag}} colspan="2" {{/if}}>单注最低</th>
+                <th>单注最高</th>
+                <th>单项最高</th>
+                {{each Data.HandicapIds as handicapId i}}
+                <th {{if Data.GameType == 5}} colspan="2" {{/if}}>退水{{handicapId | format_handicap_name}} %</th>
+                {{/each}}
+            </tr>
+        </thead>
+        <tbody class="hover">
+            {{each Data.LimitWaters as setting i}}
+            <tr class="fn-change-value">
+                {{if setting.MarketTypeName == '冠亚和'}}
+                {{if setting.MarketTypeSubName =='大'}}
+                <td class="name" rowspan="9">{{setting.MarketTypeName}}</td>
+                {{/if}}
+                {{else if setting.MarketTypeName == '1~8中发白'}}
+                {{if setting.MarketTypeSubName =='中 发'}}
+                <td class="name" rowspan="2">{{setting.MarketTypeName}}</td>
+                {{/if}}
+                {{else if setting.MarketTypeName.indexOf('连肖') > 0 || setting.MarketTypeName.indexOf('连尾') > 0}}
+                {{if setting.MarketTypeSubName =='中'}}
+                <td class="name" rowspan="2">{{setting.MarketTypeName}}</td>
+                {{/if}}
+                {{else}}
+                {{if setting.MarketTypeSubName == ""}}
+                <td class="name">{{setting.MarketTypeName}}</td>
+                {{/if}}
+                {{/if}}
+
+                {{if Data.MarketTypeSubFlag}}
+                <td>{{setting.MarketTypeSubName}}</td>
+                {{/if}}
+
+                <td>
+                    {{setting.OneBetMin}}
+                </td>
+                <td>
+                    {{setting.OneBetMax}}
+                </td>
+                <td>
+                    {{setting.OneItemMax}}
+                </td>
+                {{each setting.WaterSettingList as water j}}
+                {{if setting.WaterSettingList.length > 0}}
+                <td {{if setting.WaterRowSpanCount > 0}} rowspan="{{setting.WaterRowSpanCount}}" {{/if}}>
+                    {{if setting.WaterSettingList.length != Data.HandicapIds.length}}{{water.MarketTypeName}}：{{/if}}{{water.ReturnWaterRate}}
+                </td>
+                {{/if}}
+                {{/each}}
+            </tr>
+            {{/each}}
+        </tbody>
+    </table>
+    {{/if}}
+</script>
+
+<script type="test/html" id="tpl_ip_bind_unbind">
+    <div name="module" id="ip_bind_unbind" use="Info/info">
+        <form autocomplete="off">
+            <div class="wrapper">
+                <table class="t-1 tc mt2">
+                    <thead>
+                        <tr class="bg1">
+                            <th width="70%">IP</th>
+                            <th width="30%">操作</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {{each [0,1,2] as i}}
+                        <tr>
+                            <td>
+                                {{if Data.BindIp[i]}}
+                                <div class="binding-ip">{{Data.BindIp[i]}}</div>
+                                {{else}}
+                                <input type="text" name="ip{{i}}" value="" class="binding-ip w170" />
+                                {{/if}}
+                            </td>
+                            <td>
+                                <a href="javascript:void(0)" data-input="ip{{i}}" data-ip="{{Data.BindIp[i]}}" class="fn-delete-bind-ip">删除</a>
+                            </td>
+                        </tr>
+                        {{/each}}
+                    </tbody>
+                </table>
+            </div>
+            <div class="tc mt10 mb10">
+                <input type="submit" value="确认" autofocus>
+            </div>
+        </form>
+    </div>
+</script>

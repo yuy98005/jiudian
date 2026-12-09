@@ -1,0 +1,99 @@
+<div name="module" id="betlimit" class="setting" use="Setting/betlimit">
+    #include Setting/menu
+    <div class="container">
+        <form autocomplete="off" class="mt5">
+            <div class="mt5">
+                {{var isEditable = (Data.IsAllowEdit == undefined || Data.IsAllowEdit) && Privileges.SystemSettingUpdate;}}
+                {{if Data.Companies }}
+                选择公司：
+                <select name="CompanyId">
+                    #template tpl_companyList
+                    <script type="text/html" id="tpl_companyList">
+                        {{each Data.Companies as item}}
+                        <option value="{{item.CompanyId}}" {{if Param.MemberId == item.CompanyId}} selected{{/if}}>{{item.Account || item.Nickname}}</option>
+                        {{/each}}
+                    </script>
+                </select>
+                {{/if}}
+
+                {{if Data.Competitions }}
+                <select name="CompetitionId">
+                    #template tpl_competitionsList
+                    <script type="text/html" id="tpl_competitionsList">
+                        {{each Data.Competitions as item}}
+                        <option value="{{item.CompetitionId}}" {{if Param.CompetitionId == item.CompetitionId}} selected{{/if}}>{{item.CompetitionName}}</option>
+                        {{/each}}
+                    </script>
+                </select>
+                {{/if}}
+            </div>
+            <table class="t-1 tc mt10">
+                <thead>
+                    <tr class="bg1">
+                        <td></td>
+                        <td>单注最低</td>
+                        <td>单注最高</td>
+                        <td>单项最高</td>
+                    </tr>
+                </thead>
+                <tbody class="hover">
+                    {{each Data.Setting as item i}}
+                    {{if isEditable}}
+                    <tr>
+                        <td>
+                            {{item.MarketTypeId | format_markettype_name}}
+                            <input type="hidden" name="MarketTypeId" value="{{item.MarketTypeId}}" />
+                        </td>
+                        <td>
+                            <input type="text" id="OneBetMin{{i}}" name="OneBetMin" value="{{item.OneBetMin}}" required="" positivedigits="true" rangelength="[1,9]" />
+                        </td>
+                        <td>
+                            <input type="text" id="OneBetMax{{i}}" name="OneBetMax" value="{{item.OneBetMax}}" required="" positivedigits="true" rangelength="[1,9]" />
+                        </td>
+                        <td>
+                            <input type="text" id="OneItemMax{{i}}" name="OneItemMax" value="{{item.OneItemMax}}" required="" positivedigits="true" rangelength="[1,9]" />
+                        </td>
+                    </tr>
+                    {{else}}
+                    <tr>
+                        <td>
+                            {{item.MarketTypeId | format_markettype_name}}
+                        </td>
+                        <td>
+                            <span>{{item.OneBetMin}}</span>
+                        </td>
+                        <td>
+                            <span>{{item.OneBetMax}}</span>
+                        </td>
+                        <td>
+                            <span>{{item.OneItemMax}}</span>
+                        </td>
+                    </tr>
+                    {{/if}}
+                    {{/each}}
+                    {{if Privileges.SystemSettingUpdate}}
+                    {{if Data.SameTypeGames && Data.SameTypeGames.length > 0}}
+                    <tr>
+                        <td class="name">快速套用</td>
+                        <td colspan="3" align="left">
+                            <label class="ml5"><input type="checkbox" id="fn-check-allgame" />全部</label>
+                            {{each Data.SameTypeGames as item i}}
+                            <label>
+                                <input type="checkbox" name="SyncGameIds" value="{{item.GameId}}" /> {{item.GameName}}
+                            </label>
+                            {{/each}}
+                            <label class="red">＊已勾选之游戏，会一并更新同选项之投注限制设置</label>
+                        </td>
+                    </tr>
+                    {{/if}}
+                    {{/if}}
+                </tbody>
+            </table>
+            <div class="tc mt10">
+                {{if isEditable }}
+                <input type="submit" id="btn_submit" class="btn" value="修改" />
+                {{/if}}
+            </div>
+        </form>
+    </div>
+</div>

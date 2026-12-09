@@ -1,0 +1,621 @@
+{
+  "generated_by": "tools/build_h5_inventory.py",
+  "source": "capture-evidence/member-h5-deep",
+  "summary": {
+    "index_entries": 815,
+    "responses": 445,
+    "page_snapshots": 133,
+    "screenshots": 10,
+    "games": 9,
+    "unique_route_paths": 14,
+    "api_paths": 6,
+    "asset_files": 161,
+    "status_counts": {
+      "200": 425,
+      "302": 20
+    },
+    "hosts": {
+      "hhg5589.net": 12,
+      "f2.hy9635599andapple.com": 86,
+      "2001f2.hy9635599andapple.com": 50,
+      "img.yzcdn.cn": 10,
+      "2002f2.hy9635599andapple.com": 32,
+      "2003f2.hy9635599andapple.com": 32,
+      "2102f2.hy9635599andapple.com": 37,
+      "2103f2.hy9635599andapple.com": 37,
+      "2202f2.hy9635599andapple.com": 44,
+      "2203f2.hy9635599andapple.com": 44,
+      "2300f2.hy9635599andapple.com": 30,
+      "2301f2.hy9635599andapple.com": 31
+    }
+  },
+  "routes": {
+    "2001": [
+      {
+        "path": "/rule",
+        "name": "rule"
+      },
+      {
+        "path": "/bet",
+        "name": "bet"
+      },
+      {
+        "path": "/info",
+        "name": "info"
+      },
+      {
+        "path": "/waybet",
+        "name": "waybet"
+      },
+      {
+        "path": "/waybetmodel/:SettingId/:WayBetId?/:Index?",
+        "name": "waybet"
+      },
+      {
+        "path": "/quickselect",
+        "name": "quickselect"
+      },
+      {
+        "path": "/weekstat",
+        "name": "weekstat"
+      },
+      {
+        "path": "/WeekStatDate",
+        "name": "WeekStatDate"
+      },
+      {
+        "path": "/WeekStatDetail",
+        "name": "WeekStatDetail"
+      },
+      {
+        "path": "/doubledragons",
+        "name": "doubledragons"
+      },
+      {
+        "path": "/unsettle",
+        "name": "unsettle"
+      },
+      {
+        "path": "/settle",
+        "name": "settle"
+      },
+      {
+        "path": "/result",
+        "name": "result"
+      },
+      {
+        "path": "*",
+        "name": "gotobet"
+      }
+    ],
+    "2002": [
+      {
+        "path": "/rule",
+        "name": "rule"
+      },
+      {
+        "path": "/bet",
+        "name": "bet"
+      },
+      {
+        "path": "/info",
+        "name": "info"
+      },
+      {
+        "path": "/waybet",
+        "name": "waybet"
+      },
+      {
+        "path": "/waybetmodel/:SettingId/:WayBetId?/:Index?",
+        "name": "waybet"
+      },
+      {
+        "path": "/quickselect",
+        "name": "quickselect"
+      },
+      {
+        "path": "/weekstat",
+        "name": "weekstat"
+      },
+      {
+        "path": "/WeekStatDate",
+        "name": "WeekStatDate"
+      },
+      {
+        "path": "/WeekStatDetail",
+        "name": "WeekStatDetail"
+      },
+      {
+        "path": "/doubledragons",
+        "name": "doubledragons"
+      },
+      {
+        "path": "/unsettle",
+        "name": "unsettle"
+      },
+      {
+        "path": "/settle",
+        "name": "settle"
+      },
+      {
+        "path": "/result",
+        "name": "result"
+      },
+      {
+        "path": "*",
+        "name": "gotobet"
+      }
+    ],
+    "2003": [
+      {
+        "path": "/rule",
+        "name": "rule"
+      },
+      {
+        "path": "/bet",
+        "name": "bet"
+      },
+      {
+        "path": "/info",
+        "name": "info"
+      },
+      {
+        "path": "/waybet",
+        "name": "waybet"
+      },
+      {
+        "path": "/waybetmodel/:SettingId/:WayBetId?/:Index?",
+        "name": "waybet"
+      },
+      {
+        "path": "/quickselect",
+        "name": "quickselect"
+      },
+      {
+        "path": "/weekstat",
+        "name": "weekstat"
+      },
+      {
+        "path": "/WeekStatDate",
+        "name": "WeekStatDate"
+      },
+      {
+        "path": "/WeekStatDetail",
+        "name": "WeekStatDetail"
+      },
+      {
+        "path": "/doubledragons",
+        "name": "doubledragons"
+      },
+      {
+        "path": "/unsettle",
+        "name": "unsettle"
+      },
+      {
+        "path": "/settle",
+        "name": "settle"
+      },
+      {
+        "path": "/result",
+        "name": "result"
+      },
+      {
+        "path": "*",
+        "name": "gotobet"
+      }
+    ],
+    "2102": [
+      {
+        "path": "/rule",
+        "name": "rule"
+      },
+      {
+        "path": "/bet",
+        "name": "bet"
+      },
+      {
+        "path": "/info",
+        "name": "info"
+      },
+      {
+        "path": "/waybet",
+        "name": "waybet"
+      },
+      {
+        "path": "/waybetmodel/:SettingId/:WayBetId?/:Index?",
+        "name": "waybetmodel"
+      },
+      {
+        "path": "/quickselect",
+        "name": "quickselect"
+      },
+      {
+        "path": "/weekstat",
+        "name": "weekstat"
+      },
+      {
+        "path": "/WeekStatDate",
+        "name": "WeekStatDate"
+      },
+      {
+        "path": "/WeekStatDetail",
+        "name": "WeekStatDetail"
+      },
+      {
+        "path": "/doubledragons",
+        "name": "doubledragons"
+      },
+      {
+        "path": "/unsettle",
+        "name": "unsettle"
+      },
+      {
+        "path": "/settle",
+        "name": "settle"
+      },
+      {
+        "path": "/result",
+        "name": "result"
+      },
+      {
+        "path": "*",
+        "name": "gotobet"
+      }
+    ],
+    "2103": [
+      {
+        "path": "/rule",
+        "name": "rule"
+      },
+      {
+        "path": "/bet",
+        "name": "bet"
+      },
+      {
+        "path": "/info",
+        "name": "info"
+      },
+      {
+        "path": "/waybet",
+        "name": "waybet"
+      },
+      {
+        "path": "/waybetmodel/:SettingId/:WayBetId?/:Index?",
+        "name": "waybetmodel"
+      },
+      {
+        "path": "/quickselect",
+        "name": "quickselect"
+      },
+      {
+        "path": "/weekstat",
+        "name": "weekstat"
+      },
+      {
+        "path": "/WeekStatDate",
+        "name": "WeekStatDate"
+      },
+      {
+        "path": "/WeekStatDetail",
+        "name": "WeekStatDetail"
+      },
+      {
+        "path": "/doubledragons",
+        "name": "doubledragons"
+      },
+      {
+        "path": "/unsettle",
+        "name": "unsettle"
+      },
+      {
+        "path": "/settle",
+        "name": "settle"
+      },
+      {
+        "path": "/result",
+        "name": "result"
+      },
+      {
+        "path": "*",
+        "name": "gotobet"
+      }
+    ],
+    "2202": [
+      {
+        "path": "/rule",
+        "name": "rule"
+      },
+      {
+        "path": "/bet",
+        "name": "bet"
+      },
+      {
+        "path": "/info",
+        "name": "info"
+      },
+      {
+        "path": "/waybet",
+        "name": "waybet"
+      },
+      {
+        "path": "/waybetmodel/:SettingId/:WayBetId?/:Index?",
+        "name": "waybet"
+      },
+      {
+        "path": "/quickselect",
+        "name": "quickselect"
+      },
+      {
+        "path": "/weekstat",
+        "name": "weekstat"
+      },
+      {
+        "path": "/WeekStatDate",
+        "name": "WeekStatDate"
+      },
+      {
+        "path": "/WeekStatDetail",
+        "name": "WeekStatDetail"
+      },
+      {
+        "path": "/doubledragons",
+        "name": "doubledragons"
+      },
+      {
+        "path": "/unsettle",
+        "name": "unsettle"
+      },
+      {
+        "path": "/settle",
+        "name": "settle"
+      },
+      {
+        "path": "/result",
+        "name": "result"
+      },
+      {
+        "path": "*",
+        "name": "gotobet"
+      }
+    ],
+    "2203": [
+      {
+        "path": "/rule",
+        "name": "rule"
+      },
+      {
+        "path": "/bet",
+        "name": "bet"
+      },
+      {
+        "path": "/info",
+        "name": "info"
+      },
+      {
+        "path": "/waybet",
+        "name": "waybet"
+      },
+      {
+        "path": "/waybetmodel/:SettingId/:WayBetId?/:Index?",
+        "name": "waybet"
+      },
+      {
+        "path": "/quickselect",
+        "name": "quickselect"
+      },
+      {
+        "path": "/weekstat",
+        "name": "weekstat"
+      },
+      {
+        "path": "/WeekStatDate",
+        "name": "WeekStatDate"
+      },
+      {
+        "path": "/WeekStatDetail",
+        "name": "WeekStatDetail"
+      },
+      {
+        "path": "/doubledragons",
+        "name": "doubledragons"
+      },
+      {
+        "path": "/unsettle",
+        "name": "unsettle"
+      },
+      {
+        "path": "/settle",
+        "name": "settle"
+      },
+      {
+        "path": "/result",
+        "name": "result"
+      },
+      {
+        "path": "*",
+        "name": "gotobet"
+      }
+    ],
+    "2300": [
+      {
+        "path": "/rule",
+        "name": "index"
+      },
+      {
+        "path": "/bet",
+        "name": "bet"
+      },
+      {
+        "path": "/info",
+        "name": "info"
+      },
+      {
+        "path": "/waybet",
+        "name": "waybet"
+      },
+      {
+        "path": "/waybetmodel/:SettingId/:WayBetId?/:Index?",
+        "name": "waybetmodel"
+      },
+      {
+        "path": "/weekstat",
+        "name": "weekstat"
+      },
+      {
+        "path": "/WeekStatDate",
+        "name": "WeekStatDate"
+      },
+      {
+        "path": "/WeekStatDetail",
+        "name": "WeekStatDetail"
+      },
+      {
+        "path": "/unsettle",
+        "name": "unsettle"
+      },
+      {
+        "path": "/settle",
+        "name": "settle"
+      },
+      {
+        "path": "/result",
+        "name": "result"
+      },
+      {
+        "path": "*",
+        "name": "gotobet"
+      }
+    ],
+    "2301": [
+      {
+        "path": "/rule",
+        "name": "index"
+      },
+      {
+        "path": "/bet",
+        "name": "bet"
+      },
+      {
+        "path": "/info",
+        "name": "info"
+      },
+      {
+        "path": "/waybet",
+        "name": "waybet"
+      },
+      {
+        "path": "/waybetmodel/:SettingId/:WayBetId?/:Index?",
+        "name": "waybetmodel"
+      },
+      {
+        "path": "/weekstat",
+        "name": "weekstat"
+      },
+      {
+        "path": "/WeekStatDate",
+        "name": "WeekStatDate"
+      },
+      {
+        "path": "/WeekStatDetail",
+        "name": "WeekStatDetail"
+      },
+      {
+        "path": "/unsettle",
+        "name": "unsettle"
+      },
+      {
+        "path": "/settle",
+        "name": "settle"
+      },
+      {
+        "path": "/result",
+        "name": "result"
+      },
+      {
+        "path": "*",
+        "name": "gotobet"
+      }
+    ]
+  },
+  "route_paths": [
+    "*",
+    "/WeekStatDate",
+    "/WeekStatDetail",
+    "/bet",
+    "/doubledragons",
+    "/info",
+    "/quickselect",
+    "/result",
+    "/rule",
+    "/settle",
+    "/unsettle",
+    "/waybet",
+    "/waybetmodel/:SettingId/:WayBetId?/:Index?",
+    "/weekstat"
+  ],
+  "apis": [
+    {
+      "path": "//(S(v1axt5qdwvsn0ygtgdoerw3a))/H5/App/Index",
+      "hits": 1
+    },
+    {
+      "path": "/H5/App/Index",
+      "hits": 19
+    },
+    {
+      "path": "/H5/Member/DoLogin",
+      "hits": 1
+    },
+    {
+      "path": "/H5/Member/GetAgreement",
+      "hits": 1
+    },
+    {
+      "path": "/H5/Member/GetLoginNonce",
+      "hits": 1
+    },
+    {
+      "path": "/H5/Member/Login",
+      "hits": 2
+    }
+  ],
+  "assets_by_ext": {
+    ".css": 28,
+    ".js": 76,
+    ".png": 54,
+    ".svg": 3
+  },
+  "local_status": {
+    "implemented": "partial",
+    "routes": [
+      "/H5/Member/Login",
+      "/H5/Member/GetAgreement",
+      "/H5/App/Index",
+      "/Company/RedirectToGame/"
+    ],
+    "game_types": [
+      1,
+      2,
+      3,
+      4
+    ],
+    "verified_games": [
+      2001,
+      2002,
+      2003,
+      2102,
+      2103,
+      2202,
+      2203,
+      2300,
+      2301
+    ],
+    "note": "登录/协议/主壳/9 游戏 iframe 已通；H5 深层业务 API 与视觉仍待验收",
+    "probe": {
+      "/Areas/H5/Scripts/Libs/vue.min.js": "not_implemented",
+      "/Areas/H5/Scripts/bundle.js": "not_implemented",
+      "/H5/Member/Login": "not_implemented",
+      "/H5/Member/GetAgreement": "not_implemented"
+    }
+  }
+}

@@ -1,0 +1,476 @@
+<div name="module" id="account" class="account" use="Account/account">
+    <div class="aside">
+        <div class="menu">
+            <div class="hd">
+                账户管理
+                <div class="more">
+                    数量
+                </div>
+            </div>
+            <div class="bd" id="member_level">
+                {{#Data.MemberList | format_member_level:Level,Param}}
+            </div>
+        </div>
+
+        <div class="stat-online">
+            在线会员数：<span id="online_member_count">0</span><br />
+            {{if Level <= 1}}
+            最高在线会员数：<span id="max_online_member_count">0</span><br />
+            {{/if}}
+            在线经销商：<span id="online_proxy_count">0</span><br />
+            {{if Level <= 1}}
+            最高在线经销商：<span id="max_online_proxy_count">0</span>
+            {{/if}}
+        </div>
+
+    </div>
+    <div class="container">
+        <div class="hd">
+            <form autocomplete="off">
+                <div class="fl">
+                    {{var MemberLevel = Param.MemberLevel * 1 || Level + 1}}
+                    <input type="hidden" name="MemberLevel" value="{{MemberLevel}}" />
+                    <input type="hidden" name="parentid" value="{{Param.parentid}}" />
+                    {{MemberLevel | format_level_name}}
+                    {{if MemberLevel != 1}}
+                    <select name="status">
+                        <option value="0" {{if Param.status == 0}} selected="selected" {{/if}}>全部</option>
+                        <option value="1" {{if Param.status == 1 || !Param.status}} selected="selected" {{/if}}>启用</option>
+                        <option value="3" {{if Param.status == 3}} selected="selected" {{/if}}>停用</option>
+                        <option value="2" {{if Param.status == 2}} selected="selected" {{/if}}>停押</option>
+                        <option value="4" {{if Param.status == 4}} selected="selected" {{/if}}>锁定</option>
+                        {{if (MemberLevel >= 2 && MemberLevel < 11) && Data.IsSupportFollowBet}}
+                        <option value="6" {{if Param.status == 6}} selected="selected" {{/if}}>跟投</option>
+                        {{/if}}
+                        {{if MemberLevel == 2}}
+                        <option value="8" {{if Param.status == 8}} selected="selected" {{/if}}>总账</option>
+                        {{if Data.IsSupportMiddleSell}}
+                        <option value="9" {{if Param.status == 9}} selected="selected" {{/if}}>补货</option>
+                        {{/if}}
+                        <option value="10" {{if Param.status == 10}} selected="selected" {{/if}}>占余归</option>
+                        {{if Data.IsEnableMaxLostLimit}}
+                        <option value="11" {{if Param.status == 11}} selected="selected" {{/if}}>亏损</option>
+                        {{/if}}
+                        {{/if}}
+                        {{if MemberLevel == 11 && Data.IsSupportWayBet}}
+                        <option value="7" {{if Param.status == 7}} selected="selected" {{/if}}>方式投</option>
+                        {{/if}}
+                    </select>
+                    {{/if}}
+                    {{if MemberLevel == 11 && Level > 1 }}
+                    <select name="membertype">
+                        <option value="0" {{if Param.membertype == 0 || !Param.membertype}} selected="selected" {{/if}}>全部</option>
+                        <option value="1" {{if Param.membertype == 1}} selected="selected" {{/if}}>直属</option>
+                        <option value="2" {{if Param.membertype == 2}} selected="selected" {{/if}}>非直属</option>
+                    </select>
+                    {{/if}}
+                    <input type="hidden" name="pageindex" value="{{Param.pageindex || 1}}" />
+                    <input type="hidden" name="pagesize" value="{{Param.pagesize}}" />
+                    <input type="text" name="account" value="{{Param.account}}" placeholder="请输入名称/账号">
+                    <input type="submit" class="btn" value="查询">
+                    {{if Privileges.AccountUpdate && (Level != 0 || MemberLevel == 1)}}
+                    <input type="button" class="btn fn-add-member" value="新增" param='{"MemberLevel": {{MemberLevel}}, "parent_level":{{MemberLevel && MemberLevel - 1 != Level ? MemberLevel - 1 : Level}},"is_select": {{ !MemberLevel || MemberLevel - 1 == Level? 'false': 'true' }}, "gameid":{{GameId}},"memberid":0,"type":"add"}'>
+                    {{/if}}
+                    <input type="button" class="btn fn-accountBack hide" value="返回">
+                </div>
+                <div class="fr">
+                    <div id="paging"></div>
+                </div>
+                <div class="clearfix"></div>
+                {{if Level < 2 && MemberLevel >= 2}}
+                <div class="mt5">
+                    资金模式：<select name="moneytype">
+                        <option value="0">全部</option>
+                        <option value="1" {{if Param.moneytype == 1}} selected="selected" {{/if}}>信用模式</option>
+                        <option value="2" {{if Param.moneytype == 2}} selected="selected" {{/if}}>现金模式</option>
+                    </select> {{if Param.moneytype == 2}}余额汇总：{{each Data.BalanceGroupSummary as Summary}}{{Summary.BalanceGroupName}} {{Summary.TotalBalance}} {{/each}}{{/if}}
+                </div>
+                {{/if}}
+            </form>
+        </div>
+        <div class="bd mt5">
+            <table class="t-1 tc nowrap">
+                <thead>
+                    <tr class="bg1">
+                        <td>在线</td>
+                        {{if MemberLevel == 1}}
+                        <td>备注</td>
+                        {{/if}}
+                        <td>名称</td>
+                        <td>账号</td>
+                        <td>
+                            {{if !Param.moneytype || Param.moneytype == 0}}信用额度/基本额度<br />{{else if Param.moneytype == 1}}信用额度<br />{{else if Param.moneytype == 2}}基本额度<br />{{/if}}
+                            {{each Data.BalanceGroupSummary as Summary i}}{{if i < 2}}{{Summary.BalanceGroupName}}<br />{{/if}}{{/each}}
+                        </td>
+                        <td>
+                            {{if !Param.moneytype || Param.moneytype == 0}}信用余额/现金余额<br />{{else if Param.moneytype == 1}}信用余额<br />{{else if Param.moneytype == 2}}现金余额<br />{{/if}}
+                            {{each Data.BalanceGroupSummary as Summary i}}{{if i < 2}}{{Summary.BalanceGroupName}}<br />{{/if}}{{/each}}
+                        </td>
+                        <td>
+                            盘口<br />
+                            {{each Data.BalanceGroupSummary as Summary i}}
+                            {{if i < 2}}
+                            {{if Summary.BalanceGroup != 7}}
+                            {{Summary.BalanceGroupName}}<br />
+                            {{else}}
+                            {{if Data.CompetitionSummary && Data.CompetitionSummary.length > 0 && Data.BalanceGroupSummary.length < 3}}
+                            {{each Data.CompetitionSummary as Competition i}}{{if i < (3 - Data.BalanceGroupSummary.length)}}{{Summary.BalanceGroupName}}-{{Competition.CompetitionName}}<br />{{/if}}{{/each}}
+                            {{/if}}
+                            {{/if}}
+                            {{/if}}
+                            {{/each}}
+                        </td>
+                        {{if MemberLevel == 1}}
+                        <td>
+                            固定比例<br />
+                            {{each Data.BalanceGroupSummary as Summary i}}{{if i < 2 && Summary.BalanceGroup != 7}}{{Summary.BalanceGroupName}}<br />{{/if}}{{/each}}
+                        </td>
+                        <td>
+                            后台比例<br />
+                            {{each Data.BalanceGroupSummary as Summary i}}{{if i < 2 && Summary.BalanceGroup != 7}}{{Summary.BalanceGroupName}}<br />{{/if}}{{/each}}
+                        </td>
+                        <td>水位设置模式</td>
+                        <td>联调赔率</td>
+                        {{/if}}
+                        {{if MemberLevel >= 2}}
+                        {{#Data.MemberList | format_memberlist:Level,MemberLevel}}
+                        {{/if}}
+                        {{if (MemberLevel >= 2 && MemberLevel < 11) && Data.IsSupportFollowBet}}
+                        <td>跟投</td>
+                        {{/if}}
+                        {{if MemberLevel == 11 && Data.IsSupportWayBet}}
+                        <td>方式投</td>
+                        {{/if}}
+                        {{if MemberLevel == 2}}
+                        <td>总账</td>
+                        {{if Data.IsSupportMiddleSell}}
+                        <td>补货</td>
+                        {{/if}}
+                        <td>占余归</td>
+                        <td>亏损</td>
+                        {{/if}}
+                        <td>状态</td>
+                        <td>新增日期</td>
+                        <td>操作</td>
+                    </tr>
+                </thead>
+                <tbody class="hover" id="tbody">
+                    #template tpl_list
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<script type="text/html" id="tpl_list">
+    {{if !Data.MemberList.length}}
+    <tr>
+        <td colspan="100">暂无数据!</td>
+    </tr>
+    {{else}}
+    {{each Data.MemberList as Member i}}
+    <tr>
+        <td>
+            {{if Member.IsOnline}}
+            <span class="ico-online"></span>
+            {{else}}
+            <span class="ico-offline"></span>
+            {{/if}}
+        </td>
+        {{if MemberLevel == 1}}
+        <td>
+            {{Member.AccountMemo}}
+        </td>
+        {{/if}}
+        <td>
+            {{Member.Nickname}}
+        </td>
+        <td>
+            {{if MemberLevel != 11}}
+            <a class="account-list-link" href="#!account.list?parentid={{Member.MemberId}}&MemberLevel={{Member.ProxyArray!= null && MemberLevel != 10 && (Member.ProxyArray[MemberLevel - Member.ProxyArray[0].MemberLevel + 1].Count == 0 && Member.ProxyArray[Member.ProxyArray.length-1].Count > 0) ? 11 : MemberLevel + 1 }}&status={{Param.status}}&moneytype={{Param.moneytype}}">{{Member.Account}}</a>
+            {{else}}
+            <span class="account-list-link">{{Member.Account}}</span>
+            {{/if}}
+        </td>
+        <td>
+            {{each Member.BalanceGroupInfo as BalanceGroupInfo j}}{{if j < 2}}{{BalanceGroupInfo.Amount}}<br />{{/if}}{{/each}}
+        </td>
+        <td>
+            {{each Member.BalanceGroupInfo as BalanceGroupInfo j}}{{if j < 2}}{{BalanceGroupInfo.Balance}}<br />{{/if}}{{/each}}
+            {{if Data.BalanceGroupSummary.length > 2}}<a href="javascript:///" class="fn-game-amount game-amount-color" data-index="{{i}}">(详细)</a>{{/if}}
+        </td>
+        <td>
+            {{each Member.BalanceGroupInfo as BalanceGroupInfo j}}{{if j < 2 && BalanceGroupInfo.BalanceGroup != 7}}{{BalanceGroupInfo.Handicap == "" && !BalanceGroupInfo.IsHaveA1Handicap ? "无" : (BalanceGroupInfo.IsHaveA1Handicap ? "赔差" + (BalanceGroupInfo.Handicap !== "" ? "," : "") : "") + BalanceGroupInfo.Handicap}}<br />{{/if}}{{/each}}
+            {{if Data.CompetitionSummary && Data.CompetitionSummary.length > 0 && Member.BalanceGroupInfo.length < 3}}
+            {{each Member.CompetitionInfo as CompetitionInfo j}}{{if j < (3 - Member.BalanceGroupInfo.length)}}{{CompetitionInfo.Handicap == "" ? "无" : CompetitionInfo.Handicap}}<br />{{/if}}{{/each}}
+            {{/if}}
+        </td>
+        {{if MemberLevel == 1}}
+        <td>
+            {{if Member.HoldType == 2}}
+            未启用
+            {{else}}
+            {{each Member.BalanceGroupInfo as BalanceGroupInfo j}}{{if j < 2 && BalanceGroupInfo.BalanceGroup != 7}}{{BalanceGroupInfo.FixateHoldRate.mul(100)}}%<br />{{/if}}{{/each}}
+            {{/if}}
+        </td>
+        <td>
+            {{if Member.HoldType == 1}}
+            未启用
+            {{else}}
+            {{each Member.BalanceGroupInfo as BalanceGroupInfo j}}{{if j < 2 && BalanceGroupInfo.BalanceGroup != 7}}{{BalanceGroupInfo.BackendHoldRate.mul(100)}}%<br />{{/if}}{{/each}}
+            {{/if}}
+        </td>
+        <td>
+            {{Member.OddsTypeName}}
+        </td>
+        <td>
+            {{if Privileges.AccountUpdate}}
+            <input type="checkbox" name="ChangeJointOdds" data-memberid="{{Member.MemberId}}" {{if Member.IsJointOdds}} checked="checked" {{/if}} />
+            {{else}}
+            {{if Member.IsJointOdds}}是{{else}}否{{/if}}
+            {{/if}}
+        </td>
+        {{/if}}
+        {{if MemberLevel >= 2}}
+        {{each Member.ProxyArray as ProxyMember j}}
+        {{if ProxyMember.MemberLevel == MemberLevel}}
+        {{if ProxyMember.MemberLevel != 11}}
+        <td class="{{if j != 0}}follow{{/if}}">
+            {{Member.TotalHoldRate.mul(100)}}%
+        </td>
+        {{/if}}
+        {{else if ProxyMember.MemberLevel < MemberLevel}}
+        <td class="{{if j != 0}}follow{{/if}}">
+            <!-- 处理直属会员的情况 -->
+            {{if ProxyMember.MemberId != 0}}
+            {{ProxyMember.Account}}<br />
+            {{ProxyMember.HoldRate.mul(100)}}%
+            {{else}}
+            -
+            {{/if}}
+        </td>
+        {{else}}
+        <td class="bold {{if j != 0}}follow{{/if}}">
+            <a href="#!account.list?parentid={{Member.MemberId}}&MemberLevel={{ProxyMember.MemberLevel}}&status={{Param.status}}&moneytype={{Param.moneytype}}">{{ProxyMember.Count}}</a>
+        </td>
+        {{/if}}
+        {{/each}}
+        {{/if}}
+        {{if (MemberLevel >= 2 && MemberLevel < 11) && Data.IsSupportFollowBet}}
+        <td><span class="ico-light {{if Member.IsFollowBet}}green-light{{/if}}"></span></td> <!--跟投-->
+        {{/if}}
+        {{if MemberLevel == 11 && Data.IsSupportWayBet}}
+        <td><span class="ico-light {{if Member.IsWayBet}}green-light{{/if}}"></span></td> <!--方式投-->
+        {{/if}}
+        {{if MemberLevel == 2}}
+        <td><span class="ico-light {{if Member.IsViewSummaryReport}}orange-light{{/if}}"></span></td> <!--总账-->
+        {{if Data.IsSupportMiddleSell}}
+        <td><span class="ico-light {{if Member.IsAllowSell}}green-light{{/if}}"></span></td> <!--补货-->
+        {{/if}}
+        <td><span class="ico-light {{if !Member.IsCompanyHoldLeft}}red-light{{/if}}"></span></td> <!--占余归-->
+        <td><span class="ico-light {{if Member.IsMaxLostMoneyEnabled}}green-light{{/if}}"></span></td> <!--亏损-->
+        {{/if}}
+        <td class="status-hd">
+            {{var temp_status = Member.IsDisabled ? '停用' : Member.IsPaused ? '停押' : Member.IsLocked ? '锁定' : Member.IsMaxLostMoneyLimited ? '亏损' : '启用'}}
+            {{if !Privileges.AccountUpdate}}
+            <span class="{{if temp_status != '启用'}}red{{/if}}">
+                {{temp_status}}
+            </span>
+            {{else}}
+            {{if Privileges.AccountUpdate && (Level != 0 || (MemberLevel == 1 && temp_status != '启用'))}}
+            <input class="fn-status-popup {{if temp_status != '启用'}}red{{/if}}" type="button" value="{{temp_status}}" />
+            {{else}}
+            <span class="{{if temp_status != '启用'}}red{{/if}}">
+                {{temp_status}}
+            </span>
+            {{/if}}
+            <div class="status-bd hide">
+                <table class="t-1 tc nowrap">
+                    <thead>
+                        <tr class="bg1">
+                            <td>
+                                修改帐户状态
+                                <span class="status-bd-close"></span>
+                            </td>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>
+                                {{if Privileges.AccountUpdate}}
+                                {{if Level != 0}}
+                                <a href="javascript:///" class="btn_isdisabled_member" data-state="{{Member.IsDisabled ? 'false' : 'true'}}" data-memberid="{{Member.MemberId}}">{{if !Member.IsDisabled}}停用{{else}}启用{{/if}}</a> |
+                                <a href="javascript:///" class="btn_ispaused_member" data-state="{{Member.IsPaused ? 'false' : 'true'}}" data-memberid="{{Member.MemberId}}">{{if !Member.IsPaused}}停押{{else}}恢复{{/if}}</a> |
+                                {{/if}}
+                                <a href="javascript:///" class="btn_islocked_member" data-state="{{Member.IsLocked ? 'false' : 'true'}}" data-memberid="{{Member.MemberId}}">{{if !Member.IsLocked}}锁定{{else}}解锁{{/if}}</a>
+                                {{/if}}
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+            {{/if}}
+        </td>
+        <td>
+            {{Member.CreatedTime}}
+        </td>
+        <td class="tl listop">
+            {{if Privileges.AccountUpdate && (Level != 0 || MemberLevel == 1)}}
+            <a href="#!account.account_basic?MemberLevel={{MemberLevel}}&memberid={{Member.MemberId}}&parent_level={{Member.ParentLevel}}&gameid={{GameId}}&type=edit">修改</a>
+            {{if Member.IsBindingIp}}
+            <a href="javascript:///" class="btn_reset_binding_ip" data-levelname="{{MemberLevel | format_level_name}}" data-account="{{Member.Account}}" data-memberid="{{Member.MemberId}}">重置IP</a>
+            {{/if}}
+            {{if Member.IsBindingOtp}}
+            <a href="javascript:///" class="btn_reset_binding_otp" data-levelname="{{MemberLevel | format_level_name}}" data-account="{{Member.Account}}" data-memberid="{{Member.MemberId}}">解绑</a>
+            {{/if}}
+            {{if Privileges.AccountUpdate && Level != 0 && Member.MoneyType == 2 && Member.IsCanSaveDraw}}
+            <a href="javascript:///" class="fn-savedraw" name="{{Member.MemberId}}">存取款</a>
+            {{/if}}
+            {{else}}
+            <a href="#!account.account_basic?MemberLevel={{MemberLevel}}&memberid={{Member.MemberId}}&parent_level={{Member.ParentLevel}}&gameid={{GameId}}&type=edit">查看</a>
+            {{/if}}
+
+            {{if MemberLevel != 11}}
+            <a href="javascript:///" class="fn-submembers" data-memberid="{{Member.MemberId}}">子管理员</a>
+            {{/if}}
+
+            {{if Privileges.AccountLog}}
+            <a href="javascript:///" class="fn-memberlogin" data-memberid="{{Member.MemberId}}" data-account="{{Member.Account}}" data-nickname="{{Member.Nickname}}" data-gameid="{{GameId}}">日志</a>
+            {{/if}}
+
+            {{if MemberLevel == 1}}
+            <a href="javascript:///" class="fn-actual-hold-rate" data-memberid="{{Member.MemberId}}">实际占成</a>
+            {{/if}}
+
+            {{if MemberLevel == 1 && !Member.TradingBackendId}}
+            <a href="javascript:///" class="fn-hold-money-discount" data-memberid="{{Member.MemberId}}">货量折扣</a>
+            {{/if}}
+
+            {{if Member.HoldSetting}}
+            <a href="javascript:///" parent_level="{{MemberLevel - 1}}" class="fn-holdsetting" index="{{i}}">占成</a>
+            {{/if}}
+
+            {{if Privileges.AccountUpdate && (Level != 0 || MemberLevel == 1)}}
+            {{if Member.IsCustomAccount}}
+            <a href="javascript:///" class="fn-iscustomaccount" data-memberid="{{Member.MemberId}}" title="重置自定义账号">重置</a>
+            {{/if}}
+            {{/if}}
+
+            {{if Member.IsCanDelete}}
+            <a href="javascript:///" class="fn-iscandelete" data-memberid="{{Member.MemberId}}">刪除</a>
+            {{/if}}
+
+            {{if Member.IsCanOddsGapSetting}}
+            <a href="javascript:///" class="fn-odds-gap-setting" data-memberid="{{Member.MemberId}}" data-gameid="{{GameId}}">赔率差分设置</a>
+            {{/if}}
+
+            {{if Privileges.AccountUpdate && Member.IsSafeCode}}
+            <a href="javascript:///" class="fn-reset-safecode" data-memberid="{{Member.MemberId}}" title="重置安全密码">密保</a>
+            {{/if}}
+        </td>
+    </tr>
+    {{/each}}
+    {{/if}}
+</script>
+
+<script type="text/html" id="tpl_game_amount">
+    {{var Data = Param.Data;}}
+    {{var MemberLevel = Param.Param.MemberLevel * 1 || Param.Level + 1}}
+    <div style="margin:10px;margin-bottom:100px;">
+        <table class="t-1 tc nowrap">
+            <thead class="bg1">
+                <tr>
+                    <td>
+                        彩种
+                    </td>
+                    <td>
+                        {{if MemberLevel == 1}}信用额度/基本额度<br />{{else if Data.MemberList[Param.Param.MemberListIndex].MoneyType == 2}}基本额度<br />{{else}}信用额度<br />{{/if}}
+                    </td>
+                    <td>
+                        {{if MemberLevel == 1}}信用余额/现金余额<br />{{else if Data.MemberList[Param.Param.MemberListIndex].MoneyType == 2}}现金余额<br />{{else}}信用余额<br />{{/if}}
+                    </td>
+                    <td>
+                        盘口
+                    </td>
+                    {{if MemberLevel == 1}}
+                    <td>
+                        固定比例
+                    </td>
+                    <td>
+                        后台比例
+                    </td>
+                    {{/if}}
+                </tr>
+            </thead>
+            <tbody class="hover">
+                {{each Data.MemberList[Param.Param.MemberListIndex].BalanceGroupInfo as BalanceGroupInfo i}}
+                {{if BalanceGroupInfo.BalanceGroup != 7}}
+                <tr>
+                    <td>
+                        {{Data.BalanceGroupSummary[i].BalanceGroupName}}
+                    </td>
+                    <td>
+                        {{BalanceGroupInfo.Amount}}
+                    </td>
+                    <td>
+                        {{BalanceGroupInfo.Balance}}
+                    </td>
+                    <td>
+                        {{BalanceGroupInfo.Handicap == "" && !BalanceGroupInfo.IsHaveA1Handicap ? "无" : (BalanceGroupInfo.IsHaveA1Handicap ? "赔差" + (BalanceGroupInfo.Handicap !== "" ? "," : "") : "") + BalanceGroupInfo.Handicap}}
+                    </td>
+                    {{if MemberLevel == 1}}
+                    <td>
+                        {{if Data.MemberList[Param.Param.MemberListIndex].HoldType == 2}}
+                        未启用
+                        {{else}}
+                        {{BalanceGroupInfo.FixateHoldRate.mul(100)}}%
+                        {{/if}}
+                    </td>
+                    <td>
+                        {{if Data.MemberList[Param.Param.MemberListIndex].HoldType == 1}}
+                        未启用
+                        {{else}}
+                        {{BalanceGroupInfo.BackendHoldRate.mul(100)}}%
+                        {{/if}}
+                    </td>
+                    {{/if}}
+                </tr>
+                {{else}}
+                {{each Data.MemberList[Param.Param.MemberListIndex].CompetitionInfo as CompetitionInfo j}}
+                <tr>
+                    <td>
+                        {{Data.BalanceGroupSummary[i].BalanceGroupName}}-{{Data.CompetitionSummary[j].CompetitionTypeName}}
+                    </td>
+                    <td rowspan="{{Data.MemberList[Param.Param.MemberListIndex].CompetitionInfo.length}}">
+                        {{BalanceGroupInfo.Amount}}
+                    </td>
+                    <td rowspan="{{Data.MemberList[Param.Param.MemberListIndex].CompetitionInfo.length}}">
+                        {{BalanceGroupInfo.Balance}}
+                    </td>
+                    <td>
+                        {{CompetitionInfo.Handicap == "" ? "无" : CompetitionInfo.Handicap}}
+                    </td>
+                    {{if MemberLevel == 1}}
+                    <td>
+                        {{if Data.MemberList[Param.Param.MemberListIndex].HoldType == 2}}
+                        未启用
+                        {{else}}
+                        {{CompetitionInfo.FixateHoldRate.mul(100)}}%
+                        {{/if}}
+                    </td>
+                    <td>
+                        {{if Data.MemberList[Param.Param.MemberListIndex].HoldType == 1}}
+                        未启用
+                        {{else}}
+                        {{CompetitionInfo.BackendHoldRate.mul(100)}}%
+                        {{/if}}
+                    </td>
+                    {{/if}}
+                </tr>
+                {{/each}}
+                {{/if}}
+                {{/each}}
+            </tbody>
+        </table>
+    </div>
+</script>

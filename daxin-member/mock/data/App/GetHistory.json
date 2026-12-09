@@ -1,0 +1,135 @@
+{
+ "Data": {
+  "BetHistory": [
+   {
+    "Date": "2026-11-30",
+    "WeekDayName": "星期一",
+    "BetCount": 0,
+    "BetMoney": 0,
+    "WaterMoney": 0,
+    "ProfitMoney": 0
+   },
+   {
+    "Date": "2026-12-01",
+    "WeekDayName": "星期二",
+    "BetCount": 0,
+    "BetMoney": 0,
+    "WaterMoney": 0,
+    "ProfitMoney": 0
+   },
+   {
+    "Date": "2026-12-02",
+    "WeekDayName": "星期三",
+    "BetCount": 0,
+    "BetMoney": 0,
+    "WaterMoney": 0,
+    "ProfitMoney": 0
+   },
+   {
+    "Date": "2026-12-03",
+    "WeekDayName": "星期四",
+    "BetCount": 0,
+    "BetMoney": 0,
+    "WaterMoney": 0,
+    "ProfitMoney": 0
+   },
+   {
+    "Date": "2026-12-04",
+    "WeekDayName": "星期五",
+    "BetCount": 0,
+    "BetMoney": 0,
+    "WaterMoney": 0,
+    "ProfitMoney": 0
+   },
+   {
+    "Date": "2026-12-05",
+    "WeekDayName": "星期六",
+    "BetCount": 0,
+    "BetMoney": 0,
+    "WaterMoney": 0,
+    "ProfitMoney": 0
+   },
+   {
+    "Date": "2026-12-06",
+    "WeekDayName": "星期日",
+    "BetCount": 1,
+    "BetMoney": 2,
+    "WaterMoney": 0,
+    "ProfitMoney": 2
+   },
+   {
+    "Date": null,
+    "WeekDayName": "上周",
+    "BetCount": 1,
+    "BetMoney": 2,
+    "WaterMoney": 0,
+    "ProfitMoney": 2
+   },
+   {
+    "Date": "2026-12-07",
+    "WeekDayName": "星期一",
+    "BetCount": 0,
+    "BetMoney": 0,
+    "WaterMoney": 0,
+    "ProfitMoney": 0
+   },
+   {
+    "Date": "2026-12-08",
+    "WeekDayName": "星期二",
+    "BetCount": 0,
+    "BetMoney": 0,
+    "WaterMoney": 0,
+    "ProfitMoney": 0
+   },
+   {
+    "Date": "2026-12-09",
+    "WeekDayName": "星期三",
+    "BetCount": 0,
+    "BetMoney": 0,
+    "WaterMoney": 0,
+    "ProfitMoney": 0
+   },
+   {
+    "Date": "2026-12-10",
+    "WeekDayName": "星期四",
+    "BetCount": 0,
+    "BetMoney": 0,
+    "WaterMoney": 0,
+    "ProfitMoney": 0
+   },
+   {
+    "Date": "2026-12-11",
+    "WeekDayName": "星期五",
+    "BetCount": 0,
+    "BetMoney": 0,
+    "WaterMoney": 0,
+    "ProfitMoney": 0
+   },
+   {
+    "Date": "2026-12-12",
+    "WeekDayName": "星期六",
+    "BetCount": 0,
+    "BetMoney": 0,
+    "WaterMoney": 0,
+    "ProfitMoney": 0
+   },
+   {
+    "Date": "2026-12-13",
+    "WeekDayName": "星期日",
+    "BetCount": 0,
+    "BetMoney": 0,
+    "WaterMoney": 0,
+    "ProfitMoney": 0
+   },
+   {
+    "Date": null,
+    "WeekDayName": "本周",
+    "BetCount": 0,
+    "BetMoney": 0,
+    "WaterMoney": 0,
+    "ProfitMoney": 0
+   }
+  ]
+ },
+ "Status": 1
+}

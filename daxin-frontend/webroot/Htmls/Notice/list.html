@@ -1,0 +1,196 @@
+<div class="module m5">
+    <div name="module" id="notice" class="notice" use="Notice/list">
+        <div class="hd">
+            <div class="fl">
+                {{if Privileges.NotifyUpdate}}
+                <input type="button" class="btn fn-add" value="新增公告" />
+                {{/if}}
+            </div>
+            {{if Level == 0}}
+            <div class="fl" style="margin-left: 10pt;">
+                公司：
+                <select name="CompanyId" id="CompanyId" async action="/Notice/GetCompanies/" template="tpl_company">
+                    <script type="text/html" id="tpl_company">
+                        {{each Data.CompanyList as item i}}
+                        <option value="{{item.MemberId}}">{{item.Account}}</option>
+                        {{/each}}
+                    </script>
+                </select>
+            </div>
+            {{/if}}
+            <div class="fr">
+                <div id="pager" class="tr"></div>
+            </div>
+            <div class="clearfix"></div>
+        </div>
+        <div class="mt5">
+            <table class="t-1 tc">
+                <thead>
+                    <tr class="bg1">
+                        <td width="44">编号</td>
+                        <td width="100">公告时间</td>
+                        <td>公告详情</td>
+                        <td width="50">管理员</td>
+                        {{var arr = []; arr.length = 12}}
+                        {{each arr as item i}}
+                        {{if i > 1}}
+                        <td width="60">
+                            {{i | format_level_name:i}}
+                        </td>
+                        {{/if}}
+                        {{/each}}
+                        <td width="58">显示次序</td>
+                        <td width="44">有效</td>
+                        {{if Privileges.NotifyUpdate}}
+                        <td width="150">操作</td>
+                        {{/if}}
+                    </tr>
+                </thead>
+                <tbody id="tbody" class="hover">
+                    #template tpl_list
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<script type="text/html" id="tpl_list">
+    {{if !Data || !Data.Details || !Data.Details.length}}
+    <tr>
+        <td colspan="20" class="tc">暂无数据</td>
+    </tr>
+    {{else}}
+    {{each Data.Details as item i}}
+    <tr>
+        <td>
+            {{item.NoticeId}}
+        </td>
+        <td style="padding-left: 3pt; padding-right: 3pt;">
+            {{item.CreatedTime}}
+        </td>
+        <td style="padding-left: 3pt; padding-right: 3pt;">
+            <div class="breakword tl">
+                {{item.NoticeContent}}
+            </div>
+        </td>
+        <td>
+            <i class="{{if item.IsOperatorEnabled}}ico-ok{{else}}ico-fail{{/if}}"></i>
+        </td>
+        {{var arr = []; arr.length = 10}}
+        {{each arr as _item i}}
+        {{if i > 0}}
+        <td width="60">
+            <i class="{{if item['IsLv'+ i +'Enabled']}}ico-ok{{else}}ico-fail{{/if}}"></i>
+        </td>
+        {{/if}}
+        {{/each}}
+        <td>
+            <i class="{{if item.IsMemberEnabled}}ico-ok{{else}}ico-fail{{/if}}"></i>
+        </td>
+        <td>
+            {{item.ShowOrder}}
+        </td>
+        <td>
+            <i class="{{if item.IsUsed}}ico-ok{{else}}ico-fail{{/if}}"></i>
+        </td>
+        {{if Privileges.NotifyUpdate}}
+        <td style="padding-left: 3pt; padding-right: 3pt;">
+            {{if !Data.IsTradingBackendCompany}}
+            <a href="javascript:///" class="fn-copy" data-noticeid="{{item.NoticeId}}">拷贝新建</a> |
+            <a href="javascript:///" class="fn-edit" data-noticeid="{{item.NoticeId}}">修改</a> |
+            <a href="javascript:///" class="fn-remove" data-noticeid="{{item.NoticeId}}">删除</a>
+            {{/if}}
+        </td>
+        {{/if}}
+    </tr>
+    {{/each}}
+    {{/if}}
+</script>
+
+<script type="text/html" id="tpl_notice_model">
+    <div class="m5">
+        <div name="module" id="notice_model" use="Notice/edit">
+            <form autocomplete="off">
+                {{if !Data}}
+                查無公告
+                {{else}}
+                {{if !Param.IsCopy && Data.NoticeId}}
+                <input type="hidden" name="NoticeId" value="{{Data.NoticeId}}" />
+                {{/if}}
+
+                <div>
+                    <textarea name="NoticeContent" maxlength="1024" rows="15" style="width:636px; padding:1px;" required>{{Data.NoticeContent}}</textarea>
+                </div>
+                <div class="mt10">
+                    <label><input type="checkbox" value="true" name="IsUsed" {{if Data.IsUsed}} checked="checked" {{/if}} />是否有效</label> 显示次序 <input type="text" name="ShowOrder" class="w30" value="{{Data.ShowOrder || 0}}" required integer="true" />
+                </div>
+                <div class="mt10" style="max-height:240px; overflow-y:auto;">
+                    <div class="t">
+                        <label class="inlineblock mr20" style="vertical-align:top;">
+                            <input type="checkbox" class="check-all" />全部
+                        </label>
+                    </div>
+                    <div class="inlineblock" id="all_members">
+                        <label class="mr20">
+                            <input type="checkbox" name="IsOperatorEnabled" value="true" {{if Data.IsOperatorEnabled}} checked="checked" {{/if}} />管理员　
+                        </label>
+                        <label class="mr20">
+                            <input type="checkbox" name="IsLv1Enabled" value="true" {{if Data.IsLv1Enabled}} checked="checked" {{/if}} />一级代理
+                        </label>
+                        <label class="mr20">
+                            <input type="checkbox" name="IsLv2Enabled" value="true" {{if Data.IsLv2Enabled}} checked="checked" {{/if}} />二级代理
+                        </label>
+                        <label class="mr20">
+                            <input type="checkbox" name="IsLv3Enabled" value="true" {{if Data.IsLv3Enabled}} checked="checked" {{/if}} />三级代理
+                        </label>
+                        <label class="mr20">
+                            <input type="checkbox" name="IsLv4Enabled" value="true" {{if Data.IsLv4Enabled}} checked="checked" {{/if}} />四级代理
+                        </label>
+                        <label class="mr20">
+                            <input type="checkbox" name="IsLv5Enabled" value="true" {{if Data.IsLv5Enabled}} checked="checked" {{/if}} />五级代理
+                        </label>
+                        <br />
+                        <label class="mr20">
+                            <input type="checkbox" name="IsLv6Enabled" value="true" {{if Data.IsLv6Enabled}} checked="checked" {{/if}} />六级代理
+                        </label>
+                        <label class="mr20">
+                            <input type="checkbox" name="IsLv7Enabled" value="true" {{if Data.IsLv7Enabled}} checked="checked" {{/if}} />七级代理
+                        </label>
+                        <label class="mr20">
+                            <input type="checkbox" name="IsLv8Enabled" value="true" {{if Data.IsLv8Enabled}} checked="checked" {{/if}} />八级代理
+                        </label>
+                        <label class="mr20">
+                            <input type="checkbox" name="IsLv9Enabled" value="true" {{if Data.IsLv9Enabled}} checked="checked" {{/if}} />九级代理
+                        </label>
+                        <label class="mr20">
+                            <input type="checkbox" name="IsMemberEnabled" value="true" {{if Data.IsMemberEnabled}} checked="checked" {{/if}} />会员
+                        </label>
+                    </div>
+                    {{if Level == 0}}
+                    {{if Param.IsCopy || !Data.NoticeId}}
+                    <div class="item mt10">
+                        <div class="t">
+                            选择发布公司
+                        </div>
+                        <label class="inlineblock mr20" style="vertical-align:top;"><input type="checkbox" class="check-all-company" />全部</label>
+                        <div class="inlineblock" id="all_companys">
+                            {{each Data.CompanyList as item i}}
+                            {{if !item.IsTradingBackendCompany }}
+                            <label class="mr5 inlineblock w120 mt5" id="{{item.MemberId}}">
+                                <input type="checkbox" class="company-item" value="{{item.MemberId}}" />{{item.Account}}
+                            </label>
+                            {{/if}}
+                            {{/each}}
+                        </div>
+                    </div>
+                    {{/if}}
+                    {{/if}}
+                    <div class="mt10 tc">
+                        <input type="submit" class="btn" value="保存" />
+                    </div>
+                    {{/if}}
+                </div>
+            </form>
+        </div>
+    </div>
+</script>

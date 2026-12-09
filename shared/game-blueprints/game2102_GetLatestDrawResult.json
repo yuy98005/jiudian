@@ -1,0 +1,21 @@
+{
+  "Data": {
+  "GameName": "英国时时彩",
+  "PeriodNo": 20261207254,
+  "Ball1": 1,
+  "Ball2": 7,
+  "Ball3": 6,
+  "Ball4": 8,
+  "Ball5": 2,
+  "SumValue": 24,
+  "BigSmall": "总大",
+  "SingleDouble": "总双",
+  "DragonTiger": "虎",
+  "FrontThree": "半顺",
+  "MiddleThree": "顺子",
+  "BackThree": "杂六",
+  "SiJi": "春",
+  "WuXing": "土"
+},
+  "Status": 1
+}

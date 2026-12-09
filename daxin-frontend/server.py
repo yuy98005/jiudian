@@ -1,0 +1,311 @@
+#!/usr/bin/env python3
+"""大信后台前端 mock 服务器（纯 stdlib，无依赖）
+- 静态资源按原始路径服务：/Scripts /Styles /Images /Htmls，游戏端 /g/...，入口端 /e/...
+- 页面路由：入口安全码 -> 测速 -> 登录 -> 后台 shell -> 游戏 iframe
+- API mock：优先 mock/data/<路径>.json，没有则返回通用空成功结构
+"""
+import json
+import os
+import posixpath
+import re
+import sys as _sys
+_sys.path.insert(0, '/opt/workspaces/other-project/shared')
+try:
+    import sim
+except Exception:
+    sim = None
+import urllib.parse
+from http.server import ThreadingHTTPServer, SimpleHTTPRequestHandler
+
+ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'webroot')
+MOCK = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'mock')
+PORT = int(os.environ.get('PORT', '18082'))
+
+# 页面路由（精确路径 -> 页面文件）
+PAGE_ROUTES = {
+    '/': '_pages/entry.html',
+    '/App/TestSpeed': '_pages/testspeed.html',
+    '/Member/Login': '_pages/login.html',
+    '/App/Index': '_pages/index.html',
+    '/g/App/Index': '_pages/game_index.html',
+    '/g/App/Status': '_pages/game_status.html',
+    '/App/Rule': '_pages/rule.html',
+}
+
+# API 前缀（这些路径一律走 mock JSON，而不是静态文件）
+API_PREFIXES = (
+    '/Member/', '/Notice/', '/Operator/', '/Report/', '/Games/', '/FollowBet/',
+    '/SubCompany/', '/SystemLog/', '/ProfitReport/', '/TradingBackendReport/',
+    '/Monitor/', '/Stat/', '/Setting', '/OddsLog/', '/DrawResult/', '/Result/',
+    '/Account/', '/Info/', '/SecurityInfo/', '/OddsChange/', '/Period/', '/App/Get', '/App/GetPackageBets', '/App/GetStatus', '/App/Rule',
+)
+# 但页面路径除外
+PAGE_PATHS = set(PAGE_ROUTES) | {'/App/TestSpeed', '/Member/Login', '/App/Index', '/g/App/Index', '/g/App/Status'}
+
+GENERIC_OK = {'Status': 1, 'Data': {
+    'Details': [], 'Data': [], 'MemberList': [], 'OddsData': [], 'Datas': [],
+    'TotalStatData': [], 'ProxyList': [], 'DoubleDragon': [], 'DoubleDragonData': [],
+    'HandicapIds': [], 'SellCompanyNames': [], 'CompanyList': [],
+    'DataTime': '', 'IsPaused': False, 'PeriodId': 0, 'TotalSumMoney': 0,
+    'SumMoney': 0, 'TotalCount': 0, 'PageCount': 0,
+}}
+
+
+def is_api(path):
+    if path in PAGE_PATHS:
+        return False
+    p = path[2:] if path.startswith('/g/') else path
+    if not p.startswith('/'):
+        p = '/' + p
+    pl = p.lower()
+    return any(pl.startswith(x.lower()) for x in API_PREFIXES)
+
+
+class Handler(SimpleHTTPRequestHandler):
+    # 禁死一切外发：连接/图片/iframe 仅限同源，内联脚本与 eval 放行（前端框架需要）
+    CSP = "default-src 'self' 'unsafe-inline' 'unsafe-eval' data: blob:; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://ajax.aspnetcdn.com https://www.hinet.net https://www.baidu.com; connect-src 'self' data: blob:; img-src 'self' data: blob: https://www.baidu.com https://www.hinet.net; frame-src 'self'; child-src 'self'; frame-ancestors 'self'"
+
+    def end_headers(self):
+        self.send_header('Content-Security-Policy', self.CSP)
+        super().end_headers()
+
+    def __init__(self, *a, **kw):
+        super().__init__(*a, directory=ROOT, **kw)
+
+    def log_message(self, fmt, *args):
+        pass
+
+    # ---------- helpers ----------
+    def send_error(self, code, message=None, explain=None):
+        if code == 404:
+            with open('/opt/ops/tmp/mock-404.log', 'a') as f:
+                f.write('%s\n' % self.path)
+        super().send_error(code, message, explain)
+
+    def send_html(self, rel):
+        fp = os.path.join(ROOT, rel)
+        if not os.path.exists(fp):
+            self.send_error(404); return
+        data = open(fp, 'rb').read()
+        self.send_response(200)
+        self.send_header('Content-Type', 'text/html; charset=utf-8')
+        self.send_header('Content-Length', str(len(data)))
+        self.send_header('Cache-Control', 'no-store')
+        self.end_headers()
+        self.wfile.write(data)
+
+    def send_json(self, obj):
+        data = json.dumps(obj, ensure_ascii=False).encode('utf-8')
+        self.send_response(200)
+        self.send_header('Content-Type', 'application/json; charset=utf-8')
+        self.send_header('Content-Length', str(len(data)))
+        self.send_header('Cache-Control', 'no-store')
+        self.end_headers()
+        self.wfile.write(data)
+
+    def mock_api(self, path, query, body):
+        if sim:
+            try:
+                import urllib.parse as _up
+                raw = body.decode('utf-8', 'ignore') if isinstance(body, bytes) else (body or '')
+                parsed = _up.parse_qs(raw) if raw else {}
+                r = sim.handle(path, query, parsed, raw, end='admin')
+                if r is not None:
+                    self.send_json(r)
+                    return
+            except Exception:
+                pass
+        # 游戏端 /g/ 前缀去掉后按同一套 mock 数据查找（找不到再试带前缀）
+        rel = path.strip('/')
+        cands = [os.path.join(MOCK, 'data', rel + '.json')]
+        if rel.startswith('g/'):
+            cands.append(os.path.join(MOCK, 'data', rel[2:] + '.json'))
+        # 去掉尾部参数段 如 /Member/DeleteMember/123 -> /Member/DeleteMember
+        parts = rel.split('/')
+        if len(parts) > 2:
+            base = '/'.join(parts[:2]) if not rel.startswith('g/') else '/'.join(parts[1:3])
+            cands.append(os.path.join(MOCK, 'data', base + '.json'))
+        # 大小写兜底（如 systemLog vs SystemLog）
+        if not any(os.path.exists(fp) for fp in cands):
+            parts2 = rel.split('/')
+            if len(parts2) >= 2:
+                top = parts2[0] if not rel.startswith('g/') else parts2[1]
+                leaf = parts2[1] if not rel.startswith('g/') else parts2[2]
+                topdir = os.path.join(MOCK, 'data')
+                if os.path.isdir(topdir):
+                    for d in os.listdir(topdir):
+                        if d.lower() == top.lower():
+                            fp2 = os.path.join(topdir, d, leaf + '.json')
+                            if os.path.exists(fp2):
+                                cands.append(fp2)
+        for fp in cands:
+            if os.path.exists(fp):
+                try:
+                    self.send_json(json.load(open(fp, encoding='utf-8')))
+                    return
+                except Exception as e:
+                    self.send_json({'Status': 500, 'Data': 'mock data error: %s' % e})
+                    return
+        self.send_json(GENERIC_OK)
+
+
+    def is_upstream_404_placeholder(self, fp):
+        """识别早期抓取误存的标准 404 HTML，不能再按 200 静态资源提供。"""
+        try:
+            data = open(fp, 'rb').read()
+        except Exception:
+            return False
+        import hashlib
+        return len(data) == 934 and hashlib.sha256(data).hexdigest() == '80336972220ab12c30531bf3c2141dd7f03c4a39d3a342136cd735a6a0e19da1'
+
+    # ---------- routing ----------
+    def request_game_id(self, query):
+        """API/静态资源通常不带 GameId；本地用游戏 iframe 的 Referer 恢复游戏上下文。"""
+        for key in ('GameId', 'gameid', 'gameId'):
+            v = query.get(key)
+            if isinstance(v, list) and v:
+                v = v[0]
+            try:
+                gid = int(v)
+                if sim and gid in sim.GAME_CONFIGS:
+                    return gid
+                if gid in (2001, 2002, 2003, 2102, 2103, 2202, 2203, 2300, 2301):
+                    return gid
+            except Exception:
+                pass
+        ref = self.headers.get('Referer', '')
+        try:
+            rq = urllib.parse.parse_qs(urllib.parse.urlsplit(ref).query)
+            v = (rq.get('GameId') or rq.get('gameid') or [None])[0]
+            gid = int(v)
+            if gid in (2001, 2002, 2003, 2102, 2103, 2202, 2203, 2300, 2301):
+                return gid
+        except Exception:
+            pass
+        try:
+            cookies = self.headers.get('Cookie', '')
+            for part in cookies.split(';'):
+                k, _, v = part.strip().partition('=')
+                if k == 'daxin_game_id':
+                    gid = int(v)
+                    if gid in (2001, 2002, 2003, 2102, 2103, 2202, 2203, 2300, 2301):
+                        return gid
+        except Exception:
+            pass
+        return 2001
+
+
+    def route(self, method):
+        path = urllib.parse.urlsplit(self.path).path
+        path = posixpath.normpath(path)
+        if not path.startswith('/'):
+            path = '/' + path
+        # cookieless session 段 /(S(xxx))/ 剥掉
+        path = re.sub(r'^/\(S\([^)]*\)\)', '', path) or '/'
+        query = urllib.parse.parse_qs(urllib.parse.urlsplit(self.path).query)
+
+        # 测速 ping（原站探活接口，本地假应答）
+        if path.startswith('/static-captcha'):
+            try:
+                payload = open(os.path.join(ROOT, 'captcha.png'), 'rb').read()
+                self.send_response(200)
+                self.send_header('Content-Type', 'image/png')
+                self.send_header('Content-Length', str(len(payload)))
+                self.end_headers()
+                self.wfile.write(payload)
+            except Exception:
+                self.send_error(404)
+            return
+
+        if path.rstrip('/') == '/Url/GetUrlList':
+            host = self.headers.get('Host', '127.0.0.1')
+            self.send_json({'Status': 1, 'Data': {'Urls': [host]}})
+            return
+
+        if path.rstrip('/') == '/Url/NetTestGet':
+            import time as _time
+            client = self.client_address[0] if self.client_address else ''
+            payload = json.dumps({'Status': 1, 'Data': {'ClientIp': client, 'ServerTime': _time.strftime('%Y-%m-%d %H:%M:%S')}}, ensure_ascii=False).encode('utf-8')
+            self.send_response(200)
+            self.send_header('Content-Type', 'text/plain; charset=utf-8')
+            self.send_header('Content-Length', str(len(payload)))
+            self.end_headers()
+            self.wfile.write(payload)
+            return
+
+        if path.startswith('/NetTest'):
+            cb = (query.get('jsonp') or query.get('callback') or [None])[0]
+            if cb and re.match(r'^[A-Za-z0-9_]+$', cb):
+                payload = (cb + '(1);').encode()
+                ctype = 'application/javascript'
+            else:
+                payload = b'ok'
+                ctype = 'text/plain'
+            self.send_response(200)
+            self.send_header('Content-Type', ctype)
+            self.send_header('Content-Length', str(len(payload)))
+            self.end_headers()
+            self.wfile.write(payload)
+            return
+
+        # 游戏跳转（normpath 会去掉尾斜杠，两种都匹配）
+        if path.rstrip('/') == '/Company/RedirectToGame':
+            gid = query.get('GameId', ['2001'])[0]
+            self.send_response(302)
+            self.send_header('Location', '/g/App/Index?GameId=%s' % gid)
+            self.end_headers()
+            return
+
+        if path in ('/App/GetRules', '/App/Rule') and method == 'GET':
+            gid = self.request_game_id(query)
+            rel = '_pages/rules/game%d.html' % gid
+            if os.path.exists(os.path.join(ROOT, rel)):
+                self.send_html(rel)
+            else:
+                self.send_html('_pages/rule.html')
+            return
+
+        if path in PAGE_ROUTES and method == 'GET':
+            self.send_html(PAGE_ROUTES[path])
+            return
+
+        if path == '/App/TestSpeed' and method == 'POST':
+            self.send_html(PAGE_ROUTES['/App/TestSpeed'])
+            return
+
+        if is_api(path):
+            body = b''
+            n = int(self.headers.get('Content-Length', '0') or 0)
+            if n:
+                body = self.rfile.read(n)
+            self.mock_api(path, query, body)
+            return
+
+        # 静态文件：游戏 iframe（Referer 带 /g/）的根路径资源请求改去 /g/ 下查找
+        if method == 'GET':
+            ref = self.headers.get('Referer', '')
+            if '/g/' in ref and re.match(r'^/(Scripts|Htmls|Styles|Images)/', path):
+                gpath = '/g' + path
+                if os.path.exists(os.path.join(ROOT, gpath.lstrip('/'))):
+                    self.path = gpath + ('?' + urllib.parse.urlsplit(self.path).query if urllib.parse.urlsplit(self.path).query else '')
+            serve_rel = path
+            if '/g/' in ref and re.match(r'^/(Scripts|Htmls|Styles|Images)/', path) and os.path.exists(os.path.join(ROOT, ('/g' + path).lstrip('/'))):
+                serve_rel = '/g' + path
+            serve_fp = os.path.join(ROOT, serve_rel.lstrip('/'))
+            if os.path.exists(serve_fp) and self.is_upstream_404_placeholder(serve_fp):
+                self.send_error(404)
+                return
+            super().do_GET()
+            return
+        self.send_error(404)
+
+    def do_GET(self):
+        self.route('GET')
+
+    def do_POST(self):
+        self.route('POST')
+
+
+if __name__ == '__main__':
+    print('mock server on http://0.0.0.0:%d  root=%s' % (PORT, ROOT))
+    ThreadingHTTPServer(('0.0.0.0', PORT), Handler).serve_forever()

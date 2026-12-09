@@ -1,0 +1,139 @@
+<div name="module" id="betlimit" class="setting" use="Setting/other">
+    #include Setting/menu
+    <div class="container">
+        <form autocomplete="off" class="mt5">
+            {{if Level > 0}}
+            <table class="t-1 tc mt10">
+                <thead>
+                    <tr class="bg1">
+                        <td width="30%">可查看天数</td>
+                        <td>设置</td>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td class="name">公司可查看报表天数</td>
+                        <td>
+                            <div class="select-wrap">
+                                {{if Privileges.SystemSettingUpdate}}
+                                <input type="text" class="w50" id="CompanyReportQueryLimitDays" value="{{Data.CompanyReportQueryLimitDays}}" name="CompanyReportQueryLimitDays" required="" />
+                                {{else}}
+                                <span>{{Data.CompanyReportQueryLimitDays}}</span>
+                                {{/if}}
+                            </div>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="name">中间商可查看报表天数</td>
+                        <td>
+                            <div class="select-wrap">
+                                {{if Privileges.SystemSettingUpdate}}
+                                <input type="text" class="w50" id="MiddleReportQueryLimitDays" value="{{Data.MiddleReportQueryLimitDays}}" name="MiddleReportQueryLimitDays" required="" />
+                                {{else}}
+                                <span>{{Data.MiddleReportQueryLimitDays}}</span>
+                                {{/if}}
+                            </div>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <table class="t-1 tc mt10">
+                <thead>
+                    <tr class="bg1">
+                        <td width="30%">帐号过期自动锁定</td>
+                        <td>设置</td>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td class="name">帐号未登入超过多少天锁定</td>
+                        <td>
+                            {{if Privileges.SystemSettingUpdate}}
+                            <select id="MemberLockForNonLoginDays" name="MemberLockForNonLoginDays">
+                                <option value="7" {{if Data.MemberLockForNonLoginDays== 7}} selected{{/if}}>7</option>
+                                <option value="15" {{if Data.MemberLockForNonLoginDays== 15}} selected{{/if}}>15</option>
+                                <option value="30" {{if Data.MemberLockForNonLoginDays== 30}} selected{{/if}}>30</option>
+                            </select>
+                            {{else}}
+                            <span>{{Data.MemberLockForNonLoginDays}}</span>
+                            {{/if}}
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+            {{if Privileges.SystemSettingUpdate}}
+            <div class="tc mt10">
+                <input type="submit" name="btn_submit" class="btn" value="保存">
+            </div>
+            {{/if}}
+            {{/if}}
+            {{if Data.IsUseSafePassword}}
+            <table class="t-1 tc mt10">
+                <thead>
+                    <tr class="bg1">
+                        <td width="30%">安全设置密码</td>
+                        <td>设置</td>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr class="hide">
+                        <td class="name">账户管理安全密码</td>
+                        <td>
+                            <input type="button" class="btn btn-pwd" value="修改" name="1" />
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="name">系统设定安全密码</td>
+                        <td>
+                            <input type="button" class="btn btn-pwd" value="修改" name="0" />
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+            {{/if}}
+        </form>
+    </div>
+</div>
+
+<script type="text/html" id="tpl_pwd">
+    <div class="password m5" name="module" id="password" use="Setting/other">
+        <form autocomplete="off">
+            <input type="hidden" name="Type" value="{{Param.Type}}" />
+            <div class="bd">
+
+                <table class="t-1">
+                    <thead>
+                        <tr class="bg1">
+                            <th colspan="2">修改密码</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td class="tr" width="50%">旧密码</td>
+                            <td>
+                                <input type="password" name="OldPassword" id="old_password" required>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td class="tr">新密码</td>
+                            <td>
+                                <input type="password" name="NewPassword" id="new_pwd" required>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td class="tr">重复密码</td>
+                            <td>
+                                <input type="password" name="ConfirmPassword" id="confirm_password" required equalto="#new_pwd">
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+            <div class="ft tc mt10">
+                <input type="button" id="btn_submit" class="btn" value="确定">
+                <input type="reset" class="btn" value="重置">
+            </div>
+        </form>
+    </div>
+</script>

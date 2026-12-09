@@ -1,0 +1,94 @@
+# 大信三端项目 · 总入口（START HERE）
+
+> 这是全项目唯一的"当前事实源"入口。任何接手的人先读这份，再按文档地图找细节。
+> 整理时间：2026-12-09（方向校准+文档梳理）。
+
+## 一、项目是什么（一句话）
+
+**复制大信平台三端（管理/代理/会员 PC+H5）的前端与接口（100% 对齐），用户接自己的 Go 后端，在合法国家独立上线运营一套自有博彩平台。**
+
+- 仿真引擎 = 过渡替身 + 后端业务蓝本，**不是终点**
+- 用户是**带大信现成业务搬家**的人（管理端 cat66666=公司级），现有代理树/会员/信用余额要整体迁移到新平台
+- 目标：**快、能用、100% 一样**——核心运营链路正确性优先，视觉像素级并行
+
+## 二、运营模式（用户定案，不得推断）
+
+- **纯信誉记账**：不接支付，平台只做余额 +-，资金线下结算
+- **信用模式**：每天开门重置额度；**现金模式**：用完即止不重置
+- **分销机制**：占成/退水/补货/限红照抄大信（真实规则已取证）
+- **开奖**：接官方（开发期本地生成，DrawSource 可插拔），漏了补奖重结算不卡后续期
+- **后置项**（用户拍板）：安全攻防、域名防封、数据备份——先保业务落地
+
+## 三、技术路线（定稿）
+
+- **后端栈：Go + PostgreSQL + Redis**（Gin/GORM/Asynq/WebSocket）
+- **后端蓝图**：`docs/daxin-map/backend-blueprint.md`（可直接照开发，含 DrawSource 抽象、期号 goroutine actor、资金事务、数据迁移方案）
+- 迁移路径：契约文档 → OpenAPI → Gin 骨架 → sim 蓝本翻译 → 三端灰度
+
+## 四、真实站边界（纪律，必须遵守）
+
+| 端 | 权限 |
+|---|---|
+| 管理端 | **严格只读**，禁止任何数据修改 |
+| 代理端 zzkk688888 / 会员端 huiyuan1111 | 授权树下允许完整真实操作（可逆测试写） |
+
+- 真实站取证：**管理端只能有头浏览器+拦截器**（headless/xvfb 被 WAF 403）；低频单会话、抓完登出
+- 凭据只从 `/opt/ops/secrets/daxin.env` 读，不落盘/日志/笔记
+- 详见 `.devin/skills/daxin-accounts/SKILL.md`
+
+## 五、当前状态快照
+
+| 层 | 状态 |
+|---|---|
+| 会员 PC/H5、代理 PC | 两轮仿真做深（下注链路/跨端联动/资金对账/H5），回归 **71/71** |
+| 管理端 | 12 模块真实契约**已取证**（60 字段报表/资金公式/系统设置），**仿真基本空白=最大剩余工程** |
+| 接口契约 | 140 端点骨架 + 86 端点真实证据索引，字段级文档待深化 |
+| Go 后端 | M0骨架/M1账号认证/M2期号开奖✅，19000 会话内运行；下一步 M3 下注结算 |
+| 视觉配对 | H5 完成（120/122）；PC 收尾中（封盘显隐缺陷待修） |
+
+## 六、现在该做什么（执行入口）
+
+**当前工单包：`docs/daxin-map/tickets-round3/`（14 个，含通用纪律，复制即用）**
+
+执行顺序：
+1. **A1 报表资金公式**（真实公式刚取证，先消灭"赔率差=0"错误推断）
+2. **C1 封盘显隐缺陷**（小修大效，全部玩法视觉前置）
+3. **A2-A6 管理端仿真**（最大剩余工程，分批）
+4. B 组契约文档穿插、C 组视觉并行、D 组运营闭环收尾
+
+## 七、文档地图
+
+### 当前有效（以这些为准）
+| 文档 | 内容 |
+|---|---|
+| `README.md`（本文件） | 总入口 |
+| `docs/daxin-map/backend-blueprint.md` | Go 后端蓝图（含数据迁移） |
+| `docs/daxin-map/work-tickets-round3.md` + `tickets-round3/` | **当前执行工单** |
+| `docs/daxin-map/api-contract.{json,md}` | 接口契约骨架（140 端点） |
+| `docs/daxin-map/api-evidence-index.json` | 86 端点真实证据索引 |
+| `capture-evidence/admin-full-20261209/` | 管理端 12 模块真实契约 |
+| `PROJECT-NOTES.md` | 全过程流水账（最新进展在末尾） |
+| `.devin/skills/daxin-accounts/SKILL.md` | 账号/权限/取证纪律 |
+
+### 历史归档（过程产物，口径以当前为准）
+- 第一轮：`work-tickets.md` + `tickets/`（53 工单）、`audit-report-20261209.md`
+- 第二轮：`work-tickets-round2.md` + `tickets-round2/`（24 工单）、`audit-report-round2-20261209.md`
+- 其余专题文档（gap-register/alignment-checklist/visual-*/matrix 等）：过程分析，供查证
+
+## 八、工程速查
+
+- **端口**：管理 18082 / 代理 18083 / 会员 18084（公网 34.85.24.102 同端口）
+- **重启**：改 sim 后重启对应 server；`member` 必须 `PORT=18084` 启动；重启后 `/proc/<pid>/cwd` + `ss -ltnp` 验证
+- **build**：改 build 源后必须重新 build + 跑 `test_build_idempotent`
+- **回归**：`python3 tools/run_full_regression.py`（可加 `--jobs 8` 并行），基线 71/71
+- **测试隔离**：用 `tests/daxin_test_isolation.py` / `tools/local_sim_harness.py`
+- **核心代码**：三端 `server.py` + `shared/sim.py`（业务蓝本 8400 行）+ `shared/game-blueprints/`
+- **Go 后端**：`cd daxin-server && PATH=/usr/local/go/bin:$PATH go test ./...`；M2 冒烟 `python3 tests/test_daxin_server_m2.py`（需 19000 服务已会话内运行）
+
+## 九、源码仓初始化与安全边界
+
+- 私有源码仓：`git@github.com-jiudian:yuy98005/jiudian.git`（本机使用专用 deploy key）。
+- 仓库只提交源代码、测试、工具、webroot、deploy/nginx 与文档；**不提交** `capture-evidence/`、各端原始 `capture/`、`.devin/`、本机密钥、缓存和运行临时文件。
+- 本地 sim RSA 密钥不进入仓库。首次初始化执行：
+  `python3 tools/ensure_local_rsa_key.py`
+- 数据库密码、JWT/桥接密钥、开奖代理凭据只放 `/opt/ops/secrets/` 或环境变量，不能提交。

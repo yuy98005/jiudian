@@ -1,0 +1,81 @@
+﻿<div name="module" id="add_BindOtp" class="BindOtp" use="BindOtp/add_bindotp">
+    <form autocomplete="off">
+        <div style="width:90%;margin: 10px auto 10px auto;">
+            <table class="t-1">
+                <tbody>
+                    <tr>
+                        <td class="t tc" width="30%">
+                            用途
+                        </td>
+                        <td class="ptb10">
+                            <p class="red mb10">通过二次验证(也称为双重身分验证)，您可以为自己的帐号添加额外的安全保障。在完成设置后，您将使用以下对象通过两个步骤登录帐号</p>
+                            <p class="red">
+                                您的密码<br>
+                                您设备上安装的谷歌认证器为您生成的二次验证码
+                                (验证码时效性为3分钟，请于时间内完成)
+                            </p>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="t tc">
+                            步骤
+                        </td>
+                        <td class="ptb10">
+                            <p class="red">1.请先下载谷歌验证器(或其他兼容一次性验证码软件)</p>
+                            <div>
+                                <div class="main-menu inlineblock" style="margin-left: 12px;">
+                                    <a href="javascript:void(0)">安卓</a>
+                                    <div class="sub-menu">
+                                        <div>扫码下载</div>
+                                        <div class="qrcode">
+                                            <img width="200" height="200" src="/Images/qrcode-dl-android.jpeg" />
+                                        </div>
+                                    </div>
+                                </div>
+                                |
+                                <div class="main-menu inlineblock">
+                                    <a href="javascript:void(0)">苹果</a>
+                                    <div class="sub-menu">
+                                        <div class="tl-text">扫码下载</div>
+                                        <div class="qrcode">
+                                            <img width="200" height="200" src="/Images/qrcode-dl-ios.jpeg" />
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <p class="red mt10">2. 然后选择”扫描条形码”</p>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="t tc">
+                            扫描二维码
+                        </td>
+                        <td>
+                            <img id="google2fa-qrcode" class="ptb10" width="140" height="140" src="{{Data.QrCodeUrl}}" />
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="t tc">
+                            密钥
+                        </td>
+                        <td class="ptb10">
+                            <input type="text" name="Google2faKey" id="google2faKey" class="input ml5 not-editable" readonly autocomplete="off" value="{{Data.ManualEntryKey}}">
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="t tc">
+                            输入验证码
+                        </td>
+                        <td class="ptb10">
+                            <input id="GaOtpCode" required name="GaOtpCode" type="text" class="input ml5" tabindex="3" autocomplete="off" maxlength="6">
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+        <div class="mt10 tc mb10">
+            <input type="submit" id="confirm" class="btn" value="确认">
+            <input type="button" id="giveup" class="btn" value="取消">
+        </div>
+    </form>
+</div>

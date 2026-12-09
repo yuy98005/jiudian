@@ -1,0 +1,99 @@
+<div name="module" id="result" use="Result/result" class="result m5">
+
+    <div class="hd">
+        <form autocomplete="off">
+            <table class="t-1">
+                <thead>
+                    <tr class="bg1">
+                        <th colspan="20">开奖结果</th>
+                    </tr>
+                </thead>
+                <thead>
+                    <tr>
+                        <td width="60">
+                            开奖日期
+                        </td>
+                        <td width="120">
+                            <input type="text" name="Date" class="datepicker w120" value="{{Param.Date}}" />
+                        </td>
+                        <td width="30">期数</td>
+                        <td width="120">
+                            <input type="text" name="PeriodNo" class="w120" value="{{Param.PeriodNo}}" />
+                        </td>
+                        <td>
+                            <input type="submit" value="查询" class="btn" />
+                        </td>
+                    </tr>
+                </thead>
+            </table>
+        </form>
+    </div>
+
+    <div class="bd mt10">
+        <table class="t-1 tc">
+            <thead>
+                <tr class="bg1">
+                    <th>期数</th>
+                    <th>赛事时间</th>
+                    <th>号码</th>
+                    <th>总和</th>
+                    <th>大小</th>
+                    <th>单双</th>
+                    <th>尾码</th>
+                    <th colspan="4">1~4龙虎</th>
+                </tr>
+            </thead>
+            <tbody class="hover">
+                #template tpl_list
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<script type="text/html" id="tpl_list">
+    {{if !Data.Details.length}}
+    <tr>
+        <td colspan="15">暂无数据!</td>
+    </tr>
+    {{else}}
+    {{each Data.Details as item i}}
+    <tr>
+        <td>
+            {{item.PeriodNo}}
+        </td>
+        <td>
+            {{item.DrawTime}}
+        </td>
+        {{if item.BigSmall}}
+        <td>
+            {{var arr = []; arr.length = 8}}
+            {{each arr as _item j}}
+            <span class="ball-klsf ball-{{item['Ball' + (j + 1)]}}"></span>
+            {{/each}}
+        </td>
+        <td>{{item.SumValue}}</td>
+        <td class="{{item.BigSmall | game_result_color}}"> {{item.BigSmall}} </td>
+        <td class="{{item.SingleDouble | game_result_color}}"> {{item.SingleDouble}} </td>
+        <td class="{{item.TailBigSmall | game_result_color}}">{{item.TailBigSmall}}</td>
+        {{var arr_dragon = []; arr_dragon.length = 4}}
+        {{each arr_dragon as _item j}}
+            {{var val = item['Code' + (j + 1) + 'DragonTiger']}}
+            <td class="{{val | format_color}}">
+                {{val}}
+            </td>
+        {{/each}}
+        {{else}}
+        <td></td>
+        <td></td>
+        <td></td>
+        <td></td>
+        <td></td>
+        <td></td>
+        <td></td>
+        <td></td>
+        <td></td>
+        {{/if}}
+    </tr>
+    {{/each}}
+    {{/if}}
+</script>

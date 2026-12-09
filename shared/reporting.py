@@ -1,0 +1,240 @@
+# -*- coding: utf-8 -*-
+"""代理 shell 报表动态引擎（C2）。金额全部可复算；无真实非空证据的折扣字段按显式推断实现。"""
+import time
+from decimal import Decimal, ROUND_HALF_UP
+import sim
+
+ROOT_ID = 4327465
+VIRTUAL_MEMBER_ID = 5000001
+VIRTUAL_ACCOUNT = 'huiyuan111'
+
+
+def money2(v):
+    return float(Decimal(str(v or 0)).quantize(Decimal('0.01'), rounding=ROUND_HALF_UP))
+
+
+def resp(data):
+    return {'Status': 1, 'Data': data}
+
+
+def qv(query, *names):
+    for n in names:
+        v = sim._query_value(query, n, None)
+        if v not in (None, ''):
+            return v
+    return ''
+
+
+def qi(query, names, default=0):
+    try:
+        return int(float(qv(query, *names) or default))
+    except Exception:
+        return default
+
+
+def games():
+    return [{'GameId': gid, 'GameName': cfg['GameName'], 'BalanceGroup': 1} for gid, cfg in sorted(sim.GAME_CONFIGS.items())]
+
+
+def selected_games(query):
+    out = []
+    for part in str(qv(query, 'gameIds', 'GameIds') or '').split(','):
+        try:
+            gid = int(part)
+            if gid in sim.GAME_CONFIGS and gid not in out:
+                out.append(gid)
+        except Exception:
+            pass
+    return out or sorted(sim.GAME_CONFIGS)
+
+
+def share_rate():
+    st = sim._state(); fin = st.get('finance') if isinstance(st.get('finance'), dict) else {}
+    for key in ('report_share_rate', 'stat_share_rate'):
+        try:
+            v = float(fin.get(key))
+            if 0 <= v <= 1:
+                return v
+        except Exception:
+            pass
+    return 0.9
+
+
+def discount_rate(row):
+    try:
+        gid = int(row.get('GameId') or sim.GAME_ID); bn = int(row.get('BetNo') or 0)
+    except Exception:
+        return 0.0
+    ms = sim._member_settings_store()
+    mid = str(row.get('MemberId') or VIRTUAL_MEMBER_ID)
+    mt = 0
+    try:
+        mt = int((next((x for x in sim._stat_game_odds(gid) if int(x.get('BetNo') or 0) == bn), {}) or {}).get('MarketTypeId') or 0)
+    except Exception:
+        pass
+    for item in ms.get('hold_money_discount', {}).get(mid, {}).get(str(gid), []):
+        if int(item.get('MarketTypeId') or 0) == mt:
+            try: return float(item.get('DiscountRate') or 0)
+            except Exception: return 0.0
+    return 0.0
+
+
+def bet_rows(query):
+    sim.settle_due_bets()
+    start = str(qv(query, 'start', 'startDate') or '')
+    end = str(qv(query, 'end', 'endDate') or start)
+    period = str(qv(query, 'periodNo') or '0')
+    settle = qi(query, ('settleStatus',), 1)
+    gids = set(selected_games(query))
+    out = []
+    for raw in sim._bets():
+        b = sim._decorate_bet_row(raw)
+        day = str(b.get('BetTime') or '')[:10]
+        try: gid = int(b.get('GameId') or sim.GAME_ID)
+        except Exception: continue
+        if start and day < start: continue
+        if end and day > end: continue
+        if gid not in gids: continue
+        if period not in ('', '0') and str(b.get('PeriodNo') or '') != period: continue
+        if int(b.get('SettleStatus') or 0) != settle: continue
+        out.append(b)
+    out.sort(key=lambda x: (str(x.get('BetTime') or ''), int(x.get('BetId') or 0)), reverse=True)
+    return out
+
+
+def money_parts(row):
+    money = sim._bet_effective_money(row)
+    odds = float(row.get('Odds') or 0)
+    if int(row.get('SettleStatus') or 0) == 1:
+        result = float(row.get('MemberProfitMoney') or 0)
+    else:
+        result = round(money * (odds - 1), 2) if odds else 0.0
+    water_rate = sim._bet_water_rate(row)
+    water = money2(money * water_rate / 100.0)
+    return money, odds, result, water_rate, water, round(result + water, 2)
+
+
+def agg(rows):
+    a = {'BetCount': 0, 'MemberCount': 0, 'BetMoney': 0.0, 'MemberResultMoney': 0.0, 'MemberWaterMoney': 0.0,
+         'MemberProfitMoney': 0.0, 'MemberDiscountMoney': 0.0, 'YourDiscountMoney': 0.0, 'EarnHoldMoney': 0.0}
+    accounts = set()
+    for b in rows:
+        money, odds, result, wr, water, profit = money_parts(b)
+        dr = discount_rate(b); dm = money2(money * dr / 100.0); yd = money2(dm * share_rate())
+        a['BetCount'] += 1; accounts.add(b.get('Account') or VIRTUAL_ACCOUNT)
+        a['BetMoney'] += money; a['MemberResultMoney'] += result; a['MemberWaterMoney'] += water; a['MemberProfitMoney'] += profit
+        a['MemberDiscountMoney'] += dm; a['YourDiscountMoney'] += yd; a['EarnHoldMoney'] += dm - yd
+    a['MemberCount'] = len(accounts)
+    for k in list(a):
+        if k not in ('BetCount', 'MemberCount'):
+            a[k] = sim._round_money(a[k])
+    return a
+
+
+def path_info(query, name):
+    return {'ReportName': name, 'NodeList': [{'IsLink': 0, 'NodeName': 'zzk688', 'NodeId': ROOT_ID, 'NodeLevel': 2,
+            'ReportType': qi(query, ('reportType',), 0), 'ChildType': 0}]}
+
+
+def total_pair(rows, keys):
+    if not rows: return []
+    tot = {k: sim._round_money(sum(float(x.get(k) or 0) for x in rows)) for k in keys}
+    return [dict(tot, **{'_total_kind': 'subtotal'}), dict(tot, **{'_total_kind': 'total'})]
+
+
+def summary(query, discount=False):
+    rows = bet_rows(query); a = agg(rows)
+    data_rows = []
+    if rows:
+        hold = round(a['BetMoney'] * share_rate(), 2); pp = round(-a['MemberResultMoney'] * share_rate(), 2); wd = round(a['MemberWaterMoney'] * share_rate(), 2)
+        row = {'NodeId': VIRTUAL_MEMBER_ID, 'NodeLevel': 11, 'NodeName': VIRTUAL_ACCOUNT, 'ChildId': VIRTUAL_MEMBER_ID,
+               'ChildType': 6, 'ChildAccount': VIRTUAL_ACCOUNT, 'ChildNickname': 'A', 'IsLink': True,
+               'MemberCount': a['MemberCount'], 'BetCount': a['BetCount'], 'BetMoney': a['BetMoney'],
+               'MemberDiscountMoney': a['MemberDiscountMoney'], 'ChildDiscountMoneyTurnOver': a['YourDiscountMoney'],
+               'ChildHoldMoney': hold, 'ChildHoldMoneyTurnOver': hold, 'ChildHoldMoneyTurnOverRate': share_rate() * 100,
+               'ChildProfitMoney': pp, 'ChildProfitMoneyTurnOver': pp, 'ParentHoldMoney': hold,
+               'ParentHoldMoneyRate': share_rate() * 100, 'ParentHoldMoneyTurnOver': hold, 'ParentProfitMoney': pp,
+               'ParentProfitMoneyRate': round(pp * 100.0 / a['BetMoney'], 2) if a['BetMoney'] else 0,
+               'ParentProfitMoneyFix': pp, 'ParentProfitMoneyTurnOver': pp, 'ParentTotalProfitMoney': pp,
+               'ParentCrossHoldMoney': 0, 'ParentCrossHoldProfit': 0, 'ParentCrossHoldRate': 0,
+               'ParentDiffWaterMoney': wd, 'ParentOddsDiffMoney': 0,
+               'MemberProfitMoney': a['MemberProfitMoney'], 'MemberResultMoney': a['MemberResultMoney'], 'MemberWaterMoney': a['MemberWaterMoney'],
+               'ActualHoldRateHoldMoney': hold, 'ActualHoldRateHoldRate': share_rate() * 100, 'ActualHoldRateProfitMoney': pp,
+               'EarnOddsDiffMoney': 0, 'TradingBackendOddsDiffMoney': 0, 'SelfSellAward': 0, 'SelfSellEarnWater': 0,
+               'YourDiscountMoney': a['YourDiscountMoney'], 'EarnHoldMoney': a['EarnHoldMoney']}
+        if discount:
+            row.update({'ChildRateTurnOver': round(a['MemberDiscountMoney'] * 100.0 / a['BetMoney'], 2) if a['BetMoney'] else 0,
+                        'ChildRateTurnOverRate': round(a['MemberDiscountMoney'] * 100.0 / a['BetMoney'], 2) if a['BetMoney'] else 0,
+                        'CompanyDiscountRateTurnOver': round(a['YourDiscountMoney'] * 100.0 / a['MemberDiscountMoney'], 2) if a['MemberDiscountMoney'] else 0})
+        data_rows.append(row)
+    keys = ('BetMoney','MemberDiscountMoney','ChildDiscountMoneyTurnOver','ChildHoldMoney','ChildHoldMoneyTurnOver','ChildProfitMoney','ChildProfitMoneyTurnOver','ParentHoldMoney','ParentHoldMoneyTurnOver','ParentProfitMoney','ParentProfitMoneyTurnOver','ParentTotalProfitMoney','ParentDiffWaterMoney','MemberProfitMoney','MemberResultMoney','MemberWaterMoney','ActualHoldRateHoldMoney','ActualHoldRateProfitMoney','YourDiscountMoney','EarnHoldMoney')
+    data_rows += total_pair(data_rows, keys)
+    return resp({'PathInfo': path_info(query, '退水报表' if discount else '报表'), 'DataList': data_rows,
+                 'ParentLevel': 2, 'ChildLevel': 11, 'NodeLevel': 2, 'PageIndex': 1 if rows else 0,
+                 'PageCount': 1 if rows else 0, 'PageSize': 100, 'RecordCount': len(rows),
+                 'ViewDetail': 1, 'IsAllowOverOdds': 0, 'IsOddsDiff': 1, 'LevelPath': None})
+
+
+def member_summary(query, discount=False):
+    rows = bet_rows(query); by = {}
+    for b in rows: by.setdefault(str(b.get('BetTime') or '')[:10], []).append(b)
+    data = []
+    for day in sorted(by, reverse=True):
+        a = agg(by[day])
+        data.append({'ReportDay': day, 'ChildType': 5, 'BetCount': a['BetCount'], 'BetMoney': a['BetMoney'],
+                     'MemberResultMoney': a['MemberResultMoney'], 'MemberWaterMoney': a['MemberWaterMoney'],
+                     'MemberProfitMoney': a['MemberProfitMoney'], 'MemberDiscountMoney': a['MemberDiscountMoney']})
+    data += total_pair(data, ('BetMoney','MemberResultMoney','MemberWaterMoney','MemberProfitMoney','MemberDiscountMoney'))
+    return resp({'PathInfo': path_info(query, '会员退水汇总' if discount else '会员汇总'), 'DataList': data,
+                 'ChildLevel': 11, 'NodeLevel': 11, 'PageIndex': 1 if rows else 0, 'PageCount': 1 if rows else 0,
+                 'PageSize': 100, 'RecordCount': len(rows)})
+
+
+def detail_row(b):
+    money, odds, result, wr, water, profit = money_parts(b)
+    sh = share_rate(); dr = discount_rate(b); dm = money2(money * dr / 100.0); yd = money2(dm * sh)
+    gid = int(b.get('GameId') or sim.GAME_ID)
+    return {'BetId': int(b.get('BetId') or 0), 'SerialNo': b.get('SerialNo') or b.get('BetId'), 'BetTime': b.get('BetTime'),
+            'PeriodNo': int(b.get('PeriodNo') or 0) if str(b.get('PeriodNo') or '').isdigit() else b.get('PeriodNo'),
+            'GameId': gid, 'GameName': b.get('GameName') or sim.game_config(gid)['GameName'],
+            'BetNo': int(b.get('BetNo') or 0) if str(b.get('BetNo') or '').isdigit() else b.get('BetNo'),
+            'BetNoName': b.get('BetNoName') or b.get('BetNoFullName'), 'BetNoFullName': b.get('BetNoFullName') or b.get('BetNoName'),
+            'CategoryName': (b.get('BetNoFullName') or '').split(' ')[0], 'HandicapId': int(b.get('HandicapId') or 1), 'HandicapName': 'A盘',
+            'BetMoney': sim._round_money(money), 'Odds': odds, 'ReturnWaterRate': wr, 'MemberWaterRate': wr / 100.0,
+            'MemberResultMoney': sim._round_money(result), 'MemberWaterMoney': water, 'MemberProfitMoney': profit,
+            'YourResultResultMoney': round(-result * sh, 2), 'YourResultWaterMoney': money2(water * sh),
+            'ResultStatus': b.get('ResultStatus') or '-', 'SettleStatus': int(b.get('SettleStatus') or 0), 'IsCancel': 1 if b.get('IsCancel') else 0,
+            'BetWay': int(b.get('BetWay') or 0), 'PackageCount': int(b.get('PackageCount') or 0), 'Account': b.get('Account') or VIRTUAL_ACCOUNT,
+            'Parents': [{'Id': 1, 'HoldRate': sh * 100, 'WaterRate': wr, 'Odds': odds}],
+            'MemberDiscountRate': dr, 'MemberDiscountMoney': dm, 'YourDiscountMoney': yd, 'EarnHoldMoney': round(dm - yd, 2)}
+
+
+def detail(query, discount=False):
+    rows = [detail_row(b) for b in bet_rows(query)]
+    page = max(1, qi(query, ('pageindex', 'pageIndex'), 1)); size = max(1, qi(query, ('pagesize', 'pageSize'), 100))
+    start = (page - 1) * size; page_rows = rows[start:start + size]
+    keys = ('BetMoney','MemberResultMoney','MemberWaterMoney','MemberProfitMoney','YourResultResultMoney','YourResultWaterMoney','MemberDiscountMoney','YourDiscountMoney','EarnHoldMoney')
+    if rows:
+        tail_rows = total_pair(rows, keys)
+        for x in tail_rows:
+            x.update({'BetId': 0, 'BetTime': '', 'PeriodNo': '', 'GameName': '', 'BetNoName': '', 'HandicapId': None,
+                      'Parents': [], 'IsCancel': 0, 'ResultStatus': '', 'MemberWaterRate': 0, 'MemberDiscountRate': 0})
+        page_rows += tail_rows
+    sel = selected_games(query); cur = qi(query, ('gameId', 'GameId'), 0)
+    gl = [{'GameId': 0, 'GameName': '全部'}] + [{'GameId': g, 'GameName': sim.GAME_CONFIGS[g]['GameName']} for g in sel]
+    return resp({'PathInfo': path_info(query, '退水明细' if discount else '报表明细'), 'GameList': gl, 'CurrentGameId': cur,
+                 'DataList': page_rows, 'Details': page_rows, 'ChildLevel': 11, 'NodeLevel': 11,
+                 'LevelLow': 2, 'LevelHigh': 2, 'PageIndex': page if rows else 0,
+                 'PageCount': int((len(rows) + size - 1) // size) if rows else 0, 'PageSize': size, 'RecordCount': len(rows)})
+
+
+def limit_days():
+    return resp({'LimitDays': 30, 'Games': games(), 'Last3Months': [], 'IsTradingBackendFieldsVisible': False,
+                 'IsEnabledOddsRecudeFieldsVisible': False, 'IsAllowHoldMoneyDiscountReport': False,
+                 'IsTradingBackendCompany': False, 'EnabledProfitReportStatus': 0})
+
+
+def period_data(query):
+    gid = qi(query, ('gameId', 'GameId'), sim.GAME_ID); day = str(qv(query, 'endDate', 'end') or time.strftime('%Y-%m-%d'))
+    return resp([{'Period': str(x.get('PeriodNo') or ''), 'EventName': str(x.get('PeriodNo') or '')}
+                 for x in sim._bets() if int(x.get('GameId') or 0) == gid and str(x.get('BetTime') or '')[:10] == day])

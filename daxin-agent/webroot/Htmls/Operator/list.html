@@ -1,0 +1,149 @@
+<div class="module m5">
+    <div name="module" id="operator" class="operator" use="Operator/operator.list">
+        <form autocomplete="off">
+            <input type="hidden" name="pageindex" value="1" />
+            <input type="hidden" name="pagesize" value="" />
+            <table class="t-1">
+                <thead>
+                    <tr class="bg1">
+                        <th colspan="20">管理员</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td style="width: 50px;">状态</td>
+                        <td style="width: 150px;">
+                            <label><input type="radio" name="status" value="0" />全部</label>
+                            <label><input type="radio" name="status" value="1" checked="checked" />启用</label>
+                            <label><input type="radio" name="status" value="2" />停用</label>
+                        </td>
+                        <td style="width: 50px;">账号</td>
+                        <td style="width: 90px;">
+                            <input type="text" name="keyword" class="w90" />
+                        </td>
+                        <td>
+                            <input type="submit" value="查询" class="btn mr20" />
+                            {{if Privileges.OperatorUpdate}}
+                            <a href="#!operator.add" class="btn">新增</a>
+                            {{/if}}
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </form>
+        <table class="t-1 mt10">
+            <thead>
+                <tr class="bg1">
+                    <td style="width: 30px;">序号</td>
+                    <td>账号</td>
+                    <td>昵称</td>
+                    <td>管理员组</td>
+                    <td style="width: 30px;">状态</td>
+                    <td style="width: 60px;">已登入？</td>
+                    <td style="width: 70px;">已被封锁？</td>
+                    <td style="width: 120px;">更新时间</td>
+                    {{if Privileges.OperatorUpdate}}
+                    <td>修改</td>
+                    {{if Level == 0 && !IsSubAccount}}
+                    <td>可查看公司</td>
+                    <td style="width: 70px;">可查看位数</td>
+                    {{/if}}
+                    <td style="width: 60px;">启用/停用</td>
+                    <td style="width: 30px;">解锁</td>
+                    {{/if}}
+                    {{if Privileges.OperatorLog}}
+                    <td style="width: 50px;">日志</td>
+                    {{/if}}
+                </tr>
+            </thead>
+            <tbody id="tbody" class="hover">
+                #template tpl_list
+            </tbody>
+        </table>
+
+        <div id="pager" class="mt10 tc"></div>
+    </div>
+</div>
+
+<script type="text/html" id="tpl_list">
+    {{if !Data.Data || Data.Data.length == 0}}
+    <tr>
+        <td colspan="20" class="tc">暂无数据</td>
+    </tr>
+    {{else}}
+    {{each Data.Data as item i}}
+    <tr>
+        <td style="text-align: center;">
+            {{(Data.PageIndex -1) * Data.PageSize + (i+1)}}
+        </td>
+        <td>
+            {{item.Account}}
+        </td>
+        <td>
+            {{item.OperatorName}}
+        </td>
+        <td>
+            {{item.GroupName}}
+        </td>
+        <td style="text-align: center;">
+            {{if item.IsDisabled}}
+            <span class="red">停用</span>
+            {{else}}
+            <span class="green">启用</span>
+            {{/if}}
+        </td>
+        <td style="text-align: center;">
+            {{if item.IsOnline}}
+            <span class="green">在线</span>
+            {{else}}
+            <span class="red">离线</span>
+            {{/if}}
+        </td>
+        <td style="text-align: center;">
+            {{if item.IsLocked}}
+            <span class="red">封锁</span>
+            {{else}}
+            <span class="green">一般</span>
+            {{/if}}
+        </td>
+        <td style="text-align: center;">
+            {{item.UpdatedTime}}
+        </td>
+        {{if Privileges.OperatorUpdate}}
+        <td style="text-align: center;" class="listop">
+            <a href="#!operator.edit?memberid={{item.MemberId}}">修改</a>
+            {{if item.IsBindingIp}}
+            <a href="javascript:;" class="fn-isbindingip" data-memberid="{{item.MemberId}}" data-account="{{item.Account}}">重置IP</a>
+            {{/if}}
+            {{if item.IsBindingOtp}}
+            <a href="javascript:///" class="btn_reset_binding_otp" data-levelname="{{MemberLevel | format_level_name}}" data-account="{{item.Account}}" data-memberid="{{item.MemberId}}">解绑</a>
+            {{/if}}
+            {{if item.IsCustomAccount}}
+            <a href="javascript:;" class="fn-iscustomaccount" data-memberid="{{item.MemberId}}" title="重置自定义账号">重置</a>
+            {{/if}}
+            {{if item.IsCanDelete}}
+            <a href="javascript:;" class="fn-iscandelete" data-memberid="{{item.MemberId}}">刪除</a>
+            {{/if}}
+        </td>
+        {{if Level == 0 && !IsSubAccount}}
+        <td style="max-width: 100px; word-wrap: break-word; text-align: center;">
+            <a href="javascript:///" class="fn-viewcompany" data-memberid="{{item.MemberId}}">{{if !item.ViewCompany}} -{{else}}{{item.ViewCompany}}{{/if}}</a>
+        </td>
+        <td style="text-align: center;">{{item.HideDigits}}</td>
+        {{/if}}
+        <td style="text-align: center;">
+            <a href="javascript:///" class="fn-disabled" data-state="{{item.IsDisabled ? 1 : 0}}" data-memberid="{{item.MemberId}}">{{if !item.IsDisabled}}停用{{else}}启用{{/if}}</a>
+        </td>
+        <td style="text-align: center;">
+            <a href="javascript:///" class="fn-unlock" data-state="{{item.IsLocked ? 1 : 0}}" data-memberid="{{item.MemberId}}">{{if !item.IsLocked}}-{{else}}解锁{{/if}}</a>
+        </td>
+        {{/if}}
+        {{if Privileges.OperatorLog}}
+        <td style="text-align: center;">
+            <a href="#!operator.log?memberid={{item.MemberId}}&account={{item.Account}}&operatorname={{item.OperatorName}}">登入纪录</a>
+        </td>
+        {{/if}}
+    </tr>
+    {{/each}}
+    {{/if}}
+</script>

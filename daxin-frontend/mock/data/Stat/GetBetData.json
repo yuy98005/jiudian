@@ -1,0 +1,401 @@
+{
+ "Data": {
+  "Level": 1,
+  "TodayProfit": -3172,
+  "IsReadOnly": false,
+  "IsOpenSellCompanyFunction": true,
+  "IsAllowSell": false,
+  "HandicapIds": [
+   1,
+   2,
+   3,
+   4,
+   5,
+   6,
+   7,
+   8,
+   9
+  ],
+  "CurrentPeriodNo": 20261206473,
+  "CurrentPeriod": {
+   "PeriodNo": 20261206473,
+   "PeriodStatus": 1,
+   "IsOpened": true,
+   "IsClosed": false,
+   "IsDrawed": false,
+   "IsSettled": false,
+   "DrawNumber": null,
+   "CloseCountDown": 4,
+   "DrawCountDown": 31
+  },
+  "LastDrawPeriodNo": 20261206472,
+  "LastDrawNumbers": [
+   9,
+   10,
+   4,
+   6,
+   1,
+   8,
+   5,
+   7,
+   3,
+   2
+  ],
+  "ProxyList": [
+   {
+    "Key": 2810526,
+    "Value": "bb33bb"
+   },
+   {
+    "Key": 4324837,
+    "Value": "jjkk811"
+   },
+   {
+    "Key": 2439087,
+    "Value": "wt333"
+   },
+   {
+    "Key": 2811718,
+    "Value": "wt333e"
+   },
+   {
+    "Key": 3153697,
+    "Value": "wt333k"
+   },
+   {
+    "Key": 3025179,
+    "Value": "wt555d"
+   },
+   {
+    "Key": 2441000,
+    "Value": "zzk318"
+   },
+   {
+    "Key": 3202126,
+    "Value": "zzk318f"
+   },
+   {
+    "Key": 2704935,
+    "Value": "zzk368a"
+   },
+   {
+    "Key": 2527707,
+    "Value": "zzk411"
+   },
+   {
+    "Key": 2558401,
+    "Value": "zzk411b"
+   },
+   {
+    "Key": 2845320,
+    "Value": "zzk412a"
+   },
+   {
+    "Key": 3138724,
+    "Value": "zzk417c"
+   },
+   {
+    "Key": 2967222,
+    "Value": "zzk418d"
+   },
+   {
+    "Key": 3214425,
+    "Value": "zzk428"
+   },
+   {
+    "Key": 3090656,
+    "Value": "zzk467"
+   },
+   {
+    "Key": 4019015,
+    "Value": "zzk509s"
+   }
+  ],
+  "DoubleDragon": [
+   {
+    "BetNo": 203202,
+    "Name": "第三名 小",
+    "CountNo": 8
+   },
+   {
+    "BetNo": 210302,
+    "Name": "第十名 双",
+    "CountNo": 7
+   },
+   {
+    "BetNo": 203402,
+    "Name": "第三名 虎",
+    "CountNo": 6
+   },
+   {
+    "BetNo": 208301,
+    "Name": "第八名 单",
+    "CountNo": 5
+   },
+   {
+    "BetNo": 200301,
+    "Name": "冠亚和 单",
+    "CountNo": 4
+   },
+   {
+    "BetNo": 210202,
+    "Name": "第十名 小",
+    "CountNo": 4
+   },
+   {
+    "BetNo": 206302,
+    "Name": "第六名 双",
+    "CountNo": 4
+   },
+   {
+    "BetNo": 206201,
+    "Name": "第六名 大",
+    "CountNo": 4
+   },
+   {
+    "BetNo": 201401,
+    "Name": "冠军 龙",
+    "CountNo": 4
+   },
+   {
+    "BetNo": 204302,
+    "Name": "第四名 双",
+    "CountNo": 2
+   },
+   {
+    "BetNo": 202401,
+    "Name": "亚军 龙",
+    "CountNo": 2
+   },
+   {
+    "BetNo": 202201,
+    "Name": "亚军 大",
+    "CountNo": 2
+   },
+   {
+    "BetNo": 207301,
+    "Name": "第七名 单",
+    "CountNo": 2
+   },
+   {
+    "BetNo": 209202,
+    "Name": "第九名 小",
+    "CountNo": 2
+   },
+   {
+    "BetNo": 209301,
+    "Name": "第九名 单",
+    "CountNo": 2
+   },
+   {
+    "BetNo": 201201,
+    "Name": "冠军 大",
+    "CountNo": 2
+   },
+   {
+    "BetNo": 200201,
+    "Name": "冠亚和 大",
+    "CountNo": 2
+   }
+  ],
+  "SellCompanyNames": null,
+  "SumMoney": [
+   6028,
+   1345,
+   41
+  ],
+  "Datas": [
+   {
+    "SerialNumber": 1,
+    "MarketTypeId": 2011,
+    "BetNo": 201101,
+    "BetNoFullName": "冠军 1",
+    "BetCount": 35,
+    "BetMoney": 19044,
+    "RiskMoney": 952,
+    "WaterMoney": -16.18571,
+    "AvgOdds": 9.830018536,
+    "Odds": 9.9135,
+    "MaxLoss": 9360.14365,
+    "DiffMaxLoss": 1.34313,
+    "ProfitMoney": -8407.94365,
+    "PreProfitMoney": -8241.01144,
+    "AllSellMoney": 952,
+    "SellCompanyOdds": [],
+    "SettingValue": 0
+   },
+   {
+    "SerialNumber": 2,
+    "MarketTypeId": 2011,
+    "BetNo": 201102,
+    "BetNoFullName": "冠军 2",
+    "BetCount": 23,
+    "BetMoney": 445,
+    "RiskMoney": 22,
+    "WaterMoney": -0.51438,
+    "AvgOdds": 9.768826067,
+    "Odds": 9.9135,
+    "MaxLoss": 217.35638,
+    "DiffMaxLoss": 0.02428,
+    "ProfitMoney": -195.10638,
+    "PreProfitMoney": 903.09468,
+    "AllSellMoney": 22,
+    "SellCompanyOdds": [],
+    "SettingValue": 0
+   },
+   {
+    "SerialNumber": 3,
+    "MarketTypeId": 2011,
+    "BetNo": 201103,
+    "BetNoFullName": "冠军 3",
+    "BetCount": 26,
+    "BetMoney": 531,
+    "RiskMoney": 26,
+    "WaterMoney": -0.56766,
+    "AvgOdds": 9.786204143,
+    "Odds": 9.9135,
+    "MaxLoss": 259.82372,
+    "DiffMaxLoss": 0.03234,
+    "ProfitMoney": -233.27372,
+    "PreProfitMoney": 860.61928,
+    "AllSellMoney": 26,
+    "SellCompanyOdds": [],
+    "SettingValue": 0
+   },
+   {
+    "SerialNumber": 4,
+    "MarketTypeId": 2011,
+    "BetNo": 201104,
+    "BetNoFullName": "冠军 4",
+    "BetCount": 7,
+    "BetMoney": 190,
+    "RiskMoney": 9,
+    "WaterMoney": -0.14588,
+    "AvgOdds": 9.846465263,
+    "Odds": 9.9135,
+    "MaxLoss": 93.54142,
+    "DiffMaxLoss": 0.01527,
+    "ProfitMoney": -84.04142,
+    "PreProfitMoney": 1026.91865,
+    "AllSellMoney": 9,
+    "SellCompanyOdds": [],
+    "SettingValue": 0
+   },
+   {
+    "SerialNumber": 5,
+    "MarketTypeId": 2011,
+    "BetNo": 201105,
+    "BetNoFullName": "冠军 5",
+    "BetCount": 19,
+    "BetMoney": 471,
+    "RiskMoney": 23,
+    "WaterMoney": -0.49794,
+    "AvgOdds": 9.788566879,
+    "Odds": 9.9135,
+    "MaxLoss": 230.52075,
+    "DiffMaxLoss": 0.0288,
+    "ProfitMoney": -206.97075,
+    "PreProfitMoney": 889.92579,
+    "AllSellMoney": 23,
+    "SellCompanyOdds": [],
+    "SettingValue": 0
+   },
+   {
+    "SerialNumber": 6,
+    "MarketTypeId": 2011,
+    "BetNo": 201106,
+    "BetNoFullName": "冠军 6",
+    "BetCount": 8,
+    "BetMoney": 265,
+    "RiskMoney": 13,
+    "WaterMoney": -0.21214,
+    "AvgOdds": 9.839916226,
+    "Odds": 9.9135,
+    "MaxLoss": 130.37889,
+    "DiffMaxLoss": 0.02164,
+    "ProfitMoney": -117.12889,
+    "PreProfitMoney": 990.07481,
+    "AllSellMoney": 13,
+    "SellCompanyOdds": [],
+    "SettingValue": 0
+   },
+   {
+    "SerialNumber": 7,
+    "MarketTypeId": 2011,
+    "BetNo": 201107,
+    "BetNoFullName": "冠军 7",
+    "BetCount": 21,
+    "BetMoney": 488,
+    "RiskMoney": 24,
+    "WaterMoney": -0.5308,
+    "AvgOdds": 9.782468852,
+    "Odds": 9.9135,
+    "MaxLoss": 238.69224,
+    "DiffMaxLoss": 0.02924,
+    "ProfitMoney": -214.29224,
+    "PreProfitMoney": 881.75386,
+    "AllSellMoney": 24,
+    "SellCompanyOdds": [],
+    "SettingValue": 0
+   },
+   {
+    "SerialNumber": 8,
+    "MarketTypeId": 2011,
+    "BetNo": 201108,
+    "BetNoFullName": "冠军 8",
+    "BetCount": 14,
+    "BetMoney": 526,
+    "RiskMoney": 26,
+    "WaterMoney": -0.36757,
+    "AvgOdds": 9.860235361,
+    "Odds": 9.9135,
+    "MaxLoss": 259.32419,
+    "DiffMaxLoss": 0.04331,
+    "ProfitMoney": -233.02419,
+    "PreProfitMoney": 861.10784,
+    "AllSellMoney": 26,
+    "SellCompanyOdds": [],
+    "SettingValue": 0
+   },
+   {
+    "SerialNumber": 9,
+    "MarketTypeId": 2011,
+    "BetNo": 201109,
+    "BetNoFullName": "冠军 9",
+    "BetCount": 19,
+    "BetMoney": 424,
+    "RiskMoney": 21,
+    "WaterMoney": -0.41739,
+    "AvgOdds": 9.803128302,
+    "Odds": 9.9135,
+    "MaxLoss": 207.82632,
+    "DiffMaxLoss": 0.02688,
+    "ProfitMoney": -186.62632,
+    "PreProfitMoney": 912.62214,
+    "AllSellMoney": 21,
+    "SellCompanyOdds": [],
+    "SettingValue": 0
+   },
+   {
+    "SerialNumber": 10,
+    "MarketTypeId": 2011,
+    "BetNo": 201110,
+    "BetNoFullName": "冠军 10",
+    "BetCount": 19,
+    "BetMoney": 423,
+    "RiskMoney": 21,
+    "WaterMoney": -0.43519,
+    "AvgOdds": 9.794248227,
+    "Odds": 9.9135,
+    "MaxLoss": 207.14835,
+    "DiffMaxLoss": 0.0261,
+    "ProfitMoney": -185.99835,
+    "PreProfitMoney": 913.30089,
+    "AllSellMoney": 21,
+    "SellCompanyOdds": [],
+    "SettingValue": 0
+   }
+  ]
+ },
+ "Status": 1
+}

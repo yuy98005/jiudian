@@ -1,0 +1,26 @@
+{
+ "Status": 1,
+ "Data": {
+  "Account": "operator01",
+  "FirstName": "demo",
+  "LastName": "op",
+  "MemberId": 101,
+  "Telephone": "",
+  "Remark": "",
+  "HideDigits": 0,
+  "Games": [
+   {
+    "GameId": 2001,
+    "GameName": "英国赛车",
+    "IsChecked": true
+   }
+  ],
+  "Groups": [
+   {
+    "GroupId": 1,
+    "GroupName": "默认组",
+    "IsChecked": true
+   }
+  ]
+ }
+}

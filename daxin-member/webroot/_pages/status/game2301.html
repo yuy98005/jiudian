@@ -1,0 +1,70 @@
+
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="X-UA-Compatible" content="ie=edge">
+    <title>888</title>
+    <link id="main_link" rel="stylesheet" href="/g/Styles/default.css?v=260930162220bh0">
+    <script type="text/javascript" src="/g/Scripts/App/Libs/jquery.js?v=260930162452OAO"></script>
+    <script type="text/javascript">
+        var arr_domain = location.hostname.split(".");
+        try{document.domain=arr_domain.slice(-2).join(".");}catch(e){}
+        var SID = "(S(mock))";
+        var VERSION = "260930162220OAO";
+        var Global = {
+            GameType: 4,
+            GameId: 2301,
+            BalanceGroup: 1,
+            Level: 11
+        };
+        if (location.href.indexOf("App/GetLatestDrawResult") === -1) {
+            parent.doc && parent.doc.triggerHandler("pageready", location.href);
+        }
+    </script>
+    <!--[if LTE IE 7]>
+        <script type="text/javascript" src="/g/Scripts/App/Libs/json2.js?v=260930162452OAO"></script>
+    <![endif]-->
+</head>
+<body>
+    
+<div name="module" id="result_view" class="result-view" use="Result/view">
+    <div id="tbody">
+        </div>
+    <script type="text/html" id="tpl_list">
+        {{if Data && Data != 'null'}}
+        <table>
+            <tr>
+                <td width="138">{{Data.GameName}}</td>
+                <td>
+                    <div class="hd">
+                        <i class="ball-k3 ball-{{Data.Ball1}}"></i>
+                        <i class="ball-k3 ball-{{Data.Ball2}}"></i>
+                        <i class="ball-k3 ball-{{Data.Ball3}}"></i>
+                    </div>
+                </td>
+            </tr>
+            <tr>
+                <td>
+                    {{Data.PeriodNo}}期开奖
+                </td>
+                <td>
+                    <div class="state">{{Data.SumValue}}</div>
+                    <div class="state">{{Data.BigSmall}}</div>
+                    <div class="state">{{Data.SingleDouble}}</div>
+                </td>
+            </tr>
+        </table>
+        {{/if}}
+    </script>
+</div>
+
+            <script type="text/javascript" src="/g/Scripts/app.js?v=260930162452OAO"></script>
+
+
+            <script type="text/javascript" src="/g/Scripts/module.js?v=260930162452OAO"></script>
+
+</body>
+</html>

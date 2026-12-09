@@ -1,0 +1,93 @@
+<div class="module m5">
+    <div name="module" id="followlog" class="followlog" use="Followbet/log">
+        <form autocomplete="off">
+            <input type="hidden" name="pageindex" value="1" />
+            <input type="hidden" name="pagesize" value="" />
+            {{if Data}}
+            <input type="hidden" name="FollowBetSettingId" value="{{Data.FollowBetSettingId}}" />
+            {{/if}}
+            <table class="t-1">
+                <thead>
+                    <tr class="bg1">
+                        <th colspan="20">跟投日志</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td width="50">日期</td>
+                        <td width="90">
+                            <input type="text" name="LogDate" id="LogDate" class="w90" />
+                        </td>
+                        <td width="50">游戏</td>
+                        <td width="90">
+                            <select name="GameId">
+                                <option value="0">状态变化</option>
+                                {{each ENABLE_GAMES as lottery}}
+                                {{if lottery.IsEnableFollowBet}}
+                                <option value="{{lottery.GameId}}">{{lottery.GameName}}</option>
+                                {{/if}}
+                                {{/each}}
+                            </select>
+                        </td>
+                        <td>
+                            <input type="submit" value="查询" class="btn mr20" />
+                            <a href="javascript:///" class="btn" onclick="history.back()">返回</a>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </form>
+        <table class="t-1 mt10">
+            <thead>
+                <tr class="bg1">
+                    <td style="width: 50px;">序号</td>
+                    <td>组名</td>
+                    <td>日志类型</td>
+                    <td style="width: 80px;">变动前状态</td>
+                    <td style="width: 80px;">变动后状态</tdstyle="width:>
+                    <td>变动描述</td>
+                    <td style="width: 150px;">创建时间</td>
+                </tr>
+            </thead>
+            <tbody id="tbody" class="hover">
+                #template tpl_list
+            </tbody>
+        </table>
+
+        <div id="pager" class="mt10 tc"></div>
+    </div>
+</div>
+
+<script type="text/html" id="tpl_list">
+    {{if !Data.DataList || Data.DataList.length == 0}}
+    <tr>
+        <td colspan="20" class="tc">暂无数据</td>
+    </tr>
+    {{else}}
+    {{each Data.DataList as item i}}
+    <tr>
+        <td style="text-align: center">
+            {{(Data.PageIndex -1) * Data.PageSize + (i+1)}}
+        </td>
+        <td>
+            {{item.FollowBetName}}
+        </td>
+        <td>
+            {{item.LogType}}
+        </td>
+        <td style="text-align: center">
+            {{item.BeforeStatus}}
+        </td>
+        <td style="text-align: center">
+            {{item.AfterStatus}}
+        </td>
+        <td>
+            {{item.Description}}
+        </td>
+        <td style="text-align: center">
+            {{item.CreatedTime}}
+        </td>
+    </tr>
+    {{/each}}
+    {{/if}}
+</script>

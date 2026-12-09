@@ -1,0 +1,40 @@
+﻿<div name="module" id="submembers_log" use="Account/submembers.log" class="submembers_log m5">
+    <form autocomplete="off">
+        <input type="hidden" name="pageindex" value="1" />
+        <input type="hidden" name="pagesize" value="" />
+        <input type="hidden" name="memberid" value="{{Param.MemberId}}" />
+        <div class="inner">
+            <div class="mt10" style="max-height:600px;overflow-y:auto;">
+                <table class="t-1 tc">
+                    <thead>
+                        <tr class="bg1">
+                            <th>序号</th>
+                            <th>登入时间</th>
+                            <th>IP</th>
+                        </tr>
+                    </thead>
+                    <tbody class="hover" id="tbody">
+                        #template tpl_list2
+                    </tbody>
+                </table>
+                <div id="pager" class="mt10 tc mb10" style="height:30px;"></div>
+            </div>
+        </div>
+    </form>
+</div>
+
+<script type="text/html" id="tpl_list2">
+    {{if !Data.Data.length}}
+    <tr>
+        <td colspan="10" class="tc">暂无数据!</td>
+    </tr>
+    {{else}}
+        {{each Data.Data as item i}}
+        <tr>
+            <td>{{(Data.PageIndex -1) * Data.PageSize + (i+1)}}</td>
+            <td>{{item.LoginTime}}</td>
+            <td>{{item.ClientIp}}</td>
+        </tr>
+        {{/each}}
+    {{/if}}
+</script>
