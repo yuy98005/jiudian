@@ -2222,3 +2222,8 @@ docs/daxin-map/master-gap-list.md（5批次：P0代理会员闭环/P1管理端�
 4. `/Monitor/GetPageInit`+`GetPageRefresh` 2202/2203 缺 `MissData`（遗漏数据）；本地多的 FantanData/RecentDrawResultData 需核对是否真实也有（2300 真实证据有 RecentDrawResultData，可能非多）。
 5. `/Member/GetMemberQuickLimitWater`（agent 2001 有成功证据）。
 6. `/Member/GetBetDateSummary` 带参数复核。
+
+## 2026-12-10 批次3取证遗留：报表数据接口待捕
+- 批次3（agent-reports-data-20261210）查询点击全部失败：frame HTML 在报表子视图渲染完成前保存/查询， shell App/Index 的 textlen 过早达标。修复方向：等待报表表单特征文本（"赛事时间"）出现后再截图+点查询。
+- 仍缺真实成功证据的数据接口：/Report/GetLedgerSummary、GetReportBetDetail、GetReportMemberSummary、/ProfitReport/GetReportBetDetail+GetReportMemberSummary、/FollowBet/GetFollowBetDetail+Log。本地现有实现字段结构未证实。
+- 下一批次脚本要点：query 按钮在报表子视图 DOM 内，需等其渲染后用 frame.locator 直接点 input[value=查询]。
