@@ -15,6 +15,8 @@ try:
 except Exception:
     sim = None
 import urllib.parse
+import time
+import secrets
 from http.server import ThreadingHTTPServer, SimpleHTTPRequestHandler
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'webroot')
@@ -84,11 +86,43 @@ class Handler(SimpleHTTPRequestHandler):
                 f.write('%s\n' % self.path)
         super().send_error(code, message, explain)
 
+
+    def render_entry_dynamic_html(self, rel, data):
+        """入口三页服务端动态上下文。
+
+        原始 capture 证明这些值每次由服务端输出：CSRF/SID/测速 token/clientIP/server time。
+        本地不能用 mock 常量冒充；完整 CSRF 校验和线路发行策略在后续后端化时继续收紧。
+        """
+        try:
+            html = data.decode('utf-8')
+        except Exception:
+            return data
+        client_ip = self.headers.get('X-Real-IP') or (self.client_address[0] if self.client_address else '') or '0.0.0.0'
+        now = time.strftime('%Y-%m-%d %H:%M:%S')
+        now_date, now_time = now.split(' ')
+        if rel in ('_pages/entry.html', '_pages/login.html'):
+            csrf = secrets.token_urlsafe(96)
+            html = html.replace('value="mocktoken"', 'value="%s"' % csrf)
+        if rel == '_pages/login.html':
+            member_id = self.current_member_cookie() if hasattr(self, 'current_member_cookie') else 0
+            if sim:
+                html = html.replace('(S(mock))', sim.h5_session_id(member_id, 0))
+        if rel == '_pages/testspeed.html':
+            speed_token = secrets.token_hex(48).upper()
+            html = re.sub(r'var token = "[^"]*";', 'var token = "%s";' % speed_token, html, count=1)
+            html = re.sub(r'var clientIP = "[^"]*";', 'var clientIP = "%s";' % client_ip, html, count=1)
+            html = re.sub(r'var SERVER_TIME = "[^"]*";', 'var SERVER_TIME = "%s";' % now, html, count=1)
+            html = re.sub(r'(<div class="col-1 tr"><span>)[0-9.]+(</span></div>\s*<div class="col-2 tc"><span> \| </span>)', r'\g<1>%s\g<2>' % client_ip, html, count=1)
+            html = re.sub(r'(<div class="col-1 tr"><span>)\d{4}-\d{2}-\d{2}(</span></div>)', r'\g<1>%s\g<2>' % now_date, html, count=1)
+            html = re.sub(r'(<div class="col-3 tl"><span>)\d{2}:\d{2}:\d{2}(</span></div>)', r'\g<1>%s\g<2>' % now_time, html, count=1)
+        return html.encode('utf-8')
+
     def send_html(self, rel):
         fp = os.path.join(ROOT, rel)
         if not os.path.exists(fp):
             self.send_error(404); return
         data = open(fp, 'rb').read()
+        data = self.render_entry_dynamic_html(rel, data)
         if rel == '_pages/index.html' and sim:
             try:
                 html = data.decode('utf-8')

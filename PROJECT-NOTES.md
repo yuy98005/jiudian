@@ -2049,3 +2049,9 @@ docs/daxin-map/master-gap-list.md（5批次：P0代理会员闭环/P1管理端�
 - 2202 浏览器会话提交任选二 `431000`：`ChildItem=01,02,03`，3 组，每组 2 元，Go 正确按 `2×3=6` 扣款，BetId `50`，落库 `unit_count=3/combination_items=["1,2","1,3","2,3"]`。
 - 首次结算暴露 P0 bug：连码仍落入普通快乐彩球位规则，`posGroup=30` 导致 `index out of range`，settlement worker panic 并使 Go 进程退出。已修复：连码普通 outcome 返回占位 Lose，实际由 `ChildItems` 命中数结算；同时给 settlement worker 增加 panic recover，避免单笔异常注单拖垮整个服务。新增 `TestCombinationMarketDoesNotUseBallPositionRule`。
 - 修复后重启，期 `20261209456` official 号码 `09,16,11,20,13,10,04,05` 不含 1/2/3，注单正确结算为输：退水 `0.05` 入账，余额 `994.01→994.06`。本次真实开奖未命中任何组合，因此“部分组合中奖派彩”仍以 Go 单元/集成测试为证据，未冒充浏览器实测。
+
+## 2026-12-09 入口链路对齐第一刀
+
+- 会员/代理入口、测速、PC登录页不再输出静态 `mocktoken`、`(S(mock))`、`MOCKTESTSPEEDTOKEN`、`clientIP=0.0.0.0` 和固定服务器时间；改为服务端每次动态渲染 CSRF 形状 token、cookieless SID、96位测速 token、客户端 IP 和当前服务器时间。
+- 新增 `tests/test_entry_dynamic_context.py`，分别临时启动 member/agent server 做真实 HTTP 回归；现有 `test_member_entry_pages.py`、`test_testspeed_local_lines.py` 保持通过。
+- 边界：这只是动态上下文对齐第一刀；完整 CSRF 校验、真实安全码验证、线路发行/测速策略、验证码风控仍未完成，不能宣称入口链路已 100%。
