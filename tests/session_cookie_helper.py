@@ -8,4 +8,5 @@ import entry_security, sim
 def session_cookie(end):
     acct = 'huiyuan1111' if end == 'member' else 'zzkk688888'
     row = sim._agent_account_by_login(acct)
-    return 'daxin_agent_memberid=' + str(entry_security.issue_member_session(row['MemberId']))
+    sid = sim.session_create(row['MemberId'])
+    return 'daxin_agent_memberid=' + str(entry_security.issue_member_session(row['MemberId'], sid))

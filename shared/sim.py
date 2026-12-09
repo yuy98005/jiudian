@@ -3251,6 +3251,8 @@ def api_agent_change_password(body, query=None):
     row['PasswordHash'] = _hash_local_password(newpwd)
     row['UpdatedTime'] = time.strftime('%Y-%m-%d %H:%M:%S')
     _agent_account_replace(row)
+    session_revoke_member(int(row.get('MemberId') or 0), u'修改密码',
+                          except_sid=_query_value(query or {}, '_local_sessionid', ''))
     return {'Status': 1, 'Data': None}
 
 
@@ -3571,7 +3573,12 @@ def api_system_notice_logs(query):
 def api_agent_logout(query, body=None):
     mid = _audit_int_query(query or {}, '_local_memberid')
     _close_login_log(mid)
-    # 本地三端共用壳：空 Data 让前端按默认登录页跳转；日志闭环是本接口的业务效果。
+    # 真登出：撤销服务端会话（旧 cookie 立即失效）+ IsOnline 回 false。
+    session_revoke(_query_value(query or {}, '_local_sessionid', ''))
+    row = _agent_account_find(mid)
+    if row is not None and row.get('IsOnline'):
+        row['IsOnline'] = False
+        _agent_account_replace(row)
     return {'Status': 1, 'Data': ''}
 
 
@@ -6485,6 +6492,86 @@ def is_public_request(path):
     if '.' in base:
         return True
     return False
+
+
+def _session_store_rows(st):
+    rows = st.get('member_sessions')
+    return rows if isinstance(rows, dict) else {}
+
+
+def session_create(member_id):
+    """登录成功建立服务端会话。单会话语义：同账号旧会话以“重复登录”撤销
+    （真实证据：重复登录时前一条登录日志以该原因闭合）。"""
+    import secrets as _sec
+    try:
+        mid = int(member_id or 0)
+    except Exception:
+        mid = 0
+    if not mid:
+        return ''
+    st = _state()
+    rows = dict(_session_store_rows(st))
+    for k, v in rows.items():
+        if int(v.get('MemberId') or 0) == mid and not v.get('Revoked'):
+            v['Revoked'] = True
+            v['RevokeReason'] = u'重复登录'
+    sid = _sec.token_hex(16)
+    rows[sid] = {'MemberId': mid, 'Created': _audit_now(), 'Revoked': False, 'RevokeReason': ''}
+    st['member_sessions'] = rows
+    _save_json(STATE_FILE, st)
+    return sid
+
+
+def session_revoke(session_id, reason=u'手动退出'):
+    sid = str(session_id or '')
+    if not sid:
+        return False
+    st = _state()
+    rows = dict(_session_store_rows(st))
+    row = rows.get(sid)
+    if not row or row.get('Revoked'):
+        return False
+    row['Revoked'] = True
+    row['RevokeReason'] = reason
+    st['member_sessions'] = rows
+    _save_json(STATE_FILE, st)
+    return True
+
+
+def session_revoke_member(member_id, reason, except_sid=None):
+    """撤销某账号全部活动会话（改密/强制下线用）。"""
+    try:
+        mid = int(member_id or 0)
+    except Exception:
+        mid = 0
+    st = _state()
+    rows = dict(_session_store_rows(st))
+    n = 0
+    for k, v in rows.items():
+        if except_sid and k == str(except_sid):
+            continue
+        if int(v.get('MemberId') or 0) == mid and not v.get('Revoked'):
+            v['Revoked'] = True
+            v['RevokeReason'] = reason
+            n += 1
+    if n:
+        st['member_sessions'] = rows
+        _save_json(STATE_FILE, st)
+    return n
+
+
+def session_active(session_id, member_id):
+    sid = str(session_id or '')
+    if not sid:
+        return False
+    rows = _session_store_rows(_state())
+    row = rows.get(sid)
+    if not row or row.get('Revoked'):
+        return False
+    try:
+        return int(row.get('MemberId') or 0) == int(member_id or 0)
+    except Exception:
+        return False
 
 
 def session_account_row(member_id, end):

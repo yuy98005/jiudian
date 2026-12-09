@@ -10,7 +10,7 @@ import subprocess
 import unittest
 import sys, os
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "shared"))
-import entry_security
+import entry_security, sim
 
 GAMES = [2001, 2002, 2003, 2102, 2103, 2202, 2203, 2300, 2301]
 
@@ -19,7 +19,7 @@ def fetch_index(game_id):
     cmd = [
         'curl', '-sS', '--max-time', '8',
         '-H', 'Host: %d.hq888888.cc' % game_id,
-        '-H', 'Cookie: daxin_agent_memberid=' + entry_security.issue_member_session(4327489),
+        '-H', 'Cookie: daxin_agent_memberid=' + entry_security.issue_member_session(4327489, sim.session_create(4327489)),
         '-A', 'Mozilla/5.0',
         'http://127.0.0.1/H5/App/Index',
     ]

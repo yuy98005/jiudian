@@ -2139,3 +2139,19 @@ docs/daxin-map/master-gap-list.md（5批次：P0代理会员闭环/P1管理端�
 - 两端 server.py 在 cookieless 剥离后统一守卫：无有效会话访问页面 302 到登录页（H5 跳 `/H5/Member/Login`），API 302 到 `/`（真实站无会话 API 返回入口安全码页 HTML 的近似语义）。
 - `tests/test_auth_guard.py` 6/6：无会话跳登录、有效会话放行、跨端 cookie 拒绝、禁用后旧 cookie 失效、公开路径放行、伪造 cookie 拒绝、API 无会话跳入口。
 - 注意：`/App/GetLatestDrawResult` 属页面片段，无会话跳登录页属正确语义。
+
+## 2026-12-10 真登出 + 服务端会话撤销（P0 登录态审计第 2/4 条）
+
+### 问题
+- 登出只写日志返回 Status=1：不清 cookie、不撤会话、旧 cookie/SID 照用、IsOnline 不回 false。
+- 签名 cookie 无状态：改密/禁用/强制下线后旧 cookie 仍有效（禁用/锁定已由守卫逐请求拦截，改密不行）。
+
+### 修复
+- 服务端会话记录 `member_sessions`：登录成功 `session_create` 签发 sid 嵌入 cookie（`mid.expiry.sid.sig`）。
+- 单会话语义：同账号重复登录撤销旧会话（真实证据“重复登录”闭合旧日志支持该口径）。
+- 登出：`session_revoke` + `IsOnline=False` + 响应下发过期 cookie 清除浏览器侧。
+- 守卫升级：除签名/过期/账号状态外，必须 `session_active`（存在且未撤销）。
+- 改密：`api_agent_change_password` 撤销该账号其他会话（保留当前会话，无真实反证前按主流语义）。
+- 旧格式无 sid cookie 全部失效需重登。
+- `tests/test_logout_revocation.py` 2/2（真实 RSA 登录流程）：登出撤销+清 cookie+IsOnline false+旧 cookie 302；重复登录踢旧会话。
+- 注意：单会话意味着测试 helper 建会话会踢掉同账号 live 登录——与真实站一致。

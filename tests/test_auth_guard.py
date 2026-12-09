@@ -4,6 +4,7 @@
 import os, subprocess, time, unittest, urllib.request, urllib.error, sys
 ROOT = '/opt/workspaces/other-project'
 sys.path.insert(0, os.path.join(ROOT, 'shared'))
+import daxin_test_isolation  # noqa: F401
 import entry_security, sim
 
 
@@ -39,8 +40,8 @@ class AuthGuardTest(unittest.TestCase):
         mrow = sim._agent_account_by_login('huiyuan1111')
         arow = sim._agent_account_by_login('zzkk688888')
         cls.mid = mrow['MemberId']
-        cls.mcookie = entry_security.issue_member_session(cls.mid)
-        cls.acookie = entry_security.issue_member_session(arow['MemberId'])
+        cls.mcookie = entry_security.issue_member_session(cls.mid, sim.session_create(cls.mid))
+        cls.acookie = entry_security.issue_member_session(arow['MemberId'], sim.session_create(arow['MemberId']))
 
     @classmethod
     def tearDownClass(cls):

@@ -79,26 +79,33 @@ def _session_secret():
     return open(_SESSION_SECRET_FILE).read().strip().encode()
 
 
-def issue_member_session(member_id, now=None):
+def issue_member_session(member_id, session_id='', now=None):
+    """签发会话 cookie：memberid.expiry.sessionid.signature。
+    sessionid 绑定服务端会话记录，登出/改密/重复登录可撤销。"""
     now = int(time.time() if now is None else now)
     expiry = now + _SESSION_TTL
-    payload = '%s.%s' % (int(member_id), expiry)
+    payload = '%s.%s.%s' % (int(member_id), expiry, str(session_id or ''))
     sig = hmac.new(_session_secret(), payload.encode(), hashlib.sha256).hexdigest()
     return payload + '.' + sig
 
 
-def validate_member_session(value, now=None):
+def parse_member_session(value, now=None):
+    """校验签名与过期，返回 (member_id, session_id)；无效返回 (0, '')。"""
     try:
-        mid, expiry, sig = str(value or '').split('.', 2)
-        payload = '%s.%s' % (mid, expiry)
+        mid, expiry, sid, sig = str(value or '').split('.', 3)
+        payload = '%s.%s.%s' % (mid, expiry, sid)
         good = hmac.new(_session_secret(), payload.encode(), hashlib.sha256).hexdigest()
         if not hmac.compare_digest(sig, good):
-            return 0
+            return 0, ''
         if int(expiry) <= int(time.time() if now is None else now):
-            return 0
-        return int(mid)
+            return 0, ''
+        return int(mid), sid
     except Exception:
-        return 0
+        return 0, ''
+
+
+def validate_member_session(value, now=None):
+    return parse_member_session(value, now=now)[0]
 
 
 def _split_hosts(val):

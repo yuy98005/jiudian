@@ -253,14 +253,17 @@ class Handler(SimpleHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(data)
 
-    def send_json(self, obj, member_cookie=None):
+    def send_json(self, obj, member_cookie=None, clear_session=False):
         data = json.dumps(obj, ensure_ascii=False).encode('utf-8')
         self.send_response(200)
         self.send_header('Content-Type', 'application/json; charset=utf-8')
         self.send_header('Content-Length', str(len(data)))
         self.send_header('Cache-Control', 'no-store')
-        if member_cookie:
-            signed_member = entry_security.issue_member_session(member_cookie)
+        if clear_session:
+            self.send_header('Set-Cookie', 'daxin_agent_memberid=; Path=/; Expires=Thu, 01 Jan 1970 00:00:00 GMT; HttpOnly')
+        elif member_cookie:
+            sid = sim.session_create(member_cookie) if sim else ''
+            signed_member = entry_security.issue_member_session(member_cookie, sid)
             self.send_header('Set-Cookie', 'daxin_agent_memberid=%s; Path=/; SameSite=Lax; HttpOnly' % signed_member)
         self.end_headers()
         self.wfile.write(data)
@@ -277,6 +280,18 @@ class Handler(SimpleHTTPRequestHandler):
         except Exception:
             pass
         return 0
+
+    def current_session_id(self):
+        try:
+            cookies = self.headers.get('Cookie', '')
+            for part in cookies.split(';'):
+                k, _, v = part.strip().partition('=')
+                if k == 'daxin_agent_memberid':
+                    return entry_security.parse_member_session(v)[1]
+        except Exception:
+            pass
+        return ''
+
 
     def mock_api(self, path, query, body):
         # 先恢复游戏上下文；动态引擎和静态 typeN mock 都必须使用同一个 GameId。
@@ -296,12 +311,16 @@ class Handler(SimpleHTTPRequestHandler):
                 mid_cookie = self.current_member_cookie()
                 if mid_cookie:
                     sim_query['_local_memberid'] = [str(mid_cookie)]
+                sid_cookie = self.current_session_id()
+                if sid_cookie:
+                    sim_query['_local_sessionid'] = [sid_cookie]
                 r = sim.handle(path, sim_query, parsed, raw, game_id=gid, end='agent')
                 if r is not None:
                     member_cookie = None
                     if isinstance(r, dict) and '_local_memberid' in r:
                         member_cookie = str(r.pop('_local_memberid') or '')
-                    self.send_json(r, member_cookie=member_cookie)
+                    is_logout = path.rstrip('/').lower().endswith('/member/logout')
+                    self.send_json(r, member_cookie=member_cookie, clear_session=is_logout)
                     return
             except Exception:
                 pass
@@ -377,7 +396,7 @@ class Handler(SimpleHTTPRequestHandler):
         # cookieless session 段 /(S(xxx))/ 剥掉
         path = re.sub(r'^/\(S\([^)]*\)\)', '', path) or '/'
         # 登录守卫：无有效会话访问受保护页面跳登录页，API 跳回入口页
-        if sim and not sim.is_public_request(path) and sim.session_account_row(self.current_member_cookie(), 'agent') is None:
+        if sim and not sim.is_public_request(path) and (not sim.session_active(self.current_session_id(), self.current_member_cookie()) or sim.session_account_row(self.current_member_cookie(), 'agent') is None):
             self.send_response(302)
             if path in PAGE_PATHS and method == 'GET':
                 self.send_header('Location', '/Member/Login')
