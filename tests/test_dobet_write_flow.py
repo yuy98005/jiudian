@@ -20,6 +20,8 @@ class DoBetWriteFlowTest(unittest.TestCase):
             with open(fp, 'rb') as f:
                 self._files[fp] = f.read()
         self._orig_period_info = sim.period_info
+        self._orig_business_open = sim.is_business_open
+        sim.is_business_open = lambda ts=None: True
         info = dict(sim.period_info())
         info.update({'is_closed': False, 'close_cd': 100, 'draw_cd': 130})
         self.fake_info = info
@@ -32,6 +34,7 @@ class DoBetWriteFlowTest(unittest.TestCase):
 
     def tearDown(self):
         sim.period_info = self._orig_period_info
+        sim.is_business_open = self._orig_business_open
         for fp, data in self._files.items():
             tmp = fp + '.restoretmp'
             with open(tmp, 'wb') as f:

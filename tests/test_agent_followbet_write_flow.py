@@ -31,12 +31,15 @@ class AgentFollowBetWriteFlowTest(unittest.TestCase):
             with open(fp, 'rb') as f:
                 self._files[fp] = f.read()
         self._orig_period_info = sim.period_info
+        self._orig_business_open = sim.is_business_open
+        sim.is_business_open = lambda ts=None: True
         st = {'open': True, 'paused': False, 'balance': 1000.0, 'credit': 1000.0, 'adjust': {}}
         sim._save_json(sim.STATE_FILE, st)
         sim._save_json(sim.BETS_FILE, [])
 
     def tearDown(self):
         sim.period_info = self._orig_period_info
+        sim.is_business_open = self._orig_business_open
         for fp, data in self._files.items():
             tmp = fp + '.restoretmp'
             with open(tmp, 'wb') as f:

@@ -20,6 +20,8 @@ class Member11ChainTest(unittest.TestCase):
         for fp in (sim.STATE_FILE,sim.BETS_FILE):
             self.files[fp]=open(fp,'rb').read()
         self.orig_period=sim.period_info
+        self.orig_biz=sim.is_business_open
+        sim.is_business_open = lambda ts=None: True
         info=dict(sim.period_info()); info.update({'is_closed':False,'close_cd':100,'draw_cd':130})
         self.fake_info=info; sim.period_info=lambda ts=None,game_id=None:self.fake_info
         sim._save_json(sim.STATE_FILE,{'open':True,'paused':False,'balance':1000.0,'credit':1000.0,'adjust':{}})
@@ -27,6 +29,7 @@ class Member11ChainTest(unittest.TestCase):
 
     def tearDown(self):
         sim.period_info=self.orig_period
+        sim.is_business_open=self.orig_biz
         for fp,data in self.files.items():
             tmp=fp+'.restoretmp'
             open(tmp,'wb').write(data); os.replace(tmp,fp)

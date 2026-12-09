@@ -21,6 +21,8 @@ class MonitorLinkageTest(unittest.TestCase):
             with open(fp, 'rb') as f:
                 self._files[fp] = f.read()
         self._orig_period_info = sim.period_info
+        self._orig_biz = sim.is_business_open
+        sim.is_business_open = lambda ts=None: True
         real_info = sim.period_info()
         self.fake_info = dict(real_info)
         self.fake_info.update({
@@ -37,6 +39,7 @@ class MonitorLinkageTest(unittest.TestCase):
 
     def tearDown(self):
         sim.period_info = self._orig_period_info
+        sim.is_business_open = self._orig_biz
         for fp, data in self._files.items():
             tmp = fp + '.restoretmp'
             with open(tmp, 'wb') as f:

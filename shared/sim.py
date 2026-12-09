@@ -6517,7 +6517,7 @@ def session_create(member_id):
             v['RevokeReason'] = u'重复登录'
     sid = _sec.token_hex(16)
     rows[sid] = {'MemberId': mid, 'Created': _audit_now(), 'Revoked': False, 'RevokeReason': '',
-                 'UrlSids': {'0': _sec.token_hex(12)}}
+                 'UrlSids': {'0': _sec.token_hex(12)}, 'H5Token': _sec.token_hex(112).upper()}
     st['member_sessions'] = rows
     _save_json(STATE_FILE, st)
     return sid
@@ -7491,6 +7491,13 @@ def h5_session_id(member_id, game_id=None):
 
 
 def h5_session_token(member_id):
+    """H5 Global.TOKEN：会话绑定随机值（224 位大写 hex），随登出/重复登录失效。
+    无会话（登录前）回退确定性形状，避免泄露会员身份的可预测 token。"""
+    found = _active_session_for_member(member_id)
+    if found:
+        token = str((found[1] or {}).get('H5Token') or '')
+        if token:
+            return token
     seed = hashlib.sha256(('daxin-h5-token:%s' % (member_id or 0)).encode('utf-8')).hexdigest().upper()
     return (seed * 4)[:224]
 

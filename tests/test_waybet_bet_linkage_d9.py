@@ -33,6 +33,8 @@ class WaybetBetLinkageD9Test(unittest.TestCase):
             with open(fp, 'rb') as fh:
                 self.files[fp] = fh.read()
         self.orig_period_info = sim.period_info
+        self.orig_biz = sim.is_business_open
+        sim.is_business_open = lambda ts=None: True
         self.period = '20200101001'
         info = dict(sim.period_info())
         info.update({'period_no': self.period, 'prev_no': '20200101000', 'is_closed': False, 'close_cd': 100, 'draw_cd': 130})
@@ -45,6 +47,7 @@ class WaybetBetLinkageD9Test(unittest.TestCase):
 
     def tearDown(self):
         sim.period_info = self.orig_period_info
+        sim.is_business_open = self.orig_biz
         for fp, data in self.files.items():
             tmp = fp + '.restoretmp'
             with open(tmp, 'wb') as fh:

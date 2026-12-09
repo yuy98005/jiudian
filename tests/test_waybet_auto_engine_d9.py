@@ -37,6 +37,8 @@ class WaybetAutoEngineD9Test(unittest.TestCase):
             with open(fp, 'rb') as fh:
                 self.files[fp] = fh.read()
         self.orig_period_info = sim.period_info
+        self.orig_biz = sim.is_business_open
+        sim.is_business_open = lambda ts=None: True
         self.orig_draw_numbers = sim.draw_numbers
         self.orig_period_no_to_ts = sim.period_no_to_ts
         self.period_index = 10
@@ -66,6 +68,7 @@ class WaybetAutoEngineD9Test(unittest.TestCase):
 
     def tearDown(self):
         sim.period_info = self.orig_period_info
+        sim.is_business_open = self.orig_biz
         sim.draw_numbers = self.orig_draw_numbers
         sim.period_no_to_ts = self.orig_period_no_to_ts
         for fp, data in self.files.items():

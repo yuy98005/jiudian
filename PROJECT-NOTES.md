@@ -2167,3 +2167,9 @@ docs/daxin-map/master-gap-list.md（5批次：P0代理会员闭环/P1管理端�
 - 服务端提取 URL SID 作认证回退：有效 cookie 优先，否则活动 URL SID 即可认证（cookieless 本意）；伪造 SID 无效。
 - 登出/重复登录撤销会话 → 全部 URL SID 同时失效。
 - `tests/test_url_sid_binding.py` 3/3：跨会话随机更换、每游戏独立且稳定、纯 URL SID 认证通过、伪造 302、登出后失效。
+
+## 2026-12-10 H5 TOKEN 绑会话（P1 登录态第 5 条）+ 营业时间测试固化
+
+- `Global.TOKEN` 从 `sha256(member_id)` 确定性重复拼接改为会话绑定随机值（224 位大写 hex，`secrets.token_hex(112)`），存于会话记录，跨会话随机更换、登出/重复登录失效；无会话回退确定性形状（仅登录前装饰）。`tests/test_h5_token_binding.py` 3/3。至此登录态审计 P0×4+P1 全部闭合。
+- **营业时间测试污染修复**：`is_business_open`（09:00~次日04:00）在凌晨关闭窗口让 `test_dobet_write_flow`/`test_agent_followbet_write_flow`/`test_f2_finance_chain`/`test_member11_chain` 全部盘口 IsPaused=1 误判。4 个测试在 setUp 固定 `is_business_open=True`（营业时间语义本身由专门测试覆盖），tearDown 恢复。
+- **代理端 CSS 逐字节核对结论（无需修）**：真实证据覆盖 9 游戏——type1 `f29785afe5`(16014B)/type2 `504accc507`(18276B)/type3 `8b02dffc25`(16386B)/type4 `8bcd4ec1ba`(16190B)，与本地 `daxin-agent/webroot/game-assets/type*/Styles/default.css` 完全一致。H5 污染是会员端独有问题；代理端与会员端 CSS 本就不同尺寸，属正常。
