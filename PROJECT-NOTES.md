@@ -2056,6 +2056,18 @@ docs/daxin-map/master-gap-list.md（5批次：P0代理会员闭环/P1管理端�
 - 新增 `tests/test_entry_dynamic_context.py`，分别临时启动 member/agent server 做真实 HTTP 回归；现有 `test_member_entry_pages.py`、`test_testspeed_local_lines.py` 保持通过。
 - 边界：这只是动态上下文对齐第一刀；完整 CSRF 校验、真实安全码验证、线路发行/测速策略、验证码风控仍未完成，不能宣称入口链路已 100%。
 
+## 2026-12-10 批次6取证：盈亏统计真实端点定论
+
+**重要纠正**：代理端顶部导航"盈亏统计"的真实数据端点是 `/Stat/GetBetData`（带 marketTypeIds/link 参数），**不是** shell JS 里的 `/ProfitReport/GetInit` 族——后者是未接线的死路由（点击后网络里根本没有 ProfitReport 请求）。批次6全量网络录制实证。
+
+比对结论（66 条全量记录）：
+- `/Stat/GetBetData` 15 个顶层 key 与本地完全一致；`ProxyList=null`/`Level=2`/`IsReadOnly=false`/`SellCompanyNames=null`/`HandicapIds=[1-9]` 全部印证本地修复
+- `/Games/GetHoldMoney` 17 游戏映射、`/App/GetStatus`、`/Notice/GetUpdateData` 再次字节级印证
+- `/Report/GetReportSummary` 查询链路复验成功
+- `/Games/GetOddsChanged` 真实为空数组（本地走 mock，注意核对 mock 内容）
+
+跟投页未触发额外数据接口（GetFollowBetList 已在批次2取证，空态 Details:[]）。
+
 ## 2026-12-10 Go 后端公网硬化（已完成）
 
 公网 daxin-srv（api.hq888888.cc）原运行配置存在三个严重漏洞，已全部修复：
