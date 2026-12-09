@@ -2063,3 +2063,9 @@ docs/daxin-map/master-gap-list.md（5批次：P0代理会员闭环/P1管理端�
 - CSRF token 服务端记录并有 10 分钟生命周期；有效期内可重复使用，未误做一次性 token。
 - 会员入口表单 `target` 修正为真实 capture 的 `_blank`。
 - 新增 `tests/test_entry_security_flow.py`；会员/代理正确、错误、缺失、伪造、重复使用矩阵通过。
+
+## 2026-12-10 测速脚本本地化污染修正
+
+- 发现并修复一个高优先级对齐污染：本地 `TestSpeedAI.js` 曾被加入 `local_item` 逻辑，把真实线路测速/登录跳转换算到 `location.host`；这有利于本地演示，但与真实 capture 字节不一致，也不是 100% 对齐。
+- 已用真实 capture 原字节恢复会员/代理/管理端 `e/Scripts/TestSpeedAI.js`（sha256=`aa36eafda7d872199e27284783ad18a2408ba12adb4cbcfdeeae827a05bf197f`）。
+- `tests/test_testspeed_local_lines.py` 改为防止再次把本地 rewrite 混入真实脚本。后续正确方向是：HTML 线路表由服务端按我们自己的线路配置发行，JS 保持原站逻辑；不能再靠改 JS 把旧域名偷偷映射本地。

@@ -101,12 +101,11 @@ NetSpeed.prototype = {
         var url_bd = '';
 
         $.each(urls, function (i, item) {
-            var local_item = /zjs7769535andapple\.com|hy9635599andapple\.com/.test(item) ? location.host : item;
-            _this.urls.push(_this.protocol + "//" + local_item + "/NetTest2/Test");
+            _this.urls.push(_this.protocol + "//" + item + "/NetTest2/Test");
 
             var line_template = _this.tpl_line_template;
             line_template = line_template.replace("{{port}}", _this.dict[_this.type]);
-            line_template = line_template.replace("{{url_href}}", _this.protocol + '//' + local_item + (_this.is_mobile ? '/H5' : '') + '/Member/Login?Token=' + token + '&device=' + _this.is_mobile);
+            line_template = line_template.replace("{{url_href}}", _this.protocol + '//' + item + (_this.is_mobile ? '/H5' : '') + '/Member/Login?Token=' + token + '&device=' + _this.is_mobile);
             line_template = line_template.replace("{{url}}", _this.protocol + '//' + item);
             url_bd += line_template;
         });
