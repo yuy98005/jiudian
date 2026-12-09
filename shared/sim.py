@@ -6695,6 +6695,34 @@ def _agent_member_list_row(row):
     }
 
 
+# 真实取证（SettingSell/GetSettingSellData）的各类型 MarketCategory 清单，同类型游戏一致。
+_SETTING_SELL_CATEGORIES = {
+    1: [2011, 2012, 2014, 2002, 2003, 2001],
+    2: [1011, 1012, 1014, 1015, 1125, 1126, 1127, 1128, 1129],
+    3: [4011, 4012, 4018, 4019, 4014, 4201, 4002, 4310, 4320, 4330, 4340, 4350, 4360],
+    4: [13001, 13002, 13010, 13011, 13021, 13030, 13037],
+}
+
+
+def api_setting_sell_data(query, game_id=None):
+    """补货设置数据。真实 schema：{SettingSellData:[{MarketCategoryId,SettingValue,SellType}]}。
+    分类清单按游戏类型取证固定；SettingValue/SellType 读 state 可配，默认 0/1。"""
+    _gid = int(game_id or GAME_ID)
+    tp = int((GAME_CONFIGS.get(_gid) or {}).get('GameType') or 1)
+    cats = _SETTING_SELL_CATEGORIES.get(tp) or _SETTING_SELL_CATEGORIES[1]
+    st = _state()
+    saved = ((st.get('setting_sell') or {}).get(str(int(game_id or GAME_ID))) or {})
+    rows = []
+    for cid in cats:
+        row = dict(saved.get(str(cid)) or {})
+        rows.append({
+            'MarketCategoryId': cid,
+            'SettingValue': float(row.get('SettingValue') or 0),
+            'SellType': int(row.get('SellType') or 1),
+        })
+    return resp({'SettingSellData': rows})
+
+
 def api_games_hold_money(query):
     """各游戏占成金额映射。真实 schema：17 个游戏 id 字符串键（含本地未运营游戏，金额为 0）。"""
     keys = ['2001', '2002', '2003', '2102', '2103', '2202', '2203', '2300', '2301',
@@ -8464,6 +8492,8 @@ def handle(path, query, body, raw_body='', game_id=None, end='member'):
         return api_ga_qrcode()
     if p == '/Member/GetMemberList':
         return api_agent_account_list(query)
+    if p == '/SettingSell/GetSettingSellData' or p == '/SettingSell/GetSettingSellData/':
+        return api_setting_sell_data(query, gid)
     if p == '/Games/GetHoldMoney' or p == '/Games/GetHoldMoney/':
         return api_games_hold_money(query)
     if p == '/Member/GetLowerMemberCount':

@@ -39,6 +39,14 @@ class RealSchemaDiffFixesTest(unittest.TestCase):
         self.assertEqual(r['Data']['CurrentMemberLevel'], 2)
         self.assertIn('MemberCountList', r['Data'])
 
+    def test_setting_sell_data_schema(self):
+        want = {2001: 6, 2102: 9, 2202: 13, 2300: 7, 2003: 6, 2103: 9, 2203: 13, 2301: 7, 2002: 6}
+        for gid, n in want.items():
+            r = sim.handle('/SettingSell/GetSettingSellData', {'_local_memberid': ['4327465']}, {}, '', game_id=gid, end='agent')
+            rows = (r or {}).get('Data', {}).get('SettingSellData') or []
+            self.assertEqual(len(rows), n, gid)
+            self.assertEqual(set(rows[0].keys()), {'MarketCategoryId', 'SettingValue', 'SellType'}, gid)
+
 
 if __name__ == '__main__':
     unittest.main()

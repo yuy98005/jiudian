@@ -2216,7 +2216,7 @@ docs/daxin-map/master-gap-list.md（5批次：P0代理会员闭环/P1管理端�
 - `/Member/GetLowerMemberCount`：补 `CurrentMemberLevel` 字段（当前登录账号层级）。
 
 ### 待修队列（schema 已在手，按序）
-1. `/SettingSell/GetSettingSellData` ×9：{SettingSellData:[{MarketCategoryId,SettingValue,SellType}]}，按游戏 MarketCategory 清单。
+1. ~~`/SettingSell/GetSettingSellData` ×9~~（已修 2026-12-10）：按游戏类型取证分类清单 type1=6/type2=9/type3=13/type4=7，SettingValue/SellType 读 state 默认 0/1。
 2. `/SettingSubCompanyOddsReduce/GetSubCompanySettingOddsReduce` ×9：{Main:[{MarketCategoryId,HoldMoney,OddsReduce}],Details:[{ItemType,ItemValue,HoldMoney,OddsReduce}]}。
 3. `/Member/GetPersonalSettingInfo`（agent）×5：完整限红/退水 schema（LimitWaters 嵌套 WaterSettingList），证据 2001/2102/2202/2300 齐。
 4. `/Monitor/GetPageInit`+`GetPageRefresh` 2202/2203 缺 `MissData`（遗漏数据）；本地多的 FantanData/RecentDrawResultData 需核对是否真实也有（2300 真实证据有 RecentDrawResultData，可能非多）。
