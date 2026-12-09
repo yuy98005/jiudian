@@ -341,7 +341,8 @@ class Handler(SimpleHTTPRequestHandler):
         self.send_header('Content-Length', str(len(data)))
         self.send_header('Cache-Control', 'no-store')
         if member_cookie:
-            self.send_header('Set-Cookie', 'daxin_agent_memberid=%s; Path=/; SameSite=Lax' % member_cookie)
+            signed_member = entry_security.issue_member_session(member_cookie)
+            self.send_header('Set-Cookie', 'daxin_agent_memberid=%s; Path=/; SameSite=Lax; HttpOnly' % signed_member)
             bridge = bridge_session_cookie(member_cookie)
             if bridge:
                 self.send_header('Set-Cookie', 'daxin_go_session=%s; Path=/; SameSite=Lax; HttpOnly' % bridge)
@@ -353,8 +354,10 @@ class Handler(SimpleHTTPRequestHandler):
             cookies = self.headers.get('Cookie', '')
             for part in cookies.split(';'):
                 k, _, v = part.strip().partition('=')
-                if k == 'daxin_agent_memberid' and v.isdigit():
-                    return int(v)
+                if k == 'daxin_agent_memberid':
+                    mid = entry_security.validate_member_session(v)
+                    if mid:
+                        return mid
         except Exception:
             pass
         return 0

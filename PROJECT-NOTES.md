@@ -2090,3 +2090,11 @@ docs/daxin-map/master-gap-list.md（5批次：P0代理会员闭环/P1管理端�
 - 会员/代理入口与登录页现在签发 `__RequestVerificationToken` cookie（Path=/、HttpOnly、SameSite=Lax），POST `/App/TestSpeed` 必须表单 token 与 cookie 配对。
 - cookie 在同一客户端多次渲染入口页时保持稳定，但每个表单 token 独立；修复了错误安全码后重渲染导致原 token 因 cookie 轮换而失效的问题。
 - 新增 `tests/test_csrf_token_lifecycle.py`：配对、伪造 cookie、过期、多 token 并存矩阵。
+
+## 2026-12-10 登录 cookie 伪造漏洞修复
+
+- 审计确认：此前 `daxin_agent_memberid` 直接保存明文会员 ID，客户端只要手工写 `daxin_agent_memberid=4327489` 就能冒充该会员；cookieless SID 也只是 member_id/game_id 的确定性 hash，不能算真实会话。
+- 已把 `daxin_agent_memberid` 改为 HMAC-SHA256 签名会话 cookie：`memberid.expiry.signature`，12 小时过期，HttpOnly/SameSite=Lax。明文数字、伪造签名、过期 cookie 均拒绝。
+- 签名密钥优先使用 `DAXIN_SESSION_BRIDGE_SECRET`；本地无 env 时使用自动生成的 `shared/local_session_secret`（600，已 gitignore，不进仓）。
+- 这不是完整 ASP.NET cookieless SID 体系；下一步仍需把 URL 中 `(S(xxx))` 与服务端 session 绑定并处理登出失效。
+- 新增 `tests/test_member_session_cookie_security.py`；hq 子域测试改为动态签发测试 cookie。

@@ -9,6 +9,7 @@ mirror-grab/capture/
 # 本地开发密钥。首次安装用 tools/ensure_local_rsa_key.py 重新生成。
 shared/local_rsa_private.pem
 shared/local_rsa_public.hex
+shared/local_session_secret
 
 # Python 缓存和测试临时状态。
 __pycache__/

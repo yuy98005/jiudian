@@ -4,6 +4,9 @@
 服务端签发、服务端校验、过期失效。token 在有效期内可重复提交，
 不是一次性验证码。
 """
+import hashlib
+import hmac
+import os
 import secrets
 import time
 
@@ -59,3 +62,40 @@ def validate_speed_token(token, now=None, consume=True):
     if consume:
         _SPEED_TOKENS.pop(token, None)
     return True
+
+
+_SESSION_SECRET_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'local_session_secret')
+_SESSION_TTL = 12 * 3600
+
+
+def _session_secret():
+    val = os.environ.get('DAXIN_SESSION_BRIDGE_SECRET', '').strip()
+    if val:
+        return val.encode()
+    if not os.path.exists(_SESSION_SECRET_FILE):
+        with open(_SESSION_SECRET_FILE, 'w') as f:
+            f.write(secrets.token_hex(32))
+        os.chmod(_SESSION_SECRET_FILE, 0o600)
+    return open(_SESSION_SECRET_FILE).read().strip().encode()
+
+
+def issue_member_session(member_id, now=None):
+    now = int(time.time() if now is None else now)
+    expiry = now + _SESSION_TTL
+    payload = '%s.%s' % (int(member_id), expiry)
+    sig = hmac.new(_session_secret(), payload.encode(), hashlib.sha256).hexdigest()
+    return payload + '.' + sig
+
+
+def validate_member_session(value, now=None):
+    try:
+        mid, expiry, sig = str(value or '').split('.', 2)
+        payload = '%s.%s' % (mid, expiry)
+        good = hmac.new(_session_secret(), payload.encode(), hashlib.sha256).hexdigest()
+        if not hmac.compare_digest(sig, good):
+            return 0
+        if int(expiry) <= int(time.time() if now is None else now):
+            return 0
+        return int(mid)
+    except Exception:
+        return 0

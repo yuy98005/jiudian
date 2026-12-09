@@ -114,7 +114,7 @@ class H5LoginInitTest(unittest.TestCase):
         obj = json.loads(data.decode('utf-8'))
         self.assertEqual(obj, {'Status': 1, 'Data': None})
         cookie = headers.get('Set-Cookie', '')
-        self.assertIn('daxin_agent_memberid=%d' % MEMBER_ID, cookie)
+        self.assertRegex(cookie, r'daxin_agent_memberid=%d\.\d+\.[0-9a-f]{64}' % MEMBER_ID)
         return cookie.split(';', 1)[0]
 
     def test_01_nonce_and_strict_dologin(self):
