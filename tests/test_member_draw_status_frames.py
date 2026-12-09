@@ -1,6 +1,8 @@
 import os,subprocess,sys,time,unittest,urllib.request,re
 from pathlib import Path
 import daxin_test_isolation  # noqa: F401
+import session_cookie_helper
+SESSION=session_cookie_helper.session_cookie('member')
 ROOT=Path('/opt/workspaces/other-project'); WEB=ROOT/'daxin-member/webroot'
 GAMES=[2001,2002,2003,2102,2103,2202,2203,2300,2301]
 PORT=daxin_test_isolation.free_port()
@@ -27,7 +29,7 @@ class MemberDrawStatusFramesTest(unittest.TestCase):
     try: urllib.request.urlopen(base+'/App/Index',timeout=.3).read(1); break
     except Exception: time.sleep(.1)
    for gid in GAMES:
-    req=urllib.request.Request(base+'/App/GetLatestDrawResult',headers={'Referer':base+'/g/App/Index?GameId=%d'%gid})
+    req=urllib.request.Request(base+'/App/GetLatestDrawResult',headers={'Referer':base+'/g/App/Index?GameId=%d'%gid,'Cookie':SESSION})
     data=urllib.request.urlopen(req,timeout=3).read().decode()
     self.assertIn('GameId: %d'%gid,data)
     self.assertEqual(data,(WEB/('_pages/status/game%d.html'%gid)).read_text(encoding='utf-8'))

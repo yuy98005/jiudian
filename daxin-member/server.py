@@ -446,6 +446,20 @@ class Handler(SimpleHTTPRequestHandler):
         path = re.sub(r'^(?:/\(S\([^)]*\)\))+', '', path) or '/'
         query = urllib.parse.parse_qs(urllib.parse.urlsplit(self.path).query)
 
+        # 登录守卫：无有效会话访问受保护页面跳登录页，API 跳回入口页
+        # （真实站无会话请求 API 时返回入口安全码页 HTML，302 到 / 为其近似语义）。
+        if sim and not sim.is_public_request(path) and sim.session_account_row(self.current_member_cookie(), 'member') is None:
+            self.send_response(302)
+            is_h5 = path.startswith('/H5/') or (query.get('device') or [''])[0] == '1'
+            if is_h5:
+                self.send_header('Location', '/H5/Member/Login')
+            elif path in PAGE_PATHS and method == 'GET':
+                self.send_header('Location', '/Member/Login')
+            else:
+                self.send_header('Location', '/')
+            self.end_headers()
+            return
+
         # 测速 ping（原站探活接口，本地假应答）
         if path.startswith('/static-captcha'):
             try:

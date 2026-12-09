@@ -1,6 +1,8 @@
 import hashlib,json,os,subprocess,sys,time,unittest,urllib.request
 from pathlib import Path
 import daxin_test_isolation  # noqa: F401
+import session_cookie_helper
+SESSION=session_cookie_helper.session_cookie('member')
 ROOT=Path('/opt/workspaces/other-project'); WEB=ROOT/'daxin-member/webroot'
 GAMES=[2001,2002,2003,2102,2103,2202,2203,2300,2301]
 PORT=daxin_test_isolation.free_port()
@@ -23,7 +25,7 @@ class MemberGameRulesTest(unittest.TestCase):
     except Exception: time.sleep(.1)
    got={}
    for gid in GAMES:
-    req=urllib.request.Request(base+'/App/GetRules',headers={'Referer':base+'/g/App/Index?GameId=%d'%gid})
+    req=urllib.request.Request(base+'/App/GetRules',headers={'Referer':base+'/g/App/Index?GameId=%d'%gid,'Cookie':SESSION})
     data=urllib.request.urlopen(req,timeout=3).read()
     local=(WEB/('_pages/rules/game%d.html'%gid)).read_bytes()
     self.assertEqual(data,local,'game %s rule mismatch'%gid)

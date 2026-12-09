@@ -10,6 +10,8 @@ import urllib.request
 from pathlib import Path
 
 import daxin_test_isolation  # noqa: F401
+import session_cookie_helper
+SESSION = session_cookie_helper.session_cookie('agent')
 ROOT = Path('/opt/workspaces/other-project')
 DATA = ROOT / 'daxin-agent/mock/data'
 PORT = daxin_test_isolation.free_port()
@@ -101,7 +103,7 @@ class AgentSettingsB9MockDataTest(unittest.TestCase):
                 self.fail('server did not start')
             for gid in GAMES:
                 for endpoint, rel in ENDPOINTS.items():
-                    req = urllib.request.Request(base + endpoint, headers={'Cookie': 'daxin_game_id=%d' % gid})
+                    req = urllib.request.Request(base + endpoint, headers={'Cookie': SESSION + '; daxin_game_id=%d' % gid})
                     got = json.loads(urllib.request.urlopen(req, timeout=2).read().decode('utf-8'))
                     expected = load(DATA / ('game%d' % gid) / rel)
                     self.assertEqual(got, expected, 'gid=%s endpoint=%s' % (gid, endpoint))

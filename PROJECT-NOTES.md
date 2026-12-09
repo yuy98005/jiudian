@@ -2127,3 +2127,15 @@ docs/daxin-map/master-gap-list.md（5批次：P0代理会员闭环/P1管理端�
 - 未知账号不再假登录后，约 40 个本地验证/采集工具中的 `account='x'` 已改为真实种子账号：代理端 `zzkk688888`、会员端 `huiyuan1111`（演示密码 `x`）。旧行为里会员 PC 工具实际以代理主号 4327465 身份登录会员端，属于错误上下文，本次一并纠正。
 - `tests/test_member_common_modules_d8.py` 修正凌晨（营业日首期前）当日结果为空的时间敏感假失败。`tools/verify_agent_result_browser.py` 同类时间敏感问题仍在（凌晨跑会 api_empty），待改。
 - 全量回归 `tools/run_full_regression.py --jobs 8`：85/85。
+
+## 2026-12-10 登录守卫（P0：无登录进后台修复）
+
+### 问题（实测复现）
+- 会员/代理 PC `/App/Index`、游戏 iframe、受保护 API 无会话均可直接访问（返回 200）；H5 有守卫但 PC 没有。根因：`member_initial_redirect`/`agent_initial_redirect` 对无账号返回 None → 放行。
+- 同时账号停用/锁定只在登录时检查，已签发签名 cookie 不逐请求校验。
+
+### 修复
+- `shared/sim.py` 新增 `is_public_request()`（入口/测速/登录页、登录提交、静态资源公开；其余默认受保护）与 `session_account_row()`（签名 cookie→账号行校验：不存在/链路禁用/本人锁定即无效；member 端限 11 级会员、agent 端拒绝会员层级、接受代理层级或操作员）。
+- 两端 server.py 在 cookieless 剥离后统一守卫：无有效会话访问页面 302 到登录页（H5 跳 `/H5/Member/Login`），API 302 到 `/`（真实站无会话 API 返回入口安全码页 HTML 的近似语义）。
+- `tests/test_auth_guard.py` 6/6：无会话跳登录、有效会话放行、跨端 cookie 拒绝、禁用后旧 cookie 失效、公开路径放行、伪造 cookie 拒绝、API 无会话跳入口。
+- 注意：`/App/GetLatestDrawResult` 属页面片段，无会话跳登录页属正确语义。

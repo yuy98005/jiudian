@@ -1,49 +1,4 @@
 {
-  "meta": {
-    "generated_at": "2026-12-07T23:29:54.652679+00:00",
-    "tool": "tools/verify_game_switch.py",
-    "scope": "仅访问 127.0.0.1 本地会员/代理 shell；2301 通过更多游戏下拉真实点击；不直接改 URL",
-    "transition_precondition": "正式逐项点击前先真实点击 2300，使 2001 也从未激活状态发生真实切换",
-    "games": [
-      {
-        "id": "2001",
-        "type": 1
-      },
-      {
-        "id": "2002",
-        "type": 1
-      },
-      {
-        "id": "2003",
-        "type": 1
-      },
-      {
-        "id": "2102",
-        "type": 2
-      },
-      {
-        "id": "2103",
-        "type": 2
-      },
-      {
-        "id": "2202",
-        "type": 3
-      },
-      {
-        "id": "2203",
-        "type": 3
-      },
-      {
-        "id": "2300",
-        "type": 4
-      },
-      {
-        "id": "2301",
-        "type": 4
-      }
-    ]
-  },
-  "source": "capture-evidence/local-verification/game-switch/result.json",
   "member": {
     "games": [
       {
@@ -52,28 +7,25 @@
         "visible": true,
         "clicked": true,
         "active": {
-          "text": "英国赛车",
-          "className": "item active",
-          "isActive": true,
-          "insideMoreDropdown": false,
-          "moreDropdownActive": false,
-          "moreLabel": null
+          "cls": "item active",
+          "text": "英国赛车"
         },
         "frames": {
+          "ifr_result": {
+            "url": "http://127.0.0.1:40313/g/App/GetLatestDrawResult?GameId=2001",
+            "textlen": 48,
+            "rows": 2
+          },
           "ifr_main": {
-            "url": "http://127.0.0.1:18084/g/App/Index?GameId=2001#!betdetail",
-            "textlen": 1636,
-            "globalGameId": 2001,
-            "globalGameType": 1
+            "url": "http://127.0.0.1:40313/g/App/Index?GameId=2001#!betdetail",
+            "textlen": 397,
+            "rows": 12
           }
         },
         "pageerrors": [],
         "console_errors": [],
         "bad": [],
-        "shot": "capture-evidence/local-verification/game-switch/member/2001.png",
-        "status": "passed",
-        "dropdown_required": false,
-        "dropdown_expanded": null
+        "shot": "capture-evidence/local-verification/game-switch/member/2001.png"
       },
       {
         "gameid": "2002",
@@ -81,28 +33,25 @@
         "visible": true,
         "clicked": true,
         "active": {
-          "text": "英国极速赛车",
-          "className": "item active",
-          "isActive": true,
-          "insideMoreDropdown": false,
-          "moreDropdownActive": false,
-          "moreLabel": null
+          "cls": "item active",
+          "text": "英国极速赛车"
         },
         "frames": {
+          "ifr_result": {
+            "url": "http://127.0.0.1:40313/g/App/GetLatestDrawResult?GameId=2002#!betdetail",
+            "textlen": 50,
+            "rows": 2
+          },
           "ifr_main": {
-            "url": "http://127.0.0.1:18084/g/App/Index?GameId=2002#!betdetail",
-            "textlen": 288,
-            "globalGameId": 2002,
-            "globalGameType": 1
+            "url": "http://127.0.0.1:40313/g/App/Index?GameId=2002#!betdetail",
+            "textlen": 302,
+            "rows": 8
           }
         },
         "pageerrors": [],
         "console_errors": [],
         "bad": [],
-        "shot": "capture-evidence/local-verification/game-switch/member/2002.png",
-        "status": "passed",
-        "dropdown_required": false,
-        "dropdown_expanded": null
+        "shot": "capture-evidence/local-verification/game-switch/member/2002.png"
       },
       {
         "gameid": "2003",
@@ -110,28 +59,25 @@
         "visible": true,
         "clicked": true,
         "active": {
-          "text": "英国飞艇",
-          "className": "item active",
-          "isActive": true,
-          "insideMoreDropdown": false,
-          "moreDropdownActive": false,
-          "moreLabel": null
+          "cls": "item active",
+          "text": "英国飞艇"
         },
         "frames": {
+          "ifr_result": {
+            "url": "http://127.0.0.1:40313/g/App/GetLatestDrawResult?GameId=2003#!betdetail",
+            "textlen": 48,
+            "rows": 2
+          },
           "ifr_main": {
-            "url": "http://127.0.0.1:18084/g/App/Index?GameId=2003#!betdetail",
-            "textlen": 288,
-            "globalGameId": 2003,
-            "globalGameType": 1
+            "url": "http://127.0.0.1:40313/g/App/Index?GameId=2003#!betdetail",
+            "textlen": 302,
+            "rows": 8
           }
         },
         "pageerrors": [],
         "console_errors": [],
         "bad": [],
-        "shot": "capture-evidence/local-verification/game-switch/member/2003.png",
-        "status": "passed",
-        "dropdown_required": false,
-        "dropdown_expanded": null
+        "shot": "capture-evidence/local-verification/game-switch/member/2003.png"
       },
       {
         "gameid": "2102",
@@ -139,28 +85,25 @@
         "visible": true,
         "clicked": true,
         "active": {
-          "text": "英国时时彩",
-          "className": "item active",
-          "isActive": true,
-          "insideMoreDropdown": false,
-          "moreDropdownActive": false,
-          "moreLabel": null
+          "cls": "item active",
+          "text": "英国时时彩"
         },
         "frames": {
+          "ifr_result": {
+            "url": "http://127.0.0.1:40313/g/App/GetLatestDrawResult?GameId=2102#!betdetail",
+            "textlen": 45,
+            "rows": 2
+          },
           "ifr_main": {
-            "url": "http://127.0.0.1:18084/g/App/Index?GameId=2102#!betdetail",
-            "textlen": 287,
-            "globalGameId": 2102,
-            "globalGameType": 2
+            "url": "http://127.0.0.1:40313/g/App/Index?GameId=2102#!betdetail",
+            "textlen": 301,
+            "rows": 8
           }
         },
         "pageerrors": [],
         "console_errors": [],
         "bad": [],
-        "shot": "capture-evidence/local-verification/game-switch/member/2102.png",
-        "status": "passed",
-        "dropdown_required": false,
-        "dropdown_expanded": null
+        "shot": "capture-evidence/local-verification/game-switch/member/2102.png"
       },
       {
         "gameid": "2103",
@@ -168,28 +111,25 @@
         "visible": true,
         "clicked": true,
         "active": {
-          "text": "英国极速时时彩",
-          "className": "item active",
-          "isActive": true,
-          "insideMoreDropdown": false,
-          "moreDropdownActive": false,
-          "moreLabel": null
+          "cls": "item active",
+          "text": "英国极速时时彩"
         },
         "frames": {
+          "ifr_result": {
+            "url": "http://127.0.0.1:40313/g/App/GetLatestDrawResult?GameId=2103#!betdetail",
+            "textlen": 48,
+            "rows": 2
+          },
           "ifr_main": {
-            "url": "http://127.0.0.1:18084/g/App/Index?GameId=2103#!betdetail",
-            "textlen": 287,
-            "globalGameId": 2103,
-            "globalGameType": 2
+            "url": "http://127.0.0.1:40313/g/App/Index?GameId=2103#!betdetail",
+            "textlen": 301,
+            "rows": 8
           }
         },
         "pageerrors": [],
         "console_errors": [],
         "bad": [],
-        "shot": "capture-evidence/local-verification/game-switch/member/2103.png",
-        "status": "passed",
-        "dropdown_required": false,
-        "dropdown_expanded": null
+        "shot": "capture-evidence/local-verification/game-switch/member/2103.png"
       },
       {
         "gameid": "2202",
@@ -197,28 +137,25 @@
         "visible": true,
         "clicked": true,
         "active": {
-          "text": "英国快乐彩",
-          "className": "item active",
-          "isActive": true,
-          "insideMoreDropdown": false,
-          "moreDropdownActive": false,
-          "moreLabel": null
+          "cls": "item active",
+          "text": "英国快乐彩"
         },
         "frames": {
+          "ifr_result": {
+            "url": "http://127.0.0.1:40313/g/App/GetLatestDrawResult?GameId=2202#!betdetail",
+            "textlen": 49,
+            "rows": 2
+          },
           "ifr_main": {
-            "url": "http://127.0.0.1:18084/g/App/Index?GameId=2202#!betdetail",
-            "textlen": 302,
-            "globalGameId": 2202,
-            "globalGameType": 3
+            "url": "http://127.0.0.1:40313/g/App/Index?GameId=2202#!betdetail",
+            "textlen": 317,
+            "rows": 8
           }
         },
         "pageerrors": [],
         "console_errors": [],
         "bad": [],
-        "shot": "capture-evidence/local-verification/game-switch/member/2202.png",
-        "status": "passed",
-        "dropdown_required": false,
-        "dropdown_expanded": null
+        "shot": "capture-evidence/local-verification/game-switch/member/2202.png"
       },
       {
         "gameid": "2203",
@@ -226,28 +163,25 @@
         "visible": true,
         "clicked": true,
         "active": {
-          "text": "英国极速快乐彩",
-          "className": "item active",
-          "isActive": true,
-          "insideMoreDropdown": false,
-          "moreDropdownActive": false,
-          "moreLabel": null
+          "cls": "item active",
+          "text": "英国极速快乐彩"
         },
         "frames": {
+          "ifr_result": {
+            "url": "http://127.0.0.1:40313/g/App/GetLatestDrawResult?GameId=2203#!betdetail",
+            "textlen": 51,
+            "rows": 2
+          },
           "ifr_main": {
-            "url": "http://127.0.0.1:18084/g/App/Index?GameId=2203#!betdetail",
-            "textlen": 1185,
-            "globalGameId": 2203,
-            "globalGameType": 3
+            "url": "http://127.0.0.1:40313/g/App/Index?GameId=2203#!betdetail",
+            "textlen": 418,
+            "rows": 12
           }
         },
         "pageerrors": [],
         "console_errors": [],
         "bad": [],
-        "shot": "capture-evidence/local-verification/game-switch/member/2203.png",
-        "status": "passed",
-        "dropdown_required": false,
-        "dropdown_expanded": null
+        "shot": "capture-evidence/local-verification/game-switch/member/2203.png"
       },
       {
         "gameid": "2300",
@@ -255,68 +189,53 @@
         "visible": true,
         "clicked": true,
         "active": {
-          "text": "英国快三",
-          "className": "item active",
-          "isActive": true,
-          "insideMoreDropdown": false,
-          "moreDropdownActive": false,
-          "moreLabel": null
+          "cls": "item active",
+          "text": "英国快三"
         },
         "frames": {
+          "ifr_result": {
+            "url": "http://127.0.0.1:40313/g/App/GetLatestDrawResult?GameId=2300#!betdetail",
+            "textlen": 30,
+            "rows": 2
+          },
           "ifr_main": {
-            "url": "http://127.0.0.1:18084/g/App/Index?GameId=2300#!betdetail",
-            "textlen": 727,
-            "globalGameId": 2300,
-            "globalGameType": 4
+            "url": "http://127.0.0.1:40313/g/App/Index?GameId=2300#!betdetail",
+            "textlen": 356,
+            "rows": 11
           }
         },
         "pageerrors": [],
         "console_errors": [],
         "bad": [],
-        "shot": "capture-evidence/local-verification/game-switch/member/2300.png",
-        "status": "passed",
-        "dropdown_required": false,
-        "dropdown_expanded": null
+        "shot": "capture-evidence/local-verification/game-switch/member/2300.png"
       },
       {
         "gameid": "2301",
         "text": "英国极速快三",
-        "visible": true,
+        "visible": false,
         "clicked": true,
         "active": {
-          "text": "英国极速快三",
-          "className": "item active",
-          "isActive": true,
-          "insideMoreDropdown": true,
-          "moreDropdownActive": true,
-          "moreLabel": "英国极速快三"
+          "cls": "item active",
+          "text": "英国极速快三"
         },
         "frames": {
+          "ifr_result": {
+            "url": "http://127.0.0.1:40313/g/App/GetLatestDrawResult?GameId=2301#!betdetail",
+            "textlen": 34,
+            "rows": 2
+          },
           "ifr_main": {
-            "url": "http://127.0.0.1:18084/g/App/Index?GameId=2301#!betdetail",
-            "textlen": 261,
-            "globalGameId": 2301,
-            "globalGameType": 4
+            "url": "http://127.0.0.1:40313/g/App/Index?GameId=2301#!betdetail",
+            "textlen": 277,
+            "rows": 8
           }
         },
         "pageerrors": [],
         "console_errors": [],
         "bad": [],
-        "shot": "capture-evidence/local-verification/game-switch/member/2301.png",
-        "status": "passed",
-        "dropdown_required": true,
-        "dropdown_expanded": true
+        "shot": "capture-evidence/local-verification/game-switch/member/2301.png"
       }
-    ],
-    "summary": {
-      "total": 9,
-      "passed": 9,
-      "failed": 0,
-      "unexpected_local_4xx_5xx_count": 0,
-      "expected_upstream404_count": 0,
-      "pageerror_count": 0,
-      "console_error_count": 0
-    }
+    ]
   },
   "agent": {
     "games": [
@@ -326,28 +245,25 @@
         "visible": true,
         "clicked": true,
         "active": {
-          "text": "英国赛车 4146",
-          "className": "item active",
-          "isActive": true,
-          "insideMoreDropdown": false,
-          "moreDropdownActive": false,
-          "moreLabel": null
+          "cls": "item active",
+          "text": "英国赛车 4146"
         },
         "frames": {
+          "ifr_period_status": {
+            "url": "http://127.0.0.1:37885/g/App/Status?GameId=2001",
+            "textlen": 4,
+            "rows": 0
+          },
           "ifr_main": {
-            "url": "http://127.0.0.1:18083/g/App/Index?GameId=2001#!monitor",
-            "textlen": 1037,
-            "globalGameId": 2001,
-            "globalGameType": 1
+            "url": "http://127.0.0.1:37885/g/App/Index?GameId=2001#!monitor",
+            "textlen": 1017,
+            "rows": 60
           }
         },
         "pageerrors": [],
         "console_errors": [],
         "bad": [],
-        "shot": "capture-evidence/local-verification/game-switch/agent/2001.png",
-        "status": "passed",
-        "dropdown_required": false,
-        "dropdown_expanded": null
+        "shot": "capture-evidence/local-verification/game-switch/agent/2001.png"
       },
       {
         "gameid": "2002",
@@ -355,28 +271,25 @@
         "visible": true,
         "clicked": true,
         "active": {
-          "text": "英国极速赛车 9003",
-          "className": "item active",
-          "isActive": true,
-          "insideMoreDropdown": false,
-          "moreDropdownActive": false,
-          "moreLabel": null
+          "cls": "item active",
+          "text": "英国极速赛车 9003"
         },
         "frames": {
+          "ifr_period_status": {
+            "url": "http://127.0.0.1:37885/g/App/Status?GameId=2002",
+            "textlen": 4,
+            "rows": 0
+          },
           "ifr_main": {
-            "url": "http://127.0.0.1:18083/g/App/Index?GameId=2002#!monitor",
-            "textlen": 1018,
-            "globalGameId": 2002,
-            "globalGameType": 1
+            "url": "http://127.0.0.1:37885/g/App/Index?GameId=2002#!monitor%3FsubCompanyId%3D0",
+            "textlen": 998,
+            "rows": 58
           }
         },
         "pageerrors": [],
         "console_errors": [],
         "bad": [],
-        "shot": "capture-evidence/local-verification/game-switch/agent/2002.png",
-        "status": "passed",
-        "dropdown_required": false,
-        "dropdown_expanded": null
+        "shot": "capture-evidence/local-verification/game-switch/agent/2002.png"
       },
       {
         "gameid": "2003",
@@ -384,28 +297,25 @@
         "visible": true,
         "clicked": true,
         "active": {
-          "text": "英国飞艇 15",
-          "className": "item active",
-          "isActive": true,
-          "insideMoreDropdown": false,
-          "moreDropdownActive": false,
-          "moreLabel": null
+          "cls": "item active",
+          "text": "英国飞艇 15"
         },
         "frames": {
+          "ifr_period_status": {
+            "url": "http://127.0.0.1:37885/g/App/Status?GameId=2003",
+            "textlen": 4,
+            "rows": 0
+          },
           "ifr_main": {
-            "url": "http://127.0.0.1:18083/g/App/Index?GameId=2003#!monitor",
-            "textlen": 1001,
-            "globalGameId": 2003,
-            "globalGameType": 1
+            "url": "http://127.0.0.1:37885/g/App/Index?GameId=2003#!monitor%3FsubCompanyId%3D0",
+            "textlen": 999,
+            "rows": 58
           }
         },
         "pageerrors": [],
         "console_errors": [],
         "bad": [],
-        "shot": "capture-evidence/local-verification/game-switch/agent/2003.png",
-        "status": "passed",
-        "dropdown_required": false,
-        "dropdown_expanded": null
+        "shot": "capture-evidence/local-verification/game-switch/agent/2003.png"
       },
       {
         "gameid": "2102",
@@ -413,28 +323,25 @@
         "visible": true,
         "clicked": true,
         "active": {
-          "text": "英国时时彩 7",
-          "className": "item active",
-          "isActive": true,
-          "insideMoreDropdown": false,
-          "moreDropdownActive": false,
-          "moreLabel": null
+          "cls": "item active",
+          "text": "英国时时彩 7"
         },
         "frames": {
+          "ifr_period_status": {
+            "url": "http://127.0.0.1:37885/g/App/Status?GameId=2102",
+            "textlen": 4,
+            "rows": 0
+          },
           "ifr_main": {
-            "url": "http://127.0.0.1:18083/g/App/Index?GameId=2102#!monitor",
-            "textlen": 1969,
-            "globalGameId": 2102,
-            "globalGameType": 2
+            "url": "http://127.0.0.1:37885/g/App/Index?GameId=2102#!monitor%3FsubCompanyId%3D0",
+            "textlen": 1950,
+            "rows": 121
           }
         },
         "pageerrors": [],
         "console_errors": [],
         "bad": [],
-        "shot": "capture-evidence/local-verification/game-switch/agent/2102.png",
-        "status": "passed",
-        "dropdown_required": false,
-        "dropdown_expanded": null
+        "shot": "capture-evidence/local-verification/game-switch/agent/2102.png"
       },
       {
         "gameid": "2103",
@@ -442,28 +349,25 @@
         "visible": true,
         "clicked": true,
         "active": {
-          "text": "英国极速时时彩 176",
-          "className": "item active",
-          "isActive": true,
-          "insideMoreDropdown": false,
-          "moreDropdownActive": false,
-          "moreLabel": null
+          "cls": "item active",
+          "text": "英国极速时时彩 176"
         },
         "frames": {
+          "ifr_period_status": {
+            "url": "http://127.0.0.1:37885/g/App/Status?GameId=2103",
+            "textlen": 4,
+            "rows": 0
+          },
           "ifr_main": {
-            "url": "http://127.0.0.1:18083/g/App/Index?GameId=2103#!monitor",
-            "textlen": 1971,
-            "globalGameId": 2103,
-            "globalGameType": 2
+            "url": "http://127.0.0.1:37885/g/App/Index?GameId=2103#!monitor%3FsubCompanyId%3D0",
+            "textlen": 1952,
+            "rows": 121
           }
         },
         "pageerrors": [],
         "console_errors": [],
         "bad": [],
-        "shot": "capture-evidence/local-verification/game-switch/agent/2103.png",
-        "status": "passed",
-        "dropdown_required": false,
-        "dropdown_expanded": null
+        "shot": "capture-evidence/local-verification/game-switch/agent/2103.png"
       },
       {
         "gameid": "2202",
@@ -471,28 +375,25 @@
         "visible": true,
         "clicked": true,
         "active": {
-          "text": "英国快乐彩 0",
-          "className": "item active",
-          "isActive": true,
-          "insideMoreDropdown": false,
-          "moreDropdownActive": false,
-          "moreLabel": null
+          "cls": "item active",
+          "text": "英国快乐彩 0"
         },
         "frames": {
+          "ifr_period_status": {
+            "url": "http://127.0.0.1:37885/g/App/Status?GameId=2202",
+            "textlen": 4,
+            "rows": 0
+          },
           "ifr_main": {
-            "url": "http://127.0.0.1:18083/g/App/Index?GameId=2202#!monitor",
-            "textlen": 864,
-            "globalGameId": 2202,
-            "globalGameType": 3
+            "url": "http://127.0.0.1:37885/g/App/Index?GameId=2202#!monitor%3FsubCompanyId%3D0",
+            "textlen": 1481,
+            "rows": 96
           }
         },
         "pageerrors": [],
         "console_errors": [],
         "bad": [],
-        "shot": "capture-evidence/local-verification/game-switch/agent/2202.png",
-        "status": "passed",
-        "dropdown_required": false,
-        "dropdown_expanded": null
+        "shot": "capture-evidence/local-verification/game-switch/agent/2202.png"
       },
       {
         "gameid": "2203",
@@ -500,28 +401,25 @@
         "visible": true,
         "clicked": true,
         "active": {
-          "text": "英国极速快乐彩 0",
-          "className": "item active",
-          "isActive": true,
-          "insideMoreDropdown": false,
-          "moreDropdownActive": false,
-          "moreLabel": null
+          "cls": "item active",
+          "text": "英国极速快乐彩 0"
         },
         "frames": {
+          "ifr_period_status": {
+            "url": "http://127.0.0.1:37885/g/App/Status?GameId=2203",
+            "textlen": 4,
+            "rows": 0
+          },
           "ifr_main": {
-            "url": "http://127.0.0.1:18083/g/App/Index?GameId=2203#!monitor",
-            "textlen": 1450,
-            "globalGameId": 2203,
-            "globalGameType": 3
+            "url": "http://127.0.0.1:37885/g/App/Index?GameId=2203#!monitor%3FsubCompanyId%3D0",
+            "textlen": 1523,
+            "rows": 100
           }
         },
         "pageerrors": [],
         "console_errors": [],
         "bad": [],
-        "shot": "capture-evidence/local-verification/game-switch/agent/2203.png",
-        "status": "passed",
-        "dropdown_required": false,
-        "dropdown_expanded": null
+        "shot": "capture-evidence/local-verification/game-switch/agent/2203.png"
       },
       {
         "gameid": "2300",
@@ -529,176 +427,52 @@
         "visible": true,
         "clicked": true,
         "active": {
-          "text": "英国快三 0",
-          "className": "item active",
-          "isActive": true,
-          "insideMoreDropdown": false,
-          "moreDropdownActive": false,
-          "moreLabel": null
+          "cls": "item active",
+          "text": "英国快三 0"
         },
         "frames": {
+          "ifr_period_status": {
+            "url": "http://127.0.0.1:37885/g/App/Status?GameId=2300",
+            "textlen": 4,
+            "rows": 0
+          },
           "ifr_main": {
-            "url": "http://127.0.0.1:18083/g/App/Index?GameId=2300#!monitor",
-            "textlen": 1493,
-            "globalGameId": 2300,
-            "globalGameType": 4
+            "url": "http://127.0.0.1:37885/g/App/Index?GameId=2300#!monitor%3FsubCompanyId%3D0",
+            "textlen": 1491,
+            "rows": 89
           }
         },
         "pageerrors": [],
         "console_errors": [],
         "bad": [],
-        "shot": "capture-evidence/local-verification/game-switch/agent/2300.png",
-        "status": "passed",
-        "dropdown_required": false,
-        "dropdown_expanded": null
+        "shot": "capture-evidence/local-verification/game-switch/agent/2300.png"
       },
       {
         "gameid": "2301",
         "text": "英国极速快三 0",
-        "visible": true,
+        "visible": false,
         "clicked": true,
         "active": {
-          "text": "英国极速快三 0",
-          "className": "item active",
-          "isActive": true,
-          "insideMoreDropdown": true,
-          "moreDropdownActive": false,
-          "moreLabel": "更多游戏"
+          "cls": "item active",
+          "text": "英国极速快三 0"
         },
         "frames": {
+          "ifr_period_status": {
+            "url": "http://127.0.0.1:37885/g/App/Status?GameId=2301",
+            "textlen": 4,
+            "rows": 0
+          },
           "ifr_main": {
-            "url": "http://127.0.0.1:18083/g/App/Index?GameId=2301#!monitor",
-            "textlen": 1497,
-            "globalGameId": 2301,
-            "globalGameType": 4
+            "url": "http://127.0.0.1:37885/g/App/Index?GameId=2301#!monitor%3FsubCompanyId%3D0",
+            "textlen": 1495,
+            "rows": 89
           }
         },
         "pageerrors": [],
         "console_errors": [],
         "bad": [],
-        "shot": "capture-evidence/local-verification/game-switch/agent/2301.png",
-        "status": "passed",
-        "dropdown_required": true,
-        "dropdown_expanded": true
+        "shot": "capture-evidence/local-verification/game-switch/agent/2301.png"
       }
-    ],
-    "summary": {
-      "total": 9,
-      "passed": 9,
-      "failed": 0,
-      "unexpected_local_4xx_5xx_count": 0,
-      "expected_upstream404_count": 0,
-      "pageerror_count": 0,
-      "console_error_count": 0
-    }
-  },
-  "agent_business_matrix": {
-    "source": "capture-evidence/local-verification/agent-game-switch-business/result.json",
-    "status": "passed",
-    "generated_at": "2026-12-08T15:45:07.027072+00:00",
-    "scope": "9 游戏全部 36 组两两组合；每组切出+切回；多玩法游戏先进入非默认玩法再切出",
-    "coverage": {
-      "game_count": 9,
-      "unordered_pair_count": 36,
-      "covered_pair_count": 36,
-      "pair_transition_count": 72,
-      "support_transition_count": 8,
-      "all_pairs_covered": true,
-      "all_pairs_passed": true,
-      "failed_pairs": [],
-      "games_with_passing_pair_render": [
-        "2001",
-        "2002",
-        "2003",
-        "2102",
-        "2103",
-        "2202",
-        "2203",
-        "2300",
-        "2301"
-      ],
-      "all_games_seen_passing": true
-    },
-    "entries": [
-      {
-        "game": "2001",
-        "applicable": true,
-        "tab": "1to5",
-        "row_count": 80,
-        "passed": true
-      },
-      {
-        "game": "2002",
-        "applicable": true,
-        "tab": "1to5",
-        "row_count": 80,
-        "passed": true
-      },
-      {
-        "game": "2003",
-        "applicable": true,
-        "tab": "1to5",
-        "row_count": 80,
-        "passed": true
-      },
-      {
-        "game": "2102",
-        "applicable": false,
-        "tab": null,
-        "row_count": 92,
-        "passed": true
-      },
-      {
-        "game": "2103",
-        "applicable": false,
-        "tab": null,
-        "row_count": 92,
-        "passed": true
-      },
-      {
-        "game": "2202",
-        "applicable": true,
-        "tab": "first",
-        "row_count": 37,
-        "passed": true
-      },
-      {
-        "game": "2203",
-        "applicable": true,
-        "tab": "first",
-        "row_count": 37,
-        "passed": true
-      },
-      {
-        "game": "2300",
-        "applicable": false,
-        "tab": null,
-        "row_count": 52,
-        "passed": true
-      },
-      {
-        "game": "2301",
-        "applicable": false,
-        "tab": null,
-        "row_count": 52,
-        "passed": true
-      }
-    ],
-    "screenshots": [
-      "capture-evidence/local-verification/agent-game-switch-business/entry-2001-1to5.png",
-      "capture-evidence/local-verification/agent-game-switch-business/entry-2002-1to5.png",
-      "capture-evidence/local-verification/agent-game-switch-business/entry-2003-1to5.png",
-      "capture-evidence/local-verification/agent-game-switch-business/entry-2202-first.png",
-      "capture-evidence/local-verification/agent-game-switch-business/entry-2203-first.png",
-      "capture-evidence/local-verification/agent-game-switch-business/game-2001.png",
-      "capture-evidence/local-verification/agent-game-switch-business/game-2002.png",
-      "capture-evidence/local-verification/agent-game-switch-business/game-2003.png",
-      "capture-evidence/local-verification/agent-game-switch-business/game-2102.png",
-      "capture-evidence/local-verification/agent-game-switch-business/game-2103.png",
-      "capture-evidence/local-verification/agent-game-switch-business/game-2202.png",
-      "capture-evidence/local-verification/agent-game-switch-business/game-2203.png",
-      "capture-evidence/local-verification/agent-game-switch-business/game-2300.png",
-      "capture-evidence/local-verification/agent-game-switch-business/game-2301.png"
     ]
   }
 }

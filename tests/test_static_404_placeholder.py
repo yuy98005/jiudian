@@ -10,7 +10,8 @@ import urllib.error
 import urllib.request
 from pathlib import Path
 
-import daxin_test_isolation  # noqa: F401
+import daxin_test_isolation
+import session_cookie_helper  # noqa: F401
 ROOT = Path('/opt/workspaces/other-project')
 
 
@@ -35,7 +36,8 @@ class Static404PlaceholderTest(unittest.TestCase):
                 self.fail('%s test server did not start' % dirname)
 
             try:
-                urllib.request.urlopen(base + path, timeout=2)
+                _ck = session_cookie_helper.session_cookie('member' if dirname == 'daxin-member' else 'agent')
+                urllib.request.urlopen(urllib.request.Request(base + path, headers={'Cookie': _ck}), timeout=2)
                 self.fail('%s %s unexpectedly returned 200' % (dirname, path))
             except urllib.error.HTTPError as e:
                 self.assertEqual(e.code, 404, '%s %s got %s' % (dirname, path, e.code))
@@ -65,7 +67,8 @@ class Static404PlaceholderTest(unittest.TestCase):
                     time.sleep(0.1)
             else:
                 self.fail('%s test server did not start' % dirname)
-            body = urllib.request.urlopen(base + path, timeout=2).read()
+            _ck = session_cookie_helper.session_cookie('member' if dirname == 'daxin-member' else 'agent')
+            body = urllib.request.urlopen(urllib.request.Request(base + path, headers={'Cookie': _ck}), timeout=2).read()
             self.assertEqual(len(body), size, '%s %s' % (dirname, path))
         finally:
             proc.terminate()

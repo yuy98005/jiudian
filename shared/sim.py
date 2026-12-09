@@ -6466,6 +6466,55 @@ def _agent_account_save(rows):
     st = _state(); st['agent_accounts'] = rows; _save_json(STATE_FILE, st)
 
 
+# ---- 会话守卫（2026-12 登录态审计 P0 修复）----
+PUBLIC_PAGES = {'/', '/App/TestSpeed', '/Member/Login', '/H5/Member/Login'}
+PUBLIC_APIS = {
+    '/Member/DoLogin', '/Member/GetLoginNonce', '/Member/Logout',
+    '/H5/Member/DoLogin', '/H5/Member/GetLoginNonce', '/H5/Member/Logout',
+}
+
+
+def is_public_request(path):
+    """无需登录即可访问的路径：入口/测速/登录页、登录提交、静态资源。
+    规则：带扩展名的按静态资源放行；其余页面/API 默认受保护。"""
+    if path in PUBLIC_PAGES or path in PUBLIC_APIS:
+        return True
+    if path.startswith(('/static-captcha', '/NetTest', '/Url/')):
+        return True
+    base = path.rsplit('/', 1)[-1]
+    if '.' in base:
+        return True
+    return False
+
+
+def session_account_row(member_id, end):
+    """签名 cookie 对应的有效会话账号行；不存在/链路禁用/锁定返回 None。
+    end='member' 要求 11 级会员；end='agent' 要求非会员层级代理账号或操作员。
+    状态口径与 _account_login_status_error 一致：禁用沿链传播、锁定看本人。"""
+    try:
+        mid = int(member_id or 0)
+    except Exception:
+        return None
+    if not mid:
+        return None
+    row = _agent_account_find(mid)
+    if row is not None:
+        st = _account_chain_status(row)
+        if st['disabled'] or st['locked']:
+            return None
+        level = int(row.get('MemberLevel') or 0)
+        if end == 'member' and level != 11:
+            return None
+        if end == 'agent' and level == 11:
+            return None
+        return row
+    if end == 'agent':
+        op = next((x for x in _operator_rows() if int(x.get('MemberId') or 0) == mid), None)
+        if op and not op.get('IsDisabled') and not op.get('IsLocked'):
+            return op
+    return None
+
+
 def _agent_account_find(member_id):
     try: mid = int(member_id or 0)
     except Exception: mid = 0

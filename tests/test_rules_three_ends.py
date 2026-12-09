@@ -1,6 +1,8 @@
 import os,subprocess,sys,time,unittest,urllib.request
 from pathlib import Path
 import daxin_test_isolation  # noqa: F401
+import session_cookie_helper
+COOKIES={'daxin-member':session_cookie_helper.session_cookie('member'),'daxin-agent':session_cookie_helper.session_cookie('agent'),'daxin-frontend':''}
 ROOT=Path('/opt/workspaces/other-project')
 CASES=[('daxin-member',daxin_test_isolation.free_port()),('daxin-agent',daxin_test_isolation.free_port()),('daxin-frontend',daxin_test_isolation.free_port())]
 GAMES=[2001,2102,2202,2300]
@@ -17,7 +19,7 @@ class RulesThreeEndsTest(unittest.TestCase):
     routes=['/App/GetRules','/App/Rule'] if folder=='daxin-member' else ['/App/Rule']
     for gid in GAMES:
      for route in routes:
-      req=urllib.request.Request(base+route,headers={'Referer':base+'/g/App/Index?GameId=%d'%gid})
+      req=urllib.request.Request(base+route,headers={'Referer':base+'/g/App/Index?GameId=%d'%gid,'Cookie':COOKIES[folder]})
       data=urllib.request.urlopen(req,timeout=3).read()
       local=(ROOT/folder/('webroot/_pages/rules/game%d.html'%gid)).read_bytes()
       self.assertEqual(data,local,(folder,route,gid))

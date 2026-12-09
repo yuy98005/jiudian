@@ -10,6 +10,8 @@ import urllib.request
 from pathlib import Path
 
 import daxin_test_isolation  # noqa: F401
+import session_cookie_helper
+SESSION = session_cookie_helper.session_cookie('agent')
 ROOT = Path('/opt/workspaces/other-project')
 PORT = daxin_test_isolation.free_port()
 
@@ -61,7 +63,7 @@ class AgentType3MockDataTest(unittest.TestCase):
             else:
                 self.fail('server did not start')
             for path, rel in CASES.items():
-                req = urllib.request.Request(base + path, headers={'Cookie': 'daxin_game_id=2202'})
+                req = urllib.request.Request(base + path, headers={'Cookie': SESSION + '; daxin_game_id=2202'})
                 got = json.loads(urllib.request.urlopen(req, timeout=2).read().decode('utf-8'))
                 expected = json.loads((ROOT / 'daxin-agent/mock/data/type3' / rel).read_text(encoding='utf-8'))
                 if path == '/Stat/GetBetData':
@@ -69,7 +71,7 @@ class AgentType3MockDataTest(unittest.TestCase):
                 else:
                     self.assertEqual(got, expected, path)
 
-            req = urllib.request.Request(base + '/Stat/GetBetData', headers={'Cookie': 'daxin_game_id=2202'})
+            req = urllib.request.Request(base + '/Stat/GetBetData', headers={'Cookie': SESSION + '; daxin_game_id=2202'})
             got = json.loads(urllib.request.urlopen(req, timeout=2).read().decode('utf-8'))
             expected = json.loads((ROOT / 'daxin-agent/mock/data/type3/Stat/GetBetData.json').read_text(encoding='utf-8'))
             self.assertEqual(got['Status'], expected['Status'])
@@ -84,7 +86,7 @@ class AgentType3MockDataTest(unittest.TestCase):
             self.assertEqual(len(got['Data']['LastDrawNumbers']), 8)
             self.assertEqual(len(got['Data']['DoubleDragon']), len(expected['Data']['DoubleDragon']))
             # type1 不吃 type3 覆盖，仍走通用/type1 数据。
-            req = urllib.request.Request(base + '/SettingOddsReduce/GetSettingOddsReduce', headers={'Cookie': 'daxin_game_id=2001'})
+            req = urllib.request.Request(base + '/SettingOddsReduce/GetSettingOddsReduce', headers={'Cookie': SESSION + '; daxin_game_id=2001'})
             got = json.loads(urllib.request.urlopen(req, timeout=2).read().decode('utf-8'))
             type3 = json.loads((ROOT / 'daxin-agent/mock/data/type3/SettingOddsReduce/GetSettingOddsReduce.json').read_text(encoding='utf-8'))
             self.assertNotEqual(got, type3)
@@ -96,14 +98,14 @@ class AgentType3MockDataTest(unittest.TestCase):
                 '2300': '未授权的操作',
             }
             for gid, msg in expectations.items():
-                req = urllib.request.Request(base + '/Monitor/GetQuickOdds', headers={'Cookie': 'daxin_game_id=' + gid})
+                req = urllib.request.Request(base + '/Monitor/GetQuickOdds', headers={'Cookie': SESSION + '; daxin_game_id=' + gid})
                 got = json.loads(urllib.request.urlopen(req, timeout=2).read().decode('utf-8'))
                 self.assertEqual(got['Status'], 2)
                 self.assertEqual(got['Data'], msg)
 
             # 基本设置在真实证据中全游戏均为参数错误(1)，不能伪造成功表单。
             for gid in ('2001', '2202', '2300'):
-                req = urllib.request.Request(base + '/SettingBasic/GetBasicSetting', headers={'Cookie': 'daxin_game_id=' + gid})
+                req = urllib.request.Request(base + '/SettingBasic/GetBasicSetting', headers={'Cookie': SESSION + '; daxin_game_id=' + gid})
                 got = json.loads(urllib.request.urlopen(req, timeout=2).read().decode('utf-8'))
                 self.assertEqual(got['Status'], 2)
                 self.assertEqual(got['Data'], '参数错误(1)')

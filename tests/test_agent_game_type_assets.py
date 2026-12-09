@@ -1,6 +1,10 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """代理端游戏类型资源隔离回归。"""
+import sys as _sys, os as _os
+_sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.abspath(__file__))))
+import session_cookie_helper
+SESSION = session_cookie_helper.session_cookie('agent')
 import hashlib
 import os
 import re
@@ -257,12 +261,13 @@ class AgentGameTypeAssetsTest(unittest.TestCase):
 
             # CSS 子资源的 Referer 不带 GameId；本地用游戏 iframe cookie 恢复类型上下文。
             for gid, rel, size in ((2102, '/Images/Default/ball-ssc.png', 4449), (2202, '/Images/Default/ball-klsf.png', 6815), (2300, '/Images/Default/ball-k3.png', 2160)):
-                game = urllib.request.urlopen(base + '/g/App/Index?GameId=%d' % gid, timeout=2)
+                _greq = urllib.request.Request(base + '/g/App/Index?GameId=%d' % gid, headers={'Cookie': SESSION})
+                game = urllib.request.urlopen(_greq, timeout=2)
                 cookie = game.headers.get('Set-Cookie', '').split(';')[0]
                 self.assertTrue(cookie.startswith('daxin_game_id=%d' % gid), cookie)
                 req = urllib.request.Request(
                     base + rel,
-                    headers={'Referer': base + '/g/Styles/default.css', 'Cookie': cookie},
+                    headers={'Referer': base + '/g/Styles/default.css', 'Cookie': SESSION + '; ' + cookie},
                 )
                 data = urllib.request.urlopen(req, timeout=2).read()
                 self.assertEqual(len(data), size)
@@ -279,7 +284,7 @@ class AgentGameTypeAssetsTest(unittest.TestCase):
             for gid, (rows_len, draw_len, dragon_name, mt_ids) in monitor_cases.items():
                 req = urllib.request.Request(
                     base + '/Monitor/GetPageInit?statMoney=1&MarketTypeIds=' + urllib.parse.quote(mt_ids) + '&Link=zhengh',
-                    headers={'Cookie': 'daxin_game_id=%d' % gid},
+                    headers={'Cookie': SESSION + '; daxin_game_id=%d' % gid},
                 )
                 got = _json.loads(urllib.request.urlopen(req, timeout=2).read().decode('utf-8'))
                 data = got['Data']

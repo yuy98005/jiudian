@@ -10,6 +10,8 @@ import urllib.request
 from pathlib import Path
 
 import daxin_test_isolation  # noqa: F401
+import session_cookie_helper
+SESSION = session_cookie_helper.session_cookie('agent')
 ROOT = Path('/opt/workspaces/other-project')
 PORT = daxin_test_isolation.free_port()
 PORT2 = daxin_test_isolation.free_port()
@@ -86,7 +88,7 @@ class AgentType4MockDataTest(unittest.TestCase):
             else:
                 self.fail('server did not start')
             for path, rel in CASES.items():
-                req = urllib.request.Request(base + path, headers={'Cookie': 'daxin_game_id=2300'})
+                req = urllib.request.Request(base + path, headers={'Cookie': SESSION + '; daxin_game_id=2300'})
                 got = json.loads(urllib.request.urlopen(req, timeout=2).read().decode('utf-8'))
                 expected = json.loads((ROOT / 'daxin-agent/mock/data/type4' / rel).read_text(encoding='utf-8'))
                 if path == '/Stat/GetBetData':
@@ -96,7 +98,7 @@ class AgentType4MockDataTest(unittest.TestCase):
                 else:
                     self.assertEqual(got, expected, path)
 
-            req = urllib.request.Request(base + '/Stat/GetBetData', headers={'Cookie': 'daxin_game_id=2300'})
+            req = urllib.request.Request(base + '/Stat/GetBetData', headers={'Cookie': SESSION + '; daxin_game_id=2300'})
             got = json.loads(urllib.request.urlopen(req, timeout=2).read().decode('utf-8'))
             expected = json.loads((ROOT / 'daxin-agent/mock/data/type4/Stat/GetBetData.json').read_text(encoding='utf-8'))
             self.assertEqual(got['Status'], expected['Status'])
@@ -112,7 +114,7 @@ class AgentType4MockDataTest(unittest.TestCase):
             self.assertEqual(len(got['Data']['RecentDrawResultData']), len(expected['Data']['RecentDrawResultData']))
             # type1 不吃 type4 覆盖。GetMemberSetting 的真实开户默认 schema 语义相同，
             # 不能再用它做隔离探针；改用 type4 有上游错误证据、type1 有成功 schema 的退水接口。
-            req = urllib.request.Request(base + '/Member/GetMemberQuickLimitWater', headers={'Cookie': 'daxin_game_id=2001'})
+            req = urllib.request.Request(base + '/Member/GetMemberQuickLimitWater', headers={'Cookie': SESSION + '; daxin_game_id=2001'})
             got = json.loads(urllib.request.urlopen(req, timeout=2).read().decode('utf-8'))
             type4 = json.loads((ROOT / 'daxin-agent/mock/data/type4/Member/GetMemberQuickLimitWater.json').read_text(encoding='utf-8'))
             self.assertNotEqual(got, type4)
@@ -121,7 +123,7 @@ class AgentType4MockDataTest(unittest.TestCase):
             # 真实证据显示该接口在 2001/2102/2202/2300 均为 404/934，
             # 因此 type1 与 type4 都必须一致返回 404，不能让 type1 落通用 200。
             for gid in (2300, 2001):
-                req = urllib.request.Request(base + '/SystemLog/GetOddsChangeMarquee?isLatest=0', headers={'Cookie': 'daxin_game_id=%s' % gid})
+                req = urllib.request.Request(base + '/SystemLog/GetOddsChangeMarquee?isLatest=0', headers={'Cookie': SESSION + '; daxin_game_id=%s' % gid})
                 with self.assertRaises(urllib.error.HTTPError) as cm:
                     urllib.request.urlopen(req, timeout=2)
                 self.assertEqual(cm.exception.code, 404)
@@ -149,7 +151,7 @@ class AgentType4MockDataTest(unittest.TestCase):
                 self.fail('server did not start')
             req = urllib.request.Request(
                 base + '/Monitor/GetPageInit?statMoney=1&MarketTypeIds=%5B%2213001%22%2C%2213002%22%2C%2213003%22%2C%2213011%22%2C%2213010%22%2C%2213021%22%2C%2213030%22%2C%2213037%22%5D&Link=zhengh',
-                headers={'Cookie': 'daxin_game_id=2300'},
+                headers={'Cookie': SESSION + '; daxin_game_id=2300'},
             )
             got = json.loads(urllib.request.urlopen(req, timeout=2).read().decode('utf-8'))
             evidence = json.loads((ROOT / 'daxin-agent/mock/data/type4/Monitor/GetPageInit.json').read_text(encoding='utf-8'))

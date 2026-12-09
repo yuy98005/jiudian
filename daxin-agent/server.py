@@ -376,6 +376,15 @@ class Handler(SimpleHTTPRequestHandler):
             path = '/' + path
         # cookieless session 段 /(S(xxx))/ 剥掉
         path = re.sub(r'^/\(S\([^)]*\)\)', '', path) or '/'
+        # 登录守卫：无有效会话访问受保护页面跳登录页，API 跳回入口页
+        if sim and not sim.is_public_request(path) and sim.session_account_row(self.current_member_cookie(), 'agent') is None:
+            self.send_response(302)
+            if path in PAGE_PATHS and method == 'GET':
+                self.send_header('Location', '/Member/Login')
+            else:
+                self.send_header('Location', '/')
+            self.end_headers()
+            return
         query = urllib.parse.parse_qs(urllib.parse.urlsplit(self.path).query)
 
         # 测速 ping（原站探活接口，本地假应答）
