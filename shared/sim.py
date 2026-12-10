@@ -757,7 +757,7 @@ def place_bet(bet_items, account='huiyuan111', game_id=None, ts=None):
             return {'Status': 2, 'Data': '该游戏本地模板尚未补抓，暂未开放'}
         if not is_business_open(now_ts):
             return {'Status': 2, 'Data': '休市中，停止投注'}
-        if st.get('paused') or not st.get('open') or info['is_closed']:
+        if _game_fast_closed(st, game_id) or info['is_closed']:
             return {'Status': 2, 'Data': '已封盘，停止投注'}
 
         odds_map, bet_data = _current_odds_map(cfg['GameId'], now_ts)
@@ -946,7 +946,7 @@ def api_bet_data(query, body=None, game_id=None):
         run_waybet_engine(gid, sim_ts)
     info = period_info(sim_ts, game_id=gid)
     st = _state()
-    paused = bool(st.get('paused')) or not st.get('open')
+    paused = _game_fast_closed(st, gid)
     draws = recent_draws(6, gid, sim_ts)
     prev = draw_info(info['prev_no'], gid)
     # MarketTypeIds 过滤（两面/冠亚/名次视图）。GET 在 query，POST 才在 body。
@@ -1397,7 +1397,7 @@ def api_member_info(game_id=None):
     return resp({
         'Credit': st.get('credit', 100000), 'Balance': st.get('balance', 98500),
         'BetMoney': round(sum(float(b.get('BetMoney') or 0) for b in active), 2),
-        'IsPaused': 1 if (st.get('paused') or _account_chain_status(_member_account_row(account))['paused']) else 0,
+        'IsPaused': 1 if (_game_fast_closed(st, gid) or _account_chain_status(_member_account_row(account))['paused']) else 0,
         'BetData': [
             {'BetNoFullName': b['BetNoFullName'], 'Odds': b['Odds'],
              'BetMoney': b['BetMoney'], 'BetTime': b['BetTime']} for b in latest
@@ -2254,7 +2254,7 @@ def api_stat_get_bet_data(query, game_id=None):
     info = period_info(game_id=gid)
     prev = draw_info(info['prev_no'], gid)
     st = _state()
-    closed = bool(info['is_closed'] or st.get('paused'))
+    closed = bool(info['is_closed'] or _game_fast_closed(st, gid))
     mt_filter = _parse_stat_market_filter(query, gtype)
     bet_rows, meta_rows = _current_bet_rows_for_stat(info['period_no'], gid)
     meta_by_no = {int(r['BetNo']): r for r in meta_rows}
@@ -2634,7 +2634,7 @@ def api_monitor_init(query, game_id=None):
         tab = link if link in _TYPE3_MONITOR_GROUPS else 'zhengm'
         type3_filter = _type3_group_market_types(tab)
         odds = [r for r in odds if int(r.get('MarketTypeId') or 0) in type3_filter]
-    closed = info['is_closed'] or st.get('paused')
+    closed = info['is_closed'] or _game_fast_closed(st, gid)
     dd = dragon_list(gid)
     # 结构基线（照抄真实抓取结构，动态字段用引擎值覆盖）
     base = _load_json(os.path.join(os.path.dirname(__file__), 'monitor_base.json'), {})
@@ -2725,11 +2725,26 @@ def _type3_miss_data(game_id, ts=None):
     return misses
 
 
-def api_fast_openclose(is_open):
+def _game_fast_closed(st, gid):
+    """按游戏停押判定。fast_closed 是 FastClose/FastOpen 的按游戏状态；
+    遗留全局 paused/open 仍兼容（验证种子直接用它们构造停押态）。"""
+    try:
+        gid = int(gid or 0)
+    except Exception:
+        gid = 0
+    fc = st.get('fast_closed') or {}
+    if str(gid) in fc:
+        return bool(fc[str(gid)])
+    return bool(st.get('paused')) or not st.get('open', True)
+
+
+def api_fast_openclose(is_open, game_id=None):
+    gid = int(game_id or 0)
     with _lock:
         st = _state()
-        st['open'] = is_open
-        st['paused'] = not is_open
+        fc = dict(st.get('fast_closed') or {})
+        fc[str(gid)] = not is_open
+        st['fast_closed'] = fc
         _save_json(STATE_FILE, st)
     return resp('操作成功')
 
@@ -3160,7 +3175,7 @@ def api_quickselect(query, game_id=None):
     betnos = quickselect_betnos(qid, gid)
     info = period_info(game_id=gid)
     rows = {int(r['BetNo']): r for r in game_odds_rows(gid)}
-    paused = info['is_closed'] or _state().get('paused')
+    paused = info['is_closed'] or _game_fast_closed(_state(), gid)
     return resp({'BetNoOddsData': [
         {'MarketTypeId': rows.get(int(b), {}).get('MarketTypeId', 0), 'BetNo': int(b), 'Odds': rows.get(int(b), {}).get('Odds', 1.95), 'IsPaused': 1 if paused else 0}
         for b in betnos
@@ -3204,7 +3219,7 @@ def api_personal_info(game_id=None):
     cfg = game_config(game_id)
     data['Credit'] = st.get('credit', 100000.0)
     data['Balance'] = st.get('balance', 98500.0)
-    data['IsPaused'] = bool(st.get('paused'))
+    data['IsPaused'] = _game_fast_closed(st, game_id)
     data['GameType'] = cfg.get('GameType', data.get('GameType', 1))
     data['BindIp'] = st.get('binding_ips', [])
     lw = (st.get('personal_info_limit_waters') or {}).get(str(cfg['GameId']))
@@ -4557,7 +4572,7 @@ def run_waybet_engine(game_id=None, ts=None):
             _save_json(STATE_FILE, st)
         for gid, row in rows_to_run:
             info = period_info(ts, game_id=gid)
-            if info.get('is_closed') or not st.get('open', True) or st.get('paused'):
+            if info.get('is_closed') or _game_fast_closed(st, gid):
                 continue
             sid = int(row.get('SettingId') or 0)
             eval_key = '%s:%s:%s' % (sid, gid, info['period_no'])
@@ -8779,9 +8794,9 @@ def handle(path, query, body, raw_body='', game_id=None, end='member'):
     if p == '/Monitor/GetRealBetList':
         return api_monitor_real_bet_list(query, gid)
     if p == '/Period/FastOpen':
-        return api_fast_openclose(True)
+        return api_fast_openclose(True, gid)
     if p == '/Period/FastClose':
-        return api_fast_openclose(False)
+        return api_fast_openclose(False, gid)
     if p == '/Monitor/UpdateOdds':
         return api_update_odds(body or {}, gid)
     if p == '/ProfitReport/GetInit' or p == '/ProfitReport/GetInit/':
@@ -8874,7 +8889,7 @@ def handle(path, query, body, raw_body='', game_id=None, end='member'):
         # 真实 schema（agent 证据）：{MemberCount, IsGameFastClosed}，无 IsOpen/IsPaused。
         member_count = sum(1 for x in _agent_account_rows()
                            if int(x.get('MemberLevel') or 0) == 11 and x.get('IsOnline'))
-        return resp({'MemberCount': member_count, 'IsGameFastClosed': False})
+        return resp({'MemberCount': member_count, 'IsGameFastClosed': _game_fast_closed(_state(), gid)})
     pl = p.lower().rstrip('/')
     if pl == '/waybet/list':
         return api_waybet_list(query, body, gid, all_games=False)
