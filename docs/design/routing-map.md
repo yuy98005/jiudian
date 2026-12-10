@@ -11,10 +11,12 @@
 | `agent.hq888888.cc` | 其他全部 | sim 18083 | 账户/监控/调赔/即时注单都是 sim |
 | `admin/manage.hq888888.cc` | `/Report/*`、`/ProfitReport/GetInit` | **Go+PG** | 公司视角报表（member_id=0） |
 | `admin/manage.hq888888.cc` | 其他全部 | sim 18082 | |
-| 会员域 `hq888888.cc` | `/Bet/DoBet` | **Go+PG** | 下注成交、扣款在 Go |
+| 会员域 `hq888888.cc` / `member.hq888888.cc` / 九游戏子域 | `/Bet/DoBet`（含 `/(S(x))/` cookieless 前缀） | **Go+PG** | 下注成交、扣款在 Go；游戏子域由 nginx 注入 `X-Game-Id` |
 | 会员域 | `/api/`、`/ws/` | **Go+PG** | |
 | 会员域 | 其他全部 | sim 18084 | **赔率/期号/余额/历史仍是 sim** |
 | `api.hq888888.cc` | 全部 | Go | |
+
+2026-12-11 匿名无登录实测复核：报表/cookieless 报表返回 Go 401 JSON，`/Bet/DoBet` 返回 Go `token 无效`，`/api/draw/current` 与 Go 直连一致，根路径仍返回 sim HTML；证据 `capture-evidence/backend-routing-review/result.json`。
 
 **关键不一致（已知，对拍单 RIZ-1304 覆盖）**：会员页面显示的赔率/期号来自 sim，下注却走 Go——
 两边数据源不同。代理调赔只写 sim 不同步 Go。测会员端时如果"显示和成交对不上"，先核对是不是这个已知项，不要重复记单。
