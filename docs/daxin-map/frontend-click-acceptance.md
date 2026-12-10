@@ -55,9 +55,10 @@
 | 代理 PC 九游戏即时注单 | 9/9 | `agent-monitor-<gameId>/result.json` |
 | 代理 PC 设置/账户树 | 18/18 | `agent-settings-b9/summary.json` |
 | 代理 PC 报表/跟投/公告 | 8/8, passed, 16/16 | 见 `agent-report-c2/`, `agent-followbet-browser.json`, `agent-notice-business-browser.json` |
-| 会员 PC 2001 下注/安全/历史 | 下注 9/9, 安全 4/4, 历史 passed | `member-dobet-browser.json`, `member-security-write-d10/summary.json`, `member-history-d3/summary.json` |
+| 会员 PC 九游戏下注 | 9/9 真实通过（2001-2301 逐游戏选注/确认/提交/余额/注单/空提交拒绝） | `member-dobet-game-<gameId>.json` |
+| 会员 PC 2001 安全/历史 | 安全 4/4, 历史 passed | `member-security-write-d10/summary.json`, `member-history-d3/summary.json` |
 | 会员 PC 外壳/玩法巡检 | 300 次点击, 2001/2002 10个tab, 无 JS error | `full-click-audit-member/summary.json` |
-| 会员 H5 2001 下单/同单验证 | 9/9, 包括未结明细/PC注单/代理监控同单 | `h5-dobet-e3/result.json` |
+| 会员 H5 九游戏下单/同单验证 | 9/9 真实通过（2001-2301 逐游戏 DoBet 合约/未结/PC注单/代理监控同单） | `h5-dobet-game-<gameId>/result.json` |
 | 会员 waybet auto | 9/9 | `member-waybet-auto-d9/summary.json` |
 
 剩余待执行的控件（不等于全量未通过）：
