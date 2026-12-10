@@ -15,6 +15,7 @@
 | 7 | [`design/w1-data-model.md`](design/w1-data-model.md) | 数据库表设计 | 评审 |
 | 8 | [`design/api-plan.md`](design/api-plan.md) | 240 个真实接口归属到工作分块（脚本生成） | 定稿（数据）/ 评审（归属） |
 | 9 | [`design/acceptance.md`](design/acceptance.md) | 验收标准与黄金数据 | 评审 |
+| 10 | [`design/admin-walkthrough.md`](design/admin-walkthrough.md) | 管理端功能走查覆盖矩阵（用户亲点记录）：已测/同族推断/延后清单 | 定稿 |
 
 ## 数据（`data/`，入 git，已脱敏）
 | 文件 | 生成方式 |
