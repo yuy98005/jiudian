@@ -61,7 +61,7 @@ func createBetTestAccount(t *testing.T, tx *gorm.DB, balance string) int64 {
 	return memberID
 }
 
-func newTestBetService(t *testing.T, tx *gorm.DB, provider *fakeDrawProvider) *Service {
+func newTestBetService(t *testing.T, tx *gorm.DB, provider drawProvider) *Service {
 	t.Helper()
 	odds, err := LoadOddsCatalog()
 	if err != nil {
@@ -358,5 +358,74 @@ func TestAdminOddsEndpointRequiresTokenAndPersistsOverride(t *testing.T) {
 	}
 	if !row.Odds.Equal(decimal.RequireFromString("2.25")) || row.UpdatedBy != "unit-test" {
 		t.Fatalf("override row=%+v", row)
+	}
+}
+
+// notReadyDrawProvider 对指定期号返回 OfficialNotReadyError，验证结算跳过不阻塞。
+type notReadyDrawProvider struct {
+	period   *draw.Period
+	result   *draw.Result
+	notReady map[string]bool
+}
+
+func (f *notReadyDrawProvider) CurrentPeriod(ctx context.Context, gameID int) (*draw.Period, error) {
+	return f.period, nil
+}
+
+func (f *notReadyDrawProvider) Result(ctx context.Context, gameID int, periodNo string) (*draw.Result, error) {
+	if f.notReady[periodNo] {
+		return nil, &draw.OfficialNotReadyError{PeriodNo: periodNo, Latest: "test-latest"}
+	}
+	if f.result == nil {
+		return nil, draw.ErrPeriodNotDrawn
+	}
+	return f.result, nil
+}
+
+func TestSettleSkipsNotReadyPeriodWithoutBlockingOthers(t *testing.T) {
+	db := betIntegrationDB(t)
+	tx := db.Begin()
+	defer tx.Rollback()
+	memberID := createBetTestAccount(t, tx, "1000")
+	// 两笔注单：第一笔期号官方未出号，第二笔正常。
+	periodStuck := "20200101001"
+	periodOK := "20200101002"
+	numbers := []int{6, 1, 2, 3, 4, 5, 7, 8, 9, 10}
+	drawTS, _ := draw.PeriodDrawUnix(2001, periodOK)
+	provider := &notReadyDrawProvider{
+		period:   &draw.Period{GameID: 2001, PeriodNo: periodOK},
+		result:   &draw.Result{GameID: 2001, PeriodNo: periodOK, Numbers: numbers, DrawTime: time.Unix(drawTS, 0)},
+		notReady: map[string]bool{periodStuck: true},
+	}
+	svc := newTestBetService(t, tx, provider)
+	// 直接插入两笔已扣款注单，避免 Place 的期号校验干扰结算跳过测试。
+	for i, p := range []string{periodStuck, periodOK} {
+		bet := Bet{
+			MemberID: memberID, SerialNo: int64(9000 + i), GameID: 2001, PeriodNo: p,
+			BetNo: 201201, MarketTypeID: 2012, BetNoName: "冠军 大",
+			Odds: decimal.RequireFromString("1.9827"), BetMoney: decimal.RequireFromString("10"),
+			UnitCount: 1, TotalMoney: decimal.RequireFromString("10"), WaterRate: decimal.RequireFromString("0"),
+			HandicapID: 1, FinanceSnapshot: json.RawMessage(`{}`), BetStatus: 1, SettleStatus: 0,
+		}
+		if err := tx.Create(&bet).Error; err != nil {
+			t.Fatalf("insert bet %s: %v", p, err)
+		}
+	}
+	settlement := NewSettlementService(tx, provider, nil)
+	settlement.now = svc.now
+	settled, err := settlement.SettleDue(context.Background())
+	if err != nil {
+		t.Fatalf("settle should not fail on not-ready period: %v", err)
+	}
+	if settled != 1 {
+		t.Fatalf("settled=%d, want 1 (only ready period)", settled)
+	}
+	// 未出号那笔仍待结算
+	var pending int64
+	if err := tx.Model(&Bet{}).Where("period_no = ? AND settle_status = 0", periodStuck).Count(&pending).Error; err != nil {
+		t.Fatalf("count pending: %v", err)
+	}
+	if pending != 1 {
+		t.Fatalf("stuck period pending=%d, want 1", pending)
 	}
 }

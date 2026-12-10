@@ -187,6 +187,10 @@ func (s *OfficialDrawSource) FetchResult(ctx context.Context, gameID int, period
 		return nil, fmt.Errorf("official decode: %w", err)
 	}
 	if payload.Issue != periodNo {
+		// 最新期不匹配：尝试历史接口补取旧期（旧期漏拿时可补，不本地生成）。
+		if hist, herr := s.fetchHistoryResult(ctx, gameID, periodNo); herr == nil {
+			return hist, nil
+		}
 		return nil, &OfficialNotReadyError{PeriodNo: periodNo, Latest: payload.Issue}
 	}
 	nums, err := parseOfficialNumbers(payload)
@@ -205,6 +209,76 @@ func (s *OfficialDrawSource) FetchResult(ctx context.Context, gameID int, period
 		DrawTime: time.Unix(drawTS, 0),
 		Source:   "official",
 	}, nil
+}
+
+// officialHistoryPayload 第三方历史开奖列表：/kaijiang/history/{code}.json。
+// pc_issue 形如 ["20261210300期", "15:01:12"]，按 periodNo 匹配补取旧期。
+type officialHistoryPayload struct {
+	Data struct {
+		List []struct {
+			DrawCode string   `json:"draw_code"`
+			Code     []string `json:"code"`
+			PCIssue  []string `json:"pc_issue"`
+		} `json:"list"`
+	} `json:"data"`
+}
+
+// fetchHistoryResult 从第三方历史接口补取指定期号，避免旧期漏拿后只能待结算。
+func (s *OfficialDrawSource) fetchHistoryResult(ctx context.Context, gameID int, periodNo string) (*Result, error) {
+	code, ok := officialCodes[gameID]
+	if !ok {
+		return nil, fmt.Errorf("unknown game %d", gameID)
+	}
+	endpoint, err := url.Parse(s.baseURL + "/kaijiang/history/" + code + ".json")
+	if err != nil {
+		return nil, err
+	}
+	query := endpoint.Query()
+	query.Set("v", strconv.FormatInt(s.now().UnixMilli(), 10))
+	endpoint.RawQuery = query.Encode()
+	req, err := http.NewRequestWithContext(ctx, http.MethodGet, endpoint.String(), nil)
+	if err != nil {
+		return nil, err
+	}
+	req.Header.Set("User-Agent", "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/150 Safari/537.36")
+	req.Header.Set("Referer", s.baseURL+"/")
+	req.Header.Set("Accept", "application/json,text/plain,*/*")
+	resp, err := s.client.Do(req)
+	if err != nil {
+		return nil, err
+	}
+	defer resp.Body.Close()
+	if resp.StatusCode != http.StatusOK {
+		_, _ = io.Copy(io.Discard, io.LimitReader(resp.Body, 1024))
+		return nil, fmt.Errorf("official history http status %d", resp.StatusCode)
+	}
+	var payload officialHistoryPayload
+	if err := json.NewDecoder(io.LimitReader(resp.Body, 4<<20)).Decode(&payload); err != nil {
+		return nil, fmt.Errorf("official history decode: %w", err)
+	}
+	want := periodNo + "期"
+	for _, row := range payload.Data.List {
+		if len(row.PCIssue) == 0 || strings.TrimSpace(row.PCIssue[0]) != want {
+			continue
+		}
+		nums, err := parseOfficialNumbers(officialPayload{DrawCode: row.DrawCode, Code: row.Code})
+		if err != nil {
+			return nil, err
+		}
+		if err := validateOfficialNumbers(gameID, nums); err != nil {
+			return nil, err
+		}
+		drawTS, _ := PeriodDrawUnix(gameID, periodNo)
+		return &Result{
+			GameID:   gameID,
+			PeriodNo: periodNo,
+			Codes:    formatCodes(nums),
+			Numbers:  nums,
+			DrawTime: time.Unix(drawTS, 0),
+			Source:   "official_history",
+		}, nil
+	}
+	return nil, &OfficialNotReadyError{PeriodNo: periodNo, Latest: "history-miss"}
 }
 
 // AutoDrawSource 优先 official；开奖后 grace 期内第三方未出号则继续重试，

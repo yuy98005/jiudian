@@ -2,6 +2,7 @@ package bet
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"log"
 	"strconv"
@@ -54,6 +55,13 @@ func (s *SettlementService) SettleDue(ctx context.Context) (int, error) {
 		}
 		result, err := s.draw.Result(ctx, candidate.GameID, candidate.PeriodNo)
 		if err != nil {
+			// 官方未出号 / 待结算：跳过该笔，不阻塞后续期与后续注单。
+			// 资金链路的系统错误仍立即上抛，宁可停 worker 重试也不静默跳过。
+			var notReady *draw.OfficialNotReadyError
+			if errors.As(err, &notReady) || errors.Is(err, draw.ErrPeriodNotDrawn) {
+				log.Printf("settle skip bet %d period %s (draw not ready): %v", candidate.ID, candidate.PeriodNo, err)
+				continue
+			}
 			return settled, fmt.Errorf("bet %d draw result: %w", candidate.ID, err)
 		}
 		event, err := s.settleOne(ctx, candidate.ID, result)

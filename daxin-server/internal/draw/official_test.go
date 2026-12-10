@@ -77,3 +77,62 @@ func TestAutoFallsBackToLocalOnlyAfterGrace(t *testing.T) {
 		t.Fatalf("source=%q want local fallback", result.Source)
 	}
 }
+
+func TestOfficialHistoryBackfill(t *testing.T) {
+	latest := `{"issue":"20261209410","draw_code":"10,1,2,4,9,3,6,8,7,5"}`
+	history := `{"data":{"list":[
+		{"draw_code":"10,1,2,4,9,3,6,8,7,5","pc_issue":["20261209410期","20:25:12"]},
+		{"draw_code":"1,2,3,4,5,6,7,8,9,10","pc_issue":["20261209409期","20:22:12"]}
+	]}}`
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch r.URL.Path {
+		case "/kaijiang/ygsc.json":
+			_, _ = w.Write([]byte(latest))
+		case "/kaijiang/history/ygsc.json":
+			_, _ = w.Write([]byte(history))
+		default:
+			http.NotFound(w, r)
+		}
+	}))
+	defer server.Close()
+	source := NewOfficial(server.URL, NewLocal())
+	source.client = server.Client()
+	source.minInterval = 0
+
+	// 最新期是 410，请求旧期 409，应从历史接口补取。
+	result, err := source.FetchResult(context.Background(), 2001, "20261209409")
+	if err != nil {
+		t.Fatalf("history backfill: %v", err)
+	}
+	if result.Source != "official_history" {
+		t.Fatalf("source=%q, want official_history", result.Source)
+	}
+	if result.Codes != "01,02,03,04,05,06,07,08,09,10" {
+		t.Fatalf("codes=%q", result.Codes)
+	}
+}
+
+func TestOfficialHistoryMissStillNotReady(t *testing.T) {
+	latest := `{"issue":"20261209410","draw_code":"10,1,2,4,9,3,6,8,7,5"}`
+	history := `{"data":{"list":[{"draw_code":"10,1,2,4,9,3,6,8,7,5","pc_issue":["20261209410期","20:25:12"]}]}}`
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		switch r.URL.Path {
+		case "/kaijiang/ygsc.json":
+			_, _ = w.Write([]byte(latest))
+		case "/kaijiang/history/ygsc.json":
+			_, _ = w.Write([]byte(history))
+		default:
+			http.NotFound(w, r)
+		}
+	}))
+	defer server.Close()
+	source := NewOfficial(server.URL, NewLocal())
+	source.client = server.Client()
+	source.minInterval = 0
+
+	_, err := source.FetchResult(context.Background(), 2001, "20261209400")
+	var notReady *OfficialNotReadyError
+	if !errors.As(err, &notReady) {
+		t.Fatalf("err=%T %v, want OfficialNotReadyError", err, err)
+	}
+}
