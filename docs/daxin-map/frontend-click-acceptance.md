@@ -28,6 +28,28 @@
 
 当前局部结果：代理 9 游戏切换的 **36 组往返 / 72 次转换**通过本地浏览器检查；会员 PC **9 游戏的开奖结果、个人资讯、规则**通过本地浏览器检查；H5 九游戏的本地脚本 **186/186**（9 项游戏切换/进入、86 项路由、55 项玩法、36 项钻取或路由兜底）。这些只覆盖所列场景；H5 脚本包含非点击的通配路由兜底，不是 186 个控件，也没有验完两套布局、提交和异常分支。真实站对照、写操作和其他控件不能继承通过结论。
 
+### 2026-12-10 动态点击批次
+
+以下均为**本地隔离仿真**的浏览器交互结果，不代表真实站或生产 Go 链路通过：
+
+| 范围 | 实际点击 | 结果 / 证据 |
+|---|---|---|
+| 代理 PC 九游戏即时注单 | 九款游戏分别切玩法标签、点行内详情、刷新并核对期号、注单行与权限隐藏 | 9/9 通过；`capture-evidence/local-verification/agent-monitor-<gameId>/result.json` |
+| 代理 PC 外壳广扫 | shell/模块控件巡检器逐项点击可见控件 | 300 次点击、无 JS pageerror / HTTP 404；未进入九游戏段（外壳控件预算已用尽）；`full-click-audit-agent/summary.json` |
+| 代理 PC 报表 | 菜单进入报表 → 查询 → 代理/会员/注单逐层下钻 → 退水明细 | 8/8 通过；`capture-evidence/local-verification/agent-report-c2/result.json` |
+| 代理 PC 跟投 | 新增 → 启停 → 修改 → 删除并检查列表回读 | 通过；`capture-evidence/local-verification/agent-followbet-browser.json` |
+| 代理 PC 公告 | 授权隔离 persona 下新增 → 会员/代理公告可见性 → 修改受众 → 删除 | 16/16 通过；`capture-evidence/local-verification/agent-notice-business-browser.json` |
+| 代理 PC 设置 / 会员账户树 | 九游戏设置数据渲染；开户表单 → 安全确认 → 退水设置 → 状态回读 | 设置 18/18；开户与退水闭环通过；`agent-settings-b9/summary.json`、`member11-chain-browser/result.json` |
+| 会员 PC | 2001 选注 → 金额 → 确认弹层 → 提交/空提交拒绝；个人安全项写入回读；历史日期/期号/明细下钻 | 下注 9/9、安全项 4/4、历史 5 步通过；见 `member-dobet-browser.json`、`member-security-write-d10/summary.json`、`member-history-d3/summary.json` |
+| 会员 PC 外壳 / 游戏 | 可见控件自动巡检及玩法页点击 | 300 次点击、到达 `2001/2002` 共 10 个 tab；无 JS pageerror / HTTP 404；未覆盖其余七款；`full-click-audit-member/summary.json` |
+| 会员 H5 | 2001 点选赔率 → 底栏投注 → 确认 → 提交 → 未结明细，并核 PC 注单和代理监控同单可见 | 9/9 通过；`capture-evidence/local-verification/h5-dobet-e3/result.json` |
+
+本批修正了几处**验证器本身**的问题后复测通过：会话路径缺失导致把登录 HTML 当 API JSON、日期写死、`0`/`0.0` 字符串误判、安全码二次确认未处理，以及会员公告验证误用代理账号。会员历史首页的初始 API 是全游戏数据；点游戏筛选后 DOM 才显示所选游戏，验收按这一真实请求/渲染边界核对。
+
+广扫中出现的失败请求集中在百度/HiNet 网络测速探测，会员端还尝试加载 `127.0.0.1/ip=0.0.0.0` 被当前 CSP 阻止；浏览器另有 `document.domain` origin-keyed warning。它们不是本地 CSS/图片/字体 404 证据，需与动态静态资源验收分开记账。巡检器已加会话/token/密码字段脱敏，截图不落盘；后续复跑需要从环境注入本地隔离登录凭据。
+
+仍未关闭：以上覆盖的是特定动态路径，不等于 A01–A11、M01–M07、H01–H06 全部控件完成；尤其 H5 两套布局和其余八游戏逐个下注确认、更多错误/取消/重新打开状态、资源解码/字体回退对照、九游戏会员 PC 玩法细项及真实站视觉/交互对照仍要逐项执行。代理广扫的九游戏段也需单独预算后再跑。真实站写操作未在本批次进行。
+
 ## 代理 PC
 
 | ID / 范围 | 实际点击路径 | 容器与数据映射 | 需要看见的结果 / 现有入口 |

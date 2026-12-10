@@ -226,14 +226,15 @@ def restore_bets(backup):
 
 
 def query_monitor_rows(gid, mts, link):
-    q = urllib.parse.urlencode({
+    query = {
         'GameId': gid,
         'statMoney': 1,
         'MarketTypeIds': json.dumps([str(x) for x in mts], separators=(',', ':')),
         'Link': link,
-    })
-    with urllib.request.urlopen(BASE + '/Monitor/GetPageInit?' + q, timeout=6) as r:
-        payload = json.load(r)
+    }
+    # This helper verifies the local route's filtering semantics. Calling it with
+    # bare urllib loses the cookieless session prefix and receives the shell HTML.
+    payload = load_sim().handle('/Monitor/GetPageInit', query, {}, end='agent', game_id=gid)
     return ((payload.get('Data') or {}).get('MainData') or {}).get('OddsData') or []
 
 

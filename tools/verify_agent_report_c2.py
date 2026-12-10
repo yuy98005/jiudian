@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """C2 代理 report 父页真实点击链本地验收。"""
-import json,sys,shutil
+import json,sys,shutil,time
 from pathlib import Path
 from playwright.sync_api import sync_playwright
 sys.path.insert(0,str(Path(__file__).parent))
@@ -12,7 +12,9 @@ OUT.mkdir(parents=True,exist_ok=True)
 BASE=local_sim_harness.base_url('agent'); STATE=local_sim_harness.STATE_PATH; BETS=local_sim_harness.BETS_PATH
 state0=STATE.read_bytes() if STATE.exists() else b'{}'; bets0=BETS.read_bytes() if BETS.exists() else b'[]'
 seed_state={'open':True,'paused':False,'balance':1000,'credit':1000,'adjust':{},'finance':{'report_share_rate':0.5},'member_settings':{'actual_hold_rate':{},'odds_gap':{},'hold_money_discount':{'5000001':{'2001':[{'MarketTypeId':2034,'DiscountRate':95}]}}}}
-seed_bets=[{'BetId':910001,'GameId':2001,'GameName':'英国赛车','PeriodNo':'20261208001','BetNo':203401,'BetNoFullName':'第三名 龙','BetNoName':'第三名 龙','Odds':2.0,'BetMoney':100.0,'TotalBetMoney':100.0,'BetTime':'2026-12-08 10:00:00','BetStatus':1,'IsCancel':False,'SettleStatus':1,'ResultStatus':'赢','MemberProfitMoney':100.0,'ResultMoney':200.0,'Account':'huiyuan111','MemberReturnWaterRate':0.865,'HandicapId':1}]
+TODAY=time.strftime('%Y-%m-%d')
+PERIOD=TODAY.replace('-','')+'001'
+seed_bets=[{'BetId':910001,'GameId':2001,'GameName':'英国赛车','PeriodNo':PERIOD,'BetNo':203401,'BetNoFullName':'第三名 龙','BetNoName':'第三名 龙','Odds':2.0,'BetMoney':100.0,'TotalBetMoney':100.0,'BetTime':TODAY+' 10:00:00','BetStatus':1,'IsCancel':False,'SettleStatus':1,'ResultStatus':'赢','MemberProfitMoney':100.0,'ResultMoney':200.0,'Account':'huiyuan111','MemberReturnWaterRate':0.865,'HandicapId':1}]
 res={'passed':False,'steps':[]}
 def step(name,ok,**kw): res['steps'].append(dict(name=name,passed=bool(ok),**kw))
 try:
@@ -33,7 +35,7 @@ try:
   step('summary_drill_link',links.count()>0,count=links.count())
   links.first.click(force=True); page.wait_for_timeout(2600)
   txt=page.evaluate('()=>document.querySelector("#main")?document.querySelector("#main").innerText:document.body.innerText')
-  step('member_summary_rendered','2026-12-08' in txt and '101' in txt,excerpt=txt[:400],hash=page.evaluate('location.hash'))
+  step('member_summary_rendered',TODAY in txt and '101' in txt,excerpt=txt[:400],hash=page.evaluate('location.hash'))
   links=page.locator('tbody a.fn-view-report')
   step('member_day_link',links.count()>0,count=links.count())
   links.first.click(force=True); page.wait_for_timeout(3000)
@@ -42,7 +44,7 @@ try:
   page.screenshot(path=str(OUT/'detail.png'),full_page=True)
   # 退水报表/明细：真实当前账号隐藏入口；本地用同一报表参数直接验证模板与数值，不冒充真实入口可见。
   h=page.evaluate('location.hash')
-  q=h.split('?',1)[1] if '?' in h else 'startDate=2026-12-08&endDate=2026-12-08&periodNo=0&reportType=11&settleStatus=1&start=2026-12-08&end=2026-12-08&gameIds=2001'
+  q=h.split('?',1)[1] if '?' in h else 'startDate=%s&endDate=%s&periodNo=0&reportType=11&settleStatus=1&start=%s&end=%s&gameIds=2001' % (TODAY,TODAY,TODAY,TODAY)
   q=q.replace('reportType=0','reportType=11') if 'reportType=0' in q else q+'&reportType=11'
   page.evaluate('(h)=>G.util.setHash(h)','#!report.discount_detail?'+q)
   page.wait_for_timeout(2600)

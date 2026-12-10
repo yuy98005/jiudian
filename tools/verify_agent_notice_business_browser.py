@@ -11,11 +11,11 @@ import json
 import os
 import time
 import urllib.parse
-import urllib.request
 from pathlib import Path
 from playwright.sync_api import sync_playwright
 
 import local_sim_harness  # noqa: F401
+import sim
 ROOT = Path('/opt/workspaces/other-project')
 OUT = ROOT / 'capture-evidence/local-verification/agent-notice-business-browser.json'
 AGENT = local_sim_harness.base_url('agent')
@@ -24,10 +24,11 @@ STATE = local_sim_harness.STATE_PATH
 
 
 def req(base, path, data=None):
-    body = urllib.parse.urlencode(data).encode() if data is not None else None
-    r = urllib.request.Request(base + path, data=body, method='POST' if data is not None else 'GET')
-    with urllib.request.urlopen(r, timeout=8) as x:
-        return json.loads(x.read().decode())
+    parsed = urllib.parse.urlsplit(path)
+    query = urllib.parse.parse_qs(parsed.query, keep_blank_values=True)
+    body = urllib.parse.parse_qs(urllib.parse.urlencode(data), keep_blank_values=True) if data else {}
+    end = 'member' if base == MEMBER else 'agent'
+    return sim.handle(parsed.path, query, body, end=end)
 
 
 def close_layers(page, rounds=4):
@@ -71,7 +72,7 @@ def login_member(page, notice_text=None):
         page.wait_for_timeout(200)
     page.locator('a.url').first.click()
     page.wait_for_timeout(700)
-    page.fill('input[name=account]', 'zzkk688888')
+    page.fill('input[name=account]', 'huiyuan1111')
     page.fill('input[name=password]', 'x')
     page.click('#btn_submit')
     page.wait_for_timeout(2400)
@@ -102,12 +103,29 @@ def main():
         # 本验证依赖真实静态基线的精确行序；先排除历史验证残留，结束后仍按 state0 原子恢复。
         st.pop('agent_notices', None)
         st['agent_notice_write_enabled'] = True
+        # 只在隔离夹具中模拟“已跳过安全码设置”；安全码提示/校验由专用用例覆盖。
+        for row in st.get('agent_accounts') or []:
+            if int(row.get('MemberId') or 0) == 4327465:
+                row['IsSafeCode'] = False
+                row['SafeCodeHash'] = ''
+                row['SafeCodeSkipped'] = True
         STATE.write_text(json.dumps(st, ensure_ascii=False), encoding='utf-8')
         with sync_playwright() as p:
             browser = p.chromium.launch(headless=True, args=['--no-sandbox'])
             page = browser.new_context(viewport={'width': 1600, 'height': 950}).new_page()
             errors = []
+            notice_responses = []
             page.on('pageerror', lambda e: errors.append(str(e)))
+            def capture_notice_response(response):
+                if '/Notice/' not in response.url:
+                    return
+                item = {'url': response.url, 'status': response.status}
+                try:
+                    item['body'] = response.text()[:500]
+                except Exception as exc:
+                    item['body_error'] = str(exc).splitlines()[0]
+                notice_responses.append(item)
+            page.on('response', capture_notice_response)
             res['errors'] = errors
 
             def step(name, ok, extra=None):
@@ -154,11 +172,15 @@ def main():
                     box.check(force=True)
             scope.locator('input[type=submit]').click(force=True)
             page.wait_for_timeout(1100)
+            layer_text = [x.strip() for x in page.locator('.layui-layer:visible').all_inner_texts()]
             if page.locator('.layui-layer-btn0').count():
                 page.locator('.layui-layer-btn0').last.click(force=True)
                 page.wait_for_timeout(900)
             list_text = page.locator('#notice').inner_text()
-            step('create_submit_row_visible', content in list_text, {'excerpt': list_text[:700]})
+            step('create_submit_row_visible', content in list_text, {
+                'excerpt': list_text[:700], 'layers_before_dismiss': layer_text,
+                'notice_responses': notice_responses[-5:],
+            })
             lst = req(AGENT, '/Notice/GetNoticeList')
             row = next((x for x in lst['Data']['Details'] if x.get('NoticeContent') == content), None)
             notice_id = int((row or {}).get('NoticeId') or 0)

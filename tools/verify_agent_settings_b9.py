@@ -168,8 +168,19 @@ def evaluate_module(fr, key, api):
         if rows:
             want = str(rows[0].get('SettingValue'))
             got = fr.locator('#sell input[name=SettingValue]').first.get_attribute('value') if fr.locator('#sell input[name=SettingValue]').count() else None
-            info['first_setting_value'] = {'want': want, 'got': got, 'match': want == got}
+            info['first_setting_value'] = {
+                'want': want, 'got': got,
+                'match': _numeric_values_match(want, got),
+            }
     return info
+
+
+def _numeric_values_match(want, got):
+    """Numeric inputs can serialize 0 as 0 or 0.0; compare values, not spelling."""
+    try:
+        return abs(float(want) - float(got)) < 1e-9
+    except (TypeError, ValueError):
+        return str(want) == str(got)
 
 
 def check_result(gid, key, api, api_row, expected, expected_fp, ui):

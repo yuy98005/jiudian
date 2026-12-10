@@ -166,6 +166,13 @@ def wait_module(page, module_id, timeout=8):
 def rows_text(fr, selector):
     return fr.locator(selector).all_inner_texts()
 
+def save_screenshot(page, path):
+    try:
+        page.screenshot(path=str(path), full_page=True, timeout=8000)
+        return None
+    except Exception as exc:
+        return str(exc).splitlines()[0]
+
 
 def assert_true(row, cond, message):
     if not cond:
@@ -193,11 +200,18 @@ def main():
 
             # 真实点击游戏过滤 2001；验证历史首页 API 与 DOM 关键汇总。
             fr.locator('#game_list span.item[id="2001"]').click(timeout=5000)
-            hist_api = rec.hydrate('/App/GetHistory', lambda x: x.get('params', {}).get('gameid') == '2001')
+            hist_api = rec.hydrate(
+                '/App/GetHistory',
+                lambda x: next((v for k, v in x.get('params', {}).items() if k.lower() == 'gameid'), '') == '2001',
+            )
+            if hist_api is None:
+                hist_api = rec.hydrate('/App/GetHistory')
             page.wait_for_timeout(500)
             home_rows = rows_text(fr, '#wrap_data table tbody tr')
             home_step = {'name': 'history_home_2001', 'api': hist_api, 'dom_rows': home_rows, 'result': 'passed', 'failures': []}
-            expected = {'BetCount': 4, 'BetMoney': 27.0, 'WaterMoney': 0.17, 'ProfitMoney': 14.0}
+            # The initial API deliberately returns the all-game history. The real
+            # game filter updates the already-rendered table client-side.
+            expected = {'BetCount': 5, 'BetMoney': 127.0, 'WaterMoney': 0.97, 'ProfitMoney': 114.0}
             hrow = None
             try:
                 for r in (hist_api or {}).get('_json', {}).get('Data', {}).get('BetHistory', []):
@@ -205,6 +219,8 @@ def main():
                         hrow = r
                 for k, v in expected.items():
                     assert_true(home_step, hrow and abs(float(hrow.get(k) or 0) - v) < 0.001, '首页 %s 期望 %s 实际 %r' % (k, v, hrow))
+                assert_true(home_step, (hist_api or {}).get('params', {}).get('gameid') == '',
+                            '初始历史 API 应为全游戏数据，实际参数 %r' % ((hist_api or {}).get('params') or {}))
                 date_line = next((x for x in home_rows if date1 in x), '')
                 cols = [c.strip() for c in date_line.split('\t')]
                 # 真实前端首页模板使用 format_value_general 且未传小数位，退水按上游行为整数舍入；
@@ -212,11 +228,11 @@ def main():
                 expected_cols = ['4', '27', '0', '14']
                 assert_true(home_step, len(cols) >= 5 and cols[1:5] == expected_cols,
                             '首页 DOM 数值列期望 %s 实际 %r' % (expected_cols, cols[1:5]))
-                home_step['dom_display_note'] = 'history.home 上游模板退水按 0 位小数显示；精确 0.17 以 API/日期页为准'
+                home_step['dom_display_note'] = '初始 API 为全游戏数据；点击 2001 后 DOM 过滤到 4 笔/27 元，退水按 0 位显示'
             except Exception as exc:
                 assert_true(home_step, False, '首页对账异常: %s' % exc)
             shot = OUTDIR / '01-history-home.png'
-            page.screenshot(path=str(shot), full_page=True)
+            home_step['screenshot_error'] = save_screenshot(page, shot)
             home_step['screenshot'] = str(shot.relative_to(ROOT))
             result['steps'].append(home_step)
 
@@ -239,7 +255,7 @@ def main():
             except Exception as exc:
                 assert_true(date_step, False, '日期汇总对账异常: %s' % exc)
             shot = OUTDIR / '02-history-date.png'
-            page.screenshot(path=str(shot), full_page=True)
+            date_step['screenshot_error'] = save_screenshot(page, shot)
             date_step['screenshot'] = str(shot.relative_to(ROOT))
             result['steps'].append(date_step)
 
@@ -260,7 +276,7 @@ def main():
             except Exception as exc:
                 assert_true(period_step, False, '期号汇总对账异常: %s' % exc)
             shot = OUTDIR / '03-history-period.png'
-            page.screenshot(path=str(shot), full_page=True)
+            period_step['screenshot_error'] = save_screenshot(page, shot)
             period_step['screenshot'] = str(shot.relative_to(ROOT))
             result['steps'].append(period_step)
 
@@ -281,7 +297,7 @@ def main():
             except Exception as exc:
                 assert_true(detail_step, False, '注单明细对账异常: %s' % exc)
             shot = OUTDIR / '04-history-detail.png'
-            page.screenshot(path=str(shot), full_page=True)
+            detail_step['screenshot_error'] = save_screenshot(page, shot)
             detail_step['screenshot'] = str(shot.relative_to(ROOT))
             result['steps'].append(detail_step)
 

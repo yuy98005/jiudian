@@ -5,7 +5,7 @@
 目标：尽可能逐一覆盖 shell、游戏 tab、模块、按钮、投注格与弹窗；
 输出 JSONL 事件流 + summary JSON，供后续对齐修复。只用于本地仿真端。
 """
-import argparse, json, os, re, shutil, sys, time, hashlib
+import argparse, json, os, re, sys, time, hashlib
 from pathlib import Path
 from playwright.sync_api import sync_playwright
 
@@ -14,6 +14,25 @@ GENERIC_KEYS = {'Details','Data','MemberList','OddsData','Datas','TotalStatData'
 
 SKIP_PAT = re.compile(r'退出|在线客服|英国福彩网|百度|hinet', re.I)
 NAV_PAT = re.compile(r'两面盘|整合|第一球|第二球|第三球|第四球|第五球|第六球|第七球|第八球|正码|连码|冠亚军组合|鱼虾蟹骰宝|1 ~ 10|1 ~ 5|6 ~ 10')
+SENSITIVE_KEY_PAT = re.compile(r'password|passwd|safecode|token|session|cookie|authorization|jwt|secret|^infos?$', re.I)
+SESSION_PATH_PAT = re.compile(r'/\(S\([^)]*\)\)')
+SENSITIVE_QUERY_PAT = re.compile(r'([?&](?:local_sessionid|_?sid|_?sessionid|token|h5token|authorization|cookie|safe_code|password|passwd|safecode|infos?)=)[^&\s]+', re.I)
+AUTH_HEADER_PAT = re.compile(r'((?:cookie|authorization)\s*:\s*)[^\r\n]+', re.I)
+
+
+def sanitize(value, key=''):
+    """Redact session and credential material before writing audit artifacts."""
+    if key and SENSITIVE_KEY_PAT.search(str(key)):
+        return '[REDACTED]'
+    if isinstance(value, dict):
+        return {str(k): sanitize(v, str(k)) for k, v in value.items()}
+    if isinstance(value, (list, tuple)):
+        return [sanitize(v) for v in value]
+    if isinstance(value, str):
+        value = SESSION_PATH_PAT.sub('/(S(REDACTED))', value)
+        value = SENSITIVE_QUERY_PAT.sub(r'\1REDACTED', value)
+        return AUTH_HEADER_PAT.sub(r'\1REDACTED', value)
+    return value
 
 
 def sha(s):
@@ -42,36 +61,35 @@ class Auditor:
     def backup_state(self):
         for fp in [ROOT/'shared/state.json', ROOT/'shared/bets.json']:
             if fp.exists():
-                b = self.outdir/(fp.name+'.before')
-                shutil.copy2(fp,b); self.backup[fp]=b
+                self.backup[fp] = fp.read_bytes()
 
     def restore_state(self):
-        for fp,b in self.backup.items():
-            if b.exists(): shutil.copy2(b,fp)
+        for fp, content in self.backup.items():
+            fp.write_bytes(content)
 
     def emit(self, kind, **kw):
-        rec = {'ts': round(time.time(),3), 'kind':kind, **kw}
+        rec = sanitize({'ts': round(time.time(),3), 'kind':kind, **kw})
         self.events.append(rec)
         with open(self.outdir/'events.jsonl','a',encoding='utf-8') as f:
             f.write(json.dumps(rec,ensure_ascii=False)+'\n')
 
     def attach(self, page):
-        page.on('pageerror', lambda e: (self.pageerrors.append(str(e)), self.emit('pageerror', error=str(e))))
+        page.on('pageerror', lambda e: (self.pageerrors.append(sanitize(str(e))), self.emit('pageerror', error=str(e))))
         def console(m):
             if m.type in ('error','warning'):
-                self.console.append(m.type+':'+m.text)
+                self.console.append(sanitize(m.type+':'+m.text))
                 self.emit('console', level=m.type, text=m.text[:1000])
         page.on('console', console)
-        page.on('dialog', lambda d: (self.dialogs.append({'type':d.type,'message':d.message}), self.emit('dialog', dialog_type=d.type, message=d.message), d.accept()))
+        page.on('dialog', lambda d: (self.dialogs.append(sanitize({'type':d.type,'message':d.message})), self.emit('dialog', dialog_type=d.type, message=d.message), d.accept()))
         def resp(r):
             try:
                 if r.status == 404:
-                    self.missing.append(r.url); self.emit('response404', url=r.url)
+                    self.missing.append(sanitize(r.url)); self.emit('response404', url=r.url)
                 elif r.status >= 500:
-                    self.failed_requests.append(str(r.status)+' '+r.url); self.emit('response5xx', url=r.url, status=r.status)
+                    self.failed_requests.append(sanitize(str(r.status)+' '+r.url)); self.emit('response5xx', url=r.url, status=r.status)
                 rt = r.request.resource_type
                 if rt in ('xhr','fetch'):
-                    item={'url':r.url,'status':r.status,'method':r.request.method}
+                    item={'url':sanitize(r.url),'status':r.status,'method':r.request.method}
                     try:
                         body=r.body()
                         item['bytes']=len(body)
@@ -83,11 +101,11 @@ class Auditor:
                                 item['data_keys']=sorted(data.keys())[:30]
                                 if GENERIC_KEYS.issubset(set(data.keys())):
                                     item['generic']=True
-                                    self.generic_api[r.url]=item
+                                    self.generic_api[item['url']]=sanitize(item)
                             item['sha']=sha(txt[:20000])
                     except Exception as e:
                         item['body_error']=repr(e)[:120]
-                    self.api_seen[r.url]=item
+                    self.api_seen[item['url']]=sanitize(item)
                     self.emit('xhr', **item)
             except Exception:
                 pass
@@ -98,12 +116,50 @@ class Auditor:
                 if isinstance(fv, dict): fv = fv.get('errorText','')
                 fv = str(fv or '')
             except Exception: fv = ''
-            self.failed_requests.append('FAILED '+req.url)
+            self.failed_requests.append(sanitize('FAILED '+req.url))
             self.emit('requestfailed',url=req.url,error=fv)
         page.on('requestfailed', _reqfailed)
 
     def wait(self, n=1.0):
         time.sleep(self.fast*n)
+
+    def login(self, page, account):
+        """Enter the local simulator through its visible speed-test/login flow."""
+        password_key = 'DAXIN_LOCAL_MEMBER_PASSWORD' if self.end == 'member' else 'DAXIN_LOCAL_AGENT_PASSWORD'
+        entry_code = os.environ.get('DAXIN_LOCAL_ENTRY_CODE')
+        password = os.environ.get(password_key)
+        if not entry_code or not password:
+            raise RuntimeError('Set DAXIN_LOCAL_ENTRY_CODE and %s in the environment before running the audit' % password_key)
+        page.goto(self.base+'/', wait_until='domcontentloaded')
+        page.fill('input[name=SafeCode]', entry_code)
+        page.eval_on_selector('form[action="/App/TestSpeed"]', 'f=>f.removeAttribute("target")')
+        page.click('input[type=submit]')
+        self.wait(0.5)
+        if page.locator('.fn-line-type[name="0"]').count():
+            page.click('.fn-line-type[name="0"]')
+            self.wait(0.2)
+        if page.locator('.fn-device-type[name="0"]').count():
+            page.click('.fn-device-type[name="0"]')
+            self.wait(0.2)
+        page.locator('a.url').first.click()
+        self.wait(0.7)
+        page.fill('input[name=account]', account)
+        page.fill('input[name=password]', password)
+        page.click('#btn_submit')
+        self.wait(2.4)
+        for _ in range(4):
+            if not page.locator('.layui-layer:visible').count():
+                break
+            btn = page.locator('.layui-layer:visible .layui-layer-btn0, .layui-layer:visible .layui-layer-close').first
+            if btn.count():
+                try:
+                    btn.click(force=True, timeout=1200)
+                except Exception:
+                    pass
+            self.wait(0.25)
+        if page.locator('.fn-agree').count():
+            page.locator('.fn-agree').first.click(force=True)
+            self.wait(2.4)
 
     def state(self,page):
         fr=[]
@@ -140,7 +196,7 @@ return Array.from(document.querySelectorAll(sel)).filter(vis).map((e,i)=>({i,tag
         return all
 
     def dialog_state(self,page):
-        js=r'''() => Array.from(document.querySelectorAll('.ui-dialog,.artDialog,.layui-layer,.dialog,.popup,.popbox,.mask+div')).filter(e=>{const r=e.getBoundingClientRect(),s=getComputedStyle(e);return r.width>0&&r.height>0&&s.display!='none'&&s.visibility!='hidden'}).map(e=>({cls:e.className,text:e.innerText.trim().replace(/\s+/g,' ').slice(0,500),buttons:Array.from(e.querySelectorAll('a,button,input')).map(x=>(x.innerText||x.value||'').trim()).filter(Boolean).slice(0,10)}))'''
+        js=r'''() => Array.from(document.querySelectorAll('.ui-dialog,.artDialog,.layui-layer,.dialog,.popup,.popbox,.mask+div')).filter(e=>{const r=e.getBoundingClientRect(),s=getComputedStyle(e);return r.width>0&&r.height>0&&s.display!='none'&&s.visibility!='hidden'}).map(e=>({cls:e.className,text:e.innerText.trim().replace(/\s+/g,' ').slice(0,500),buttons:Array.from(e.querySelectorAll('a,button,input')).map(x=>{if(x.tagName==='INPUT'&&!['submit','button'].includes((x.type||'').toLowerCase()))return '[input]';return (x.innerText||x.value||'').trim()}).filter(Boolean).slice(0,10)}))'''
         out=[]
         for fr in page.frames:
             try: out += [{'frame':fr.name,'frame_url':fr.url,**x} for x in fr.evaluate(js)]
@@ -278,7 +334,7 @@ return Array.from(document.querySelectorAll(sel)).filter(vis).map((e,i)=>({i,tag
             self.emit('betflow_error',context=context,game=gid,error=repr(e)[:240])
 
     def audit_member(self,page):
-        page.goto(self.base+'/App/Index',wait_until='domcontentloaded')
+        self.login(page, 'huiyuan1111')
         self.wait(5)
         self.emit('open',state=self.state(page))
         # shell 顶部 hash 模块
@@ -327,11 +383,16 @@ return Array.from(document.querySelectorAll(sel)).filter(vis).map((e,i)=>({i,tag
                     self.emit('game_tab_error',game=gid,href=h,error=repr(e)[:180])
 
     def audit_agent(self,page):
-        page.goto(self.base+'/App/Index',wait_until='domcontentloaded')
+        self.login(page, 'zzkk688888')
         self.wait(5)
         self.emit('open',state=self.state(page))
         # shell 顶层导航全部点击。
         self.click_shell_links(page,'agent/shell')
+        try:
+            page.locator('text=即时注单').first.click(timeout=2000)
+            self.wait(1.8)
+        except Exception as e:
+            self.emit('monitor_entry_missing',error=repr(e)[:180])
         # 9 个游戏切换后扫 monitor/setting 等 frame 控件。
         for gid in [2001,2002,2003,2102,2103,2202,2203,2300,2301]:
             if self.click_count>=self.max_events: break
@@ -365,8 +426,6 @@ return Array.from(document.querySelectorAll(sel)).filter(vis).map((e,i)=>({i,tag
                 else: raise ValueError('unknown end')
             except Exception as e:
                 self.emit('fatal',error=repr(e)[:500])
-            try: page.screenshot(path=str(self.outdir/'final.png'),full_page=True)
-            except Exception: pass
             browser.close()
         self.restore_state()
         summary={
