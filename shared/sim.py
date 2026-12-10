@@ -301,9 +301,42 @@ def draw_numbers(period_no, game_id=None):
     return [r.randrange(10) for _ in range(5)]
 
 
+_GO_DRAW_CACHE = {}
+_GO_DRAW_CACHE_TTL = 30
+
+
+def _go_official_draw(game_id, period_no):
+    """从 Go 拉官方开奖号码；失败返回 None，调用方降级本地。
+
+    展示层与结算必须同源：结算已强制 official，若展示仍用本地生成号码，
+    用户会看到“开奖结果”和“实际结算”不一致。Go 不可达时（测试/降级）
+    回退本地，不阻断仿真。
+    """
+    key = (int(game_id), str(period_no))
+    now = time.time()
+    hit = _GO_DRAW_CACHE.get(key)
+    if hit and now - hit[0] < _GO_DRAW_CACHE_TTL:
+        return hit[1]
+    try:
+        import urllib.request
+        url = 'http://127.0.0.1:19000/api/draw/result?game_id=%d&period_no=%s' % (int(game_id), period_no)
+        with urllib.request.urlopen(url, timeout=2) as r:
+            obj = json.loads(r.read().decode('utf-8'))
+        if obj.get('Status') == 1:
+            data = obj.get('Data') or {}
+            nums = data.get('Numbers')
+            if isinstance(nums, list) and nums:
+                nums = [int(n) for n in nums]
+                _GO_DRAW_CACHE[key] = (now, nums)
+                return nums
+    except Exception:
+        pass
+    return None
+
+
 def draw_info(period_no, game_id=None):
     cfg = game_config(game_id)
-    nums = draw_numbers(period_no, cfg['GameId'])
+    nums = _go_official_draw(cfg['GameId'], period_no) or draw_numbers(period_no, cfg['GameId'])
     gy_sum = (nums[0] + nums[1]) if int(cfg['GameType']) == 1 else sum(nums)   # 赛车冠亚和；其它游戏总和
     draw_ts = period_no_to_ts(period_no, cfg['GameId'])
     return {
