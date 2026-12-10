@@ -1,7 +1,7 @@
 # 大信三端项目 · 总入口（START HERE）
 
 > 这是全项目唯一的"当前事实源"入口。任何接手的人先读这份，再按文档地图找细节。
-> 整理时间：2026-12-09（方向校准+文档梳理）。
+> 整理时间：2026-12-10（业务总纲 + 项目规划重排）。
 
 ## 一、项目是什么（一句话）
 
@@ -48,29 +48,30 @@
 
 ## 六、现在该做什么（执行入口）
 
-按[项目总待办](docs/daxin-map/project-backlog.md)执行和更新状态；前端按[四族九游戏点击验收清单](docs/daxin-map/frontend-click-acceptance.md)逐项回填。前端动态验收与 Go 上线阻塞可并行，第三轮工单保留为实现与证据参考。
+1. 先读 **[业务总纲](docs/business-model.md)**：全部业务规则的唯一事实源。
+2. 再读 **[项目规划](docs/roadmap.md)**：现状、缺口、工作分块、里程碑、开工前待确认项。当前状态：**规划中，未开工**。
+3. 前端逐控件验收仍按 [点击验收清单](docs/daxin-map/frontend-click-acceptance.md)；UI/QA 类细项在 [总待办](docs/daxin-map/project-backlog.md)。
 
 ## 七、文档地图
 
-### 当前有效（以这些为准）
+### 当前有效（以这些为准，按阅读顺序）
 | 文档 | 内容 |
 |---|---|
 | `README.md`（本文件） | 总入口 |
-| `AGENTS.md` | **操作手册**：环境/命令/架构真相/红线/陷阱（2026-12-10 新建，先读） |
-| `docs/daxin-map/backend-blueprint.md` | Go 后端蓝图（含数据迁移） |
-| `docs/daxin-map/project-backlog.md` | **当前总待办**：前端、Go、运营、迁移与交付 |
-| `docs/daxin-map/work-tickets-round3.md` + `tickets-round3/` | 第三轮历史工单，迁移映射见总待办 |
-| `docs/daxin-map/api-contract.{json,md}` | 接口契约骨架（140 端点） |
-| `docs/daxin-map/api-evidence-index.json` | 86 端点真实证据索引 |
-| `docs/daxin-map/frontend-click-acceptance.md` | 代理 PC / 会员 PC 和 H5 动态点击、控件状态、资源与证据映射 |
-| `capture-evidence/admin-full-20261209/` | 管理端 12 模块真实契约 |
-| `PROJECT-NOTES.md` | 全过程流水账（最新进展在末尾） |
-| `.devin/skills/daxin-accounts/SKILL.md` | 账号/权限/取证纪律 |
+| `docs/business-model.md` | **业务总纲**：层级、账户、九游戏、盘口赔率退水、占成、结算、报表、风控、运营管理、用户决策、待确认 |
+| `docs/roadmap.md` | **项目规划**：现状盘点、Go 缺口、W1–W9 工作分块、M1–M5 里程碑 |
+| `AGENTS.md` | 操作手册：环境、命令、架构真相、红线、陷阱 |
+| `.devin/skills/daxin-accounts/SKILL.md` | 账号、权限、真实站取证纪律 |
+| `docs/daxin-map/project-backlog.md` | UI / QA 细项待办 |
+| `docs/daxin-map/frontend-click-acceptance.md` | 三端逐控件点击验收映射 |
+| `docs/daxin-map/backend-blueprint.md` | Go 技术栈与工程结构（业务规则以总纲为准） |
+| `docs/daxin-map/api-contract.{json,md}` | 接口契约骨架 |
 
-### 历史归档（过程产物，口径以当前为准）
-- 第一轮：`work-tickets.md` + `tickets/`（53 工单）、`audit-report-20261209.md`
-- 第二轮：`work-tickets-round2.md` + `tickets-round2/`（24 工单）、`audit-report-round2-20261209.md`
-- 其余专题文档（gap-register/alignment-checklist/visual-*/matrix 等）：过程分析，供查证
+### 业务证据附录（取证过程，冲突处以总纲为准）
+`admin-backend-rules-20261210.md`（管理端浏览结论）、`per-game-backend-settings.md`（九游戏设置对照）、`business-semantics-from-frontend.md`（模板语义）、`finance-model-evidence.md`（报表字段推导）、`period-parameter-matrix.md`（期号参数）；原始真实数据在本地 `capture-evidence/`（不入 git）。
+
+### 历史归档（过程产物，不再作为状态依据）
+第一~三轮工单与审计报告（`work-tickets*.md`、`tickets*/`、`audit-report*.md`）、`master-gap-list.md`、`gap-register.md`、`alignment-checklist.md`、视觉配对类、`schema-evidence-gaps.md` 等；`PROJECT-NOTES.md` 是全过程流水账，只查证用。
 
 ## 八、工程速查
 

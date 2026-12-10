@@ -1,5 +1,8 @@
 # 九游戏逐个对照 + 后台可设置项（2026-12-10）
 
+> **以 [`docs/business-model.md`](../business-model.md) 为准。** 本文是取证/推导过程记录，其中与总纲冲突的旧结论已作废。
+
+
 来源：真实 `/App/GetPersonalInfo`（会员 9 游戏）、`/Member/GetPersonalSettingInfo`（代理 2001/2002/2102/2202/2300，A–I 九盘）、`/Bet/GetBetData`（9 游戏）、`/SettingSell/*`、`/SettingSubCompanyOddsReduce/*`（9 游戏）、A4 期号参数；后台设置项来自 `g/Htmls/Setting/*.html` 模板原文。索引脚本 `/opt/ops/tmp/scan_settings.py`。
 
 ## 一、后台能设置什么（每项都是"按公司 × 游戏 × 玩法"单独配，可"快速套用"到同类游戏）

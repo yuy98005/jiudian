@@ -71,24 +71,21 @@ sudo -u postgres psql -d daxin -c "..."
 已有：auth（JWT+bcrypt）、draw（official+history backfill）、bet（单事务扣款/快照/连码结算）、
 settlement（派彩/退水，**仅会员层**）、odds admin、game_controls、admin accounts 只读、WS 推送。
 
-**未做（按优先级）**：
-1. 代理链资金结算：占成/赔率差/上级盈亏**全部没算**——bets.finance_snapshot.Chain 已存快照但结算不消费；且测试账户树残缺（huiyuan1111 parent_id=0），需先构造完整多级测试树
+**未做 / 与真实业务不符**（详见 docs/roadmap.md）：
+1. 代理链资金结算：占成/佣金差/赔率差/上缴全部没算——finance_snapshot.Chain 已存但结算不读；每游戏占成、盘口赔率(B–I)、单注/单项限额都没有；快三和快乐彩连码退水写错；测试账户树残缺
 2. 会员读写统一：GetBetData/余额/历史/个人资讯切 Go
 3. 调赔联动：sim UpdateOdds → Go odds_overrides
 4. 管理端业务接口：报表/监控/设置/权限/公告/日志（只有账户树只读）
 5. 生产防线：密码哈希批量重置、dev 空密码开关审计
 
-## 六、资金公式真实证据（别亏钱核心）
+## 六、业务规则（先读 docs/business-model.md）
 
-来源 `capture-evidence/admin-full-20261209/report-summary-sample.json`（管理端实测）：
-- `ParentHoldMoney = BetMoney × ParentHoldMoneyRate`（占成，实测 5%）
-- `ParentTotalProfitMoney = ParentProfitMoney + ParentOddsDiffMoney`
-- `ChildHoldMoneyTurnOver = BetMoney × 下级占成率`（实测 10%）
-- `MemberWaterMoney/BetMoney ≈ 0.865%`（A盘退水）
-- 退水矩阵 A-I 盘已入库 `finance_rate_rules`（0007 migration），odds_gap A-F 有值 G-I 为 NULL
-- **赔率差公式（用户 2026-12-10 权威口述）**：每层赔率沿链递减（Gap≤0）；会员中奖时 **赔率差利润 = 中奖注额 × (上层赔率 − 本层赔率)**；只在赢注产生。例：注额1，上级赔率9.91/本层9.90 → 赚0.01
-- 补货与自动降赔：用户明确**要用**，必须实现（大信当前全关闭无样本，公式需用户提供或实验）
-- 现金模式余额可为负（zzk199 −455万 是现金模式欠款，线下补）；信用模式每日重置只针对 MoneyType=1
+业务规则唯一事实源是 `docs/business-model.md`（层级、账户、九游戏、盘口赔率退水、占成、结算公式、报表、风控、运营管理、用户决策、待确认问题）。这里只列最容易写错的几条：
+- 退水三套：标准 0.865/3.005/3.865/0.895/2.895/3.895/0.985/2.985/3.985；**快乐彩连码 8.6/8.9/9.8**；**快三 0.85/2.85/3.85/0.87/2.87/3.87/0.86/2.86/3.86**
+- 盘口赔率 = A 盘赔率 + Gap，Gap 逐格存（不能只靠公式）；会员实际退水可低于盘口满水，差额归上级
+- 占成：TotalHoldRate 是"本级及下级合计"；上级在下级线上的占成**按每个游戏单独设**；每注各级实际占成合计 = 一级线总占成
+- 每级按占成分担 (会员输赢 + 会员退水)；上下级按上级给的线退水率结账（佣金差）；赔率差只在赢注产生
+- 报表"上缴(%)" = 本行占成上缴 ÷ 全部行合计；总盈亏 = 盈亏 + 赔率差
 
 ## 七、红线与纪律
 
