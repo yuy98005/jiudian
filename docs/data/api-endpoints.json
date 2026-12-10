@@ -1,0 +1,1863 @@
+{
+ "note": "三端全部真实接口：api-contract 140 + 真实抓包/前端补充；write 为按路径动词推断（contract 来源为已核对值）",
+ "endpoints": [
+  {
+   "endpoint": "/App/GetBetChildList",
+   "ends": [
+    "member"
+   ],
+   "write": false,
+   "source": "contract"
+  },
+  {
+   "endpoint": "/App/GetBetDetails",
+   "ends": [
+    "member"
+   ],
+   "write": false,
+   "source": "contract"
+  },
+  {
+   "endpoint": "/App/GetDrawResults",
+   "ends": [
+    "member"
+   ],
+   "write": false,
+   "source": "contract"
+  },
+  {
+   "endpoint": "/App/GetHistory",
+   "ends": [
+    "member"
+   ],
+   "write": false,
+   "source": "contract"
+  },
+  {
+   "endpoint": "/App/GetLatestDrawResult",
+   "ends": [
+    "member"
+   ],
+   "write": false,
+   "source": "contract"
+  },
+  {
+   "endpoint": "/App/GetPackageBets",
+   "ends": [
+    "admin",
+    "agent",
+    "member"
+   ],
+   "write": false,
+   "source": "contract"
+  },
+  {
+   "endpoint": "/App/GetPersonalInfo",
+   "ends": [
+    "member"
+   ],
+   "write": false,
+   "source": "contract"
+  },
+  {
+   "endpoint": "/App/GetRules",
+   "ends": [
+    "member"
+   ],
+   "write": false,
+   "source": "contract"
+  },
+  {
+   "endpoint": "/App/GetStatus",
+   "ends": [
+    "admin",
+    "agent"
+   ],
+   "write": false,
+   "source": "contract"
+  },
+  {
+   "endpoint": "/App/Index",
+   "ends": [
+    "admin",
+    "agent",
+    "member"
+   ],
+   "write": false,
+   "source": "contract"
+  },
+  {
+   "endpoint": "/App/LogoutSuccess",
+   "ends": [
+    "member"
+   ],
+   "write": false,
+   "source": "contract"
+  },
+  {
+   "endpoint": "/App/Rule",
+   "ends": [
+    "admin",
+    "agent"
+   ],
+   "write": false,
+   "source": "contract"
+  },
+  {
+   "endpoint": "/App/Status",
+   "ends": [],
+   "write": false,
+   "source": "evidence/frontend"
+  },
+  {
+   "endpoint": "/App/TestSpeed",
+   "ends": [
+    "admin",
+    "agent",
+    "member"
+   ],
+   "write": false,
+   "source": "contract"
+  },
+  {
+   "endpoint": "/Bet/DoBet",
+   "ends": [
+    "member"
+   ],
+   "write": true,
+   "source": "contract"
+  },
+  {
+   "endpoint": "/Bet/GetBetData",
+   "ends": [
+    "member"
+   ],
+   "write": false,
+   "source": "contract"
+  },
+  {
+   "endpoint": "/Company/RedirectToGame",
+   "ends": [],
+   "write": false,
+   "source": "evidence/frontend"
+  },
+  {
+   "endpoint": "/DrawResult/GetResultList",
+   "ends": [],
+   "write": false,
+   "source": "evidence/frontend"
+  },
+  {
+   "endpoint": "/FollowBet/AddFollowBetSetting",
+   "ends": [],
+   "write": true,
+   "source": "evidence/frontend"
+  },
+  {
+   "endpoint": "/FollowBet/ChangeStatus",
+   "ends": [
+    "admin",
+    "agent"
+   ],
+   "write": false,
+   "source": "contract"
+  },
+  {
+   "endpoint": "/FollowBet/DeleteFollowBetSetting",
+   "ends": [
+    "admin",
+    "agent"
+   ],
+   "write": true,
+   "source": "contract"
+  },
+  {
+   "endpoint": "/FollowBet/GetFollowBetDetail",
+   "ends": [],
+   "write": false,
+   "source": "evidence/frontend"
+  },
+  {
+   "endpoint": "/FollowBet/GetFollowBetList",
+   "ends": [],
+   "write": false,
+   "source": "evidence/frontend"
+  },
+  {
+   "endpoint": "/FollowBet/GetFollowBetLog",
+   "ends": [],
+   "write": false,
+   "source": "evidence/frontend"
+  },
+  {
+   "endpoint": "/FollowBet/UpdateFollowBetSetting",
+   "ends": [],
+   "write": true,
+   "source": "evidence/frontend"
+  },
+  {
+   "endpoint": "/Games/GetHoldMoney",
+   "ends": [
+    "admin",
+    "agent"
+   ],
+   "write": false,
+   "source": "contract"
+  },
+  {
+   "endpoint": "/Games/GetOddsChanged",
+   "ends": [],
+   "write": false,
+   "source": "evidence/frontend"
+  },
+  {
+   "endpoint": "/Games/SetMemberGameSort",
+   "ends": [
+    "admin",
+    "agent",
+    "member"
+   ],
+   "write": true,
+   "source": "contract"
+  },
+  {
+   "endpoint": "/Games/UnMemberGameSort",
+   "ends": [
+    "admin",
+    "agent",
+    "member"
+   ],
+   "write": false,
+   "source": "contract"
+  },
+  {
+   "endpoint": "/Member/AcceptAgreement",
+   "ends": [
+    "member"
+   ],
+   "write": false,
+   "source": "contract"
+  },
+  {
+   "endpoint": "/Member/AddMemberBindingIps",
+   "ends": [
+    "admin",
+    "agent",
+    "member"
+   ],
+   "write": true,
+   "source": "contract"
+  },
+  {
+   "endpoint": "/Member/ApplyQuickMemberLimitWater",
+   "ends": [
+    "admin",
+    "agent"
+   ],
+   "write": false,
+   "source": "contract"
+  },
+  {
+   "endpoint": "/Member/BindGaOtpCode",
+   "ends": [
+    "admin",
+    "agent",
+    "member"
+   ],
+   "write": false,
+   "source": "contract"
+  },
+  {
+   "endpoint": "/Member/BindOtp",
+   "ends": [],
+   "write": true,
+   "source": "evidence/frontend"
+  },
+  {
+   "endpoint": "/Member/ChangeCustomAccount",
+   "ends": [],
+   "write": true,
+   "source": "evidence/frontend"
+  },
+  {
+   "endpoint": "/Member/ChangeJointOdds",
+   "ends": [
+    "admin",
+    "agent"
+   ],
+   "write": false,
+   "source": "contract"
+  },
+  {
+   "endpoint": "/Member/ChangePassword",
+   "ends": [
+    "admin",
+    "agent",
+    "member"
+   ],
+   "write": false,
+   "source": "contract"
+  },
+  {
+   "endpoint": "/Member/CreateMember",
+   "ends": [
+    "admin",
+    "agent"
+   ],
+   "write": true,
+   "source": "contract"
+  },
+  {
+   "endpoint": "/Member/DeleteMember",
+   "ends": [
+    "admin",
+    "agent"
+   ],
+   "write": true,
+   "source": "contract"
+  },
+  {
+   "endpoint": "/Member/DeleteMemberBindingIp",
+   "ends": [
+    "admin",
+    "agent",
+    "member"
+   ],
+   "write": true,
+   "source": "contract"
+  },
+  {
+   "endpoint": "/Member/DisableMember",
+   "ends": [
+    "admin",
+    "agent"
+   ],
+   "write": false,
+   "source": "contract"
+  },
+  {
+   "endpoint": "/Member/DoGaOtpLogin",
+   "ends": [
+    "admin",
+    "agent",
+    "member"
+   ],
+   "write": false,
+   "source": "contract"
+  },
+  {
+   "endpoint": "/Member/DoLogin",
+   "ends": [
+    "admin",
+    "agent",
+    "member"
+   ],
+   "write": true,
+   "source": "contract"
+  },
+  {
+   "endpoint": "/Member/DoSaveDraw",
+   "ends": [
+    "admin",
+    "agent"
+   ],
+   "write": true,
+   "source": "contract"
+  },
+  {
+   "endpoint": "/Member/ExtendPassword",
+   "ends": [
+    "admin",
+    "agent",
+    "member"
+   ],
+   "write": false,
+   "source": "contract"
+  },
+  {
+   "endpoint": "/Member/GetActualHoldRate",
+   "ends": [
+    "admin",
+    "agent"
+   ],
+   "write": false,
+   "source": "contract"
+  },
+  {
+   "endpoint": "/Member/GetAgreement",
+   "ends": [
+    "member"
+   ],
+   "write": false,
+   "source": "contract"
+  },
+  {
+   "endpoint": "/Member/GetBetDateDetail",
+   "ends": [
+    "member"
+   ],
+   "write": false,
+   "source": "contract"
+  },
+  {
+   "endpoint": "/Member/GetBetDateSummary",
+   "ends": [
+    "member"
+   ],
+   "write": false,
+   "source": "contract"
+  },
+  {
+   "endpoint": "/Member/GetBetPeriodSummary",
+   "ends": [
+    "member"
+   ],
+   "write": false,
+   "source": "contract"
+  },
+  {
+   "endpoint": "/Member/GetCaptcha",
+   "ends": [
+    "admin",
+    "agent",
+    "member"
+   ],
+   "write": false,
+   "source": "contract"
+  },
+  {
+   "endpoint": "/Member/GetGaQrCode",
+   "ends": [
+    "admin",
+    "agent",
+    "member"
+   ],
+   "write": false,
+   "source": "contract"
+  },
+  {
+   "endpoint": "/Member/GetHoldMoneyDiscount",
+   "ends": [
+    "admin",
+    "agent"
+   ],
+   "write": false,
+   "source": "contract"
+  },
+  {
+   "endpoint": "/Member/GetLimitWaterSetting",
+   "ends": [
+    "admin",
+    "agent"
+   ],
+   "write": true,
+   "source": "contract"
+  },
+  {
+   "endpoint": "/Member/GetLoginLog",
+   "ends": [
+    "admin",
+    "agent"
+   ],
+   "write": false,
+   "source": "contract"
+  },
+  {
+   "endpoint": "/Member/GetLoginNonce",
+   "ends": [
+    "admin",
+    "agent",
+    "member"
+   ],
+   "write": false,
+   "source": "contract"
+  },
+  {
+   "endpoint": "/Member/GetLowerMember",
+   "ends": [
+    "admin",
+    "agent"
+   ],
+   "write": false,
+   "source": "contract"
+  },
+  {
+   "endpoint": "/Member/GetLowerMemberCount",
+   "ends": [
+    "admin",
+    "agent"
+   ],
+   "write": false,
+   "source": "contract"
+  },
+  {
+   "endpoint": "/Member/GetManageLog",
+   "ends": [
+    "admin",
+    "agent"
+   ],
+   "write": false,
+   "source": "contract"
+  },
+  {
+   "endpoint": "/Member/GetMemberBindingIp",
+   "ends": [],
+   "write": false,
+   "source": "evidence/frontend"
+  },
+  {
+   "endpoint": "/Member/GetMemberList",
+   "ends": [
+    "admin",
+    "agent"
+   ],
+   "write": false,
+   "source": "contract"
+  },
+  {
+   "endpoint": "/Member/GetMemberQuickLimitWater",
+   "ends": [
+    "admin",
+    "agent"
+   ],
+   "write": false,
+   "source": "contract"
+  },
+  {
+   "endpoint": "/Member/GetMemberSecurityInfo",
+   "ends": [
+    "admin",
+    "agent"
+   ],
+   "write": false,
+   "source": "contract"
+  },
+  {
+   "endpoint": "/Member/GetMemberSetting",
+   "ends": [
+    "admin",
+    "agent"
+   ],
+   "write": true,
+   "source": "contract"
+  },
+  {
+   "endpoint": "/Member/GetOddsGapSetting",
+   "ends": [
+    "admin",
+    "agent"
+   ],
+   "write": true,
+   "source": "contract"
+  },
+  {
+   "endpoint": "/Member/GetPersonalSettingInfo",
+   "ends": [
+    "admin",
+    "agent"
+   ],
+   "write": true,
+   "source": "contract"
+  },
+  {
+   "endpoint": "/Member/GetQuickSelectBetOddsData",
+   "ends": [
+    "member"
+   ],
+   "write": false,
+   "source": "contract"
+  },
+  {
+   "endpoint": "/Member/GetSafeCodeNonce",
+   "ends": [
+    "admin",
+    "agent"
+   ],
+   "write": false,
+   "source": "contract"
+  },
+  {
+   "endpoint": "/Member/GetSaveDraw",
+   "ends": [
+    "admin",
+    "agent"
+   ],
+   "write": true,
+   "source": "contract"
+  },
+  {
+   "endpoint": "/Member/GetSaveDrawLog",
+   "ends": [
+    "admin",
+    "agent"
+   ],
+   "write": true,
+   "source": "contract"
+  },
+  {
+   "endpoint": "/Member/LockMember",
+   "ends": [
+    "admin",
+    "agent"
+   ],
+   "write": true,
+   "source": "contract"
+  },
+  {
+   "endpoint": "/Member/Login",
+   "ends": [
+    "admin",
+    "agent",
+    "member"
+   ],
+   "write": false,
+   "source": "contract"
+  },
+  {
+   "endpoint": "/Member/Logout",
+   "ends": [
+    "admin",
+    "agent",
+    "member"
+   ],
+   "write": false,
+   "source": "contract"
+  },
+  {
+   "endpoint": "/Member/MemberInfo",
+   "ends": [
+    "member"
+   ],
+   "write": false,
+   "source": "contract"
+  },
+  {
+   "endpoint": "/Member/PauseMember",
+   "ends": [
+    "admin",
+    "agent"
+   ],
+   "write": false,
+   "source": "contract"
+  },
+  {
+   "endpoint": "/Member/RecycleBalance",
+   "ends": [
+    "admin",
+    "agent"
+   ],
+   "write": false,
+   "source": "contract"
+  },
+  {
+   "endpoint": "/Member/ResetMemberBindingIp",
+   "ends": [
+    "admin",
+    "agent"
+   ],
+   "write": true,
+   "source": "contract"
+  },
+  {
+   "endpoint": "/Member/ResetMemberBindingOtp",
+   "ends": [
+    "admin",
+    "agent"
+   ],
+   "write": true,
+   "source": "contract"
+  },
+  {
+   "endpoint": "/Member/ResetSafeCode",
+   "ends": [
+    "admin",
+    "agent"
+   ],
+   "write": true,
+   "source": "contract"
+  },
+  {
+   "endpoint": "/Member/ResumeDisabledMember",
+   "ends": [
+    "admin",
+    "agent"
+   ],
+   "write": false,
+   "source": "contract"
+  },
+  {
+   "endpoint": "/Member/ResumeLockedMember",
+   "ends": [
+    "admin",
+    "agent"
+   ],
+   "write": true,
+   "source": "contract"
+  },
+  {
+   "endpoint": "/Member/ResumePausedMember",
+   "ends": [
+    "admin",
+    "agent"
+   ],
+   "write": false,
+   "source": "contract"
+  },
+  {
+   "endpoint": "/Member/SetCustomAccount",
+   "ends": [
+    "admin",
+    "agent",
+    "member"
+   ],
+   "write": true,
+   "source": "contract"
+  },
+  {
+   "endpoint": "/Member/SetSafeCode",
+   "ends": [
+    "admin",
+    "agent"
+   ],
+   "write": true,
+   "source": "contract"
+  },
+  {
+   "endpoint": "/Member/SkipOtp",
+   "ends": [
+    "admin",
+    "agent",
+    "member"
+   ],
+   "write": false,
+   "source": "contract"
+  },
+  {
+   "endpoint": "/Member/SkipSafeCode",
+   "ends": [
+    "admin",
+    "agent"
+   ],
+   "write": false,
+   "source": "contract"
+  },
+  {
+   "endpoint": "/Member/UnCustomAccount",
+   "ends": [
+    "admin",
+    "agent"
+   ],
+   "write": false,
+   "source": "contract"
+  },
+  {
+   "endpoint": "/Member/UpdateActualHoldRate",
+   "ends": [
+    "admin",
+    "agent"
+   ],
+   "write": true,
+   "source": "contract"
+  },
+  {
+   "endpoint": "/Member/UpdateHoldMoneyDiscount",
+   "ends": [
+    "admin",
+    "agent"
+   ],
+   "write": true,
+   "source": "contract"
+  },
+  {
+   "endpoint": "/Member/UpdateMemberLimitWater",
+   "ends": [
+    "admin",
+    "agent"
+   ],
+   "write": true,
+   "source": "contract"
+  },
+  {
+   "endpoint": "/Member/UpdateMemberQuickSelect",
+   "ends": [
+    "member"
+   ],
+   "write": true,
+   "source": "contract"
+  },
+  {
+   "endpoint": "/Member/UpdateMemberSetting",
+   "ends": [
+    "admin",
+    "agent"
+   ],
+   "write": true,
+   "source": "contract"
+  },
+  {
+   "endpoint": "/Member/UpdateOddsGapSetting",
+   "ends": [
+    "admin",
+    "agent"
+   ],
+   "write": true,
+   "source": "contract"
+  },
+  {
+   "endpoint": "/Monitor/ClearQuickOdds",
+   "ends": [
+    "admin",
+    "agent"
+   ],
+   "write": false,
+   "source": "contract"
+  },
+  {
+   "endpoint": "/Monitor/CompanySellHoldMoney",
+   "ends": [],
+   "write": true,
+   "source": "evidence/frontend"
+  },
+  {
+   "endpoint": "/Monitor/ExportBetList",
+   "ends": [],
+   "write": true,
+   "source": "evidence/frontend"
+  },
+  {
+   "endpoint": "/Monitor/GetBetList",
+   "ends": [],
+   "write": false,
+   "source": "evidence/frontend"
+  },
+  {
+   "endpoint": "/Monitor/GetIndividualOddsMemberAndLinkageOddsCompany",
+   "ends": [],
+   "write": false,
+   "source": "evidence/frontend"
+  },
+  {
+   "endpoint": "/Monitor/GetLatestOddsChanged",
+   "ends": [],
+   "write": false,
+   "source": "evidence/frontend"
+  },
+  {
+   "endpoint": "/Monitor/GetPageInit",
+   "ends": [
+    "admin",
+    "agent"
+   ],
+   "write": false,
+   "source": "contract"
+  },
+  {
+   "endpoint": "/Monitor/GetPageRefresh",
+   "ends": [
+    "admin",
+    "agent"
+   ],
+   "write": false,
+   "source": "contract"
+  },
+  {
+   "endpoint": "/Monitor/GetQuickOdds",
+   "ends": [],
+   "write": false,
+   "source": "evidence/frontend"
+  },
+  {
+   "endpoint": "/Monitor/GetRealBetList",
+   "ends": [],
+   "write": false,
+   "source": "evidence/frontend"
+  },
+  {
+   "endpoint": "/Monitor/GetSellMember",
+   "ends": [
+    "admin",
+    "agent"
+   ],
+   "write": false,
+   "source": "contract"
+  },
+  {
+   "endpoint": "/Monitor/GetSellOddsAndWater",
+   "ends": [],
+   "write": false,
+   "source": "evidence/frontend"
+  },
+  {
+   "endpoint": "/Monitor/ProxySellHoldMoney",
+   "ends": [],
+   "write": true,
+   "source": "evidence/frontend"
+  },
+  {
+   "endpoint": "/Monitor/QuickOddsSwitchGame",
+   "ends": [],
+   "write": false,
+   "source": "evidence/frontend"
+  },
+  {
+   "endpoint": "/Monitor/UpdateMultiOdds",
+   "ends": [
+    "admin",
+    "agent"
+   ],
+   "write": true,
+   "source": "contract"
+  },
+  {
+   "endpoint": "/Monitor/UpdateOdds",
+   "ends": [
+    "admin",
+    "agent"
+   ],
+   "write": true,
+   "source": "contract"
+  },
+  {
+   "endpoint": "/Monitor/UpdateOddsForMultiSubCompany",
+   "ends": [
+    "admin",
+    "agent"
+   ],
+   "write": true,
+   "source": "contract"
+  },
+  {
+   "endpoint": "/Monitor/UpdateQuickOdds",
+   "ends": [
+    "admin",
+    "agent"
+   ],
+   "write": true,
+   "source": "contract"
+  },
+  {
+   "endpoint": "/Monitor/UpdateStatus",
+   "ends": [
+    "admin",
+    "agent"
+   ],
+   "write": true,
+   "source": "contract"
+  },
+  {
+   "endpoint": "/Notice/CreateNoticeData",
+   "ends": [],
+   "write": true,
+   "source": "evidence/frontend"
+  },
+  {
+   "endpoint": "/Notice/DeleteNoticeData",
+   "ends": [
+    "admin",
+    "agent"
+   ],
+   "write": true,
+   "source": "contract"
+  },
+  {
+   "endpoint": "/Notice/GetCompanies",
+   "ends": [],
+   "write": false,
+   "source": "evidence/frontend"
+  },
+  {
+   "endpoint": "/Notice/GetLatestNotices",
+   "ends": [
+    "admin",
+    "agent",
+    "member"
+   ],
+   "write": false,
+   "source": "contract"
+  },
+  {
+   "endpoint": "/Notice/GetNoticeData",
+   "ends": [
+    "member"
+   ],
+   "write": false,
+   "source": "contract"
+  },
+  {
+   "endpoint": "/Notice/GetNoticeList",
+   "ends": [],
+   "write": false,
+   "source": "evidence/frontend"
+  },
+  {
+   "endpoint": "/Notice/GetUpdateData",
+   "ends": [
+    "admin",
+    "agent",
+    "member"
+   ],
+   "write": true,
+   "source": "contract"
+  },
+  {
+   "endpoint": "/Notice/UpdateNoticeData",
+   "ends": [],
+   "write": true,
+   "source": "evidence/frontend"
+  },
+  {
+   "endpoint": "/Operator/CreateOperator",
+   "ends": [
+    "admin",
+    "agent"
+   ],
+   "write": true,
+   "source": "contract"
+  },
+  {
+   "endpoint": "/Operator/CreateOperatorGroup",
+   "ends": [],
+   "write": true,
+   "source": "evidence/frontend"
+  },
+  {
+   "endpoint": "/Operator/DeleteOperatorGroup",
+   "ends": [
+    "admin",
+    "agent"
+   ],
+   "write": true,
+   "source": "contract"
+  },
+  {
+   "endpoint": "/Operator/DisableOperator",
+   "ends": [],
+   "write": true,
+   "source": "evidence/frontend"
+  },
+  {
+   "endpoint": "/Operator/EnableOperator",
+   "ends": [],
+   "write": true,
+   "source": "evidence/frontend"
+  },
+  {
+   "endpoint": "/Operator/GetLoginLog",
+   "ends": [],
+   "write": false,
+   "source": "evidence/frontend"
+  },
+  {
+   "endpoint": "/Operator/GetOperatorCompanyData",
+   "ends": [],
+   "write": false,
+   "source": "evidence/frontend"
+  },
+  {
+   "endpoint": "/Operator/GetOperatorData",
+   "ends": [],
+   "write": false,
+   "source": "evidence/frontend"
+  },
+  {
+   "endpoint": "/Operator/GetOperatorGroupData",
+   "ends": [],
+   "write": false,
+   "source": "evidence/frontend"
+  },
+  {
+   "endpoint": "/Operator/GetOperatorGroupList",
+   "ends": [],
+   "write": false,
+   "source": "evidence/frontend"
+  },
+  {
+   "endpoint": "/Operator/GetOperatorList",
+   "ends": [],
+   "write": false,
+   "source": "evidence/frontend"
+  },
+  {
+   "endpoint": "/Operator/GetPrivilegeList",
+   "ends": [
+    "admin",
+    "agent"
+   ],
+   "write": false,
+   "source": "contract"
+  },
+  {
+   "endpoint": "/Operator/ResetMemberBindingIp",
+   "ends": [],
+   "write": true,
+   "source": "evidence/frontend"
+  },
+  {
+   "endpoint": "/Operator/ResetMemberBindingOtp",
+   "ends": [
+    "admin",
+    "agent"
+   ],
+   "write": true,
+   "source": "contract"
+  },
+  {
+   "endpoint": "/Operator/UnlockOperator",
+   "ends": [
+    "admin",
+    "agent"
+   ],
+   "write": true,
+   "source": "contract"
+  },
+  {
+   "endpoint": "/Operator/UpdateOperator",
+   "ends": [
+    "admin",
+    "agent"
+   ],
+   "write": true,
+   "source": "contract"
+  },
+  {
+   "endpoint": "/Operator/UpdateOperatorCompanyMapping",
+   "ends": [
+    "admin",
+    "agent"
+   ],
+   "write": true,
+   "source": "contract"
+  },
+  {
+   "endpoint": "/Operator/UpdateOperatorGroup",
+   "ends": [],
+   "write": true,
+   "source": "evidence/frontend"
+  },
+  {
+   "endpoint": "/Operator/UpdateOperatorGroupMapping",
+   "ends": [
+    "admin",
+    "agent"
+   ],
+   "write": true,
+   "source": "contract"
+  },
+  {
+   "endpoint": "/Operator/UpdateOperatorPassword",
+   "ends": [
+    "admin",
+    "agent"
+   ],
+   "write": true,
+   "source": "contract"
+  },
+  {
+   "endpoint": "/Period/FastClose",
+   "ends": [
+    "admin",
+    "agent"
+   ],
+   "write": true,
+   "source": "contract"
+  },
+  {
+   "endpoint": "/Period/FastOpen",
+   "ends": [
+    "admin",
+    "agent"
+   ],
+   "write": true,
+   "source": "contract"
+  },
+  {
+   "endpoint": "/ProfitReport/GetInit",
+   "ends": [],
+   "write": false,
+   "source": "evidence/frontend"
+  },
+  {
+   "endpoint": "/ProfitReport/GetLedgerSummary",
+   "ends": [],
+   "write": false,
+   "source": "evidence/frontend"
+  },
+  {
+   "endpoint": "/ProfitReport/GetPeriodData",
+   "ends": [],
+   "write": false,
+   "source": "evidence/frontend"
+  },
+  {
+   "endpoint": "/ProfitReport/GetReportBetDetail",
+   "ends": [],
+   "write": false,
+   "source": "evidence/frontend"
+  },
+  {
+   "endpoint": "/ProfitReport/GetReportDiscountBetDetail",
+   "ends": [],
+   "write": false,
+   "source": "evidence/frontend"
+  },
+  {
+   "endpoint": "/ProfitReport/GetReportMemberSummary",
+   "ends": [],
+   "write": false,
+   "source": "evidence/frontend"
+  },
+  {
+   "endpoint": "/ProfitReport/GetReportSummary",
+   "ends": [],
+   "write": false,
+   "source": "evidence/frontend"
+  },
+  {
+   "endpoint": "/ProfitReport/GetTradingBackendReportSellDetail",
+   "ends": [],
+   "write": false,
+   "source": "evidence/frontend"
+  },
+  {
+   "endpoint": "/Report/GetCompanyGames",
+   "ends": [
+    "admin",
+    "agent"
+   ],
+   "write": false,
+   "source": "contract"
+  },
+  {
+   "endpoint": "/Report/GetContributionSummery",
+   "ends": [
+    "admin",
+    "agent"
+   ],
+   "write": false,
+   "source": "contract"
+  },
+  {
+   "endpoint": "/Report/GetLedgerSummary",
+   "ends": [
+    "admin",
+    "agent"
+   ],
+   "write": false,
+   "source": "contract"
+  },
+  {
+   "endpoint": "/Report/GetPeriodData",
+   "ends": [
+    "admin",
+    "agent"
+   ],
+   "write": false,
+   "source": "contract"
+  },
+  {
+   "endpoint": "/Report/GetReportBetDetail",
+   "ends": [
+    "admin",
+    "agent"
+   ],
+   "write": false,
+   "source": "contract"
+  },
+  {
+   "endpoint": "/Report/GetReportBetDetailSerial",
+   "ends": [
+    "admin",
+    "agent"
+   ],
+   "write": false,
+   "source": "contract"
+  },
+  {
+   "endpoint": "/Report/GetReportDiscountBetDetail",
+   "ends": [
+    "admin",
+    "agent"
+   ],
+   "write": false,
+   "source": "contract"
+  },
+  {
+   "endpoint": "/Report/GetReportDiscountMemberSummary",
+   "ends": [
+    "admin",
+    "agent"
+   ],
+   "write": false,
+   "source": "contract"
+  },
+  {
+   "endpoint": "/Report/GetReportDiscountSummary",
+   "ends": [
+    "admin",
+    "agent"
+   ],
+   "write": false,
+   "source": "contract"
+  },
+  {
+   "endpoint": "/Report/GetReportLimitDays",
+   "ends": [
+    "admin",
+    "agent"
+   ],
+   "write": false,
+   "source": "contract"
+  },
+  {
+   "endpoint": "/Report/GetReportMemberSummary",
+   "ends": [
+    "admin",
+    "agent"
+   ],
+   "write": false,
+   "source": "contract"
+  },
+  {
+   "endpoint": "/Report/GetReportSummary",
+   "ends": [
+    "admin",
+    "agent"
+   ],
+   "write": false,
+   "source": "contract"
+  },
+  {
+   "endpoint": "/Report/GetSellLedgerSummary",
+   "ends": [
+    "admin",
+    "agent"
+   ],
+   "write": false,
+   "source": "contract"
+  },
+  {
+   "endpoint": "/Report/GetSellReportDetail",
+   "ends": [
+    "admin",
+    "agent"
+   ],
+   "write": false,
+   "source": "contract"
+  },
+  {
+   "endpoint": "/Report/GetSellReportSummary",
+   "ends": [
+    "admin",
+    "agent"
+   ],
+   "write": false,
+   "source": "contract"
+  },
+  {
+   "endpoint": "/SettingBasic/GetBasicSetting",
+   "ends": [],
+   "write": false,
+   "source": "evidence/frontend"
+  },
+  {
+   "endpoint": "/SettingBasic/UpdateBasicSetting",
+   "ends": [
+    "admin",
+    "agent"
+   ],
+   "write": true,
+   "source": "contract"
+  },
+  {
+   "endpoint": "/SettingBetLimit/GetSetting",
+   "ends": [],
+   "write": false,
+   "source": "evidence/frontend"
+  },
+  {
+   "endpoint": "/SettingBetLimit/UpdateSetting",
+   "ends": [
+    "admin",
+    "agent"
+   ],
+   "write": true,
+   "source": "contract"
+  },
+  {
+   "endpoint": "/SettingExtra/GetExtraSetting",
+   "ends": [],
+   "write": false,
+   "source": "evidence/frontend"
+  },
+  {
+   "endpoint": "/SettingExtra/SetSafePassword",
+   "ends": [
+    "admin",
+    "agent"
+   ],
+   "write": true,
+   "source": "contract"
+  },
+  {
+   "endpoint": "/SettingExtra/UpdateExtraSetting",
+   "ends": [
+    "admin",
+    "agent"
+   ],
+   "write": true,
+   "source": "contract"
+  },
+  {
+   "endpoint": "/SettingOddsReduce/AddIndividualOddsCompany",
+   "ends": [],
+   "write": true,
+   "source": "evidence/frontend"
+  },
+  {
+   "endpoint": "/SettingOddsReduce/DeleteIndividualOddsCompany",
+   "ends": [],
+   "write": true,
+   "source": "evidence/frontend"
+  },
+  {
+   "endpoint": "/SettingOddsReduce/GetIndividualOddsCompany",
+   "ends": [],
+   "write": false,
+   "source": "evidence/frontend"
+  },
+  {
+   "endpoint": "/SettingOddsReduce/GetNoIndividualOddsCompany",
+   "ends": [],
+   "write": false,
+   "source": "evidence/frontend"
+  },
+  {
+   "endpoint": "/SettingOddsReduce/GetSettingOddsAutoReduce",
+   "ends": [],
+   "write": false,
+   "source": "evidence/frontend"
+  },
+  {
+   "endpoint": "/SettingOddsReduce/GetSettingOddsReduce",
+   "ends": [],
+   "write": false,
+   "source": "evidence/frontend"
+  },
+  {
+   "endpoint": "/SettingOddsReduce/UpdateSettingOddsAutoReduce",
+   "ends": [
+    "admin",
+    "agent"
+   ],
+   "write": true,
+   "source": "contract"
+  },
+  {
+   "endpoint": "/SettingOddsReduce/UpdateSettingOddsReduce",
+   "ends": [
+    "admin",
+    "agent"
+   ],
+   "write": true,
+   "source": "contract"
+  },
+  {
+   "endpoint": "/SettingOddsWater/GetSettingOdds",
+   "ends": [],
+   "write": false,
+   "source": "evidence/frontend"
+  },
+  {
+   "endpoint": "/SettingOddsWater/UpdateSettingOdds",
+   "ends": [
+    "admin",
+    "agent"
+   ],
+   "write": true,
+   "source": "contract"
+  },
+  {
+   "endpoint": "/SettingSell/GetSettingSellData",
+   "ends": [],
+   "write": false,
+   "source": "evidence/frontend"
+  },
+  {
+   "endpoint": "/SettingSell/UpdateOneSettingSell",
+   "ends": [
+    "admin",
+    "agent"
+   ],
+   "write": true,
+   "source": "contract"
+  },
+  {
+   "endpoint": "/SettingSell/UpdateSettingSell",
+   "ends": [
+    "admin",
+    "agent"
+   ],
+   "write": true,
+   "source": "contract"
+  },
+  {
+   "endpoint": "/SettingSubCompanyOddsReduce/GetSubCompanySettingOddsReduce",
+   "ends": [],
+   "write": false,
+   "source": "evidence/frontend"
+  },
+  {
+   "endpoint": "/SettingSubCompanyOddsReduce/UpdateSubCompanySettingOddsReduce",
+   "ends": [
+    "admin",
+    "agent"
+   ],
+   "write": true,
+   "source": "contract"
+  },
+  {
+   "endpoint": "/Stat/CancelCompanyOuterBet",
+   "ends": [],
+   "write": true,
+   "source": "evidence/frontend"
+  },
+  {
+   "endpoint": "/Stat/GetBetData",
+   "ends": [
+    "admin",
+    "agent"
+   ],
+   "write": false,
+   "source": "contract"
+  },
+  {
+   "endpoint": "/Stat/ReSetOutgoingData",
+   "ends": [
+    "admin",
+    "agent"
+   ],
+   "write": true,
+   "source": "contract"
+  },
+  {
+   "endpoint": "/Stat/RestoreCompanyOuterBet",
+   "ends": [],
+   "write": true,
+   "source": "evidence/frontend"
+  },
+  {
+   "endpoint": "/Stat/SellDetailInitial",
+   "ends": [],
+   "write": false,
+   "source": "evidence/frontend"
+  },
+  {
+   "endpoint": "/Stat/UpdateCompanyOuterBet",
+   "ends": [
+    "admin",
+    "agent"
+   ],
+   "write": true,
+   "source": "contract"
+  },
+  {
+   "endpoint": "/SubCompany/CreateSubCompany",
+   "ends": [
+    "admin",
+    "agent"
+   ],
+   "write": true,
+   "source": "contract"
+  },
+  {
+   "endpoint": "/SubCompany/Delete",
+   "ends": [
+    "admin",
+    "agent"
+   ],
+   "write": true,
+   "source": "contract"
+  },
+  {
+   "endpoint": "/SubCompany/GetNoSettingSubCompanies",
+   "ends": [],
+   "write": false,
+   "source": "evidence/frontend"
+  },
+  {
+   "endpoint": "/SubCompany/GetSubCompanyList",
+   "ends": [],
+   "write": false,
+   "source": "evidence/frontend"
+  },
+  {
+   "endpoint": "/SubCompany/UpdateSubCompany",
+   "ends": [
+    "admin",
+    "agent"
+   ],
+   "write": true,
+   "source": "contract"
+  },
+  {
+   "endpoint": "/SystemLog/GetAccountLog",
+   "ends": [],
+   "write": false,
+   "source": "evidence/frontend"
+  },
+  {
+   "endpoint": "/SystemLog/GetBonusSettingData",
+   "ends": [],
+   "write": false,
+   "source": "evidence/frontend"
+  },
+  {
+   "endpoint": "/SystemLog/GetCategoryPlayTypes",
+   "ends": [],
+   "write": false,
+   "source": "evidence/frontend"
+  },
+  {
+   "endpoint": "/SystemLog/GetDataPeriods",
+   "ends": [],
+   "write": false,
+   "source": "evidence/frontend"
+  },
+  {
+   "endpoint": "/SystemLog/GetNoticeLogs",
+   "ends": [],
+   "write": false,
+   "source": "evidence/frontend"
+  },
+  {
+   "endpoint": "/SystemLog/GetOddsChangeData",
+   "ends": [],
+   "write": false,
+   "source": "evidence/frontend"
+  },
+  {
+   "endpoint": "/SystemLog/GetOddsChangeMarquee",
+   "ends": [],
+   "write": false,
+   "source": "evidence/frontend"
+  },
+  {
+   "endpoint": "/SystemLog/GetOpenChangeData",
+   "ends": [],
+   "write": false,
+   "source": "evidence/frontend"
+  },
+  {
+   "endpoint": "/SystemLog/GetPauseChangeData",
+   "ends": [],
+   "write": false,
+   "source": "evidence/frontend"
+  },
+  {
+   "endpoint": "/SystemLog/GetPlayTypes",
+   "ends": [],
+   "write": false,
+   "source": "evidence/frontend"
+  },
+  {
+   "endpoint": "/SystemLog/GetResultChangeData",
+   "ends": [],
+   "write": false,
+   "source": "evidence/frontend"
+  },
+  {
+   "endpoint": "/SystemLog/GetSellOperateData",
+   "ends": [],
+   "write": false,
+   "source": "evidence/frontend"
+  },
+  {
+   "endpoint": "/SystemLog/GetSellSettingData",
+   "ends": [],
+   "write": false,
+   "source": "evidence/frontend"
+  },
+  {
+   "endpoint": "/SystemLog/GetSystemSettingData",
+   "ends": [],
+   "write": false,
+   "source": "evidence/frontend"
+  },
+  {
+   "endpoint": "/SystemLog/GetSystemSettingTypes",
+   "ends": [],
+   "write": false,
+   "source": "evidence/frontend"
+  },
+  {
+   "endpoint": "/TradingBackendReport/GetContributionSummery",
+   "ends": [],
+   "write": false,
+   "source": "evidence/frontend"
+  },
+  {
+   "endpoint": "/TradingBackendReport/GetInit",
+   "ends": [],
+   "write": false,
+   "source": "evidence/frontend"
+  },
+  {
+   "endpoint": "/TradingBackendReport/GetLedgerReport",
+   "ends": [],
+   "write": false,
+   "source": "evidence/frontend"
+  },
+  {
+   "endpoint": "/TradingBackendReport/GetReportBetDetail",
+   "ends": [],
+   "write": false,
+   "source": "evidence/frontend"
+  },
+  {
+   "endpoint": "/TradingBackendReport/GetReportMemberSummary",
+   "ends": [],
+   "write": false,
+   "source": "evidence/frontend"
+  },
+  {
+   "endpoint": "/TradingBackendReport/GetReportSummary",
+   "ends": [],
+   "write": false,
+   "source": "evidence/frontend"
+  },
+  {
+   "endpoint": "/Url/GetUrlList",
+   "ends": [],
+   "write": false,
+   "source": "evidence/frontend"
+  },
+  {
+   "endpoint": "/Url/NetTestGet",
+   "ends": [
+    "member"
+   ],
+   "write": false,
+   "source": "contract"
+  },
+  {
+   "endpoint": "/WayBet/CreateDouble",
+   "ends": [],
+   "write": true,
+   "source": "evidence/frontend"
+  },
+  {
+   "endpoint": "/WayBet/CreateDragon",
+   "ends": [],
+   "write": true,
+   "source": "evidence/frontend"
+  },
+  {
+   "endpoint": "/WayBet/CreateDraw",
+   "ends": [],
+   "write": true,
+   "source": "evidence/frontend"
+  },
+  {
+   "endpoint": "/WayBet/CreatePosition",
+   "ends": [],
+   "write": true,
+   "source": "evidence/frontend"
+  },
+  {
+   "endpoint": "/WayBet/CreateTrack",
+   "ends": [],
+   "write": true,
+   "source": "evidence/frontend"
+  },
+  {
+   "endpoint": "/WayBet/Delete",
+   "ends": [
+    "member"
+   ],
+   "write": true,
+   "source": "contract"
+  },
+  {
+   "endpoint": "/WayBet/GetDoubleDetail",
+   "ends": [],
+   "write": false,
+   "source": "evidence/frontend"
+  },
+  {
+   "endpoint": "/WayBet/GetDragonDetail",
+   "ends": [],
+   "write": false,
+   "source": "evidence/frontend"
+  },
+  {
+   "endpoint": "/WayBet/GetDrawDetail",
+   "ends": [],
+   "write": false,
+   "source": "evidence/frontend"
+  },
+  {
+   "endpoint": "/WayBet/GetPositionDetail",
+   "ends": [],
+   "write": false,
+   "source": "evidence/frontend"
+  },
+  {
+   "endpoint": "/WayBet/GetTrackDetail",
+   "ends": [],
+   "write": false,
+   "source": "evidence/frontend"
+  },
+  {
+   "endpoint": "/WayBet/List",
+   "ends": [
+    "member"
+   ],
+   "write": false,
+   "source": "contract"
+  },
+  {
+   "endpoint": "/WayBet/SuspendOrRun",
+   "ends": [
+    "member"
+   ],
+   "write": false,
+   "source": "contract"
+  },
+  {
+   "endpoint": "/WayBet/SwitchRunStatus",
+   "ends": [],
+   "write": true,
+   "source": "evidence/frontend"
+  },
+  {
+   "endpoint": "/WayBet/UpdateDouble",
+   "ends": [],
+   "write": true,
+   "source": "evidence/frontend"
+  },
+  {
+   "endpoint": "/WayBet/UpdateDragon",
+   "ends": [],
+   "write": true,
+   "source": "evidence/frontend"
+  },
+  {
+   "endpoint": "/WayBet/UpdateDraw",
+   "ends": [],
+   "write": true,
+   "source": "evidence/frontend"
+  },
+  {
+   "endpoint": "/WayBet/UpdatePosition",
+   "ends": [],
+   "write": true,
+   "source": "evidence/frontend"
+  },
+  {
+   "endpoint": "/WayBet/UpdateTrack",
+   "ends": [],
+   "write": true,
+   "source": "evidence/frontend"
+  }
+ ]
+}

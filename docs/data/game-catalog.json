@@ -1,0 +1,7970 @@
+{
+ "source": "大信真实站 2026-12-10（管理端水位设置、会员 A 盘赔率、会员个人资讯、期号参数）",
+ "formula": "盘口赔率 = a_odds + gap[盘口]；默认 gap = −(满水 − A盘满水)% × max_odds，但必须按表逐格取",
+ "families": {
+  "racing": {
+   "name": "赛车",
+   "games": [
+    {
+     "id": 2001,
+     "name": "英国赛车",
+     "period_seconds": 180,
+     "open_phase": 70,
+     "close_seconds": 27,
+     "close_seconds_min": 15,
+     "close_seconds_max": 90,
+     "period_digits": 3,
+     "close_seconds_admin": 27
+    },
+    {
+     "id": 2002,
+     "name": "英国极速赛车",
+     "period_seconds": 75,
+     "open_phase": -15,
+     "close_seconds": 16,
+     "close_seconds_min": 15,
+     "close_seconds_max": 40,
+     "period_digits": 4,
+     "close_seconds_admin": 16
+    },
+    {
+     "id": 2003,
+     "name": "英国飞艇",
+     "period_seconds": 300,
+     "open_phase": 190,
+     "close_seconds": 75,
+     "close_seconds_min": 50,
+     "close_seconds_max": 120,
+     "period_digits": 3,
+     "close_seconds_admin": 75
+    }
+   ],
+   "setting_groups": [
+    {
+     "id": 21001,
+     "name": "冠亚,3～10单码",
+     "a_odds": 9.9135,
+     "max_odds": 10,
+     "one_bet_min": 2,
+     "one_bet_max": 50000,
+     "one_item_max": 300000,
+     "handicaps": {
+      "A": {
+       "gap": 0,
+       "full_water": 0.865,
+       "odds": 9.9135
+      },
+      "B": {
+       "gap": -0.214,
+       "full_water": 3.005,
+       "odds": 9.6995
+      },
+      "C": {
+       "gap": -0.3,
+       "full_water": 3.865,
+       "odds": 9.6135
+      },
+      "D": {
+       "gap": -0.003,
+       "full_water": 0.895,
+       "odds": 9.9105
+      },
+      "E": {
+       "gap": -0.203,
+       "full_water": 2.895,
+       "odds": 9.7105
+      },
+      "F": {
+       "gap": -0.303,
+       "full_water": 3.895,
+       "odds": 9.6105
+      },
+      "G": {
+       "gap": -0.012,
+       "full_water": 0.985,
+       "odds": 9.9015
+      },
+      "H": {
+       "gap": -0.212,
+       "full_water": 2.985,
+       "odds": 9.7015
+      },
+      "I": {
+       "gap": -0.312,
+       "full_water": 3.985,
+       "odds": 9.6015
+      }
+     }
+    },
+    {
+     "id": 21002,
+     "name": "1～10两面",
+     "a_odds": 1.9827,
+     "max_odds": 2,
+     "one_bet_min": 2,
+     "one_bet_max": 100000,
+     "one_item_max": 1000000,
+     "handicaps": {
+      "A": {
+       "gap": 0,
+       "full_water": 0.865,
+       "odds": 1.9827
+      },
+      "B": {
+       "gap": -0.0428,
+       "full_water": 3.005,
+       "odds": 1.9399
+      },
+      "C": {
+       "gap": -0.06,
+       "full_water": 3.865,
+       "odds": 1.9227
+      },
+      "D": {
+       "gap": -0.0006,
+       "full_water": 0.895,
+       "odds": 1.9821
+      },
+      "E": {
+       "gap": -0.0406,
+       "full_water": 2.895,
+       "odds": 1.9421
+      },
+      "F": {
+       "gap": -0.0606,
+       "full_water": 3.895,
+       "odds": 1.9221
+      },
+      "G": {
+       "gap": -0.0024,
+       "full_water": 0.985,
+       "odds": 1.9803
+      },
+      "H": {
+       "gap": -0.0424,
+       "full_water": 2.985,
+       "odds": 1.9403
+      },
+      "I": {
+       "gap": -0.0624,
+       "full_water": 3.985,
+       "odds": 1.9203
+      }
+     }
+    },
+    {
+     "id": 21003,
+     "name": "1～5龙虎",
+     "a_odds": 1.9827,
+     "max_odds": 2,
+     "one_bet_min": 2,
+     "one_bet_max": 100000,
+     "one_item_max": 1000000,
+     "handicaps": {
+      "A": {
+       "gap": 0,
+       "full_water": 0.865,
+       "odds": 1.9827
+      },
+      "B": {
+       "gap": -0.0428,
+       "full_water": 3.005,
+       "odds": 1.9399
+      },
+      "C": {
+       "gap": -0.06,
+       "full_water": 3.865,
+       "odds": 1.9227
+      },
+      "D": {
+       "gap": -0.0006,
+       "full_water": 0.895,
+       "odds": 1.9821
+      },
+      "E": {
+       "gap": -0.0406,
+       "full_water": 2.895,
+       "odds": 1.9421
+      },
+      "F": {
+       "gap": -0.0606,
+       "full_water": 3.895,
+       "odds": 1.9221
+      },
+      "G": {
+       "gap": -0.0024,
+       "full_water": 0.985,
+       "odds": 1.9803
+      },
+      "H": {
+       "gap": -0.0424,
+       "full_water": 2.985,
+       "odds": 1.9403
+      },
+      "I": {
+       "gap": -0.0624,
+       "full_water": 3.985,
+       "odds": 1.9203
+      }
+     }
+    },
+    {
+     "id": 21004,
+     "name": "冠亚和 大",
+     "a_odds": 2.1982,
+     "max_odds": 2.25,
+     "one_bet_min": 2,
+     "one_bet_max": 100000,
+     "one_item_max": 1000000,
+     "handicaps": {
+      "A": {
+       "gap": 0,
+       "full_water": 0.865,
+       "odds": 2.1982
+      },
+      "B": {
+       "gap": -0.0481,
+       "full_water": 3.005,
+       "odds": 2.1501
+      },
+      "C": {
+       "gap": -0.0675,
+       "full_water": 3.865,
+       "odds": 2.1307
+      },
+      "D": {
+       "gap": -0.0007,
+       "full_water": 0.895,
+       "odds": 2.1975
+      },
+      "E": {
+       "gap": -0.0457,
+       "full_water": 2.895,
+       "odds": 2.1525
+      },
+      "F": {
+       "gap": -0.0682,
+       "full_water": 3.895,
+       "odds": 2.13
+      },
+      "G": {
+       "gap": -0.0027,
+       "full_water": 0.985,
+       "odds": 2.1955
+      },
+      "H": {
+       "gap": -0.0477,
+       "full_water": 2.985,
+       "odds": 2.1505
+      },
+      "I": {
+       "gap": -0.0702,
+       "full_water": 3.985,
+       "odds": 2.128
+      }
+     }
+    },
+    {
+     "id": 21005,
+     "name": "冠亚和 小",
+     "a_odds": 1.7817,
+     "max_odds": 1.8,
+     "one_bet_min": 2,
+     "one_bet_max": 100000,
+     "one_item_max": 1000000,
+     "handicaps": {
+      "A": {
+       "gap": 0,
+       "full_water": 0.865,
+       "odds": 1.7817
+      },
+      "B": {
+       "gap": -0.0385,
+       "full_water": 3.005,
+       "odds": 1.7432
+      },
+      "C": {
+       "gap": -0.054,
+       "full_water": 3.865,
+       "odds": 1.7277
+      },
+      "D": {
+       "gap": -0.0005,
+       "full_water": 0.895,
+       "odds": 1.7812
+      },
+      "E": {
+       "gap": -0.0365,
+       "full_water": 2.895,
+       "odds": 1.7452
+      },
+      "F": {
+       "gap": -0.0545,
+       "full_water": 3.895,
+       "odds": 1.7272
+      },
+      "G": {
+       "gap": -0.0022,
+       "full_water": 0.985,
+       "odds": 1.7795
+      },
+      "H": {
+       "gap": -0.0382,
+       "full_water": 2.985,
+       "odds": 1.7435
+      },
+      "I": {
+       "gap": -0.0562,
+       "full_water": 3.985,
+       "odds": 1.7255
+      }
+     }
+    },
+    {
+     "id": 21006,
+     "name": "冠亚和 单",
+     "a_odds": 1.7817,
+     "max_odds": 1.8,
+     "one_bet_min": 2,
+     "one_bet_max": 100000,
+     "one_item_max": 1000000,
+     "handicaps": {
+      "A": {
+       "gap": 0,
+       "full_water": 0.865,
+       "odds": 1.7817
+      },
+      "B": {
+       "gap": -0.0385,
+       "full_water": 3.005,
+       "odds": 1.7432
+      },
+      "C": {
+       "gap": -0.054,
+       "full_water": 3.865,
+       "odds": 1.7277
+      },
+      "D": {
+       "gap": -0.0005,
+       "full_water": 0.895,
+       "odds": 1.7812
+      },
+      "E": {
+       "gap": -0.0365,
+       "full_water": 2.895,
+       "odds": 1.7452
+      },
+      "F": {
+       "gap": -0.0545,
+       "full_water": 3.895,
+       "odds": 1.7272
+      },
+      "G": {
+       "gap": -0.0022,
+       "full_water": 0.985,
+       "odds": 1.7795
+      },
+      "H": {
+       "gap": -0.0382,
+       "full_water": 2.985,
+       "odds": 1.7435
+      },
+      "I": {
+       "gap": -0.0562,
+       "full_water": 3.985,
+       "odds": 1.7255
+      }
+     }
+    },
+    {
+     "id": 21007,
+     "name": "冠亚和 双",
+     "a_odds": 2.1982,
+     "max_odds": 2.25,
+     "one_bet_min": 2,
+     "one_bet_max": 100000,
+     "one_item_max": 1000000,
+     "handicaps": {
+      "A": {
+       "gap": 0,
+       "full_water": 0.865,
+       "odds": 2.1982
+      },
+      "B": {
+       "gap": -0.0481,
+       "full_water": 3.005,
+       "odds": 2.1501
+      },
+      "C": {
+       "gap": -0.0675,
+       "full_water": 3.865,
+       "odds": 2.1307
+      },
+      "D": {
+       "gap": -0.0007,
+       "full_water": 0.895,
+       "odds": 2.1975
+      },
+      "E": {
+       "gap": -0.0457,
+       "full_water": 2.895,
+       "odds": 2.1525
+      },
+      "F": {
+       "gap": -0.0682,
+       "full_water": 3.895,
+       "odds": 2.13
+      },
+      "G": {
+       "gap": -0.0027,
+       "full_water": 0.985,
+       "odds": 2.1955
+      },
+      "H": {
+       "gap": -0.0477,
+       "full_water": 2.985,
+       "odds": 2.1505
+      },
+      "I": {
+       "gap": -0.0702,
+       "full_water": 3.985,
+       "odds": 2.128
+      }
+     }
+    },
+    {
+     "id": 21008,
+     "name": "冠亚和 3/4/18/19",
+     "a_odds": 42.113,
+     "max_odds": 45,
+     "one_bet_min": 2,
+     "one_bet_max": 5000,
+     "one_item_max": 20000,
+     "handicaps": {
+      "A": {
+       "gap": 0,
+       "full_water": 0.865,
+       "odds": 42.113
+      },
+      "B": {
+       "gap": -0.963,
+       "full_water": 3.005,
+       "odds": 41.15
+      },
+      "C": {
+       "gap": -1.35,
+       "full_water": 3.865,
+       "odds": 40.763
+      },
+      "D": {
+       "gap": -0.0135,
+       "full_water": 0.895,
+       "odds": 42.0995
+      },
+      "E": {
+       "gap": -0.9135,
+       "full_water": 2.895,
+       "odds": 41.1995
+      },
+      "F": {
+       "gap": -1.3635,
+       "full_water": 3.895,
+       "odds": 40.7495
+      },
+      "G": {
+       "gap": -0.054,
+       "full_water": 0.985,
+       "odds": 42.059
+      },
+      "H": {
+       "gap": -0.954,
+       "full_water": 2.985,
+       "odds": 41.159
+      },
+      "I": {
+       "gap": -1.404,
+       "full_water": 3.985,
+       "odds": 40.709
+      }
+     }
+    },
+    {
+     "id": 21009,
+     "name": "冠亚和 5/6/16/17",
+     "a_odds": 21.976,
+     "max_odds": 22.5,
+     "one_bet_min": 2,
+     "one_bet_max": 5000,
+     "one_item_max": 20000,
+     "handicaps": {
+      "A": {
+       "gap": 0,
+       "full_water": 0.865,
+       "odds": 21.976
+      },
+      "B": {
+       "gap": -0.482,
+       "full_water": 3.005,
+       "odds": 21.494
+      },
+      "C": {
+       "gap": -0.675,
+       "full_water": 3.865,
+       "odds": 21.301
+      },
+      "D": {
+       "gap": -0.0068,
+       "full_water": 0.895,
+       "odds": 21.9692
+      },
+      "E": {
+       "gap": -0.4568,
+       "full_water": 2.895,
+       "odds": 21.5192
+      },
+      "F": {
+       "gap": -0.6818,
+       "full_water": 3.895,
+       "odds": 21.2942
+      },
+      "G": {
+       "gap": -0.027,
+       "full_water": 0.985,
+       "odds": 21.949
+      },
+      "H": {
+       "gap": -0.477,
+       "full_water": 2.985,
+       "odds": 21.499
+      },
+      "I": {
+       "gap": -0.702,
+       "full_water": 3.985,
+       "odds": 21.274
+      }
+     }
+    },
+    {
+     "id": 21010,
+     "name": "冠亚和 7/8/14/15",
+     "a_odds": 13.99,
+     "max_odds": 15,
+     "one_bet_min": 2,
+     "one_bet_max": 5000,
+     "one_item_max": 20000,
+     "handicaps": {
+      "A": {
+       "gap": 0,
+       "full_water": 0.865,
+       "odds": 13.99
+      },
+      "B": {
+       "gap": -0.321,
+       "full_water": 3.005,
+       "odds": 13.669
+      },
+      "C": {
+       "gap": -0.45,
+       "full_water": 3.865,
+       "odds": 13.54
+      },
+      "D": {
+       "gap": -0.0045,
+       "full_water": 0.895,
+       "odds": 13.9855
+      },
+      "E": {
+       "gap": -0.3045,
+       "full_water": 2.895,
+       "odds": 13.6855
+      },
+      "F": {
+       "gap": -0.4545,
+       "full_water": 3.895,
+       "odds": 13.5355
+      },
+      "G": {
+       "gap": -0.018,
+       "full_water": 0.985,
+       "odds": 13.972
+      },
+      "H": {
+       "gap": -0.318,
+       "full_water": 2.985,
+       "odds": 13.672
+      },
+      "I": {
+       "gap": -0.468,
+       "full_water": 3.985,
+       "odds": 13.522
+      }
+     }
+    },
+    {
+     "id": 21011,
+     "name": "冠亚和 9/10/12/13",
+     "a_odds": 10.79,
+     "max_odds": 11.25,
+     "one_bet_min": 2,
+     "one_bet_max": 5000,
+     "one_item_max": 20000,
+     "handicaps": {
+      "A": {
+       "gap": 0,
+       "full_water": 0.865,
+       "odds": 10.79
+      },
+      "B": {
+       "gap": -0.241,
+       "full_water": 3.005,
+       "odds": 10.549
+      },
+      "C": {
+       "gap": -0.338,
+       "full_water": 3.865,
+       "odds": 10.452
+      },
+      "D": {
+       "gap": -0.0034,
+       "full_water": 0.895,
+       "odds": 10.7866
+      },
+      "E": {
+       "gap": -0.2284,
+       "full_water": 2.895,
+       "odds": 10.5616
+      },
+      "F": {
+       "gap": -0.3409,
+       "full_water": 3.895,
+       "odds": 10.4491
+      },
+      "G": {
+       "gap": -0.014,
+       "full_water": 0.985,
+       "odds": 10.776
+      },
+      "H": {
+       "gap": -0.239,
+       "full_water": 2.985,
+       "odds": 10.551
+      },
+      "I": {
+       "gap": -0.351,
+       "full_water": 3.985,
+       "odds": 10.439
+      }
+     }
+    },
+    {
+     "id": 21012,
+     "name": "冠亚和 11",
+     "a_odds": 8.48,
+     "max_odds": 9,
+     "one_bet_min": 2,
+     "one_bet_max": 5000,
+     "one_item_max": 20000,
+     "handicaps": {
+      "A": {
+       "gap": 0,
+       "full_water": 0.865,
+       "odds": 8.48
+      },
+      "B": {
+       "gap": -0.193,
+       "full_water": 3.005,
+       "odds": 8.287
+      },
+      "C": {
+       "gap": -0.27,
+       "full_water": 3.865,
+       "odds": 8.21
+      },
+      "D": {
+       "gap": -0.0027,
+       "full_water": 0.895,
+       "odds": 8.4773
+      },
+      "E": {
+       "gap": -0.1827,
+       "full_water": 2.895,
+       "odds": 8.2973
+      },
+      "F": {
+       "gap": -0.2727,
+       "full_water": 3.895,
+       "odds": 8.2073
+      },
+      "G": {
+       "gap": -0.011,
+       "full_water": 0.985,
+       "odds": 8.469
+      },
+      "H": {
+       "gap": -0.191,
+       "full_water": 2.985,
+       "odds": 8.289
+      },
+      "I": {
+       "gap": -0.281,
+       "full_water": 3.985,
+       "odds": 8.199
+      }
+     }
+    }
+   ],
+   "bet_markets": [
+    {
+     "id": 2001,
+     "name": "冠亚和",
+     "items": [
+      {
+       "bet_no": 200103,
+       "a_odds": 42.113,
+       "setting_group": 21008
+      },
+      {
+       "bet_no": 200104,
+       "a_odds": 42.113,
+       "setting_group": 21008
+      },
+      {
+       "bet_no": 200105,
+       "a_odds": 21.976,
+       "setting_group": 21009
+      },
+      {
+       "bet_no": 200106,
+       "a_odds": 21.976,
+       "setting_group": 21009
+      },
+      {
+       "bet_no": 200107,
+       "a_odds": 13.99,
+       "setting_group": 21010
+      },
+      {
+       "bet_no": 200108,
+       "a_odds": 13.99,
+       "setting_group": 21010
+      },
+      {
+       "bet_no": 200109,
+       "a_odds": 10.79,
+       "setting_group": 21011
+      },
+      {
+       "bet_no": 200110,
+       "a_odds": 10.79,
+       "setting_group": 21011
+      },
+      {
+       "bet_no": 200111,
+       "a_odds": 8.48,
+       "setting_group": 21012
+      },
+      {
+       "bet_no": 200112,
+       "a_odds": 10.79,
+       "setting_group": 21011
+      },
+      {
+       "bet_no": 200113,
+       "a_odds": 10.79,
+       "setting_group": 21011
+      },
+      {
+       "bet_no": 200114,
+       "a_odds": 13.99,
+       "setting_group": 21010
+      },
+      {
+       "bet_no": 200115,
+       "a_odds": 13.99,
+       "setting_group": 21010
+      },
+      {
+       "bet_no": 200116,
+       "a_odds": 21.976,
+       "setting_group": 21009
+      },
+      {
+       "bet_no": 200117,
+       "a_odds": 21.976,
+       "setting_group": 21009
+      },
+      {
+       "bet_no": 200118,
+       "a_odds": 42.113,
+       "setting_group": 21008
+      },
+      {
+       "bet_no": 200119,
+       "a_odds": 42.113,
+       "setting_group": 21008
+      }
+     ]
+    },
+    {
+     "id": 2002,
+     "name": "冠亚和大小",
+     "items": [
+      {
+       "bet_no": 200201,
+       "a_odds": 2.1982,
+       "setting_group": 21004
+      },
+      {
+       "bet_no": 200202,
+       "a_odds": 1.7817,
+       "setting_group": 21005
+      }
+     ]
+    },
+    {
+     "id": 2003,
+     "name": "冠亚和单双",
+     "items": [
+      {
+       "bet_no": 200301,
+       "a_odds": 1.7817,
+       "setting_group": 21006
+      },
+      {
+       "bet_no": 200302,
+       "a_odds": 2.1982,
+       "setting_group": 21007
+      }
+     ]
+    },
+    {
+     "id": 2011,
+     "name": "冠军",
+     "items": [
+      {
+       "bet_no": 201101,
+       "a_odds": 9.9135,
+       "setting_group": 21001
+      },
+      {
+       "bet_no": 201102,
+       "a_odds": 9.9135,
+       "setting_group": 21001
+      },
+      {
+       "bet_no": 201103,
+       "a_odds": 9.9135,
+       "setting_group": 21001
+      },
+      {
+       "bet_no": 201104,
+       "a_odds": 9.9135,
+       "setting_group": 21001
+      },
+      {
+       "bet_no": 201105,
+       "a_odds": 9.9135,
+       "setting_group": 21001
+      },
+      {
+       "bet_no": 201106,
+       "a_odds": 9.9135,
+       "setting_group": 21001
+      },
+      {
+       "bet_no": 201107,
+       "a_odds": 9.9135,
+       "setting_group": 21001
+      },
+      {
+       "bet_no": 201108,
+       "a_odds": 9.9135,
+       "setting_group": 21001
+      },
+      {
+       "bet_no": 201109,
+       "a_odds": 9.9135,
+       "setting_group": 21001
+      },
+      {
+       "bet_no": 201110,
+       "a_odds": 9.9135,
+       "setting_group": 21001
+      }
+     ]
+    },
+    {
+     "id": 2012,
+     "name": "冠军大小",
+     "items": [
+      {
+       "bet_no": 201201,
+       "a_odds": 1.9827,
+       "setting_group": 21002
+      },
+      {
+       "bet_no": 201202,
+       "a_odds": 1.9827,
+       "setting_group": 21002
+      }
+     ]
+    },
+    {
+     "id": 2013,
+     "name": "冠军单双",
+     "items": [
+      {
+       "bet_no": 201301,
+       "a_odds": 1.9827,
+       "setting_group": 21002
+      },
+      {
+       "bet_no": 201302,
+       "a_odds": 1.9827,
+       "setting_group": 21002
+      }
+     ]
+    },
+    {
+     "id": 2014,
+     "name": "冠军龙虎",
+     "items": [
+      {
+       "bet_no": 201401,
+       "a_odds": 1.9827,
+       "setting_group": 21003
+      },
+      {
+       "bet_no": 201402,
+       "a_odds": 1.9827,
+       "setting_group": 21003
+      }
+     ]
+    },
+    {
+     "id": 2021,
+     "name": "亚军",
+     "items": [
+      {
+       "bet_no": 202101,
+       "a_odds": 9.9135,
+       "setting_group": 21001
+      },
+      {
+       "bet_no": 202102,
+       "a_odds": 9.9135,
+       "setting_group": 21001
+      },
+      {
+       "bet_no": 202103,
+       "a_odds": 9.9135,
+       "setting_group": 21001
+      },
+      {
+       "bet_no": 202104,
+       "a_odds": 9.9135,
+       "setting_group": 21001
+      },
+      {
+       "bet_no": 202105,
+       "a_odds": 9.9135,
+       "setting_group": 21001
+      },
+      {
+       "bet_no": 202106,
+       "a_odds": 9.9135,
+       "setting_group": 21001
+      },
+      {
+       "bet_no": 202107,
+       "a_odds": 9.9135,
+       "setting_group": 21001
+      },
+      {
+       "bet_no": 202108,
+       "a_odds": 9.9135,
+       "setting_group": 21001
+      },
+      {
+       "bet_no": 202109,
+       "a_odds": 9.9135,
+       "setting_group": 21001
+      },
+      {
+       "bet_no": 202110,
+       "a_odds": 9.9135,
+       "setting_group": 21001
+      }
+     ]
+    },
+    {
+     "id": 2022,
+     "name": "亚军大小",
+     "items": [
+      {
+       "bet_no": 202201,
+       "a_odds": 1.9827,
+       "setting_group": 21002
+      },
+      {
+       "bet_no": 202202,
+       "a_odds": 1.9827,
+       "setting_group": 21002
+      }
+     ]
+    },
+    {
+     "id": 2023,
+     "name": "亚军单双",
+     "items": [
+      {
+       "bet_no": 202301,
+       "a_odds": 1.9827,
+       "setting_group": 21002
+      },
+      {
+       "bet_no": 202302,
+       "a_odds": 1.9827,
+       "setting_group": 21002
+      }
+     ]
+    },
+    {
+     "id": 2024,
+     "name": "亚军龙虎",
+     "items": [
+      {
+       "bet_no": 202401,
+       "a_odds": 1.9827,
+       "setting_group": 21003
+      },
+      {
+       "bet_no": 202402,
+       "a_odds": 1.9827,
+       "setting_group": 21003
+      }
+     ]
+    },
+    {
+     "id": 2031,
+     "name": "第三名",
+     "items": [
+      {
+       "bet_no": 203101,
+       "a_odds": 9.9135,
+       "setting_group": 21001
+      },
+      {
+       "bet_no": 203102,
+       "a_odds": 9.9135,
+       "setting_group": 21001
+      },
+      {
+       "bet_no": 203103,
+       "a_odds": 9.9135,
+       "setting_group": 21001
+      },
+      {
+       "bet_no": 203104,
+       "a_odds": 9.9135,
+       "setting_group": 21001
+      },
+      {
+       "bet_no": 203105,
+       "a_odds": 9.9135,
+       "setting_group": 21001
+      },
+      {
+       "bet_no": 203106,
+       "a_odds": 9.9135,
+       "setting_group": 21001
+      },
+      {
+       "bet_no": 203107,
+       "a_odds": 9.9135,
+       "setting_group": 21001
+      },
+      {
+       "bet_no": 203108,
+       "a_odds": 9.9135,
+       "setting_group": 21001
+      },
+      {
+       "bet_no": 203109,
+       "a_odds": 9.9135,
+       "setting_group": 21001
+      },
+      {
+       "bet_no": 203110,
+       "a_odds": 9.9135,
+       "setting_group": 21001
+      }
+     ]
+    },
+    {
+     "id": 2032,
+     "name": "第三名大小",
+     "items": [
+      {
+       "bet_no": 203201,
+       "a_odds": 1.9827,
+       "setting_group": 21002
+      },
+      {
+       "bet_no": 203202,
+       "a_odds": 1.9827,
+       "setting_group": 21002
+      }
+     ]
+    },
+    {
+     "id": 2033,
+     "name": "第三名单双",
+     "items": [
+      {
+       "bet_no": 203301,
+       "a_odds": 1.9827,
+       "setting_group": 21002
+      },
+      {
+       "bet_no": 203302,
+       "a_odds": 1.9827,
+       "setting_group": 21002
+      }
+     ]
+    },
+    {
+     "id": 2034,
+     "name": "第三名龙虎",
+     "items": [
+      {
+       "bet_no": 203401,
+       "a_odds": 1.9827,
+       "setting_group": 21003
+      },
+      {
+       "bet_no": 203402,
+       "a_odds": 1.9827,
+       "setting_group": 21003
+      }
+     ]
+    },
+    {
+     "id": 2041,
+     "name": "第四名",
+     "items": [
+      {
+       "bet_no": 204101,
+       "a_odds": 9.9135,
+       "setting_group": 21001
+      },
+      {
+       "bet_no": 204102,
+       "a_odds": 9.9135,
+       "setting_group": 21001
+      },
+      {
+       "bet_no": 204103,
+       "a_odds": 9.9135,
+       "setting_group": 21001
+      },
+      {
+       "bet_no": 204104,
+       "a_odds": 9.9135,
+       "setting_group": 21001
+      },
+      {
+       "bet_no": 204105,
+       "a_odds": 9.9135,
+       "setting_group": 21001
+      },
+      {
+       "bet_no": 204106,
+       "a_odds": 9.9135,
+       "setting_group": 21001
+      },
+      {
+       "bet_no": 204107,
+       "a_odds": 9.9135,
+       "setting_group": 21001
+      },
+      {
+       "bet_no": 204108,
+       "a_odds": 9.9135,
+       "setting_group": 21001
+      },
+      {
+       "bet_no": 204109,
+       "a_odds": 9.9135,
+       "setting_group": 21001
+      },
+      {
+       "bet_no": 204110,
+       "a_odds": 9.9135,
+       "setting_group": 21001
+      }
+     ]
+    },
+    {
+     "id": 2042,
+     "name": "第四名大小",
+     "items": [
+      {
+       "bet_no": 204201,
+       "a_odds": 1.9827,
+       "setting_group": 21002
+      },
+      {
+       "bet_no": 204202,
+       "a_odds": 1.9827,
+       "setting_group": 21002
+      }
+     ]
+    },
+    {
+     "id": 2043,
+     "name": "第四名单双",
+     "items": [
+      {
+       "bet_no": 204301,
+       "a_odds": 1.9827,
+       "setting_group": 21002
+      },
+      {
+       "bet_no": 204302,
+       "a_odds": 1.9827,
+       "setting_group": 21002
+      }
+     ]
+    },
+    {
+     "id": 2044,
+     "name": "第四名龙虎",
+     "items": [
+      {
+       "bet_no": 204401,
+       "a_odds": 1.9827,
+       "setting_group": 21003
+      },
+      {
+       "bet_no": 204402,
+       "a_odds": 1.9827,
+       "setting_group": 21003
+      }
+     ]
+    },
+    {
+     "id": 2051,
+     "name": "第五名",
+     "items": [
+      {
+       "bet_no": 205101,
+       "a_odds": 9.9135,
+       "setting_group": 21001
+      },
+      {
+       "bet_no": 205102,
+       "a_odds": 9.9135,
+       "setting_group": 21001
+      },
+      {
+       "bet_no": 205103,
+       "a_odds": 9.9135,
+       "setting_group": 21001
+      },
+      {
+       "bet_no": 205104,
+       "a_odds": 9.9135,
+       "setting_group": 21001
+      },
+      {
+       "bet_no": 205105,
+       "a_odds": 9.9135,
+       "setting_group": 21001
+      },
+      {
+       "bet_no": 205106,
+       "a_odds": 9.9135,
+       "setting_group": 21001
+      },
+      {
+       "bet_no": 205107,
+       "a_odds": 9.9135,
+       "setting_group": 21001
+      },
+      {
+       "bet_no": 205108,
+       "a_odds": 9.9135,
+       "setting_group": 21001
+      },
+      {
+       "bet_no": 205109,
+       "a_odds": 9.9135,
+       "setting_group": 21001
+      },
+      {
+       "bet_no": 205110,
+       "a_odds": 9.9135,
+       "setting_group": 21001
+      }
+     ]
+    },
+    {
+     "id": 2052,
+     "name": "第五名大小",
+     "items": [
+      {
+       "bet_no": 205201,
+       "a_odds": 1.9827,
+       "setting_group": 21002
+      },
+      {
+       "bet_no": 205202,
+       "a_odds": 1.9827,
+       "setting_group": 21002
+      }
+     ]
+    },
+    {
+     "id": 2053,
+     "name": "第五名单双",
+     "items": [
+      {
+       "bet_no": 205301,
+       "a_odds": 1.9827,
+       "setting_group": 21002
+      },
+      {
+       "bet_no": 205302,
+       "a_odds": 1.9827,
+       "setting_group": 21002
+      }
+     ]
+    },
+    {
+     "id": 2054,
+     "name": "第五名龙虎",
+     "items": [
+      {
+       "bet_no": 205401,
+       "a_odds": 1.9827,
+       "setting_group": 21003
+      },
+      {
+       "bet_no": 205402,
+       "a_odds": 1.9827,
+       "setting_group": 21003
+      }
+     ]
+    },
+    {
+     "id": 2061,
+     "name": "第六名",
+     "items": [
+      {
+       "bet_no": 206101,
+       "a_odds": 9.9135,
+       "setting_group": 21001
+      },
+      {
+       "bet_no": 206102,
+       "a_odds": 9.9135,
+       "setting_group": 21001
+      },
+      {
+       "bet_no": 206103,
+       "a_odds": 9.9135,
+       "setting_group": 21001
+      },
+      {
+       "bet_no": 206104,
+       "a_odds": 9.9135,
+       "setting_group": 21001
+      },
+      {
+       "bet_no": 206105,
+       "a_odds": 9.9135,
+       "setting_group": 21001
+      },
+      {
+       "bet_no": 206106,
+       "a_odds": 9.9135,
+       "setting_group": 21001
+      },
+      {
+       "bet_no": 206107,
+       "a_odds": 9.9135,
+       "setting_group": 21001
+      },
+      {
+       "bet_no": 206108,
+       "a_odds": 9.9135,
+       "setting_group": 21001
+      },
+      {
+       "bet_no": 206109,
+       "a_odds": 9.9135,
+       "setting_group": 21001
+      },
+      {
+       "bet_no": 206110,
+       "a_odds": 9.9135,
+       "setting_group": 21001
+      }
+     ]
+    },
+    {
+     "id": 2062,
+     "name": "第六名大小",
+     "items": [
+      {
+       "bet_no": 206201,
+       "a_odds": 1.9827,
+       "setting_group": 21002
+      },
+      {
+       "bet_no": 206202,
+       "a_odds": 1.9827,
+       "setting_group": 21002
+      }
+     ]
+    },
+    {
+     "id": 2063,
+     "name": "第六名单双",
+     "items": [
+      {
+       "bet_no": 206301,
+       "a_odds": 1.9827,
+       "setting_group": 21002
+      },
+      {
+       "bet_no": 206302,
+       "a_odds": 1.9827,
+       "setting_group": 21002
+      }
+     ]
+    },
+    {
+     "id": 2071,
+     "name": "第七名",
+     "items": [
+      {
+       "bet_no": 207101,
+       "a_odds": 9.9135,
+       "setting_group": 21001
+      },
+      {
+       "bet_no": 207102,
+       "a_odds": 9.9135,
+       "setting_group": 21001
+      },
+      {
+       "bet_no": 207103,
+       "a_odds": 9.9135,
+       "setting_group": 21001
+      },
+      {
+       "bet_no": 207104,
+       "a_odds": 9.9135,
+       "setting_group": 21001
+      },
+      {
+       "bet_no": 207105,
+       "a_odds": 9.9135,
+       "setting_group": 21001
+      },
+      {
+       "bet_no": 207106,
+       "a_odds": 9.9135,
+       "setting_group": 21001
+      },
+      {
+       "bet_no": 207107,
+       "a_odds": 9.9135,
+       "setting_group": 21001
+      },
+      {
+       "bet_no": 207108,
+       "a_odds": 9.9135,
+       "setting_group": 21001
+      },
+      {
+       "bet_no": 207109,
+       "a_odds": 9.9135,
+       "setting_group": 21001
+      },
+      {
+       "bet_no": 207110,
+       "a_odds": 9.9135,
+       "setting_group": 21001
+      }
+     ]
+    },
+    {
+     "id": 2072,
+     "name": "第七名大小",
+     "items": [
+      {
+       "bet_no": 207201,
+       "a_odds": 1.9827,
+       "setting_group": 21002
+      },
+      {
+       "bet_no": 207202,
+       "a_odds": 1.9827,
+       "setting_group": 21002
+      }
+     ]
+    },
+    {
+     "id": 2073,
+     "name": "第七名单双",
+     "items": [
+      {
+       "bet_no": 207301,
+       "a_odds": 1.9827,
+       "setting_group": 21002
+      },
+      {
+       "bet_no": 207302,
+       "a_odds": 1.9827,
+       "setting_group": 21002
+      }
+     ]
+    },
+    {
+     "id": 2081,
+     "name": "第八名",
+     "items": [
+      {
+       "bet_no": 208101,
+       "a_odds": 9.9135,
+       "setting_group": 21001
+      },
+      {
+       "bet_no": 208102,
+       "a_odds": 9.9135,
+       "setting_group": 21001
+      },
+      {
+       "bet_no": 208103,
+       "a_odds": 9.9135,
+       "setting_group": 21001
+      },
+      {
+       "bet_no": 208104,
+       "a_odds": 9.9135,
+       "setting_group": 21001
+      },
+      {
+       "bet_no": 208105,
+       "a_odds": 9.9135,
+       "setting_group": 21001
+      },
+      {
+       "bet_no": 208106,
+       "a_odds": 9.9135,
+       "setting_group": 21001
+      },
+      {
+       "bet_no": 208107,
+       "a_odds": 9.9135,
+       "setting_group": 21001
+      },
+      {
+       "bet_no": 208108,
+       "a_odds": 9.9135,
+       "setting_group": 21001
+      },
+      {
+       "bet_no": 208109,
+       "a_odds": 9.9135,
+       "setting_group": 21001
+      },
+      {
+       "bet_no": 208110,
+       "a_odds": 9.9135,
+       "setting_group": 21001
+      }
+     ]
+    },
+    {
+     "id": 2082,
+     "name": "第八名大小",
+     "items": [
+      {
+       "bet_no": 208201,
+       "a_odds": 1.9827,
+       "setting_group": 21002
+      },
+      {
+       "bet_no": 208202,
+       "a_odds": 1.9827,
+       "setting_group": 21002
+      }
+     ]
+    },
+    {
+     "id": 2083,
+     "name": "第八名单双",
+     "items": [
+      {
+       "bet_no": 208301,
+       "a_odds": 1.9827,
+       "setting_group": 21002
+      },
+      {
+       "bet_no": 208302,
+       "a_odds": 1.9827,
+       "setting_group": 21002
+      }
+     ]
+    },
+    {
+     "id": 2091,
+     "name": "第九名",
+     "items": [
+      {
+       "bet_no": 209101,
+       "a_odds": 9.9135,
+       "setting_group": 21001
+      },
+      {
+       "bet_no": 209102,
+       "a_odds": 9.9135,
+       "setting_group": 21001
+      },
+      {
+       "bet_no": 209103,
+       "a_odds": 9.9135,
+       "setting_group": 21001
+      },
+      {
+       "bet_no": 209104,
+       "a_odds": 9.9135,
+       "setting_group": 21001
+      },
+      {
+       "bet_no": 209105,
+       "a_odds": 9.9135,
+       "setting_group": 21001
+      },
+      {
+       "bet_no": 209106,
+       "a_odds": 9.9135,
+       "setting_group": 21001
+      },
+      {
+       "bet_no": 209107,
+       "a_odds": 9.9135,
+       "setting_group": 21001
+      },
+      {
+       "bet_no": 209108,
+       "a_odds": 9.9135,
+       "setting_group": 21001
+      },
+      {
+       "bet_no": 209109,
+       "a_odds": 9.9135,
+       "setting_group": 21001
+      },
+      {
+       "bet_no": 209110,
+       "a_odds": 9.9135,
+       "setting_group": 21001
+      }
+     ]
+    },
+    {
+     "id": 2092,
+     "name": "第九名大小",
+     "items": [
+      {
+       "bet_no": 209201,
+       "a_odds": 1.9827,
+       "setting_group": 21002
+      },
+      {
+       "bet_no": 209202,
+       "a_odds": 1.9827,
+       "setting_group": 21002
+      }
+     ]
+    },
+    {
+     "id": 2093,
+     "name": "第九名单双",
+     "items": [
+      {
+       "bet_no": 209301,
+       "a_odds": 1.9827,
+       "setting_group": 21002
+      },
+      {
+       "bet_no": 209302,
+       "a_odds": 1.9827,
+       "setting_group": 21002
+      }
+     ]
+    },
+    {
+     "id": 2101,
+     "name": "第十名",
+     "items": [
+      {
+       "bet_no": 210101,
+       "a_odds": 9.9135,
+       "setting_group": 21001
+      },
+      {
+       "bet_no": 210102,
+       "a_odds": 9.9135,
+       "setting_group": 21001
+      },
+      {
+       "bet_no": 210103,
+       "a_odds": 9.9135,
+       "setting_group": 21001
+      },
+      {
+       "bet_no": 210104,
+       "a_odds": 9.9135,
+       "setting_group": 21001
+      },
+      {
+       "bet_no": 210105,
+       "a_odds": 9.9135,
+       "setting_group": 21001
+      },
+      {
+       "bet_no": 210106,
+       "a_odds": 9.9135,
+       "setting_group": 21001
+      },
+      {
+       "bet_no": 210107,
+       "a_odds": 9.9135,
+       "setting_group": 21001
+      },
+      {
+       "bet_no": 210108,
+       "a_odds": 9.9135,
+       "setting_group": 21001
+      },
+      {
+       "bet_no": 210109,
+       "a_odds": 9.9135,
+       "setting_group": 21001
+      },
+      {
+       "bet_no": 210110,
+       "a_odds": 9.9135,
+       "setting_group": 21001
+      }
+     ]
+    },
+    {
+     "id": 2102,
+     "name": "第十名大小",
+     "items": [
+      {
+       "bet_no": 210201,
+       "a_odds": 1.9827,
+       "setting_group": 21002
+      },
+      {
+       "bet_no": 210202,
+       "a_odds": 1.9827,
+       "setting_group": 21002
+      }
+     ]
+    },
+    {
+     "id": 2103,
+     "name": "第十名单双",
+     "items": [
+      {
+       "bet_no": 210301,
+       "a_odds": 1.9827,
+       "setting_group": 21002
+      },
+      {
+       "bet_no": 210302,
+       "a_odds": 1.9827,
+       "setting_group": 21002
+      }
+     ]
+    }
+   ],
+   "unresolved": [],
+   "counts": {
+    "setting_groups": 12,
+    "bet_markets": 38,
+    "bet_items": 171
+   }
+  },
+  "ssc": {
+   "name": "时时彩",
+   "games": [
+    {
+     "id": 2102,
+     "name": "英国时时彩",
+     "period_seconds": 180,
+     "open_phase": 10,
+     "close_seconds": 27,
+     "close_seconds_min": 15,
+     "close_seconds_max": 90,
+     "period_digits": 3,
+     "close_seconds_admin": 27
+    },
+    {
+     "id": 2103,
+     "name": "英国极速时时彩",
+     "period_seconds": 75,
+     "open_phase": -45,
+     "close_seconds": 16,
+     "close_seconds_min": 15,
+     "close_seconds_max": 40,
+     "period_digits": 4,
+     "close_seconds_admin": 16
+    }
+   ],
+   "setting_groups": [
+    {
+     "id": 11001,
+     "name": "1～5单码",
+     "a_odds": 9.9135,
+     "max_odds": 10,
+     "one_bet_min": 2,
+     "one_bet_max": 50000,
+     "one_item_max": 100000,
+     "handicaps": {
+      "A": {
+       "gap": 0,
+       "full_water": 0.865,
+       "odds": 9.9135
+      },
+      "B": {
+       "gap": -0.214,
+       "full_water": 3.005,
+       "odds": 9.6995
+      },
+      "C": {
+       "gap": -0.3,
+       "full_water": 3.865,
+       "odds": 9.6135
+      },
+      "D": {
+       "gap": -0.003,
+       "full_water": 0.895,
+       "odds": 9.9105
+      },
+      "E": {
+       "gap": -0.203,
+       "full_water": 2.895,
+       "odds": 9.7105
+      },
+      "F": {
+       "gap": -0.303,
+       "full_water": 3.895,
+       "odds": 9.6105
+      },
+      "G": {
+       "gap": -0.012,
+       "full_water": 0.985,
+       "odds": 9.9015
+      },
+      "H": {
+       "gap": -0.212,
+       "full_water": 2.985,
+       "odds": 9.7015
+      },
+      "I": {
+       "gap": -0.312,
+       "full_water": 3.985,
+       "odds": 9.6015
+      }
+     }
+    },
+    {
+     "id": 11002,
+     "name": "两面盘",
+     "a_odds": 1.9827,
+     "max_odds": 2,
+     "one_bet_min": 2,
+     "one_bet_max": 100000,
+     "one_item_max": 500000,
+     "handicaps": {
+      "A": {
+       "gap": 0,
+       "full_water": 0.865,
+       "odds": 1.9827
+      },
+      "B": {
+       "gap": -0.0428,
+       "full_water": 3.005,
+       "odds": 1.9399
+      },
+      "C": {
+       "gap": -0.06,
+       "full_water": 3.865,
+       "odds": 1.9227
+      },
+      "D": {
+       "gap": -0.0006,
+       "full_water": 0.895,
+       "odds": 1.9821
+      },
+      "E": {
+       "gap": -0.0406,
+       "full_water": 2.895,
+       "odds": 1.9421
+      },
+      "F": {
+       "gap": -0.0606,
+       "full_water": 3.895,
+       "odds": 1.9221
+      },
+      "G": {
+       "gap": -0.0024,
+       "full_water": 0.985,
+       "odds": 1.9803
+      },
+      "H": {
+       "gap": -0.0424,
+       "full_water": 2.985,
+       "odds": 1.9403
+      },
+      "I": {
+       "gap": -0.0624,
+       "full_water": 3.985,
+       "odds": 1.9203
+      }
+     }
+    },
+    {
+     "id": 11003,
+     "name": "龙虎",
+     "a_odds": 1.9827,
+     "max_odds": 2,
+     "one_bet_min": 2,
+     "one_bet_max": 100000,
+     "one_item_max": 500000,
+     "handicaps": {
+      "A": {
+       "gap": 0,
+       "full_water": 0.865,
+       "odds": 1.9827
+      },
+      "B": {
+       "gap": -0.0428,
+       "full_water": 3.005,
+       "odds": 1.9399
+      },
+      "C": {
+       "gap": -0.06,
+       "full_water": 3.865,
+       "odds": 1.9227
+      },
+      "D": {
+       "gap": -0.0006,
+       "full_water": 0.895,
+       "odds": 1.9821
+      },
+      "E": {
+       "gap": -0.0406,
+       "full_water": 2.895,
+       "odds": 1.9421
+      },
+      "F": {
+       "gap": -0.0606,
+       "full_water": 3.895,
+       "odds": 1.9221
+      },
+      "G": {
+       "gap": -0.0024,
+       "full_water": 0.985,
+       "odds": 1.9803
+      },
+      "H": {
+       "gap": -0.0424,
+       "full_water": 2.985,
+       "odds": 1.9403
+      },
+      "I": {
+       "gap": -0.0624,
+       "full_water": 3.985,
+       "odds": 1.9203
+      }
+     }
+    },
+    {
+     "id": 11004,
+     "name": "和",
+     "a_odds": 9.004,
+     "max_odds": 10,
+     "one_bet_min": 2,
+     "one_bet_max": 100000,
+     "one_item_max": 500000,
+     "handicaps": {
+      "A": {
+       "gap": 0,
+       "full_water": 0.865,
+       "odds": 9.004
+      },
+      "B": {
+       "gap": -0.214,
+       "full_water": 3.005,
+       "odds": 8.79
+      },
+      "C": {
+       "gap": -0.3,
+       "full_water": 3.865,
+       "odds": 8.704
+      },
+      "D": {
+       "gap": -0.003,
+       "full_water": 0.895,
+       "odds": 9.001
+      },
+      "E": {
+       "gap": -0.203,
+       "full_water": 2.895,
+       "odds": 8.801
+      },
+      "F": {
+       "gap": -0.303,
+       "full_water": 3.895,
+       "odds": 8.701
+      },
+      "G": {
+       "gap": -0.012,
+       "full_water": 0.985,
+       "odds": 8.992
+      },
+      "H": {
+       "gap": -0.212,
+       "full_water": 2.985,
+       "odds": 8.792
+      },
+      "I": {
+       "gap": -0.312,
+       "full_water": 3.985,
+       "odds": 8.692
+      }
+     }
+    },
+    {
+     "id": 11005,
+     "name": "豹子",
+     "a_odds": 69.14,
+     "max_odds": 100,
+     "one_bet_min": 2,
+     "one_bet_max": 2000,
+     "one_item_max": 4000,
+     "handicaps": {
+      "A": {
+       "gap": 0,
+       "full_water": 0.865,
+       "odds": 69.14
+      },
+      "B": {
+       "gap": -2.14,
+       "full_water": 3.005,
+       "odds": 67.0
+      },
+      "C": {
+       "gap": -3,
+       "full_water": 3.865,
+       "odds": 66.14
+      },
+      "D": {
+       "gap": -0.03,
+       "full_water": 0.895,
+       "odds": 69.11
+      },
+      "E": {
+       "gap": -2.03,
+       "full_water": 2.895,
+       "odds": 67.11
+      },
+      "F": {
+       "gap": -3.03,
+       "full_water": 3.895,
+       "odds": 66.11
+      },
+      "G": {
+       "gap": -0.12,
+       "full_water": 0.985,
+       "odds": 69.02
+      },
+      "H": {
+       "gap": -2.12,
+       "full_water": 2.985,
+       "odds": 67.02
+      },
+      "I": {
+       "gap": -3.12,
+       "full_water": 3.985,
+       "odds": 66.02
+      }
+     }
+    },
+    {
+     "id": 11006,
+     "name": "顺子",
+     "a_odds": 13.345,
+     "max_odds": 18.52,
+     "one_bet_min": 2,
+     "one_bet_max": 2000,
+     "one_item_max": 4000,
+     "handicaps": {
+      "A": {
+       "gap": 0,
+       "full_water": 0.865,
+       "odds": 13.345
+      },
+      "B": {
+       "gap": -0.385,
+       "full_water": 3.005,
+       "odds": 12.96
+      },
+      "C": {
+       "gap": -0.54,
+       "full_water": 3.865,
+       "odds": 12.805
+      },
+      "D": {
+       "gap": -0.0054,
+       "full_water": 0.895,
+       "odds": 13.3396
+      },
+      "E": {
+       "gap": -0.3654,
+       "full_water": 2.895,
+       "odds": 12.9796
+      },
+      "F": {
+       "gap": -0.5454,
+       "full_water": 3.895,
+       "odds": 12.7996
+      },
+      "G": {
+       "gap": -0.022,
+       "full_water": 0.985,
+       "odds": 13.323
+      },
+      "H": {
+       "gap": -0.382,
+       "full_water": 2.985,
+       "odds": 12.963
+      },
+      "I": {
+       "gap": -0.562,
+       "full_water": 3.985,
+       "odds": 12.783
+      }
+     }
+    },
+    {
+     "id": 11007,
+     "name": "对子",
+     "a_odds": 2.867,
+     "max_odds": 3.85,
+     "one_bet_min": 2,
+     "one_bet_max": 2000,
+     "one_item_max": 4000,
+     "handicaps": {
+      "A": {
+       "gap": 0,
+       "full_water": 0.865,
+       "odds": 2.867
+      },
+      "B": {
+       "gap": -0.081,
+       "full_water": 3.005,
+       "odds": 2.786
+      },
+      "C": {
+       "gap": -0.114,
+       "full_water": 3.865,
+       "odds": 2.753
+      },
+      "D": {
+       "gap": -0.0011,
+       "full_water": 0.895,
+       "odds": 2.8659
+      },
+      "E": {
+       "gap": -0.0771,
+       "full_water": 2.895,
+       "odds": 2.7899
+      },
+      "F": {
+       "gap": -0.1151,
+       "full_water": 3.895,
+       "odds": 2.7519
+      },
+      "G": {
+       "gap": -0.005,
+       "full_water": 0.985,
+       "odds": 2.862
+      },
+      "H": {
+       "gap": -0.081,
+       "full_water": 2.985,
+       "odds": 2.786
+      },
+      "I": {
+       "gap": -0.119,
+       "full_water": 3.985,
+       "odds": 2.748
+      }
+     }
+    },
+    {
+     "id": 11008,
+     "name": "半顺",
+     "a_odds": 2.071,
+     "max_odds": 3.5,
+     "one_bet_min": 2,
+     "one_bet_max": 2000,
+     "one_item_max": 4000,
+     "handicaps": {
+      "A": {
+       "gap": 0,
+       "full_water": 0.865,
+       "odds": 2.071
+      },
+      "B": {
+       "gap": -0.073,
+       "full_water": 3.005,
+       "odds": 1.998
+      },
+      "C": {
+       "gap": -0.102,
+       "full_water": 3.865,
+       "odds": 1.969
+      },
+      "D": {
+       "gap": -0.001,
+       "full_water": 0.895,
+       "odds": 2.07
+      },
+      "E": {
+       "gap": -0.069,
+       "full_water": 2.895,
+       "odds": 2.002
+      },
+      "F": {
+       "gap": -0.103,
+       "full_water": 3.895,
+       "odds": 1.968
+      },
+      "G": {
+       "gap": -0.004,
+       "full_water": 0.985,
+       "odds": 2.067
+      },
+      "H": {
+       "gap": -0.072,
+       "full_water": 2.985,
+       "odds": 1.999
+      },
+      "I": {
+       "gap": -0.106,
+       "full_water": 3.985,
+       "odds": 1.965
+      }
+     }
+    },
+    {
+     "id": 11009,
+     "name": "杂六",
+     "a_odds": 2.624,
+     "max_odds": 3,
+     "one_bet_min": 2,
+     "one_bet_max": 2000,
+     "one_item_max": 4000,
+     "handicaps": {
+      "A": {
+       "gap": 0,
+       "full_water": 0.865,
+       "odds": 2.624
+      },
+      "B": {
+       "gap": -0.064,
+       "full_water": 3.005,
+       "odds": 2.56
+      },
+      "C": {
+       "gap": -0.09,
+       "full_water": 3.865,
+       "odds": 2.534
+      },
+      "D": {
+       "gap": -0.0009,
+       "full_water": 0.895,
+       "odds": 2.6231
+      },
+      "E": {
+       "gap": -0.0609,
+       "full_water": 2.895,
+       "odds": 2.5631
+      },
+      "F": {
+       "gap": -0.0909,
+       "full_water": 3.895,
+       "odds": 2.5331
+      },
+      "G": {
+       "gap": -0.004,
+       "full_water": 0.985,
+       "odds": 2.62
+      },
+      "H": {
+       "gap": -0.064,
+       "full_water": 2.985,
+       "odds": 2.56
+      },
+      "I": {
+       "gap": -0.094,
+       "full_water": 3.985,
+       "odds": 2.53
+      }
+     }
+    }
+   ],
+   "bet_markets": [
+    {
+     "id": 1002,
+     "name": "总和大小",
+     "items": [
+      {
+       "bet_no": 100201,
+       "a_odds": 1.9827,
+       "setting_group": 11002
+      },
+      {
+       "bet_no": 100202,
+       "a_odds": 1.9827,
+       "setting_group": 11002
+      }
+     ]
+    },
+    {
+     "id": 1003,
+     "name": "总和单双",
+     "items": [
+      {
+       "bet_no": 100301,
+       "a_odds": 1.9827,
+       "setting_group": 11002
+      },
+      {
+       "bet_no": 100302,
+       "a_odds": 1.9827,
+       "setting_group": 11002
+      }
+     ]
+    },
+    {
+     "id": 1011,
+     "name": "第一球",
+     "items": [
+      {
+       "bet_no": 101100,
+       "a_odds": 9.9135,
+       "setting_group": 11001
+      },
+      {
+       "bet_no": 101101,
+       "a_odds": 9.9135,
+       "setting_group": 11001
+      },
+      {
+       "bet_no": 101102,
+       "a_odds": 9.9135,
+       "setting_group": 11001
+      },
+      {
+       "bet_no": 101103,
+       "a_odds": 9.9135,
+       "setting_group": 11001
+      },
+      {
+       "bet_no": 101104,
+       "a_odds": 9.9135,
+       "setting_group": 11001
+      },
+      {
+       "bet_no": 101105,
+       "a_odds": 9.9135,
+       "setting_group": 11001
+      },
+      {
+       "bet_no": 101106,
+       "a_odds": 9.9135,
+       "setting_group": 11001
+      },
+      {
+       "bet_no": 101107,
+       "a_odds": 9.9135,
+       "setting_group": 11001
+      },
+      {
+       "bet_no": 101108,
+       "a_odds": 9.9135,
+       "setting_group": 11001
+      },
+      {
+       "bet_no": 101109,
+       "a_odds": 9.9135,
+       "setting_group": 11001
+      }
+     ]
+    },
+    {
+     "id": 1012,
+     "name": "第一球大小",
+     "items": [
+      {
+       "bet_no": 101201,
+       "a_odds": 1.9827,
+       "setting_group": 11002
+      },
+      {
+       "bet_no": 101202,
+       "a_odds": 1.9827,
+       "setting_group": 11002
+      }
+     ]
+    },
+    {
+     "id": 1013,
+     "name": "第一球单双",
+     "items": [
+      {
+       "bet_no": 101301,
+       "a_odds": 1.9827,
+       "setting_group": 11002
+      },
+      {
+       "bet_no": 101302,
+       "a_odds": 1.9827,
+       "setting_group": 11002
+      }
+     ]
+    },
+    {
+     "id": 1014,
+     "name": "第一球龙虎和",
+     "items": [
+      {
+       "bet_no": 101401,
+       "a_odds": 1.9827,
+       "setting_group": 11003
+      },
+      {
+       "bet_no": 101402,
+       "a_odds": 1.9827,
+       "setting_group": 11003
+      },
+      {
+       "bet_no": 101403,
+       "a_odds": 9.004,
+       "setting_group": 11004
+      }
+     ]
+    },
+    {
+     "id": 1021,
+     "name": "第二球",
+     "items": [
+      {
+       "bet_no": 102100,
+       "a_odds": 9.9135,
+       "setting_group": 11001
+      },
+      {
+       "bet_no": 102101,
+       "a_odds": 9.9135,
+       "setting_group": 11001
+      },
+      {
+       "bet_no": 102102,
+       "a_odds": 9.9135,
+       "setting_group": 11001
+      },
+      {
+       "bet_no": 102103,
+       "a_odds": 9.9135,
+       "setting_group": 11001
+      },
+      {
+       "bet_no": 102104,
+       "a_odds": 9.9135,
+       "setting_group": 11001
+      },
+      {
+       "bet_no": 102105,
+       "a_odds": 9.9135,
+       "setting_group": 11001
+      },
+      {
+       "bet_no": 102106,
+       "a_odds": 9.9135,
+       "setting_group": 11001
+      },
+      {
+       "bet_no": 102107,
+       "a_odds": 9.9135,
+       "setting_group": 11001
+      },
+      {
+       "bet_no": 102108,
+       "a_odds": 9.9135,
+       "setting_group": 11001
+      },
+      {
+       "bet_no": 102109,
+       "a_odds": 9.9135,
+       "setting_group": 11001
+      }
+     ]
+    },
+    {
+     "id": 1022,
+     "name": "第二球大小",
+     "items": [
+      {
+       "bet_no": 102201,
+       "a_odds": 1.9827,
+       "setting_group": 11002
+      },
+      {
+       "bet_no": 102202,
+       "a_odds": 1.9827,
+       "setting_group": 11002
+      }
+     ]
+    },
+    {
+     "id": 1023,
+     "name": "第二球单双",
+     "items": [
+      {
+       "bet_no": 102301,
+       "a_odds": 1.9827,
+       "setting_group": 11002
+      },
+      {
+       "bet_no": 102302,
+       "a_odds": 1.9827,
+       "setting_group": 11002
+      }
+     ]
+    },
+    {
+     "id": 1031,
+     "name": "第三球",
+     "items": [
+      {
+       "bet_no": 103100,
+       "a_odds": 9.9135,
+       "setting_group": 11001
+      },
+      {
+       "bet_no": 103101,
+       "a_odds": 9.9135,
+       "setting_group": 11001
+      },
+      {
+       "bet_no": 103102,
+       "a_odds": 9.9135,
+       "setting_group": 11001
+      },
+      {
+       "bet_no": 103103,
+       "a_odds": 9.9135,
+       "setting_group": 11001
+      },
+      {
+       "bet_no": 103104,
+       "a_odds": 9.9135,
+       "setting_group": 11001
+      },
+      {
+       "bet_no": 103105,
+       "a_odds": 9.9135,
+       "setting_group": 11001
+      },
+      {
+       "bet_no": 103106,
+       "a_odds": 9.9135,
+       "setting_group": 11001
+      },
+      {
+       "bet_no": 103107,
+       "a_odds": 9.9135,
+       "setting_group": 11001
+      },
+      {
+       "bet_no": 103108,
+       "a_odds": 9.9135,
+       "setting_group": 11001
+      },
+      {
+       "bet_no": 103109,
+       "a_odds": 9.9135,
+       "setting_group": 11001
+      }
+     ]
+    },
+    {
+     "id": 1032,
+     "name": "第三球大小",
+     "items": [
+      {
+       "bet_no": 103201,
+       "a_odds": 1.9827,
+       "setting_group": 11002
+      },
+      {
+       "bet_no": 103202,
+       "a_odds": 1.9827,
+       "setting_group": 11002
+      }
+     ]
+    },
+    {
+     "id": 1033,
+     "name": "第三球单双",
+     "items": [
+      {
+       "bet_no": 103301,
+       "a_odds": 1.9827,
+       "setting_group": 11002
+      },
+      {
+       "bet_no": 103302,
+       "a_odds": 1.9827,
+       "setting_group": 11002
+      }
+     ]
+    },
+    {
+     "id": 1041,
+     "name": "第四球",
+     "items": [
+      {
+       "bet_no": 104100,
+       "a_odds": 9.9135,
+       "setting_group": 11001
+      },
+      {
+       "bet_no": 104101,
+       "a_odds": 9.9135,
+       "setting_group": 11001
+      },
+      {
+       "bet_no": 104102,
+       "a_odds": 9.9135,
+       "setting_group": 11001
+      },
+      {
+       "bet_no": 104103,
+       "a_odds": 9.9135,
+       "setting_group": 11001
+      },
+      {
+       "bet_no": 104104,
+       "a_odds": 9.9135,
+       "setting_group": 11001
+      },
+      {
+       "bet_no": 104105,
+       "a_odds": 9.9135,
+       "setting_group": 11001
+      },
+      {
+       "bet_no": 104106,
+       "a_odds": 9.9135,
+       "setting_group": 11001
+      },
+      {
+       "bet_no": 104107,
+       "a_odds": 9.9135,
+       "setting_group": 11001
+      },
+      {
+       "bet_no": 104108,
+       "a_odds": 9.9135,
+       "setting_group": 11001
+      },
+      {
+       "bet_no": 104109,
+       "a_odds": 9.9135,
+       "setting_group": 11001
+      }
+     ]
+    },
+    {
+     "id": 1042,
+     "name": "第四球大小",
+     "items": [
+      {
+       "bet_no": 104201,
+       "a_odds": 1.9827,
+       "setting_group": 11002
+      },
+      {
+       "bet_no": 104202,
+       "a_odds": 1.9827,
+       "setting_group": 11002
+      }
+     ]
+    },
+    {
+     "id": 1043,
+     "name": "第四球单双",
+     "items": [
+      {
+       "bet_no": 104301,
+       "a_odds": 1.9827,
+       "setting_group": 11002
+      },
+      {
+       "bet_no": 104302,
+       "a_odds": 1.9827,
+       "setting_group": 11002
+      }
+     ]
+    },
+    {
+     "id": 1051,
+     "name": "第五球",
+     "items": [
+      {
+       "bet_no": 105100,
+       "a_odds": 9.9135,
+       "setting_group": 11001
+      },
+      {
+       "bet_no": 105101,
+       "a_odds": 9.9135,
+       "setting_group": 11001
+      },
+      {
+       "bet_no": 105102,
+       "a_odds": 9.9135,
+       "setting_group": 11001
+      },
+      {
+       "bet_no": 105103,
+       "a_odds": 9.9135,
+       "setting_group": 11001
+      },
+      {
+       "bet_no": 105104,
+       "a_odds": 9.9135,
+       "setting_group": 11001
+      },
+      {
+       "bet_no": 105105,
+       "a_odds": 9.9135,
+       "setting_group": 11001
+      },
+      {
+       "bet_no": 105106,
+       "a_odds": 9.9135,
+       "setting_group": 11001
+      },
+      {
+       "bet_no": 105107,
+       "a_odds": 9.9135,
+       "setting_group": 11001
+      },
+      {
+       "bet_no": 105108,
+       "a_odds": 9.9135,
+       "setting_group": 11001
+      },
+      {
+       "bet_no": 105109,
+       "a_odds": 9.9135,
+       "setting_group": 11001
+      }
+     ]
+    },
+    {
+     "id": 1052,
+     "name": "第五球大小",
+     "items": [
+      {
+       "bet_no": 105201,
+       "a_odds": 1.9827,
+       "setting_group": 11002
+      },
+      {
+       "bet_no": 105202,
+       "a_odds": 1.9827,
+       "setting_group": 11002
+      }
+     ]
+    },
+    {
+     "id": 1053,
+     "name": "第五球单双",
+     "items": [
+      {
+       "bet_no": 105301,
+       "a_odds": 1.9827,
+       "setting_group": 11002
+      },
+      {
+       "bet_no": 105302,
+       "a_odds": 1.9827,
+       "setting_group": 11002
+      }
+     ]
+    },
+    {
+     "id": 1125,
+     "name": "前三",
+     "items": [
+      {
+       "bet_no": 112501,
+       "a_odds": 69.14,
+       "setting_group": 11005
+      },
+      {
+       "bet_no": 112502,
+       "a_odds": 13.345,
+       "setting_group": 11006
+      },
+      {
+       "bet_no": 112503,
+       "a_odds": 2.867,
+       "setting_group": 11007
+      },
+      {
+       "bet_no": 112504,
+       "a_odds": 2.071,
+       "setting_group": 11008
+      },
+      {
+       "bet_no": 112505,
+       "a_odds": 2.624,
+       "setting_group": 11009
+      }
+     ]
+    },
+    {
+     "id": 1135,
+     "name": "中三",
+     "items": [
+      {
+       "bet_no": 113501,
+       "a_odds": 69.14,
+       "setting_group": 11005
+      },
+      {
+       "bet_no": 113502,
+       "a_odds": 13.345,
+       "setting_group": 11006
+      },
+      {
+       "bet_no": 113503,
+       "a_odds": 2.867,
+       "setting_group": 11007
+      },
+      {
+       "bet_no": 113504,
+       "a_odds": 2.071,
+       "setting_group": 11008
+      },
+      {
+       "bet_no": 113505,
+       "a_odds": 2.624,
+       "setting_group": 11009
+      }
+     ]
+    },
+    {
+     "id": 1145,
+     "name": "后三",
+     "items": [
+      {
+       "bet_no": 114501,
+       "a_odds": 69.14,
+       "setting_group": 11005
+      },
+      {
+       "bet_no": 114502,
+       "a_odds": 13.345,
+       "setting_group": 11006
+      },
+      {
+       "bet_no": 114503,
+       "a_odds": 2.867,
+       "setting_group": 11007
+      },
+      {
+       "bet_no": 114504,
+       "a_odds": 2.071,
+       "setting_group": 11008
+      },
+      {
+       "bet_no": 114505,
+       "a_odds": 2.624,
+       "setting_group": 11009
+      }
+     ]
+    }
+   ],
+   "unresolved": [],
+   "counts": {
+    "setting_groups": 9,
+    "bet_markets": 21,
+    "bet_items": 92
+   }
+  },
+  "keno": {
+   "name": "快乐彩",
+   "games": [
+    {
+     "id": 2202,
+     "name": "英国快乐彩",
+     "period_seconds": 180,
+     "open_phase": 10,
+     "close_seconds": 35,
+     "close_seconds_min": 15,
+     "close_seconds_max": 90,
+     "period_digits": 3,
+     "close_seconds_admin": 35
+    },
+    {
+     "id": 2203,
+     "name": "英国极速快乐彩",
+     "period_seconds": 75,
+     "open_phase": -45,
+     "close_seconds": 22,
+     "close_seconds_min": 15,
+     "close_seconds_max": 40,
+     "period_digits": 4,
+     "close_seconds_admin": 22
+    }
+   ],
+   "setting_groups": [
+    {
+     "id": 41001,
+     "name": "1~8单码",
+     "a_odds": 19.808,
+     "max_odds": 20,
+     "one_bet_min": 2,
+     "one_bet_max": 50000,
+     "one_item_max": 200000,
+     "handicaps": {
+      "A": {
+       "gap": 0,
+       "full_water": 0.865,
+       "odds": 19.808
+      },
+      "B": {
+       "gap": -0.428,
+       "full_water": 3.005,
+       "odds": 19.38
+      },
+      "C": {
+       "gap": -0.6,
+       "full_water": 3.865,
+       "odds": 19.208
+      },
+      "D": {
+       "gap": -0.006,
+       "full_water": 0.895,
+       "odds": 19.802
+      },
+      "E": {
+       "gap": -0.406,
+       "full_water": 2.895,
+       "odds": 19.402
+      },
+      "F": {
+       "gap": -0.606,
+       "full_water": 3.895,
+       "odds": 19.202
+      },
+      "G": {
+       "gap": -0.024,
+       "full_water": 0.985,
+       "odds": 19.784
+      },
+      "H": {
+       "gap": -0.424,
+       "full_water": 2.985,
+       "odds": 19.384
+      },
+      "I": {
+       "gap": -0.624,
+       "full_water": 3.985,
+       "odds": 19.184
+      }
+     }
+    },
+    {
+     "id": 41002,
+     "name": "正码",
+     "a_odds": 2.378,
+     "max_odds": 2.5,
+     "one_bet_min": 2,
+     "one_bet_max": 10000,
+     "one_item_max": 50000,
+     "handicaps": {
+      "A": {
+       "gap": 0,
+       "full_water": 0.865,
+       "odds": 2.378
+      },
+      "B": {
+       "gap": -0.0535,
+       "full_water": 3.005,
+       "odds": 2.3245
+      },
+      "C": {
+       "gap": -0.075,
+       "full_water": 3.865,
+       "odds": 2.303
+      },
+      "D": {
+       "gap": -0.0008,
+       "full_water": 0.895,
+       "odds": 2.3772
+      },
+      "E": {
+       "gap": -0.0507,
+       "full_water": 2.895,
+       "odds": 2.3273
+      },
+      "F": {
+       "gap": -0.0757,
+       "full_water": 3.895,
+       "odds": 2.3023
+      },
+      "G": {
+       "gap": -0.003,
+       "full_water": 0.985,
+       "odds": 2.375
+      },
+      "H": {
+       "gap": -0.053,
+       "full_water": 2.985,
+       "odds": 2.325
+      },
+      "I": {
+       "gap": -0.078,
+       "full_water": 3.985,
+       "odds": 2.3
+      }
+     }
+    },
+    {
+     "id": 41003,
+     "name": "1~8两面",
+     "a_odds": 1.9826,
+     "max_odds": 2,
+     "one_bet_min": 2,
+     "one_bet_max": 100000,
+     "one_item_max": 300000,
+     "handicaps": {
+      "A": {
+       "gap": 0,
+       "full_water": 0.865,
+       "odds": 1.9826
+      },
+      "B": {
+       "gap": -0.0428,
+       "full_water": 3.005,
+       "odds": 1.9398
+      },
+      "C": {
+       "gap": -0.06,
+       "full_water": 3.865,
+       "odds": 1.9226
+      },
+      "D": {
+       "gap": -0.0006,
+       "full_water": 0.895,
+       "odds": 1.982
+      },
+      "E": {
+       "gap": -0.0406,
+       "full_water": 2.895,
+       "odds": 1.942
+      },
+      "F": {
+       "gap": -0.0606,
+       "full_water": 3.895,
+       "odds": 1.922
+      },
+      "G": {
+       "gap": -0.0024,
+       "full_water": 0.985,
+       "odds": 1.9802
+      },
+      "H": {
+       "gap": -0.0424,
+       "full_water": 2.985,
+       "odds": 1.9402
+      },
+      "I": {
+       "gap": -0.0624,
+       "full_water": 3.985,
+       "odds": 1.9202
+      }
+     }
+    },
+    {
+     "id": 41004,
+     "name": "总和 大",
+     "a_odds": 1.9826,
+     "max_odds": 2,
+     "one_bet_min": 2,
+     "one_bet_max": 20000,
+     "one_item_max": 100000,
+     "handicaps": {
+      "A": {
+       "gap": 0,
+       "full_water": 0.865,
+       "odds": 1.9826
+      },
+      "B": {
+       "gap": -0.0428,
+       "full_water": 3.005,
+       "odds": 1.9398
+      },
+      "C": {
+       "gap": -0.06,
+       "full_water": 3.865,
+       "odds": 1.9226
+      },
+      "D": {
+       "gap": -0.0006,
+       "full_water": 0.895,
+       "odds": 1.982
+      },
+      "E": {
+       "gap": -0.0406,
+       "full_water": 2.895,
+       "odds": 1.942
+      },
+      "F": {
+       "gap": -0.0606,
+       "full_water": 3.895,
+       "odds": 1.922
+      },
+      "G": {
+       "gap": -0.0024,
+       "full_water": 0.985,
+       "odds": 1.9802
+      },
+      "H": {
+       "gap": -0.0424,
+       "full_water": 2.985,
+       "odds": 1.9402
+      },
+      "I": {
+       "gap": -0.0624,
+       "full_water": 3.985,
+       "odds": 1.9202
+      }
+     }
+    },
+    {
+     "id": 41005,
+     "name": "总和 小",
+     "a_odds": 1.9808,
+     "max_odds": 2,
+     "one_bet_min": 2,
+     "one_bet_max": 20000,
+     "one_item_max": 100000,
+     "handicaps": {
+      "A": {
+       "gap": 0,
+       "full_water": 0.865,
+       "odds": 1.9808
+      },
+      "B": {
+       "gap": -0.0428,
+       "full_water": 3.005,
+       "odds": 1.938
+      },
+      "C": {
+       "gap": -0.06,
+       "full_water": 3.865,
+       "odds": 1.9208
+      },
+      "D": {
+       "gap": -0.0006,
+       "full_water": 0.895,
+       "odds": 1.9802
+      },
+      "E": {
+       "gap": -0.0406,
+       "full_water": 2.895,
+       "odds": 1.9402
+      },
+      "F": {
+       "gap": -0.0606,
+       "full_water": 3.895,
+       "odds": 1.9202
+      },
+      "G": {
+       "gap": -0.0024,
+       "full_water": 0.985,
+       "odds": 1.9784
+      },
+      "H": {
+       "gap": -0.0424,
+       "full_water": 2.985,
+       "odds": 1.9384
+      },
+      "I": {
+       "gap": -0.0624,
+       "full_water": 3.985,
+       "odds": 1.9184
+      }
+     }
+    },
+    {
+     "id": 41006,
+     "name": "总和 单",
+     "a_odds": 1.9826,
+     "max_odds": 2,
+     "one_bet_min": 2,
+     "one_bet_max": 20000,
+     "one_item_max": 100000,
+     "handicaps": {
+      "A": {
+       "gap": 0,
+       "full_water": 0.865,
+       "odds": 1.9826
+      },
+      "B": {
+       "gap": -0.0428,
+       "full_water": 3.005,
+       "odds": 1.9398
+      },
+      "C": {
+       "gap": -0.06,
+       "full_water": 3.865,
+       "odds": 1.9226
+      },
+      "D": {
+       "gap": -0.0006,
+       "full_water": 0.895,
+       "odds": 1.982
+      },
+      "E": {
+       "gap": -0.0406,
+       "full_water": 2.895,
+       "odds": 1.942
+      },
+      "F": {
+       "gap": -0.0606,
+       "full_water": 3.895,
+       "odds": 1.922
+      },
+      "G": {
+       "gap": -0.0024,
+       "full_water": 0.985,
+       "odds": 1.9802
+      },
+      "H": {
+       "gap": -0.0424,
+       "full_water": 2.985,
+       "odds": 1.9402
+      },
+      "I": {
+       "gap": -0.0624,
+       "full_water": 3.985,
+       "odds": 1.9202
+      }
+     }
+    },
+    {
+     "id": 41007,
+     "name": "总和 双",
+     "a_odds": 1.9808,
+     "max_odds": 2,
+     "one_bet_min": 2,
+     "one_bet_max": 20000,
+     "one_item_max": 100000,
+     "handicaps": {
+      "A": {
+       "gap": 0,
+       "full_water": 0.865,
+       "odds": 1.9808
+      },
+      "B": {
+       "gap": -0.0428,
+       "full_water": 3.005,
+       "odds": 1.938
+      },
+      "C": {
+       "gap": -0.06,
+       "full_water": 3.865,
+       "odds": 1.9208
+      },
+      "D": {
+       "gap": -0.0006,
+       "full_water": 0.895,
+       "odds": 1.9802
+      },
+      "E": {
+       "gap": -0.0406,
+       "full_water": 2.895,
+       "odds": 1.9402
+      },
+      "F": {
+       "gap": -0.0606,
+       "full_water": 3.895,
+       "odds": 1.9202
+      },
+      "G": {
+       "gap": -0.0024,
+       "full_water": 0.985,
+       "odds": 1.9784
+      },
+      "H": {
+       "gap": -0.0424,
+       "full_water": 2.985,
+       "odds": 1.9384
+      },
+      "I": {
+       "gap": -0.0624,
+       "full_water": 3.985,
+       "odds": 1.9184
+      }
+     }
+    },
+    {
+     "id": 41008,
+     "name": "总和 尾数大",
+     "a_odds": 1.9826,
+     "max_odds": 2,
+     "one_bet_min": 2,
+     "one_bet_max": 20000,
+     "one_item_max": 100000,
+     "handicaps": {
+      "A": {
+       "gap": 0,
+       "full_water": 0.865,
+       "odds": 1.9826
+      },
+      "B": {
+       "gap": -0.0428,
+       "full_water": 3.005,
+       "odds": 1.9398
+      },
+      "C": {
+       "gap": -0.06,
+       "full_water": 3.865,
+       "odds": 1.9226
+      },
+      "D": {
+       "gap": -0.0006,
+       "full_water": 0.895,
+       "odds": 1.982
+      },
+      "E": {
+       "gap": -0.0406,
+       "full_water": 2.895,
+       "odds": 1.942
+      },
+      "F": {
+       "gap": -0.0606,
+       "full_water": 3.895,
+       "odds": 1.922
+      },
+      "G": {
+       "gap": -0.0024,
+       "full_water": 0.985,
+       "odds": 1.9802
+      },
+      "H": {
+       "gap": -0.0424,
+       "full_water": 2.985,
+       "odds": 1.9402
+      },
+      "I": {
+       "gap": -0.0624,
+       "full_water": 3.985,
+       "odds": 1.9202
+      }
+     }
+    },
+    {
+     "id": 41009,
+     "name": "总和 尾数小",
+     "a_odds": 1.9808,
+     "max_odds": 2,
+     "one_bet_min": 2,
+     "one_bet_max": 20000,
+     "one_item_max": 100000,
+     "handicaps": {
+      "A": {
+       "gap": 0,
+       "full_water": 0.865,
+       "odds": 1.9808
+      },
+      "B": {
+       "gap": -0.0428,
+       "full_water": 3.005,
+       "odds": 1.938
+      },
+      "C": {
+       "gap": -0.06,
+       "full_water": 3.865,
+       "odds": 1.9208
+      },
+      "D": {
+       "gap": -0.0006,
+       "full_water": 0.895,
+       "odds": 1.9802
+      },
+      "E": {
+       "gap": -0.0406,
+       "full_water": 2.895,
+       "odds": 1.9402
+      },
+      "F": {
+       "gap": -0.0606,
+       "full_water": 3.895,
+       "odds": 1.9202
+      },
+      "G": {
+       "gap": -0.0024,
+       "full_water": 0.985,
+       "odds": 1.9784
+      },
+      "H": {
+       "gap": -0.0424,
+       "full_water": 2.985,
+       "odds": 1.9384
+      },
+      "I": {
+       "gap": -0.0624,
+       "full_water": 3.985,
+       "odds": 1.9184
+      }
+     }
+    },
+    {
+     "id": 41010,
+     "name": "1~8中发白 中 发",
+     "a_odds": 2.695,
+     "max_odds": 2.857,
+     "one_bet_min": 2,
+     "one_bet_max": 5000,
+     "one_item_max": 10000,
+     "handicaps": {
+      "A": {
+       "gap": 0,
+       "full_water": 0.865,
+       "odds": 2.695
+      },
+      "B": {
+       "gap": -0.061,
+       "full_water": 3.005,
+       "odds": 2.634
+      },
+      "C": {
+       "gap": -0.0855,
+       "full_water": 3.865,
+       "odds": 2.6095
+      },
+      "D": {
+       "gap": -0.0009,
+       "full_water": 0.895,
+       "odds": 2.6941
+      },
+      "E": {
+       "gap": -0.0579,
+       "full_water": 2.895,
+       "odds": 2.6371
+      },
+      "F": {
+       "gap": -0.0864,
+       "full_water": 3.895,
+       "odds": 2.6086
+      },
+      "G": {
+       "gap": -0.003,
+       "full_water": 0.985,
+       "odds": 2.692
+      },
+      "H": {
+       "gap": -0.06,
+       "full_water": 2.985,
+       "odds": 2.635
+      },
+      "I": {
+       "gap": -0.089,
+       "full_water": 3.985,
+       "odds": 2.606
+      }
+     }
+    },
+    {
+     "id": 41011,
+     "name": "1~8中发白 白",
+     "a_odds": 2.792,
+     "max_odds": 3.333,
+     "one_bet_min": 2,
+     "one_bet_max": 5000,
+     "one_item_max": 10000,
+     "handicaps": {
+      "A": {
+       "gap": 0,
+       "full_water": 0.865,
+       "odds": 2.792
+      },
+      "B": {
+       "gap": -0.071,
+       "full_water": 3.005,
+       "odds": 2.721
+      },
+      "C": {
+       "gap": -0.099,
+       "full_water": 3.865,
+       "odds": 2.693
+      },
+      "D": {
+       "gap": -0.001,
+       "full_water": 0.895,
+       "odds": 2.791
+      },
+      "E": {
+       "gap": -0.067,
+       "full_water": 2.895,
+       "odds": 2.725
+      },
+      "F": {
+       "gap": -0.1,
+       "full_water": 3.895,
+       "odds": 2.692
+      },
+      "G": {
+       "gap": -0.004,
+       "full_water": 0.985,
+       "odds": 2.788
+      },
+      "H": {
+       "gap": -0.07,
+       "full_water": 2.985,
+       "odds": 2.722
+      },
+      "I": {
+       "gap": -0.103,
+       "full_water": 3.985,
+       "odds": 2.689
+      }
+     }
+    },
+    {
+     "id": 41012,
+     "name": "1~8方位",
+     "a_odds": 3.516,
+     "max_odds": 4,
+     "one_bet_min": 2,
+     "one_bet_max": 5000,
+     "one_item_max": 10000,
+     "handicaps": {
+      "A": {
+       "gap": 0,
+       "full_water": 0.865,
+       "odds": 3.516
+      },
+      "B": {
+       "gap": -0.086,
+       "full_water": 3.005,
+       "odds": 3.43
+      },
+      "C": {
+       "gap": -0.12,
+       "full_water": 3.865,
+       "odds": 3.396
+      },
+      "D": {
+       "gap": -0.0012,
+       "full_water": 0.895,
+       "odds": 3.5148
+      },
+      "E": {
+       "gap": -0.0812,
+       "full_water": 2.895,
+       "odds": 3.4348
+      },
+      "F": {
+       "gap": -0.1212,
+       "full_water": 3.895,
+       "odds": 3.3948
+      },
+      "G": {
+       "gap": -0.005,
+       "full_water": 0.985,
+       "odds": 3.511
+      },
+      "H": {
+       "gap": -0.085,
+       "full_water": 2.985,
+       "odds": 3.431
+      },
+      "I": {
+       "gap": -0.125,
+       "full_water": 3.985,
+       "odds": 3.391
+      }
+     }
+    },
+    {
+     "id": 41013,
+     "name": "1~4龙虎",
+     "a_odds": 1.9826,
+     "max_odds": 2,
+     "one_bet_min": 2,
+     "one_bet_max": 5000,
+     "one_item_max": 10000,
+     "handicaps": {
+      "A": {
+       "gap": 0,
+       "full_water": 0.865,
+       "odds": 1.9826
+      },
+      "B": {
+       "gap": -0.0428,
+       "full_water": 3.005,
+       "odds": 1.9398
+      },
+      "C": {
+       "gap": -0.06,
+       "full_water": 3.865,
+       "odds": 1.9226
+      },
+      "D": {
+       "gap": -0.0006,
+       "full_water": 0.895,
+       "odds": 1.982
+      },
+      "E": {
+       "gap": -0.0406,
+       "full_water": 2.895,
+       "odds": 1.942
+      },
+      "F": {
+       "gap": -0.0606,
+       "full_water": 3.895,
+       "odds": 1.922
+      },
+      "G": {
+       "gap": -0.0024,
+       "full_water": 0.985,
+       "odds": 1.9802
+      },
+      "H": {
+       "gap": -0.0424,
+       "full_water": 2.985,
+       "odds": 1.9402
+      },
+      "I": {
+       "gap": -0.0624,
+       "full_water": 3.985,
+       "odds": 1.9202
+      }
+     }
+    },
+    {
+     "id": 41014,
+     "name": "任选二",
+     "a_odds": 5.8,
+     "max_odds": 6.79,
+     "one_bet_min": 2,
+     "one_bet_max": 1000,
+     "one_item_max": 2000,
+     "handicaps": {
+      "A": {
+       "gap": 0,
+       "full_water": 8.6,
+       "odds": 5.8
+      },
+      "B": {
+       "gap": 0,
+       "full_water": 8.6,
+       "odds": 5.8
+      },
+      "C": {
+       "gap": 0,
+       "full_water": 8.6,
+       "odds": 5.8
+      },
+      "D": {
+       "gap": -0.0201,
+       "full_water": 8.9,
+       "odds": 5.7799
+      },
+      "E": {
+       "gap": -0.0201,
+       "full_water": 8.9,
+       "odds": 5.7799
+      },
+      "F": {
+       "gap": -0.0201,
+       "full_water": 8.9,
+       "odds": 5.7799
+      },
+      "G": {
+       "gap": -0.08,
+       "full_water": 9.8,
+       "odds": 5.72
+      },
+      "H": {
+       "gap": -0.08,
+       "full_water": 9.8,
+       "odds": 5.72
+      },
+      "I": {
+       "gap": -0.08,
+       "full_water": 9.8,
+       "odds": 5.72
+      }
+     }
+    },
+    {
+     "id": 41015,
+     "name": "任选二组",
+     "a_odds": 20.7,
+     "max_odds": 27,
+     "one_bet_min": 2,
+     "one_bet_max": 1000,
+     "one_item_max": 2000,
+     "handicaps": {
+      "A": {
+       "gap": 0,
+       "full_water": 8.6,
+       "odds": 20.7
+      },
+      "B": {
+       "gap": 0,
+       "full_water": 8.6,
+       "odds": 20.7
+      },
+      "C": {
+       "gap": 0,
+       "full_water": 8.6,
+       "odds": 20.7
+      },
+      "D": {
+       "gap": -0.081,
+       "full_water": 8.9,
+       "odds": 20.619
+      },
+      "E": {
+       "gap": -0.081,
+       "full_water": 8.9,
+       "odds": 20.619
+      },
+      "F": {
+       "gap": -0.081,
+       "full_water": 8.9,
+       "odds": 20.619
+      },
+      "G": {
+       "gap": -0.324,
+       "full_water": 9.8,
+       "odds": 20.376
+      },
+      "H": {
+       "gap": -0.324,
+       "full_water": 9.8,
+       "odds": 20.376
+      },
+      "I": {
+       "gap": -0.324,
+       "full_water": 9.8,
+       "odds": 20.376
+      }
+     }
+    },
+    {
+     "id": 41016,
+     "name": "任选三",
+     "a_odds": 17.3,
+     "max_odds": 20,
+     "one_bet_min": 2,
+     "one_bet_max": 1000,
+     "one_item_max": 2000,
+     "handicaps": {
+      "A": {
+       "gap": 0,
+       "full_water": 8.6,
+       "odds": 17.3
+      },
+      "B": {
+       "gap": 0,
+       "full_water": 8.6,
+       "odds": 17.3
+      },
+      "C": {
+       "gap": 0,
+       "full_water": 8.6,
+       "odds": 17.3
+      },
+      "D": {
+       "gap": -0.0609,
+       "full_water": 8.9,
+       "odds": 17.2391
+      },
+      "E": {
+       "gap": -0.0609,
+       "full_water": 8.9,
+       "odds": 17.2391
+      },
+      "F": {
+       "gap": -0.0609,
+       "full_water": 8.9,
+       "odds": 17.2391
+      },
+      "G": {
+       "gap": -0.244,
+       "full_water": 9.8,
+       "odds": 17.056
+      },
+      "H": {
+       "gap": -0.244,
+       "full_water": 9.8,
+       "odds": 17.056
+      },
+      "I": {
+       "gap": -0.244,
+       "full_water": 9.8,
+       "odds": 17.056
+      }
+     }
+    },
+    {
+     "id": 41017,
+     "name": "任选三组",
+     "a_odds": 452,
+     "max_odds": 1140,
+     "one_bet_min": 2,
+     "one_bet_max": 1000,
+     "one_item_max": 2000,
+     "handicaps": {
+      "A": {
+       "gap": 0,
+       "full_water": 8.6,
+       "odds": 452
+      },
+      "B": {
+       "gap": 0,
+       "full_water": 8.6,
+       "odds": 452
+      },
+      "C": {
+       "gap": 0,
+       "full_water": 8.6,
+       "odds": 452
+      },
+      "D": {
+       "gap": -3.42,
+       "full_water": 8.9,
+       "odds": 448.58
+      },
+      "E": {
+       "gap": -3.42,
+       "full_water": 8.9,
+       "odds": 448.58
+      },
+      "F": {
+       "gap": -3.42,
+       "full_water": 8.9,
+       "odds": 448.58
+      },
+      "G": {
+       "gap": -13.68,
+       "full_water": 9.8,
+       "odds": 438.32
+      },
+      "H": {
+       "gap": -13.68,
+       "full_water": 9.8,
+       "odds": 438.32
+      },
+      "I": {
+       "gap": -13.68,
+       "full_water": 9.8,
+       "odds": 438.32
+      }
+     }
+    },
+    {
+     "id": 41018,
+     "name": "任选四",
+     "a_odds": 52,
+     "max_odds": 69,
+     "one_bet_min": 2,
+     "one_bet_max": 1000,
+     "one_item_max": 2000,
+     "handicaps": {
+      "A": {
+       "gap": 0,
+       "full_water": 8.6,
+       "odds": 52
+      },
+      "B": {
+       "gap": 0,
+       "full_water": 8.6,
+       "odds": 52
+      },
+      "C": {
+       "gap": 0,
+       "full_water": 8.6,
+       "odds": 52
+      },
+      "D": {
+       "gap": -0.207,
+       "full_water": 8.9,
+       "odds": 51.793
+      },
+      "E": {
+       "gap": -0.207,
+       "full_water": 8.9,
+       "odds": 51.793
+      },
+      "F": {
+       "gap": -0.207,
+       "full_water": 8.9,
+       "odds": 51.793
+      },
+      "G": {
+       "gap": -0.828,
+       "full_water": 9.8,
+       "odds": 51.172
+      },
+      "H": {
+       "gap": -0.828,
+       "full_water": 9.8,
+       "odds": 51.172
+      },
+      "I": {
+       "gap": -0.828,
+       "full_water": 9.8,
+       "odds": 51.172
+      }
+     }
+    },
+    {
+     "id": 41019,
+     "name": "任选五",
+     "a_odds": 201,
+     "max_odds": 276,
+     "one_bet_min": 2,
+     "one_bet_max": 1000,
+     "one_item_max": 2000,
+     "handicaps": {
+      "A": {
+       "gap": 0,
+       "full_water": 8.6,
+       "odds": 201
+      },
+      "B": {
+       "gap": 0,
+       "full_water": 8.6,
+       "odds": 201
+      },
+      "C": {
+       "gap": 0,
+       "full_water": 8.6,
+       "odds": 201
+      },
+      "D": {
+       "gap": -0.828,
+       "full_water": 8.9,
+       "odds": 200.172
+      },
+      "E": {
+       "gap": -0.828,
+       "full_water": 8.9,
+       "odds": 200.172
+      },
+      "F": {
+       "gap": -0.828,
+       "full_water": 8.9,
+       "odds": 200.172
+      },
+      "G": {
+       "gap": -3.312,
+       "full_water": 9.8,
+       "odds": 197.688
+      },
+      "H": {
+       "gap": -3.312,
+       "full_water": 9.8,
+       "odds": 197.688
+      },
+      "I": {
+       "gap": -3.312,
+       "full_water": 9.8,
+       "odds": 197.688
+      }
+     }
+    }
+   ],
+   "bet_markets": [
+    {
+     "id": 4002,
+     "name": "总数大小",
+     "items": [
+      {
+       "bet_no": 400201,
+       "a_odds": 1.9826,
+       "setting_group": 41004
+      },
+      {
+       "bet_no": 400202,
+       "a_odds": 1.9808,
+       "setting_group": 41005
+      }
+     ]
+    },
+    {
+     "id": 4003,
+     "name": "总数单双",
+     "items": [
+      {
+       "bet_no": 400301,
+       "a_odds": 1.9826,
+       "setting_group": 41006
+      },
+      {
+       "bet_no": 400302,
+       "a_odds": 1.9808,
+       "setting_group": 41007
+      }
+     ]
+    },
+    {
+     "id": 4006,
+     "name": "总数尾大小",
+     "items": [
+      {
+       "bet_no": 400601,
+       "a_odds": 1.9826,
+       "setting_group": 41008
+      },
+      {
+       "bet_no": 400602,
+       "a_odds": 1.9808,
+       "setting_group": 41009
+      }
+     ]
+    },
+    {
+     "id": 4011,
+     "name": "第一球",
+     "items": [
+      {
+       "bet_no": 401101,
+       "a_odds": 19.808,
+       "setting_group": 41001
+      },
+      {
+       "bet_no": 401102,
+       "a_odds": 19.808,
+       "setting_group": 41001
+      },
+      {
+       "bet_no": 401103,
+       "a_odds": 19.808,
+       "setting_group": 41001
+      },
+      {
+       "bet_no": 401104,
+       "a_odds": 19.808,
+       "setting_group": 41001
+      },
+      {
+       "bet_no": 401105,
+       "a_odds": 19.808,
+       "setting_group": 41001
+      },
+      {
+       "bet_no": 401106,
+       "a_odds": 19.808,
+       "setting_group": 41001
+      },
+      {
+       "bet_no": 401107,
+       "a_odds": 19.808,
+       "setting_group": 41001
+      },
+      {
+       "bet_no": 401108,
+       "a_odds": 19.808,
+       "setting_group": 41001
+      },
+      {
+       "bet_no": 401109,
+       "a_odds": 19.808,
+       "setting_group": 41001
+      },
+      {
+       "bet_no": 401110,
+       "a_odds": 19.808,
+       "setting_group": 41001
+      },
+      {
+       "bet_no": 401111,
+       "a_odds": 19.808,
+       "setting_group": 41001
+      },
+      {
+       "bet_no": 401112,
+       "a_odds": 19.808,
+       "setting_group": 41001
+      },
+      {
+       "bet_no": 401113,
+       "a_odds": 19.808,
+       "setting_group": 41001
+      },
+      {
+       "bet_no": 401114,
+       "a_odds": 19.808,
+       "setting_group": 41001
+      },
+      {
+       "bet_no": 401115,
+       "a_odds": 19.808,
+       "setting_group": 41001
+      },
+      {
+       "bet_no": 401116,
+       "a_odds": 19.808,
+       "setting_group": 41001
+      },
+      {
+       "bet_no": 401117,
+       "a_odds": 19.808,
+       "setting_group": 41001
+      },
+      {
+       "bet_no": 401118,
+       "a_odds": 19.808,
+       "setting_group": 41001
+      },
+      {
+       "bet_no": 401119,
+       "a_odds": 19.808,
+       "setting_group": 41001
+      },
+      {
+       "bet_no": 401120,
+       "a_odds": 19.808,
+       "setting_group": 41001
+      }
+     ]
+    },
+    {
+     "id": 4012,
+     "name": "第一球大小",
+     "items": [
+      {
+       "bet_no": 401201,
+       "a_odds": 1.9826,
+       "setting_group": 41003
+      },
+      {
+       "bet_no": 401202,
+       "a_odds": 1.9826,
+       "setting_group": 41003
+      }
+     ]
+    },
+    {
+     "id": 4013,
+     "name": "第一球单双",
+     "items": [
+      {
+       "bet_no": 401301,
+       "a_odds": 1.9826,
+       "setting_group": 41003
+      },
+      {
+       "bet_no": 401302,
+       "a_odds": 1.9826,
+       "setting_group": 41003
+      }
+     ]
+    },
+    {
+     "id": 4014,
+     "name": "第一球龙虎",
+     "items": [
+      {
+       "bet_no": 401401,
+       "a_odds": 1.9826,
+       "setting_group": 41013
+      },
+      {
+       "bet_no": 401402,
+       "a_odds": 1.9826,
+       "setting_group": 41013
+      }
+     ]
+    },
+    {
+     "id": 4016,
+     "name": "第一球尾大小",
+     "items": [
+      {
+       "bet_no": 401601,
+       "a_odds": 1.9826,
+       "setting_group": 41003
+      },
+      {
+       "bet_no": 401602,
+       "a_odds": 1.9826,
+       "setting_group": 41003
+      }
+     ]
+    },
+    {
+     "id": 4017,
+     "name": "第一球合单双",
+     "items": [
+      {
+       "bet_no": 401701,
+       "a_odds": 1.9826,
+       "setting_group": 41003
+      },
+      {
+       "bet_no": 401702,
+       "a_odds": 1.9826,
+       "setting_group": 41003
+      }
+     ]
+    },
+    {
+     "id": 4018,
+     "name": "第一球方位",
+     "items": [
+      {
+       "bet_no": 401801,
+       "a_odds": 3.516,
+       "setting_group": 41012
+      },
+      {
+       "bet_no": 401802,
+       "a_odds": 3.516,
+       "setting_group": 41012
+      },
+      {
+       "bet_no": 401803,
+       "a_odds": 3.516,
+       "setting_group": 41012
+      },
+      {
+       "bet_no": 401804,
+       "a_odds": 3.516,
+       "setting_group": 41012
+      }
+     ]
+    },
+    {
+     "id": 4019,
+     "name": "第一球中发白",
+     "items": [
+      {
+       "bet_no": 401901,
+       "a_odds": 2.695,
+       "setting_group": 41010
+      },
+      {
+       "bet_no": 401902,
+       "a_odds": 2.695,
+       "setting_group": 41010
+      },
+      {
+       "bet_no": 401903,
+       "a_odds": 2.792,
+       "setting_group": 41011
+      }
+     ]
+    },
+    {
+     "id": 4021,
+     "name": "第二球",
+     "items": [
+      {
+       "bet_no": 402101,
+       "a_odds": 19.808,
+       "setting_group": 41001
+      },
+      {
+       "bet_no": 402102,
+       "a_odds": 19.808,
+       "setting_group": 41001
+      },
+      {
+       "bet_no": 402103,
+       "a_odds": 19.808,
+       "setting_group": 41001
+      },
+      {
+       "bet_no": 402104,
+       "a_odds": 19.808,
+       "setting_group": 41001
+      },
+      {
+       "bet_no": 402105,
+       "a_odds": 19.808,
+       "setting_group": 41001
+      },
+      {
+       "bet_no": 402106,
+       "a_odds": 19.808,
+       "setting_group": 41001
+      },
+      {
+       "bet_no": 402107,
+       "a_odds": 19.808,
+       "setting_group": 41001
+      },
+      {
+       "bet_no": 402108,
+       "a_odds": 19.808,
+       "setting_group": 41001
+      },
+      {
+       "bet_no": 402109,
+       "a_odds": 19.808,
+       "setting_group": 41001
+      },
+      {
+       "bet_no": 402110,
+       "a_odds": 19.808,
+       "setting_group": 41001
+      },
+      {
+       "bet_no": 402111,
+       "a_odds": 19.808,
+       "setting_group": 41001
+      },
+      {
+       "bet_no": 402112,
+       "a_odds": 19.808,
+       "setting_group": 41001
+      },
+      {
+       "bet_no": 402113,
+       "a_odds": 19.808,
+       "setting_group": 41001
+      },
+      {
+       "bet_no": 402114,
+       "a_odds": 19.808,
+       "setting_group": 41001
+      },
+      {
+       "bet_no": 402115,
+       "a_odds": 19.808,
+       "setting_group": 41001
+      },
+      {
+       "bet_no": 402116,
+       "a_odds": 19.808,
+       "setting_group": 41001
+      },
+      {
+       "bet_no": 402117,
+       "a_odds": 19.808,
+       "setting_group": 41001
+      },
+      {
+       "bet_no": 402118,
+       "a_odds": 19.808,
+       "setting_group": 41001
+      },
+      {
+       "bet_no": 402119,
+       "a_odds": 19.808,
+       "setting_group": 41001
+      },
+      {
+       "bet_no": 402120,
+       "a_odds": 19.808,
+       "setting_group": 41001
+      }
+     ]
+    },
+    {
+     "id": 4022,
+     "name": "第二球大小",
+     "items": [
+      {
+       "bet_no": 402201,
+       "a_odds": 1.9826,
+       "setting_group": 41003
+      },
+      {
+       "bet_no": 402202,
+       "a_odds": 1.9826,
+       "setting_group": 41003
+      }
+     ]
+    },
+    {
+     "id": 4023,
+     "name": "第二球单双",
+     "items": [
+      {
+       "bet_no": 402301,
+       "a_odds": 1.9826,
+       "setting_group": 41003
+      },
+      {
+       "bet_no": 402302,
+       "a_odds": 1.9826,
+       "setting_group": 41003
+      }
+     ]
+    },
+    {
+     "id": 4024,
+     "name": "第二球龙虎",
+     "items": [
+      {
+       "bet_no": 402401,
+       "a_odds": 1.9826,
+       "setting_group": 41013
+      },
+      {
+       "bet_no": 402402,
+       "a_odds": 1.9826,
+       "setting_group": 41013
+      }
+     ]
+    },
+    {
+     "id": 4026,
+     "name": "第二球尾大小",
+     "items": [
+      {
+       "bet_no": 402601,
+       "a_odds": 1.9826,
+       "setting_group": 41003
+      },
+      {
+       "bet_no": 402602,
+       "a_odds": 1.9826,
+       "setting_group": 41003
+      }
+     ]
+    },
+    {
+     "id": 4027,
+     "name": "第二球合单双",
+     "items": [
+      {
+       "bet_no": 402701,
+       "a_odds": 1.9826,
+       "setting_group": 41003
+      },
+      {
+       "bet_no": 402702,
+       "a_odds": 1.9826,
+       "setting_group": 41003
+      }
+     ]
+    },
+    {
+     "id": 4028,
+     "name": "第二球方位",
+     "items": [
+      {
+       "bet_no": 402801,
+       "a_odds": 3.516,
+       "setting_group": 41012
+      },
+      {
+       "bet_no": 402802,
+       "a_odds": 3.516,
+       "setting_group": 41012
+      },
+      {
+       "bet_no": 402803,
+       "a_odds": 3.516,
+       "setting_group": 41012
+      },
+      {
+       "bet_no": 402804,
+       "a_odds": 3.516,
+       "setting_group": 41012
+      }
+     ]
+    },
+    {
+     "id": 4029,
+     "name": "第二球中发白",
+     "items": [
+      {
+       "bet_no": 402901,
+       "a_odds": 2.695,
+       "setting_group": 41010
+      },
+      {
+       "bet_no": 402902,
+       "a_odds": 2.695,
+       "setting_group": 41010
+      },
+      {
+       "bet_no": 402903,
+       "a_odds": 2.792,
+       "setting_group": 41011
+      }
+     ]
+    },
+    {
+     "id": 4031,
+     "name": "第三球",
+     "items": [
+      {
+       "bet_no": 403101,
+       "a_odds": 19.808,
+       "setting_group": 41001
+      },
+      {
+       "bet_no": 403102,
+       "a_odds": 19.808,
+       "setting_group": 41001
+      },
+      {
+       "bet_no": 403103,
+       "a_odds": 19.808,
+       "setting_group": 41001
+      },
+      {
+       "bet_no": 403104,
+       "a_odds": 19.808,
+       "setting_group": 41001
+      },
+      {
+       "bet_no": 403105,
+       "a_odds": 19.808,
+       "setting_group": 41001
+      },
+      {
+       "bet_no": 403106,
+       "a_odds": 19.808,
+       "setting_group": 41001
+      },
+      {
+       "bet_no": 403107,
+       "a_odds": 19.808,
+       "setting_group": 41001
+      },
+      {
+       "bet_no": 403108,
+       "a_odds": 19.808,
+       "setting_group": 41001
+      },
+      {
+       "bet_no": 403109,
+       "a_odds": 19.808,
+       "setting_group": 41001
+      },
+      {
+       "bet_no": 403110,
+       "a_odds": 19.808,
+       "setting_group": 41001
+      },
+      {
+       "bet_no": 403111,
+       "a_odds": 19.808,
+       "setting_group": 41001
+      },
+      {
+       "bet_no": 403112,
+       "a_odds": 19.808,
+       "setting_group": 41001
+      },
+      {
+       "bet_no": 403113,
+       "a_odds": 19.808,
+       "setting_group": 41001
+      },
+      {
+       "bet_no": 403114,
+       "a_odds": 19.808,
+       "setting_group": 41001
+      },
+      {
+       "bet_no": 403115,
+       "a_odds": 19.808,
+       "setting_group": 41001
+      },
+      {
+       "bet_no": 403116,
+       "a_odds": 19.808,
+       "setting_group": 41001
+      },
+      {
+       "bet_no": 403117,
+       "a_odds": 19.808,
+       "setting_group": 41001
+      },
+      {
+       "bet_no": 403118,
+       "a_odds": 19.808,
+       "setting_group": 41001
+      },
+      {
+       "bet_no": 403119,
+       "a_odds": 19.808,
+       "setting_group": 41001
+      },
+      {
+       "bet_no": 403120,
+       "a_odds": 19.808,
+       "setting_group": 41001
+      }
+     ]
+    },
+    {
+     "id": 4032,
+     "name": "第三球大小",
+     "items": [
+      {
+       "bet_no": 403201,
+       "a_odds": 1.9826,
+       "setting_group": 41003
+      },
+      {
+       "bet_no": 403202,
+       "a_odds": 1.9826,
+       "setting_group": 41003
+      }
+     ]
+    },
+    {
+     "id": 4033,
+     "name": "第三球单双",
+     "items": [
+      {
+       "bet_no": 403301,
+       "a_odds": 1.9826,
+       "setting_group": 41003
+      },
+      {
+       "bet_no": 403302,
+       "a_odds": 1.9826,
+       "setting_group": 41003
+      }
+     ]
+    },
+    {
+     "id": 4034,
+     "name": "第三球龙虎",
+     "items": [
+      {
+       "bet_no": 403401,
+       "a_odds": 1.9826,
+       "setting_group": 41013
+      },
+      {
+       "bet_no": 403402,
+       "a_odds": 1.9826,
+       "setting_group": 41013
+      }
+     ]
+    },
+    {
+     "id": 4036,
+     "name": "第三球尾大小",
+     "items": [
+      {
+       "bet_no": 403601,
+       "a_odds": 1.9826,
+       "setting_group": 41003
+      },
+      {
+       "bet_no": 403602,
+       "a_odds": 1.9826,
+       "setting_group": 41003
+      }
+     ]
+    },
+    {
+     "id": 4037,
+     "name": "第三球合单双",
+     "items": [
+      {
+       "bet_no": 403701,
+       "a_odds": 1.9826,
+       "setting_group": 41003
+      },
+      {
+       "bet_no": 403702,
+       "a_odds": 1.9826,
+       "setting_group": 41003
+      }
+     ]
+    },
+    {
+     "id": 4038,
+     "name": "第三球方位",
+     "items": [
+      {
+       "bet_no": 403801,
+       "a_odds": 3.516,
+       "setting_group": 41012
+      },
+      {
+       "bet_no": 403802,
+       "a_odds": 3.516,
+       "setting_group": 41012
+      },
+      {
+       "bet_no": 403803,
+       "a_odds": 3.516,
+       "setting_group": 41012
+      },
+      {
+       "bet_no": 403804,
+       "a_odds": 3.516,
+       "setting_group": 41012
+      }
+     ]
+    },
+    {
+     "id": 4039,
+     "name": "第三球中发白",
+     "items": [
+      {
+       "bet_no": 403901,
+       "a_odds": 2.695,
+       "setting_group": 41010
+      },
+      {
+       "bet_no": 403902,
+       "a_odds": 2.695,
+       "setting_group": 41010
+      },
+      {
+       "bet_no": 403903,
+       "a_odds": 2.792,
+       "setting_group": 41011
+      }
+     ]
+    },
+    {
+     "id": 4041,
+     "name": "第四球",
+     "items": [
+      {
+       "bet_no": 404101,
+       "a_odds": 19.808,
+       "setting_group": 41001
+      },
+      {
+       "bet_no": 404102,
+       "a_odds": 19.808,
+       "setting_group": 41001
+      },
+      {
+       "bet_no": 404103,
+       "a_odds": 19.808,
+       "setting_group": 41001
+      },
+      {
+       "bet_no": 404104,
+       "a_odds": 19.808,
+       "setting_group": 41001
+      },
+      {
+       "bet_no": 404105,
+       "a_odds": 19.808,
+       "setting_group": 41001
+      },
+      {
+       "bet_no": 404106,
+       "a_odds": 19.808,
+       "setting_group": 41001
+      },
+      {
+       "bet_no": 404107,
+       "a_odds": 19.808,
+       "setting_group": 41001
+      },
+      {
+       "bet_no": 404108,
+       "a_odds": 19.808,
+       "setting_group": 41001
+      },
+      {
+       "bet_no": 404109,
+       "a_odds": 19.808,
+       "setting_group": 41001
+      },
+      {
+       "bet_no": 404110,
+       "a_odds": 19.808,
+       "setting_group": 41001
+      },
+      {
+       "bet_no": 404111,
+       "a_odds": 19.808,
+       "setting_group": 41001
+      },
+      {
+       "bet_no": 404112,
+       "a_odds": 19.808,
+       "setting_group": 41001
+      },
+      {
+       "bet_no": 404113,
+       "a_odds": 19.808,
+       "setting_group": 41001
+      },
+      {
+       "bet_no": 404114,
+       "a_odds": 19.808,
+       "setting_group": 41001
+      },
+      {
+       "bet_no": 404115,
+       "a_odds": 19.808,
+       "setting_group": 41001
+      },
+      {
+       "bet_no": 404116,
+       "a_odds": 19.808,
+       "setting_group": 41001
+      },
+      {
+       "bet_no": 404117,
+       "a_odds": 19.808,
+       "setting_group": 41001
+      },
+      {
+       "bet_no": 404118,
+       "a_odds": 19.808,
+       "setting_group": 41001
+      },
+      {
+       "bet_no": 404119,
+       "a_odds": 19.808,
+       "setting_group": 41001
+      },
+      {
+       "bet_no": 404120,
+       "a_odds": 19.808,
+       "setting_group": 41001
+      }
+     ]
+    },
+    {
+     "id": 4042,
+     "name": "第四球大小",
+     "items": [
+      {
+       "bet_no": 404201,
+       "a_odds": 1.9826,
+       "setting_group": 41003
+      },
+      {
+       "bet_no": 404202,
+       "a_odds": 1.9826,
+       "setting_group": 41003
+      }
+     ]
+    },
+    {
+     "id": 4043,
+     "name": "第四球单双",
+     "items": [
+      {
+       "bet_no": 404301,
+       "a_odds": 1.9826,
+       "setting_group": 41003
+      },
+      {
+       "bet_no": 404302,
+       "a_odds": 1.9826,
+       "setting_group": 41003
+      }
+     ]
+    },
+    {
+     "id": 4044,
+     "name": "第四球龙虎",
+     "items": [
+      {
+       "bet_no": 404401,
+       "a_odds": 1.9826,
+       "setting_group": 41013
+      },
+      {
+       "bet_no": 404402,
+       "a_odds": 1.9826,
+       "setting_group": 41013
+      }
+     ]
+    },
+    {
+     "id": 4046,
+     "name": "第四球尾大小",
+     "items": [
+      {
+       "bet_no": 404601,
+       "a_odds": 1.9826,
+       "setting_group": 41003
+      },
+      {
+       "bet_no": 404602,
+       "a_odds": 1.9826,
+       "setting_group": 41003
+      }
+     ]
+    },
+    {
+     "id": 4047,
+     "name": "第四球合单双",
+     "items": [
+      {
+       "bet_no": 404701,
+       "a_odds": 1.9826,
+       "setting_group": 41003
+      },
+      {
+       "bet_no": 404702,
+       "a_odds": 1.9826,
+       "setting_group": 41003
+      }
+     ]
+    },
+    {
+     "id": 4048,
+     "name": "第四球方位",
+     "items": [
+      {
+       "bet_no": 404801,
+       "a_odds": 3.516,
+       "setting_group": 41012
+      },
+      {
+       "bet_no": 404802,
+       "a_odds": 3.516,
+       "setting_group": 41012
+      },
+      {
+       "bet_no": 404803,
+       "a_odds": 3.516,
+       "setting_group": 41012
+      },
+      {
+       "bet_no": 404804,
+       "a_odds": 3.516,
+       "setting_group": 41012
+      }
+     ]
+    },
+    {
+     "id": 4049,
+     "name": "第四球中发白",
+     "items": [
+      {
+       "bet_no": 404901,
+       "a_odds": 2.695,
+       "setting_group": 41010
+      },
+      {
+       "bet_no": 404902,
+       "a_odds": 2.695,
+       "setting_group": 41010
+      },
+      {
+       "bet_no": 404903,
+       "a_odds": 2.792,
+       "setting_group": 41011
+      }
+     ]
+    },
+    {
+     "id": 4051,
+     "name": "第五球",
+     "items": [
+      {
+       "bet_no": 405101,
+       "a_odds": 19.808,
+       "setting_group": 41001
+      },
+      {
+       "bet_no": 405102,
+       "a_odds": 19.808,
+       "setting_group": 41001
+      },
+      {
+       "bet_no": 405103,
+       "a_odds": 19.808,
+       "setting_group": 41001
+      },
+      {
+       "bet_no": 405104,
+       "a_odds": 19.808,
+       "setting_group": 41001
+      },
+      {
+       "bet_no": 405105,
+       "a_odds": 19.808,
+       "setting_group": 41001
+      },
+      {
+       "bet_no": 405106,
+       "a_odds": 19.808,
+       "setting_group": 41001
+      },
+      {
+       "bet_no": 405107,
+       "a_odds": 19.808,
+       "setting_group": 41001
+      },
+      {
+       "bet_no": 405108,
+       "a_odds": 19.808,
+       "setting_group": 41001
+      },
+      {
+       "bet_no": 405109,
+       "a_odds": 19.808,
+       "setting_group": 41001
+      },
+      {
+       "bet_no": 405110,
+       "a_odds": 19.808,
+       "setting_group": 41001
+      },
+      {
+       "bet_no": 405111,
+       "a_odds": 19.808,
+       "setting_group": 41001
+      },
+      {
+       "bet_no": 405112,
+       "a_odds": 19.808,
+       "setting_group": 41001
+      },
+      {
+       "bet_no": 405113,
+       "a_odds": 19.808,
+       "setting_group": 41001
+      },
+      {
+       "bet_no": 405114,
+       "a_odds": 19.808,
+       "setting_group": 41001
+      },
+      {
+       "bet_no": 405115,
+       "a_odds": 19.808,
+       "setting_group": 41001
+      },
+      {
+       "bet_no": 405116,
+       "a_odds": 19.808,
+       "setting_group": 41001
+      },
+      {
+       "bet_no": 405117,
+       "a_odds": 19.808,
+       "setting_group": 41001
+      },
+      {
+       "bet_no": 405118,
+       "a_odds": 19.808,
+       "setting_group": 41001
+      },
+      {
+       "bet_no": 405119,
+       "a_odds": 19.808,
+       "setting_group": 41001
+      },
+      {
+       "bet_no": 405120,
+       "a_odds": 19.808,
+       "setting_group": 41001
+      }
+     ]
+    },
+    {
+     "id": 4052,
+     "name": "第五球大小",
+     "items": [
+      {
+       "bet_no": 405201,
+       "a_odds": 1.9826,
+       "setting_group": 41003
+      },
+      {
+       "bet_no": 405202,
+       "a_odds": 1.9826,
+       "setting_group": 41003
+      }
+     ]
+    },
+    {
+     "id": 4053,
+     "name": "第五球单双",
+     "items": [
+      {
+       "bet_no": 405301,
+       "a_odds": 1.9826,
+       "setting_group": 41003
+      },
+      {
+       "bet_no": 405302,
+       "a_odds": 1.9826,
+       "setting_group": 41003
+      }
+     ]
+    },
+    {
+     "id": 4056,
+     "name": "第五球尾大小",
+     "items": [
+      {
+       "bet_no": 405601,
+       "a_odds": 1.9826,
+       "setting_group": 41003
+      },
+      {
+       "bet_no": 405602,
+       "a_odds": 1.9826,
+       "setting_group": 41003
+      }
+     ]
+    },
+    {
+     "id": 4057,
+     "name": "第五球合单双",
+     "items": [
+      {
+       "bet_no": 405701,
+       "a_odds": 1.9826,
+       "setting_group": 41003
+      },
+      {
+       "bet_no": 405702,
+       "a_odds": 1.9826,
+       "setting_group": 41003
+      }
+     ]
+    },
+    {
+     "id": 4058,
+     "name": "第五球方位",
+     "items": [
+      {
+       "bet_no": 405801,
+       "a_odds": 3.516,
+       "setting_group": 41012
+      },
+      {
+       "bet_no": 405802,
+       "a_odds": 3.516,
+       "setting_group": 41012
+      },
+      {
+       "bet_no": 405803,
+       "a_odds": 3.516,
+       "setting_group": 41012
+      },
+      {
+       "bet_no": 405804,
+       "a_odds": 3.516,
+       "setting_group": 41012
+      }
+     ]
+    },
+    {
+     "id": 4059,
+     "name": "第五球中发白",
+     "items": [
+      {
+       "bet_no": 405901,
+       "a_odds": 2.695,
+       "setting_group": 41010
+      },
+      {
+       "bet_no": 405902,
+       "a_odds": 2.695,
+       "setting_group": 41010
+      },
+      {
+       "bet_no": 405903,
+       "a_odds": 2.792,
+       "setting_group": 41011
+      }
+     ]
+    },
+    {
+     "id": 4061,
+     "name": "第六球",
+     "items": [
+      {
+       "bet_no": 406101,
+       "a_odds": 19.808,
+       "setting_group": 41001
+      },
+      {
+       "bet_no": 406102,
+       "a_odds": 19.808,
+       "setting_group": 41001
+      },
+      {
+       "bet_no": 406103,
+       "a_odds": 19.808,
+       "setting_group": 41001
+      },
+      {
+       "bet_no": 406104,
+       "a_odds": 19.808,
+       "setting_group": 41001
+      },
+      {
+       "bet_no": 406105,
+       "a_odds": 19.808,
+       "setting_group": 41001
+      },
+      {
+       "bet_no": 406106,
+       "a_odds": 19.808,
+       "setting_group": 41001
+      },
+      {
+       "bet_no": 406107,
+       "a_odds": 19.808,
+       "setting_group": 41001
+      },
+      {
+       "bet_no": 406108,
+       "a_odds": 19.808,
+       "setting_group": 41001
+      },
+      {
+       "bet_no": 406109,
+       "a_odds": 19.808,
+       "setting_group": 41001
+      },
+      {
+       "bet_no": 406110,
+       "a_odds": 19.808,
+       "setting_group": 41001
+      },
+      {
+       "bet_no": 406111,
+       "a_odds": 19.808,
+       "setting_group": 41001
+      },
+      {
+       "bet_no": 406112,
+       "a_odds": 19.808,
+       "setting_group": 41001
+      },
+      {
+       "bet_no": 406113,
+       "a_odds": 19.808,
+       "setting_group": 41001
+      },
+      {
+       "bet_no": 406114,
+       "a_odds": 19.808,
+       "setting_group": 41001
+      },
+      {
+       "bet_no": 406115,
+       "a_odds": 19.808,
+       "setting_group": 41001
+      },
+      {
+       "bet_no": 406116,
+       "a_odds": 19.808,
+       "setting_group": 41001
+      },
+      {
+       "bet_no": 406117,
+       "a_odds": 19.808,
+       "setting_group": 41001
+      },
+      {
+       "bet_no": 406118,
+       "a_odds": 19.808,
+       "setting_group": 41001
+      },
+      {
+       "bet_no": 406119,
+       "a_odds": 19.808,
+       "setting_group": 41001
+      },
+      {
+       "bet_no": 406120,
+       "a_odds": 19.808,
+       "setting_group": 41001
+      }
+     ]
+    },
+    {
+     "id": 4062,
+     "name": "第六球大小",
+     "items": [
+      {
+       "bet_no": 406201,
+       "a_odds": 1.9826,
+       "setting_group": 41003
+      },
+      {
+       "bet_no": 406202,
+       "a_odds": 1.9826,
+       "setting_group": 41003
+      }
+     ]
+    },
+    {
+     "id": 4063,
+     "name": "第六球单双",
+     "items": [
+      {
+       "bet_no": 406301,
+       "a_odds": 1.9826,
+       "setting_group": 41003
+      },
+      {
+       "bet_no": 406302,
+       "a_odds": 1.9826,
+       "setting_group": 41003
+      }
+     ]
+    },
+    {
+     "id": 4066,
+     "name": "第六球尾大小",
+     "items": [
+      {
+       "bet_no": 406601,
+       "a_odds": 1.9826,
+       "setting_group": 41003
+      },
+      {
+       "bet_no": 406602,
+       "a_odds": 1.9826,
+       "setting_group": 41003
+      }
+     ]
+    },
+    {
+     "id": 4067,
+     "name": "第六球合单双",
+     "items": [
+      {
+       "bet_no": 406701,
+       "a_odds": 1.9826,
+       "setting_group": 41003
+      },
+      {
+       "bet_no": 406702,
+       "a_odds": 1.9826,
+       "setting_group": 41003
+      }
+     ]
+    },
+    {
+     "id": 4068,
+     "name": "第六球方位",
+     "items": [
+      {
+       "bet_no": 406801,
+       "a_odds": 3.516,
+       "setting_group": 41012
+      },
+      {
+       "bet_no": 406802,
+       "a_odds": 3.516,
+       "setting_group": 41012
+      },
+      {
+       "bet_no": 406803,
+       "a_odds": 3.516,
+       "setting_group": 41012
+      },
+      {
+       "bet_no": 406804,
+       "a_odds": 3.516,
+       "setting_group": 41012
+      }
+     ]
+    },
+    {
+     "id": 4069,
+     "name": "第六球中发白",
+     "items": [
+      {
+       "bet_no": 406901,
+       "a_odds": 2.695,
+       "setting_group": 41010
+      },
+      {
+       "bet_no": 406902,
+       "a_odds": 2.695,
+       "setting_group": 41010
+      },
+      {
+       "bet_no": 406903,
+       "a_odds": 2.792,
+       "setting_group": 41011
+      }
+     ]
+    },
+    {
+     "id": 4071,
+     "name": "第七球",
+     "items": [
+      {
+       "bet_no": 407101,
+       "a_odds": 19.808,
+       "setting_group": 41001
+      },
+      {
+       "bet_no": 407102,
+       "a_odds": 19.808,
+       "setting_group": 41001
+      },
+      {
+       "bet_no": 407103,
+       "a_odds": 19.808,
+       "setting_group": 41001
+      },
+      {
+       "bet_no": 407104,
+       "a_odds": 19.808,
+       "setting_group": 41001
+      },
+      {
+       "bet_no": 407105,
+       "a_odds": 19.808,
+       "setting_group": 41001
+      },
+      {
+       "bet_no": 407106,
+       "a_odds": 19.808,
+       "setting_group": 41001
+      },
+      {
+       "bet_no": 407107,
+       "a_odds": 19.808,
+       "setting_group": 41001
+      },
+      {
+       "bet_no": 407108,
+       "a_odds": 19.808,
+       "setting_group": 41001
+      },
+      {
+       "bet_no": 407109,
+       "a_odds": 19.808,
+       "setting_group": 41001
+      },
+      {
+       "bet_no": 407110,
+       "a_odds": 19.808,
+       "setting_group": 41001
+      },
+      {
+       "bet_no": 407111,
+       "a_odds": 19.808,
+       "setting_group": 41001
+      },
+      {
+       "bet_no": 407112,
+       "a_odds": 19.808,
+       "setting_group": 41001
+      },
+      {
+       "bet_no": 407113,
+       "a_odds": 19.808,
+       "setting_group": 41001
+      },
+      {
+       "bet_no": 407114,
+       "a_odds": 19.808,
+       "setting_group": 41001
+      },
+      {
+       "bet_no": 407115,
+       "a_odds": 19.808,
+       "setting_group": 41001
+      },
+      {
+       "bet_no": 407116,
+       "a_odds": 19.808,
+       "setting_group": 41001
+      },
+      {
+       "bet_no": 407117,
+       "a_odds": 19.808,
+       "setting_group": 41001
+      },
+      {
+       "bet_no": 407118,
+       "a_odds": 19.808,
+       "setting_group": 41001
+      },
+      {
+       "bet_no": 407119,
+       "a_odds": 19.808,
+       "setting_group": 41001
+      },
+      {
+       "bet_no": 407120,
+       "a_odds": 19.808,
+       "setting_group": 41001
+      }
+     ]
+    },
+    {
+     "id": 4072,
+     "name": "第七球大小",
+     "items": [
+      {
+       "bet_no": 407201,
+       "a_odds": 1.9826,
+       "setting_group": 41003
+      },
+      {
+       "bet_no": 407202,
+       "a_odds": 1.9826,
+       "setting_group": 41003
+      }
+     ]
+    },
+    {
+     "id": 4073,
+     "name": "第七球单双",
+     "items": [
+      {
+       "bet_no": 407301,
+       "a_odds": 1.9826,
+       "setting_group": 41003
+      },
+      {
+       "bet_no": 407302,
+       "a_odds": 1.9826,
+       "setting_group": 41003
+      }
+     ]
+    },
+    {
+     "id": 4076,
+     "name": "第七球尾大小",
+     "items": [
+      {
+       "bet_no": 407601,
+       "a_odds": 1.9826,
+       "setting_group": 41003
+      },
+      {
+       "bet_no": 407602,
+       "a_odds": 1.9826,
+       "setting_group": 41003
+      }
+     ]
+    },
+    {
+     "id": 4077,
+     "name": "第七球合单双",
+     "items": [
+      {
+       "bet_no": 407701,
+       "a_odds": 1.9826,
+       "setting_group": 41003
+      },
+      {
+       "bet_no": 407702,
+       "a_odds": 1.9826,
+       "setting_group": 41003
+      }
+     ]
+    },
+    {
+     "id": 4078,
+     "name": "第七球方位",
+     "items": [
+      {
+       "bet_no": 407801,
+       "a_odds": 3.516,
+       "setting_group": 41012
+      },
+      {
+       "bet_no": 407802,
+       "a_odds": 3.516,
+       "setting_group": 41012
+      },
+      {
+       "bet_no": 407803,
+       "a_odds": 3.516,
+       "setting_group": 41012
+      },
+      {
+       "bet_no": 407804,
+       "a_odds": 3.516,
+       "setting_group": 41012
+      }
+     ]
+    },
+    {
+     "id": 4079,
+     "name": "第七球中发白",
+     "items": [
+      {
+       "bet_no": 407901,
+       "a_odds": 2.695,
+       "setting_group": 41010
+      },
+      {
+       "bet_no": 407902,
+       "a_odds": 2.695,
+       "setting_group": 41010
+      },
+      {
+       "bet_no": 407903,
+       "a_odds": 2.792,
+       "setting_group": 41011
+      }
+     ]
+    },
+    {
+     "id": 4081,
+     "name": "第八球",
+     "items": [
+      {
+       "bet_no": 408101,
+       "a_odds": 19.808,
+       "setting_group": 41001
+      },
+      {
+       "bet_no": 408102,
+       "a_odds": 19.808,
+       "setting_group": 41001
+      },
+      {
+       "bet_no": 408103,
+       "a_odds": 19.808,
+       "setting_group": 41001
+      },
+      {
+       "bet_no": 408104,
+       "a_odds": 19.808,
+       "setting_group": 41001
+      },
+      {
+       "bet_no": 408105,
+       "a_odds": 19.808,
+       "setting_group": 41001
+      },
+      {
+       "bet_no": 408106,
+       "a_odds": 19.808,
+       "setting_group": 41001
+      },
+      {
+       "bet_no": 408107,
+       "a_odds": 19.808,
+       "setting_group": 41001
+      },
+      {
+       "bet_no": 408108,
+       "a_odds": 19.808,
+       "setting_group": 41001
+      },
+      {
+       "bet_no": 408109,
+       "a_odds": 19.808,
+       "setting_group": 41001
+      },
+      {
+       "bet_no": 408110,
+       "a_odds": 19.808,
+       "setting_group": 41001
+      },
+      {
+       "bet_no": 408111,
+       "a_odds": 19.808,
+       "setting_group": 41001
+      },
+      {
+       "bet_no": 408112,
+       "a_odds": 19.808,
+       "setting_group": 41001
+      },
+      {
+       "bet_no": 408113,
+       "a_odds": 19.808,
+       "setting_group": 41001
+      },
+      {
+       "bet_no": 408114,
+       "a_odds": 19.808,
+       "setting_group": 41001
+      },
+      {
+       "bet_no": 408115,
+       "a_odds": 19.808,
+       "setting_group": 41001
+      },
+      {
+       "bet_no": 408116,
+       "a_odds": 19.808,
+       "setting_group": 41001
+      },
+      {
+       "bet_no": 408117,
+       "a_odds": 19.808,
+       "setting_group": 41001
+      },
+      {
+       "bet_no": 408118,
+       "a_odds": 19.808,
+       "setting_group": 41001
+      },
+      {
+       "bet_no": 408119,
+       "a_odds": 19.808,
+       "setting_group": 41001
+      },
+      {
+       "bet_no": 408120,
+       "a_odds": 19.808,
+       "setting_group": 41001
+      }
+     ]
+    },
+    {
+     "id": 4082,
+     "name": "第八球大小",
+     "items": [
+      {
+       "bet_no": 408201,
+       "a_odds": 1.9826,
+       "setting_group": 41003
+      },
+      {
+       "bet_no": 408202,
+       "a_odds": 1.9826,
+       "setting_group": 41003
+      }
+     ]
+    },
+    {
+     "id": 4083,
+     "name": "第八球单双",
+     "items": [
+      {
+       "bet_no": 408301,
+       "a_odds": 1.9826,
+       "setting_group": 41003
+      },
+      {
+       "bet_no": 408302,
+       "a_odds": 1.9826,
+       "setting_group": 41003
+      }
+     ]
+    },
+    {
+     "id": 4086,
+     "name": "第八球尾大小",
+     "items": [
+      {
+       "bet_no": 408601,
+       "a_odds": 1.9826,
+       "setting_group": 41003
+      },
+      {
+       "bet_no": 408602,
+       "a_odds": 1.9826,
+       "setting_group": 41003
+      }
+     ]
+    },
+    {
+     "id": 4087,
+     "name": "第八球合单双",
+     "items": [
+      {
+       "bet_no": 408701,
+       "a_odds": 1.9826,
+       "setting_group": 41003
+      },
+      {
+       "bet_no": 408702,
+       "a_odds": 1.9826,
+       "setting_group": 41003
+      }
+     ]
+    },
+    {
+     "id": 4088,
+     "name": "第八球方位",
+     "items": [
+      {
+       "bet_no": 408801,
+       "a_odds": 3.516,
+       "setting_group": 41012
+      },
+      {
+       "bet_no": 408802,
+       "a_odds": 3.516,
+       "setting_group": 41012
+      },
+      {
+       "bet_no": 408803,
+       "a_odds": 3.516,
+       "setting_group": 41012
+      },
+      {
+       "bet_no": 408804,
+       "a_odds": 3.516,
+       "setting_group": 41012
+      }
+     ]
+    },
+    {
+     "id": 4089,
+     "name": "第八球中发白",
+     "items": [
+      {
+       "bet_no": 408901,
+       "a_odds": 2.695,
+       "setting_group": 41010
+      },
+      {
+       "bet_no": 408902,
+       "a_odds": 2.695,
+       "setting_group": 41010
+      },
+      {
+       "bet_no": 408903,
+       "a_odds": 2.792,
+       "setting_group": 41011
+      }
+     ]
+    },
+    {
+     "id": 4201,
+     "name": "正码",
+     "items": [
+      {
+       "bet_no": 420101,
+       "a_odds": 2.378,
+       "setting_group": 41002
+      },
+      {
+       "bet_no": 420102,
+       "a_odds": 2.378,
+       "setting_group": 41002
+      },
+      {
+       "bet_no": 420103,
+       "a_odds": 2.378,
+       "setting_group": 41002
+      },
+      {
+       "bet_no": 420104,
+       "a_odds": 2.378,
+       "setting_group": 41002
+      },
+      {
+       "bet_no": 420105,
+       "a_odds": 2.378,
+       "setting_group": 41002
+      },
+      {
+       "bet_no": 420106,
+       "a_odds": 2.378,
+       "setting_group": 41002
+      },
+      {
+       "bet_no": 420107,
+       "a_odds": 2.378,
+       "setting_group": 41002
+      },
+      {
+       "bet_no": 420108,
+       "a_odds": 2.378,
+       "setting_group": 41002
+      },
+      {
+       "bet_no": 420109,
+       "a_odds": 2.378,
+       "setting_group": 41002
+      },
+      {
+       "bet_no": 420110,
+       "a_odds": 2.378,
+       "setting_group": 41002
+      },
+      {
+       "bet_no": 420111,
+       "a_odds": 2.378,
+       "setting_group": 41002
+      },
+      {
+       "bet_no": 420112,
+       "a_odds": 2.378,
+       "setting_group": 41002
+      },
+      {
+       "bet_no": 420113,
+       "a_odds": 2.378,
+       "setting_group": 41002
+      },
+      {
+       "bet_no": 420114,
+       "a_odds": 2.378,
+       "setting_group": 41002
+      },
+      {
+       "bet_no": 420115,
+       "a_odds": 2.378,
+       "setting_group": 41002
+      },
+      {
+       "bet_no": 420116,
+       "a_odds": 2.378,
+       "setting_group": 41002
+      },
+      {
+       "bet_no": 420117,
+       "a_odds": 2.378,
+       "setting_group": 41002
+      },
+      {
+       "bet_no": 420118,
+       "a_odds": 2.378,
+       "setting_group": 41002
+      },
+      {
+       "bet_no": 420119,
+       "a_odds": 2.378,
+       "setting_group": 41002
+      },
+      {
+       "bet_no": 420120,
+       "a_odds": 2.378,
+       "setting_group": 41002
+      }
+     ]
+    },
+    {
+     "id": 4310,
+     "name": "任选二",
+     "items": [
+      {
+       "bet_no": 431000,
+       "a_odds": 5.8,
+       "setting_group": 41014
+      }
+     ]
+    },
+    {
+     "id": 4320,
+     "name": "任选二连组",
+     "items": [
+      {
+       "bet_no": 432000,
+       "a_odds": 20.7,
+       "setting_group": 41015
+      }
+     ]
+    },
+    {
+     "id": 4330,
+     "name": "任选三",
+     "items": [
+      {
+       "bet_no": 433000,
+       "a_odds": 17.3,
+       "setting_group": 41016
+      }
+     ]
+    },
+    {
+     "id": 4340,
+     "name": "选三前组",
+     "items": [
+      {
+       "bet_no": 434000,
+       "a_odds": 452,
+       "setting_group": 41017
+      }
+     ]
+    },
+    {
+     "id": 4350,
+     "name": "任选四",
+     "items": [
+      {
+       "bet_no": 435000,
+       "a_odds": 52,
+       "setting_group": 41018
+      }
+     ]
+    },
+    {
+     "id": 4360,
+     "name": "任选五",
+     "items": [
+      {
+       "bet_no": 436000,
+       "a_odds": 201,
+       "setting_group": 41019
+      }
+     ]
+    }
+   ],
+   "unresolved": [],
+   "counts": {
+    "setting_groups": 19,
+    "bet_markets": 70,
+    "bet_items": 320
+   }
+  },
+  "k3": {
+   "name": "快三",
+   "games": [
+    {
+     "id": 2300,
+     "name": "英国快三",
+     "period_seconds": 180,
+     "open_phase": 10,
+     "close_seconds": 35,
+     "close_seconds_min": 15,
+     "close_seconds_max": 90,
+     "period_digits": 3,
+     "close_seconds_admin": 35
+    },
+    {
+     "id": 2301,
+     "name": "英国极速快三",
+     "period_seconds": 75,
+     "open_phase": -45,
+     "close_seconds": 22,
+     "close_seconds_min": 15,
+     "close_seconds_max": 40,
+     "period_digits": 4,
+     "close_seconds_admin": 22
+    }
+   ],
+   "setting_groups": [
+    {
+     "id": 13101,
+     "name": "4点",
+     "a_odds": 49.38,
+     "max_odds": 72,
+     "one_bet_min": 2,
+     "one_bet_max": 2000,
+     "one_item_max": 20000,
+     "handicaps": {
+      "A": {
+       "gap": 0,
+       "full_water": 0.85,
+       "odds": 49.38
+      },
+      "B": {
+       "gap": -1.44,
+       "full_water": 2.85,
+       "odds": 47.94
+      },
+      "C": {
+       "gap": -2.16,
+       "full_water": 3.85,
+       "odds": 47.22
+      },
+      "D": {
+       "gap": -0.014,
+       "full_water": 0.87,
+       "odds": 49.366
+      },
+      "E": {
+       "gap": -1.454,
+       "full_water": 2.87,
+       "odds": 47.926
+      },
+      "F": {
+       "gap": -2.174,
+       "full_water": 3.87,
+       "odds": 47.206
+      },
+      "G": {
+       "gap": -0.007,
+       "full_water": 0.86,
+       "odds": 49.373
+      },
+      "H": {
+       "gap": -1.447,
+       "full_water": 2.86,
+       "odds": 47.933
+      },
+      "I": {
+       "gap": -2.167,
+       "full_water": 3.86,
+       "odds": 47.213
+      }
+     }
+    },
+    {
+     "id": 13102,
+     "name": "5点",
+     "a_odds": 27.68,
+     "max_odds": 36,
+     "one_bet_min": 2,
+     "one_bet_max": 2000,
+     "one_item_max": 20000,
+     "handicaps": {
+      "A": {
+       "gap": 0,
+       "full_water": 0.85,
+       "odds": 27.68
+      },
+      "B": {
+       "gap": -0.72,
+       "full_water": 2.85,
+       "odds": 26.96
+      },
+      "C": {
+       "gap": -1.08,
+       "full_water": 3.85,
+       "odds": 26.6
+      },
+      "D": {
+       "gap": -0.007,
+       "full_water": 0.87,
+       "odds": 27.673
+      },
+      "E": {
+       "gap": -0.727,
+       "full_water": 2.87,
+       "odds": 26.953
+      },
+      "F": {
+       "gap": -1.087,
+       "full_water": 3.87,
+       "odds": 26.593
+      },
+      "G": {
+       "gap": -0.004,
+       "full_water": 0.86,
+       "odds": 27.676
+      },
+      "H": {
+       "gap": -0.724,
+       "full_water": 2.86,
+       "odds": 26.956
+      },
+      "I": {
+       "gap": -1.084,
+       "full_water": 3.86,
+       "odds": 26.596
+      }
+     }
+    },
+    {
+     "id": 13103,
+     "name": "6点",
+     "a_odds": 16.81,
+     "max_odds": 21,
+     "one_bet_min": 2,
+     "one_bet_max": 2000,
+     "one_item_max": 20000,
+     "handicaps": {
+      "A": {
+       "gap": 0,
+       "full_water": 0.85,
+       "odds": 16.81
+      },
+      "B": {
+       "gap": -0.42,
+       "full_water": 2.85,
+       "odds": 16.39
+      },
+      "C": {
+       "gap": -0.63,
+       "full_water": 3.85,
+       "odds": 16.18
+      },
+      "D": {
+       "gap": -0.004,
+       "full_water": 0.87,
+       "odds": 16.806
+      },
+      "E": {
+       "gap": -0.424,
+       "full_water": 2.87,
+       "odds": 16.386
+      },
+      "F": {
+       "gap": -0.634,
+       "full_water": 3.87,
+       "odds": 16.176
+      },
+      "G": {
+       "gap": -0.002,
+       "full_water": 0.86,
+       "odds": 16.808
+      },
+      "H": {
+       "gap": -0.422,
+       "full_water": 2.86,
+       "odds": 16.388
+      },
+      "I": {
+       "gap": -0.632,
+       "full_water": 3.86,
+       "odds": 16.178
+      }
+     }
+    },
+    {
+     "id": 13104,
+     "name": "7点",
+     "a_odds": 11.87,
+     "max_odds": 14,
+     "one_bet_min": 2,
+     "one_bet_max": 2000,
+     "one_item_max": 20000,
+     "handicaps": {
+      "A": {
+       "gap": 0,
+       "full_water": 0.85,
+       "odds": 11.87
+      },
+      "B": {
+       "gap": -0.28,
+       "full_water": 2.85,
+       "odds": 11.59
+      },
+      "C": {
+       "gap": -0.42,
+       "full_water": 3.85,
+       "odds": 11.45
+      },
+      "D": {
+       "gap": -0.003,
+       "full_water": 0.87,
+       "odds": 11.867
+      },
+      "E": {
+       "gap": -0.283,
+       "full_water": 2.87,
+       "odds": 11.587
+      },
+      "F": {
+       "gap": -0.423,
+       "full_water": 3.87,
+       "odds": 11.447
+      },
+      "G": {
+       "gap": -0.001,
+       "full_water": 0.86,
+       "odds": 11.869
+      },
+      "H": {
+       "gap": -0.281,
+       "full_water": 2.86,
+       "odds": 11.589
+      },
+      "I": {
+       "gap": -0.421,
+       "full_water": 3.86,
+       "odds": 11.449
+      }
+     }
+    },
+    {
+     "id": 13105,
+     "name": "8点",
+     "a_odds": 8.91,
+     "max_odds": 10,
+     "one_bet_min": 2,
+     "one_bet_max": 2000,
+     "one_item_max": 20000,
+     "handicaps": {
+      "A": {
+       "gap": 0,
+       "full_water": 0.85,
+       "odds": 8.91
+      },
+      "B": {
+       "gap": -0.2,
+       "full_water": 2.85,
+       "odds": 8.71
+      },
+      "C": {
+       "gap": -0.3,
+       "full_water": 3.85,
+       "odds": 8.61
+      },
+      "D": {
+       "gap": -0.002,
+       "full_water": 0.87,
+       "odds": 8.908
+      },
+      "E": {
+       "gap": -0.202,
+       "full_water": 2.87,
+       "odds": 8.708
+      },
+      "F": {
+       "gap": -0.302,
+       "full_water": 3.87,
+       "odds": 8.608
+      },
+      "G": {
+       "gap": -0.001,
+       "full_water": 0.86,
+       "odds": 8.909
+      },
+      "H": {
+       "gap": -0.201,
+       "full_water": 2.86,
+       "odds": 8.709
+      },
+      "I": {
+       "gap": -0.301,
+       "full_water": 3.86,
+       "odds": 8.609
+      }
+     }
+    },
+    {
+     "id": 13106,
+     "name": "9点",
+     "a_odds": 6.92,
+     "max_odds": 8.6,
+     "one_bet_min": 2,
+     "one_bet_max": 2000,
+     "one_item_max": 20000,
+     "handicaps": {
+      "A": {
+       "gap": 0,
+       "full_water": 0.85,
+       "odds": 6.92
+      },
+      "B": {
+       "gap": -0.172,
+       "full_water": 2.85,
+       "odds": 6.748
+      },
+      "C": {
+       "gap": -0.258,
+       "full_water": 3.85,
+       "odds": 6.662
+      },
+      "D": {
+       "gap": -0.002,
+       "full_water": 0.87,
+       "odds": 6.918
+      },
+      "E": {
+       "gap": -0.174,
+       "full_water": 2.87,
+       "odds": 6.746
+      },
+      "F": {
+       "gap": -0.26,
+       "full_water": 3.87,
+       "odds": 6.66
+      },
+      "G": {
+       "gap": -0.001,
+       "full_water": 0.86,
+       "odds": 6.919
+      },
+      "H": {
+       "gap": -0.173,
+       "full_water": 2.86,
+       "odds": 6.747
+      },
+      "I": {
+       "gap": -0.259,
+       "full_water": 3.86,
+       "odds": 6.661
+      }
+     }
+    },
+    {
+     "id": 13107,
+     "name": "10点",
+     "a_odds": 6.72,
+     "max_odds": 8,
+     "one_bet_min": 2,
+     "one_bet_max": 2000,
+     "one_item_max": 20000,
+     "handicaps": {
+      "A": {
+       "gap": 0,
+       "full_water": 0.85,
+       "odds": 6.72
+      },
+      "B": {
+       "gap": -0.16,
+       "full_water": 2.85,
+       "odds": 6.56
+      },
+      "C": {
+       "gap": -0.24,
+       "full_water": 3.85,
+       "odds": 6.48
+      },
+      "D": {
+       "gap": -0.002,
+       "full_water": 0.87,
+       "odds": 6.718
+      },
+      "E": {
+       "gap": -0.162,
+       "full_water": 2.87,
+       "odds": 6.558
+      },
+      "F": {
+       "gap": -0.242,
+       "full_water": 3.87,
+       "odds": 6.478
+      },
+      "G": {
+       "gap": -0.001,
+       "full_water": 0.86,
+       "odds": 6.719
+      },
+      "H": {
+       "gap": -0.161,
+       "full_water": 2.86,
+       "odds": 6.559
+      },
+      "I": {
+       "gap": -0.241,
+       "full_water": 3.86,
+       "odds": 6.479
+      }
+     }
+    },
+    {
+     "id": 13108,
+     "name": "11点",
+     "a_odds": 6.72,
+     "max_odds": 8,
+     "one_bet_min": 2,
+     "one_bet_max": 2000,
+     "one_item_max": 20000,
+     "handicaps": {
+      "A": {
+       "gap": 0,
+       "full_water": 0.85,
+       "odds": 6.72
+      },
+      "B": {
+       "gap": -0.16,
+       "full_water": 2.85,
+       "odds": 6.56
+      },
+      "C": {
+       "gap": -0.24,
+       "full_water": 3.85,
+       "odds": 6.48
+      },
+      "D": {
+       "gap": -0.002,
+       "full_water": 0.87,
+       "odds": 6.718
+      },
+      "E": {
+       "gap": -0.162,
+       "full_water": 2.87,
+       "odds": 6.558
+      },
+      "F": {
+       "gap": -0.242,
+       "full_water": 3.87,
+       "odds": 6.478
+      },
+      "G": {
+       "gap": -0.001,
+       "full_water": 0.86,
+       "odds": 6.719
+      },
+      "H": {
+       "gap": -0.161,
+       "full_water": 2.86,
+       "odds": 6.559
+      },
+      "I": {
+       "gap": -0.241,
+       "full_water": 3.86,
+       "odds": 6.479
+      }
+     }
+    },
+    {
+     "id": 13109,
+     "name": "12点",
+     "a_odds": 6.92,
+     "max_odds": 8.6,
+     "one_bet_min": 2,
+     "one_bet_max": 2000,
+     "one_item_max": 20000,
+     "handicaps": {
+      "A": {
+       "gap": 0,
+       "full_water": 0.85,
+       "odds": 6.92
+      },
+      "B": {
+       "gap": -0.172,
+       "full_water": 2.85,
+       "odds": 6.748
+      },
+      "C": {
+       "gap": -0.258,
+       "full_water": 3.85,
+       "odds": 6.662
+      },
+      "D": {
+       "gap": -0.002,
+       "full_water": 0.87,
+       "odds": 6.918
+      },
+      "E": {
+       "gap": -0.174,
+       "full_water": 2.87,
+       "odds": 6.746
+      },
+      "F": {
+       "gap": -0.26,
+       "full_water": 3.87,
+       "odds": 6.66
+      },
+      "G": {
+       "gap": -0.001,
+       "full_water": 0.86,
+       "odds": 6.919
+      },
+      "H": {
+       "gap": -0.173,
+       "full_water": 2.86,
+       "odds": 6.747
+      },
+      "I": {
+       "gap": -0.259,
+       "full_water": 3.86,
+       "odds": 6.661
+      }
+     }
+    },
+    {
+     "id": 13110,
+     "name": "13点",
+     "a_odds": 8.91,
+     "max_odds": 10,
+     "one_bet_min": 2,
+     "one_bet_max": 2000,
+     "one_item_max": 20000,
+     "handicaps": {
+      "A": {
+       "gap": 0,
+       "full_water": 0.85,
+       "odds": 8.91
+      },
+      "B": {
+       "gap": -0.2,
+       "full_water": 2.85,
+       "odds": 8.71
+      },
+      "C": {
+       "gap": -0.3,
+       "full_water": 3.85,
+       "odds": 8.61
+      },
+      "D": {
+       "gap": -0.002,
+       "full_water": 0.87,
+       "odds": 8.908
+      },
+      "E": {
+       "gap": -0.202,
+       "full_water": 2.87,
+       "odds": 8.708
+      },
+      "F": {
+       "gap": -0.302,
+       "full_water": 3.87,
+       "odds": 8.608
+      },
+      "G": {
+       "gap": -0.001,
+       "full_water": 0.86,
+       "odds": 8.909
+      },
+      "H": {
+       "gap": -0.201,
+       "full_water": 2.86,
+       "odds": 8.709
+      },
+      "I": {
+       "gap": -0.301,
+       "full_water": 3.86,
+       "odds": 8.609
+      }
+     }
+    },
+    {
+     "id": 13111,
+     "name": "14点",
+     "a_odds": 11.87,
+     "max_odds": 14,
+     "one_bet_min": 2,
+     "one_bet_max": 2000,
+     "one_item_max": 20000,
+     "handicaps": {
+      "A": {
+       "gap": 0,
+       "full_water": 0.85,
+       "odds": 11.87
+      },
+      "B": {
+       "gap": -0.28,
+       "full_water": 2.85,
+       "odds": 11.59
+      },
+      "C": {
+       "gap": -0.42,
+       "full_water": 3.85,
+       "odds": 11.45
+      },
+      "D": {
+       "gap": -0.003,
+       "full_water": 0.87,
+       "odds": 11.867
+      },
+      "E": {
+       "gap": -0.283,
+       "full_water": 2.87,
+       "odds": 11.587
+      },
+      "F": {
+       "gap": -0.423,
+       "full_water": 3.87,
+       "odds": 11.447
+      },
+      "G": {
+       "gap": -0.001,
+       "full_water": 0.86,
+       "odds": 11.869
+      },
+      "H": {
+       "gap": -0.281,
+       "full_water": 2.86,
+       "odds": 11.589
+      },
+      "I": {
+       "gap": -0.421,
+       "full_water": 3.86,
+       "odds": 11.449
+      }
+     }
+    },
+    {
+     "id": 13112,
+     "name": "15点",
+     "a_odds": 16.81,
+     "max_odds": 21,
+     "one_bet_min": 2,
+     "one_bet_max": 2000,
+     "one_item_max": 20000,
+     "handicaps": {
+      "A": {
+       "gap": 0,
+       "full_water": 0.85,
+       "odds": 16.81
+      },
+      "B": {
+       "gap": -0.42,
+       "full_water": 2.85,
+       "odds": 16.39
+      },
+      "C": {
+       "gap": -0.63,
+       "full_water": 3.85,
+       "odds": 16.18
+      },
+      "D": {
+       "gap": -0.004,
+       "full_water": 0.87,
+       "odds": 16.806
+      },
+      "E": {
+       "gap": -0.424,
+       "full_water": 2.87,
+       "odds": 16.386
+      },
+      "F": {
+       "gap": -0.634,
+       "full_water": 3.87,
+       "odds": 16.176
+      },
+      "G": {
+       "gap": -0.002,
+       "full_water": 0.86,
+       "odds": 16.808
+      },
+      "H": {
+       "gap": -0.422,
+       "full_water": 2.86,
+       "odds": 16.388
+      },
+      "I": {
+       "gap": -0.632,
+       "full_water": 3.86,
+       "odds": 16.178
+      }
+     }
+    },
+    {
+     "id": 13113,
+     "name": "16点",
+     "a_odds": 27.68,
+     "max_odds": 36,
+     "one_bet_min": 2,
+     "one_bet_max": 2000,
+     "one_item_max": 20000,
+     "handicaps": {
+      "A": {
+       "gap": 0,
+       "full_water": 0.85,
+       "odds": 27.68
+      },
+      "B": {
+       "gap": -0.72,
+       "full_water": 2.85,
+       "odds": 26.96
+      },
+      "C": {
+       "gap": -1.08,
+       "full_water": 3.85,
+       "odds": 26.6
+      },
+      "D": {
+       "gap": -0.007,
+       "full_water": 0.87,
+       "odds": 27.673
+      },
+      "E": {
+       "gap": -0.727,
+       "full_water": 2.87,
+       "odds": 26.953
+      },
+      "F": {
+       "gap": -1.087,
+       "full_water": 3.87,
+       "odds": 26.593
+      },
+      "G": {
+       "gap": -0.004,
+       "full_water": 0.86,
+       "odds": 27.676
+      },
+      "H": {
+       "gap": -0.724,
+       "full_water": 2.86,
+       "odds": 26.956
+      },
+      "I": {
+       "gap": -1.084,
+       "full_water": 3.86,
+       "odds": 26.596
+      }
+     }
+    },
+    {
+     "id": 13114,
+     "name": "17点",
+     "a_odds": 49.38,
+     "max_odds": 72,
+     "one_bet_min": 2,
+     "one_bet_max": 2000,
+     "one_item_max": 20000,
+     "handicaps": {
+      "A": {
+       "gap": 0,
+       "full_water": 0.85,
+       "odds": 49.38
+      },
+      "B": {
+       "gap": -1.44,
+       "full_water": 2.85,
+       "odds": 47.94
+      },
+      "C": {
+       "gap": -2.16,
+       "full_water": 3.85,
+       "odds": 47.22
+      },
+      "D": {
+       "gap": -0.014,
+       "full_water": 0.87,
+       "odds": 49.366
+      },
+      "E": {
+       "gap": -1.454,
+       "full_water": 2.87,
+       "odds": 47.926
+      },
+      "F": {
+       "gap": -2.174,
+       "full_water": 3.87,
+       "odds": 47.206
+      },
+      "G": {
+       "gap": -0.007,
+       "full_water": 0.86,
+       "odds": 49.373
+      },
+      "H": {
+       "gap": -1.447,
+       "full_water": 2.86,
+       "odds": 47.933
+      },
+      "I": {
+       "gap": -2.167,
+       "full_water": 3.86,
+       "odds": 47.213
+      }
+     }
+    },
+    {
+     "id": 13115,
+     "name": "三军1/鱼",
+     "a_odds": 1.9829,
+     "max_odds": 2,
+     "one_bet_min": 2,
+     "one_bet_max": 20000,
+     "one_item_max": 100000,
+     "handicaps": {
+      "A": {
+       "gap": 0,
+       "full_water": 0.85,
+       "odds": 1.9829
+      },
+      "B": {
+       "gap": -0.04,
+       "full_water": 2.85,
+       "odds": 1.9429
+      },
+      "C": {
+       "gap": -0.06,
+       "full_water": 3.85,
+       "odds": 1.9229
+      },
+      "D": {
+       "gap": -0.0004,
+       "full_water": 0.87,
+       "odds": 1.9825
+      },
+      "E": {
+       "gap": -0.0404,
+       "full_water": 2.87,
+       "odds": 1.9425
+      },
+      "F": {
+       "gap": -0.0604,
+       "full_water": 3.87,
+       "odds": 1.9225
+      },
+      "G": {
+       "gap": -0.0002,
+       "full_water": 0.86,
+       "odds": 1.9827
+      },
+      "H": {
+       "gap": -0.0402,
+       "full_water": 2.86,
+       "odds": 1.9427
+      },
+      "I": {
+       "gap": -0.0602,
+       "full_water": 3.86,
+       "odds": 1.9227
+      }
+     }
+    },
+    {
+     "id": 13116,
+     "name": "三军2/虾",
+     "a_odds": 1.9829,
+     "max_odds": 2,
+     "one_bet_min": 2,
+     "one_bet_max": 20000,
+     "one_item_max": 100000,
+     "handicaps": {
+      "A": {
+       "gap": 0,
+       "full_water": 0.85,
+       "odds": 1.9829
+      },
+      "B": {
+       "gap": -0.04,
+       "full_water": 2.85,
+       "odds": 1.9429
+      },
+      "C": {
+       "gap": -0.06,
+       "full_water": 3.85,
+       "odds": 1.9229
+      },
+      "D": {
+       "gap": -0.0004,
+       "full_water": 0.87,
+       "odds": 1.9825
+      },
+      "E": {
+       "gap": -0.0404,
+       "full_water": 2.87,
+       "odds": 1.9425
+      },
+      "F": {
+       "gap": -0.0604,
+       "full_water": 3.87,
+       "odds": 1.9225
+      },
+      "G": {
+       "gap": -0.0002,
+       "full_water": 0.86,
+       "odds": 1.9827
+      },
+      "H": {
+       "gap": -0.0402,
+       "full_water": 2.86,
+       "odds": 1.9427
+      },
+      "I": {
+       "gap": -0.0602,
+       "full_water": 3.86,
+       "odds": 1.9227
+      }
+     }
+    },
+    {
+     "id": 13117,
+     "name": "三军3/葫芦",
+     "a_odds": 1.9829,
+     "max_odds": 2,
+     "one_bet_min": 2,
+     "one_bet_max": 20000,
+     "one_item_max": 100000,
+     "handicaps": {
+      "A": {
+       "gap": 0,
+       "full_water": 0.85,
+       "odds": 1.9829
+      },
+      "B": {
+       "gap": -0.04,
+       "full_water": 2.85,
+       "odds": 1.9429
+      },
+      "C": {
+       "gap": -0.06,
+       "full_water": 3.85,
+       "odds": 1.9229
+      },
+      "D": {
+       "gap": -0.0004,
+       "full_water": 0.87,
+       "odds": 1.9825
+      },
+      "E": {
+       "gap": -0.0404,
+       "full_water": 2.87,
+       "odds": 1.9425
+      },
+      "F": {
+       "gap": -0.0604,
+       "full_water": 3.87,
+       "odds": 1.9225
+      },
+      "G": {
+       "gap": -0.0002,
+       "full_water": 0.86,
+       "odds": 1.9827
+      },
+      "H": {
+       "gap": -0.0402,
+       "full_water": 2.86,
+       "odds": 1.9427
+      },
+      "I": {
+       "gap": -0.0602,
+       "full_water": 3.86,
+       "odds": 1.9227
+      }
+     }
+    },
+    {
+     "id": 13118,
+     "name": "三军4/金钱",
+     "a_odds": 1.9829,
+     "max_odds": 2,
+     "one_bet_min": 2,
+     "one_bet_max": 20000,
+     "one_item_max": 100000,
+     "handicaps": {
+      "A": {
+       "gap": 0,
+       "full_water": 0.85,
+       "odds": 1.9829
+      },
+      "B": {
+       "gap": -0.04,
+       "full_water": 2.85,
+       "odds": 1.9429
+      },
+      "C": {
+       "gap": -0.06,
+       "full_water": 3.85,
+       "odds": 1.9229
+      },
+      "D": {
+       "gap": -0.0004,
+       "full_water": 0.87,
+       "odds": 1.9825
+      },
+      "E": {
+       "gap": -0.0404,
+       "full_water": 2.87,
+       "odds": 1.9425
+      },
+      "F": {
+       "gap": -0.0604,
+       "full_water": 3.87,
+       "odds": 1.9225
+      },
+      "G": {
+       "gap": -0.0002,
+       "full_water": 0.86,
+       "odds": 1.9827
+      },
+      "H": {
+       "gap": -0.0402,
+       "full_water": 2.86,
+       "odds": 1.9427
+      },
+      "I": {
+       "gap": -0.0602,
+       "full_water": 3.86,
+       "odds": 1.9227
+      }
+     }
+    },
+    {
+     "id": 13119,
+     "name": "三军5/蟹",
+     "a_odds": 1.9829,
+     "max_odds": 2,
+     "one_bet_min": 2,
+     "one_bet_max": 20000,
+     "one_item_max": 100000,
+     "handicaps": {
+      "A": {
+       "gap": 0,
+       "full_water": 0.85,
+       "odds": 1.9829
+      },
+      "B": {
+       "gap": -0.04,
+       "full_water": 2.85,
+       "odds": 1.9429
+      },
+      "C": {
+       "gap": -0.06,
+       "full_water": 3.85,
+       "odds": 1.9229
+      },
+      "D": {
+       "gap": -0.0004,
+       "full_water": 0.87,
+       "odds": 1.9825
+      },
+      "E": {
+       "gap": -0.0404,
+       "full_water": 2.87,
+       "odds": 1.9425
+      },
+      "F": {
+       "gap": -0.0604,
+       "full_water": 3.87,
+       "odds": 1.9225
+      },
+      "G": {
+       "gap": -0.0002,
+       "full_water": 0.86,
+       "odds": 1.9827
+      },
+      "H": {
+       "gap": -0.0402,
+       "full_water": 2.86,
+       "odds": 1.9427
+      },
+      "I": {
+       "gap": -0.0602,
+       "full_water": 3.86,
+       "odds": 1.9227
+      }
+     }
+    },
+    {
+     "id": 13120,
+     "name": "三军6/鸡",
+     "a_odds": 1.9829,
+     "max_odds": 2,
+     "one_bet_min": 2,
+     "one_bet_max": 20000,
+     "one_item_max": 100000,
+     "handicaps": {
+      "A": {
+       "gap": 0,
+       "full_water": 0.85,
+       "odds": 1.9829
+      },
+      "B": {
+       "gap": -0.04,
+       "full_water": 2.85,
+       "odds": 1.9429
+      },
+      "C": {
+       "gap": -0.06,
+       "full_water": 3.85,
+       "odds": 1.9229
+      },
+      "D": {
+       "gap": -0.0004,
+       "full_water": 0.87,
+       "odds": 1.9825
+      },
+      "E": {
+       "gap": -0.0404,
+       "full_water": 2.87,
+       "odds": 1.9425
+      },
+      "F": {
+       "gap": -0.0604,
+       "full_water": 3.87,
+       "odds": 1.9225
+      },
+      "G": {
+       "gap": -0.0002,
+       "full_water": 0.86,
+       "odds": 1.9827
+      },
+      "H": {
+       "gap": -0.0402,
+       "full_water": 2.86,
+       "odds": 1.9427
+      },
+      "I": {
+       "gap": -0.0602,
+       "full_water": 3.86,
+       "odds": 1.9227
+      }
+     }
+    },
+    {
+     "id": 13123,
+     "name": "长牌",
+     "a_odds": 5.639,
+     "max_odds": 6,
+     "one_bet_min": 2,
+     "one_bet_max": 5000,
+     "one_item_max": 30000,
+     "handicaps": {
+      "A": {
+       "gap": 0,
+       "full_water": 0.85,
+       "odds": 5.639
+      },
+      "B": {
+       "gap": -0.12,
+       "full_water": 2.85,
+       "odds": 5.519
+      },
+      "C": {
+       "gap": -0.18,
+       "full_water": 3.85,
+       "odds": 5.459
+      },
+      "D": {
+       "gap": -0.001,
+       "full_water": 0.87,
+       "odds": 5.638
+      },
+      "E": {
+       "gap": -0.121,
+       "full_water": 2.87,
+       "odds": 5.518
+      },
+      "F": {
+       "gap": -0.181,
+       "full_water": 3.87,
+       "odds": 5.458
+      },
+      "G": {
+       "gap": -0.001,
+       "full_water": 0.86,
+       "odds": 5.638
+      },
+      "H": {
+       "gap": -0.121,
+       "full_water": 2.86,
+       "odds": 5.518
+      },
+      "I": {
+       "gap": -0.181,
+       "full_water": 3.86,
+       "odds": 5.458
+      }
+     }
+    },
+    {
+     "id": 13124,
+     "name": "短牌",
+     "a_odds": 9.38,
+     "max_odds": 13,
+     "one_bet_min": 2,
+     "one_bet_max": 5000,
+     "one_item_max": 30000,
+     "handicaps": {
+      "A": {
+       "gap": 0,
+       "full_water": 0.85,
+       "odds": 9.38
+      },
+      "B": {
+       "gap": -0.26,
+       "full_water": 2.85,
+       "odds": 9.12
+      },
+      "C": {
+       "gap": -0.39,
+       "full_water": 3.85,
+       "odds": 8.99
+      },
+      "D": {
+       "gap": -0.003,
+       "full_water": 0.87,
+       "odds": 9.377
+      },
+      "E": {
+       "gap": -0.263,
+       "full_water": 2.87,
+       "odds": 9.117
+      },
+      "F": {
+       "gap": -0.393,
+       "full_water": 3.87,
+       "odds": 8.987
+      },
+      "G": {
+       "gap": -0.001,
+       "full_water": 0.86,
+       "odds": 9.379
+      },
+      "H": {
+       "gap": -0.261,
+       "full_water": 2.86,
+       "odds": 9.119
+      },
+      "I": {
+       "gap": -0.391,
+       "full_water": 3.86,
+       "odds": 8.989
+      }
+     }
+    },
+    {
+     "id": 13125,
+     "name": "总和大",
+     "a_odds": 1.9829,
+     "max_odds": 2,
+     "one_bet_min": 2,
+     "one_bet_max": 50000,
+     "one_item_max": 100000,
+     "handicaps": {
+      "A": {
+       "gap": 0,
+       "full_water": 0.85,
+       "odds": 1.9829
+      },
+      "B": {
+       "gap": -0.04,
+       "full_water": 2.85,
+       "odds": 1.9429
+      },
+      "C": {
+       "gap": -0.06,
+       "full_water": 3.85,
+       "odds": 1.9229
+      },
+      "D": {
+       "gap": -0.0004,
+       "full_water": 0.87,
+       "odds": 1.9825
+      },
+      "E": {
+       "gap": -0.0404,
+       "full_water": 2.87,
+       "odds": 1.9425
+      },
+      "F": {
+       "gap": -0.0604,
+       "full_water": 3.87,
+       "odds": 1.9225
+      },
+      "G": {
+       "gap": -0.0002,
+       "full_water": 0.86,
+       "odds": 1.9827
+      },
+      "H": {
+       "gap": -0.0402,
+       "full_water": 2.86,
+       "odds": 1.9427
+      },
+      "I": {
+       "gap": -0.0602,
+       "full_water": 3.86,
+       "odds": 1.9227
+      }
+     }
+    },
+    {
+     "id": 13126,
+     "name": "总和小",
+     "a_odds": 1.9829,
+     "max_odds": 2,
+     "one_bet_min": 2,
+     "one_bet_max": 50000,
+     "one_item_max": 100000,
+     "handicaps": {
+      "A": {
+       "gap": 0,
+       "full_water": 0.85,
+       "odds": 1.9829
+      },
+      "B": {
+       "gap": -0.04,
+       "full_water": 2.85,
+       "odds": 1.9429
+      },
+      "C": {
+       "gap": -0.06,
+       "full_water": 3.85,
+       "odds": 1.9229
+      },
+      "D": {
+       "gap": -0.0004,
+       "full_water": 0.87,
+       "odds": 1.9825
+      },
+      "E": {
+       "gap": -0.0404,
+       "full_water": 2.87,
+       "odds": 1.9425
+      },
+      "F": {
+       "gap": -0.0604,
+       "full_water": 3.87,
+       "odds": 1.9225
+      },
+      "G": {
+       "gap": -0.0002,
+       "full_water": 0.86,
+       "odds": 1.9827
+      },
+      "H": {
+       "gap": -0.0402,
+       "full_water": 2.86,
+       "odds": 1.9427
+      },
+      "I": {
+       "gap": -0.0602,
+       "full_water": 3.86,
+       "odds": 1.9227
+      }
+     }
+    },
+    {
+     "id": 13127,
+     "name": "总和单",
+     "a_odds": 1.9829,
+     "max_odds": 2,
+     "one_bet_min": 2,
+     "one_bet_max": 50000,
+     "one_item_max": 100000,
+     "handicaps": {
+      "A": {
+       "gap": 0,
+       "full_water": 0.85,
+       "odds": 1.9829
+      },
+      "B": {
+       "gap": -0.04,
+       "full_water": 2.85,
+       "odds": 1.9429
+      },
+      "C": {
+       "gap": -0.06,
+       "full_water": 3.85,
+       "odds": 1.9229
+      },
+      "D": {
+       "gap": -0.0004,
+       "full_water": 0.87,
+       "odds": 1.9825
+      },
+      "E": {
+       "gap": -0.0404,
+       "full_water": 2.87,
+       "odds": 1.9425
+      },
+      "F": {
+       "gap": -0.0604,
+       "full_water": 3.87,
+       "odds": 1.9225
+      },
+      "G": {
+       "gap": -0.0002,
+       "full_water": 0.86,
+       "odds": 1.9827
+      },
+      "H": {
+       "gap": -0.0402,
+       "full_water": 2.86,
+       "odds": 1.9427
+      },
+      "I": {
+       "gap": -0.0602,
+       "full_water": 3.86,
+       "odds": 1.9227
+      }
+     }
+    },
+    {
+     "id": 13128,
+     "name": "总和双",
+     "a_odds": 1.9829,
+     "max_odds": 2,
+     "one_bet_min": 2,
+     "one_bet_max": 50000,
+     "one_item_max": 100000,
+     "handicaps": {
+      "A": {
+       "gap": 0,
+       "full_water": 0.85,
+       "odds": 1.9829
+      },
+      "B": {
+       "gap": -0.04,
+       "full_water": 2.85,
+       "odds": 1.9429
+      },
+      "C": {
+       "gap": -0.06,
+       "full_water": 3.85,
+       "odds": 1.9229
+      },
+      "D": {
+       "gap": -0.0004,
+       "full_water": 0.87,
+       "odds": 1.9825
+      },
+      "E": {
+       "gap": -0.0404,
+       "full_water": 2.87,
+       "odds": 1.9425
+      },
+      "F": {
+       "gap": -0.0604,
+       "full_water": 3.87,
+       "odds": 1.9225
+      },
+      "G": {
+       "gap": -0.0002,
+       "full_water": 0.86,
+       "odds": 1.9827
+      },
+      "H": {
+       "gap": -0.0402,
+       "full_water": 2.86,
+       "odds": 1.9427
+      },
+      "I": {
+       "gap": -0.0602,
+       "full_water": 3.86,
+       "odds": 1.9227
+      }
+     }
+    },
+    {
+     "id": 13129,
+     "name": "全骰",
+     "a_odds": 26.69,
+     "max_odds": 35,
+     "one_bet_min": 2,
+     "one_bet_max": 500,
+     "one_item_max": 5000,
+     "handicaps": {
+      "A": {
+       "gap": 0,
+       "full_water": 0.85,
+       "odds": 26.69
+      },
+      "B": {
+       "gap": -0.7,
+       "full_water": 2.85,
+       "odds": 25.99
+      },
+      "C": {
+       "gap": -1.05,
+       "full_water": 3.85,
+       "odds": 25.64
+      },
+      "D": {
+       "gap": -0.007,
+       "full_water": 0.87,
+       "odds": 26.683
+      },
+      "E": {
+       "gap": -0.707,
+       "full_water": 2.87,
+       "odds": 25.983
+      },
+      "F": {
+       "gap": -1.057,
+       "full_water": 3.87,
+       "odds": 25.633
+      },
+      "G": {
+       "gap": -0.003,
+       "full_water": 0.86,
+       "odds": 26.687
+      },
+      "H": {
+       "gap": -0.704,
+       "full_water": 2.86,
+       "odds": 25.986
+      },
+      "I": {
+       "gap": -1.054,
+       "full_water": 3.86,
+       "odds": 25.636
+      }
+     }
+    },
+    {
+     "id": 13130,
+     "name": "围骰",
+     "a_odds": 153.3,
+     "max_odds": 200,
+     "one_bet_min": 2,
+     "one_bet_max": 500,
+     "one_item_max": 5000,
+     "handicaps": {
+      "A": {
+       "gap": 0,
+       "full_water": 0.85,
+       "odds": 153.3
+      },
+      "B": {
+       "gap": -4,
+       "full_water": 2.85,
+       "odds": 149.3
+      },
+      "C": {
+       "gap": -6,
+       "full_water": 3.85,
+       "odds": 147.3
+      },
+      "D": {
+       "gap": -0.04,
+       "full_water": 0.87,
+       "odds": 153.26
+      },
+      "E": {
+       "gap": -4.04,
+       "full_water": 2.87,
+       "odds": 149.26
+      },
+      "F": {
+       "gap": -6.04,
+       "full_water": 3.87,
+       "odds": 147.26
+      },
+      "G": {
+       "gap": -0.02,
+       "full_water": 0.86,
+       "odds": 153.28
+      },
+      "H": {
+       "gap": -4.02,
+       "full_water": 2.86,
+       "odds": 149.28
+      },
+      "I": {
+       "gap": -6.02,
+       "full_water": 3.86,
+       "odds": 147.28
+      }
+     }
+    }
+   ],
+   "bet_markets": [
+    {
+     "id": 13001,
+     "name": "点数",
+     "items": [
+      {
+       "bet_no": 1300104,
+       "a_odds": 49.38,
+       "setting_group": 13101
+      },
+      {
+       "bet_no": 1300105,
+       "a_odds": 27.68,
+       "setting_group": 13102
+      },
+      {
+       "bet_no": 1300106,
+       "a_odds": 16.81,
+       "setting_group": 13103
+      },
+      {
+       "bet_no": 1300107,
+       "a_odds": 11.87,
+       "setting_group": 13104
+      },
+      {
+       "bet_no": 1300108,
+       "a_odds": 8.91,
+       "setting_group": 13105
+      },
+      {
+       "bet_no": 1300109,
+       "a_odds": 6.92,
+       "setting_group": 13106
+      },
+      {
+       "bet_no": 1300110,
+       "a_odds": 6.72,
+       "setting_group": 13107
+      },
+      {
+       "bet_no": 1300111,
+       "a_odds": 6.72,
+       "setting_group": 13108
+      },
+      {
+       "bet_no": 1300112,
+       "a_odds": 6.92,
+       "setting_group": 13109
+      },
+      {
+       "bet_no": 1300113,
+       "a_odds": 8.91,
+       "setting_group": 13110
+      },
+      {
+       "bet_no": 1300114,
+       "a_odds": 11.87,
+       "setting_group": 13111
+      },
+      {
+       "bet_no": 1300115,
+       "a_odds": 16.81,
+       "setting_group": 13112
+      },
+      {
+       "bet_no": 1300116,
+       "a_odds": 27.68,
+       "setting_group": 13113
+      },
+      {
+       "bet_no": 1300117,
+       "a_odds": 49.38,
+       "setting_group": 13114
+      }
+     ]
+    },
+    {
+     "id": 13002,
+     "name": "大小",
+     "items": [
+      {
+       "bet_no": 1300201,
+       "a_odds": 1.9829,
+       "setting_group": 13125
+      },
+      {
+       "bet_no": 1300202,
+       "a_odds": 1.9829,
+       "setting_group": 13126
+      }
+     ]
+    },
+    {
+     "id": 13003,
+     "name": "单双",
+     "items": [
+      {
+       "bet_no": 1300301,
+       "a_odds": 1.9829,
+       "setting_group": 13127
+      },
+      {
+       "bet_no": 1300302,
+       "a_odds": 1.9829,
+       "setting_group": 13128
+      }
+     ]
+    },
+    {
+     "id": 13010,
+     "name": "全骰",
+     "items": [
+      {
+       "bet_no": 1301000,
+       "a_odds": 26.69,
+       "setting_group": 13129
+      }
+     ]
+    },
+    {
+     "id": 13011,
+     "name": "围骰",
+     "items": [
+      {
+       "bet_no": 1301111,
+       "a_odds": 153.3,
+       "setting_group": 13130
+      },
+      {
+       "bet_no": 1301222,
+       "a_odds": 153.3,
+       "setting_group": 13130
+      },
+      {
+       "bet_no": 1301333,
+       "a_odds": 153.3,
+       "setting_group": 13130
+      },
+      {
+       "bet_no": 1301444,
+       "a_odds": 153.3,
+       "setting_group": 13130
+      },
+      {
+       "bet_no": 1301555,
+       "a_odds": 153.3,
+       "setting_group": 13130
+      },
+      {
+       "bet_no": 1301666,
+       "a_odds": 153.3,
+       "setting_group": 13130
+      }
+     ]
+    },
+    {
+     "id": 13021,
+     "name": "三军/鱼虾蟹",
+     "items": [
+      {
+       "bet_no": 1302100,
+       "a_odds": 1.9829,
+       "setting_group": 13115
+      },
+      {
+       "bet_no": 1302200,
+       "a_odds": 1.9829,
+       "setting_group": 13116
+      },
+      {
+       "bet_no": 1302300,
+       "a_odds": 1.9829,
+       "setting_group": 13117
+      },
+      {
+       "bet_no": 1302400,
+       "a_odds": 1.9829,
+       "setting_group": 13118
+      },
+      {
+       "bet_no": 1302500,
+       "a_odds": 1.9829,
+       "setting_group": 13119
+      },
+      {
+       "bet_no": 1302600,
+       "a_odds": 1.9829,
+       "setting_group": 13120
+      }
+     ]
+    },
+    {
+     "id": 13030,
+     "name": "长牌",
+     "items": [
+      {
+       "bet_no": 1303012,
+       "a_odds": 5.639,
+       "setting_group": 13123
+      },
+      {
+       "bet_no": 1303013,
+       "a_odds": 5.639,
+       "setting_group": 13123
+      },
+      {
+       "bet_no": 1303014,
+       "a_odds": 5.639,
+       "setting_group": 13123
+      },
+      {
+       "bet_no": 1303015,
+       "a_odds": 5.639,
+       "setting_group": 13123
+      },
+      {
+       "bet_no": 1303016,
+       "a_odds": 5.639,
+       "setting_group": 13123
+      },
+      {
+       "bet_no": 1303023,
+       "a_odds": 5.639,
+       "setting_group": 13123
+      },
+      {
+       "bet_no": 1303024,
+       "a_odds": 5.639,
+       "setting_group": 13123
+      },
+      {
+       "bet_no": 1303025,
+       "a_odds": 5.639,
+       "setting_group": 13123
+      },
+      {
+       "bet_no": 1303026,
+       "a_odds": 5.639,
+       "setting_group": 13123
+      },
+      {
+       "bet_no": 1303034,
+       "a_odds": 5.639,
+       "setting_group": 13123
+      },
+      {
+       "bet_no": 1303035,
+       "a_odds": 5.639,
+       "setting_group": 13123
+      },
+      {
+       "bet_no": 1303036,
+       "a_odds": 5.639,
+       "setting_group": 13123
+      },
+      {
+       "bet_no": 1303045,
+       "a_odds": 5.639,
+       "setting_group": 13123
+      },
+      {
+       "bet_no": 1303046,
+       "a_odds": 5.639,
+       "setting_group": 13123
+      },
+      {
+       "bet_no": 1303056,
+       "a_odds": 5.639,
+       "setting_group": 13123
+      }
+     ]
+    },
+    {
+     "id": 13037,
+     "name": "短牌",
+     "items": [
+      {
+       "bet_no": 1303711,
+       "a_odds": 9.38,
+       "setting_group": 13124
+      },
+      {
+       "bet_no": 1303722,
+       "a_odds": 9.38,
+       "setting_group": 13124
+      },
+      {
+       "bet_no": 1303733,
+       "a_odds": 9.38,
+       "setting_group": 13124
+      },
+      {
+       "bet_no": 1303744,
+       "a_odds": 9.38,
+       "setting_group": 13124
+      },
+      {
+       "bet_no": 1303755,
+       "a_odds": 9.38,
+       "setting_group": 13124
+      },
+      {
+       "bet_no": 1303766,
+       "a_odds": 9.38,
+       "setting_group": 13124
+      }
+     ]
+    }
+   ],
+   "unresolved": [],
+   "counts": {
+    "setting_groups": 28,
+    "bet_markets": 8,
+    "bet_items": 52
+   }
+  }
+ }
+}

@@ -1,6 +1,6 @@
 # W1 数据模型评审稿（M1 第一步 · 2026-12-10）
 
-> 依据：[`../business-model.md`](../business-model.md)。状态：**评审稿，未写代码**。
+> 依据：[`../business-model.md`](../business-model.md)、[`settlement-spec.md`](settlement-spec.md)、[`game-catalog.md`](game-catalog.md)。状态：**评审稿，未写代码**。
 > 目标：数据库能完整表达大信的账户、占成、盘口赔率退水、限额、注单分层快照；九游戏真实设置能原样导入、原样读出。
 
 ## 一、两套玩法编号（关键）
@@ -11,7 +11,7 @@
 | **设置玩法组**（水位、退水、限额、跳水） | 设置 MarketTypeId | 21001 冠亚,3~10单码、21002 1~10两面、21003 1~5龙虎、21004–21007 冠亚和大/小/单/双、21008–21012 冠亚和值分组 |
 
 2001 真实对照（由 A 盘赔率完全匹配推出）：名次号码 → 21001；名次大小/单双 → 21002；名次龙虎 → 21003；冠亚和大小/单双 → 21004–21007；冠亚和值 3,4,18,19 / 5,6,16,17 / 7,8,14,15 / 9,10,12,13 / 11 → 21008–21012。
-→ 需要表 `bet_item_setting_map`：游戏族 × BetNo → 设置玩法组。九游戏都要建（时时彩 11001–11009、快乐彩 41001–41019、快三 13101–13130）。
+→ 需要表 `bet_item_setting_map`：游戏族 × BetNo → 设置玩法组。**四族 635 个投注项的映射已从真实数据生成**，见 `game-catalog.md` / `data/game-catalog.json`（导入即可）。
 
 ## 二、表设计
 
@@ -42,7 +42,7 @@
 ### 2.3 盘口、赔率、退水、限额
 **odds_matrix**（游戏 × 设置玩法组 × 盘口）——总控层源头
 - a_odds（A 盘赔率，九盘相同字段）、gap（逐格存）、full_water（该盘满水退水）、max_odds（赔率上限，按玩法组）、backend_max_odds
-- 盘口赔率 = a_odds + gap；初始值导入 `settings-9games-20261210.json`
+- 盘口赔率 = a_odds + gap；初始值导入 `data/game-catalog.json`
 - 同族游戏可"快速套用"：写入时复制到同族各游戏
 
 **odds_adjust**（游戏 × BetNo × 期号可选）——人工/快速调赔产生的增量；保留调赔日志
@@ -65,7 +65,7 @@
 - 新增：handicap_id、setting_market_id、odds（成交）、member_water_rate、item_key（同期同项累计用）
 
 **bet_shares**（注单 × 层级 2–10 + 公司 1 + 总控 0）——下注时固化
-- member_id、level、hold_rate（该级实际占成，非累计）、water_rate（该级与上级结算用的线退水）、odds（该级拿到的赔率，用于赔率差）
+- member_id、level、hold_rate（该级实际占成，非累计）、upper_hold_sum（U_k）、water_rate（上级给该级的线退水 w_k）、odds（该级与上级结算的赔率，用于赔率差）；计算规则见 `settlement-spec.md` 1.4–1.5
 - 约束：各级 hold_rate 之和 = 100（含公司、总控）
 
 **bet_share_results**（注单 × 层级）——结算时写入
@@ -91,12 +91,12 @@
 | game_controls、draws、balance_logs | 保留 |
 
 ## 四、验收（W1 完成标准）
-1. 九游戏真实设置（水位 108/81/171/252 格、限额、封盘秒）导入后，按大信接口格式读出与原始抓包逐字段一致
+1. 验收细则见 [`acceptance.md`](acceptance.md) W1 节；九游戏真实设置（水位 108/81/171/252 格、限额、封盘秒）导入后，按大信接口格式读出与原始抓包逐字段一致
 2. 实时滚单 30 注的账户线（各级占成）用 account_hold_line + account_parent_hold 能还原出相同的各级 hold_rate
 3. 测试线（一级 → agent2 线 50 / 一级各游戏 20 → 会员 agent2 各游戏 50、C 盘、退水 3.0）能完整表达
 
 ## 五、仍待查（不阻塞建表，影响 W2/W3 逻辑）
-1. 调赔增量对盘口的作用范围
+1. 调赔增量对盘口的作用范围；以及 `settlement-spec.md` 第三节 Q1–Q7
 2. ~~佣金差逐级分配~~ → 已验证，见总纲第六节（bet_shares 需存每级 hold_rate、U_k、w_k）
 3. ~~占余归~~ → 测试线实测剩余 20% 归一级（一级实占 40%）；归公司的情况待另取样
 4. 拦截占成与 parent_hold 同时存在时的先后

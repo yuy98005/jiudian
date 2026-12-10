@@ -1,0 +1,38 @@
+# 文档索引（先读这份）
+
+> 规则：**业务规则只认 `business-model.md`；数据只认 `data/`；冲突时以这两处为准，其他文档跟着改。**
+> 状态：定稿 = 用户确认过；评审 = 写好待用户过目；草稿 = 还在补。
+
+## 阅读顺序
+| # | 文档 | 内容 | 状态 |
+|---|---|---|---|
+| 1 | [`business-model.md`](business-model.md) | 业务总纲：层级、账户、九游戏、盘口赔率退水、占成、结算公式、报表、风控、运营、用户决策、待确认 | 定稿（随取证更新） |
+| 2 | [`glossary.md`](glossary.md) | 术语表：页面叫法 / 接口字段 / 统一叫法 | 评审 |
+| 3 | [`decisions.md`](decisions.md) | 用户拍板记录 D01–D21 | 定稿（只追加） |
+| 4 | [`roadmap.md`](roadmap.md) | 现状、缺口、W1–W10、M1–M6 | 评审 |
+| 5 | [`design/game-catalog.md`](design/game-catalog.md) | 九游戏目录（脚本生成）：设置玩法组、下注玩法映射、九盘赔率/退水、限额、期号 | 定稿（数据来自真实站） |
+| 6 | [`design/settlement-spec.md`](design/settlement-spec.md) | 下注校验、实占计算、分账公式、余额、精度、重结算、待查 Q1–Q7 | 评审 |
+| 7 | [`design/w1-data-model.md`](design/w1-data-model.md) | 数据库表设计 | 评审 |
+| 8 | [`design/api-plan.md`](design/api-plan.md) | 240 个真实接口归属到工作分块（脚本生成） | 定稿（数据）/ 评审（归属） |
+| 9 | [`design/acceptance.md`](design/acceptance.md) | 验收标准与黄金数据 | 评审 |
+
+## 数据（`data/`，入 git，已脱敏）
+| 文件 | 生成方式 |
+|---|---|
+| `data/game-catalog.json` | `tools/build_game_catalog.py`（读本地真实证据） |
+| `data/api-endpoints.json` | api-contract + 真实抓包/前端补充 |
+| `data/golden/*.json` | 真实测试线、实时滚单、公司报表（脱敏） |
+
+原始真实证据在本地 `capture-evidence/`（含账号与真实数据，**不入 git**）。
+
+## 附录与历史
+- 证据附录（取证过程）：`daxin-map/admin-backend-rules-20261210.md`、`per-game-backend-settings.md`、`business-semantics-from-frontend.md`、`finance-model-evidence.md`、`period-parameter-matrix.md`
+- 前端验收：`daxin-map/frontend-click-acceptance.md`、`daxin-map/project-backlog.md`（UI/QA 细项）
+- 历史归档（不作状态依据）：`work-orders/`、`daxin-map/work-tickets*.md`、`tickets*/`、`audit-report*.md`、`master-gap-list.md`、`gap-register.md`、`alignment-checklist.md` 等
+- 操作手册：根目录 `AGENTS.md`；账号纪律：`.devin/skills/daxin-accounts/SKILL.md`
+
+## 维护规则
+1. 新的真实证据 → 先改 `business-model.md`（标来源），再改受影响的设计文档
+2. 数据类文档（目录、接口清单）只改生成脚本再重新生成，不手改
+3. 用户新拍板 → `decisions.md` 追加一行，并同步总纲第十一节
+4. 每次改完跑一遍一致性自查（关键数字、待查项是否在各文档一致）；改结算规则后跑 `python3 tools/check_spec_against_golden.py`（当前 162/162）

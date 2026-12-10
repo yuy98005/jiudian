@@ -1,0 +1,429 @@
+{
+ "desc": "真实测试线 2026-12-10：一级(L2,线90%) → 二级(L3,线50%,一级各游戏20%,剩余20%归一级) → 会员(M,C盘,退水3.0%,二级各游戏50%)；2001 第20261210413期 6注×2元。三个视角逐注结果 + 一级视角报表行。",
+ "bets": [
+  {
+   "bet_id": 3675442,
+   "game": 2001,
+   "period": "20261210413",
+   "bet_no": 201302,
+   "name": "冠军 双",
+   "handicap": "C",
+   "odds": 1.9227,
+   "stake": 2,
+   "member_water_rate": 0.03,
+   "result": "赢",
+   "member_result": 1.8454,
+   "member_water": 0.06,
+   "chain": [
+    {
+     "level": 3,
+     "who": "L3",
+     "hold": "50%",
+     "line_water": "3.865%",
+     "odds": 1.9227
+    },
+    {
+     "level": 2,
+     "who": "L2",
+     "hold": "40%",
+     "line_water": "3.865%",
+     "odds": 1.9227
+    },
+    {
+     "level": 1,
+     "who": "L1",
+     "hold": "5%",
+     "line_water": "3.865%",
+     "odds": 1.9227,
+     "note": "来自公司视角逐注明细"
+    }
+   ],
+   "views": {
+    "L3(二级)": {
+     "result": -0.9227,
+     "water": -0.02135
+    },
+    "L2(一级)": {
+     "result": -0.73816,
+     "water": -0.03092
+    },
+    "L1(公司)": {
+     "result": -0.092275,
+     "water": -0.003865
+    }
+   }
+  },
+  {
+   "bet_id": 3675441,
+   "game": 2001,
+   "period": "20261210413",
+   "bet_no": 201301,
+   "name": "冠军 单",
+   "handicap": "C",
+   "odds": 1.9227,
+   "stake": 2,
+   "member_water_rate": 0.03,
+   "result": "输",
+   "member_result": -2,
+   "member_water": 0.06,
+   "chain": [
+    {
+     "level": 3,
+     "who": "L3",
+     "hold": "50%",
+     "line_water": "3.865%",
+     "odds": 1.9227
+    },
+    {
+     "level": 2,
+     "who": "L2",
+     "hold": "40%",
+     "line_water": "3.865%",
+     "odds": 1.9227
+    },
+    {
+     "level": 1,
+     "who": "L1",
+     "hold": "5%",
+     "line_water": "3.865%",
+     "odds": 1.9227,
+     "note": "来自公司视角逐注明细"
+    }
+   ],
+   "views": {
+    "L3(二级)": {
+     "result": 1,
+     "water": -0.02135
+    },
+    "L2(一级)": {
+     "result": 0.8,
+     "water": -0.03092
+    },
+    "L1(公司)": {
+     "result": 0.100005,
+     "water": -0.003865
+    }
+   }
+  },
+  {
+   "bet_id": 3675440,
+   "game": 2001,
+   "period": "20261210413",
+   "bet_no": 201202,
+   "name": "冠军 小",
+   "handicap": "C",
+   "odds": 1.9227,
+   "stake": 2,
+   "member_water_rate": 0.03,
+   "result": "输",
+   "member_result": -2,
+   "member_water": 0.06,
+   "chain": [
+    {
+     "level": 3,
+     "who": "L3",
+     "hold": "50%",
+     "line_water": "3.865%",
+     "odds": 1.9227
+    },
+    {
+     "level": 2,
+     "who": "L2",
+     "hold": "40%",
+     "line_water": "3.865%",
+     "odds": 1.9227
+    },
+    {
+     "level": 1,
+     "who": "L1",
+     "hold": "5%",
+     "line_water": "3.865%",
+     "odds": 1.9227,
+     "note": "来自公司视角逐注明细"
+    }
+   ],
+   "views": {
+    "L3(二级)": {
+     "result": 1,
+     "water": -0.02135
+    },
+    "L2(一级)": {
+     "result": 0.8,
+     "water": -0.03092
+    },
+    "L1(公司)": {
+     "result": 0.100005,
+     "water": -0.003865
+    }
+   }
+  },
+  {
+   "bet_id": 3675439,
+   "game": 2001,
+   "period": "20261210413",
+   "bet_no": 201201,
+   "name": "冠军 大",
+   "handicap": "C",
+   "odds": 1.9227,
+   "stake": 2,
+   "member_water_rate": 0.03,
+   "result": "赢",
+   "member_result": 1.8454,
+   "member_water": 0.06,
+   "chain": [
+    {
+     "level": 3,
+     "who": "L3",
+     "hold": "50%",
+     "line_water": "3.865%",
+     "odds": 1.9227
+    },
+    {
+     "level": 2,
+     "who": "L2",
+     "hold": "40%",
+     "line_water": "3.865%",
+     "odds": 1.9227
+    },
+    {
+     "level": 1,
+     "who": "L1",
+     "hold": "5%",
+     "line_water": "3.865%",
+     "odds": 1.9227,
+     "note": "来自公司视角逐注明细"
+    }
+   ],
+   "views": {
+    "L3(二级)": {
+     "result": -0.9227,
+     "water": -0.02135
+    },
+    "L2(一级)": {
+     "result": -0.73816,
+     "water": -0.03092
+    },
+    "L1(公司)": {
+     "result": -0.092275,
+     "water": -0.003865
+    }
+   }
+  },
+  {
+   "bet_id": 3675438,
+   "game": 2001,
+   "period": "20261210413",
+   "bet_no": 201107,
+   "name": "冠军 7",
+   "handicap": "C",
+   "odds": 9.6135,
+   "stake": 2,
+   "member_water_rate": 0.03,
+   "result": "输",
+   "member_result": -2,
+   "member_water": 0.06,
+   "chain": [
+    {
+     "level": 3,
+     "who": "L3",
+     "hold": "50%",
+     "line_water": "3.865%",
+     "odds": 9.6135
+    },
+    {
+     "level": 2,
+     "who": "L2",
+     "hold": "40%",
+     "line_water": "3.865%",
+     "odds": 9.6135
+    },
+    {
+     "level": 1,
+     "who": "L1",
+     "hold": "5%",
+     "line_water": "3.865%",
+     "odds": 9.6135,
+     "note": "来自公司视角逐注明细"
+    }
+   ],
+   "views": {
+    "L3(二级)": {
+     "result": 1,
+     "water": -0.02135
+    },
+    "L2(一级)": {
+     "result": 0.8,
+     "water": -0.03092
+    },
+    "L1(公司)": {
+     "result": 0.100005,
+     "water": -0.003865
+    }
+   }
+  },
+  {
+   "bet_id": 3675437,
+   "game": 2001,
+   "period": "20261210413",
+   "bet_no": 200201,
+   "name": "冠亚和 大",
+   "handicap": "C",
+   "odds": 2.1307,
+   "stake": 2,
+   "member_water_rate": 0.03,
+   "result": "赢",
+   "member_result": 2.2614,
+   "member_water": 0.06,
+   "chain": [
+    {
+     "level": 3,
+     "who": "L3",
+     "hold": "50%",
+     "line_water": "3.865%",
+     "odds": 2.1307
+    },
+    {
+     "level": 2,
+     "who": "L2",
+     "hold": "40%",
+     "line_water": "3.865%",
+     "odds": 2.1307
+    },
+    {
+     "level": 1,
+     "who": "L1",
+     "hold": "5%",
+     "line_water": "3.865%",
+     "odds": 2.1307,
+     "note": "来自公司视角逐注明细"
+    }
+   ],
+   "views": {
+    "L3(二级)": {
+     "result": -1.1307,
+     "water": -0.02135
+    },
+    "L2(一级)": {
+     "result": -0.90456,
+     "water": -0.03092
+    },
+    "L1(公司)": {
+     "result": -0.113075,
+     "water": -0.003865
+    }
+   }
+  }
+ ],
+ "report_rows": {
+  "一级看二级线": {
+   "TradingBackendId": 0,
+   "BackendId": 0,
+   "CompanyId": 0,
+   "ParentLevel": 2,
+   "ChildLevel": 3,
+   "ChildType": 1,
+   "BetCount": 6,
+   "BetMoney": 12,
+   "MemberBetMoney": 12,
+   "MemberResultMoney": -0.0478,
+   "MemberWaterMoney": 0.36,
+   "MemberProfitMoney": 0.3122,
+   "ChildHoldMoney": 0,
+   "ChildHoldMoneyTurnOver": 6,
+   "ChildHoldMoneyTurnOverRate": 1,
+   "ChildProfitMoney": 0,
+   "ChildProfitMoneyTurnOver": 0.208,
+   "ChildOddsDiffMoney": 0,
+   "EarnOddsDiffMoney": 0,
+   "ParentHoldMoney": 4.8,
+   "ParentHoldMoneyRate": 0.4,
+   "ParentDiffWaterMoney": 0,
+   "ParentProfitMoney": -0.1664,
+   "ParentTotalProfitMoney": -0.1664,
+   "ParentHoldMoneyTurnOver": 1.2,
+   "ParentProfitMoneyTurnOver": -0.0416,
+   "ParentOddsDiffMoney": 0,
+   "BackendHoldMoney": 0,
+   "BackendProfitMoney": 0,
+   "BackendOddsDiffMoney": 0,
+   "ActualHoldRateProfitMoney": 0,
+   "ActualHoldRateHoldRate": 0,
+   "ActualHoldRateHoldMoney": 0,
+   "ParentProfitMoneyFix": -0.1664,
+   "ParentProfitMoneyRate": 0,
+   "TradingBackendAward": 0,
+   "TradingBackendWaterMoney": 0,
+   "TradingBackendTotalProfitMoney": 0,
+   "SelfSellAward": 0,
+   "SelfSellEarnWater": 0,
+   "SelfOddsDiffMoneyReturn": 0,
+   "TradingBackendPayRate": 0,
+   "TradingBackendProfitMoneyTurnOver": 0,
+   "TradingBackendOddsDiffMoney": 0,
+   "ParentSellRewardMoney": 0,
+   "ParentSellWaterMoney": 0,
+   "TotalResult": -0.1664,
+   "ChildExtraWaterMoney": 0,
+   "ChildSalaryMoney": 0,
+   "ChildCostMoney": 0,
+   "ParentCrossHoldRate": 0,
+   "ParentCrossHoldMoney": 0,
+   "ParentCrossHoldProfit": 0
+  },
+  "二级看会员": {
+   "TradingBackendId": 0,
+   "BackendId": 0,
+   "CompanyId": 0,
+   "ParentLevel": 3,
+   "ChildLevel": 11,
+   "ChildType": 6,
+   "BetCount": 6,
+   "BetMoney": 12,
+   "MemberBetMoney": 12,
+   "MemberResultMoney": -0.0478,
+   "MemberWaterMoney": 0.36,
+   "MemberProfitMoney": 0.3122,
+   "ChildHoldMoney": 0,
+   "ChildHoldMoneyTurnOver": 12,
+   "ChildHoldMoneyTurnOverRate": 1,
+   "ChildProfitMoney": 0,
+   "ChildProfitMoneyTurnOver": 0.3122,
+   "ChildOddsDiffMoney": 0,
+   "EarnOddsDiffMoney": 0,
+   "ParentHoldMoney": 6,
+   "ParentHoldMoneyRate": 0.5,
+   "ParentDiffWaterMoney": 0.0519,
+   "ParentProfitMoney": -0.1042,
+   "ParentTotalProfitMoney": -0.1042,
+   "ParentHoldMoneyTurnOver": 6,
+   "ParentProfitMoneyTurnOver": -0.208,
+   "ParentOddsDiffMoney": 0,
+   "BackendHoldMoney": 0,
+   "BackendProfitMoney": 0,
+   "BackendOddsDiffMoney": 0,
+   "ActualHoldRateProfitMoney": 0,
+   "ActualHoldRateHoldRate": 0,
+   "ActualHoldRateHoldMoney": 0,
+   "ParentProfitMoneyFix": -0.1042,
+   "ParentProfitMoneyRate": 0,
+   "TradingBackendAward": 0,
+   "TradingBackendWaterMoney": 0,
+   "TradingBackendTotalProfitMoney": 0,
+   "SelfSellAward": 0,
+   "SelfSellEarnWater": 0,
+   "SelfOddsDiffMoneyReturn": 0,
+   "TradingBackendPayRate": 0,
+   "TradingBackendProfitMoneyTurnOver": 0,
+   "TradingBackendOddsDiffMoney": 0,
+   "ParentSellRewardMoney": 0,
+   "ParentSellWaterMoney": 0,
+   "TotalResult": -0.1042,
+   "ChildExtraWaterMoney": 0,
+   "ChildSalaryMoney": 0,
+   "ChildCostMoney": 0,
+   "ParentCrossHoldRate": 0,
+   "ParentCrossHoldMoney": 0,
+   "ParentCrossHoldProfit": 0
+  }
+ }
+}

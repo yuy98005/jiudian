@@ -42,14 +42,15 @@
 |---|---|
 | 会员 PC/H5、代理 PC | 本地仿真九游戏下注 9/9 通过（PC+H5）、布局/取消分支/资源验收通过；真实站仅 2001 直接下注、2002 方式投有证据 |
 | 管理端 | 有 12 模块真实契约和仿真实现；Go 仅有账户树只读接口，其余模块接线未做 |
-| 接口契约 | 有骨架和证据索引；按当前路由更新字段契约、非空样本和写操作副作用 |
+| 接口契约 | 三端 240 个真实接口已归属到工作分块（`docs/design/api-plan.md`）；Go 已实现 1 个 |
 | Go 后端 | 认证/官方开奖(强制official+历史补取)/下注/会员层结算/停押联动已上线；**代理链资金（占成/赔率差）未算、会员读写未统一、调赔未联动**——见 `AGENTS.md` 第五节 |
 | 回归 | Python `95/95` 为 sim 测试；Go 非数据库测试通过 + 3 个 PG 集成测试文件存在但非常规跑 |
 
 ## 六、现在该做什么（执行入口）
 
+0. **[文档索引](docs/README.md)**：全部文档的阅读顺序、状态、维护规则。
 1. 先读 **[业务总纲](docs/business-model.md)**：全部业务规则的唯一事实源。
-2. 再读 **[项目规划](docs/roadmap.md)**：现状、缺口、工作分块、里程碑、开工前待确认项。当前状态：**规划中，未开工**。
+2. 再读 **[项目规划](docs/roadmap.md)**：现状、缺口、工作分块、里程碑。当前状态：**文档阶段，未写代码**（D21）。
 3. 前端逐控件验收仍按 [点击验收清单](docs/daxin-map/frontend-click-acceptance.md)；UI/QA 类细项在 [总待办](docs/daxin-map/project-backlog.md)。
 
 ## 七、文档地图
@@ -65,7 +66,7 @@
 | `docs/daxin-map/project-backlog.md` | UI / QA 细项待办 |
 | `docs/daxin-map/frontend-click-acceptance.md` | 三端逐控件点击验收映射 |
 | `docs/daxin-map/backend-blueprint.md` | Go 技术栈与工程结构（业务规则以总纲为准） |
-| `docs/daxin-map/api-contract.{json,md}` | 接口契约骨架 |
+| `docs/daxin-map/api-contract.{json,md}` | 接口契约骨架（完整清单见 `docs/data/api-endpoints.json`） |
 
 ### 业务证据附录（取证过程，冲突处以总纲为准）
 `admin-backend-rules-20261210.md`（管理端浏览结论）、`per-game-backend-settings.md`（九游戏设置对照）、`business-semantics-from-frontend.md`（模板语义）、`finance-model-evidence.md`（报表字段推导）、`period-parameter-matrix.md`（期号参数）；原始真实数据在本地 `capture-evidence/`（不入 git）。

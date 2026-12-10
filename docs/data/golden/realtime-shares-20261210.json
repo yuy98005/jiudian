@@ -1,0 +1,236 @@
+{
+ "desc": "实时滚单真实样本（2026-12-10，管理端只读，账号已替换为 X1..X19）：每注各级实际占成合计恒为 90（一级线），其上公司 5%、总控 5%。已去重为 9 种线形态（同线多注只留一条）。成交赔率与会员退水对应盘口：9.6015/0=I盘赔率零水，9.6135/3.865=C盘满水，1.9227=C盘两面，9.9135/0=A盘赔率零水",
+ "bets": [
+  {
+   "game": 2001,
+   "name": "第五名 1",
+   "odds": 9.6015,
+   "stake": 15,
+   "member_water": 0,
+   "shares": [
+    {
+     "level": 4,
+     "who": "X1",
+     "hold": 0
+    },
+    {
+     "level": 3,
+     "who": "X2",
+     "hold": 0
+    },
+    {
+     "level": 2,
+     "who": "X3",
+     "hold": 90
+    }
+   ]
+  },
+  {
+   "game": 2001,
+   "name": "第四名 1",
+   "odds": 9.6015,
+   "stake": 15,
+   "member_water": 0,
+   "shares": [
+    {
+     "level": 4,
+     "who": "X1",
+     "hold": 0
+    },
+    {
+     "level": 3,
+     "who": "X2",
+     "hold": 0
+    },
+    {
+     "level": 2,
+     "who": "X3",
+     "hold": 90
+    }
+   ]
+  },
+  {
+   "game": 2001,
+   "name": "第三名 1",
+   "odds": 9.6015,
+   "stake": 15,
+   "member_water": 0,
+   "shares": [
+    {
+     "level": 4,
+     "who": "X1",
+     "hold": 0
+    },
+    {
+     "level": 3,
+     "who": "X2",
+     "hold": 0
+    },
+    {
+     "level": 2,
+     "who": "X3",
+     "hold": 90
+    }
+   ]
+  },
+  {
+   "game": 2001,
+   "name": "亚军 1",
+   "odds": 9.6015,
+   "stake": 15,
+   "member_water": 0,
+   "shares": [
+    {
+     "level": 4,
+     "who": "X1",
+     "hold": 0
+    },
+    {
+     "level": 3,
+     "who": "X2",
+     "hold": 0
+    },
+    {
+     "level": 2,
+     "who": "X3",
+     "hold": 90
+    }
+   ]
+  },
+  {
+   "game": 2001,
+   "name": "亚军 单",
+   "odds": 1.9227,
+   "stake": 339,
+   "member_water": 3.865,
+   "shares": [
+    {
+     "level": 3,
+     "who": "X4",
+     "hold": 0
+    },
+    {
+     "level": 2,
+     "who": "X5",
+     "hold": 90
+    }
+   ]
+  },
+  {
+   "game": 2001,
+   "name": "亚军 单",
+   "odds": 1.9227,
+   "stake": 97,
+   "member_water": 0,
+   "shares": [
+    {
+     "level": 7,
+     "who": "X6",
+     "hold": 0
+    },
+    {
+     "level": 6,
+     "who": "X7",
+     "hold": 0
+    },
+    {
+     "level": 5,
+     "who": "X8",
+     "hold": 20
+    },
+    {
+     "level": 4,
+     "who": "X9",
+     "hold": 20
+    },
+    {
+     "level": 3,
+     "who": "X10",
+     "hold": 10
+    },
+    {
+     "level": 2,
+     "who": "X5",
+     "hold": 40
+    }
+   ]
+  },
+  {
+   "game": 2001,
+   "name": "冠军 8",
+   "odds": 9.6135,
+   "stake": 225,
+   "member_water": 3.865,
+   "shares": [
+    {
+     "level": 3,
+     "who": "X11",
+     "hold": 0
+    },
+    {
+     "level": 2,
+     "who": "X12",
+     "hold": 90
+    }
+   ]
+  },
+  {
+   "game": 2001,
+   "name": "冠军 8",
+   "odds": 9.6015,
+   "stake": 50,
+   "member_water": 0,
+   "shares": [
+    {
+     "level": 6,
+     "who": "X13",
+     "hold": 0
+    },
+    {
+     "level": 5,
+     "who": "X14",
+     "hold": 40
+    },
+    {
+     "level": 4,
+     "who": "X15",
+     "hold": 0
+    },
+    {
+     "level": 3,
+     "who": "X16",
+     "hold": 5
+    },
+    {
+     "level": 2,
+     "who": "X12",
+     "hold": 45
+    }
+   ]
+  },
+  {
+   "game": 2001,
+   "name": "第十名 2",
+   "odds": 9.9135,
+   "stake": 11,
+   "member_water": 0,
+   "shares": [
+    {
+     "level": 4,
+     "who": "X17",
+     "hold": 0
+    },
+    {
+     "level": 3,
+     "who": "X18",
+     "hold": 60
+    },
+    {
+     "level": 2,
+     "who": "X19",
+     "hold": 30
+    }
+   ]
+  }
+ ]
+}
