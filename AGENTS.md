@@ -1,0 +1,123 @@
+# 大信项目操作手册（持久知识，先读这份）
+
+> 本文件是**操作层事实源**：环境、命令、红线、架构真相、已知陷阱。
+> 任务层状态看 `docs/daxin-map/project-backlog.md`；过程流水账在 `PROJECT-NOTES.md`（283KB，只查证用）。
+> 账号/权限/取证纪律看 `.devin/skills/daxin-accounts/SKILL.md`。
+
+## 一、项目方向（用户定案，不得推断）
+
+- **终点 = 用户自己接后端上线运营**（合法国家）；sim 是过渡替身 + Go 后端蓝本，不是终点
+- 纯信誉记账：不接支付，资金线下结算；信用模式每日重置额度，现金模式用完即止
+- 开奖接官方（已强制 `official`），漏期补取，单期失败不阻塞后续
+- 用户带大信现成业务搬家：代理树/会员/信用余额整体迁移，大信侧严格只读
+
+## 二、环境速查
+
+| 项 | 值 |
+|---|---|
+| 工作目录 | `/opt/workspaces/other-project`（**每次操作前先 `pwd` 确认**，shell 偶发漂移到 `/opt/cdnfly` 那是另一个项目） |
+| sim 端口 | 管理 18082 / 代理 18083 / 会员 18084（member server 必须 `PORT=18084` 启动，默认会起错成 18082） |
+| Go 服务 | `127.0.0.1:19000`，二进制 `/opt/ops/bin/daxin-srv`（**不要放 /opt/ops/tmp，会被清理**——2026-12-10 事故：tmp 被清空后进程靠内存残影运行），直起进程无 systemd |
+| nginx 入口 | `*.hq888888.cc`（本机 80），配置 `/etc/nginx/conf.d/hq888888.conf` |
+| 数据库 | PostgreSQL `daxin` 库（本机），`sudo -u postgres psql -d daxin` |
+| 凭据 | `/opt/ops/secrets/daxin.env`（真实站密码）+ `daxin-go-runtime.env`（DB密码/AdminToken/Bridge/DrawProxy）**只读键名不读值进对话** |
+| Go 工具链 | 系统 `/usr/bin/go` 是 1.18 太旧；**用 `/usr/local/go/bin/go`（1.27.5）**；`go.mod` 版本 `1.23`（向后兼容） |
+
+## 三、常用命令
+
+```bash
+# 全量回归（95 个 python 测试，约 72-86 秒）
+python3 tools/run_full_regression.py
+
+# Go 构建+测试（含 PG 集成测试需加环境变量）
+cd daxin-server && /usr/local/go/bin/go test ./...
+set -a; source /opt/ops/secrets/daxin-go-runtime.env; set +a
+DAXIN_RUN_DB_TESTS=1 DB_HOST=127.0.0.1 DB_USER=daxin DB_NAME=daxin /usr/local/go/bin/go test ./internal/... -count=1
+cd daxin-server && /usr/local/go/bin/go build -o /opt/ops/bin/daxin-srv.new ./cmd/server
+
+# Go 重启（kill + 启动脚本，脚本会 source 两个 env 文件）
+ps aux | grep "bin/daxin-srv" | grep -v grep | awk '{print $2}' | xargs -r kill; sleep 2
+mv /opt/ops/bin/daxin-srv.new /opt/ops/bin/daxin-srv
+nohup /opt/ops/daxin-go-start.sh >/opt/ops/tmp/daxin-srv.log 2>&1 &
+# 验证：curl -s http://127.0.0.1:19000/healthz
+# 注意：不要 `pkill -f daxin-srv`——会匹配到 shell 命令本身误杀
+
+# sim 重启（改了 shared/sim.py 必须重启对应端才生效）
+# 三端都是 python3 server.py，按端口找 pid：ss -ltnp | grep 1808x
+
+# Go DB 查询
+sudo -u postgres psql -d daxin -c "..."
+```
+
+## 四、架构真相（nginx 路由矩阵，2026-12-10 现状）
+
+| 域 | 路径 | 后端 | 说明 |
+|---|---|---|---|
+| api.hq888888.cc | / | **Go** | |
+| agent.hq888888.cc | / | **sim 18083** | 代理端全部还在 sim |
+| admin/manage.hq888888.cc | / | **sim 18082** | 管理端全部还在 sim |
+| 会员域 | /Bet/DoBet | **Go**（注入 X-Game-Id） | 含 cookieless `/(S(x))/` 变体 |
+| 会员域 | /api/、/ws/ | **Go** | |
+| 会员域 | **其他全部** | **sim 18084** | GetBetData/余额/历史/个人资讯仍走 sim |
+
+**关键不一致**：会员看到的赔率/期号来自 sim，但下注走 Go——两边数据源不同。
+代理端 sim 的 FastClose/FastOpen 已写穿 Go `game_controls`（`_go_control_sync`），
+但**代理调赔（UpdateOdds）只写 sim 不同步 Go**——上线前必须解决。
+
+## 五、Go 后端现状（2026-12-10）
+
+已有：auth（JWT+bcrypt）、draw（official+history backfill）、bet（单事务扣款/快照/连码结算）、
+settlement（派彩/退水，**仅会员层**）、odds admin、game_controls、admin accounts 只读、WS 推送。
+
+**未做（按优先级）**：
+1. 代理链资金结算：占成/赔率差/上级盈亏**全部没算**——bets.finance_snapshot.Chain 已存快照但结算不消费；且测试账户树残缺（huiyuan1111 parent_id=0），需先构造完整多级测试树
+2. 会员读写统一：GetBetData/余额/历史/个人资讯切 Go
+3. 调赔联动：sim UpdateOdds → Go odds_overrides
+4. 管理端业务接口：报表/监控/设置/权限/公告/日志（只有账户树只读）
+5. 生产防线：密码哈希批量重置、dev 空密码开关审计
+
+## 六、资金公式真实证据（别亏钱核心）
+
+来源 `capture-evidence/admin-full-20261209/report-summary-sample.json`（管理端实测）：
+- `ParentHoldMoney = BetMoney × ParentHoldMoneyRate`（占成，实测 5%）
+- `ParentTotalProfitMoney = ParentProfitMoney + ParentOddsDiffMoney`
+- `ChildHoldMoneyTurnOver = BetMoney × 下级占成率`（实测 10%）
+- `MemberWaterMoney/BetMoney ≈ 0.865%`（A盘退水）
+- 退水矩阵 A-I 盘已入库 `finance_rate_rules`（0007 migration），odds_gap A-F 有值 G-I 为 NULL
+- **逐注赔率差金额公式未取证**——只有报表汇总值，这是最深的水下未知项
+
+## 七、红线与纪律
+
+1. 管理端真实站**严格只读**；代理/会员授权树可完整操作（下限注额，累计成本上限 200 元，当前已用约 4 元）
+2. 凭据不落盘/日志/笔记/截图；从 `/opt/ops/secrets/daxin.env` 读
+3. 真实站取证：低频单会话、抓完登出；管理端只能**有头浏览器+拦截器**（headless 被 WAF 403）
+4. 改 sim 后重启对应 server；改 build 源必须重新 build + 跑 `test_build_idempotent`
+5. **回归通过 ≠ 验收完成**；python 95/95 是 sim 测试，Go 冒烟覆盖另算；证据必须落盘 `capture-evidence/`
+6. 测试用 `tools/local_sim_harness.py` 隔离 state（备份/恢复 shared/state.json+bets.json）
+
+## 八、已知陷阱（踩过的坑）
+
+- **shell cwd 漂移**：偶发跳到 `/opt/cdnfly`（另一个项目），写文件前必查 `pwd`
+- **期号相位差**：2001 与 2300 OpenPhase 差 60 秒，跨游戏测试必须找双开盘窗口（test_fastclose 曾因此 flaky）
+- **签名篡改测试**：末位字符若本就是 '0' 则篡改无效，要翻转末位（test_member_session_cookie_security 曾 flaky）
+- **H5 弹层无取消按钮**：真实关闭路径是删除投注项行
+- **PC 关闭确认层后 item 保持选中**：重开时不能重复点击（会取消选中）
+- **Go 停押文案**是"该游戏已人工收盘"≠ sim 的"已封盘"
+- **快乐彩 4002 盘口**被计入两个分类，SumMoney 分类总和会翻倍——核对用行级 TotalMoney
+- **2301 在"更多游戏"溢出菜单**，不在默认可见列表
+- **官方开奖走代理** `DAXIN_DRAW_OFFICIAL_PROXY`（直连被 Cloudflare 403）
+- Go 启动脚本 `/opt/ops/daxin-go-start.sh` 里 `cd /opt/cdnfly` 是历史遗留错误路径（服务靠绝对路径运行暂无影响，但 cwd 显示 deleted，应修正）
+
+## 九、验收证据索引（本地仿真+Go部署，非真实站）
+
+| 范围 | 证据 |
+|---|---|
+| 会员 PC 九游戏下注 9/9 | `capture-evidence/local-verification/member-dobet-game-<id>.json` |
+| H5 九游戏下注 9/9 | `capture-evidence/local-verification/h5-dobet-game-<id>/result.json` |
+| H5 布局+窄屏 7/7 | `h5-layout-narrow/result.json` |
+| 取消/错误/重开 9/9 | `cancel-error-reopen/result.json` |
+| 资源加载 PC127/H5 84 全200 | `resource-load/result.json` |
+| Go 停押拒单端到端 9/9 | `go-ui-stopbet-e2e/result.json`、`go-deploy-stopbet/result.json` |
+| 迁移演练（隔离库） | `tools/migrate_sim_to_go.py` 输出 |
+
+真实站下注证据只有：2001 直接下注、2002 跨期方式投。**其余 7 游戏真实站下注未验**。
