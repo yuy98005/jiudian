@@ -34,15 +34,20 @@ class FastClosePerGameLoopTest(unittest.TestCase):
         self.assertTrue(sim._game_fast_closed(st, 2001), '钱路判定层：2001 应停押')
         self.assertFalse(sim._game_fast_closed(st, 2300), '钱路判定层：2300 正常')
         # place_bet 级别：用合法 betno + 开盘窗口 ts 注入，确保拒绝只可能来自停押
+        # 2001 与 2300 OpenPhase 不同（相位差 60 秒），必须找两者同时开盘的窗口，
+        # 否则会把“2300 恰逢封盘”误判成跨游戏停押串状态。
         open_ts = None
         now = time.time()
-        for delta in range(0, 900, 10):
-            info = sim.period_info(now + delta, game_id=2001)
-            if not info.get('is_closed') and int(info.get('close_cd') or 0) > 60:
-                open_ts = now + delta
+        for delta in range(0, 1800, 10):
+            t = now + delta
+            i1 = sim.period_info(t, game_id=2001)
+            i3 = sim.period_info(t, game_id=2300)
+            if (not i1.get('is_closed') and int(i1.get('close_cd') or 0) > 30
+                    and not i3.get('is_closed') and int(i3.get('close_cd') or 0) > 30):
+                open_ts = t
                 break
         if open_ts is None:
-            self.skipTest('找不到开盘窗口')
+            self.skipTest('找不到两游戏同时开盘窗口')
         item = [{'BetNo': 200201, 'BetNoFullName': '冠亚 大', 'Odds': 2.1982, 'BetMoney': 1}]
         r_closed = sim.place_bet(item, account='huiyuan1111', game_id=2001, ts=open_ts)
         self.assertEqual(r_closed.get('Status'), 2, '停押游戏投注必须拒绝')

@@ -15,19 +15,23 @@ import (
 
 // Account 统一账户树模型（代理+会员同表）。
 type Account struct {
-	MemberID      int64   `gorm:"column:member_id;primaryKey" json:"MemberId"`
-	Account       string  `gorm:"column:account" json:"Account"`
-	PasswordHash  string  `gorm:"column:password_hash" json:"-"`
-	Nickname      string  `gorm:"column:nickname" json:"Nickname"`
-	ParentID      int64   `gorm:"column:parent_id" json:"ParentId"`
-	ParentLevel   int     `gorm:"column:parent_level" json:"ParentLevel"`
-	MemberLevel   int     `gorm:"column:member_level" json:"MemberLevel"`
-	MoneyType     int16   `gorm:"column:money_type" json:"MoneyType"`
-	Balance       float64 `gorm:"column:balance" json:"Balance"`
-	Credit        float64 `gorm:"column:credit" json:"Credit"`
-	TotalHoldRate float64 `gorm:"column:total_hold_rate" json:"TotalHoldRate"`
-	IsDisabled    bool    `gorm:"column:is_disabled" json:"IsDisabled"`
-	IsLocked      bool    `gorm:"column:is_locked" json:"IsLocked"`
+	MemberID        int64   `gorm:"column:member_id;primaryKey" json:"MemberId"`
+	Account         string  `gorm:"column:account" json:"Account"`
+	PasswordHash    string  `gorm:"column:password_hash" json:"-"`
+	Nickname        string  `gorm:"column:nickname" json:"Nickname"`
+	ParentID        int64   `gorm:"column:parent_id" json:"ParentId"`
+	ParentLevel     int     `gorm:"column:parent_level" json:"ParentLevel"`
+	MemberLevel     int     `gorm:"column:member_level" json:"MemberLevel"`
+	MoneyType       int16   `gorm:"column:money_type" json:"MoneyType"`
+	Balance         float64 `gorm:"column:balance" json:"Balance"`
+	Credit          float64 `gorm:"column:credit" json:"Credit"`
+	TotalHoldRate   float64 `gorm:"column:total_hold_rate" json:"TotalHoldRate"`
+	IsDisabled      bool    `gorm:"column:is_disabled" json:"IsDisabled"`
+	IsLocked        bool    `gorm:"column:is_locked" json:"IsLocked"`
+	IsPaused        bool    `gorm:"column:is_paused" json:"IsPaused"`
+	CustomAccount   string  `gorm:"column:custom_account" json:"CustomAccount"`
+	IsCustomAccount bool    `gorm:"column:is_custom_account" json:"IsCustomAccount"`
+	MigratedFrom    string  `gorm:"column:migrated_from" json:"MigratedFrom"`
 }
 
 func (Account) TableName() string { return "accounts" }
