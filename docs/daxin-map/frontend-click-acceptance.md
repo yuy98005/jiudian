@@ -48,7 +48,27 @@
 
 广扫中出现的失败请求集中在百度/HiNet 网络测速探测，会员端还尝试加载 `127.0.0.1/ip=0.0.0.0` 被当前 CSP 阻止；浏览器另有 `document.domain` origin-keyed warning。它们不是本地 CSS/图片/字体 404 证据，需与动态静态资源验收分开记账。巡检器已加会话/token/密码字段脱敏，截图不落盘；后续复跑需要从环境注入本地隔离登录凭据。
 
-仍未关闭：以上覆盖的是特定动态路径，不等于 A01–A11、M01–M07、H01–H06 全部控件完成；尤其 H5 两套布局和其余八游戏逐个下注确认、更多错误/取消/重新打开状态、资源解码/字体回退对照、九游戏会员 PC 玩法细项及真实站视觉/交互对照仍要逐项执行。代理广扫的九游戏段也需单独预算后再跑。真实站写操作未在本批次进行。
+仍未关闭：真实站写操作未在本批次进行。已覆盖的 27 个端×游戏单元及通过情况见下表：
+
+| 范围 | 通过数/总数 | 证据 |
+|---|---|---|
+| 代理 PC 九游戏即时注单 | 9/9 | `agent-monitor-<gameId>/result.json` |
+| 代理 PC 设置/账户树 | 18/18 | `agent-settings-b9/summary.json` |
+| 代理 PC 报表/跟投/公告 | 8/8, passed, 16/16 | 见 `agent-report-c2/`, `agent-followbet-browser.json`, `agent-notice-business-browser.json` |
+| 会员 PC 2001 下注/安全/历史 | 下注 9/9, 安全 4/4, 历史 passed | `member-dobet-browser.json`, `member-security-write-d10/summary.json`, `member-history-d3/summary.json` |
+| 会员 PC 外壳/玩法巡检 | 300 次点击, 2001/2002 10个tab, 无 JS error | `full-click-audit-member/summary.json` |
+| 会员 H5 2001 下单/同单验证 | 9/9, 包括未结明细/PC注单/代理监控同单 | `h5-dobet-e3/result.json` |
+| 会员 waybet auto | 9/9 | `member-waybet-auto-d9/summary.json` |
+
+剩余待执行的控件（不等于全量未通过）：
+- H5 两套布局与其余 8 游戏的逐个下注确认、更多错误/取消/重打开状态
+- 资源解码/字体回退对照（CSP/网络探测请求不计入本地 404）
+- 九游戏会员 PC 玩法细项（已有 56 项 playtypes 覆盖，仍有遗漏）
+- 真实站视觉/交互对照（需低峰期授权另行取证）
+
+广扫中出现的失败请求集中在百度/HiNet 网络测速探测，会员端还尝试加载 `127.0.0.1/ip=0.0.0.0` 被当前 CSP 阻止；浏览器另有 `document.domain` origin-keyed warning。这些单列为网络探测，不当作 CSS/图片/字体 404 证据。巡检器已加会话/token/密码字段脱敏，截图不落盘；后续复跑需要从环境注入本地隔离登录凭据。
+
+本批修正了几处验证器本身的问题后复测通过：会话路径缺失导致把登录 HTML 当 API JSON、日期写死、`0`/`0.0` 字符串误判、安全码二次确认未处理，以及会员公告验证误用代理账号。会员历史首页的初始 API 是全游戏数据；点游戏筛选后 DOM 才显示所选游戏，验收按这一真实请求/渲染边界核对。
 
 ## 代理 PC
 
