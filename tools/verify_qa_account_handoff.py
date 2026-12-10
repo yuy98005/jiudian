@@ -59,6 +59,7 @@ def local_account_rows():
     st = json.loads(Path('/opt/ops/qa-env/baseline/state.json').read_text())
     rows = st.get('agent_accounts') or []
     byid = {int(r.get('MemberId') or 0): r for r in rows}
+    collisions = [x.get('Account') for x in (st.get('operators') or []) if x.get('Account') in LOCAL_ACCOUNTS]
     out = {}
     for name in LOCAL_ACCOUNTS:
         row = next((x for x in rows if x.get('Account') == name), None)
@@ -74,7 +75,7 @@ def local_account_rows():
             'locked': bool(row.get('IsLocked')),
             'init_done': all([row.get('CustomDone'), row.get('ReturnWaterDone'), row.get('OtpDone'), row.get('AgreementDone')]),
         }
-    return out
+    return out, collisions
 
 
 def go_account_rows():
@@ -164,7 +165,7 @@ def main():
             seen[value] = key
 
     login_proc, login_rows = run_login_check()
-    local_rows = local_account_rows()
+    local_rows, operator_collisions = local_account_rows()
     go_rows, go_rc = go_account_rows()
     secret_meta = {}
     for fp in SECRET_FILES:
@@ -183,6 +184,11 @@ def main():
     checks = {
         'real_key_slots_complete': not missing and not empty,
         'local_accounts_present_and_initialized': all(x.get('present') and x.get('init_done') and not x.get('disabled') and not x.get('locked') for x in local_rows.values()),
+        'local_roles_minimal_correct': (
+            all(local_rows.get(x, {}).get('member_level') == 3 for x in ('dxqa01', 'dxqa02'))
+            and all(local_rows.get(x, {}).get('member_level') == 11 for x in ('hyqa01', 'hyqa02', 'hyqa03'))
+            and not operator_collisions
+        ),
         'local_agent_member_hierarchy_correct': (
             local_rows.get('dxqa01', {}).get('parent_account') == 'zzk688'
             and local_rows.get('dxqa02', {}).get('parent_account') == 'zzk688'
@@ -204,6 +210,7 @@ def main():
         'passed': all(checks.values()),
         'real_required_keys': {'count': len(required), 'missing': missing, 'empty': empty},
         'local_accounts': local_rows,
+        'operator_collisions': operator_collisions,
         'go_account_rows': go_rows,
         'login_rows': login_rows,
         'login_evidence': 'capture-evidence/local-verification/qa-account-handoff/login-check.txt',
