@@ -12,7 +12,9 @@ class MemberSessionCookieSecurityTest(unittest.TestCase):
   self.assertEqual(entry_security.validate_member_session('4327489'),0)
  def test_forged_signature_and_expired_cookie_rejected(self):
   c=entry_security.issue_member_session(4327489)
-  self.assertEqual(entry_security.validate_member_session(c[:-1]+'0'),0)
+  # 翻转末位（末位可能本就是 '0'，固定替换会偶发无效篡改）
+  flipped=('1' if c[-1]=='0' else '0')
+  self.assertEqual(entry_security.validate_member_session(c[:-1]+flipped),0)
   now=time.time(); old=entry_security.issue_member_session(4327489,now=now-13*3600)
   self.assertEqual(entry_security.validate_member_session(old,now=now),0)
 if __name__=='__main__':unittest.main()

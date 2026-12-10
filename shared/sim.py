@@ -2738,6 +2738,55 @@ def _game_fast_closed(st, gid):
     return bool(st.get('paused')) or not st.get('open', True)
 
 
+_GO_CONTROL_CACHE = {'token': None, 'checked': False, 'failed_until': 0}
+
+
+def _go_admin_token():
+    """读取 Go 管理令牌：环境变量优先，其次本机 secrets 文件。不打印值。"""
+    tok = os.environ.get('DAXIN_ADMIN_TOKEN')
+    if tok:
+        return tok
+    if not _GO_CONTROL_CACHE['checked']:
+        _GO_CONTROL_CACHE['checked'] = True
+        try:
+            with io.open('/opt/ops/secrets/daxin.env', encoding='utf-8') as f:
+                for line in f:
+                    if line.startswith('DAXIN_ADMIN_TOKEN='):
+                        _GO_CONTROL_CACHE['token'] = line.split('=', 1)[1].strip()
+                        break
+        except Exception:
+            pass
+    return _GO_CONTROL_CACHE['token']
+
+
+def _go_control_sync(game_id, is_open):
+    """代理停押/开盘同步到 Go game_controls。
+
+    真实运营入口：会员 /Bet/DoBet 走 Go，Go 只认 game_controls。代理 UI 若只写
+    sim 的 fast_closed，停押不会拦截 Go 下注。这里把开闭盘写穿到 Go。
+    失败时静默降级（sim 本地仍生效），60 秒内不重复探测不可达的 Go。
+    """
+    if os.environ.get('DAXIN_GO_CONTROL_SYNC', '1') == '0':
+        return False
+    if time.time() < _GO_CONTROL_CACHE['failed_until']:
+        return False
+    tok = _go_admin_token()
+    if not tok:
+        return False
+    try:
+        import urllib.request
+        url = 'http://127.0.0.1:19000/api/draw/control/' + ('open' if is_open else 'close')
+        body = json.dumps({'gameId': int(game_id), 'actor': 'agent-sim',
+                           'reason': 'FastOpen/FastClose from agent UI'}).encode('utf-8')
+        req = urllib.request.Request(url, data=body, method='POST', headers={
+            'Content-Type': 'application/json', 'X-Admin-Token': tok})
+        with urllib.request.urlopen(req, timeout=2) as r:
+            return r.status == 200
+    except Exception:
+        _GO_CONTROL_CACHE['failed_until'] = time.time() + 60
+        return False
+
+
 def api_fast_openclose(is_open, game_id=None):
     gid = int(game_id or 0)
     with _lock:
@@ -2746,6 +2795,7 @@ def api_fast_openclose(is_open, game_id=None):
         fc[str(gid)] = not is_open
         st['fast_closed'] = fc
         _save_json(STATE_FILE, st)
+    _go_control_sync(gid, is_open)
     return resp('操作成功')
 
 # ---------- 代理调赔与调赔记录 ----------
