@@ -1,0 +1,397 @@
+package monitor
+
+import (
+	"context"
+	"fmt"
+	"strconv"
+	"time"
+
+	"github.com/shopspring/decimal"
+	"gorm.io/gorm"
+)
+
+// 即时注单 / 实时滚单（W5）。契约取自真实抓包与前端模板：
+//   /Monitor/GetRealBetList：form 序列化 + GameIds(逗号) + betMoney + IsRefresh + pageindex/pagesize
+//   /Monitor/GetBetList：pageIndex/pagesize + 下钻参数（注单详情弹窗）
+// 行字段取自 daxin-agent/webroot/g/Htmls/Monitor/betlist.html、betdetail.html 的模板变量。
+
+const (
+	DefaultPageSize = 30
+	MaxPageSize     = 200
+)
+
+// Num JSON 数字输出。
+type Num decimal.Decimal
+
+func (n Num) MarshalJSON() ([]byte, error) { return []byte(decimal.Decimal(n).String()), nil }
+
+func num(d decimal.Decimal) Num { return Num(d) }
+
+type Account struct {
+	MemberID int64  `gorm:"column:member_id"`
+	Account  string `gorm:"column:account"`
+	ParentID int64  `gorm:"column:parent_id"`
+	Level    int    `gorm:"column:member_level"`
+}
+
+type Query struct {
+	GameIDs   []int
+	PageIndex int
+	PageSize  int
+	PeriodNo  string
+	BetNo     int
+	Account   string
+	BetMoney  decimal.Decimal
+	IsRefresh int
+	Admin     bool
+	From      time.Time
+	To        time.Time
+}
+
+type GameItem struct {
+	GameId    int    `json:"GameId"`
+	GameName  string `json:"GameName"`
+	IsChecked bool   `json:"IsChecked"`
+}
+
+type Condition struct {
+	GameIds      []int   `json:"GameIds"`
+	SubCompanyId int     `json:"SubCompanyId"`
+	Account      string  `json:"Account"`
+	BetMoney     float64 `json:"BetMoney"`
+	IsRefresh    int     `json:"IsRefresh"`
+	PageIndex    int     `json:"PageIndex"`
+	PageSize     int     `json:"PageSize"`
+	RecordCount  int     `json:"RecordCount"`
+	PageCount    int     `json:"PageCount"`
+}
+
+type Proxy struct {
+	Account  string  `json:"Account"`
+	HoldRate *string `json:"HoldRate"`
+}
+
+type BetRow struct {
+	GameId          int     `json:"GameId"`
+	GameName        string  `json:"GameName"`
+	BetId           int64   `json:"BetId"`
+	BetTime         string  `json:"BetTime"`
+	Proxies         []Proxy `json:"Proxies"`
+	ReturnWaterRate Num     `json:"ReturnWaterRate"`
+	BetNoFullName   string  `json:"BetNoFullName"`
+	Odds            Num     `json:"Odds"`
+	OddsExtension   *[]Num  `json:"OddsExtension"`
+	BetMoney        Num     `json:"BetMoney"`
+	HoldMoney       Num     `json:"HoldMoney"`
+
+	// 注单详情弹窗口径（GetBetList）
+	MemberAccount string `json:"MemberAccount"`
+	HandicapName  string `json:"HandicapName"`
+	BetStatus     int    `json:"BetStatus"`
+	SellStatus    int    `json:"SellStatus"`
+	PeriodNo      string `json:"PeriodNo"`
+	ResultStatus  string `json:"ResultStatus"`
+	SettleStatus  int    `json:"SettleStatus"`
+}
+
+type ListData struct {
+	CurrentGameId int        `json:"CurrentGameId"`
+	GameList      []GameItem `json:"GameList"`
+	Condition     Condition  `json:"Condition"`
+	BetList       []BetRow   `json:"BetList"`
+}
+
+type Service struct {
+	db *gorm.DB
+}
+
+func NewService(db *gorm.DB) *Service { return &Service{db: db} }
+
+func (s *Service) Account(ctx context.Context, id int64) (Account, error) {
+	var acc Account
+	if err := s.db.WithContext(ctx).
+		Raw(`SELECT member_id, account, parent_id, member_level FROM accounts WHERE member_id = ?`, id).
+		Scan(&acc).Error; err != nil {
+		return Account{}, err
+	}
+	if acc.MemberID == 0 {
+		return Account{}, fmt.Errorf("账号 %d 不存在", id)
+	}
+	return acc, nil
+}
+
+// Games 游戏列表（带勾选状态）。
+func (s *Service) Games(ctx context.Context, checked []int) []GameItem {
+	var rows []struct {
+		GameID int    `gorm:"column:game_id"`
+		Name   string `gorm:"column:name"`
+	}
+	_ = s.db.WithContext(ctx).Raw(`SELECT game_id, name FROM game_settings ORDER BY game_id`).Scan(&rows).Error
+	set := make(map[int]bool, len(checked))
+	for _, id := range checked {
+		set[id] = true
+	}
+	out := make([]GameItem, 0, len(rows))
+	for _, r := range rows {
+		out = append(out, GameItem{GameId: r.GameID, GameName: r.Name, IsChecked: set[r.GameID]})
+	}
+	return out
+}
+
+// List 通用注单查询（GetRealBetList / GetBetList 共用行结构）。
+func (s *Service) List(ctx context.Context, viewer Account, q Query) (*ListData, error) {
+	pageIndex := q.PageIndex
+	if pageIndex <= 0 {
+		pageIndex = 1
+	}
+	pageSize := q.PageSize
+	if pageSize <= 0 {
+		pageSize = DefaultPageSize
+	}
+	if pageSize > MaxPageSize {
+		pageSize = MaxPageSize
+	}
+	from, to := q.From, q.To
+	if from.IsZero() {
+		now := time.Now()
+		from = time.Date(now.Year(), now.Month(), now.Day(), 0, 0, 0, 0, now.Location())
+	}
+	if to.IsZero() {
+		to = from.AddDate(0, 0, 1)
+	}
+
+	where := []string{"b.created_at >= ?", "b.created_at < ?"}
+	args := []any{from, to}
+	if !q.Admin && viewer.MemberID != 0 {
+		where = append(where, `b.member_id IN (
+			WITH RECURSIVE sub AS (
+				SELECT ?::bigint AS acc_id
+				UNION ALL
+				SELECT a.member_id FROM accounts a JOIN sub s ON a.parent_id = s.acc_id
+			) SELECT acc_id FROM sub)`)
+		args = append(args, viewer.MemberID)
+	}
+	if len(q.GameIDs) > 0 {
+		where = append(where, "b.game_id IN ("+placeholders(len(q.GameIDs))+")")
+		for _, id := range q.GameIDs {
+			args = append(args, id)
+		}
+	}
+	if q.PeriodNo != "" && q.PeriodNo != "0" {
+		where = append(where, "b.period_no = ?")
+		args = append(args, q.PeriodNo)
+	}
+	if q.BetNo != 0 {
+		where = append(where, "b.bet_no = ?")
+		args = append(args, q.BetNo)
+	}
+	if q.Account != "" {
+		where = append(where, "a.account = ?")
+		args = append(args, q.Account)
+	}
+	if q.BetMoney.IsPositive() {
+		where = append(where, "b.total_money = ?")
+		args = append(args, q.BetMoney)
+	}
+
+	var total int64
+	countSQL := "SELECT COUNT(*) FROM bets b JOIN accounts a ON a.member_id = b.member_id WHERE " + joinAnd(where)
+	if err := s.db.WithContext(ctx).Raw(countSQL, args...).Scan(&total).Error; err != nil {
+		return nil, err
+	}
+
+	type rawRow struct {
+		ID           int64           `gorm:"column:id"`
+		MemberID     int64           `gorm:"column:member_id"`
+		GameID       int             `gorm:"column:game_id"`
+		GameName     string          `gorm:"column:game_name"`
+		PeriodNo     string          `gorm:"column:period_no"`
+		BetNo        int             `gorm:"column:bet_no"`
+		BetNoName    string          `gorm:"column:bet_no_name"`
+		Odds         decimal.Decimal `gorm:"column:odds"`
+		TotalMoney   decimal.Decimal `gorm:"column:total_money"`
+		WaterRate    decimal.Decimal `gorm:"column:water_rate"`
+		HandicapID   int             `gorm:"column:handicap_id"`
+		BetStatus    int             `gorm:"column:bet_status"`
+		SettleStatus int             `gorm:"column:settle_status"`
+		ResultStatus string          `gorm:"column:result_status"`
+		MemberAcct   string          `gorm:"column:member_account"`
+		HoldMoney    decimal.Decimal `gorm:"column:hold_money"`
+		BetTime      string          `gorm:"column:bet_time"`
+	}
+	// 占位符顺序：sp.level 在 WHERE 之前，LIMIT/OFFSET 在最后
+	listArgs := append([]any{viewer.Level}, args...)
+	listArgs = append(listArgs, pageSize, (pageIndex-1)*pageSize)
+	sql := `SELECT b.id, b.member_id, b.game_id, COALESCE(g.name,'') AS game_name, b.period_no, b.bet_no,
+	               b.bet_no_name, b.odds, b.total_money, b.water_rate, b.handicap_id, b.bet_status,
+	               b.settle_status, b.result_status, a.account AS member_account,
+	               COALESCE(sp.hold_rate * b.total_money / 100, 0) AS hold_money,
+	               to_char(b.created_at AT TIME ZONE 'Asia/Shanghai','YYYY-MM-DD HH24:MI:SS') AS bet_time
+	        FROM bets b
+	        JOIN accounts a ON a.member_id = b.member_id
+	        LEFT JOIN game_settings g ON g.game_id = b.game_id
+	        LEFT JOIN bet_shares sp ON sp.bet_id = b.id AND sp.level = ?
+	        WHERE ` + joinAnd(where) + `
+	        ORDER BY b.created_at DESC, b.id DESC
+	        LIMIT ? OFFSET ?`
+	var raw []rawRow
+	if err := s.db.WithContext(ctx).Raw(sql, listArgs...).Scan(&raw).Error; err != nil {
+		return nil, err
+	}
+
+	ids := make([]int64, 0, len(raw))
+	for _, r := range raw {
+		ids = append(ids, r.ID)
+	}
+	proxiesByBet := map[int64][]Proxy{}
+	if len(ids) > 0 {
+		var shares []struct {
+			BetID    int64           `gorm:"column:bet_id"`
+			Level    int             `gorm:"column:level"`
+			MemberID int64           `gorm:"column:member_id"`
+			HoldRate decimal.Decimal `gorm:"column:hold_rate"`
+			Account  string          `gorm:"column:account"`
+		}
+		if err := s.db.WithContext(ctx).Raw(`SELECT bs.bet_id, bs.level, bs.member_id, bs.hold_rate,
+				COALESCE(a.account,'') AS account
+			FROM bet_shares bs LEFT JOIN accounts a ON a.member_id = bs.member_id
+			WHERE bs.bet_id IN (`+placeholders(len(ids))+`) ORDER BY bs.bet_id, bs.level DESC`, int64Args(ids)...).Scan(&shares).Error; err != nil {
+			return nil, err
+		}
+		for _, sh := range shares {
+			if sh.MemberID == 0 {
+				continue // 公司/总控虚账户不上屏
+			}
+			hold := trimPct(sh.HoldRate)
+			proxiesByBet[sh.BetID] = append(proxiesByBet[sh.BetID], Proxy{Account: sh.Account, HoldRate: &hold})
+		}
+	}
+
+	rows := make([]BetRow, 0, len(raw))
+	for _, r := range raw {
+		proxies := append([]Proxy{{Account: r.MemberAcct}}, proxiesByBet[r.ID]...)
+		rows = append(rows, BetRow{
+			GameId:          r.GameID,
+			GameName:        r.GameName,
+			BetId:           r.ID,
+			BetTime:         r.BetTime,
+			Proxies:         proxies,
+			ReturnWaterRate: num(r.WaterRate),
+			BetNoFullName:   r.BetNoName,
+			Odds:            num(r.Odds),
+			BetMoney:        num(r.TotalMoney),
+			HoldMoney:       num(r.HoldMoney),
+			MemberAccount:   r.MemberAcct,
+			HandicapName:    handicapName(r.HandicapID),
+			BetStatus:       r.BetStatus,
+			PeriodNo:        r.PeriodNo,
+			ResultStatus:    r.ResultStatus,
+			SettleStatus:    r.SettleStatus,
+		})
+	}
+
+	current := 0
+	if len(q.GameIDs) > 0 {
+		current = q.GameIDs[0]
+	}
+	pageCount := int((total + int64(pageSize) - 1) / int64(pageSize))
+	if pageCount == 0 {
+		pageCount = 1
+	}
+	return &ListData{
+		CurrentGameId: current,
+		GameList:      s.Games(ctx, q.GameIDs),
+		Condition: Condition{
+			GameIds:     q.GameIDs,
+			Account:     q.Account,
+			IsRefresh:   q.IsRefresh,
+			PageIndex:   pageIndex,
+			PageSize:    pageSize,
+			RecordCount: int(total),
+			PageCount:   pageCount,
+		},
+		BetList: rows,
+	}, nil
+}
+
+func placeholders(n int) string {
+	out := ""
+	for i := 0; i < n; i++ {
+		if i > 0 {
+			out += ","
+		}
+		out += "?"
+	}
+	return out
+}
+
+func int64Args(ids []int64) []any {
+	out := make([]any, 0, len(ids))
+	for _, id := range ids {
+		out = append(out, id)
+	}
+	return out
+}
+
+func joinAnd(parts []string) string {
+	out := ""
+	for i, p := range parts {
+		if i > 0 {
+			out += " AND "
+		}
+		out += p
+	}
+	return out
+}
+
+func trimPct(d decimal.Decimal) string {
+	s := d.StringFixed(4)
+	for len(s) > 0 && s[len(s)-1] == '0' {
+		s = s[:len(s)-1]
+	}
+	s = stringsTrimSuffix(s, ".")
+	return s
+}
+
+func stringsTrimSuffix(s, suf string) string {
+	if len(s) >= len(suf) && s[len(s)-len(suf):] == suf {
+		return s[:len(s)-len(suf)]
+	}
+	return s
+}
+
+// handicapName 盘口 1-9 → A-I。
+func handicapName(id int) string {
+	if id >= 1 && id <= 9 {
+		return string(rune('A'+id-1)) + "盘"
+	}
+	return ""
+}
+
+// ParseIDs 逗号分隔的 ID 列表。
+func ParseIDs(raw string) []int {
+	var out []int
+	for _, part := range splitComma(raw) {
+		if v, err := strconv.Atoi(part); err == nil && v > 0 {
+			out = append(out, v)
+		}
+	}
+	return out
+}
+
+func splitComma(raw string) []string {
+	var out []string
+	cur := ""
+	for _, r := range raw {
+		if r == ',' {
+			out = append(out, cur)
+			cur = ""
+			continue
+		}
+		cur += string(r)
+	}
+	if cur != "" {
+		out = append(out, cur)
+	}
+	return out
+}

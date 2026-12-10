@@ -3,7 +3,7 @@
 > 来源：`docs/data/api-endpoints.json`（api-contract 140 个 + 真实抓包/前端补充 100 个）。生成：`tools/render_api_plan.py`。
 > 原则：Go 按真实接口的路径、参数、字段原样实现，前端不改。"Go 已有"= 当前 daxin-server 已注册该路径。
 
-共 240 个，其中写操作 90 个；Go 已有 8 个。
+共 240 个，其中写操作 90 个；Go 已有 10 个。
 
 | 分块 | 模块 | 接口数(写) | 端 | 接口 |
 |---|---|---|---|---|
@@ -11,7 +11,7 @@
 | W2 | 下注/赔率 | 2(1) | member | **/Bet/DoBet**✎, /Bet/GetBetData |
 | W3/W7 | 会员注单/历史 | 7(0) | admin/agent/member | /App/GetBetChildList, /App/GetBetDetails, /App/GetHistory, /App/GetPackageBets, /Member/GetBetDateDetail, /Member/GetBetDateSummary, /Member/GetBetPeriodSummary |
 | W4 | 报表 | 29(0) | admin/agent | **/ProfitReport/GetInit**, /ProfitReport/GetLedgerSummary, /ProfitReport/GetPeriodData, /ProfitReport/GetReportBetDetail, /ProfitReport/GetReportDiscountBetDetail, /ProfitReport/GetReportMemberSummary, /ProfitReport/GetReportSummary, /ProfitReport/GetTradingBackendReportSellDetail, **/Report/GetCompanyGames**, /Report/GetContributionSummery, /Report/GetLedgerSummary, **/Report/GetPeriodData**, **/Report/GetReportBetDetail**, /Report/GetReportBetDetailSerial, /Report/GetReportDiscountBetDetail, /Report/GetReportDiscountMemberSummary, /Report/GetReportDiscountSummary, **/Report/GetReportLimitDays**, **/Report/GetReportMemberSummary**, **/Report/GetReportSummary**, /Report/GetSellLedgerSummary, /Report/GetSellReportDetail, /Report/GetSellReportSummary, /TradingBackendReport/GetContributionSummery, /TradingBackendReport/GetInit, /TradingBackendReport/GetLedgerReport, /TradingBackendReport/GetReportBetDetail, /TradingBackendReport/GetReportMemberSummary, /TradingBackendReport/GetReportSummary |
-| W5 | 即时注单/实时滚单 | 5(1) | admin/agent | /Monitor/ExportBetList✎, /Monitor/GetBetList, /Monitor/GetPageInit, /Monitor/GetPageRefresh, /Monitor/GetRealBetList |
+| W5 | 即时注单/实时滚单 | 5(1) | admin/agent | /Monitor/ExportBetList✎, **/Monitor/GetBetList**, /Monitor/GetPageInit, /Monitor/GetPageRefresh, **/Monitor/GetRealBetList** |
 | W5 | 快速开关盘 | 2(2) | admin/agent | /Period/FastClose✎, /Period/FastOpen✎ |
 | W5 | 盈亏统计/补仓 | 1(0) | admin/agent | /Stat/GetBetData |
 | W5 | 调赔/独立控赔 | 15(7) | admin/agent | /Games/GetOddsChanged, /Monitor/ClearQuickOdds, /Monitor/GetIndividualOddsMemberAndLinkageOddsCompany, /Monitor/GetLatestOddsChanged, /Monitor/GetQuickOdds, /Monitor/QuickOddsSwitchGame, /Monitor/UpdateMultiOdds✎, /Monitor/UpdateOdds✎, /Monitor/UpdateOddsForMultiSubCompany✎, /Monitor/UpdateQuickOdds✎, /Monitor/UpdateStatus✎, /SettingOddsReduce/AddIndividualOddsCompany✎, /SettingOddsReduce/DeleteIndividualOddsCompany✎, /SettingOddsReduce/GetIndividualOddsCompany, /SettingOddsReduce/GetNoIndividualOddsCompany |
