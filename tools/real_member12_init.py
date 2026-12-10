@@ -24,6 +24,19 @@ def strong_pw():
             ''.join(secrets.choice(string.ascii_letters + string.digits) for _ in range(7)))
 
 
+def skip_otp_if_any(page, store, res):
+    if '/Member/BindOtp' not in page.url:
+        return
+    page.locator('#giveup').click()
+    page.wait_for_timeout(1500)
+    page.locator('.layui-layer-btn a', has_text='暂不绑订').last.click()
+    page.wait_for_timeout(1600)
+    page.locator('.layui-layer-btn a', has_text='暂不绑订').last.click()
+    page.wait_for_timeout(8000)
+    store.save_page('after-otp-skip', page.content())
+    h.step(store, res, 'after_otp_skip', url=page.url)
+
+
 def accept_agreement_if_any(page, store, res):
     if 'GetAgreement' not in page.url:
         return
@@ -92,6 +105,7 @@ def main():
             if not logged:
                 raise RuntimeError('member login failed: ' + page.url)
             store.save_page('after-login', page.content())
+            skip_otp_if_any(page, store, res)
             accept_agreement_if_any(page, store, res)
             if '/Member/ChangeCustomAccount' not in page.url:
                 raise RuntimeError('not on ChangeCustomAccount: ' + page.url)
