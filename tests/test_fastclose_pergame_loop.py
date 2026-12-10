@@ -1,4 +1,4 @@
-import sys, os, unittest
+import sys, os, time, unittest
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import daxin_test_isolation  # noqa: F401 必须先于 sim
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'shared'))
@@ -33,14 +33,29 @@ class FastClosePerGameLoopTest(unittest.TestCase):
         st = sim._state()
         self.assertTrue(sim._game_fast_closed(st, 2001), '钱路判定层：2001 应停押')
         self.assertFalse(sim._game_fast_closed(st, 2300), '钱路判定层：2300 正常')
-        # place_bet 级别：2001 投注被拒、2300 不因 2001 停押被拒
-        item = [{'BetNo': 200101, 'BetNoFullName': '冠军 大', 'Odds': 1.98, 'Money': 1}]
-        r_closed = sim.place_bet(item, account='huiyuan1111', game_id=2001)
+        # place_bet 级别：用合法 betno + 开盘窗口 ts 注入，确保拒绝只可能来自停押
+        open_ts = None
+        now = time.time()
+        for delta in range(0, 900, 10):
+            info = sim.period_info(now + delta, game_id=2001)
+            if not info.get('is_closed') and int(info.get('close_cd') or 0) > 60:
+                open_ts = now + delta
+                break
+        if open_ts is None:
+            self.skipTest('找不到开盘窗口')
+        item = [{'BetNo': 200201, 'BetNoFullName': '冠亚 大', 'Odds': 2.1982, 'BetMoney': 1}]
+        r_closed = sim.place_bet(item, account='huiyuan1111', game_id=2001, ts=open_ts)
         self.assertEqual(r_closed.get('Status'), 2, '停押游戏投注必须拒绝')
         self.assertIn('封盘', str(r_closed.get('Data')))
+        # 2300 同时可注（跨游戏隔离的钱路证据）
+        item3 = [{'BetNo': 1300201, 'BetNoFullName': '大', 'Odds': 1.9829, 'BetMoney': 1}]
+        r_other = sim.place_bet(item3, account='huiyuan1111', game_id=2300, ts=open_ts)
+        self.assertNotEqual(r_other.get('Status'), 2, '2300 不应受 2001 停押影响')
         sim.handle('/Period/FastOpen', {}, {}, game_id=2001, end='agent')
-        r_open = sim.place_bet(item, account='huiyuan1111', game_id=2001)
-        self.assertNotEqual(r_open.get('Status'), 2, '恢复开盘后投注不再因封盘被拒')
+        r_open = sim.place_bet(item, account='huiyuan1111', game_id=2001, ts=open_ts)
+        items = (r_open.get('Data') or {}).get('BetItems') or []
+        self.assertEqual(r_open.get('Status'), 1, '恢复开盘后投注应受理')
+        self.assertEqual(items[0].get('Status') if items else 0, 1, '恢复开盘后注项应成功')
 
 
 if __name__ == '__main__':
