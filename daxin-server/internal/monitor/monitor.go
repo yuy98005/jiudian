@@ -120,6 +120,20 @@ func (s *Service) Account(ctx context.Context, id int64) (Account, error) {
 	return acc, nil
 }
 
+// AccountByName 按账号名查（sim 桥接 cookie 的 id 可能与本地库不同）。
+func (s *Service) AccountByName(ctx context.Context, name string) (Account, error) {
+	var acc Account
+	if err := s.db.WithContext(ctx).
+		Raw(`SELECT member_id, account, parent_id, member_level FROM accounts WHERE account = ?`, name).
+		Scan(&acc).Error; err != nil {
+		return Account{}, err
+	}
+	if acc.MemberID == 0 {
+		return Account{}, fmt.Errorf("账号 %s 不存在", name)
+	}
+	return acc, nil
+}
+
 // Games 游戏列表（带勾选状态）。
 func (s *Service) Games(ctx context.Context, checked []int) []GameItem {
 	var rows []struct {

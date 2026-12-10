@@ -95,6 +95,11 @@ func (h *Handler) ParseBridgeSessionCookie(value string, secret string) (int64, 
 	return ParseBridgeSessionCookie(value, secret, h.now())
 }
 
+// ParseBridgeSessionValue 供报表/注单 Handler 调用：返回 (member_id, 账号名, ok)。
+func (h *Handler) ParseBridgeSessionValue(value string, secret string) (int64, string, bool) {
+	return ParseBridgeSession(value, secret, h.now())
+}
+
 // ParseToken 校验标准 JWT access token（供 bet 等内部模块复用）。
 func (h *Handler) ParseToken(token string) (int64, bool) {
 	return h.parseTypedToken(token, "access")

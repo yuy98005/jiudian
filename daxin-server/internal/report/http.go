@@ -52,7 +52,7 @@ func (h *Handler) viewer(c *gin.Context) (Account, bool, bool) {
 		}
 		return acc, true, true
 	}
-	memberID, ok := h.sessionID(c)
+	memberID, name, ok := h.session(c)
 	if !ok {
 		return Account{}, false, false
 	}
@@ -61,25 +61,38 @@ func (h *Handler) viewer(c *gin.Context) (Account, bool, bool) {
 		return CompanyViewer(), true, true
 	}
 	acc, err := h.svc.Account(c.Request.Context(), memberID)
+	if err != nil && name != "" {
+		// sim 账号 id 与本地库 id 可能不同：按账号名兜底
+		if byName, err2 := h.svc.AccountByName(c.Request.Context(), name); err2 == nil {
+			return byName, false, true
+		}
+	}
 	if err != nil {
 		return Account{}, false, false
 	}
 	return acc, false, true
 }
 
-func (h *Handler) sessionID(c *gin.Context) (int64, bool) {
+func (h *Handler) session(c *gin.Context) (int64, string, bool) {
 	header := c.GetHeader("Authorization")
 	if strings.HasPrefix(header, "Bearer ") {
-		return h.auth.ParseToken(strings.TrimPrefix(header, "Bearer "))
+		id, ok := h.auth.ParseToken(strings.TrimPrefix(header, "Bearer "))
+		return id, "", ok
 	}
 	if cookie, err := c.Cookie("daxin_go_session"); err == nil {
 		if parser, ok := h.auth.(interface {
+			ParseBridgeSessionValue(string, string) (int64, string, bool)
+		}); ok {
+			return parser.ParseBridgeSessionValue(cookie, h.bridgeSecret)
+		}
+		if parser, ok := h.auth.(interface {
 			ParseBridgeSessionCookie(string, string) (int64, bool)
 		}); ok {
-			return parser.ParseBridgeSessionCookie(cookie, h.bridgeSecret)
+			id, ok := parser.ParseBridgeSessionCookie(cookie, h.bridgeSecret)
+			return id, "", ok
 		}
 	}
-	return 0, false
+	return 0, "", false
 }
 
 func (h *Handler) Summary(c *gin.Context) {

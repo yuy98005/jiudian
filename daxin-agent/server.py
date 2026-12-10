@@ -71,12 +71,18 @@ def is_api(path):
 
 
 def _bridge_session_cookie(member_id):
-    """给 Go 后端签短期 HMAC 会话桥（与 member 端同一算法）。"""
+    """给 Go 后端签短期 HMAC 会话桥：id.账号名.expiry.sig（Go 按名字兜底解析本地库账号）。"""
     secret = _os.environ.get('DAXIN_SESSION_BRIDGE_SECRET', '')
     if not secret or not member_id:
         return ''
+    name = ''
+    try:
+        row = sim._agent_account_find(int(member_id)) if sim else None
+        name = (row or {}).get('Account') or ''
+    except Exception:
+        name = ''
     expiry = int(_time.time()) + 12 * 3600
-    payload = '%s.%s' % (member_id, expiry)
+    payload = '%s.%s.%s' % (member_id, urllib.parse.quote(str(name)), expiry)
     sig = hmac.new(secret.encode(), payload.encode(), hashlib.sha256).hexdigest()
     return '%s.%s' % (payload, sig)
 

@@ -201,6 +201,21 @@ func (s *Service) Account(ctx context.Context, memberID int64) (Account, error) 
 	return acc, nil
 }
 
+// AccountByName 按账号名查（sim 桥接 cookie 的 id 可能与本地库不同）。
+func (s *Service) AccountByName(ctx context.Context, name string) (Account, error) {
+	var acc Account
+	err := s.db.WithContext(ctx).
+		Raw(`SELECT member_id, account, nickname, parent_id, member_level FROM accounts WHERE account = ?`, name).
+		Scan(&acc).Error
+	if err != nil {
+		return Account{}, err
+	}
+	if acc.MemberID == 0 {
+		return Account{}, fmt.Errorf("账号 %s 不存在", name)
+	}
+	return acc, nil
+}
+
 // isDescendant 判断 id 是否为 ancestorID 的下级（含间接）。
 func (s *Service) isDescendant(ctx context.Context, ancestorID, id int64) (bool, error) {
 	if ancestorID == id {
