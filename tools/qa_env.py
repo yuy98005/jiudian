@@ -28,7 +28,10 @@ SHARED_STATE = ROOT / 'shared/state.json'
 SHARED_BETS = ROOT / 'shared/bets.json'
 ENDS = ('admin', 'agent', 'member')
 END_DIR = {'admin': 'daxin-frontend', 'agent': 'daxin-agent', 'member': 'daxin-member'}
-PORTS = {g: {'admin': 18082 + g * 100, 'agent': 18083 + g * 100, 'member': 18084 + g * 100} for g in (1, 2, 3)}
+
+
+def ports_for(g):
+    return {'admin': 18082 + g * 100, 'agent': 18083 + g * 100, 'member': 18084 + g * 100}
 
 
 def group_dir(g):
@@ -126,7 +129,7 @@ def start_group(g):
             print('group%d %s already running pid=%d' % (g, end, read_pid(g, end)))
             continue
         env2 = dict(env)
-        env2['PORT'] = str(PORTS[g][end])
+        env2['PORT'] = str(ports_for(g)[end])
         log = open(group_dir(g) / ('%s.log' % end), 'ab')
         proc = subprocess.Popen(
             [sys.executable, str(ROOT / END_DIR[end] / 'server.py')],
@@ -152,7 +155,7 @@ def status_group(g):
     parts = []
     for end in ENDS:
         pid = read_pid(g, end)
-        port = PORTS[g][end]
+        port = ports_for(g)[end]
         if running(pid):
             parts.append('%s:%d(pid=%d,http=%s)' % (end, port, pid, probe(port)))
         else:

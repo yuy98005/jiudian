@@ -35,6 +35,9 @@
   基线 `/opt/ops/qa-env/baseline/`（含 QA 账号，2026-12-11 快照）。
 - 管理：`python3 tools/qa_env.py start|stop|reset|status N`；`reset` 回基线。
   `snapshot` 会把当前共享 state 固化成新基线（小心：会把脏数据带进基线，非必要别用）。
+- 运维复核：`python3 tools/verify_qa_env_acceptance.py`；不登录在用 group1-3，
+  另起一次性 group9 canary 验证登录/隔离/reset 并清理，证据在
+  `capture-evidence/local-verification/qa-env-acceptance/result.json`。
 - 账号密码同主环境：`/opt/ops/secrets/daxin-sim-test-accounts.env`。
 - 每组三端互相同步（同一份 state），跨组完全隔离。
 
