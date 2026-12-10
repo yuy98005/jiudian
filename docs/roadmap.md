@@ -86,9 +86,12 @@ W10 多站点与跟投对冲（依赖 W2/W3/W6）
 - 快速开关盘、停押、手动调赔（步长、全部±、按一级代理视角）、快速调赔（开盘/开奖自动跌方案）
 - 即时注单视图（每项注额/盈亏、实货/虚货、按盘口）、实时滚单
 
-**已做（2026-12-10）**：`/Monitor/GetRealBetList`、`/Monitor/GetBetList`（Go，真实行结构：GameName/BetId/Proxies/HoldMoney 等；递归子树权限、期号/账号/金额过滤、游戏勾选、分页；集成测试通过）。停押/调赔此前已由 bet/admin_odds 与 draw 控盘覆盖。
+**已做（2026-12-10）**：
+- `/Monitor/GetRealBetList`、`/Monitor/GetBetList`：真实行结构（GameName/BetId/Proxies 逐级占成/HoldMoney=查看者实占×注额/盘口名/退水率），递归子树权限，期号/账号/金额/游戏过滤，分页。
+- `/Monitor/GetPageInit`、`/Monitor/GetPageRefresh`：真实首屏结构（Level/HandicapIds/PrevPeriod 带开奖号/近十期开奖/CurrentPeriod 倒计时/分玩法注额/逐项赔率与注额/今日盈亏），赔率与真实抓包逐项一致（如 1300104=49.38）。`MarketTypeIds` 过滤按玩法生效。
+- 停押/调赔此前已由 bet/admin_odds 与 draw 控盘覆盖。
 
-**还缺**：GetPageInit（页面初始化大结构：盘口、上一期、近十期开奖）、GetPageRefresh（轮询增量）、GetQuickOdds、按玩法/盘口的注额汇总视图、实时滚单的逐级实占展示、补货视图。
+**还缺**：GetQuickOdds、按盘口的注额汇总视图（SumMoney 目前恒 0）、实时滚单的逐级实占展开、补货视图；快乐彩 20 球的开奖展示（当前 RecentDraw 支持 10 球）。
 
 完成标准：管理端、代理端页面原样可用；关盘/调赔后会员端立刻生效。
 

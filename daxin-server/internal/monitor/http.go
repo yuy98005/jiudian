@@ -2,6 +2,7 @@ package monitor
 
 import (
 	"crypto/subtle"
+	"encoding/json"
 	"net/http"
 	"strconv"
 	"strings"
@@ -28,6 +29,8 @@ func NewHandler(svc *Service, auth TokenParser, adminKey, bridgeSecret string) *
 func (h *Handler) RegisterRoutes(r *gin.Engine) {
 	r.GET("/Monitor/GetRealBetList", h.RealBetList)
 	r.GET("/Monitor/GetBetList", h.BetList)
+	r.GET("/Monitor/GetPageInit", h.PageInit)
+	r.GET("/Monitor/GetPageRefresh", h.PageRefresh)
 }
 
 func (h *Handler) viewer(c *gin.Context) (Account, bool, bool) {
@@ -83,6 +86,84 @@ func (h *Handler) RealBetList(c *gin.Context) {
 
 func (h *Handler) BetList(c *gin.Context) {
 	h.RealBetList(c)
+}
+
+func (h *Handler) PageInit(c *gin.Context) {
+	viewer, admin, ok := h.viewer(c)
+	if !ok {
+		c.JSON(http.StatusUnauthorized, gin.H{"Status": 0, "Message": "未登录或会话已失效"})
+		return
+	}
+	data, err := h.svc.PageInit(c.Request.Context(), viewer, admin, gameIDOf(c), marketTypeIDsOf(c))
+	if err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"Status": 0, "Message": err.Error()})
+		return
+	}
+	c.JSON(http.StatusOK, gin.H{"Status": 1, "Data": data})
+}
+
+func (h *Handler) PageRefresh(c *gin.Context) {
+	viewer, admin, ok := h.viewer(c)
+	if !ok {
+		c.JSON(http.StatusUnauthorized, gin.H{"Status": 0, "Message": "未登录或会话已失效"})
+		return
+	}
+	handicap := atoiOr(firstNonEmpty(c.Query("handicapId"), c.Query("handicap_id")), 0)
+	data, err := h.svc.PageRefresh(c.Request.Context(), viewer, admin, gameIDOf(c), marketTypeIDsOf(c), handicap)
+	if err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"Status": 0, "Message": err.Error()})
+		return
+	}
+	c.JSON(http.StatusOK, gin.H{"Status": 1, "Data": data})
+}
+
+// gameIDOf 游戏 id：query gameId/GameId、cookie daxin_game_id、header X-Game-Id。
+func gameIDOf(c *gin.Context) int {
+	if v := atoiOr(firstNonEmpty(c.Query("gameId"), c.Query("GameId")), 0); v > 0 {
+		return v
+	}
+	if v, err := c.Cookie("daxin_game_id"); err == nil {
+		if id, err := strconv.Atoi(v); err == nil && id > 0 {
+			return id
+		}
+	}
+	if id, err := strconv.Atoi(c.GetHeader("X-Game-Id")); err == nil && id > 0 {
+		return id
+	}
+	return 0
+}
+
+// marketTypeIDsOf 解析 MarketTypeIds（真实站传 JSON 数组，如 ["13001","13002"]）。
+func marketTypeIDsOf(c *gin.Context) []int {
+	raw := firstNonEmpty(c.Query("MarketTypeIds"), c.Query("marketTypeIds"))
+	raw = strings.TrimSpace(raw)
+	if raw == "" {
+		return nil
+	}
+	if strings.HasPrefix(raw, "[") {
+		var nums []json.Number
+		if err := json.Unmarshal([]byte(raw), &nums); err == nil {
+			out := make([]int, 0, len(nums))
+			for _, n := range nums {
+				if v, err := strconv.Atoi(n.String()); err == nil && v > 0 {
+					out = append(out, v)
+				}
+			}
+			return out
+		}
+		var strs []string
+		if err := json.Unmarshal([]byte(raw), &strs); err == nil {
+			out := make([]int, 0, len(strs))
+			for _, s := range strs {
+				if v, err := strconv.Atoi(s); err == nil && v > 0 {
+					out = append(out, v)
+				}
+			}
+			return out
+		}
+		return nil
+	}
+	return ParseIDs(raw)
 }
 
 func parseQuery(c *gin.Context) Query {

@@ -139,3 +139,78 @@ func TestMonitorListIntegration(t *testing.T) {
 		t.Errorf("不存在期号应 0 行, got %d", emptyPeriod.Condition.RecordCount)
 	}
 }
+
+func TestMonitorPageInitIntegration(t *testing.T) {
+	db := monitorDB(t)
+	tx := db.Begin()
+	defer tx.Rollback()
+	svc := NewService(tx)
+	ctx := context.Background()
+
+	// 用 2300（快三）验证：盘口 9 个、期号与开奖源一致、分玩法统计与逐项赔率来自真实目录
+	init, err := svc.PageInit(ctx, Account{Level: 2}, true, 2300, nil)
+	if err != nil {
+		t.Fatalf("PageInit: %v", err)
+	}
+	if init.Level != 2 || len(init.HandicapIds) != 9 {
+		t.Errorf("Level/HandicapIds = %d/%v", init.Level, init.HandicapIds)
+	}
+	if init.MainData.CurrentPeriod.PeriodNo == 0 {
+		t.Errorf("CurrentPeriod 期号为空")
+	}
+	if len(init.MainData.TotalStatData) == 0 {
+		t.Errorf("TotalStatData 为空")
+	}
+	if len(init.MainData.OddsData) < 50 {
+		t.Errorf("OddsData 数量 = %d, want ≥50（快三 52 项）", len(init.MainData.OddsData))
+	}
+	// 赔率应与目录 A 盘一致（无 override 时）
+	first := init.MainData.OddsData[0]
+	if !decimal.Decimal(first.Odds).IsPositive() {
+		t.Errorf("赔率应 > 0: %+v", first)
+	}
+	if len(init.MainData.SumMoney) != 9 {
+		t.Errorf("SumMoney 长度 = %d, want 9", len(init.MainData.SumMoney))
+	}
+
+	// 市场过滤
+	filtered, err := svc.PageInit(ctx, Account{Level: 2}, true, 2300, []int{13002})
+	if err != nil {
+		t.Fatalf("filtered PageInit: %v", err)
+	}
+	if len(filtered.MainData.TotalStatData) != 1 || filtered.MainData.TotalStatData[0].MarketTypeId != 13002 {
+		t.Errorf("市场过滤结果 = %+v", filtered.MainData.TotalStatData)
+	}
+
+	// 刷新：无 HandicapIds/PrevPeriod/开奖列表
+	refresh, err := svc.PageRefresh(ctx, Account{Level: 2}, true, 2300, nil, 1)
+	if err != nil {
+		t.Fatalf("PageRefresh: %v", err)
+	}
+	if refresh.HandicapIds != nil || refresh.PrevPeriod != nil || len(refresh.RecentDrawResultData) != 0 {
+		t.Errorf("刷新不应带首屏字段")
+	}
+	if len(refresh.MainData.OddsData) == 0 {
+		t.Errorf("刷新 OddsData 为空")
+	}
+
+	// 开奖数据：插入一期后应出现在 RecentDrawResultData 且 PrevPeriod 带开奖号
+	period := fmt.Sprintf("2%011d", time.Now().UnixNano()%100000000000)
+	if err := tx.Exec(`INSERT INTO draws (game_id, period_no, draw_result, status, draw_time)
+		VALUES (2300, ?, '1,2,3', 1, now())`, period).Error; err != nil {
+		t.Fatalf("insert draw: %v", err)
+	}
+	again, err := svc.PageInit(ctx, Account{Level: 2}, true, 2300, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(again.RecentDrawResultData) == 0 {
+		t.Fatalf("RecentDrawResultData 为空")
+	}
+	if again.PrevPeriod == nil || len(again.PrevPeriod.DrawNumber) != 3 {
+		t.Errorf("PrevPeriod 开奖号 = %+v", again.PrevPeriod)
+	}
+	if again.MainData.LastDrawPeriodNo == 0 {
+		t.Errorf("LastDrawPeriodNo 为空")
+	}
+}
