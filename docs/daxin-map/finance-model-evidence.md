@@ -35,8 +35,8 @@
 
 - zzk182 = ChildLevel=2 = **一级代理**，Parent=公司(Level1)
 - `ParentHoldMoneyRate=0.05` = **公司净占成率 = 95% − 90%** ✓
-- `ChildHoldMoneyTurnOver=BetMoney×0.1` = **一级代理净占成率 10%**，反推二级代理占成 = 90% − 10% = **80%** ✓
-- 结论：**占成率沿链递减（公司95→一级90→二级80→…→会员0），每层净占成率 = 本层 − 下级**
+- ~~`ChildHoldMoneyTurnOver` = 一级代理净占成 10%，反推二级 80%~~ **（2026-12-10 作废：模板表头证实 ChildHoldMoneyTurnOver = "一级代理占成上缴" = 一级线上交给公司的 10% = 100% − 90%；一级自己留多少取决于二级的 TotalHoldRate。见 business-semantics-from-frontend.md）**
+- 结论：**TotalHoldRate = 本级及下级占成总和（累计值），沿链递减；每层自己留 = 本层 TotalHoldRate − 直属下级 TotalHoldRate，上交 = 100% − 本层 TotalHoldRate**
 - `ParentHoldMoney` = 上级从该线拿的占成金额 = BetMoney × (上级占成 − 本层占成)
 - `ChildHoldMoneyTurnOver` = 本层净占成金额 = BetMoney × (本层占成 − 下级占成)
 - 微差 0.002/0.004 = 逐注四舍五入累积，可接受
