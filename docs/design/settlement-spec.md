@@ -84,12 +84,15 @@
 - 注销：退本金 [推断：是否退已发退水待查]
 
 ## 三、待查清单（实现前处理）
-| # | 问题 | 办法 |
+| # | 问题 | 状态 / 办法 |
 |---|---|---|
-| Q1 | 调赔增量对盘口的作用范围 | 测试线：代理端调赔某项后，A 盘与 C 盘会员各看一次赔率 |
-| Q2 | 赔率差分配公式 | 测试线：给 agent2 开"赚取赔率差"并设赔率差分，会员中一注后取三视角明细 |
-| Q3 | 拦截占成顺序 | 测试线开三级时设拦截占成后下注 |
+| Q1 | 调赔增量对盘口的作用范围 | **已基本确认（前端代码证据 2026-12-10）**：`/Monitor/UpdateOdds` 请求参数只有 oddsDelta（正负步长）、periodNo、betNos（单个或按玩法组批量 JSON）、subCompanyId——**无盘口参数，增量不按盘口区分，对全部盘口一致生效**。另有 `/Monitor/UpdateOddsForMultiSubCompany` 批量模式同形。停押走 `/Monitor/UpdateStatus`（isPaused + marketTypeIds）。上线前用测试线复核一次即可 |
+| Q2 | 赔率差分配公式 | **机制部分查明（2026-12-10）**：代理端有赔率差分设定页（`/Member/GetOddsGapSetting`、`/Member/UpdateOddsGapSetting`），按 会员×游戏×玩法 配 Gap1/Gap2（max=0 只能负/零，step 0.0001），并列显示"剩余差分" Remaining1/2——**但该页模板只覆盖 GameType 5（六合彩类，非用户 9 游戏）**。GameType 1-4 的赔率差配置入口未找到；报表 ParentOddsDiffMoney 列与开户"赚取赔率差"开关证明机制存在。待办：管理端/代理端找配置入口或问用户，然后测试线取证分配公式 |
+| Q3 | 拦截占成顺序 | 测试线开三级时设拦截占成后下注。前端证据：开户表单有 InterceptHoldRate/IsInterceptHold（按 BalanceGroup） |
 | Q4 | 信用会员余额显示规则 | 测试会员输一注后看余额 |
-| Q5 | 拒单校验顺序与文案 | 测试会员逐条触发（超单注、超单项、余额不足、停押、封盘） |
-| Q6 | UseLastOdds 语义 | 真实 DoBet 契约 + 赔率变动时下注 |
-| Q7 | 中间层退水率不同（二级 < 一级）时公式 | 测试线把 agent2 退水下调后再下一注（公式可推广，验证一次） |
+| Q5 | 拒单校验顺序与文案 | 测试会员逐条触发。前端证据：会员端只发 {BetItems, PeriodNo}，拒单文案全部来自服务端，前端无预校验文案（除期号/连码格式） |
+| Q6 | UseLastOdds 语义 | **部分查明**：下注请求里没有 UseLastOdds——它是服务端响应字段，会员不可控。赔率变动时前端行为：购物车条目 Status=2 闪黄（oddschange），会员须重新确认后提交。剩余：响应里 UseLastOdds=1 时的具体含义仍需一次实测 |
+| Q7 | 中间层退水率不同（二级 < 一级）时公式 | 测试线把 agent2 退水下调后再下一注（公式可推广，验证一次）。注意：佣金差 h/U 二选一在此验证中最有鉴别力 |
+
+### 总控层字段线索（W10 用，2026-12-10 前端证据）
+管理端开户表单（member_level==1 时）存在：`OddsType`（radio，值 1 隐藏 trIsCanUpdateOddsSetting）、`CompanyMinHoldRate`（公司最低占成，max 校验）、`FixateHoldRate`（固定占成，带 CompetitionId/Competition 维度）、`IsCanUpdateOddsSetting`。这些就是总控→公司分成三方式（固定占成/后台占成/跨盘占成）与公司最低占成的真实字段名。
