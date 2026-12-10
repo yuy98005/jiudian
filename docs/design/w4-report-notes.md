@@ -32,6 +32,11 @@
 ## 三、零值列（本期样本为 0，语义后期补）
 Backend*/TradingBackend*/SelfSell*/ParentCross*/ActualHoldRate*/EarnOddsDiffMoney/OddsDiff*、ChildExtraWaterMoney/ChildSalaryMoney/ChildCostMoney——多为补货/跨盘/工资/费用相关，首版可置 0，随补货等后期功能补。
 
+## 三点五、实现状态（2026-12-10）
+- ✅ 聚合核心 `internal/bet/report_agg.go`：`AggregateReportRow`（Parent*/Child*/Member* 全部列）+ `FillTurnOverRates`（上缴占比）。
+- ✅ 黄金测试 `report_agg_golden_test.go`：测试线两视角（一级看二级线 / 二级看会员）× 17 列 + ChildType（1=代理线，6=会员）全部一致。
+- ⏳ 未做：SQL 聚合与 HTTP 接口、日期范围过滤、逐层下钻、45/30 天限制、兄弟行占比的真实多行样本。
+
 ## 四、报表层级结构
 - 总账/分类账两类；每行 = 上级视角看下级线（ParentLevel/ChildLevel）；逐层下钻到逐注（bet_share_results 按 bet_id 可追溯）。
 - 公司 45 天/中间层 30 天限制（site_settings 已建列）。

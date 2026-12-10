@@ -19,10 +19,10 @@ type goldenBet struct {
 	MemberResult    float64 `json:"member_result"`
 	MemberWater     float64 `json:"member_water"`
 	Chain           []struct {
-		Level     int    `json:"level"`
-		Who       string `json:"who"`
-		Hold      string `json:"hold"`       // "50%"
-		LineWater string `json:"line_water"` // "3.865%"
+		Level     int     `json:"level"`
+		Who       string  `json:"who"`
+		Hold      string  `json:"hold"`       // "50%"
+		LineWater string  `json:"line_water"` // "3.865%"
 		Odds      float64 `json:"odds"`
 	} `json:"chain"`
 	Views map[string]struct {
@@ -75,34 +75,7 @@ func TestShareResultsGolden(t *testing.T) {
 		if diff := R.Sub(decimal.NewFromFloat(b.MemberResult)).Abs(); diff.GreaterThan(decimal.RequireFromString("0.00001")) {
 			t.Errorf("bet %d 会员结果 R=%s golden=%v", b.BetID, R, b.MemberResult)
 		}
-		// 重建 shares：chain 给 L3/L2/L1（二级/一级/公司），补总控行
-		hSum := decimal.Zero
-		shares := make([]BetShare, 0, len(b.Chain)+1)
-		type row struct{ lv int }
-		for _, c := range b.Chain {
-			hSum = hSum.Add(pct(c.Hold))
-		}
-		topH := decimal.NewFromInt(100).Sub(hSum)
-		// U 自上而下累计：top U=0
-		type kv struct {
-			lv    int
-			h, w  decimal.Decimal
-			odds  decimal.Decimal
-		}
-		// golden chain 按深→浅排列（L3,L2,L1）；U 必须自上（浅）而下累计，需反序
-		chainRows := []kv{{lv: 0, h: topH, w: pct(b.Chain[0].LineWater), odds: decimal.NewFromFloat(b.Chain[0].Odds)}}
-		for i := len(b.Chain) - 1; i >= 0; i-- {
-			c := b.Chain[i]
-			chainRows = append(chainRows, kv{lv: c.Level, h: pct(c.Hold), w: pct(c.LineWater), odds: decimal.NewFromFloat(c.Odds)})
-		}
-		upper := decimal.Zero
-		for _, cr := range chainRows {
-			shares = append(shares, BetShare{
-				Level: cr.lv, HoldRate: cr.h, UpperHoldSum: upper,
-				WaterRate: cr.w, Odds: cr.odds,
-			})
-			upper = upper.Add(cr.h)
-		}
+		shares := goldenShares(b)
 		memberWater := decimal.NewFromFloat(b.MemberWaterRate).Mul(decimal.NewFromInt(100)) // 0.03 → 3
 		results := ComputeShareResults(uint64(b.BetID), shares, S, R, memberWater, win)
 		// 黄金命名：L3=二级(level3) L2=一级(level2) L1=公司(level1)
@@ -147,4 +120,34 @@ func TestShareResultsGolden(t *testing.T) {
 		t.Fatal("未校验任何行")
 	}
 	t.Logf("golden 校验行数: %d", checked)
+}
+
+// goldenShares 从黄金 chain 重建 shares（含总控行）。golden chain 按深→浅排列，
+// U 自上（浅）而下累计。
+func goldenShares(b goldenBet) []BetShare {
+	hSum := decimal.Zero
+	for _, c := range b.Chain {
+		hSum = hSum.Add(pct(c.Hold))
+	}
+	topH := decimal.NewFromInt(100).Sub(hSum)
+	type kv struct {
+		lv   int
+		h, w decimal.Decimal
+		odds decimal.Decimal
+	}
+	chainRows := []kv{{lv: 0, h: topH, w: pct(b.Chain[0].LineWater), odds: decimal.NewFromFloat(b.Chain[0].Odds)}}
+	for i := len(b.Chain) - 1; i >= 0; i-- {
+		c := b.Chain[i]
+		chainRows = append(chainRows, kv{lv: c.Level, h: pct(c.Hold), w: pct(c.LineWater), odds: decimal.NewFromFloat(c.Odds)})
+	}
+	shares := make([]BetShare, 0, len(chainRows))
+	upper := decimal.Zero
+	for _, cr := range chainRows {
+		shares = append(shares, BetShare{
+			Level: cr.lv, HoldRate: cr.h, UpperHoldSum: upper,
+			WaterRate: cr.w, Odds: cr.odds,
+		})
+		upper = upper.Add(cr.h)
+	}
+	return shares
 }
