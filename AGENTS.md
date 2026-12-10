@@ -35,10 +35,12 @@ set -a; source /opt/ops/secrets/daxin-go-runtime.env; set +a
 DAXIN_RUN_DB_TESTS=1 DB_HOST=127.0.0.1 DB_USER=daxin DB_NAME=daxin /usr/local/go/bin/go test ./internal/... -count=1
 cd daxin-server && /usr/local/go/bin/go build -o /opt/ops/bin/daxin-srv.new ./cmd/server
 
-# Go 重启（kill + 启动脚本，脚本会 source 两个 env 文件）
+# Go 重启（kill + 启动脚本）
+# 铁律：服务一律会话内运行（exec shell_id），禁止 nohup+disown 脱离会话（用户明确要求）
 ps aux | grep "bin/daxin-srv" | grep -v grep | awk '{print $2}' | xargs -r kill; sleep 2
 mv /opt/ops/bin/daxin-srv.new /opt/ops/bin/daxin-srv
-nohup /opt/ops/daxin-go-start.sh >/opt/ops/tmp/daxin-srv.log 2>&1 &
+# 在持久 shell 会话里跑（tty/持久 shell_id，日志直接可见）：
+#   /opt/ops/daxin-go-start.sh
 # 验证：curl -s http://127.0.0.1:19000/healthz
 # 注意：不要 `pkill -f daxin-srv`——会匹配到 shell 命令本身误杀
 
