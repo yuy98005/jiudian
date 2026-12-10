@@ -363,6 +363,29 @@ def fill_like_user(loc, text):
 
 def login(page, base):
     info = {'attempted': True, 'account': 'zzkk688888', 'password_mode': 'local-demo-x', 'fallback_direct_shell': False}
+
+    def close_visible_layers():
+        for _ in range(4):
+            if not page.locator('.layui-layer:visible').count():
+                break
+            btn = page.locator('.layui-layer:visible .layui-layer-btn0, .layui-layer:visible .layui-layer-close').first
+            if btn.count():
+                btn.click(force=True)
+            page.wait_for_timeout(280)
+
+    def submit_login(tag):
+        page.fill('input[name=account]', 'zzkk688888')
+        page.fill('input[name=password]', 'x')
+        page.click('#btn_submit')
+        page.wait_for_timeout(2800)
+        out = {'url': page.url}
+        try:
+            out['feedback_text'] = page.locator('body').inner_text(timeout=1000)[:240]
+        except Exception:
+            out['feedback_text'] = ''
+        info[tag] = out
+        return out
+
     try:
         page.goto(base + '/', wait_until='domcontentloaded')
         page.wait_for_timeout(700)
@@ -382,21 +405,24 @@ def login(page, base):
             page.locator('a.url').first.click()
             page.wait_for_timeout(800)
         if page.locator('input[name=account]').count():
-            page.fill('input[name=account]', 'zzkk688888')
-            page.fill('input[name=password]', 'x')
-            page.click('#btn_submit')
-            page.wait_for_timeout(2800)
-            try:
-                info['login_feedback_text'] = page.locator('body').inner_text(timeout=1000)[:240]
-            except Exception:
-                info['login_feedback_text'] = ''
-        for _ in range(4):
-            if not page.locator('.layui-layer:visible').count():
-                break
-            btn = page.locator('.layui-layer:visible .layui-layer-btn0, .layui-layer:visible .layui-layer-close').first
-            if btn.count():
-                btn.click(force=True)
-            page.wait_for_timeout(280)
+            first = submit_login('unmodified_login')
+            if '/App/Index' not in first.get('url', ''):
+                # 未改产品的测试垫片：管理端静态 app.js 仍带真实站 RSA modulus，
+                # 本地 sim 只持有 local_rsa_private.pem。先保留未修页面的失败证据，
+                # 再在浏览器内存中把 callSecret 换成本地公钥，验证 DoLogin/session 链路。
+                close_visible_layers()
+                pub = (ROOT / 'shared/local_rsa_public.hex').read_text().strip()
+                page.evaluate('''pub => {
+                    window.callSecret = function (plain) {
+                        setMaxDigits(1290);
+                        var key = new RSAKeyPair("010001", "", pub);
+                        return encryptedString(key, plain);
+                    };
+                }''', pub)
+                info['test_only_rsa_key_shim'] = True
+                info['rsa_key_shim_note'] = '仅在浏览器内存替换登录加密公钥，不改前端文件；用于区分“页面密钥打包错误”和“DoLogin/session 不可用”。'
+                submit_login('shimmed_login')
+        close_visible_layers()
         if page.locator('.fn-agree').count():
             page.locator('.fn-agree').first.click(force=True)
             page.wait_for_timeout(1800)
@@ -412,11 +438,12 @@ def login(page, base):
         info['authentication_status'] = 'not-proven: DoLogin 未进入 shell，按本地仿真既有口径直进 /App/Index'
         page.goto(base + '/App/Index', wait_until='domcontentloaded')
         page.wait_for_timeout(2500)
+    elif info.get('test_only_rsa_key_shim'):
+        info['authentication_status'] = 'authenticated-with-test-key-shim: DoLogin 进入 shell；但原始页面 RSA 密钥与本地 sim 不匹配，且登录账号是 zzkk688888/Level2 一级代理，不是公司/操作员身份'
     else:
         info['authentication_status'] = 'dologin-reached-shell'
     info['final_url'] = page.url
     return info
-
 
 def capture_account(page, rec):
     module = 'account'
@@ -978,7 +1005,18 @@ def write_comparison():
             'observed_pageerrors': flat_errors,
             'conclusion': '账户/即时注单/报表本轮真实点击未复现该 pageerror' if not flat_errors else '本轮捕获 pageerror，见 observed_pageerrors',
         },
-        'frontend_deviation_assessment': '本地 47/47 步交互执行成功，未发现可由现有真实证据确认的纯前端模板/点击链 bug。已复现的用户可见偏差集中在 sim/接口/环境：管理端 RSA 登录未成、账户裸列表默认 MemberLevel=3 与一级代理选中态错位、Monitor GetPageInit 用 Level=2/IsUseQuickOdds=false/空 ProxyList 导致公司视角入口缺失、报表 LimitDays/字段/层级/占成单位/逐注分账公式与公司口径不符。这些不应由前端改模板掩盖；需后端/仿真修正后复拍。真实开收盘同状态快照仍缺，因此本单不能按“同状态完整配对”提前判 Done。',
+        'confirmed_frontend_deviations': [
+            {
+                'item': '管理端登录 RSA 公钥未本地化',
+                'reproduction': 'group1 管理端登录页输入 zzkk688888/x，未改页面直接点击登录',
+                'expected': '本地 sim 能解密 Info 并进入 /App/Index；agent/member 端 webroot 已完成同类本地公钥替换',
+                'actual': 'DoLogin 返回后 UI 留在 /Member/Login 并弹“加密参数错误”；仅在浏览器内存把 callSecret 换成 shared/local_rsa_public.hex 后可进入 shell',
+                'first_deviation': 'daxin-frontend/webroot/Scripts/app.js 与 daxin-frontend/webroot/g/Scripts/app.js 的 callSecret 仍使用真实站 FD3B… modulus；本地应使用 shared/local_rsa_public.hex（C8D8…）',
+                'evidence': ['admin-2001-master-result.json login.unmodified_login/shimmed_login', 'tools/verify_admin_2001_interactions.py 登录垫片注释'],
+                'owner': 'RIZ-1282 前端技术1',
+            }
+        ],
+        'frontend_deviation_assessment': '本地 47/47 步交互执行成功。已确认 1 个前端/构建侧入口偏差：管理端登录 RSA 公钥未本地化；这不靠改业务数据掩盖，应交 RIZ-1282 修。账户/即时注单/报表模块内部暂未确认纯前端模板或点击链 bug；其余用户可见偏差集中在 sim/接口/环境：登录成功身份只是 zzkk688888/Level2 一级代理而非公司/操作员、账户裸列表默认 MemberLevel=3 与一级代理选中态错位、Monitor GetPageInit 用 Level=2/IsUseQuickOdds=false/空 ProxyList 导致公司视角入口缺失、报表 LimitDays/字段/层级/占成单位/逐注分账公式与公司口径不符。真实开收盘同状态快照仍缺，因此本单不能按“同状态完整配对”提前判 Done。',
     }
 
     writer.write_result({'passed': True, 'comparison': comparison, 'partial': False})
@@ -1005,10 +1043,21 @@ def render_comparison_md(c):
             lines.append('- **%s**：真实=%s；本地=%s；结论=%s' % (row['item'], row['real'], row['local'], row['result']))
         lines.append('')
     login_ctx = c['cross_cutting'].get('login_context') or {}
+    if login_ctx.get('fallback_direct_shell'):
+        login_note = '使用了 direct-shell fallback，不能冒充真实登录验证。'
+    else:
+        login_note = '未使用 direct-shell fallback；若用了 RSA 测试垫片，以上 authentication_status 已显式标注。'
     lines += [
         '## 登录/权限上下文',
         '',
-        '本地登录状态：%s；post-login=%s；最终=%s。direct-shell 是 sim 既有口径，不能冒充真实登录验证。' % (login_ctx.get('authentication_status'), login_ctx.get('post_login_url'), login_ctx.get('final_url')),
+        '本地登录状态：%s；post-login=%s；最终=%s。%s' % (login_ctx.get('authentication_status'), login_ctx.get('post_login_url'), login_ctx.get('final_url'), login_note),
+        '',
+        '## 已确认前端/构建偏差',
+        '',
+    ]
+    for dev in c['cross_cutting'].get('confirmed_frontend_deviations') or []:
+        lines.append('- **%s**：复现=%s；期望=%s；实际=%s；第一处=%s；归属=%s' % (dev.get('item'), dev.get('reproduction'), dev.get('expected'), dev.get('actual'), dev.get('first_deviation'), dev.get('owner')))
+    lines += [
         '',
         '## JS pageerror 线索',
         '',
