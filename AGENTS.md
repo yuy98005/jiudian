@@ -1,7 +1,7 @@
 # 大信项目操作手册（持久知识，先读这份）
 
 > 本文件是**操作层事实源**：环境、命令、红线、架构真相、已知陷阱。
-> 任务层状态看 `docs/daxin-map/project-backlog.md`；过程流水账在 `PROJECT-NOTES.md`（283KB，只查证用）。
+> 当前顺序看 `docs/design/alignment-plan.md`（先前端、再接口取证、后对拍）；细项看 `docs/daxin-map/project-backlog.md`；过程流水账在 `PROJECT-NOTES.md`（只查证用）。
 > 账号/权限/取证纪律看 `.devin/skills/daxin-accounts/SKILL.md`。
 
 ## 一、项目方向（用户定案，不得推断）
@@ -49,6 +49,11 @@ mv /opt/ops/bin/daxin-srv.new /opt/ops/bin/daxin-srv
 
 # Go DB 查询
 sudo -u postgres psql -d daxin -c "..."
+
+# QA 测试账号：幂等创建 sim + Go 双写，密码只写 secrets 文件
+python3 tools/seed_test_accounts.py
+# 验证三端登录（走本机 nginx + Host 头，不能直连公网域名）
+python3 tools/verify_qa_accounts_login.py
 ```
 
 ## 四、架构真相（nginx 路由矩阵，2026-12-10 现状）
@@ -56,8 +61,9 @@ sudo -u postgres psql -d daxin -c "..."
 | 域 | 路径 | 后端 | 说明 |
 |---|---|---|---|
 | api.hq888888.cc | / | **Go** | |
-| agent.hq888888.cc | / | **sim 18083** | 代理端全部还在 sim |
-| admin/manage.hq888888.cc | / | **sim 18082** | 管理端全部还在 sim |
+| 代理/管理域 | `/Report/*`、`/ProfitReport/GetInit` | **Go** | 含 `/(S(x))/` 前缀；路由存在不等于每个接口已实现 |
+| agent.hq888888.cc | 其余路径 | **sim 18083** | 包括监控和调赔 |
+| admin/manage.hq888888.cc | 其余路径 | **sim 18082** | 包括监控 |
 | 会员域 | /Bet/DoBet | **Go**（注入 X-Game-Id） | 含 cookieless `/(S(x))/` 变体 |
 | 会员域 | /api/、/ws/ | **Go** | |
 | 会员域 | **其他全部** | **sim 18084** | GetBetData/余额/历史/个人资讯仍走 sim |
@@ -69,13 +75,13 @@ sudo -u postgres psql -d daxin -c "..."
 ## 五、Go 后端现状（2026-12-10）
 
 已有：auth（JWT+bcrypt）、draw（official+history backfill）、bet（单事务扣款/快照/连码结算）、
-settlement（派彩/退水，**仅会员层**）、odds admin、game_controls、admin accounts 只读、WS 推送。
+settlement（会员派彩/退水、各级分账）、主报表与下钻、监控读接口、odds admin、game_controls、admin accounts 只读、WS 推送。
 
 **未做 / 与真实业务不符**（详见 docs/roadmap.md）：
-1. ~~代理链资金结算~~ **已做（2026-12-10 M1 核心）**：bet_shares 下注固化各级占成/退水（规格 1.5），bet_share_results 结算分账（规格 2.2），黄金数据 18/18 行验证、端到端集成测试过；盘口 B–I 赔率走 odds_matrix（A+Gap 逐格）、单注/单项限额已接。仍缺：赔率差分配取证（Q2）、拒单文案/顺序（Q5）、报表聚合 SQL（W4 用 bet_share_results 汇总）
+1. 各级占成/分账已落 `bet_shares` / `bet_share_results` 并有黄金测试（18/18 行），主报表聚合已实现；赔率差分配（Q2）和拒单文案/顺序（Q5）待取证。
 2. 会员读写统一：GetBetData/余额/历史/个人资讯切 Go
 3. 调赔联动：sim UpdateOdds → Go odds_overrides
-4. 管理端业务接口：报表/监控/设置/权限/公告/日志（只有账户树只读）
+4. 管理端业务接口：剩余报表、监控接线、设置/权限/公告/日志
 5. 生产防线：密码哈希批量重置、dev 空密码开关审计
 
 ## 六、业务规则（先读 docs/business-model.md）
@@ -98,6 +104,8 @@ settlement（派彩/退水，**仅会员层**）、odds admin、game_controls、
 
 ## 八、已知陷阱（踩过的坑）
 
+- **本地验证不要直连 `*.hq888888.cc`**：这些域名公网解析到 Cloudflare，非浏览器 UA 直接 403 `error code: 1010`。本机验证一律 `http://127.0.0.1` + `Host: <域名>` 头
+- **仿真 API body 是表单不是 JSON**：server.py 用 `parse_qs` 解析，`{"Info":...}` 这种 JSON body 会得到“加密参数错误”；要 `Info=<RSA hex>` 的 urlencoded 表单
 - **shell cwd 漂移**：偶发跳到 `/opt/cdnfly`（另一个项目，已被删），写文件**一律用绝对路径**——相对路径会在已删除目录的幽灵 cwd 里写丢文件（2026-12-10 实际踩过：patch 显示成功但文件没变）
 - **迁移手动应用**：`sudo -u postgres psql -d daxin -v ON_ERROR_STOP=1 -f daxin-server/migrations/00xx.sql`；**新建表必须 `ALTER TABLE x OWNER TO daxin`**，否则 daxin 角色读写拒绝（0012 踩过）
 - **金额精度**：全部 NUMERIC(18,6)（0013 起），真实站派彩不按 2 位舍入（member_result=1.8454 实测）；率值一律百分数（50=50%，0.865=0.865%）

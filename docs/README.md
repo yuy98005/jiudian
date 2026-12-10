@@ -8,8 +8,8 @@
 |---|---|---|---|
 | 1 | [`business-model.md`](business-model.md) | 业务总纲：层级、账户、九游戏、盘口赔率退水、占成、结算公式、报表、风控、运营、用户决策、待确认 | 定稿（随取证更新） |
 | 2 | [`glossary.md`](glossary.md) | 术语表：页面叫法 / 接口字段 / 统一叫法 | 评审 |
-| 3 | [`decisions.md`](decisions.md) | 用户拍板记录 D01–D21 | 定稿（只追加） |
-| 4 | [`roadmap.md`](roadmap.md) | 现状、缺口、W1–W10、M1–M6 | 评审 |
+| 3 | [`decisions.md`](decisions.md) | 用户拍板记录 D01–D22 | 定稿（只追加） |
+| 4 | [`design/alignment-plan.md`](design/alignment-plan.md) / [`roadmap.md`](roadmap.md) | 当前执行顺序 / 后端工作分块与里程碑 | 执行 / 评审 |
 | 5 | [`design/game-catalog.md`](design/game-catalog.md) | 九游戏目录（脚本生成）：设置玩法组、下注玩法映射、九盘赔率/退水、限额、期号 | 定稿（数据来自真实站） |
 | 6 | [`design/settlement-spec.md`](design/settlement-spec.md) | 下注校验、实占计算、分账公式、余额、精度、重结算、待查 Q1–Q7 | 评审 |
 | 7 | [`design/w1-data-model.md`](design/w1-data-model.md) | 数据库表设计 | 评审 |
@@ -29,7 +29,8 @@
 ## 附录与历史
 - 证据附录（取证过程）：`daxin-map/admin-backend-rules-20261210.md`、`per-game-backend-settings.md`、`business-semantics-from-frontend.md`、`finance-model-evidence.md`、`period-parameter-matrix.md`
 - 前端验收：`daxin-map/frontend-click-acceptance.md`、`daxin-map/project-backlog.md`（UI/QA 细项）
-- 历史归档（不作状态依据）：`work-orders/`、`daxin-map/work-tickets*.md`、`tickets*/`、`audit-report*.md`、`master-gap-list.md`、`gap-register.md`、`alignment-checklist.md` 等
+- 当前执行工单：[首批 2001 前端对齐与岗位排班](work-orders/DX-01-frontend-alignment.md)
+- 历史归档（不作状态依据）：`work-orders/WO-*`、`daxin-map/work-tickets*.md`、`tickets*/`、`audit-report*.md`、`master-gap-list.md`、`gap-register.md`、`alignment-checklist.md` 等
 - 操作手册：根目录 `AGENTS.md`；账号纪律：`.devin/skills/daxin-accounts/SKILL.md`
 
 ## 维护规则
