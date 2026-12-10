@@ -2056,6 +2056,25 @@ docs/daxin-map/master-gap-list.md（5批次：P0代理会员闭环/P1管理端�
 - 新增 `tests/test_entry_dynamic_context.py`，分别临时启动 member/agent server 做真实 HTTP 回归；现有 `test_member_entry_pages.py`、`test_testspeed_local_lines.py` 保持通过。
 - 边界：这只是动态上下文对齐第一刀；完整 CSRF 校验、真实安全码验证、线路发行/测速策略、验证码风控仍未完成，不能宣称入口链路已 100%。
 
+## 2026-12-10 登录状态矩阵闭合（item 4）
+
+`tests/test_login_state_matrix.py` 9 用例固化 PC(/Member/DoLogin)×H5 全状态：
+
+| 状态 | 文案 | 证据来源 |
+|---|---|---|
+| 错误密码/未知账号 | 您输入的用户名或密码不正确，请检查（两态同文=反枚举） | 实现+测试 |
+| 账号禁用 | 您的账号已经被禁用 | **真实证据逐字**（member-disabled-login） |
+| 账号锁定 | 您的账号已经被锁定 | **真实证据逐字**（agent-game-2003） |
+| 退水未完成（lv≥3） | 您的初始设置未完成，请联系上级 | 真实初始化链证据 |
+| 加密参数错误 | 加密参数错误 | 实现 |
+| 测速 token 失效 | 登录凭证已失效，请重新进入 | 实现 |
+| H5 拒绝代理账号 | 按密码错误处理（不泄露账号类型） | 设计语义 |
+
+其他维度结论：
+- **验证码**：真实/本地登录页 `captchaContent hide` 字节一致——默认隐藏、真实证据内全部登录无需验证码；GetCaptcha 触发条件（疑似失败次数阈值）真实站无证据，不臆造实现
+- **OTP/初始化跳转**：OtpDone→AgreementDone→CustomDone 强制链已实现并有浏览器级验证（verify_member11_chain_browser 等）
+- **level-2 主代理豁免退水校验**（树顶语义，测试固化）；停押不阻断登录（F4 证据语义）
+
 ## 2026-12-10 批次7：会员 PC 子页面视觉基线闭合（最后一组盲区）
 
 单会话只读取证（`capture-evidence/member-subpages-b7-20261210/`）+ 本地同路径对照截图，四组子页面逐对视觉比对**全部像素级一致**：
