@@ -41,7 +41,13 @@ def upsert_secret(key, value):
 
 
 def pwgen():
-    return secrets.choice(string.ascii_lowercase) + ''.join(secrets.choice(string.ascii_letters + string.digits) for _ in range(9))
+    """真实站密码策略：8-12 位，至少各含 1 个大写、小写字母和数字。"""
+    while True:
+        pw = (secrets.choice(string.ascii_uppercase) + secrets.choice(string.ascii_lowercase) +
+              secrets.choice(string.digits) +
+              ''.join(secrets.choice(string.ascii_letters + string.digits) for _ in range(7)))
+        if any(c.isupper() for c in pw) and any(c.islower() for c in pw) and any(c.isdigit() for c in pw):
+            return pw
 
 
 def accountgen():
