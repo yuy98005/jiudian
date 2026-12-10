@@ -1,0 +1,49 @@
+# 路由与数据源核清（RIZ-1277，2026-12-11）
+
+> 测试看页面之前先查这张表：**你看到的页面数据来自 sim 还是 Go，决定了差异该记给谁。**
+> 事实源是 `/etc/nginx/conf.d/hq888888.conf`；改动后必须重核本表。
+
+## 一、主共享环境（经 nginx，`*.hq888888.cc`）
+
+| 入口 | 路径 | 后端 | 测试注意事项 |
+|---|---|---|---|
+| `agent.hq888888.cc` | `/Report/*`、`/ProfitReport/GetInit` | **Go+PG** | 报表页数据是 Go 算的；其余页面全 sim |
+| `agent.hq888888.cc` | 其他全部 | sim 18083 | 账户/监控/调赔/即时注单都是 sim |
+| `admin/manage.hq888888.cc` | `/Report/*`、`/ProfitReport/GetInit` | **Go+PG** | 公司视角报表（member_id=0） |
+| `admin/manage.hq888888.cc` | 其他全部 | sim 18082 | |
+| 会员域 `hq888888.cc` | `/Bet/DoBet` | **Go+PG** | 下注成交、扣款在 Go |
+| 会员域 | `/api/`、`/ws/` | **Go+PG** | |
+| 会员域 | 其他全部 | sim 18084 | **赔率/期号/余额/历史仍是 sim** |
+| `api.hq888888.cc` | 全部 | Go | |
+
+**关键不一致（已知，对拍单 RIZ-1304 覆盖）**：会员页面显示的赔率/期号来自 sim，下注却走 Go——
+两边数据源不同。代理调赔只写 sim 不同步 Go。测会员端时如果"显示和成交对不上"，先核对是不是这个已知项，不要重复记单。
+
+## 二、QA 隔离环境（直连端口，不经 nginx）
+
+| 组 | admin | agent | member | 数据源 |
+|---|---|---|---|---|
+| group1（管理端组） | 18182 | 18183 | 18184 | **全部 sim**（独立 state） |
+| group2（代理组） | 18282 | 18283 | 18284 | 全部 sim |
+| group3（会员组） | 18382 | 18383 | 18384 | 全部 sim |
+
+- 隔离环境是**纯 sim**：没有 nginx，报表也走 sim 的 mock，不代表 Go 行为。
+  要验证 Go 报表页，用主共享环境（上表第一节）。
+- 状态文件 `/opt/ops/qa-env/groupN/state.json`+`bets.json`，互不污染；
+  基线 `/opt/ops/qa-env/baseline/`（含 QA 账号，2026-12-11 快照）。
+- 管理：`python3 tools/qa_env.py start|stop|reset|status N`；`reset` 回基线。
+  `snapshot` 会把当前共享 state 固化成新基线（小心：会把脏数据带进基线，非必要别用）。
+- 账号密码同主环境：`/opt/ops/secrets/daxin-sim-test-accounts.env`。
+- 每组三端互相同步（同一份 state），跨组完全隔离。
+
+## 三、Go 桥接身份解析
+
+- sim 登录成功时签 `daxin_go_session` cookie（`id.账号名.过期.签名`）；Go 先按 id 查，查不到按账号名兜底。
+- QA 账号在 sim 和 Go 库的 ID 不同但**账号名一致**，所以报表身份解析正常。
+- 直连隔离环境（纯 sim）时这个 cookie 存在但没有 Go 可路由，无实际效果。
+
+## 四、对外访问注意
+
+- 公网访问主环境走 `*.hq888888.cc` 域名（Cloudflare 在前面）；团队浏览器访问没问题。
+- **脚本/工具验证必须用 `127.0.0.1`+Host 头或直连端口**——Cloudflare 对非浏览器 UA 直接 403 `error code: 1010`。
+- 隔离环境端口（181xx-183xx）已监听 `0.0.0.0`，团队可用 `http://34.85.24.102:<port>` 直连。

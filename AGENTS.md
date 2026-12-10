@@ -50,6 +50,10 @@ mv /opt/ops/bin/daxin-srv.new /opt/ops/bin/daxin-srv
 # Go DB 查询
 sudo -u postgres psql -d daxin -c "..."
 
+# QA 隔离环境：三组独立 sim（端口 181xx/182xx/183xx），可独立重置
+python3 tools/qa_env.py start 1|2|3|all   # stop/reset/status 同理
+# 细节见 docs/design/routing-map.md
+
 # QA 测试账号：幂等创建 sim + Go 双写，密码只写 secrets 文件
 python3 tools/seed_test_accounts.py
 # 验证三端登录（走本机 nginx + Host 头，不能直连公网域名）
