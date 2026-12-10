@@ -214,3 +214,72 @@ func TestMonitorPageInitIntegration(t *testing.T) {
 		t.Errorf("LastDrawPeriodNo 为空")
 	}
 }
+
+func TestMonitorSumMoneyAndQuickOddsIntegration(t *testing.T) {
+	db := monitorDB(t)
+	tx := db.Begin()
+	defer tx.Rollback()
+	svc := NewService(tx)
+	ctx := context.Background()
+
+	suffix := time.Now().UnixNano()
+	insert := func(level int, parentID int64) int64 {
+		var id int64
+		name := fmt.Sprintf("mq%d_%d", level, suffix)
+		if err := tx.Raw(`INSERT INTO accounts (account, nickname, member_level, parent_id, balance, handicap_id)
+			VALUES (?, ?, ?, ?, 0, 1) RETURNING member_id`, name, name, level, parentID).Scan(&id).Error; err != nil {
+			t.Fatal(err)
+		}
+		return id
+	}
+	lv1 := insert(2, 0)
+	member := insert(11, lv1)
+	// 两注：A 盘 2 元、C 盘 3 元
+	for _, row := range []struct {
+		handicap int
+		money    string
+	}{{1, "2"}, {3, "3"}} {
+		if err := tx.Exec(`INSERT INTO bets (member_id, game_id, period_no, bet_no, market_type_id, odds,
+				bet_money, total_money, handicap_id, bet_status, settle_status, created_at)
+			VALUES (?, 2001, '20261210888', 201302, 21002, 1.9, ?, ?, ?, 1, 0, now())`,
+			member, row.money, row.money, row.handicap).Error; err != nil {
+			t.Fatal(err)
+		}
+	}
+
+	viewer, _ := svc.Account(ctx, lv1)
+	init, err := svc.PageInit(ctx, viewer, false, 2001, nil)
+	if err != nil {
+		t.Fatalf("PageInit: %v", err)
+	}
+	if !decimal.Decimal(init.MainData.SumMoney[0]).Equal(decimal.NewFromInt(2)) {
+		t.Errorf("A 盘合计 = %s, want 2", decimal.Decimal(init.MainData.SumMoney[0]))
+	}
+	if !decimal.Decimal(init.MainData.SumMoney[2]).Equal(decimal.NewFromInt(3)) {
+		t.Errorf("C 盘合计 = %s, want 3", decimal.Decimal(init.MainData.SumMoney[2]))
+	}
+	if !decimal.Decimal(init.MainData.SumMoney[1]).IsZero() {
+		t.Errorf("B 盘应 0，得到 %s", decimal.Decimal(init.MainData.SumMoney[1]))
+	}
+
+	// 快速调赔：结构 + 一级代理列表
+	q, err := svc.QuickOdds(ctx, Account{Level: 0}, true, 2001)
+	if err != nil {
+		t.Fatalf("QuickOdds: %v", err)
+	}
+	if q.CurrentGameId != 2001 || len(q.GameList) != 9 {
+		t.Errorf("QuickOdds 基础字段: %d/%d", q.CurrentGameId, len(q.GameList))
+	}
+	found := false
+	for _, sub := range q.SubCompanies {
+		if sub.MemberId == lv1 {
+			found = true
+		}
+	}
+	if !found {
+		t.Errorf("SubCompanies 应含一级代理 %d，得到 %+v", lv1, q.SubCompanies)
+	}
+	if q.OpenSelectedBetNo == nil || q.DrawSelectedBetNo == nil {
+		t.Errorf("选中列表应为空数组而非 null")
+	}
+}

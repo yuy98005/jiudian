@@ -110,6 +110,9 @@ settlement（派彩/退水，**仅会员层**）、odds admin、game_controls、
 - **2301 在"更多游戏"溢出菜单**，不在默认可见列表
 - **官方开奖走代理** `DAXIN_DRAW_OFFICIAL_PROXY`（直连被 Cloudflare 403）
 - Go 启动脚本 `/opt/ops/daxin-go-start.sh` 里 `cd /opt/cdnfly` 是历史遗留错误路径（服务靠绝对路径运行暂无影响，但 cwd 显示 deleted，应修正）
+- **sim 启动必须带桥接密钥**：`/opt/ops/daxin-start.sh` 已 source 两个 secrets 文件；手工重启 sim 若不带 `DAXIN_SESSION_BRIDGE_SECRET`，登录签不出 `daxin_go_session`，切到 Go 的报表/下注接口全部 401
+- **Python 函数不能定义在 `serve_forever()` 之后**：模块执行会阻塞在 main 块，后面的 def 永远不生效（本轮踩过：桥接 cookie 一直不签发）
+- **sim 经 nginx 访问是"代理模式"**：带 `X-Forwarded-For` 时登录走严格校验，开发短密码（如 `x`）只在直连 1808x 生效；用浏览器/真实密码不受影响
 
 ## 九、验收证据索引（本地仿真+Go部署，非真实站）
 

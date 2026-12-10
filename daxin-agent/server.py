@@ -16,6 +16,10 @@ try:
 except Exception:
     sim = None
 import urllib.parse
+import hashlib
+import hmac
+import os as _os
+import time as _time
 import time
 import secrets
 from http.server import ThreadingHTTPServer, SimpleHTTPRequestHandler
@@ -64,6 +68,17 @@ def is_api(path):
         p = '/' + p
     pl = p.lower()
     return any(pl.startswith(x.lower()) for x in API_PREFIXES)
+
+
+def _bridge_session_cookie(member_id):
+    """给 Go 后端签短期 HMAC 会话桥（与 member 端同一算法）。"""
+    secret = _os.environ.get('DAXIN_SESSION_BRIDGE_SECRET', '')
+    if not secret or not member_id:
+        return ''
+    expiry = int(_time.time()) + 12 * 3600
+    payload = '%s.%s' % (member_id, expiry)
+    sig = hmac.new(secret.encode(), payload.encode(), hashlib.sha256).hexdigest()
+    return '%s.%s' % (payload, sig)
 
 
 class Handler(SimpleHTTPRequestHandler):
@@ -265,6 +280,9 @@ class Handler(SimpleHTTPRequestHandler):
             sid = sim.session_create(member_cookie) if sim else ''
             signed_member = entry_security.issue_member_session(member_cookie, sid)
             self.send_header('Set-Cookie', 'daxin_agent_memberid=%s; Path=/; SameSite=Lax; HttpOnly' % signed_member)
+            bridge = _bridge_session_cookie(member_cookie)
+            if bridge:
+                self.send_header('Set-Cookie', 'daxin_go_session=%s; Path=/; SameSite=Lax; HttpOnly' % bridge)
         self.end_headers()
         self.wfile.write(data)
 

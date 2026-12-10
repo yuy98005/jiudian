@@ -88,10 +88,11 @@ W10 多站点与跟投对冲（依赖 W2/W3/W6）
 
 **已做（2026-12-10）**：
 - `/Monitor/GetRealBetList`、`/Monitor/GetBetList`：真实行结构（GameName/BetId/Proxies 逐级占成/HoldMoney=查看者实占×注额/盘口名/退水率），递归子树权限，期号/账号/金额/游戏过滤，分页。
-- `/Monitor/GetPageInit`、`/Monitor/GetPageRefresh`：真实首屏结构（Level/HandicapIds/PrevPeriod 带开奖号/近十期开奖/CurrentPeriod 倒计时/分玩法注额/逐项赔率与注额/今日盈亏），赔率与真实抓包逐项一致（如 1300104=49.38）。`MarketTypeIds` 过滤按玩法生效。
+- `/Monitor/GetPageInit`、`/Monitor/GetPageRefresh`：真实首屏结构（Level/HandicapIds/PrevPeriod 带开奖号/近十期开奖/CurrentPeriod 倒计时/分玩法注额/按盘口注额 SumMoney/逐项赔率与注额/今日盈亏），赔率与真实抓包逐项一致（如 1300104=49.38）。`MarketTypeIds` 过滤按玩法生效。
+- `/Monitor/GetQuickOdds`：结构按前端模板 tiaopei.html 还原（开盘跌/开奖跌设定 + 一级代理列表）。**真实站是权限门槛功能**（抓包全部 Status 2「当前用户不能查看快速调赔」），无成功样本；跳水设定表未实现（W1/W6），当前返回默认值。
 - 停押/调赔此前已由 bet/admin_odds 与 draw 控盘覆盖。
 
-**还缺**：GetQuickOdds、按盘口的注额汇总视图（SumMoney 目前恒 0）、实时滚单的逐级实占展开、补货视图；快乐彩 20 球的开奖展示（当前 RecentDraw 支持 10 球）。
+**还缺**：跳水/自动跌设定表（SettingOddsReduce）与真实取值、实时滚单的逐级实占展开、补货视图；快乐彩 20 球的开奖展示（当前 RecentDraw 支持 10 球）。**即时注单页暂未切 Go**：页面还依赖 sim 的赔率变更联动（sim UpdateOdds 未同步 Go），需协同切换。
 
 完成标准：管理端、代理端页面原样可用；关盘/调赔后会员端立刻生效。
 
@@ -103,6 +104,11 @@ W10 多站点与跟投对冲（依赖 W2/W3/W6）
 
 ### W7 三端接 Go
 会员（赔率/下注/历史/个人资讯）→ 代理端 → 管理端，逐模块切 nginx 路由。
+
+**已切（2026-12-10）**：代理端与管理端的**报表页**——`/Report/*`、`/ProfitReport/GetInit` 走 Go（含 `/(S(x))/` cookieless 前缀）。配套：
+- 代理端登录补发 `daxin_go_session`（HMAC，12 小时），管理端登录签发"公司/总控"身份（member_id=0，Go 侧映射为公司视角可看全站）
+- `/opt/ops/daxin-start.sh` 现在会 source 两个 secrets 文件（缺 `DAXIN_SESSION_BRIDGE_SECRET` 会签不出 cookie → 报表 401）
+- 验证：管理端经 nginx 登录 → 公司报表 200；代理域名带一级代理 cookie → 200；伪造/无效会话 → 401；全量回归 95/95
 
 完成标准：三端只走 Go；sim 下线也不影响任何页面。
 

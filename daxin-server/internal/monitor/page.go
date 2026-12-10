@@ -242,12 +242,28 @@ func (s *Service) pageData(ctx context.Context, viewer Account, admin bool, game
 			viewer.Level, gameID, from, to).Scan(&todayProfit).Error
 	}
 
+	// 4. 按盘口汇总（SumMoney 下标 = 盘口-1）
+	sumMoney := make([]Num, 9)
+	var perHandicap []struct {
+		HandicapID int             `gorm:"column:handicap_id"`
+		Sum        decimal.Decimal `gorm:"column:sum_money"`
+	}
+	if err := s.db.WithContext(ctx).Raw(`SELECT b.handicap_id, COALESCE(SUM(b.total_money), 0) AS sum_money
+		FROM bets b WHERE `+joinAnd(where)+` GROUP BY b.handicap_id`, args...).Scan(&perHandicap).Error; err != nil {
+		return nil, err
+	}
+	for _, h := range perHandicap {
+		if h.HandicapID >= 1 && h.HandicapID <= 9 {
+			sumMoney[h.HandicapID-1] = num(h.Sum)
+		}
+	}
+
 	return &PageData{
 		Level:       viewer.Level,
 		HandicapIds: nil,
 		MainData: MainData{
 			CurrentPeriod: current,
-			SumMoney:      make([]Num, 9),
+			SumMoney:      sumMoney,
 			TotalStatData: totalStat,
 			OddsData:      oddsData,
 			TodayProfit:   num(todayProfit),
@@ -326,4 +342,60 @@ func sumInts(nums []int) int {
 func atoi64(raw string) int64 {
 	v, _ := strconv.ParseInt(raw, 10, 64)
 	return v
+}
+
+// ============ 快速调赔（GetQuickOdds） ============
+// 真实站该接口是权限门槛功能（抓包全部返回 Status 2「当前用户不能查看快速调赔」），
+// 没有成功样本；字段取自前端模板 tiaopei.html 消费的 Data.* 变量。
+// 开盘跌/开奖跌的设定表尚未实现（W1/W6 SettingOddsReduce），当前返回默认值。
+
+type QuickOddsData struct {
+	CurrentGameId     int          `json:"CurrentGameId"`
+	GameList          []GameItem   `json:"GameList"`
+	IsOpenDrop        bool         `json:"IsOpenDrop"`
+	OpenAllDiffOdds   Num          `json:"OpenAllDiffOdds"`
+	OpenPartOdds      Num          `json:"OpenPartOdds"`
+	OpenSelectedBetNo []int        `json:"OpenSelectedBetNo"`
+	IsDrawDrop        bool         `json:"IsDrawDrop"`
+	DrawAllDiffOdds   Num          `json:"DrawAllDiffOdds"`
+	DrawPartOdds      Num          `json:"DrawPartOdds"`
+	DrawSelectedBetNo []int        `json:"DrawSelectedBetNo"`
+	SubCompanies      []SubCompany `json:"SubCompanies"`
+}
+
+type SubCompany struct {
+	MemberId int64  `json:"MemberId"`
+	Account  string `json:"Account"`
+	Nickname string `json:"Nickname"`
+}
+
+// QuickOdds GET /Monitor/GetQuickOdds：快速调赔弹窗（开盘跌/开奖跌设定 + 一级代理列表）。
+func (s *Service) QuickOdds(ctx context.Context, viewer Account, admin bool, gameID int) (*QuickOddsData, error) {
+	if gameID == 0 {
+		gameID = 2001
+	}
+	subs := make([]SubCompany, 0, 8)
+	var rows []struct {
+		MemberID int64  `gorm:"column:member_id"`
+		Account  string `gorm:"column:account"`
+		Nickname string `gorm:"column:nickname"`
+	}
+	// 一级代理列表：公司视角取全部 parent_id=0 的代理；代理视角取自己的直属代理
+	parentID := int64(0)
+	if !admin && viewer.MemberID != 0 {
+		parentID = viewer.MemberID
+	}
+	if err := s.db.WithContext(ctx).Raw(`SELECT member_id, account, nickname FROM accounts
+		WHERE parent_id = ? AND member_level BETWEEN 2 AND 10 ORDER BY member_id`, parentID).Scan(&rows).Error; err == nil {
+		for _, r := range rows {
+			subs = append(subs, SubCompany{MemberId: r.MemberID, Account: r.Account, Nickname: r.Nickname})
+		}
+	}
+	return &QuickOddsData{
+		CurrentGameId:     gameID,
+		GameList:          s.Games(ctx, []int{gameID}),
+		OpenSelectedBetNo: []int{},
+		DrawSelectedBetNo: []int{},
+		SubCompanies:      subs,
+	}, nil
 }

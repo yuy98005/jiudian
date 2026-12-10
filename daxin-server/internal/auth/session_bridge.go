@@ -10,7 +10,7 @@ import (
 )
 
 // ParseBridgeSessionCookie 校验 Python 仿真登录后签发的短期会话桥接 cookie。
-// 格式：member_id.expiry_unix.hmac_sha256_hex(member_id.expiry_unix)
+// 格式：member_id.expiry_unix.hmac_sha256_hex(member_id.expiry_unix)；member_id=0 表示公司/总控。
 func ParseBridgeSessionCookie(value string, secret string, now time.Time) (int64, bool) {
 	if value == "" || secret == "" {
 		return 0, false
@@ -20,7 +20,8 @@ func ParseBridgeSessionCookie(value string, secret string, now time.Time) (int64
 		return 0, false
 	}
 	memberID, err := strconv.ParseInt(parts[0], 10, 64)
-	if err != nil || memberID <= 0 {
+	// 0 = 公司/总控虚拟账户（管理端登录）；负数与非法值一律拒绝。
+	if err != nil || memberID < 0 {
 		return 0, false
 	}
 	expiry, err := strconv.ParseInt(parts[1], 10, 64)

@@ -31,6 +31,7 @@ func (h *Handler) RegisterRoutes(r *gin.Engine) {
 	r.GET("/Monitor/GetBetList", h.BetList)
 	r.GET("/Monitor/GetPageInit", h.PageInit)
 	r.GET("/Monitor/GetPageRefresh", h.PageRefresh)
+	r.GET("/Monitor/GetQuickOdds", h.QuickOdds)
 }
 
 func (h *Handler) viewer(c *gin.Context) (Account, bool, bool) {
@@ -59,6 +60,9 @@ func (h *Handler) viewer(c *gin.Context) (Account, bool, bool) {
 			ParseBridgeSessionCookie(string, string) (int64, bool)
 		}); ok {
 			if id, ok := parser.ParseBridgeSessionCookie(cookie, h.bridgeSecret); ok {
+				if id == 0 {
+					return Account{Level: 0}, true, true
+				}
 				if acc, err := h.svc.Account(c.Request.Context(), id); err == nil {
 					return acc, false, true
 				}
@@ -110,6 +114,20 @@ func (h *Handler) PageRefresh(c *gin.Context) {
 	}
 	handicap := atoiOr(firstNonEmpty(c.Query("handicapId"), c.Query("handicap_id")), 0)
 	data, err := h.svc.PageRefresh(c.Request.Context(), viewer, admin, gameIDOf(c), marketTypeIDsOf(c), handicap)
+	if err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"Status": 0, "Message": err.Error()})
+		return
+	}
+	c.JSON(http.StatusOK, gin.H{"Status": 1, "Data": data})
+}
+
+func (h *Handler) QuickOdds(c *gin.Context) {
+	viewer, admin, ok := h.viewer(c)
+	if !ok {
+		c.JSON(http.StatusUnauthorized, gin.H{"Status": 0, "Message": "未登录或会话已失效"})
+		return
+	}
+	data, err := h.svc.QuickOdds(c.Request.Context(), viewer, admin, gameIDOf(c))
 	if err != nil {
 		c.JSON(http.StatusBadRequest, gin.H{"Status": 0, "Message": err.Error()})
 		return

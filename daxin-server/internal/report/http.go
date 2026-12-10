@@ -56,6 +56,10 @@ func (h *Handler) viewer(c *gin.Context) (Account, bool, bool) {
 	if !ok {
 		return Account{}, false, false
 	}
+	if memberID == 0 {
+		// 管理端登录映射公司/总控（可看全站）
+		return CompanyViewer(), true, true
+	}
 	acc, err := h.svc.Account(c.Request.Context(), memberID)
 	if err != nil {
 		return Account{}, false, false
