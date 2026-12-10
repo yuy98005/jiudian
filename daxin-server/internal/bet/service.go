@@ -221,21 +221,35 @@ func (s *Service) Place(ctx context.Context, memberID int64, req PlaceRequest) (
 		minMoney := decimal.RequireFromString(minBetMoney)
 		tolerance := decimal.RequireFromString(oddsTolerance)
 		validRows := make([]*Bet, 0, len(req.BetItems))
+		validShares := make([][]BetShare, 0, len(req.BetItems))
 		validIndexes := make([]int, 0, len(req.BetItems))
 
 		for index, item := range req.BetItems {
-			catalogRow, exists, oddsErr := lookupEffectiveOdds(tx, s.odds, req.GameID, item.BetNo)
+			handicapID := account.HandicapID
+			if item.HandicapID >= 1 && item.HandicapID <= 9 {
+				handicapID = item.HandicapID
+			}
+			deal, exists, oddsErr := resolveDealOdds(tx, s.odds, req.GameID, item.BetNo, handicapID)
 			if oddsErr != nil {
 				return oddsErr
 			}
+			marketTypeID := 0
+			isPaused := 0
+			if deal != nil {
+				marketTypeID = deal.MarketTypeID
+				isPaused = deal.IsPaused
+			}
 			reason := ""
-			isCombo := isCombinationMarket(catalogRow.MarketTypeID)
+			isCombo := isCombinationMarket(marketTypeID)
 			var comboRows []string
 			var comboRaw json.RawMessage
 			var comboErr error
 			if isCombo {
 				comboRows, comboRaw, comboErr = parseCombinationSpec(item)
 			}
+			money := item.BetMoney.Round(2)
+			unitCount := max(1, len(comboRows))
+			totalMoney := money.Mul(decimal.NewFromInt(int64(unitCount))).Round(2)
 			switch {
 			case !exists:
 				reason = "投注项不存在"
@@ -253,60 +267,91 @@ func (s *Service) Place(ctx context.Context, memberID int64, req PlaceRequest) (
 				reason = "低于单注最低金额"
 			case !item.Odds.IsPositive():
 				reason = "赔率参数错误"
-			case catalogRow.IsPaused != 0:
+			case isPaused != 0:
 				reason = "该投注项已停押"
-			case catalogRow.Odds.Sub(item.Odds).Abs().GreaterThan(tolerance):
+			case deal.Odds.Sub(item.Odds).Abs().GreaterThan(tolerance):
 				reason = "赔率已变动，请确认后重新投注"
-			case item.BetMoney.Mul(decimal.NewFromInt(int64(max(1, len(comboRows))))).GreaterThan(available):
+			case totalMoney.GreaterThan(available):
 				reason = "余额不足"
+			}
+			// 单注最高/单项最高限额（账户配置优先，缺省矩阵组默认；文案待 Q5 取证核对）
+			if reason == "" && deal.Group != nil {
+				minBet, maxBet, itemMax, limitErr := resolveBetLimit(tx, memberID, req.GameID, deal.Group.SettingMarketID, deal.Matrix)
+				if limitErr != nil {
+					return limitErr
+				}
+				switch {
+				case minBet.IsPositive() && money.LessThan(minBet):
+					reason = "低于单注最低金额"
+				case maxBet.IsPositive() && totalMoney.GreaterThan(maxBet):
+					reason = "超过单注最高限额"
+				case itemMax.IsPositive():
+					exposure, expErr := currentExposure(tx, req.GameID, periodNow.PeriodNo, item.BetNo, memberID)
+					if expErr != nil {
+						return expErr
+					}
+					if exposure.Add(totalMoney).GreaterThan(itemMax) {
+						reason = "超过单项最高限额"
+					}
+				}
 			}
 			if reason != "" {
 				itemResults[index] = rejectItem(item, reason, nowText)
 				continue
 			}
 
-			money := item.BetMoney.Round(2)
-			unitCount := max(1, len(comboRows))
-			totalMoney := money.Mul(decimal.NewFromInt(int64(unitCount))).Round(2)
-			handicapID := account.HandicapID
-			if item.HandicapID >= 1 && item.HandicapID <= 9 {
-				handicapID = item.HandicapID
+			// 分层快照：加载账户链，计算各级实际占成（settlement-spec 1.4-1.5）
+			settingMarketID := 0
+			if deal.Group != nil {
+				settingMarketID = deal.Group.SettingMarketID
 			}
-			waterRate, financeRaw, err := resolveFinanceSnapshot(tx, account, req.GameID, catalogRow.MarketTypeID, handicapID)
-			if err != nil {
-				return err
+			waterRate := decimal.RequireFromString(defaultWaterRate)
+			var shareRows []BetShare
+			if deal.Group != nil && deal.Matrix != nil {
+				chain, companyLeft, chainErr := loadShareChain(tx, account, req.GameID, settingMarketID, handicapID, deal.Odds, s.now())
+				if chainErr != nil {
+					return chainErr
+				}
+				waterRate = chain[0].WaterRate
+				shareRows, chainErr = ComputeShares(chain, companyLeft, companyTotalHoldDefault)
+				if chainErr != nil {
+					return chainErr
+				}
 			}
 			row := &Bet{
 				MemberID:         memberID,
 				GameID:           req.GameID,
 				PeriodNo:         periodNow.PeriodNo,
 				BetNo:            item.BetNo,
-				MarketTypeID:     catalogRow.MarketTypeID,
+				MarketTypeID:     marketTypeID,
 				BetNoName:        item.BetNoFullName,
-				Odds:             catalogRow.Odds,
+				Odds:             deal.Odds,
 				BetMoney:         money,
 				UnitCount:        unitCount,
 				TotalMoney:       totalMoney,
 				WaterRate:        waterRate,
 				HandicapID:       handicapID,
-				FinanceSnapshot:  financeRaw,
+				FinanceSnapshot:  json.RawMessage(`{}`),
 				CombinationItems: comboRaw,
 				BetStatus:        1,
 				SettleStatus:     0,
+				SettingMarketID:  settingMarketID,
+				ItemKey:          strconv.Itoa(item.BetNo),
 			}
 			validRows = append(validRows, row)
+			validShares = append(validShares, shareRows)
 			validIndexes = append(validIndexes, index)
 			available = available.Sub(totalMoney)
 			itemResults[index] = PlaceItemResult{
 				BetNo:           item.BetNo,
-				Odds:            catalogRow.Odds,
+				Odds:            deal.Odds,
 				BetMoney:        money,
 				TotalMoney:      totalMoney,
 				BetTime:         nowText,
 				Status:          1,
 				FailStatus:      0,
 				FailReason:      "已确定",
-				SupposeWinMoney: totalMoney.Mul(catalogRow.Odds.Sub(decimal.NewFromInt(1))).Round(4),
+				SupposeWinMoney: totalMoney.Mul(deal.Odds.Sub(decimal.NewFromInt(1))).Round(4),
 			}
 			if isCombo {
 				itemResults[index].ChildItem = string(item.ChildItem)
@@ -315,8 +360,17 @@ func (s *Service) Place(ctx context.Context, memberID int64, req PlaceRequest) (
 		}
 
 		if len(validRows) > 0 {
-			for _, row := range validRows {
+			for i, row := range validRows {
 				if err := tx.Create(row).Error; err != nil {
+					return err
+				}
+				for j := range validShares[i] {
+					validShares[i][j].BetID = row.ID
+					if err := tx.Create(&validShares[i][j]).Error; err != nil {
+						return err
+					}
+				}
+				if err := bumpExposure(tx, row, validShares[i]); err != nil {
 					return err
 				}
 			}

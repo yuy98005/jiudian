@@ -115,8 +115,8 @@ func (s *SettlementService) settleOne(ctx context.Context, betID uint64, result 
 			wins := combinationWinCount(row.MarketTypeID, row.CombinationItems, result.Numbers)
 			if wins > 0 {
 				// 连码每个 ChildItems 子组合独立结算；BetMoney 是每组金额，TotalMoney 已按组合数扣款。
-				payout = row.BetMoney.Mul(row.Odds).Mul(decimal.NewFromInt(int64(wins))).Round(2)
-				profit = payout.Sub(total).Round(2)
+				payout = row.BetMoney.Mul(row.Odds).Mul(decimal.NewFromInt(int64(wins)))
+				profit = payout.Sub(total)
 				statusText = "赢"
 			} else {
 				profit = total.Neg()
@@ -125,8 +125,8 @@ func (s *SettlementService) settleOne(ctx context.Context, betID uint64, result 
 			switch outcome {
 			case ResultWin:
 				multiplier := decimal.NewFromInt(int64(ResultPayoutMultiplier(row.GameID, row.BetNo, result.Numbers)))
-				payout = total.Mul(row.Odds).Mul(multiplier).Round(2)
-				profit = payout.Sub(total).Round(2)
+				payout = total.Mul(row.Odds).Mul(multiplier)
+				profit = payout.Sub(total)
 				statusText = "赢"
 			case ResultTie:
 				payout = total
@@ -135,9 +135,24 @@ func (s *SettlementService) settleOne(ctx context.Context, betID uint64, result 
 				profit = total.Neg()
 			}
 		}
-		water := total.Mul(row.WaterRate).Div(decimal.NewFromInt(100)).Round(2)
-		netProfit := profit.Add(water).Round(2)
+		water := total.Mul(row.WaterRate).Div(decimal.NewFromInt(100))
+		netProfit := profit.Add(water)
 		settleTime := s.now()
+
+		// 分层分账（settlement-spec 2.2）：会员输赢净额 R = profit（不含退水），
+		// 各级结果/退水/佣金差/赔率差写 bet_share_results，报表由此聚合。
+		var shareRows []BetShare
+		if err := tx.Where("bet_id = ?", row.ID).Find(&shareRows).Error; err != nil {
+			return err
+		}
+		if len(shareRows) > 0 {
+			shareResults := ComputeShareResults(row.ID, shareRows, total, profit, row.WaterRate, statusText == "赢")
+			for i := range shareResults {
+				if err := tx.Create(&shareResults[i]).Error; err != nil {
+					return err
+				}
+			}
+		}
 
 		updates := map[string]any{
 			"settle_status":    int16(1),

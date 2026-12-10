@@ -223,11 +223,12 @@ func TestSettlementPaysWinAndWaterIdempotently(t *testing.T) {
 	if row.SettleStatus != 1 || row.ResultStatus != "赢" {
 		t.Fatalf("bet after settle: %+v", row)
 	}
+	// 精度对齐真实站（spec 2.4）：派彩/退水不按 2 位舍入，保留完整小数。
 	for _, tc := range [][3]string{
-		{"result_money", row.ResultMoney.String(), "19.83"},
-		{"profit_money", row.ProfitMoney.String(), "9.83"},
-		{"water_money", row.WaterMoney.String(), "0.09"},
-		{"net_profit_money", row.NetProfitMoney.String(), "9.92"},
+		{"result_money", row.ResultMoney.String(), "19.827"},
+		{"profit_money", row.ProfitMoney.String(), "9.827"},
+		{"water_money", row.WaterMoney.String(), "0.0865"},
+		{"net_profit_money", row.NetProfitMoney.String(), "9.9135"},
 	} {
 		if tc[1] != tc[2] {
 			t.Fatalf("%s=%s want %s", tc[0], tc[1], tc[2])
@@ -238,8 +239,8 @@ func TestSettlementPaysWinAndWaterIdempotently(t *testing.T) {
 	if err := tx.Where("member_id = ?", memberID).First(&account).Error; err != nil {
 		t.Fatal(err)
 	}
-	if !account.Balance.Equal(decimal.RequireFromString("1009.92")) {
-		t.Fatalf("balance=%s want 1009.92", account.Balance)
+	if !account.Balance.Equal(decimal.RequireFromString("1009.9135")) {
+		t.Fatalf("balance=%s want 1009.9135", account.Balance)
 	}
 	var payoutCount, waterCount int64
 	tx.Model(&balanceLog{}).Where("member_id = ? AND change_type='payout'", memberID).Count(&payoutCount)
@@ -258,12 +259,12 @@ func TestSettlementPaysWinAndWaterIdempotently(t *testing.T) {
 	if err := tx.Where("member_id = ?", memberID).First(&account).Error; err != nil {
 		t.Fatal(err)
 	}
-	if !account.Balance.Equal(decimal.RequireFromString("1009.92")) {
-		t.Fatalf("balance after idempotency=%s want 1009.92", account.Balance)
+	if !account.Balance.Equal(decimal.RequireFromString("1009.9135")) {
+		t.Fatalf("balance after idempotency=%s want 1009.9135", account.Balance)
 	}
 }
 
-func TestDynamicOddsOverrideAndFinanceSnapshot(t *testing.T) {
+func TestDynamicOddsOverrideAndBetShares(t *testing.T) {
 	db := betIntegrationDB(t)
 	tx := db.Begin()
 	defer tx.Rollback()
@@ -303,23 +304,21 @@ func TestDynamicOddsOverrideAndFinanceSnapshot(t *testing.T) {
 	if !row.Odds.Equal(decimal.RequireFromString("2.5")) {
 		t.Fatalf("odds=%s want DB override 2.5", row.Odds)
 	}
-	var snapshot struct {
-		MemberWaterRate decimal.Decimal `json:"MemberReturnWaterRate"`
-		Chain           []struct {
-			Level     int             `json:"Level"`
-			MemberID  int64           `json:"MemberId"`
-			HoldRate  decimal.Decimal `json:"HoldRate"`
-			WaterRate decimal.Decimal `json:"WaterRate"`
-		} `json:"Chain"`
+	// 分层快照已由 finance_snapshot json 迁移为 bet_shares 正规表（W1）。
+	// 一级 legacy total_hold_rate=90、无 parent_hold 行 → h_lv1 = 0 + 占余归 90；公司 5、总控 5。
+	if !row.WaterRate.Equal(decimal.RequireFromString("0.865")) {
+		t.Fatalf("member water=%s want 0.865（A 盘满水缺省）", row.WaterRate)
 	}
-	if err := json.Unmarshal(row.FinanceSnapshot, &snapshot); err != nil {
-		t.Fatalf("snapshot json: %v raw=%s", err, row.FinanceSnapshot)
+	var shares []BetShare
+	if err := tx.Where("bet_id = ?", row.ID).Order("level").Find(&shares).Error; err != nil {
+		t.Fatal(err)
 	}
-	if !snapshot.MemberWaterRate.Equal(decimal.RequireFromString("0.865")) {
-		t.Fatalf("member water=%s want 0.865", snapshot.MemberWaterRate)
+	if len(shares) != 3 {
+		t.Fatalf("shares len=%d want 3（总控/公司/一级）: %+v", len(shares), shares)
 	}
-	if len(snapshot.Chain) != 1 || snapshot.Chain[0].MemberID != parentID || !snapshot.Chain[0].HoldRate.Equal(decimal.RequireFromString("90")) {
-		t.Fatalf("chain snapshot=%+v want parent hold 90", snapshot.Chain)
+	lv1 := shares[2]
+	if lv1.Level != 2 || lv1.MemberID != parentID || !lv1.HoldRate.Equal(decimal.RequireFromString("90")) {
+		t.Fatalf("lv1 share=%+v want parent hold 90", lv1)
 	}
 }
 

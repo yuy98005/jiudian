@@ -30,6 +30,8 @@ type Bet struct {
 	HandicapID       int             `gorm:"column:handicap_id" json:"HandicapId"`
 	FinanceSnapshot  json.RawMessage `gorm:"column:finance_snapshot;type:jsonb" json:"FinanceSnapshot"`
 	CombinationItems json.RawMessage `gorm:"column:combination_items;type:jsonb" json:"CombinationItems"`
+	SettingMarketID  int             `gorm:"column:setting_market_id" json:"SettingMarketId"`
+	ItemKey          string          `gorm:"column:item_key" json:"ItemKey"`
 	BetStatus        int16           `gorm:"column:bet_status" json:"BetStatus"`
 	SettleStatus     int16           `gorm:"column:settle_status" json:"SettleStatus"`
 	ResultStatus     string          `gorm:"column:result_status" json:"ResultStatus"`
