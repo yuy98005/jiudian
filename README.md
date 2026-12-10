@@ -40,21 +40,15 @@
 
 | 层 | 状态 |
 |---|---|
-| 会员 PC/H5、代理 PC | 两轮仿真做深（下注链路/跨端联动/资金对账/H5），回归 **71/71** |
-| 管理端 | 12 模块真实契约**已取证**（60 字段报表/资金公式/系统设置），**仿真基本空白=最大剩余工程** |
-| 接口契约 | 140 端点骨架 + 86 端点真实证据索引，字段级文档待深化 |
-| Go 后端 | M0骨架/M1账号认证/M2期号开奖✅，19000 会话内运行；下一步 M3 下注结算 |
-| 视觉配对 | H5 完成（120/122）；PC 收尾中（封盘显隐缺陷待修） |
+| 会员 PC/H5、代理 PC | 已有本地浏览器和真实取证；仍按四族九游戏逐控件验收动态状态、资源和真实对照 |
+| 管理端 | 有 12 模块真实契约和仿真实现；管理端 Go 接线、动态对照及运营验收待补 |
+| 接口契约 | 有骨架和证据索引；按当前路由更新字段契约、非空样本和写操作副作用 |
+| Go 后端 | 已做认证、开奖、下注和基础结算；控盘/资金读写统一、生产开奖补期和管理端接线待闭环 |
+| 回归 | 最近 Python `95/95` 为脚本退出码，包含跳过；Go 非数据库测试通过，不代表部署级验收 |
 
 ## 六、现在该做什么（执行入口）
 
-**当前工单包：`docs/daxin-map/tickets-round3/`（14 个，含通用纪律，复制即用）**
-
-执行顺序：
-1. **A1 报表资金公式**（真实公式刚取证，先消灭"赔率差=0"错误推断）
-2. **C1 封盘显隐缺陷**（小修大效，全部玩法视觉前置）
-3. **A2-A6 管理端仿真**（最大剩余工程，分批）
-4. B 组契约文档穿插、C 组视觉并行、D 组运营闭环收尾
+按[项目总待办](docs/daxin-map/project-backlog.md)执行和更新状态；前端按[四族九游戏点击验收清单](docs/daxin-map/frontend-click-acceptance.md)逐项回填。前端动态验收与 Go 上线阻塞可并行，第三轮工单保留为实现与证据参考。
 
 ## 七、文档地图
 
@@ -63,7 +57,8 @@
 |---|---|
 | `README.md`（本文件） | 总入口 |
 | `docs/daxin-map/backend-blueprint.md` | Go 后端蓝图（含数据迁移） |
-| `docs/daxin-map/work-tickets-round3.md` + `tickets-round3/` | **当前执行工单** |
+| `docs/daxin-map/project-backlog.md` | **当前总待办**：前端、Go、运营、迁移与交付 |
+| `docs/daxin-map/work-tickets-round3.md` + `tickets-round3/` | 第三轮历史工单，迁移映射见总待办 |
 | `docs/daxin-map/api-contract.{json,md}` | 接口契约骨架（140 端点） |
 | `docs/daxin-map/api-evidence-index.json` | 86 端点真实证据索引 |
 | `docs/daxin-map/frontend-click-acceptance.md` | 代理 PC / 会员 PC 和 H5 动态点击、控件状态、资源与证据映射 |
@@ -81,7 +76,7 @@
 - **端口**：管理 18082 / 代理 18083 / 会员 18084（公网 34.85.24.102 同端口）
 - **重启**：改 sim 后重启对应 server；`member` 必须 `PORT=18084` 启动；重启后 `/proc/<pid>/cwd` + `ss -ltnp` 验证
 - **build**：改 build 源后必须重新 build + 跑 `test_build_idempotent`
-- **回归**：`python3 tools/run_full_regression.py`（可加 `--jobs 8` 并行），基线 71/71
+- **回归**：`python3 tools/run_full_regression.py`（可加 `--jobs 8` 并行）；发布验收另核对跳过项和隔离数据库结果
 - **测试隔离**：用 `tests/daxin_test_isolation.py` / `tools/local_sim_harness.py`
 - **核心代码**：三端 `server.py` + `shared/sim.py`（业务蓝本 8400 行）+ `shared/game-blueprints/`
 - **Go 后端**：`cd daxin-server && PATH=/usr/local/go/bin:$PATH go test ./...`；M2 冒烟 `python3 tests/test_daxin_server_m2.py`（需 19000 服务已会话内运行）
