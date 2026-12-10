@@ -21,8 +21,13 @@
 | ChildHoldMoneyTurnOverRate | = ChildHoldMoneyTurnOver / 全部下级合计 | ✅（check_spec 52 行全验） |
 | ParentDiffWaterMoney | 佣金差 = Σ commission_diff（备查列，不进盈亏） | ✅ 二级看会员 0.0519 |
 
-## 二、符号存疑 ❓（W4 第一件事解决）
-- ParentProfitMoneyTurnOver：按"U_k×(R+S·w_k)"应为 +0.0416，黄金是 **−0.0416**；而 ChildProfitMoneyTurnOver 同公式 +0.208 为正。两行符号不一致——可能"盈亏上缴"的符号方向按"上缴方向"定义（下缴上为正/负），或列含义不同。**用 company-report 52 行多样本反推钉死**（子任务）。
+## 二、盈亏上缴符号规则 ✅（2026-12-10 已钉死）
+用测试线 6 注精确反推（S=12, R=−0.0478）：
+- 核心公式同一：**盈亏上缴基数 = Σ U_k/100×(R + S×w_k/100)**（spec 2.2 原式，w_k 用各级自己的线退水）。
+- **ChildProfitMoneyTurnOver = +基数**（下级缴上来的，视角为流入，正号）；测试线 +0.208 精确吻合。
+- **ParentProfitMoneyTurnOver = −基数**（本级缴给上级的，视角为流出，负号）；测试线 −0.0416 精确吻合。
+- company-report 52 行符号方向全部与此一致（A04 会员大输时 child 负/parent 正等）。
+- 实现：bet_share_results.profit_turnover 存基数（正号规范），报表渲染时父列取负。
 
 ## 三、零值列（本期样本为 0，语义后期补）
 Backend*/TradingBackend*/SelfSell*/ParentCross*/ActualHoldRate*/EarnOddsDiffMoney/OddsDiff*、ChildExtraWaterMoney/ChildSalaryMoney/ChildCostMoney——多为补货/跨盘/工资/费用相关，首版可置 0，随补货等后期功能补。
