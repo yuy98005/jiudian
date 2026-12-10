@@ -31,6 +31,14 @@
 10. 环境查询：`python3 tools/qa_env.py status`；自己组的环境可以自己 reset，**别动别组的**。
 11. 遇到别的组负责的问题：在自己的 Linear 工单里评论记录并 @ 说明归属，**不要越俎代庖去修**。
 
+## 浏览器使用规范（所有角色）
+
+1. **默认无头 playwright**：本地环境没有 WAF，脚本可复跑、证据落盘 `capture-evidence/`。交互验收的证据必须附带可复跑脚本或明确步骤，截图必须同时保存。
+2. **有头 browser_tab 仅限**：①真实站管理端（WAF 403 挡 headless，唯一路径）②第一次探索陌生页面结构。探索完必须固化成 playwright 脚本。
+3. 真实站代理/会员端 headless 可用，但仍按低频纪律。
+4. **同组协调**：测试和前端共用一组环境——前端要 `reset` 或重启服务前先在工单评论说一声；测试跑到一半被 reset 打断的，直接找运维。
+5. 无头脚本参照现有范式：`tools/verify_member_dobet_browser.py`、`tools/capture_local_admin_h1.py`（login 函数可直接抄）。
+
 ## 协作接口
 
 - 测试发现差异 → 写清楚复现步骤+证据路径，Linear 评论挂在对应前端工单（测试1→RIZ-1282，测试2→RIZ-1284，测试3→RIZ-1283/1285）。

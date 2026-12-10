@@ -28,6 +28,10 @@
 4. 重点缺口：会员 H5 真实站下注对照（需要用户批准的真实写操作，先在工单评论排队，不要自己去真实站下注）；历史/个人资讯真实对照。
 5. 证据落 `capture-evidence/local-verification/member-2001-<模块>/`（PC）和 `h5-2001-<模块>/`（H5）。
 
+## 取证方式
+
+**默认无头 playwright 脚本**（可复跑、证据落盘）；browser_tab 只用于首次探索页面结构，探索完固化成脚本。现有范式：`tools/capture_local_admin_h1.py`、`tools/verify_member_dobet_browser.py`。
+
 ## 红线
 
 - 真实站会员 `zk85300321`/`zk28403557`/`zk78525435` 只读对照可以；**真实下注必须用户明确批准**（成本上限 200 元已用约 4 元）。

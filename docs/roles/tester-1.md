@@ -31,6 +31,10 @@
 5. 与 `docs/design/admin-walkthrough.md` 的真实站记录**逐项配对**，差异写清第一处偏差。
 6. 已知一个待查线索：管理端 shell 有 JS pageerror `Cannot read properties of undefined (reading '0')`，定位是哪个模块触发，记进证据。
 
+## 取证方式
+
+**默认无头 playwright 脚本**（可复跑、证据落盘）；browser_tab 只用于首次探索页面结构，探索完固化成脚本。现有范式：`tools/capture_local_admin_h1.py`、`tools/verify_member_dobet_browser.py`。
+
 ## 红线
 
 - 管理端真实站**严格只读**，你没有权限也不需要去碰；需要真实对照新样本时在工单评论「需要真实取证+具体页面」。

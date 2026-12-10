@@ -28,6 +28,10 @@
 4. 证据落 `capture-evidence/local-verification/agent-2001-<模块>/`，差异写第一处偏差。
 5. 参考已有：`capture-evidence/local-verification/agent-report-c2/result.json`、`agent-monitor-2001/result.json`。
 
+## 取证方式
+
+**默认无头 playwright 脚本**（可复跑、证据落盘）；browser_tab 只用于首次探索页面结构，探索完固化成脚本。现有范式：`tools/capture_local_admin_h1.py`、`tools/verify_member_dobet_browser.py`。
+
 ## 红线
 
 - 真实站代理端可以用授权账号 `zk41665422` 只读对照（低频、抓完登出），**不做写操作**。
