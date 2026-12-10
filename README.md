@@ -66,6 +66,7 @@
 | `docs/daxin-map/work-tickets-round3.md` + `tickets-round3/` | **当前执行工单** |
 | `docs/daxin-map/api-contract.{json,md}` | 接口契约骨架（140 端点） |
 | `docs/daxin-map/api-evidence-index.json` | 86 端点真实证据索引 |
+| `docs/daxin-map/frontend-click-acceptance.md` | 代理 PC / 会员 PC 和 H5 动态点击、控件状态、资源与证据映射 |
 | `capture-evidence/admin-full-20261209/` | 管理端 12 模块真实契约 |
 | `PROJECT-NOTES.md` | 全过程流水账（最新进展在末尾） |
 | `.devin/skills/daxin-accounts/SKILL.md` | 账号/权限/取证纪律 |
