@@ -2792,6 +2792,12 @@ def _go_admin_token():
     return _GO_CONTROL_CACHE['token']
 
 
+def _go_sync_blocked(switch_name):
+    if os.environ.get(switch_name, '1') == '0':
+        return True
+    return bool(STATE_ISOLATED or sim_isolation.truthy(os.environ.get('DAXIN_STATE_ISOLATED')) or sim_isolation.truthy(os.environ.get('DAXIN_ISOLATE_STATE')))
+
+
 def _go_control_sync(game_id, is_open):
     """代理停押/开盘同步到 Go game_controls。
 
@@ -2799,7 +2805,7 @@ def _go_control_sync(game_id, is_open):
     sim 的 fast_closed，停押不会拦截 Go 下注。这里把开闭盘写穿到 Go。
     失败时静默降级（sim 本地仍生效），60 秒内不重复探测不可达的 Go。
     """
-    if os.environ.get('DAXIN_GO_CONTROL_SYNC', '1') == '0':
+    if _go_sync_blocked('DAXIN_GO_CONTROL_SYNC'):
         return False
     if time.time() < _GO_CONTROL_CACHE['failed_until']:
         return False
@@ -2820,7 +2826,38 @@ def _go_control_sync(game_id, is_open):
         return False
 
 
-def api_fast_openclose(is_open, game_id=None):
+_GO_ODDS_CACHE = {'failed_until': 0}
+_CONTROL_UPDATE_LOCK = threading.RLock()
+_ODDS_UPDATE_LOCK = threading.RLock()
+
+
+def _go_odds_sync(game_id, rows):
+    if not rows or _go_sync_blocked('DAXIN_GO_ODDS_SYNC'):
+        return False
+    if time.time() < _GO_ODDS_CACHE['failed_until']:
+        return False
+    tok = _go_admin_token()
+    if not tok:
+        return False
+    try:
+        import urllib.request
+        items = [{
+            'gameId': int(game_id),
+            'betNo': int(row['BetNo']),
+            'odds': float(row['Odds']),
+            'isPaused': int(row.get('IsPaused') or 0),
+        } for row in rows]
+        body = json.dumps({'actor': 'agent-sim', 'items': items}).encode('utf-8')
+        req = urllib.request.Request('http://127.0.0.1:19000/api/admin/odds', data=body, method='POST', headers={
+            'Content-Type': 'application/json', 'X-Admin-Token': tok})
+        with urllib.request.urlopen(req, timeout=2) as r:
+            return r.status == 200
+    except Exception:
+        _GO_ODDS_CACHE['failed_until'] = time.time() + 60
+        return False
+
+
+def _api_fast_openclose_impl(is_open, game_id=None):
     gid = int(game_id or 0)
     with _lock:
         st = _state()
@@ -2830,6 +2867,11 @@ def api_fast_openclose(is_open, game_id=None):
         _save_json(STATE_FILE, st)
     _go_control_sync(gid, is_open)
     return resp('操作成功')
+
+
+def api_fast_openclose(is_open, game_id=None):
+    with _CONTROL_UPDATE_LOCK:
+        return _api_fast_openclose_impl(is_open, game_id)
 
 # ---------- 代理调赔与调赔记录 ----------
 _BETNO_MAPPING_CACHE = {}
@@ -2972,7 +3014,7 @@ def api_subcompany_adjust_odds_data(query, game_id=None):
     })
 
 
-def api_update_odds(body, game_id=None):
+def _api_update_odds_impl(body, game_id=None):
     """代理 monitor 调赔：真实前端契约是 oddsDelta + betNos(JSON array) + subCompanyId/periodNo。
 
     真实站写成功 schema 尚未取证；这里只闭合本地仿真，不冒充真实写响应。
@@ -3008,6 +3050,7 @@ def api_update_odds(body, game_id=None):
         next_id = max([int(x.get('Id') or 0) for x in logs] + [0]) + 1
         operator = _oddslog_operator_account(st)
         belong = _oddslog_handicap_belong(sub_company_id, st)
+        sync_rows = []
         for bn in valid:
             before = float(rows[bn].get('Odds') or 0)
             after = round(before + delta, 4)
@@ -3036,9 +3079,17 @@ def api_update_odds(body, game_id=None):
             })
             next_id += 1
             rows[bn]['Odds'] = after
+            sync_rows.append({'BetNo': int(bn), 'Odds': after, 'IsPaused': int(rows[bn].get('IsPaused') or 0)})
         st['odds_adjust_logs'] = logs[-1000:]
         _save_json(STATE_FILE, st)
+    _go_odds_sync(gid, sync_rows)
     return resp('调赔成功')
+
+
+def api_update_odds(body, game_id=None):
+    with _ODDS_UPDATE_LOCK:
+        return _api_update_odds_impl(body, game_id)
+
 
 def api_do_bet(body, raw='', game_id=None):
     """会员端下注：解析 PC/H5 真实提交格式；游戏上下文来自本地游戏域。"""

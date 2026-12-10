@@ -1,4 +1,5 @@
-import sys, os, time, unittest
+import sys, os, time, unittest, json
+from unittest import mock
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import daxin_test_isolation  # noqa: F401 必须先于 sim
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'shared'))
@@ -18,6 +19,36 @@ class FastClosePerGameLoopTest(unittest.TestCase):
         sim.handle('/Period/FastOpen', {}, {}, game_id=2001, end='agent')
         sim.handle('/Period/FastOpen', {}, {}, game_id=2300, end='agent')
 
+    def test_fastclose_skips_go_sync_when_state_isolated(self):
+        with mock.patch.object(sim, 'STATE_ISOLATED', True), \
+                mock.patch.object(sim, '_go_admin_token', return_value='unit-admin-token'), \
+                mock.patch('urllib.request.urlopen') as urlopen:
+            sim.handle('/Period/FastClose', {}, {}, game_id=2001, end='agent')
+        urlopen.assert_not_called()
+
+    def test_fastclose_sync_writes_control_when_shared_state(self):
+        class FakeResponse:
+            status = 200
+
+            def __enter__(self):
+                return self
+
+            def __exit__(self, *args):
+                return False
+
+        with mock.patch.dict(os.environ, {'DAXIN_STATE_ISOLATED': '0', 'DAXIN_GO_CONTROL_SYNC': '1'}), \
+                mock.patch.object(sim, 'STATE_ISOLATED', False), \
+                mock.patch.object(sim, '_go_admin_token', return_value='unit-admin-token'), \
+                mock.patch('urllib.request.urlopen', return_value=FakeResponse()) as urlopen:
+            sim.handle('/Period/FastClose', {}, {}, game_id=2001, end='agent')
+        self.assertEqual(urlopen.call_count, 1)
+        req = urlopen.call_args[0][0]
+        self.assertEqual(req.full_url, 'http://127.0.0.1:19000/api/draw/control/close')
+        self.assertEqual(req.get_header('X-admin-token'), 'unit-admin-token')
+        payload = json.loads(req.data.decode('utf-8'))
+        self.assertEqual(payload['gameId'], 2001)
+        self.assertEqual(payload['actor'], 'agent-sim')
+
     def test_close_only_affects_target_game(self):
         sim.handle('/Period/FastClose', {}, {}, game_id=2001, end='agent')
         self.assertTrue(_status(2001), 'FastClose 后 GetStatus(2001) 应报停押')
@@ -28,7 +59,8 @@ class FastClosePerGameLoopTest(unittest.TestCase):
         sim.handle('/Period/FastOpen', {}, {}, game_id=2001, end='agent')
         self.assertFalse(_status(2001), 'FastOpen 后 GetStatus(2001) 应恢复')
 
-    def test_money_path_blocked_per_game(self):
+    @mock.patch.object(sim, 'is_business_open', return_value=True)
+    def test_money_path_blocked_per_game(self, _business_open):
         sim.handle('/Period/FastClose', {}, {}, game_id=2001, end='agent')
         st = sim._state()
         self.assertTrue(sim._game_fast_closed(st, 2001), '钱路判定层：2001 应停押')

@@ -6,6 +6,7 @@ import os
 import sys
 import time
 import unittest
+from unittest import mock
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, 'shared'))
@@ -115,6 +116,67 @@ class AgentOddslogWriteFlowTest(unittest.TestCase):
             'Date': [today], 'Period': ['0'], 'MarketType': ['0'],
         }, {}, game_id=2300)
         self.assertEqual(other_game['Data']['RecordCount'], 0)
+
+    def test_update_odds_write_through_go_override(self):
+        before_rows = {int(r['BetNo']): r for r in sim.api_monitor_init({}, 2001)['Data']['MainData']['OddsData']}
+        before = float(before_rows[201201]['Odds'])
+        period = str(sim.period_info(game_id=2001)['period_no'])
+        body = {
+            'oddsDelta': ['0.005'],
+            'betNos': [json.dumps(['201201'])],
+            'subCompanyId': ['0'],
+            'periodNo': [period],
+        }
+        requests = []
+
+        class FakeResponse:
+            status = 200
+
+            def __enter__(self):
+                return self
+
+            def __exit__(self, *args):
+                return False
+
+        def fake_urlopen(req, timeout=0):
+            requests.append(req)
+            return FakeResponse()
+
+        with mock.patch.dict(os.environ, {'DAXIN_STATE_ISOLATED': '0', 'DAXIN_GO_ODDS_SYNC': '1'}), \
+                mock.patch.object(sim, 'STATE_ISOLATED', False), \
+                mock.patch.object(sim, '_go_admin_token', return_value='unit-admin-token'), \
+                mock.patch('urllib.request.urlopen', side_effect=fake_urlopen):
+            updated = sim.handle('/Monitor/UpdateOdds', {}, body, game_id=2001)
+
+        self.assertEqual(updated, {'Status': 1, 'Data': '调赔成功'})
+        self.assertEqual(len(requests), 1)
+        req = requests[0]
+        self.assertEqual(req.full_url, 'http://127.0.0.1:19000/api/admin/odds')
+        self.assertEqual(req.get_method(), 'POST')
+        self.assertEqual(req.get_header('X-admin-token'), 'unit-admin-token')
+        payload = json.loads(req.data.decode('utf-8'))
+        self.assertEqual(payload['actor'], 'agent-sim')
+        self.assertEqual(len(payload['items']), 1)
+        item = payload['items'][0]
+        self.assertEqual(item['gameId'], 2001)
+        self.assertEqual(item['betNo'], 201201)
+        self.assertAlmostEqual(float(item['odds']), round(before + 0.005, 4), places=4)
+        self.assertEqual(item['isPaused'], 0)
+
+    def test_update_odds_skips_go_sync_when_state_isolated(self):
+        period = str(sim.period_info(game_id=2001)['period_no'])
+        body = {
+            'oddsDelta': ['0.005'],
+            'betNos': [json.dumps(['201201'])],
+            'subCompanyId': ['0'],
+            'periodNo': [period],
+        }
+        with mock.patch.object(sim, 'STATE_ISOLATED', True), \
+                mock.patch.object(sim, '_go_admin_token', return_value='unit-admin-token'), \
+                mock.patch('urllib.request.urlopen') as urlopen:
+            updated = sim.handle('/Monitor/UpdateOdds', {}, body, game_id=2001)
+        self.assertEqual(updated, {'Status': 1, 'Data': '调赔成功'})
+        urlopen.assert_not_called()
 
     def test_update_odds_rejects_frontend_contract_errors(self):
         missing = sim.handle('/Monitor/UpdateOdds', {}, {'oddsDelta': ['0.005'], 'betNos': ['[]']}, game_id=2001)

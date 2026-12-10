@@ -90,9 +90,9 @@ W10 多站点与跟投对冲（依赖 W2/W3/W6）
 - `/Monitor/GetRealBetList`、`/Monitor/GetBetList`：真实行结构（GameName/BetId/Proxies 逐级占成/HoldMoney=查看者实占×注额/盘口名/退水率），递归子树权限，期号/账号/金额/游戏过滤，分页。
 - `/Monitor/GetPageInit`、`/Monitor/GetPageRefresh`：真实首屏结构（Level/HandicapIds/PrevPeriod 带开奖号/近十期开奖/CurrentPeriod 倒计时/分玩法注额/按盘口注额 SumMoney/逐项赔率与注额/今日盈亏），赔率与真实抓包逐项一致（如 1300104=49.38）。`MarketTypeIds` 过滤按玩法生效。
 - `/Monitor/GetQuickOdds`：结构按前端模板 tiaopei.html 还原（开盘跌/开奖跌设定 + 一级代理列表）。**真实站是权限门槛功能**（抓包全部 Status 2「当前用户不能查看快速调赔」），无成功样本；跳水设定表未实现（W1/W6），当前返回默认值。
-- Go 有调赔接口；代理 sim 的实际 `UpdateOdds` 仍未同步 Go。停押已有写穿。
+- 停押已有写穿；主共享环境的代理 sim `UpdateOdds` 已批量写穿 Go `game_odds_overrides`（2026-12-11 证据 `capture-evidence/backend-odds-write-through/result.json`）。QA 隔离 sim 不写穿；写穿失败仍静默降级，补偿/告警待做。
 
-**还缺**：跳水/自动跌设定表（SettingOddsReduce）与真实取值、实时滚单的逐级实占展开、补货视图；快乐彩 20 球的开奖展示（当前 RecentDraw 支持 10 球）。**即时注单页暂未切 Go**：页面还依赖 sim 的赔率变更联动（sim UpdateOdds 未同步 Go），需协同切换。
+**还缺**：跳水/自动跌设定表（SettingOddsReduce）与真实取值、实时滚单的逐级实占展开、补货视图；快乐彩 20 球的开奖展示（当前 RecentDraw 支持 10 球）。**即时注单页暂未切 Go**：监控读模型与会员展示读源仍未统一，需协同切换。
 
 完成标准：管理端、代理端页面原样可用；关盘/调赔后会员端立刻生效。
 

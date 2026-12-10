@@ -1,4 +1,5 @@
 import sys, os, time, unittest
+from unittest import mock
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import daxin_test_isolation  # noqa: F401
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'shared'))
@@ -23,8 +24,9 @@ class MemberDataUnityTest(unittest.TestCase):
                 break
         if open_ts is None:
             self.skipTest('找不到开盘窗口')
-        rb = sim.place_bet([{'BetNo': 200201, 'BetNoFullName': '冠亚 大', 'Odds': 2.1982, 'BetMoney': 2}],
-                           account='huiyuan111', game_id=2001, ts=open_ts)
+        with mock.patch.object(sim, 'is_business_open', return_value=True):
+            rb = sim.place_bet([{'BetNo': 200201, 'BetNoFullName': '冠亚 大', 'Odds': 2.1982, 'BetMoney': 2}],
+                               account='huiyuan111', game_id=2001, ts=open_ts)
         items = (rb.get('Data') or {}).get('BetItems') or []
         if not items or items[0].get('Status') != 1:
             self.skipTest('下注未成功：%s' % (items[0].get('FailReason') if items else rb.get('Data')))

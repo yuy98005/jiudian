@@ -360,6 +360,55 @@ func TestAdminOddsEndpointRequiresTokenAndPersistsOverride(t *testing.T) {
 	}
 }
 
+func TestAdminOddsEndpointBatchPersistsAtomically(t *testing.T) {
+	db := betIntegrationDB(t)
+	tx := db.Begin()
+	defer tx.Rollback()
+	catalog, err := LoadOddsCatalog()
+	if err != nil {
+		t.Fatal(err)
+	}
+	gin.SetMode(gin.TestMode)
+	router := gin.New()
+	NewAdminOddsHandler(tx, catalog, "unit-admin-key").RegisterRoutes(router)
+
+	payload := []byte(`{"actor":"agent-sim","items":[{"gameId":2001,"betNo":201201,"odds":2.31,"isPaused":0},{"gameId":2001,"betNo":201202,"odds":2.32,"isPaused":0}]}`)
+	req := httptest.NewRequest(http.MethodPost, "/api/admin/odds", bytes.NewReader(payload))
+	req.Header.Set("Content-Type", "application/json")
+	req.Header.Set("X-Admin-Token", "unit-admin-key")
+	recorder := httptest.NewRecorder()
+	router.ServeHTTP(recorder, req)
+	if recorder.Code != http.StatusOK {
+		t.Fatalf("batch status=%d body=%s", recorder.Code, recorder.Body.String())
+	}
+	for betNo, want := range map[int]string{201201: "2.31", 201202: "2.32"} {
+		var row gameOddsOverride
+		if err := tx.Where("game_id=2001 and bet_no=?", betNo).First(&row).Error; err != nil {
+			t.Fatalf("batch override %d not persisted: %v", betNo, err)
+		}
+		if !row.Odds.Equal(decimal.RequireFromString(want)) || row.UpdatedBy != "agent-sim" {
+			t.Fatalf("batch override %d row=%+v want odds %s actor agent-sim", betNo, row, want)
+		}
+	}
+
+	badPayload := []byte(`{"actor":"agent-sim","items":[{"gameId":2001,"betNo":201201,"odds":2.99,"isPaused":0},{"gameId":2001,"betNo":999999,"odds":2.99,"isPaused":0}]}`)
+	req = httptest.NewRequest(http.MethodPost, "/api/admin/odds", bytes.NewReader(badPayload))
+	req.Header.Set("Content-Type", "application/json")
+	req.Header.Set("X-Admin-Token", "unit-admin-key")
+	recorder = httptest.NewRecorder()
+	router.ServeHTTP(recorder, req)
+	if recorder.Code != http.StatusBadRequest {
+		t.Fatalf("bad batch status=%d body=%s", recorder.Code, recorder.Body.String())
+	}
+	var row gameOddsOverride
+	if err := tx.Where("game_id=2001 and bet_no=201201").First(&row).Error; err != nil {
+		t.Fatal(err)
+	}
+	if !row.Odds.Equal(decimal.RequireFromString("2.31")) {
+		t.Fatalf("bad batch partially updated first row odds=%s want 2.31", row.Odds)
+	}
+}
+
 // notReadyDrawProvider 对指定期号返回 OfficialNotReadyError，验证结算跳过不阻塞。
 type notReadyDrawProvider struct {
 	period   *draw.Period

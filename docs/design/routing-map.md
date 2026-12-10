@@ -19,7 +19,9 @@
 2026-12-11 匿名无登录实测复核：报表/cookieless 报表返回 Go 401 JSON，`/Bet/DoBet` 返回 Go `token 无效`，`/api/draw/current` 与 Go 直连一致，根路径仍返回 sim HTML；证据 `capture-evidence/backend-routing-review/result.json`。
 
 **关键不一致（已知，对拍单 RIZ-1304 覆盖）**：会员页面显示的赔率/期号来自 sim，下注却走 Go——
-两边数据源不同。代理调赔只写 sim 不同步 Go。测会员端时如果"显示和成交对不上"，先核对是不是这个已知项，不要重复记单。
+两边读源仍未统一。主共享环境的代理调赔已批量写穿 Go `game_odds_overrides`
+（2026-12-11 证据 `capture-evidence/backend-odds-write-through/result.json`；QA 隔离 sim 不写穿；
+写穿失败静默降级），但会员展示/成交仍可能因其他 sim/Go 读源差异对不上。测会员端先核对这个已知边界，不要重复记单。
 
 ## 二、QA 隔离环境（直连端口，不经 nginx）
 

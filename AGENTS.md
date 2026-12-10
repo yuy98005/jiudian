@@ -88,8 +88,10 @@ python3 tools/verify_qa_env_acceptance.py
 | 会员域 | **其他全部** | **sim 18084** | GetBetData/余额/历史/个人资讯仍走 sim |
 
 **关键不一致**：会员看到的赔率/期号来自 sim，但下注走 Go——两边数据源不同。
-代理端 sim 的 FastClose/FastOpen 已写穿 Go `game_controls`（`_go_control_sync`），
-但**代理调赔（UpdateOdds）只写 sim 不同步 Go**——上线前必须解决。
+代理端 sim 的 FastClose/FastOpen 已写穿 Go `game_controls`（`_go_control_sync`）；
+主共享环境的代理调赔（UpdateOdds）也已批量写穿 Go `game_odds_overrides`
+（`_go_odds_sync`，2026-12-11 验收 `capture-evidence/backend-odds-write-through/result.json`）。
+QA 隔离 sim 不写穿 Go；写穿失败会静默降级，上线前仍需补偿/告警。
 
 ## 五、Go 后端现状（2026-12-10）
 
@@ -99,7 +101,7 @@ settlement（会员派彩/退水、各级分账）、主报表与下钻、监控
 **未做 / 与真实业务不符**（详见 docs/roadmap.md）：
 1. 各级占成/分账已落 `bet_shares` / `bet_share_results` 并有黄金测试（18/18 行），主报表聚合已实现；赔率差分配（Q2）和拒单文案/顺序（Q5）待取证。
 2. 会员读写统一：GetBetData/余额/历史/个人资讯切 Go
-3. 调赔联动：sim UpdateOdds → Go odds_overrides
+3. 调赔联动剩余：写穿失败补偿/告警、调赔审计与会员读源统一（主共享写穿已通）
 4. 管理端业务接口：剩余报表、监控接线、设置/权限/公告/日志
 5. 生产防线：密码哈希批量重置、dev 空密码开关审计
 

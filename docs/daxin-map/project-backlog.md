@@ -18,7 +18,7 @@
 
 | ID | 优先级 / 状态 | 待办与通过条件 |
 |---|---|---|
-| GO-01 | P0 / 部分修复 | **控盘、赔率、会员读写统一**：代理停押已写穿 Go（`go-ui-stopbet-e2e/result.json`）；会员下注走 Go，`GetBetData`、余额、历史仍走 sim；代理 `UpdateOdds` 未写穿。管理/代理已有部分报表接 Go，监控仍走 sim。待核会员桥接身份、跨游戏隔离和完整读写一致性。 |
+| GO-01 | P0 / 部分修复 | **控盘、赔率、会员读写统一**：代理停押已写穿 Go（`go-ui-stopbet-e2e/result.json`）；会员下注走 Go，`GetBetData`、余额、历史仍走 sim；主共享代理 `UpdateOdds` 已写穿 Go（`backend-odds-write-through/result.json`，失败静默降级）。管理/代理已有部分报表接 Go，监控仍走 sim。待核会员桥接身份、跨游戏隔离和完整读写一致性。 |
 | GO-02 | P0 / **主体已修复（2026-12-10）** | **官方开奖、漏期与补结算**：已强制 `DAXIN_DRAW_SOURCE=official` 并部署验证（重启后 37 条 official + 6 条 official_history、0 条 local）；`/kaijiang/history/{code}.json` 历史期补取已实现（`Source=official_history`）；结算单期未出号跳过不阻塞后续（`OfficialNotReadyError`）；sim 展示层已统一读 Go 官方结果（同源）。**仍未完成**：缺号告警、重复补奖防重派彩的专项测试、已结期纠错的受控流程。 |
 | GO-03 | P0 / 已确认缺口 | **生产启动和路由防回退**：缺失或弱密钥、开发空密码开关、错误开奖模式不得带入生产；验 cookieless 前缀、数字子域首游戏、Host/cookie 和会话撤销。资金和配置接口不得静默退回 mock 或通用成功。 |
 | GO-04 | P1 / 核心已实现，对拍未完 | **Go 资金规则与非空报表**：已有分层快照、逐注分账和主报表；测试线分账 18/18 行通过黄金校验。逐注赔率差未取证。验收仍须覆盖赢/输/和、多个下级和跨期样本，逐注逐级核对，明细合计与代理、管理端总账一致。 |
