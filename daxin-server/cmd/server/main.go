@@ -10,6 +10,7 @@ import (
 	"daxin-server/internal/bet"
 	"daxin-server/internal/config"
 	"daxin-server/internal/draw"
+	"daxin-server/internal/report"
 	"daxin-server/internal/store"
 	"daxin-server/internal/ws"
 
@@ -83,6 +84,7 @@ func main() {
 	bet.NewHandler(betService, authHandler, cfg.SessionBridgeSecret).RegisterRoutes(r)
 	bet.NewAdminOddsHandler(st.DB, oddsCatalog, cfg.AdminToken).RegisterRoutes(r)
 	admin.NewAccountHandler(st, cfg.AdminToken, authHandler).RegisterRoutes(r)
+	report.NewHandler(report.NewService(st.DB), authHandler, cfg.AdminToken, cfg.SessionBridgeSecret).RegisterRoutes(r)
 	settlement := bet.NewSettlementService(st.DB, drawService, hub)
 	go settlement.Run(context.Background(), time.Second)
 	creditReset := store.NewCreditResetter(st.DB)

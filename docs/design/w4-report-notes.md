@@ -35,7 +35,20 @@ Backend*/TradingBackend*/SelfSell*/ParentCross*/ActualHoldRate*/EarnOddsDiffMone
 ## 三点五、实现状态（2026-12-10）
 - ✅ 聚合核心 `internal/bet/report_agg.go`：`AggregateReportRow`（Parent*/Child*/Member* 全部列）+ `FillTurnOverRates`（上缴占比）。
 - ✅ 黄金测试 `report_agg_golden_test.go`：测试线两视角（一级看二级线 / 二级看会员）× 17 列 + ChildType（1=代理线，6=会员）全部一致。
-- ⏳ 未做：SQL 聚合与 HTTP 接口、日期范围过滤、逐层下钻、45/30 天限制、兄弟行占比的真实多行样本。
+- ✅ **SQL 聚合 + HTTP 接口**（`internal/report/`，2026-12-10 晚）：已注册 4 个真实路径
+  - `GET /Report/GetReportSummary`：递归 CTE 按直属下级分组聚合；分页；小计/总计两行（总计行 TotalResult=0）；`parentid+childtype` 下钻
+  - `GET /Report/GetReportMemberSummary`：会员按日期+期号汇总（ChildType=5）
+  - `GET /Report/GetReportBetDetail`：逐注明细 + Parents（10→2 各级占成）+ YourResult*（查看者自身结果/退水；Profit 恒 0，真实站如此）
+  - `GET /Report/GetReportLimitDays`：45/30 天（**响应结构为推断**，真实站该接口未抓到）
+- ✅ 集成测试 `report_integration_test.go`：合成两级线 3 注，SQL 聚合与黄金验证过的纯函数逐列一致；兄弟行占比、小计/总计、childtype=1 整线汇总、权限拒绝、30 天上限、日期过滤、明细 Parents/YourResult 全过。
+- ✅ 已部署（`/healthz` ok，4 个接口管理令牌冒烟通过）。
+- ⏳ 未做：前端页面切到 Go（W7）；`/Report/GetLedgerSummary`（总账）、`GetPeriodData`、`GetCompanyGames`、折扣/补货报表等其余 25 个报表接口；`periodNo` 参数暂未参与过滤。
+
+## 三点六、实现口径（推断项，前端切换前需复核）
+1. **下钻语义**：`childtype=1` → 整条线聚合成一行（"账号[会员]"，ChildType=2）；其余 → 逐个直属下级一行（代理线 ChildType=1 / 会员 ChildType=6）；同时有代理与直属会员时，会员另出一行汇总避免重复计算。
+2. **小计/总计行**：小计 = 本页数据行之和（费率置 0），总计 = 小计但 TotalResult=0——与真实响应一致。
+3. **权限**：会话令牌只能看自己及下级（沿 parent_id 上溯校验）；`X-Admin-Token` 为管理视角（默认公司虚拟账户，可 `viewer=<id>` 指定）。
+4. **IsOddsDiff**：下级为代理线时 1，为会员时 0（与抓包一致）。
 
 ## 四、报表层级结构
 - 总账/分类账两类；每行 = 上级视角看下级线（ParentLevel/ChildLevel）；逐层下钻到逐注（bet_share_results 按 bet_id 可追溯）。

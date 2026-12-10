@@ -1,0 +1,349 @@
+package report
+
+import (
+	"context"
+	"errors"
+	"fmt"
+	"os"
+	"testing"
+	"time"
+
+	"daxin-server/internal/bet"
+	"daxin-server/internal/config"
+
+	"github.com/shopspring/decimal"
+	"gorm.io/driver/postgres"
+	"gorm.io/gorm"
+)
+
+func reportDB(t *testing.T) *gorm.DB {
+	t.Helper()
+	if os.Getenv("DAXIN_RUN_DB_TESTS") != "1" {
+		t.Skip("set DAXIN_RUN_DB_TESTS=1 to run PostgreSQL integration test")
+	}
+	cfg := config.Load()
+	db, err := gorm.Open(postgres.Open(cfg.DatabaseURL), &gorm.Config{})
+	if err != nil {
+		t.Skipf("PostgreSQL unavailable: %v", err)
+	}
+	return db
+}
+
+type testTree struct {
+	lv1, agentB, agentC, memberB, memberC int64
+}
+
+func setupTree(t *testing.T, tx *gorm.DB) testTree {
+	t.Helper()
+	suffix := time.Now().UnixNano()
+	seq := 0
+	insert := func(level int, parentID int64) int64 {
+		var id int64
+		seq++
+		name := fmt.Sprintf("rp%d_%d_%d", level, suffix, seq)
+		err := tx.Raw(`INSERT INTO accounts (account, nickname, member_level, parent_id, balance, handicap_id)
+			VALUES (?, ?, ?, ?, 0, 1) RETURNING member_id`, name, name, level, parentID).Scan(&id).Error
+		if err != nil {
+			t.Fatalf("insert account level %d: %v", level, err)
+		}
+		return id
+	}
+	tr := testTree{}
+	tr.lv1 = insert(2, 0)
+	tr.agentB = insert(3, tr.lv1)
+	tr.agentC = insert(3, tr.lv1)
+	tr.memberB = insert(11, tr.agentB)
+	tr.memberC = insert(11, tr.agentC)
+	return tr
+}
+
+// placeBet 用产品自身的占成/分账核心生成快照并落库（语义已由黄金数据验证）。
+func placeBet(t *testing.T, tx *gorm.DB, memberID, parentID int64, parentLevel int, lv1ID int64,
+	stake, result decimal.Decimal, memberWater decimal.Decimal, win bool, createdAt time.Time) int64 {
+	t.Helper()
+	chain := []bet.ShareNode{
+		{MemberID: memberID, Level: bet.LevelMember, WaterRate: memberWater, Odds: decimal.RequireFromString("1.9")},
+		{MemberID: parentID, Level: parentLevel, LineTotal: decimal.NewFromInt(50), HoldOnChild: decimal.NewFromInt(50),
+			WaterRate: decimal.RequireFromString("3.865"), Odds: decimal.RequireFromString("1.9")},
+		{MemberID: lv1ID, Level: bet.LevelLv1, LineTotal: decimal.NewFromInt(90), HoldOnChild: decimal.NewFromInt(20),
+			WaterRate: decimal.RequireFromString("3.865"), Odds: decimal.RequireFromString("1.9")},
+	}
+	shares, err := bet.ComputeShares(chain, true, decimal.NewFromInt(95))
+	if err != nil {
+		t.Fatalf("ComputeShares: %v", err)
+	}
+	// 修正：lv1 行应指向真实 lv1 账户，这里由调用方保证 parentID 层级行可用
+	var betID int64
+	waterMoney := stake.Mul(memberWater).Div(decimal.NewFromInt(100))
+	err = tx.Raw(`INSERT INTO bets (member_id, game_id, period_no, bet_no, market_type_id, odds, bet_money,
+			total_money, water_rate, settle_status, result_status, result_money, water_money, profit_money, created_at)
+		VALUES (?, 2001, '20261210001', 201302, 21002, 1.9, ?, ?, ?, 1, ?, ?, ?, ?, ?)
+		RETURNING id`,
+		memberID, stake, stake, memberWater, resultStatus(win), result, waterMoney, result.Add(waterMoney), createdAt).Scan(&betID).Error
+	if err != nil {
+		t.Fatalf("insert bet: %v", err)
+	}
+	for _, s := range shares {
+		if err := tx.Exec(`INSERT INTO bet_shares (bet_id, level, member_id, hold_rate, upper_hold_sum, water_rate, odds)
+			VALUES (?, ?, ?, ?, ?, ?, ?)`,
+			betID, s.Level, s.MemberID, s.HoldRate, s.UpperHoldSum, s.WaterRate, s.Odds).Error; err != nil {
+			t.Fatalf("insert share: %v", err)
+		}
+	}
+	results := bet.ComputeShareResults(uint64(betID), shares, stake, result, memberWater, win)
+	for _, r := range results {
+		if err := tx.Exec(`INSERT INTO bet_share_results (bet_id, level, result_money, water_money, commission_diff,
+				odds_diff, profit, total_profit, hold_turnover, profit_turnover)
+			VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+			betID, r.Level, r.ResultMoney, r.WaterMoney, r.CommissionDiff, r.OddsDiff, r.Profit, r.TotalProfit,
+			r.HoldTurnover, r.ProfitTurnover).Error; err != nil {
+			t.Fatalf("insert share result: %v", err)
+		}
+	}
+	return betID
+}
+
+func resultStatus(win bool) string {
+	if win {
+		return "赢"
+	}
+	return "输"
+}
+
+func todayRange() (string, string) {
+	today := time.Now().Format("2006-01-02")
+	return today, today
+}
+
+func TestReportSummaryIntegration(t *testing.T) {
+	db := reportDB(t)
+	tx := db.Begin()
+	defer tx.Rollback()
+	tr := setupTree(t, tx)
+	svc := NewService(tx)
+	ctx := context.Background()
+
+	now := time.Now()
+	// B 线：2 注（4 元），会员净输 1.8；C 线：1 注（10 元），会员赢 3
+	placeBet(t, tx, tr.memberB, tr.agentB, 3, tr.lv1, decimal.NewFromInt(2), decimal.NewFromInt(-2),
+		decimal.RequireFromString("2"), false, now)
+	placeBet(t, tx, tr.memberB, tr.agentB, 3, tr.lv1, decimal.NewFromInt(2), decimal.RequireFromString("0.2"),
+		decimal.RequireFromString("2"), true, now)
+	placeBet(t, tx, tr.memberC, tr.agentC, 3, tr.lv1, decimal.NewFromInt(10), decimal.NewFromInt(3),
+		decimal.RequireFromString("2"), true, now)
+
+	viewer, err := svc.Account(ctx, tr.lv1)
+	if err != nil {
+		t.Fatal(err)
+	}
+	start, end := todayRange()
+	q := Query{StartDate: start, EndDate: end, SettleStatus: 1, PageIndex: 1, PageSize: 100}
+	data, err := svc.Summary(ctx, viewer, q)
+	if err != nil {
+		t.Fatalf("Summary: %v", err)
+	}
+	// 两行数据 + 小计 + 总计
+	if len(data.DataList) != 4 {
+		t.Fatalf("DataList len = %d, want 4（两行 + 小计 + 总计）", len(data.DataList))
+	}
+	if data.ParentLevel != 2 || data.ChildLevel != 3 {
+		t.Errorf("ParentLevel/ChildLevel = %d/%d, want 2/3", data.ParentLevel, data.ChildLevel)
+	}
+	rowB, rowC := data.DataList[0], data.DataList[1]
+	if rowB.ChildId != tr.agentB || rowC.ChildId != tr.agentC {
+		t.Fatalf("行顺序错误: %d %d", rowB.ChildId, rowC.ChildId)
+	}
+	if rowB.ChildType != ChildTypeLine || rowB.ChildLevel != 3 {
+		t.Errorf("B 行类型 %d 层级 %d", rowB.ChildType, rowB.ChildLevel)
+	}
+
+	// 与黄金验证过的纯函数聚合逐列比对
+	wantB := expectedRow(t, tx, tr.lv1, 2, 3, []int64{tr.memberB})
+	wantC := expectedRow(t, tx, tr.lv1, 2, 3, []int64{tr.memberC})
+	compareRow(t, "B", rowB, wantB)
+	compareRow(t, "C", rowC, wantC)
+
+	// 兄弟行占比：B 占成上缴 4×U_B，C 占成上缴 10×U_C
+	holdB := decimal.Decimal(rowB.ChildHoldMoneyTurnOver)
+	holdC := decimal.Decimal(rowC.ChildHoldMoneyTurnOver)
+	sum := holdB.Add(holdC)
+	if decimal.Decimal(rowB.ChildHoldMoneyTurnOverRate).Sub(holdB.Div(sum)).Abs().GreaterThan(decimal.RequireFromString("0.000001")) {
+		t.Errorf("B 上缴占比 = %s, want %s", decimal.Decimal(rowB.ChildHoldMoneyTurnOverRate), holdB.Div(sum))
+	}
+	if !decimal.Decimal(rowB.TotalResult).Equal(decimal.Decimal(rowB.ParentProfitMoney)) {
+		t.Errorf("TotalResult 应等于 ParentProfitMoney")
+	}
+	// 小计行 = 两行之和，总计行 TotalResult=0
+	sub := data.DataList[2]
+	if !decimal.Decimal(sub.BetMoney).Equal(decimal.NewFromInt(14)) {
+		t.Errorf("小计下注 = %s, want 14", decimal.Decimal(sub.BetMoney))
+	}
+	if sub.BetCount != 3 {
+		t.Errorf("小计注数 = %d, want 3", sub.BetCount)
+	}
+	if !decimal.Decimal(data.DataList[3].TotalResult).IsZero() {
+		t.Errorf("总计行 TotalResult 应为 0")
+	}
+
+	// childtype=1：整线聚合成一行
+	qPseudo := q
+	qPseudo.ParentID = tr.agentB
+	qPseudo.ChildType = ChildTypeLine
+	pseudo, err := svc.Summary(ctx, viewer, qPseudo)
+	if err != nil {
+		t.Fatalf("pseudo Summary: %v", err)
+	}
+	pr := pseudo.DataList[0]
+	if pr.ChildType != ChildTypeMemberAgg || pr.ChildLevel != LevelMember {
+		t.Errorf("汇总行类型 %d 层级 %d, want %d/%d", pr.ChildType, pr.ChildLevel, ChildTypeMemberAgg, LevelMember)
+	}
+	if !decimal.Decimal(pr.BetMoney).Equal(decimal.NewFromInt(4)) {
+		t.Errorf("汇总行下注 = %s, want 4", decimal.Decimal(pr.BetMoney))
+	}
+
+	// 权限：B 不能看 A 的报表
+	viewerB, _ := svc.Account(ctx, tr.agentB)
+	qForbidden := q
+	qForbidden.ParentID = tr.lv1
+	if _, err := svc.Summary(ctx, viewerB, qForbidden); !errors.Is(err, ErrForbidden) {
+		t.Errorf("B 看 A 报表应被拒绝，得到 %v", err)
+	}
+
+	// 天数上限：中间层 30 天
+	qLong := q
+	qLong.StartDate = time.Now().AddDate(0, 0, -40).Format("2006-01-02")
+	if _, err := svc.Summary(ctx, viewerB, qLong); err == nil {
+		t.Errorf("40 天查询应超上限被拒")
+	}
+
+	// 日期范围过滤：40 天前的注单不进今日报表
+	old := now.AddDate(0, 0, -40)
+	placeBet(t, tx, tr.memberB, tr.agentB, 3, tr.lv1, decimal.NewFromInt(2), decimal.NewFromInt(-2),
+		decimal.RequireFromString("2"), false, old)
+	again, err := svc.Summary(ctx, viewer, q)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if again.DataList[0].BetCount != 2 {
+		t.Errorf("日期过滤后 B 注数 = %d, want 2", again.DataList[0].BetCount)
+	}
+}
+
+// expectedRow 用 bet.AggregateReportRow（黄金数据验证过）算期望值。
+func expectedRow(t *testing.T, tx *gorm.DB, parentID int64, parentLevel, childLevel int, memberIDs []int64) bet.ReportRow {
+	t.Helper()
+	var inputs []bet.ReportBetInput
+	for _, mid := range memberIDs {
+		var bets []struct {
+			ID          int64           `gorm:"column:id"`
+			TotalMoney  decimal.Decimal `gorm:"column:total_money"`
+			ResultMoney decimal.Decimal `gorm:"column:result_money"`
+			WaterMoney  decimal.Decimal `gorm:"column:water_money"`
+		}
+		if err := tx.Raw(`SELECT id, total_money, result_money, water_money FROM bets WHERE member_id = ? AND settle_status = 1`, mid).
+			Scan(&bets).Error; err != nil {
+			t.Fatal(err)
+		}
+		for _, b := range bets {
+			var shares []bet.BetShare
+			if err := tx.Raw(`SELECT bet_id, level, member_id, hold_rate, upper_hold_sum, water_rate, odds
+				FROM bet_shares WHERE bet_id = ?`, b.ID).Scan(&shares).Error; err != nil {
+				t.Fatal(err)
+			}
+			var results []bet.BetShareResult
+			if err := tx.Raw(`SELECT bet_id, level, result_money, water_money, commission_diff, odds_diff, profit,
+				total_profit, hold_turnover, profit_turnover FROM bet_share_results WHERE bet_id = ?`, b.ID).
+				Scan(&results).Error; err != nil {
+				t.Fatal(err)
+			}
+			inputs = append(inputs, bet.ReportBetInput{
+				Stake: b.TotalMoney, MemberResult: b.ResultMoney, MemberWater: b.WaterMoney,
+				Shares: shares, Results: results,
+			})
+		}
+	}
+	row, err := bet.AggregateReportRow(parentLevel, childLevel, inputs)
+	if err != nil {
+		t.Fatalf("AggregateReportRow: %v", err)
+	}
+	return row
+}
+
+func compareRow(t *testing.T, name string, got SummaryRow, want bet.ReportRow) {
+	t.Helper()
+	tol := decimal.RequireFromString("0.000001")
+	pairs := []struct {
+		col      string
+		got, exp decimal.Decimal
+	}{
+		{"BetMoney", decimal.Decimal(got.BetMoney), want.BetMoney},
+		{"MemberResultMoney", decimal.Decimal(got.MemberResultMoney), want.MemberResultMoney},
+		{"MemberWaterMoney", decimal.Decimal(got.MemberWaterMoney), want.MemberWaterMoney},
+		{"MemberProfitMoney", decimal.Decimal(got.MemberProfitMoney), want.MemberProfitMoney},
+		{"ChildHoldMoneyTurnOver", decimal.Decimal(got.ChildHoldMoneyTurnOver), want.ChildHoldMoneyTurnOver},
+		{"ChildProfitMoneyTurnOver", decimal.Decimal(got.ChildProfitMoneyTurnOver), want.ChildProfitMoneyTurnOver},
+		{"ParentHoldMoney", decimal.Decimal(got.ParentHoldMoney), want.ParentHoldMoney},
+		{"ParentProfitMoney", decimal.Decimal(got.ParentProfitMoney), want.ParentProfitMoney},
+		{"ParentHoldMoneyTurnOver", decimal.Decimal(got.ParentHoldMoneyTurnOver), want.ParentHoldMoneyTurnOver},
+		{"ParentProfitMoneyTurnOver", decimal.Decimal(got.ParentProfitMoneyTurnOver), want.ParentProfitMoneyTurnOver},
+		{"ParentDiffWaterMoney", decimal.Decimal(got.ParentDiffWaterMoney), want.ParentDiffWaterMoney},
+	}
+	for _, p := range pairs {
+		if p.got.Sub(p.exp).Abs().GreaterThan(tol) {
+			t.Errorf("%s %s got %s want %s", name, p.col, p.got, p.exp)
+		}
+	}
+}
+
+func TestReportBetDetailIntegration(t *testing.T) {
+	db := reportDB(t)
+	tx := db.Begin()
+	defer tx.Rollback()
+	tr := setupTree(t, tx)
+	svc := NewService(tx)
+	ctx := context.Background()
+
+	now := time.Now()
+	placeBet(t, tx, tr.memberB, tr.agentB, 3, tr.lv1, decimal.NewFromInt(2), decimal.NewFromInt(-2),
+		decimal.RequireFromString("2"), false, now)
+
+	viewer, _ := svc.Account(ctx, tr.lv1)
+	start, end := todayRange()
+	data, err := svc.BetDetail(ctx, viewer, Query{StartDate: start, EndDate: end, SettleStatus: 1, ParentID: tr.memberB})
+	if err != nil {
+		t.Fatalf("BetDetail: %v", err)
+	}
+	if len(data.DataList) != 1 {
+		t.Fatalf("明细行数 = %d, want 1", len(data.DataList))
+	}
+	row := data.DataList[0]
+	if row.MemberId != tr.memberB || row.GameId != 2001 || row.GameName == "" {
+		t.Errorf("明细基础字段错误: %+v", row)
+	}
+	if len(row.Parents) != 9 {
+		t.Fatalf("Parents 长度 = %d, want 9（10→2）", len(row.Parents))
+	}
+	// lv2 行应有查看者自身占成
+	if row.Parents[8].Level != 2 || row.Parents[8].Id != tr.lv1 || row.Parents[8].HoldRate == nil {
+		t.Errorf("lv2 占成行错误: %+v", row.Parents[8])
+	}
+	// 查看者自身结果：输注 2 元 × 20% = +0.4
+	if !decimal.Decimal(row.YourResultResultMoney).Equal(decimal.RequireFromString("0.4")) {
+		t.Errorf("YourResultResultMoney = %s, want 0.4", decimal.Decimal(row.YourResultResultMoney))
+	}
+	if row.ResultStatus != "输" || row.SettleStatus != 1 {
+		t.Errorf("状态字段错误: %s/%d", row.ResultStatus, row.SettleStatus)
+	}
+
+	// 会员汇总：按期号聚合
+	sum, err := svc.MemberSummary(ctx, viewer, Query{StartDate: start, EndDate: end, SettleStatus: 1, ParentID: tr.memberB})
+	if err != nil {
+		t.Fatalf("MemberSummary: %v", err)
+	}
+	if len(sum.DataList) != 1 || sum.DataList[0].BetCount != 1 {
+		t.Fatalf("会员汇总 = %+v", sum.DataList)
+	}
+	if sum.DataList[0].ChildType != ChildTypeMemberBet {
+		t.Errorf("会员汇总 ChildType = %d, want %d", sum.DataList[0].ChildType, ChildTypeMemberBet)
+	}
+}
