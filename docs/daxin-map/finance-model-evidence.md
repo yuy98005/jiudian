@@ -30,6 +30,23 @@
 ### F5/F7 的 0.002 级微差（重要线索，不是噪音）
 实际值绝对值总比「占成率×会员净盈亏(含退水)」**略小**。假设：**占成只分摊 MemberResultMoney（净输赢），退水不走占成 chain，而是独立的退水差链**（ParentDiffWaterMoney 字段存在的意义）。待第二样本验证。
 
+### ★ 占成链语义闭合（2026-12-10 突破）
+用账户管理真实数据（公司 bh3577 95%、一级代理 zzk182 90%）与报表样本交叉验证：
+
+- zzk182 = ChildLevel=2 = **一级代理**，Parent=公司(Level1)
+- `ParentHoldMoneyRate=0.05` = **公司净占成率 = 95% − 90%** ✓
+- `ChildHoldMoneyTurnOver=BetMoney×0.1` = **一级代理净占成率 10%**，反推二级代理占成 = 90% − 10% = **80%** ✓
+- 结论：**占成率沿链递减（公司95→一级90→二级80→…→会员0），每层净占成率 = 本层 − 下级**
+- `ParentHoldMoney` = 上级从该线拿的占成金额 = BetMoney × (上级占成 − 本层占成)
+- `ChildHoldMoneyTurnOver` = 本层净占成金额 = BetMoney × (本层占成 − 下级占成)
+- 微差 0.002/0.004 = 逐注四舍五入累积，可接受
+
+### ★ 三层实体（TradingBackend / Backend / Company）推断
+- 报表字段分布：TradingBackend* 7 字段（Award/WaterMoney/TotalProfitMoney/PayRate/ProfitMoneyTurnOver/OddsDiffMoney）、Backend* 3 字段（HoldMoney/ProfitMoney/OddsDiffMoney）、Company 仅 CompanyId
+- 证据：`IsTradingBackendFieldsVisible=false`（当前账号不可见该层字段）、`IsTradingBackendCompany=false`、公告"中间商设置密码保护功能"
+- 推断：**TradingBackend=总盘口/总包（赔率源+PayRate 赔付率抽成）→ Backend=中间商（倒卖系统/占成）→ Company=公司（bh3577，95% 占成，= 用户）→ 一级代理…→会员**
+- 用户自建平台后：用户 = 平台+公司一体，TradingBackend/Backend 两层消失，报表只需 Company 以下代理链。**待用户确认**
+
 ## 二、结构推断（有证据方向、未达到实测）
 
 | 字段/机制 | 推断 | 依据 |
@@ -111,6 +128,31 @@
 - 候选公式全部不吻合：`注额×|Gap|`（242,600）、`派彩×|Gap|/赔率`（188）、`|Gap|`（0.214）
 - 1.22% 可能是多盘口 Gap 加权混合值——**单行样本无解，必须实验**
 - 关联发现：`ParentProfitMoney − ParentProfitMoneyTurnOver = ParentOddsDiffMoney` 精确成立，三字段关系锁定为 `Profit = ProfitTurnOver + OddsDiff`；但 `TotalProfit = Profit + OddsDiff` 也成立（意味着 TotalProfit = TurnOver + 2×OddsDiff，两种口径对赔率差的包含关系不同，需要第二样本区分）
+
+## 五之三、用户权威答案（2026-12-10，替代此前推断）
+
+### A. 信用/现金与负余额（用户口述）
+- **zzk199 的 −4,551,317 是现金模式**（MoneyType=2）余额，不是信用模式。
+- 现金模式：额度用完即止、不重置，余额只做 +−，**可为负（亏穿=欠款，线下补）**。
+- **代理有占成**：代理的占成盈亏同样进现金余额（钱包 + 占成收入 − 赔付支出）。
+- 信用模式每日重置只针对 MoneyType=1（Balance→Credit），与现金模式无关。
+- 待确认：线下结算周期（用户未答）。
+
+### B. 赔率差公式（用户口述，权威）
+> "上级给我 991，我调到 990，如果中了就能赚赔差 1。因为上级赔我 991，我赔下线 990，多出来的就是我的赔差。"
+
+公式化：
+- 每层有各自赔率（沿链递减：公司赔率 ≥ 一级 ≥ 二级 ≥ … ≥ 会员赔率，Gap ≤ 0）
+- 会员中奖：**赔率差利润 = 中奖注额 × (上层赔率 − 本层赔率)**
+- 只在**中奖注单**产生赔率差；输的注单无赔率差
+- 用户例子：注额 1，上级赔率 9.91、本层 9.90 → 中奖时赚 0.01
+- 这解释了报表 OddsDiff 金额小（23.63）：只有中奖注单才有，当日中奖注额远小于总注额
+- 待验证：报表 ParentOddsDiffMoney 的符号方向与层级归属（谁记正谁记负）
+
+### C. 补货与自动降赔（用户定案）
+- **两项都要用**（"要用的"）——尽管大信当前配置全关闭，用户运营需要。
+- 因此补货/降赔必须实现，但公式需另辟取证路径（真实站无启用样本）：
+  补货：授权树实验或用户提供规则；降赔：需用户讲规则（何时降/降多少/阶梯）
 
 ## 六、实验设计（用真实站当计算器，授权树内）
 
