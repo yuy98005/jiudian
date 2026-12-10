@@ -33,6 +33,9 @@ func (h *Handler) RegisterRoutes(r *gin.Engine) {
 	r.GET("/Report/GetReportMemberSummary", h.MemberSummary)
 	r.GET("/Report/GetReportBetDetail", h.BetDetail)
 	r.GET("/Report/GetReportLimitDays", h.LimitDays)
+	r.GET("/Report/GetCompanyGames", h.CompanyGames)
+	r.GET("/Report/GetPeriodData", h.Periods)
+	r.GET("/ProfitReport/GetInit", h.LimitDays)
 }
 
 // viewer 解析查看者：管理令牌 → 公司视角（可用 viewer 参数指定账户）；否则会话令牌。
@@ -130,6 +133,28 @@ func (h *Handler) LimitDays(c *gin.Context) {
 		return
 	}
 	data, err := h.svc.LimitDays(c.Request.Context(), viewer)
+	if err != nil {
+		writeErr(c, err)
+		return
+	}
+	c.JSON(http.StatusOK, gin.H{"Status": 1, "Data": data})
+}
+
+func (h *Handler) CompanyGames(c *gin.Context) {
+	if _, _, ok := h.viewer(c); !ok {
+		c.JSON(http.StatusUnauthorized, gin.H{"Status": 0, "Message": "未登录或会话已失效"})
+		return
+	}
+	c.JSON(http.StatusOK, gin.H{"Status": 1, "Data": h.svc.CompanyGames(c.Request.Context())})
+}
+
+func (h *Handler) Periods(c *gin.Context) {
+	if _, _, ok := h.viewer(c); !ok {
+		c.JSON(http.StatusUnauthorized, gin.H{"Status": 0, "Message": "未登录或会话已失效"})
+		return
+	}
+	gameID := atoiOr(firstNonEmpty(c.Query("gameId"), c.Query("gameIds")), 0)
+	data, err := h.svc.Periods(c.Request.Context(), c.Query("Data"), gameID)
 	if err != nil {
 		writeErr(c, err)
 		return

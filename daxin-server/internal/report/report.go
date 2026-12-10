@@ -2,6 +2,7 @@ package report
 
 import (
 	"context"
+	"encoding/json"
 	"errors"
 	"fmt"
 	"strings"
@@ -1081,19 +1082,73 @@ func (s *Service) gameList(ctx context.Context) []GameListItem {
 	return out
 }
 
-// LimitDays GET /Report/GetReportLimitDays。
-// 注意：真实站该接口响应未抓到（推断结构），字段名以"天数 + 可选日期区间"表达。
-func (s *Service) LimitDays(ctx context.Context, viewer Account) (map[string]any, error) {
+// InitData /Report/GetReportLimitDays、/ProfitReport/GetInit 的响应。
+// 结构取自真实抓包 capture-evidence/agent-reports-visual-20261210。
+type InitData struct {
+	LimitDays                        int            `json:"LimitDays"`
+	Games                            []GameListItem `json:"Games"`
+	Last3Months                      []string       `json:"Last3Months"`
+	IsTradingBackendFieldsVisible    bool           `json:"IsTradingBackendFieldsVisible"`
+	IsEnabledOddsRecudeFieldsVisible bool           `json:"IsEnabledOddsRecudeFieldsVisible"`
+	IsAllowHoldMoneyDiscountReport   bool           `json:"IsAllowHoldMoneyDiscountReport"`
+	IsTradingBackendCompany          bool           `json:"IsTradingBackendCompany"`
+	EnabledProfitReportStatus        int            `json:"EnabledProfitReportStatus"`
+}
+
+// LimitDays 报表页初始化数据（查询天数上限、可选游戏、最近三个月）。
+func (s *Service) LimitDays(ctx context.Context, viewer Account) (*InitData, error) {
 	days, err := s.reportDays(ctx, viewer.Level)
 	if err != nil {
 		return nil, err
 	}
-	today := time.Now()
-	return map[string]any{
-		"CompanyReportDays": 45,
-		"MiddleReportDays":  30,
-		"LimitDays":         days,
-		"StartDate":         today.AddDate(0, 0, -days+1).Format("2006-01-02"),
-		"EndDate":           today.Format("2006-01-02"),
+	now := time.Now()
+	months := make([]string, 0, 3)
+	for i := 3; i >= 1; i-- {
+		months = append(months, now.AddDate(0, -i, 0).Format("2006/01"))
+	}
+	return &InitData{
+		LimitDays:   days,
+		Games:       s.gameList(ctx),
+		Last3Months: months,
 	}, nil
+}
+
+// CompanyGames GET /Report/GetCompanyGames：Data 直接是游戏数组。
+func (s *Service) CompanyGames(ctx context.Context) []GameListItem {
+	return s.gameList(ctx)
+}
+
+// Periods GET /Report/GetPeriodData：报表页期号下拉。参数 Data=JSON{startDate,endDate,gameId}。
+// 返回 {Periods:[...]}（前端模板 tpl_period 兼容该结构）。
+func (s *Service) Periods(ctx context.Context, rawData string, gameID int) (map[string]any, error) {
+	start, end := "", ""
+	if rawData != "" {
+		var p struct {
+			StartDate string `json:"startDate"`
+			EndDate   string `json:"endDate"`
+			GameId    int    `json:"gameId"`
+		}
+		if err := json.Unmarshal([]byte(rawData), &p); err == nil {
+			start, end = p.StartDate, p.EndDate
+			if gameID == 0 {
+				gameID = p.GameId
+			}
+		}
+	}
+	from, to, err := parseRange(start, end)
+	if err != nil {
+		return nil, err
+	}
+	sql := `SELECT period_no FROM draws WHERE draw_time >= ? AND draw_time < ?`
+	args := []any{from, to}
+	if gameID != 0 {
+		sql += " AND game_id = ?"
+		args = append(args, gameID)
+	}
+	sql += " ORDER BY period_no DESC LIMIT 500"
+	var periods []string
+	if err := s.db.WithContext(ctx).Raw(sql, args...).Scan(&periods).Error; err != nil {
+		return nil, err
+	}
+	return map[string]any{"Periods": periods}, nil
 }

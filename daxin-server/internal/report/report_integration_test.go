@@ -347,3 +347,61 @@ func TestReportBetDetailIntegration(t *testing.T) {
 		t.Errorf("会员汇总 ChildType = %d, want %d", sum.DataList[0].ChildType, ChildTypeMemberBet)
 	}
 }
+
+func TestReportInitAndPeriodsIntegration(t *testing.T) {
+	db := reportDB(t)
+	tx := db.Begin()
+	defer tx.Rollback()
+	svc := NewService(tx)
+	ctx := context.Background()
+
+	init, err := svc.LimitDays(ctx, CompanyViewer())
+	if err != nil {
+		t.Fatalf("LimitDays: %v", err)
+	}
+	if init.LimitDays != 45 {
+		t.Errorf("公司 LimitDays = %d, want 45", init.LimitDays)
+	}
+	if len(init.Games) < 9 {
+		t.Errorf("Games 数量 = %d, want ≥9", len(init.Games))
+	}
+	if len(init.Last3Months) != 3 || init.Last3Months[2] != time.Now().AddDate(0, -1, 0).Format("2006/01") {
+		t.Errorf("Last3Months = %v", init.Last3Months)
+	}
+
+	agent, err := svc.Account(ctx, 2)
+	if err == nil {
+		agentInit, err := svc.LimitDays(ctx, agent)
+		if err != nil {
+			t.Fatalf("agent LimitDays: %v", err)
+		}
+		if agentInit.LimitDays != 30 {
+			t.Errorf("代理 LimitDays = %d, want 30", agentInit.LimitDays)
+		}
+	}
+
+	if got := svc.CompanyGames(ctx); len(got) < 9 {
+		t.Errorf("CompanyGames = %d, want ≥9", len(got))
+	}
+
+	period := fmt.Sprintf("T%d", time.Now().UnixNano())
+	if err := tx.Exec(`INSERT INTO draws (game_id, period_no, draw_result, status, draw_time)
+		VALUES (2001, ?, '1,2,3', 1, now())`, period).Error; err != nil {
+		t.Fatalf("insert draw: %v", err)
+	}
+	today := time.Now().Format("2006-01-02")
+	data, err := svc.Periods(ctx, fmt.Sprintf(`{"startDate":%q,"endDate":%q,"gameId":2001}`, today, today), 0)
+	if err != nil {
+		t.Fatalf("Periods: %v", err)
+	}
+	periods, _ := data["Periods"].([]string)
+	found := false
+	for _, p := range periods {
+		if p == period {
+			found = true
+		}
+	}
+	if !found {
+		t.Errorf("期号 %s 未出现在 %v", period, periods)
+	}
+}

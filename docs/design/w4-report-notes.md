@@ -39,10 +39,13 @@ Backend*/TradingBackend*/SelfSell*/ParentCross*/ActualHoldRate*/EarnOddsDiffMone
   - `GET /Report/GetReportSummary`：递归 CTE 按直属下级分组聚合；分页；小计/总计两行（总计行 TotalResult=0）；`parentid+childtype` 下钻
   - `GET /Report/GetReportMemberSummary`：会员按日期+期号汇总（ChildType=5）
   - `GET /Report/GetReportBetDetail`：逐注明细 + Parents（10→2 各级占成）+ YourResult*（查看者自身结果/退水；Profit 恒 0，真实站如此）
-  - `GET /Report/GetReportLimitDays`：45/30 天（**响应结构为推断**，真实站该接口未抓到）
+  - `GET /Report/GetReportLimitDays`：真实结构（`capture-evidence/agent-reports-visual-20261210`）——`{LimitDays, Games[], Last3Months["YYYY/MM"×3], IsTradingBackendFieldsVisible, IsEnabledOddsRecudeFieldsVisible, IsAllowHoldMoneyDiscountReport, IsTradingBackendCompany, EnabledProfitReportStatus}`
+  - `GET /Report/GetCompanyGames`：Data 直接是游戏数组（真实抓包）
+  - `GET /Report/GetPeriodData`：参数 `Data=JSON{startDate,endDate,gameId}`，返回 `{Periods:[期号...]}`（前端模板 tpl_period 两种结构都兼容，取 Periods 形态）
+  - `GET /ProfitReport/GetInit`：与 GetReportLimitDays 同结构（真实抓包证实）
 - ✅ 集成测试 `report_integration_test.go`：合成两级线 3 注，SQL 聚合与黄金验证过的纯函数逐列一致；兄弟行占比、小计/总计、childtype=1 整线汇总、权限拒绝、30 天上限、日期过滤、明细 Parents/YourResult 全过。
 - ✅ 已部署（`/healthz` ok，4 个接口管理令牌冒烟通过）。
-- ⏳ 未做：前端页面切到 Go（W7）；`/Report/GetLedgerSummary`（总账）、`GetPeriodData`、`GetCompanyGames`、折扣/补货报表等其余 25 个报表接口；`periodNo` 参数暂未参与过滤。
+- ⏳ 未做：前端页面切到 Go（W7）；`/Report/GetLedgerSummary`（总账，真实站为权限门槛功能——代理访问返回 `Status:2 您无权查看此报表 CP1`，无响应样本）、折扣/补货/利润报表等其余接口；`periodNo` 参数暂未参与过滤。
 
 ## 三点六、实现口径（推断项，前端切换前需复核）
 1. **下钻语义**：`childtype=1` → 整条线聚合成一行（"账号[会员]"，ChildType=2）；其余 → 逐个直属下级一行（代理线 ChildType=1 / 会员 ChildType=6）；同时有代理与直属会员时，会员另出一行汇总避免重复计算。
