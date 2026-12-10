@@ -72,7 +72,7 @@ sudo -u postgres psql -d daxin -c "..."
 settlement（派彩/退水，**仅会员层**）、odds admin、game_controls、admin accounts 只读、WS 推送。
 
 **未做 / 与真实业务不符**（详见 docs/roadmap.md）：
-1. 代理链资金结算：占成/佣金差/赔率差/上缴全部没算——finance_snapshot.Chain 已存但结算不读；每游戏占成、盘口赔率(B–I)、单注/单项限额都没有；快三和快乐彩连码退水写错；测试账户树残缺
+1. ~~代理链资金结算~~ **已做（2026-12-10 M1 核心）**：bet_shares 下注固化各级占成/退水（规格 1.5），bet_share_results 结算分账（规格 2.2），黄金数据 18/18 行验证、端到端集成测试过；盘口 B–I 赔率走 odds_matrix（A+Gap 逐格）、单注/单项限额已接。仍缺：赔率差分配取证（Q2）、拒单文案/顺序（Q5）、报表聚合 SQL（W4 用 bet_share_results 汇总）
 2. 会员读写统一：GetBetData/余额/历史/个人资讯切 Go
 3. 调赔联动：sim UpdateOdds → Go odds_overrides
 4. 管理端业务接口：报表/监控/设置/权限/公告/日志（只有账户树只读）
@@ -98,7 +98,9 @@ settlement（派彩/退水，**仅会员层**）、odds admin、game_controls、
 
 ## 八、已知陷阱（踩过的坑）
 
-- **shell cwd 漂移**：偶发跳到 `/opt/cdnfly`（另一个项目），写文件前必查 `pwd`
+- **shell cwd 漂移**：偶发跳到 `/opt/cdnfly`（另一个项目，已被删），写文件**一律用绝对路径**——相对路径会在已删除目录的幽灵 cwd 里写丢文件（2026-12-10 实际踩过：patch 显示成功但文件没变）
+- **迁移手动应用**：`sudo -u postgres psql -d daxin -v ON_ERROR_STOP=1 -f daxin-server/migrations/00xx.sql`；**新建表必须 `ALTER TABLE x OWNER TO daxin`**，否则 daxin 角色读写拒绝（0012 踩过）
+- **金额精度**：全部 NUMERIC(18,6)（0013 起），真实站派彩不按 2 位舍入（member_result=1.8454 实测）；率值一律百分数（50=50%，0.865=0.865%）
 - **期号相位差**：2001 与 2300 OpenPhase 差 60 秒，跨游戏测试必须找双开盘窗口（test_fastclose 曾因此 flaky）
 - **签名篡改测试**：末位字符若本就是 '0' 则篡改无效，要翻转末位（test_member_session_cookie_security 曾 flaky）
 - **H5 弹层无取消按钮**：真实关闭路径是删除投注项行

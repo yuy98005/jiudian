@@ -1,6 +1,6 @@
 # W1 数据模型评审稿（M1 第一步 · 2026-12-10）
 
-> 依据：[`../business-model.md`](../business-model.md)、[`settlement-spec.md`](settlement-spec.md)、[`game-catalog.md`](game-catalog.md)。状态：**评审稿，未写代码**。
+> 依据：[`../business-model.md`](../business-model.md)、[`settlement-spec.md`](settlement-spec.md)、[`game-catalog.md`](game-catalog.md)。状态：**已实现（2026-12-10）**：迁移 0012/0013 已应用，九游戏设置已导入并校验 2782/2782，占成快照与分账结算已接线并过黄金测试。
 > 目标：数据库能完整表达大信的账户、占成、盘口赔率退水、限额、注单分层快照；九游戏真实设置能原样导入、原样读出。
 
 ## 一、两套玩法编号（关键）
