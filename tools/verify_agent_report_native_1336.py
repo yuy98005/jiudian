@@ -1,21 +1,19 @@
 #!/usr/bin/env python3
-"""RIZ-1336: capture the native 2001 baseline before hierarchy support.
-
-The shared click probe follows the sim's direct-to-member path. This is not
-the final acceptance test for the archived multi-level path.
-"""
+"""RIZ-1336: capture the native 2001 baseline or verify the archived hierarchy."""
+import argparse
 import json
 import os
 import socket
 import tempfile
 from datetime import date, timedelta
 from pathlib import Path
-from urllib.parse import urlsplit
+from urllib.parse import parse_qs, urlsplit
 
-from playwright.sync_api import sync_playwright
+from playwright.sync_api import TimeoutError as PlaywrightTimeout
+from playwright.sync_api import expect, sync_playwright
 
-from verify_agent_report_back_1328 import describe_nodes, verify
-from verify_agent_u05_control_profit_settings_2001 import GROUP2, ROOT, login
+from verify_agent_report_back_1328 import describe_nodes, location, verify
+from verify_agent_u05_control_profit_settings_2001 import GROUP2, ROOT, login, response_after
 
 ARCHIVE = ROOT / 'capture-evidence/line-report-lv1-20261210-204159/maps'
 OUT = ROOT / 'capture-evidence/local-verification/agent-report-native-1336'
@@ -30,7 +28,88 @@ def shape(data):
     }
 
 
+def verify_hierarchy(page, day, agent_id, member_id, out, result):
+    def click(step, endpoint, action, module, parent=None, child_type=None):
+        response = response_after(page, '/Report/' + endpoint, action)
+        query = parse_qs(urlsplit(response.url).query)
+        body = response.json()
+        context = location(page)
+        data = body['Data']
+        result[step] = {'location': context, 'context': shape(data)}
+        assert body['Status'] == 1 and data['RecordCount'] > 0, step
+        assert context['module'] == module and context['reportType'] == '0', step
+        assert query.get('gameIds') == [str(GAME)], step
+        assert (query.get('startDate') or query.get('start')) == [day], step
+        assert (query.get('endDate') or query.get('end')) == [day], step
+        if parent is not None:
+            assert query.get('parentid') == [str(parent)], step
+            assert query.get('childtype') == [str(child_type)], step
+        return data
+
+    def row(data, parent, child_type):
+        assert any(str(r.get('ChildId')) == str(parent) and str(r.get('ChildType')) == str(child_type)
+                   for r in data['DataList']), f'missing row: target {parent}, ChildType={child_type}'
+        return report.locator(
+            f'tbody a.fn-view-report[param*=\'"parentid":{parent},\'][param*=\'"childtype":{child_type},\']')
+
+    def back_button(panel, data, target, child_type):
+        button = panel.locator('.fn-path-back')
+        links = [n for n in describe_nodes(data) if str(n['IsLink']) in ('1', 'True')]
+        assert links, 'response has no clickable breadcrumb'
+        assert (str(links[-1]['NodeId']), str(links[-1]['ChildType'])) == (
+            str(target), str(child_type)), 'response points to the wrong breadcrumb target'
+        return button
+
+    game = page.locator(f'#lottery_list .item[gameid="{GAME}"]')
+    if not game.evaluate("el => el.classList.contains('active')"):
+        game.click()
+    page.wait_for_function("""gid => Number(document.querySelector(
+        '#ifr_main')?.contentWindow?.Global?.GameId) === gid""", arg=GAME)
+    page.locator('#nav a[href="#!report"]').click()
+    report = page.locator('#report')
+    selected_game = report.locator(f'#game_lottery_type{GAME}')
+    expect(selected_game).to_be_visible()
+    for box in report.locator(f'.checkbox_game:checked:not([value="{GAME}"])').all()[::-1]:
+        box.uncheck()
+    selected_game.check()
+    expect(report.locator('.checkbox_game:checked')).to_have_count(1)
+    for name in ('startDate', 'endDate'):
+        report.locator(f'input[name={name}]').fill(day)
+    report.locator('input[name=endDate]').press('Tab')
+
+    total = click('total', 'GetReportSummary', report.locator('input[type=submit]').click, '#!report.list')
+    try:
+        agent_link = row(total, agent_id, 1)
+    except AssertionError as exc:
+        result['blocked_at'] = 'total-to-agent'
+        result['reason'] = str(exc)
+        page.screenshot(path=str(out / 'total-to-agent-blocked.png'))
+        return False
+    agent = click('agent', 'GetReportSummary', agent_link.click, '#!report.list', agent_id, 1)
+    members = click('members', 'GetReportSummary', row(agent, agent_id, 2).click,
+                    '#!report.list', agent_id, 2)
+    daily = click('daily', 'GetReportMemberSummary', row(members, member_id, 6).click,
+                  '#!report.member_summary', member_id, 6)
+    detail = click('detail', 'GetReportBetDetail', report.locator('tbody a.fn-view-report').click,
+                   '#!report.detail', member_id, 5)
+    detail_panel = page.locator('#report_detail')
+    expect(detail_panel).to_contain_text(str(910000 + GAME))
+    page.screenshot(path=str(out / 'detail.png'))
+    returned = click('detail_back', 'GetReportMemberSummary', back_button(detail_panel, detail, member_id, 6).click,
+                     '#!report.member_summary', member_id, 6)
+    expect(report.locator('tbody a.fn-view-report')).to_contain_text(day)
+    page.screenshot(path=str(out / 'detail-back.png'))
+    click('daily_back', 'GetReportSummary', back_button(report, returned, agent_id, 1).click,
+          '#!report.list', agent_id, 1)
+    expect(row(agent, agent_id, 2)).to_be_visible()
+    page.screenshot(path=str(out / 'daily-back.png'))
+    return True
+
+
 def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--acceptance', action='store_true', help='require the complete multi-level click path')
+    args = parser.parse_args()
     if {name for _, name in socket.if_nameindex()} != {'lo'}:
         raise SystemExit("Run with: unshare --net sh -c 'ip link set lo up && python3 tools/verify_agent_report_native_1336.py'")
     files = {name: (GROUP2 / name).read_bytes() for name in ('state.json', 'bets.json')}
@@ -39,7 +118,8 @@ def main():
     assert [a['MemberLevel'] for a in (root, agent, member)] == [2, 3, 11]
     assert agent['ParentId'] == root['MemberId'] and member['ParentId'] == agent['MemberId']
     day = (date.today() - timedelta(days=1)).isoformat()
-    result = {'source': 'disposable group2 sim', 'game': GAME, 'day': day,
+    result = {'source': 'disposable group2 sim', 'mode': 'acceptance' if args.acceptance else 'baseline',
+              'game': GAME, 'day': day,
               'seeded_tree_levels': [2, 3, 11], 'native_responses': {}, 'clicks': {}}
     result['archived_shapes'] = {
         name: shape(json.loads((ARCHIVE / f'{name}.json').read_text())['resp']['Data'])
@@ -82,7 +162,16 @@ def main():
                            if route.request.url.startswith(base + '/') else route.abort())
                 page.on('response', record)
                 login(page, base, 'zzkk688888')
-                verify(page, GAME, day, out, result['clicks'])
+                if args.acceptance:
+                    clicks = result['clicks']
+                    try:
+                        clicks['passed'] = verify_hierarchy(
+                            page, day, agent['MemberId'], member['MemberId'], out, clicks)
+                    except (AssertionError, PlaywrightTimeout) as exc:
+                        clicks.update(passed=False, error=str(exc).split('\n', 1)[0])
+                        page.screenshot(path=str(out / 'acceptance-error.png'))
+                else:
+                    verify(page, GAME, day, out, result['clicks'])
                 browser.close()
         finally:
             harness.cleanup()
@@ -92,7 +181,8 @@ def main():
     path.write_text(json.dumps(result, indent=2) + '\n')
     print(path)
     assert result['group2_source_unchanged']
-    assert endpoints == result['native_responses'].keys()
+    if not args.acceptance:
+        assert endpoints == result['native_responses'].keys()
     return 0 if result['clicks']['passed'] else 1
 
 
