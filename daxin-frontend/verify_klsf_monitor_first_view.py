@@ -3,6 +3,7 @@
 import argparse
 import json
 import sys
+import traceback
 from pathlib import Path
 from urllib.parse import parse_qs, urlsplit
 
@@ -36,19 +37,23 @@ FIFTH_BALL_TAB = '\u7b2c\u4e94\u7403'
 FIFTH_BALL_MARKETS = (4051, 4052, 4053, 4056, 4057, 4058, 4059)
 SIXTH_BALL_TAB = '\u7b2c\u516d\u7403'
 SIXTH_BALL_MARKETS = (4061, 4062, 4063, 4066, 4067, 4068, 4069)
+SEVENTH_BALL_TAB = '\u7b2c\u4e03\u7403'
+SEVENTH_BALL_MARKETS = (4071, 4072, 4073, 4076, 4077, 4078, 4079)
 POSITION_OPTIONS = '\u5927 \u5c0f \u5355 \u53cc \u5c3e\u5927 \u5c3e\u5c0f \u5408\u5355 \u5408\u53cc'.split()
 
 
 def monitor_response(page, endpoint, control, game, link, markets):
-    with page.expect_response(lambda r: path(r.url) == '/Monitor/' + endpoint
-                              and r.request.method == 'GET') as pending:
+    def matches(response):
+        return (path(response.url) == '/Monitor/' + endpoint and response.request.method == 'GET'
+                and parse_qs(urlsplit(response.url).query).get('Link') == [link])
+
+    with page.expect_response(matches) as pending:
         control.click()
     response = pending.value
     params = parse_qs(urlsplit(response.url).query)
     data = response.json()
     assert response.status == 200 and data['Status'] == 1
     assert url_game(response.request.headers.get('referer', '')) == str(game)
-    assert params['Link'] == [link]
     assert tuple(map(int, json.loads(params['MarketTypeIds'][0]))) == markets
     return data['Data']['MainData']['OddsData']
 
@@ -70,8 +75,8 @@ def check_two_sided(page, panel, tabs, out, game):
                       body.querySelectorAll('tr[name="betno"]').length])''')
     assert groups == [[f'\u7b2c{i}\u7403', 8] for i in '\u4e00\u4e09\u4e94\u4e03\u4e8c\u56db\u516d\u516b'] + [
         ['\u603b\u6570', 14]]
-    expect(tabs.locator('a.item')).to_have_count(8)
-    expect(tabs.locator('span.item')).to_have_count(3)
+    expect(tabs.locator('a.item')).to_have_count(9)
+    expect(tabs.locator('span.item')).to_have_count(2)
     expect(panel.locator('#bd_totalcountdata a')).to_have_count(0)
     refreshed = monitor_response(page, 'GetPageRefresh', panel.locator('.fn-refresh'),
                                  game, 'liangm', TWO_SIDED_MARKETS)
@@ -139,8 +144,8 @@ def check(page, resources, out, game, family):
         assert counts == [20, 2, 2, 2]
         first_labels = [str(i) for i in range(1, 21)] + list(TOTAL_NAMES)
         expect(displayed.locator('td.t')).to_have_text(first_labels)
-        expect(tabs.locator('a.item')).to_have_count(8)
-        expect(tabs.locator('span.item')).to_have_count(3)
+        expect(tabs.locator('a.item')).to_have_count(9)
+        expect(tabs.locator('span.item')).to_have_count(2)
         expect(panel.locator('#bd_totalcountdata a')).to_have_count(0)
         refreshed = monitor_response(page, 'GetPageRefresh', panel.locator('.fn-refresh'), game, link, markets)
         assert sorted(row['BetNo'] for row in refreshed) == sorted(row['BetNo'] for row in odds)
@@ -154,6 +159,8 @@ def check(page, resources, out, game, family):
         result['fourth_ball'] = check_ball(page, panel, tabs, out, game, 'fourth', FOURTH_BALL_TAB, FOURTH_BALL_MARKETS)
         result['fifth_ball'] = check_ball(page, panel, tabs, out, game, 'fifth', FIFTH_BALL_TAB, FIFTH_BALL_MARKETS)
         result['sixth_ball'] = check_ball(page, panel, tabs, out, game, 'sixth', SIXTH_BALL_TAB, SIXTH_BALL_MARKETS)
+        result['seventh_ball'] = check_ball(page, panel, tabs, out, game, 'seventh', SEVENTH_BALL_TAB,
+                                            SEVENTH_BALL_MARKETS)
         returned = monitor_response(page, 'GetPageInit', tabs.get_by_role('link', name=tab), game, link, markets)
         expect(tabs.locator('a.item.on')).to_contain_text(tab)
         expect(displayed.locator('td.t')).to_have_text(first_labels)
@@ -180,6 +187,9 @@ def main():
                     result['games'].append(check(page, resources, args.out, game, family))
             except Exception as exc:
                 result['error'] = type(exc).__name__
+                frame = next(f for f in reversed(traceback.extract_tb(exc.__traceback__))
+                             if f.filename == __file__)
+                result['error_location'] = f'{frame.name}:{frame.lineno}'
             result.update(blocked_writes=resources.blocked, page_errors=dict(resources.page_errors))
     result['passed'] = len(result['games']) == 3 and not result['blocked_writes'] and not result['page_errors']
     report = json.dumps(result, indent=2, ensure_ascii=False) + '\n'
