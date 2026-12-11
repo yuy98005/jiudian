@@ -21,6 +21,11 @@ FAMILIES = (
     (2202, 3, 8, ('klsf',)),
     (2300, 4, 3, ('k3', 'sb')),
 )
+SIBLING_GAMES = (
+    (2103, 2, 5, ('ssc',)),
+    (2203, 3, 8, ('klsf',)),
+    (2301, 4, 3, ('k3', 'sb')),
+)
 RANGES = {'ssc': range(10), 'klsf': range(1, 21), 'k3': range(1, 7), 'sb': range(1, 7)}
 
 
@@ -72,7 +77,8 @@ def check_sprite(row, sprite, numbers):
 
 def capture_family(page, resources, out, gid, game_type, count, sprites):
     entry = capture_entry(page, resources, out, gid, game_type)
-    if entry.get('error') or entry.get('runtime', {}).get('game') != gid:
+    runtime = entry.get('runtime', {})
+    if entry.get('error') or runtime.get('game') != gid or runtime.get('type') != game_type:
         return {'game': gid, 'passed': False, 'entry': entry}
     page.locator('#nav a[name="stat"]').click()
     game_frame(page).wait_for_function("decodeURIComponent(location.hash).startsWith('#!stat')")
@@ -131,7 +137,10 @@ def capture_family(page, resources, out, gid, game_type, count, sprites):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('out', type=Path, help='New evidence directory')
+    parser.add_argument('--siblings', action='store_true',
+                        help='Check 2103, 2203 and 2301 instead of the representative games')
     args = parser.parse_args()
+    games = SIBLING_GAMES if args.siblings else FAMILIES
     args.out.mkdir()
     with slot_lease(1), sync_playwright() as playwright:
         browser = playwright.chromium.launch(headless=True, args=['--no-sandbox'])
@@ -141,13 +150,13 @@ def main():
         auth = login(page, ORIGIN, allow_fallback=False)['authentication_status']
         rows = []
         if auth == 'dologin-reached-shell':
-            for family in FAMILIES:
+            for family in games:
                 try:
                     rows.append(capture_family(page, resources, args.out, *family))
                 except Exception as exc:
                     rows.append({'game': family[0], 'passed': False, 'error': type(exc).__name__})
         browser.close()
-    passed = (len(rows) == len(FAMILIES) and all(row['passed'] for row in rows)
+    passed = (len(rows) == len(games) and all(row['passed'] for row in rows)
               and not resources.blocked and not resources.page_errors)
     report = {'passed': passed, 'authentication': auth, 'families': rows,
               'blocked_writes': len(resources.blocked), 'page_errors': dict(resources.page_errors)}
