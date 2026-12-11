@@ -107,6 +107,12 @@
 
 复跑：`python3 tools/verify_admin_klsf_monitor_rows.py --eighth-ball`。证据：`capture-evidence/local-verification/riz-1327-klsf-native-eighth-ball-20261211T204711112018Z/result.json`。进程启动时 HEAD 为 `7263b6b`，浏览器实载脚本哈希与复验期间提交的 `a2964a6` 一致。本轮未独立验收「其他」或真实站。
 
+### 快乐彩：「其他」与手动刷新
+
+核对 `a2964a6` 交付后，在隔离 group1 对 2202、2203 实点「正码 → 其他 → 刷新」。初始化和刷新均为 HTTP 200、`Status=1`，Referer 匹配当前游戏，`Link=other`，玩法为 `4310,4330,4350,4360,4320,4340`。两款均返回并渲染 6 行，文案依次为任选二、任选三、任选四、任选五、任选二连组、选三前组；刷新后行与选中态保持一致。无页面异常或业务写请求。
+
+复跑：`python3 tools/verify_admin_klsf_monitor_rows.py --other-tab`。证据：`capture-evidence/local-verification/riz-1327-klsf-native-other-tab-20261211T204913991965Z/result.json`，浏览器实载脚本哈希与运行基线 `7e38380` 一致。首次脚本按精确可访问名称定位超时，改用页签路由定位后复跑通过；未修改应用或替换响应。本轮未覆盖从「其他」切到赛车再返回的场景。
+
 ## 四族操盘日志：入口、筛选调用与空态
 
 group1 管理端用 2001 / 2102 / 2202 / 2300 同条件点击：切游戏 → 盈亏统计 → 操盘记录 → 打开日期选择器点 `2026-12-10` → 从期号下拉选首项 → 分类切到「一级代理赔率变化」。16/16 个预期 GET 返回 HTTP 200、`Status=1`，均无显式 GameId，Referer 中的游戏 ID 正确；分类结果的四张表均显示「暂无数据」。玩法下拉项数（含不限）分别为 39 / 22 / 71 / 9，未逐项验词或点击玩法过滤。

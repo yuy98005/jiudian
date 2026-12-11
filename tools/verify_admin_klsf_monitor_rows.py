@@ -29,6 +29,9 @@ BALL_TABS = {
     'eighth-ball': ('eighth', 4080, '\u7b2c\u516b\u7403'),
 }
 BALL_COUNTS = (20, 2, 2, 2, 2, 4, 3, 2)
+OTHER_MARKETS = (4310, 4330, 4350, 4360, 4320, 4340)
+OTHER_LABELS = ('\u4efb\u9009\u4e8c', '\u4efb\u9009\u4e09', '\u4efb\u9009\u56db',
+                '\u4efb\u9009\u4e94', '\u4efb\u9009\u4e8c\u8fde\u7ec4', '\u9009\u4e09\u524d\u7ec4')
 TWO_SIDED_POSITIONS = (1, 3, 5, 7, 2, 4, 6, 8)
 TWO_SIDED_MARKETS = tuple(4000 + pos * 10 + kind for pos in TWO_SIDED_POSITIONS
                           for kind in (2, 3, 6, 7)) + (4002, 4003, 4006, 4014, 4024, 4034, 4044)
@@ -183,6 +186,21 @@ def native_check(page, resources, out, evidence, mode):
                 'active_tab': ball_label, 'rendered_rows': rows.count(), 'labels': labels,
                 'rendered_matches_response': True, 'refresh_matches_initial': True,
             }
+        elif mode == 'other-tab':
+            other_label = '\u5176\u4ed6'
+            expected = Counter((market * 100, market) for market in OTHER_MARKETS)
+            for control, endpoint in (
+                (tabs.locator('a.item[href$="?link=other"]'), ENDPOINT),
+                (panel.locator('.fn-refresh'), '/Monitor/GetPageRefresh'),
+            ):
+                observed = receive(control, endpoint, 'other', OTHER_MARKETS, len(expected))
+                assert observed == expected
+                check_rows(other_label, observed)
+                expect(rows.locator('td.t')).to_have_text(list(OTHER_LABELS))
+            evidence['other_tab'] = {
+                'active_tab': other_label, 'rendered_rows': rows.count(), 'labels': OTHER_LABELS,
+                'rendered_matches_response': True, 'refresh_matches_initial': True,
+            }
         else:
             refreshed = receive(panel.locator('.fn-refresh'), '/Monitor/GetPageRefresh')
             assert refreshed == initial
@@ -199,6 +217,8 @@ def main():
                          help='acceptance without altering requests')
     options.add_argument('--two-sided', dest='mode', action='store_const', const='two-sided',
                          help='verify two-sided tab and return')
+    options.add_argument('--other-tab', dest='mode', action='store_const', const='other-tab',
+                         help='verify other tab and refresh')
     for ball in BALL_TABS:
         options.add_argument(f'--{ball}', dest='mode', action='store_const', const=ball,
                              help=f'verify {ball} tab and refresh')
