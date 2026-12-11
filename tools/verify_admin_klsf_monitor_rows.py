@@ -21,6 +21,7 @@ KLSF_MARKETS = (4201, 4002, 4003, 4006)
 BALL_TABS = {
     'first-ball': ('first', 4010, '\u7b2c\u4e00\u7403'),
     'second-ball': ('second', 4020, '\u7b2c\u4e8c\u7403'),
+    'third-ball': ('third', 4030, '\u7b2c\u4e09\u7403'),
 }
 BALL_COUNTS = (20, 2, 2, 2, 2, 4, 3, 2)
 TWO_SIDED_POSITIONS = (1, 3, 5, 7, 2, 4, 6, 8)
@@ -188,10 +189,9 @@ def main():
                          help='acceptance without altering requests')
     options.add_argument('--two-sided', dest='mode', action='store_const', const='two-sided',
                          help='verify two-sided tab and return')
-    options.add_argument('--first-ball', dest='mode', action='store_const', const='first-ball',
-                         help='verify first-ball tab and refresh')
-    options.add_argument('--second-ball', dest='mode', action='store_const', const='second-ball',
-                         help='verify second-ball tab and refresh')
+    for ball in BALL_TABS:
+        options.add_argument(f'--{ball}', dest='mode', action='store_const', const=ball,
+                             help=f'verify {ball} tab and refresh')
     parser.set_defaults(mode='render')
     args = parser.parse_args()
     mode = args.mode
