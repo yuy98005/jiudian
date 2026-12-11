@@ -45,3 +45,9 @@
 两端浏览器实际收到的外壳 `/Styles/default.css` 与各自本地文件、原站归档 `daxin-admin/capture/grab3/static/shell/Styles/default.css` 和 `daxin-agent/capture/grab3/static/shell/Styles/default.css` 的对应文件逐字节一致，都声明 `body{min-width:1700px}`。这解释了 50px **外壳**溢出；不是 50px 的列裁切，也不是整个列不可达。现有证据不支持改本地样式来修回归；归档 CSS 不代表现网版本一致，真实同视口截图仍待补。
 
 后续真实站配对仍以 PC 1650×950、DPR 1 为主，注明水平滚动位置并优先在 `scrollX=0` 截图。如需完整看到最右列，可另补向右滚动后的图，或保留同一端、同一时刻的 1700px 图；不要把后者和 1650px 初始图逐像素对比。
+
+## 管理端开奖资源的响应字节复核
+
+从 `20261211T091748625505Z/result.json` 的管理端开奖点击记录取出 `ifr_main` 实际请求的四条路径。对照 `python3 daxin-frontend/verify_settings_templates.py --suite draw-assets` 的文件与归档哈希，再从 group1 对同一路径分别做只读 GET。`require.css.js`、日历 CSS、日历 JS 走 `/Scripts/`，号码球 PNG 走 `/g/Images/`；四项均 HTTP 200、MIME 与原点击记录相同，响应 SHA-256 均与本地文件、原站归档一致。
+
+证据：`capture-evidence/local-verification/riz-1307-http-assets-hOuipWpH/` 下的 `file-parity.json` 与 `http-parity.json`。这是当前 group1 响应的复核，不是新浏览器点击或现网资源取证；仍不能替代四端真实站同状态截图。
