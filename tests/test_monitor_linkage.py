@@ -98,6 +98,30 @@ class MonitorLinkageTest(unittest.TestCase):
         self.assertEqual(row['HoldMoney'], 0)
         self.assertEqual(main['SumMoney'], [0, 0, 0, 0])
 
+    def test_market_pause_round_trip_isolated_by_game(self):
+        def write(ids, pause):
+            return sim.handle('/Monitor/UpdateStatus', {}, {
+                'marketTypeIds': [json.dumps(ids)], 'isPaused': [pause],
+            }, game_id=2001, end='agent')
+
+        def flags(game, path):
+            rows = sim.handle(path, {}, {}, game_id=game, end='agent')['Data']['MainData']['OddsData']
+            return {row['BetNo']: row['IsPaused'] for row in rows}
+
+        self.assertEqual((write([2001, 99999], '1') or {}).get('Status'), 2)
+        self.assertFalse(flags(2001, '/Monitor/GetPageInit')[200103])
+        self.assertEqual(write(['2001'], '1')['Status'], 1)
+        self.assertTrue(flags(2001, '/Monitor/GetPageInit')[200103])
+        self.assertTrue(flags(2001, '/Monitor/GetPageRefresh')[200103])
+        self.assertFalse(flags(2001, '/Monitor/GetPageInit')[201201])
+        self.assertFalse(flags(2002, '/Monitor/GetPageInit')[200103])
+        row = next(r for r in sim.api_bet_data({}, {}, 2001)['Data']['OddsDatas'] if r['BetNo'] == 200103)
+        self.assertEqual(row['IsPaused'], 1)
+        sim.place_bet([{'BetNo': 200103, 'Odds': row['Odds'], 'BetMoney': 10}])
+        self.assertEqual(sim._bets(), [])
+        self.assertEqual(write([2001], '0')['Status'], 1)
+        self.assertFalse(flags(2001, '/Monitor/GetPageInit')[200103])
+
 
 class MonitorBetListSchemaTest(unittest.TestCase):
     def test_getbetlist_static_mock_matches_betdetail_template_contract(self):

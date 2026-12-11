@@ -6,6 +6,7 @@
 只有注单/余额/开闭盘状态走共享文件。
 """
 import json, os, time, random, threading, datetime, hashlib, re, ipaddress, io
+import math
 try:
     from urllib.parse import unquote
 except ImportError:
@@ -1061,6 +1062,7 @@ def api_bet_data(query, body=None, game_id=None):
     rows = current_odds(info['period_no'], gid) if cfg.get('implemented') else []
     # 期号 int 型；CloseTime=距开奖、ActualCloseTime=距封盘（浮点秒）
     is_closed = info['is_closed'] or paused or not is_business_open(sim_ts)
+    paused_markets = _paused_markets(st, gid)
     member_ctx = _member_context(query)
     account_paused = _account_chain_status(member_ctx.get('row'))['paused']
     # 优先使用真实抓包蓝本：各游戏类型字段、OddsDatas、快选、统计结构不混用。
@@ -1102,12 +1104,13 @@ def api_bet_data(query, body=None, game_id=None):
             data['DoubleDragons'] = json.loads(json.dumps(inj_dd, ensure_ascii=False))
         if isinstance(data.get('OddsDatas'), list):
             for row in data['OddsDatas']:
-                row['IsPaused'] = 1 if is_closed else 0
+                row['IsPaused'] = int(is_closed or str(row.get('MarketTypeId')) in paused_markets)
         return resp(data)
     if mt_filter:
         rows = [r for r in rows if r['MarketTypeId'] in mt_filter]
     return resp({
-        'OddsDatas': [{'BetNo': r['BetNo'], 'Odds': r['Odds'], 'MarketTypeId': r['MarketTypeId'], 'IsPaused': 1 if (is_closed or r['IsPaused']) else 0} for r in rows],
+        'OddsDatas': [{'BetNo': r['BetNo'], 'Odds': r['Odds'], 'MarketTypeId': r['MarketTypeId'],
+                      'IsPaused': int(is_closed or r['IsPaused'] or str(r['MarketTypeId']) in paused_markets)} for r in rows],
         'PeriodNo': int(info['period_no']),
         'PrevPeriodNo': int(info['prev_no']),
         'CloseTime': float(info['draw_cd']),
@@ -2761,6 +2764,7 @@ def api_monitor_init(query, game_id=None):
         'CloseCountDown': 0, 'DrawCountDown': 0,
     }
     odds_data = []
+    paused_markets = _paused_markets(st, gid)
     for r in odds:
         bet_no = int(r['BetNo'])
         market_type = int(r['MarketTypeId'])
@@ -2771,7 +2775,7 @@ def api_monitor_init(query, game_id=None):
         hold_money = round(group_total - total_money * float(r['Odds']), 2) if group_total else 0
         odds_data.append({
             'MarketTypeId': market_type, 'BetNo': bet_no, 'Odds': r['Odds'],
-            'IsPaused': bool(closed), 'TotalMoney': total_money,
+            'IsPaused': closed or str(market_type) in paused_markets, 'TotalMoney': total_money,
             'HoldMoney': hold_money, 'RiskMoney': 0, 'MaxLoss': 0,
         })
     is_type4 = int(game_config(gid).get('GameType', 1)) == 4
@@ -2825,6 +2829,34 @@ def _game_fast_closed(st, gid):
     if str(gid) in fc:
         return bool(fc[str(gid)])
     return bool(st.get('paused')) or not st.get('open', True)
+
+
+def _paused_markets(st, gid):
+    return (st.get('paused_markets') or {}).get(str(gid), {})
+
+
+def api_update_market_status(body, gid):
+    try:
+        paused = str(_case_value(body, 'isPaused'))
+        ids = json.loads(_case_value(body, 'marketTypeIds'))
+        if paused not in ('0', '1') or not isinstance(ids, list) or not ids:
+            raise ValueError
+        ids = {int(str(value)) for value in ids}
+        known = {int(row['MarketTypeId']) for row in _monitor_game_odds(None, gid) if row.get('MarketTypeId')}
+        if not ids <= known:
+            raise ValueError
+    except (TypeError, ValueError):
+        return {'Status': 2, 'Data': '玩法停押参数错误'}
+    with _lock:
+        st = _state()
+        market_flags = st.setdefault('paused_markets', {}).setdefault(str(gid), {})
+        for market in ids:
+            if paused == '1':
+                market_flags[str(market)] = True
+            else:
+                market_flags.pop(str(market), None)
+        _save_json(STATE_FILE, st)
+    return resp(None)
 
 
 _GO_CONTROL_CACHE = {'token': None, 'checked': False, 'failed_until': 0}
@@ -3368,9 +3400,12 @@ def api_quickselect(query, game_id=None):
     betnos = quickselect_betnos(qid, gid)
     info = period_info(game_id=gid)
     rows = {int(r['BetNo']): r for r in game_odds_rows(gid)}
-    paused = info['is_closed'] or _game_fast_closed(_state(), gid)
+    st = _state()
+    paused = info['is_closed'] or _game_fast_closed(st, gid)
+    paused_markets = _paused_markets(st, gid)
     return resp({'BetNoOddsData': [
-        {'MarketTypeId': rows.get(int(b), {}).get('MarketTypeId', 0), 'BetNo': int(b), 'Odds': rows.get(int(b), {}).get('Odds', 1.95), 'IsPaused': 1 if paused else 0}
+        {'MarketTypeId': rows.get(int(b), {}).get('MarketTypeId', 0), 'BetNo': int(b), 'Odds': rows.get(int(b), {}).get('Odds', 1.95),
+         'IsPaused': int(paused or str(rows.get(int(b), {}).get('MarketTypeId')) in paused_markets)}
         for b in betnos
     ]})
 
@@ -7051,6 +7086,52 @@ def api_subcompany_odds_reduce(query, game_id=None):
                  'IsEnabled': int(saved.get('IsEnabled') or 0), 'SyncGameList': sync})
 
 
+def api_update_subcompany_odds_reduce(body, gid):
+    tp = GAME_CONFIGS[gid]['GameType']
+    base = _ODDS_REDUCE_SEED[str(tp)]
+    try:
+        payload = json.loads(_case_value(body, 'Data'))
+        enabled = str(payload['IsEnabled'])
+        sync = payload.get('SyncGameIds', [])
+        if enabled not in ('0', '1') or not isinstance(sync, list):
+            raise ValueError
+        targets = {gid, *(int(str(g)) for g in sync)}
+        if any(GAME_CONFIGS.get(g, {}).get('GameType') != tp for g in targets):
+            raise ValueError
+
+        saved = {'IsEnabled': int(enabled)}
+        for section, keys in (('Main', ('MarketCategoryId',)), ('Details', ('ItemType', 'ItemValue'))):
+            allowed = {tuple(row[key] for key in keys) for row in base[section]}
+            updates = {}
+            if not isinstance(payload[section], list):
+                raise ValueError
+            for row in payload[section]:
+                row_id = tuple(int(str(row[key])) for key in keys)
+                hold_money = float(row['HoldMoney'])
+                odds_reduce = float(row['OddsReduce'])
+                if (row_id not in allowed or row_id in updates or
+                        not all(math.isfinite(v) and v >= 0 for v in (hold_money, odds_reduce))):
+                    raise ValueError
+                updates[row_id] = {'HoldMoney': hold_money, 'OddsReduce': odds_reduce}
+            saved[section] = updates
+    except (AttributeError, KeyError, OverflowError, TypeError, ValueError):
+        return {'Status': 2, 'Data': '自动跳水设置参数错误'}
+
+    with _lock:
+        st = _state()
+        configs = st.setdefault('odds_reduce', {})
+        for game in targets:
+            config = configs.setdefault(str(game), {})
+            config['IsEnabled'] = saved['IsEnabled']
+            for section, keys in (('Main', ('MarketCategoryId',)), ('Details', ('ItemType', 'ItemValue'))):
+                config[section] = [
+                    dict(row, **saved[section].get(tuple(row[key] for key in keys), {}))
+                    for row in (config.get(section) or base[section])
+                ]
+        _save_json(STATE_FILE, st)
+    return resp(None)
+
+
 def api_setting_sell_data(query, game_id=None):
     """补货设置数据。真实 schema：{SettingSellData:[{MarketCategoryId,SettingValue,SellType}]}。
     分类清单按游戏类型取证固定；SettingValue/SellType 读 state 可配，默认 0/1。"""
@@ -8843,6 +8924,10 @@ def handle(path, query, body, raw_body='', game_id=None, end='member'):
         return api_agent_account_list(query)
     if p == '/SettingSubCompanyOddsReduce/GetSubCompanySettingOddsReduce' or p == '/SettingSubCompanyOddsReduce/GetSubCompanySettingOddsReduce/':
         return api_subcompany_odds_reduce(query, gid)
+    if p.rstrip('/') == '/SettingSubCompanyOddsReduce/UpdateSubCompanySettingOddsReduce':
+        if end != 'agent':
+            return {'Status': 2, 'Data': '不支持此操作'}
+        return api_update_subcompany_odds_reduce(body or {}, gid)
     if p == '/SettingSell/GetSettingSellData' or p == '/SettingSell/GetSettingSellData/':
         return api_setting_sell_data(query, gid)
     if p == '/Games/GetHoldMoney' or p == '/Games/GetHoldMoney/':
@@ -9001,6 +9086,10 @@ def handle(path, query, body, raw_body='', game_id=None, end='member'):
         return api_fast_openclose(False, gid)
     if p == '/Monitor/UpdateOdds':
         return api_update_odds(body or {}, gid)
+    if p.rstrip('/') == '/Monitor/UpdateStatus':
+        if end != 'agent':
+            return {'Status': 2, 'Data': '不支持此操作'}
+        return api_update_market_status(body or {}, gid)
     if p == '/ProfitReport/GetInit' or p == '/ProfitReport/GetInit/':
         return api_profit_report_init(query)
     if p == '/ProfitReport/GetPeriodData':

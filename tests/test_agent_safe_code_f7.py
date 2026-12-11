@@ -45,6 +45,30 @@ class AgentSafeCodeF7Test(unittest.TestCase):
     def tearDown(self):
         sim._save_json(sim.STATE_FILE, self.state0)
 
+    def test_auto_reduce_save_validates_then_persists_after_safe_code(self):
+        path = '/SettingSubCompanyOddsReduce/UpdateSubCompanySettingOddsReduce'
+        query = {'_local_memberid': [str(MAIN)]}
+        before = sim.api_subcompany_odds_reduce(query, 2001)['Data']
+        payload = dict(before, SyncGameIds=['2002'], IsEnabled='1')
+        payload['Main'][0]['OddsReduce'] = '0.035'
+
+        def save(data, code=None):
+            body = {'Data': [json.dumps(data)]}
+            if code is not None:
+                body['InfoS'] = [enc(code)]
+            return sim.handle(path, query, body, game_id=2001, end='agent')['Status']
+
+        self.assertEqual(save(payload), 7)
+        self.assertEqual(save(payload, 'wrong'), 2)
+        self.assertEqual(save(dict(payload, SyncGameIds=['2202']), 'safe123'), 2)
+        self.assertEqual(sim.api_subcompany_odds_reduce(query, 2001)['Data']['Main'][0]['OddsReduce'], 0.03)
+        self.assertEqual(save(payload, 'safe123'), 1)
+        for gid in (2001, 2002):
+            data = sim.api_subcompany_odds_reduce(query, gid)['Data']
+            self.assertEqual(data['IsEnabled'], 1)
+            self.assertEqual(data['Main'][0]['OddsReduce'], 0.035)
+        self.assertEqual(sim.api_subcompany_odds_reduce(query, 2003)['Data']['Main'][0]['OddsReduce'], 0.03)
+
     # ---------- 守卫函数本身的统一语义 ----------
     def test_guard_covers_every_gated_endpoint_uniformly(self):
         self.assertEqual(len(sim.AGENT_SAFE_GATED_ENDPOINTS), 45)
