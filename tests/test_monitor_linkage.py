@@ -99,7 +99,8 @@ class MonitorLinkageTest(unittest.TestCase):
         self.assertEqual(row['HoldMoney'], 0)
         self.assertEqual(main['SumMoney'], [0, 0, 0, 0])
 
-    def test_market_pause_round_trip_isolated_by_game(self):
+    @patch.object(sim, '_go_market_status_sync')
+    def test_market_pause_round_trip_isolated_by_game(self, sync):
         def write(ids, pause):
             return sim.handle('/Monitor/UpdateStatus', {}, {
                 'marketTypeIds': [json.dumps(ids)], 'isPaused': [pause],
@@ -122,12 +123,14 @@ class MonitorLinkageTest(unittest.TestCase):
         self.assertEqual(sim._bets(), [])
         self.assertEqual(write([2001], '0')['Status'], 1)
         self.assertFalse(flags(2001, '/Monitor/GetPageInit')[200103])
+        sync.assert_not_called()
 
     def test_shared_market_pause_requires_go_confirmation(self):
         body = {'marketTypeIds': ['[2001]'], 'isPaused': ['1']}
-        with patch.object(sim, '_go_sync_blocked', return_value=False), \
+        with patch.object(sim, 'STATE_ISOLATED', False), \
                 patch.object(sim, '_go_market_status_sync', return_value=False) as sync, \
-                patch.dict(os.environ, {'DAXIN_GO_MARKET_CONTROL_SYNC': '0',
+                patch.dict(os.environ, {'DAXIN_STATE_ISOLATED': '0', 'DAXIN_ISOLATE_STATE': '0',
+                                        'DAXIN_GO_CONTROL_SYNC': '1', 'DAXIN_GO_MARKET_CONTROL_SYNC': '0',
                                         'DAXIN_GO_MARKET_CONTROL_AGENT_IDS': '42,43'}):
             self.assertEqual(sim.api_update_market_status(body, 2001)['Status'], 2)
             sync.assert_not_called()
@@ -145,6 +148,10 @@ class MonitorLinkageTest(unittest.TestCase):
                 self.assertEqual(update('42'), 2)
                 sync.assert_not_called()
                 session.return_value = {'MemberLevel': 2}
+                with patch.dict(os.environ, {'DAXIN_GO_CONTROL_SYNC': '0'}):
+                    self.assertEqual(update('42'), 2)
+                    self.assertNotIn('2001', sim._paused_markets(sim._state(), 2001))
+                    sync.assert_not_called()
                 self.assertEqual(update('42'), 2)
                 self.assertNotIn('2001', sim._paused_markets(sim._state(), 2001))
                 sync.return_value = True

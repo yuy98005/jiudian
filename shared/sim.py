@@ -2848,8 +2848,9 @@ def api_update_market_status(body, gid, query=None):
     except (TypeError, ValueError):
         return {'Status': 2, 'Data': '玩法停押参数错误'}
     with _CONTROL_UPDATE_LOCK:
-        if not _go_sync_blocked('DAXIN_GO_CONTROL_SYNC'):
-            if not sim_isolation.truthy(os.environ.get('DAXIN_GO_MARKET_CONTROL_SYNC')):
+        if not _isolated_state():
+            if (_go_sync_blocked('DAXIN_GO_CONTROL_SYNC') or
+                    not sim_isolation.truthy(os.environ.get('DAXIN_GO_MARKET_CONTROL_SYNC'))):
                 return {'Status': 2, 'Data': '共享玩法停押尚未启用'}
             member_id = str(_query_value(query or {}, '_local_memberid', ''))
             allowed = {value.strip() for value in os.environ.get('DAXIN_GO_MARKET_CONTROL_AGENT_IDS', '').split(',')}
@@ -2891,10 +2892,15 @@ def _go_admin_token():
     return _GO_CONTROL_CACHE['token']
 
 
+def _isolated_state():
+    return STATE_ISOLATED or any(
+        sim_isolation.truthy(os.environ.get(name))
+        for name in ('DAXIN_STATE_ISOLATED', 'DAXIN_ISOLATE_STATE')
+    )
+
+
 def _go_sync_blocked(switch_name):
-    if os.environ.get(switch_name, '1') == '0':
-        return True
-    return bool(STATE_ISOLATED or sim_isolation.truthy(os.environ.get('DAXIN_STATE_ISOLATED')) or sim_isolation.truthy(os.environ.get('DAXIN_ISOLATE_STATE')))
+    return os.environ.get(switch_name, '1') == '0' or _isolated_state()
 
 
 def _go_market_status_sync(game_id, market_ids, paused):
