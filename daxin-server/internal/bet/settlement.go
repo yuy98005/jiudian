@@ -114,6 +114,41 @@ func moneyIsPositive(value decimal.Decimal) bool {
 	return value.GreaterThan(decimal.Zero)
 }
 
+type settlementAmounts struct {
+	status                           string
+	payout, profit, water, netProfit decimal.Decimal
+}
+
+// calculateSettlement prices a draw against the original bet terms without writing state.
+func calculateSettlement(row Bet, result *draw.Result) (settlementAmounts, error) {
+	if result == nil || row.GameID != result.GameID || row.PeriodNo != result.PeriodNo {
+		return settlementAmounts{}, fmt.Errorf("bet %d result mismatch", row.ID)
+	}
+	if !IsSupportedBet(row.GameID, row.BetNo) {
+		return settlementAmounts{}, fmt.Errorf("bet %d unsupported market %d", row.ID, row.BetNo)
+	}
+	total := row.TotalMoney
+	payout, status := decimal.Zero, "输"
+	if len(row.CombinationItems) > 0 {
+		// Combination stakes are per winning child; TotalMoney covers all children.
+		if wins := combinationWinCount(row.MarketTypeID, row.CombinationItems, result.Numbers); wins > 0 {
+			payout = row.BetMoney.Mul(row.Odds).Mul(decimal.NewFromInt(int64(wins)))
+			status = "赢"
+		}
+	} else {
+		switch ResultForBet(row.GameID, row.BetNo, result.Numbers) {
+		case ResultWin:
+			multiplier := decimal.NewFromInt(int64(ResultPayoutMultiplier(row.GameID, row.BetNo, result.Numbers)))
+			payout, status = total.Mul(row.Odds).Mul(multiplier), "赢"
+		case ResultTie:
+			payout, status = total, "和"
+		}
+	}
+	profit := payout.Sub(total)
+	water := total.Mul(row.WaterRate).Div(hundredDec)
+	return settlementAmounts{status: status, payout: payout, profit: profit, water: water, netProfit: profit.Add(water)}, nil
+}
+
 // settleOne 单注结算事务：锁注单→计算输赢/退水→更新注单→锁账户→入账→写流水。
 func (s *SettlementService) settleOne(ctx context.Context, betID uint64, result *draw.Result) (*balanceChangedEvent, error) {
 	var event *balanceChangedEvent
@@ -126,44 +161,11 @@ func (s *SettlementService) settleOne(ctx context.Context, betID uint64, result 
 		if row.SettleStatus != 0 {
 			return nil
 		}
-		if row.GameID != result.GameID || row.PeriodNo != result.PeriodNo {
-			return fmt.Errorf("bet %d result mismatch", betID)
+		amounts, err := calculateSettlement(row, result)
+		if err != nil {
+			return err
 		}
-		if !IsSupportedBet(row.GameID, row.BetNo) {
-			return fmt.Errorf("bet %d unsupported market %d", betID, row.BetNo)
-		}
-
-		outcome := ResultForBet(row.GameID, row.BetNo, result.Numbers)
-		total := row.TotalMoney
-		profit := decimal.Zero
-		payout := decimal.Zero
-		statusText := "输"
-		if len(row.CombinationItems) > 0 {
-			wins := combinationWinCount(row.MarketTypeID, row.CombinationItems, result.Numbers)
-			if wins > 0 {
-				// 连码每个 ChildItems 子组合独立结算；BetMoney 是每组金额，TotalMoney 已按组合数扣款。
-				payout = row.BetMoney.Mul(row.Odds).Mul(decimal.NewFromInt(int64(wins)))
-				profit = payout.Sub(total)
-				statusText = "赢"
-			} else {
-				profit = total.Neg()
-			}
-		} else {
-			switch outcome {
-			case ResultWin:
-				multiplier := decimal.NewFromInt(int64(ResultPayoutMultiplier(row.GameID, row.BetNo, result.Numbers)))
-				payout = total.Mul(row.Odds).Mul(multiplier)
-				profit = payout.Sub(total)
-				statusText = "赢"
-			case ResultTie:
-				payout = total
-				statusText = "和"
-			default:
-				profit = total.Neg()
-			}
-		}
-		water := total.Mul(row.WaterRate).Div(decimal.NewFromInt(100))
-		netProfit := profit.Add(water)
+		payout, profit, water := amounts.payout, amounts.profit, amounts.water
 		settleTime := s.now()
 
 		// 分层分账（settlement-spec 2.2）：会员输赢净额 R = profit（不含退水），
@@ -173,7 +175,7 @@ func (s *SettlementService) settleOne(ctx context.Context, betID uint64, result 
 			return err
 		}
 		if len(shareRows) > 0 {
-			shareResults := ComputeShareResults(row.ID, shareRows, total, profit, row.WaterRate, statusText == "赢")
+			shareResults := ComputeShareResults(row.ID, shareRows, row.TotalMoney, profit, row.WaterRate, amounts.status == "赢")
 			for i := range shareResults {
 				if err := tx.Create(&shareResults[i]).Error; err != nil {
 					return err
@@ -184,11 +186,11 @@ func (s *SettlementService) settleOne(ctx context.Context, betID uint64, result 
 		updates := map[string]any{
 			"settle_status":    int16(1),
 			"settle_time":      settleTime,
-			"result_status":    statusText,
+			"result_status":    amounts.status,
 			"result_money":     payout,
 			"profit_money":     profit,
 			"water_money":      water,
-			"net_profit_money": netProfit,
+			"net_profit_money": amounts.netProfit,
 			"updated_at":       time.Now(),
 		}
 		if err := tx.Model(&Bet{}).Where("id = ?", row.ID).Updates(updates).Error; err != nil {

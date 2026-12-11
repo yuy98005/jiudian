@@ -184,26 +184,24 @@ func runOfficialDrawDrill(t *testing.T, cold bool) {
 	if len(originalShares) != 2 || originalShares[0].Level != 0 || originalShares[1].Level != 2 {
 		t.Fatalf("expected two settled share levels, got %+v", originalShares)
 	}
-	if ResultForBet(settledBet.GameID, settledBet.BetNo, corrected.Numbers) != ResultLose {
-		t.Fatal("correction fixture must turn the original win into a loss")
+	revised, err := calculateSettlement(settledBet, corrected)
+	if err != nil {
+		t.Fatal(err)
 	}
-	revisedPayout := decimal.Zero
-	revisedWater := settledBet.TotalMoney.Mul(settledBet.WaterRate).Div(hundredDec)
-	revisedProfit := revisedPayout.Sub(settledBet.TotalMoney)
 	assertDelta := func(label string, old, revised decimal.Decimal, want string) {
 		t.Helper()
 		if got := revised.Sub(old).String(); got != want {
 			t.Fatalf("%s delta=%s want=%s", label, got, want)
 		}
 	}
-	assertDelta("member payout", settledBet.ResultMoney, revisedPayout, "-19.827")
-	assertDelta("member water", settledBet.WaterMoney, revisedWater, "0")
-	assertDelta("member net", settledBet.NetProfitMoney, revisedProfit.Add(revisedWater), "-19.827")
+	assertDelta("member payout", settledBet.ResultMoney, revised.payout, "-19.827")
+	assertDelta("member water", settledBet.WaterMoney, revised.water, "0")
+	assertDelta("member net", settledBet.NetProfitMoney, revised.netProfit, "-19.827")
 	var storedSnapshot []BetShare
 	if err := tx.Where("bet_id = ?", settledBet.ID).Find(&storedSnapshot).Error; err != nil {
 		t.Fatal(err)
 	}
-	revisedShares := ComputeShareResults(settledBet.ID, storedSnapshot, settledBet.TotalMoney, revisedProfit, settledBet.WaterRate, false)
+	revisedShares := ComputeShareResults(settledBet.ID, storedSnapshot, settledBet.TotalMoney, revised.profit, settledBet.WaterRate, revised.status == "赢")
 	assertDelta("house share result", originalShares[0].ResultMoney, revisedShares[0].ResultMoney, "9.9135")
 	assertDelta("house odds difference", originalShares[0].OddsDiff, revisedShares[0].OddsDiff, "-0.0865")
 	assertDelta("house total profit", originalShares[0].TotalProfit, revisedShares[0].TotalProfit, "9.827")
