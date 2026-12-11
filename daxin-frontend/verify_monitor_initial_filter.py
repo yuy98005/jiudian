@@ -12,7 +12,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'tools'))
 from qa_slot_lock import slot_lease
 from verify_admin_2001_interactions import game_frame, login
 from verify_admin_game_entries import ORIGIN, capture_entry, url_game
-from verify_visual_resources_2001 import PC, Resources, path
+from verify_visual_resources_2001 import PC, Resources, git, path
 
 
 def summarize(body, http):
@@ -25,7 +25,8 @@ def summarize(body, http):
 
 def compare(game, family, page, resources, out):
     entry = capture_entry(page, resources, out, game, family)
-    assert entry.get('runtime', {}).get('game') == game and not entry.get('error')
+    assert not entry.get('error')
+    assert (entry['runtime']['game'], entry['runtime']['type']) == (game, family)
     with page.expect_response(lambda r: path(r.url) == '/Monitor/GetPageInit'
                               and r.request.method == 'GET') as captured:
         page.locator('#nav a[name="monitor"]').first.click()
@@ -53,14 +54,18 @@ def compare(game, family, page, resources, out):
     else:
         assert original['odds_rows'] == 0 and comparison['odds_rows'] > 0
     return {'game': game, 'family': family, 'link': query['Link'][0], 'request_market_types': filter_ids,
-            'menu_click': original, 'without_market_type_ids': comparison}
+            'entry': entry['entry'], 'menu_click': original, 'without_market_type_ids': comparison}
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('out', type=Path, help='New evidence directory')
+    parser.add_argument('--siblings', action='store_true', help='check the other non-racing variants')
     args = parser.parse_args()
-    report = {'origin': ORIGIN, 'scope': 'native read-only A/B; not a rendering fix', 'games': []}
+    cases = ((2103, 2), (2203, 3), (2301, 4)) if args.siblings else (
+        (2102, 2), (2202, 3), (2300, 4), (2001, 1))
+    report = {'checkout': git('rev-parse', 'HEAD'), 'origin': ORIGIN,
+              'scope': 'native read-only A/B; not a rendering fix', 'games': []}
     with slot_lease(1), sync_playwright() as playwright:
         args.out.mkdir()
         with playwright.chromium.launch(headless=True, args=['--no-sandbox']) as browser:
@@ -70,14 +75,15 @@ def main():
             try:
                 login_state = login(page, ORIGIN, allow_fallback=False)
                 assert login_state['authentication_status'] == 'dologin-reached-shell'
-                for game, family in ((2102, 2), (2202, 3), (2300, 4), (2001, 1)):
+                for game, family in cases:
                     report['games'].append(compare(game, family, page, resources, args.out))
             except Exception as exc:
                 report['error'] = type(exc).__name__
             report.update(blocked_writes=resources.blocked, page_errors=dict(resources.page_errors))
-    report['passed'] = len(report['games']) == 4 and not report['blocked_writes'] and not report['page_errors']
+    report['passed'] = (len(report['games']) == len(cases)
+                        and not report['blocked_writes'] and not report['page_errors'])
     (args.out / 'result.json').write_text(json.dumps(report, indent=2) + '\n', encoding='utf-8')
-    print(f"{len(report['games'])}/4 matched: {args.out} (passed={report['passed']})")
+    print(f"{len(report['games'])}/{len(cases)} matched: {args.out} (passed={report['passed']})")
     return 0 if report['passed'] else 1
 
 
