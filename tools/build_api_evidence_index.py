@@ -6,7 +6,7 @@ from pathlib import Path
 from urllib.parse import urlparse
 from collections import defaultdict, Counter
 
-ROOT = Path('/opt/workspaces/other-project')
+ROOT = Path(__file__).resolve().parents[1]
 contract = json.load(open(ROOT / 'docs/daxin-map/api-contract.json', encoding='utf-8'))
 api_doc = json.load(open(ROOT / 'docs/data/api-endpoints.json', encoding='utf-8'))
 contract_eps = set(e['endpoint'] for e in contract['endpoints'])
@@ -56,6 +56,21 @@ def is_body_200(row):
     return row.get('sample_kind') == 'response' and str(row.get('status')) == '200' and bool(row.get('body_file'))
 
 
+def local_body_file(evidence_dir, value):
+    if not isinstance(value, str) or not re.fullmatch(r'[A-Za-z0-9_./-]+', value):
+        return ''
+    path = Path(value)
+    if path.is_absolute() or '..' in path.parts:
+        return ''
+    try:
+        target = (evidence_dir / path).resolve()
+        if target.is_relative_to(evidence_dir.resolve()) and target.is_file():
+            return path.as_posix()
+    except (OSError, RuntimeError):
+        pass
+    return ''
+
+
 def sample_rank(row):
     if is_body_200(row) and row.get('method') != '?':
         return 0
@@ -85,6 +100,7 @@ write_tap_rows = 0
 matched_resp = 0
 matched_write_taps = 0
 index_files = 0
+invalid_body_refs = 0
 for jl in sorted(ROOT.glob('capture-evidence/*/index.jsonl')):
     index_files += 1
     edir = jl.parent.name
@@ -105,13 +121,16 @@ for jl in sorted(ROOT.glob('capture-evidence/*/index.jsonl')):
             continue
         if kind == 'response':
             matched_resp += 1
+            body_file = local_body_file(jl.parent, d.get('body_file'))
+            if d.get('body_file') and not body_file:
+                invalid_body_refs += 1
             row = {
                 'sample_kind': 'response',
                 'evidence_dir': edir,
                 'method': d.get('method') or '?',
                 'status': d.get('status', '?'),
                 'ts': d.get('ts', ''),
-                'body_file': d.get('body_file', ''),
+                'body_file': body_file,
                 'content_type': d.get('content_type', ''),
                 'resource_type': d.get('resource_type', ''),
                 'phase': d.get('phase', ''),
@@ -158,7 +177,7 @@ for ep, rows in sorted(rows_by_ep.items()):
         'response_count': response_count,
         'write_tap_count': write_tap_count,
         'body_200_count': body_200_count,
-        'has_replayable_200': body_200_count > 0,
+        'has_body_200_candidate': body_200_count > 0,
         'methods': methods,
         'statuses': statuses,
         'content_types': [x for x, _ in content_types.most_common(4)],
@@ -172,8 +191,8 @@ for ep, rows in sorted(rows_by_ep.items()):
 have = set(idx)
 api_have = api_eps & have
 contract_have = contract_eps & have
-api_replayable = {ep for ep in api_have if idx[ep]['has_replayable_200']}
-contract_replayable = {ep for ep in contract_have if idx[ep]['has_replayable_200']}
+api_candidates = {ep for ep in api_have if idx[ep]['has_body_200_candidate']}
+contract_candidates = {ep for ep in contract_have if idx[ep]['has_body_200_candidate']}
 unknown = sorted(have - api_eps)
 res = {
     'total_endpoints': len(idx),
@@ -182,12 +201,13 @@ res = {
     'total_response_rows_scanned': response_rows,
     'total_write_tap_rows_scanned': write_tap_rows,
     'index_files': index_files,
+    'invalid_body_refs': invalid_body_refs,
     'api_list_total': len(api_eps),
     'api_list_with_evidence': len(api_have),
-    'api_list_with_replayable_200': len(api_replayable),
+    'api_list_with_body_200_candidate': len(api_candidates),
     'contract_total': len(contract_eps),
     'contract_with_evidence': len(contract_have),
-    'contract_with_replayable_200': len(contract_replayable),
+    'contract_with_body_200_candidate': len(contract_candidates),
     'endpoints': idx,
 }
 (ROOT / 'docs/daxin-map/api-evidence-index.json').write_text(json.dumps(res, ensure_ascii=False, indent=1), encoding='utf-8')
@@ -197,24 +217,25 @@ prefix_rows = []
 for pref in prefixes:
     listed = sorted(ep for ep in api_eps if ep.startswith('/' + pref + '/'))
     listed_have = [ep for ep in listed if ep in have]
-    listed_replayable = [ep for ep in listed if ep in api_replayable]
+    listed_candidates = [ep for ep in listed if ep in api_candidates]
     writes = [ep for ep in listed if api_meta.get(ep, {}).get('write')]
-    writes_replayable = [ep for ep in writes if ep in api_replayable]
+    writes_candidates = [ep for ep in writes if ep in api_candidates]
     observed = sorted(ep for ep in have if ep.startswith('/' + pref + '/'))
     hits = sum(idx[ep]['count'] for ep in observed)
     extra = [ep for ep in observed if ep not in api_eps]
-    prefix_rows.append((pref, len(listed), len(listed_have), len(listed_replayable), len(writes_replayable), len(writes), hits, len(extra)))
+    prefix_rows.append((pref, len(listed), len(listed_have), len(listed_candidates), len(writes_candidates), len(writes), hits, len(extra)))
 
 md = [
     '# 接口证据索引（自动生成）', '',
     '> 生成：`tools/build_api_evidence_index.py`；输入是本地受控目录 `capture-evidence/*/index.jsonl`。',
     '> 本文件不写原站 URL、查询串、cookieless session 或凭据；`body_file` 只是本地证据文件相对路径。用法则：`capture-evidence/<evidence_dir>/<body_file>`。',
-    '> `200正文` = status 200 且有本地 body 文件，才是后续脱敏/重放的候选；`write_tap` 只证明写请求发生过，缺请求/响应正文，不能直接当成功契约。', '',
+    '> `200正文` 仅表示 HTTP 200 且正文引用指向本目录内实际存在的文件，是后续审查的候选；未验证业务成功、脱敏或可重放。`write_tap` 只证明写请求发生过。', '',
     '## 总览', '',
     f'- 扫描 `index.jsonl`：{index_files} 个；响应行：{response_rows}；写操作观测行：{write_tap_rows}。',
     f'- 识别为接口/页面端点：响应 {matched_resp}，写操作观测 {matched_write_taps}。',
-    f'- 接口总表 {len(api_eps)} 个：有任何证据 {len(api_have)} 个；有 200 正文 {len(api_replayable)} 个；完全无证据 {len(api_eps - api_have)} 个。',
-    f'- 契约底账 {len(contract_eps)} 个：有任何证据 {len(contract_have)} 个；有 200 正文 {len(contract_replayable)} 个；完全无证据 {len(contract_eps - contract_have)} 个。',
+    f'- 接口总表 {len(api_eps)} 个：有任何证据 {len(api_have)} 个；有 200 正文候选 {len(api_candidates)} 个；完全无证据 {len(api_eps - api_have)} 个。',
+    f'- 契约底账 {len(contract_eps)} 个：有任何证据 {len(contract_have)} 个；有 200 正文候选 {len(contract_candidates)} 个；完全无证据 {len(contract_eps - contract_have)} 个。',
+    f'- 缺失或越界的正文引用：{invalid_body_refs} 条（仅保留响应观测，不输出正文路径）。',
     f'- 证据中出现但接口总表未收：{len(unknown)} 个（可能是契约缺口、大小写变体或外壳路由，不代表可写成功契约）。', '',
     '## 控制器前缀覆盖', '',
     '| 前缀 | 总表接口 | 任何证据 | 200正文 | 写接口200正文/写总数 | 命中观测 | 总表外观察 |',
@@ -236,7 +257,7 @@ for ep in sorted(api_eps):
         md.append('| `{}` | {} | {} | 0 | 0 |  |  | 0 |  |'.format(
             ep, '/'.join(meta.get('ends', [])), '✎' if meta.get('write') else ''))
 missing_writes = sorted(ep for ep in api_eps if api_meta.get(ep, {}).get('write') and ep not in have)
-weak_writes = sorted(ep for ep in api_eps if api_meta.get(ep, {}).get('write') and ep in have and not idx[ep]['has_replayable_200'])
+weak_writes = sorted(ep for ep in api_eps if api_meta.get(ep, {}).get('write') and ep in have and not idx[ep]['has_body_200_candidate'])
 md += ['', '## 写操作缺口', '', '### 完全无证据', '']
 if missing_writes:
     for ep in missing_writes:
@@ -268,15 +289,16 @@ print(json.dumps({
     'response_rows_scanned': response_rows,
     'write_tap_rows_scanned': write_tap_rows,
     'api_list_with_evidence': len(api_have),
-    'api_list_with_replayable_200': len(api_replayable),
+    'api_list_with_body_200_candidate': len(api_candidates),
     'api_list_missing': len(api_eps - api_have),
     'contract_with_evidence': len(contract_have),
-    'contract_with_replayable_200': len(contract_replayable),
+    'contract_with_body_200_candidate': len(contract_candidates),
     'contract_missing': len(contract_eps - contract_have),
     'observed_not_in_api_list': len(unknown),
+    'invalid_body_refs': invalid_body_refs,
 }, ensure_ascii=False))
-print('契约 140 端点中：有证据', len(contract_have), '| 有 200 正文', len(contract_replayable), '| 无证据', len(contract_eps - contract_have))
-print('接口总表 240 端点中：有证据', len(api_have), '| 有 200 正文', len(api_replayable), '| 无证据', len(api_eps - api_have))
+print(f'契约 {len(contract_eps)} 端点中：有证据', len(contract_have), '| 有 200 正文候选', len(contract_candidates), '| 无证据', len(contract_eps - contract_have))
+print(f'接口总表 {len(api_eps)} 端点中：有证据', len(api_have), '| 有 200 正文候选', len(api_candidates), '| 无证据', len(api_eps - api_have))
 print('证据中有但总表未收的端点:', len(unknown))
 for x in unknown[:10]:
     print('  +', x)

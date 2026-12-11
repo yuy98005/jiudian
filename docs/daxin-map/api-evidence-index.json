@@ -1,23 +1,24 @@
 {
- "total_endpoints": 114,
- "total_responses": 5891,
+ "total_endpoints": 117,
+ "total_responses": 6131,
  "total_write_taps": 36,
- "total_response_rows_scanned": 15540,
+ "total_response_rows_scanned": 16202,
  "total_write_tap_rows_scanned": 36,
- "index_files": 159,
+ "index_files": 164,
+ "invalid_body_refs": 0,
  "api_list_total": 240,
- "api_list_with_evidence": 108,
- "api_list_with_replayable_200": 104,
+ "api_list_with_evidence": 111,
+ "api_list_with_body_200_candidate": 107,
  "contract_total": 140,
- "contract_with_evidence": 67,
- "contract_with_replayable_200": 65,
+ "contract_with_evidence": 69,
+ "contract_with_body_200_candidate": 67,
  "endpoints": {
   "/App/GetBetDetails": {
    "count": 36,
    "response_count": 36,
    "write_tap_count": 0,
    "body_200_count": 35,
-   "has_replayable_200": true,
+   "has_body_200_candidate": true,
    "methods": [
     "GET"
    ],
@@ -133,7 +134,7 @@
    "response_count": 48,
    "write_tap_count": 0,
    "body_200_count": 47,
-   "has_replayable_200": true,
+   "has_body_200_candidate": true,
    "methods": [
     "GET"
    ],
@@ -247,11 +248,11 @@
    ]
   },
   "/App/GetHistory": {
-   "count": 58,
-   "response_count": 58,
+   "count": 66,
+   "response_count": 66,
    "write_tap_count": 0,
-   "body_200_count": 57,
-   "has_replayable_200": true,
+   "body_200_count": 65,
+   "has_body_200_candidate": true,
    "methods": [
     "GET"
    ],
@@ -264,15 +265,62 @@
    ],
    "in_contract": true,
    "in_api_list": true,
-   "evidence_dir_count": 5,
+   "evidence_dir_count": 8,
    "evidence_dirs": [
     "h5-visual-real-e5-20261209",
     "h5-visual-real-e5-20261209-run1-partial",
     "h5-visual-real-e5-rule2301-probe",
     "member-h5-deep",
-    "member-pc"
+    "member-pc",
+    "real-member-2001-h5-readonly-20261211",
+    "real-member-2001-h5-readonly-20261211-142114",
+    "real-member-2001-readonly-20261211"
    ],
    "samples": [
+    {
+     "sample_kind": "response",
+     "evidence_dir": "real-member-2001-h5-readonly-20261211-142114",
+     "method": "GET",
+     "status": 200,
+     "ts": 1796970169.738,
+     "body_file": "bodies/eece6b696e0907624b386512d2b165fe032e245e456216cbe395daf3f67de86d",
+     "content_type": "text/html; charset=utf-8",
+     "resource_type": "xhr",
+     "phase": "h5-main"
+    },
+    {
+     "sample_kind": "response",
+     "evidence_dir": "real-member-2001-h5-readonly-20261211",
+     "method": "GET",
+     "status": 200,
+     "ts": 1796969986.026,
+     "body_file": "bodies/eece6b696e0907624b386512d2b165fe032e245e456216cbe395daf3f67de86d",
+     "content_type": "text/html; charset=utf-8",
+     "resource_type": "xhr",
+     "phase": "h5-main"
+    },
+    {
+     "sample_kind": "response",
+     "evidence_dir": "real-member-2001-readonly-20261211",
+     "method": "GET",
+     "status": 200,
+     "ts": 1796938741.956,
+     "body_file": "bodies/eece6b696e0907624b386512d2b165fe032e245e456216cbe395daf3f67de86d",
+     "content_type": "text/html; charset=utf-8",
+     "resource_type": "xhr",
+     "phase": "pc-main"
+    },
+    {
+     "sample_kind": "response",
+     "evidence_dir": "real-member-2001-readonly-20261211",
+     "method": "GET",
+     "status": 200,
+     "ts": 1796938732.219,
+     "body_file": "bodies/973274666cfe421bb1c554e79e91bc072eb8a98e23ced9a6098e453e2126e9a1",
+     "content_type": "text/html; charset=utf-8",
+     "resource_type": "xhr",
+     "phase": "pc-main"
+    },
     {
      "sample_kind": "response",
      "evidence_dir": "h5-visual-real-e5-rule2301-probe",
@@ -316,47 +364,15 @@
      "content_type": "text/html; charset=utf-8",
      "resource_type": "xhr",
      "phase": "h5-main"
-    },
-    {
-     "sample_kind": "response",
-     "evidence_dir": "member-pc",
-     "method": "GET",
-     "status": 200,
-     "ts": 1796624749.763,
-     "body_file": "bodies/e41812b72ea0c514e1d1f10df9f8deed5d50c53fbd98892467b6e911ba15c458",
-     "content_type": "text/html; charset=utf-8",
-     "resource_type": "xhr",
-     "phase": "pc-main"
-    },
-    {
-     "sample_kind": "response",
-     "evidence_dir": "member-pc",
-     "method": "GET",
-     "status": 200,
-     "ts": 1796624725.601,
-     "body_file": "bodies/a7f208ea229d5b52d8e4d4e11576a4cf1b27e6dec4c197db3800ec7b2bc041b5",
-     "content_type": "text/html; charset=utf-8",
-     "resource_type": "xhr",
-     "phase": "pc-main"
-    },
-    {
-     "sample_kind": "response",
-     "evidence_dir": "member-pc",
-     "method": "GET",
-     "status": 302,
-     "ts": 1796624749.759,
-     "content_type": "text/html; charset=utf-8",
-     "resource_type": "xhr",
-     "phase": "pc-main"
     }
    ]
   },
   "/App/GetLatestDrawResult": {
-   "count": 230,
-   "response_count": 230,
+   "count": 235,
+   "response_count": 235,
    "write_tap_count": 0,
-   "body_200_count": 227,
-   "has_replayable_200": true,
+   "body_200_count": 232,
+   "has_body_200_candidate": true,
    "methods": [
     "GET"
    ],
@@ -369,7 +385,7 @@
    ],
    "in_contract": true,
    "in_api_list": true,
-   "evidence_dir_count": 18,
+   "evidence_dir_count": 19,
    "evidence_dirs": [
     "a4-period-parameters",
     "line-member-bet-20261210-203641",
@@ -385,12 +401,35 @@
     "member13-verify-20261211",
     "member14-custom-init-20261208",
     "member14-verify-20261211",
+    "real-member-2001-readonly-20261211",
     "real-member-dobet-2001-20261209",
     "real-member-dobet-2001-20261209-attempt1-wrong-frame",
     "real-member-waybet-2001-20261209",
     "real-member-waybet-2002-cross-period-20261209"
    ],
    "samples": [
+    {
+     "sample_kind": "response",
+     "evidence_dir": "real-member-2001-readonly-20261211",
+     "method": "GET",
+     "status": 200,
+     "ts": 1796938741.661,
+     "body_file": "bodies/c7c376d9ee84636b83bbf4165275226161d4ebfca0881ddd3ab3ce88f93e93a1",
+     "content_type": "text/html; charset=utf-8",
+     "resource_type": "xhr",
+     "phase": "pc-main"
+    },
+    {
+     "sample_kind": "response",
+     "evidence_dir": "real-member-2001-readonly-20261211",
+     "method": "GET",
+     "status": 200,
+     "ts": 1796938721.52,
+     "body_file": "bodies/02070299de046f516b04e7e5e658c695830cd6157e6decbfb133483f1a031914",
+     "content_type": "text/html; charset=utf-8",
+     "resource_type": "document",
+     "phase": "pc-main"
+    },
     {
      "sample_kind": "response",
      "evidence_dir": "member14-verify-20261211",
@@ -456,28 +495,6 @@
      "content_type": "text/html; charset=utf-8",
      "resource_type": "document",
      "phase": "pc-main"
-    },
-    {
-     "sample_kind": "response",
-     "evidence_dir": "member13-custom-init-20261208",
-     "method": "GET",
-     "status": 200,
-     "ts": 1796932047.639,
-     "body_file": "bodies/74d1e6af43bdd35f3565203673eaaad38770e99d0b646e4a608a44bc713fa7b5",
-     "content_type": "text/html; charset=utf-8",
-     "resource_type": "xhr",
-     "phase": "pc-main"
-    },
-    {
-     "sample_kind": "response",
-     "evidence_dir": "member13-custom-init-20261208",
-     "method": "GET",
-     "status": 200,
-     "ts": 1796932042.541,
-     "body_file": "bodies/146e173babe1f36cf8fe0b93bd9aa687a5a66a5767f74afc8e8d50b2c3222819",
-     "content_type": "text/html; charset=utf-8",
-     "resource_type": "document",
-     "phase": "pc-main"
     }
    ]
   },
@@ -486,7 +503,7 @@
    "response_count": 16,
    "write_tap_count": 0,
    "body_200_count": 15,
-   "has_replayable_200": true,
+   "has_body_200_candidate": true,
    "methods": [
     "GET"
    ],
@@ -605,7 +622,7 @@
    "response_count": 62,
    "write_tap_count": 0,
    "body_200_count": 61,
-   "has_replayable_200": true,
+   "has_body_200_candidate": true,
    "methods": [
     "GET"
    ],
@@ -724,7 +741,7 @@
    "response_count": 45,
    "write_tap_count": 0,
    "body_200_count": 44,
-   "has_replayable_200": true,
+   "has_body_200_candidate": true,
    "methods": [
     "GET"
    ],
@@ -837,11 +854,11 @@
    ]
   },
   "/App/GetStatus": {
-   "count": 159,
-   "response_count": 159,
+   "count": 162,
+   "response_count": 162,
    "write_tap_count": 0,
-   "body_200_count": 153,
-   "has_replayable_200": true,
+   "body_200_count": 155,
+   "has_body_200_candidate": true,
    "methods": [
     "?",
     "GET"
@@ -855,8 +872,9 @@
    ],
    "in_contract": true,
    "in_api_list": true,
-   "evidence_dir_count": 91,
+   "evidence_dir_count": 93,
    "evidence_dirs": [
+    "admin-visual-real-h1-20261211",
     "agent-2001-stat-b10-b4",
     "agent-2202-oddsdrop-b4",
     "agent-2202-oddsreduce-b5",
@@ -947,9 +965,32 @@
     "member13-create-rw-20261211",
     "member13-returnwater-resume-20261211",
     "member14-create-rw-20261211",
-    "member14-returnwater-resume-20261211"
+    "member14-returnwater-resume-20261211",
+    "real-agent4-2001-readonly-20261211-051358"
    ],
    "samples": [
+    {
+     "sample_kind": "response",
+     "evidence_dir": "admin-visual-real-h1-20261211",
+     "method": "GET",
+     "status": 200,
+     "ts": 1796981197.707,
+     "body_file": "bodies/2721fb9ced47378d17b3d9a5905c8b9ce4ee34516433ccd00a23703fce441f9c",
+     "content_type": "text/html; charset=utf-8",
+     "resource_type": "xhr",
+     "phase": "admin-main"
+    },
+    {
+     "sample_kind": "response",
+     "evidence_dir": "real-agent4-2001-readonly-20261211-051358",
+     "method": "GET",
+     "status": 200,
+     "ts": 1796937256.725,
+     "body_file": "bodies/249577e3f6a1231e666c4a580a43d937d6c21c5f3425121c58ee49810c62059e",
+     "content_type": "text/html; charset=utf-8",
+     "resource_type": "xhr",
+     "phase": "pc-main"
+    },
     {
      "sample_kind": "response",
      "evidence_dir": "member14-returnwater-resume-20261211",
@@ -1015,37 +1056,15 @@
      "content_type": "text/html; charset=utf-8",
      "resource_type": "xhr",
      "phase": "pc-main"
-    },
-    {
-     "sample_kind": "response",
-     "evidence_dir": "agent4-login-verify-20261211",
-     "method": "GET",
-     "status": 200,
-     "ts": 1796931555.106,
-     "body_file": "bodies/249577e3f6a1231e666c4a580a43d937d6c21c5f3425121c58ee49810c62059e",
-     "content_type": "text/html; charset=utf-8",
-     "resource_type": "xhr",
-     "phase": "pc-main"
-    },
-    {
-     "sample_kind": "response",
-     "evidence_dir": "agent4-first-init-20261211",
-     "method": "GET",
-     "status": 200,
-     "ts": 1796931513.691,
-     "body_file": "bodies/d9927ed9b3392ac83577a0c4b22dc5ee7e960bef98e7688dc310508a4a73b189",
-     "content_type": "text/html; charset=utf-8",
-     "resource_type": "xhr",
-     "phase": "pc-main"
     }
    ]
   },
   "/App/Index": {
-   "count": 548,
-   "response_count": 548,
+   "count": 559,
+   "response_count": 559,
    "write_tap_count": 0,
-   "body_200_count": 297,
-   "has_replayable_200": true,
+   "body_200_count": 303,
+   "has_body_200_candidate": true,
    "methods": [
     "?",
     "GET"
@@ -1060,9 +1079,10 @@
    ],
    "in_contract": true,
    "in_api_list": true,
-   "evidence_dir_count": 125,
+   "evidence_dir_count": 128,
    "evidence_dirs": [
     "a4-period-parameters",
+    "admin-visual-real-h1-20261211",
     "agent-2001-stat-b10-b4",
     "agent-2202-oddsdrop-b4",
     "agent-2202-oddsreduce-b5",
@@ -1183,12 +1203,80 @@
     "member14-custom-init-20261208",
     "member14-returnwater-resume-20261211",
     "member14-verify-20261211",
+    "real-agent4-2001-readonly-20261211-051358",
+    "real-member-2001-readonly-20261211",
     "real-member-dobet-2001-20261209",
     "real-member-dobet-2001-20261209-attempt1-wrong-frame",
     "real-member-waybet-2001-20261209",
     "real-member-waybet-2002-cross-period-20261209"
    ],
    "samples": [
+    {
+     "sample_kind": "response",
+     "evidence_dir": "admin-visual-real-h1-20261211",
+     "method": "GET",
+     "status": 200,
+     "ts": 1796981197.028,
+     "body_file": "bodies/da472734036de79cfb4a5ce2bc791ce9b9d341393f41d15d48eae5ef1290a5f2",
+     "content_type": "text/html; charset=utf-8",
+     "resource_type": "document",
+     "phase": "admin-main"
+    },
+    {
+     "sample_kind": "response",
+     "evidence_dir": "admin-visual-real-h1-20261211",
+     "method": "GET",
+     "status": 200,
+     "ts": 1796981195.908,
+     "body_file": "bodies/27a3f0c0783ab79f53b7f76a0bd160e8c32b004046b29bc87e7aa235f4d92fc0",
+     "content_type": "text/html; charset=utf-8",
+     "resource_type": "document",
+     "phase": "admin-main"
+    },
+    {
+     "sample_kind": "response",
+     "evidence_dir": "real-member-2001-readonly-20261211",
+     "method": "GET",
+     "status": 200,
+     "ts": 1796938721.116,
+     "body_file": "bodies/614b79375f64dc9e21a1d545752ea32f7f8786acea1ab9162d9d84bb3c90eeeb",
+     "content_type": "text/html; charset=utf-8",
+     "resource_type": "document",
+     "phase": "pc-main"
+    },
+    {
+     "sample_kind": "response",
+     "evidence_dir": "real-member-2001-readonly-20261211",
+     "method": "GET",
+     "status": 200,
+     "ts": 1796938720.742,
+     "body_file": "bodies/4da99d0b3fcc8d66ea4fb748b93510df99035abf397bfe1af31a3aa272224ff5",
+     "content_type": "text/html; charset=utf-8",
+     "resource_type": "document",
+     "phase": "pc-main"
+    },
+    {
+     "sample_kind": "response",
+     "evidence_dir": "real-agent4-2001-readonly-20261211-051358",
+     "method": "GET",
+     "status": 200,
+     "ts": 1796937256.265,
+     "body_file": "bodies/211cf9a5566aa033c5de0b34dc0b22487ea85b7ae3bf1606347a7f55ecd438f4",
+     "content_type": "text/html; charset=utf-8",
+     "resource_type": "document",
+     "phase": "pc-main"
+    },
+    {
+     "sample_kind": "response",
+     "evidence_dir": "real-agent4-2001-readonly-20261211-051358",
+     "method": "GET",
+     "status": 200,
+     "ts": 1796937254.923,
+     "body_file": "bodies/0b0a0567788a0030220e1aeaf036c7b377044ee91bfaa75e57cab9fc96a259bd",
+     "content_type": "text/html; charset=utf-8",
+     "resource_type": "document",
+     "phase": "pc-main"
+    },
     {
      "sample_kind": "response",
      "evidence_dir": "member14-verify-20261211",
@@ -1210,72 +1298,6 @@
      "content_type": "text/html; charset=utf-8",
      "resource_type": "document",
      "phase": "pc-main"
-    },
-    {
-     "sample_kind": "response",
-     "evidence_dir": "member13-verify-20261211",
-     "method": "GET",
-     "status": 200,
-     "ts": 1796932144.617,
-     "body_file": "bodies/b45f427899df32ac68627a6781958e3b2870d1e5bc346b870acf06c04cb71e26",
-     "content_type": "text/html; charset=utf-8",
-     "resource_type": "document",
-     "phase": "pc-main"
-    },
-    {
-     "sample_kind": "response",
-     "evidence_dir": "member13-verify-20261211",
-     "method": "GET",
-     "status": 200,
-     "ts": 1796932144.281,
-     "body_file": "bodies/583a9016e3bb964986dbeb9ab0d2830b02294f1029ea62ebfc0a08c92023afda",
-     "content_type": "text/html; charset=utf-8",
-     "resource_type": "document",
-     "phase": "pc-main"
-    },
-    {
-     "sample_kind": "response",
-     "evidence_dir": "member14-custom-init-20261208",
-     "method": "GET",
-     "status": 200,
-     "ts": 1796932104.104,
-     "body_file": "bodies/2282d1b09505b2381bfc159df89a540601ee2e30c147d30e483fd39f15feccad",
-     "content_type": "text/html; charset=utf-8",
-     "resource_type": "document",
-     "phase": "pc-main"
-    },
-    {
-     "sample_kind": "response",
-     "evidence_dir": "member14-custom-init-20261208",
-     "method": "GET",
-     "status": 200,
-     "ts": 1796932102.911,
-     "body_file": "bodies/eec11a73104c9b68f47c87fc186281984b7d048f6f16f16e3953a72a87d55b54",
-     "content_type": "text/html; charset=utf-8",
-     "resource_type": "document",
-     "phase": "pc-main"
-    },
-    {
-     "sample_kind": "response",
-     "evidence_dir": "member13-custom-init-20261208",
-     "method": "GET",
-     "status": 200,
-     "ts": 1796932042.215,
-     "body_file": "bodies/cc2a33283e5fd158ac5eae9341917a7650dd5c1bd27c7adeae0b159581ffd374",
-     "content_type": "text/html; charset=utf-8",
-     "resource_type": "document",
-     "phase": "pc-main"
-    },
-    {
-     "sample_kind": "response",
-     "evidence_dir": "member13-custom-init-20261208",
-     "method": "GET",
-     "status": 200,
-     "ts": 1796932041.858,
-     "body_file": "bodies/ae80886af6b02291c23adb7857a63038215aded10f9bc43d25c2b7a2be49358f",
-     "content_type": "text/html; charset=utf-8",
-     "resource_type": "document",
-     "phase": "pc-main"
     }
    ]
   },
@@ -1284,7 +1306,7 @@
    "response_count": 7,
    "write_tap_count": 0,
    "body_200_count": 7,
-   "has_replayable_200": true,
+   "has_body_200_candidate": true,
    "methods": [
     "GET"
    ],
@@ -1375,11 +1397,11 @@
    ]
   },
   "/App/Status": {
-   "count": 140,
-   "response_count": 140,
+   "count": 142,
+   "response_count": 142,
    "write_tap_count": 0,
-   "body_200_count": 139,
-   "has_replayable_200": true,
+   "body_200_count": 141,
+   "has_body_200_candidate": true,
    "methods": [
     "?",
     "GET"
@@ -1393,8 +1415,9 @@
    ],
    "in_contract": false,
    "in_api_list": true,
-   "evidence_dir_count": 91,
+   "evidence_dir_count": 93,
    "evidence_dirs": [
+    "admin-visual-real-h1-20261211",
     "agent-2001-stat-b10-b4",
     "agent-2202-oddsdrop-b4",
     "agent-2202-oddsreduce-b5",
@@ -1485,9 +1508,32 @@
     "member13-create-rw-20261211",
     "member13-returnwater-resume-20261211",
     "member14-create-rw-20261211",
-    "member14-returnwater-resume-20261211"
+    "member14-returnwater-resume-20261211",
+    "real-agent4-2001-readonly-20261211-051358"
    ],
    "samples": [
+    {
+     "sample_kind": "response",
+     "evidence_dir": "admin-visual-real-h1-20261211",
+     "method": "GET",
+     "status": 200,
+     "ts": 1796981197.414,
+     "body_file": "bodies/30a64755f424e7dbae998c87374de0eed793559e06ea1aef6886b9bfb41165a1",
+     "content_type": "text/html; charset=utf-8",
+     "resource_type": "document",
+     "phase": "admin-main"
+    },
+    {
+     "sample_kind": "response",
+     "evidence_dir": "real-agent4-2001-readonly-20261211-051358",
+     "method": "GET",
+     "status": 200,
+     "ts": 1796937256.651,
+     "body_file": "bodies/f84809ab1ecadcbcde92436aad574c94a98d26247f248f5b966af1556ae892ba",
+     "content_type": "text/html; charset=utf-8",
+     "resource_type": "document",
+     "phase": "pc-main"
+    },
     {
      "sample_kind": "response",
      "evidence_dir": "member14-returnwater-resume-20261211",
@@ -1553,37 +1599,15 @@
      "content_type": "text/html; charset=utf-8",
      "resource_type": "document",
      "phase": "pc-main"
-    },
-    {
-     "sample_kind": "response",
-     "evidence_dir": "agent4-returnwater-20261211",
-     "method": "GET",
-     "status": 200,
-     "ts": 1796931447.13,
-     "body_file": "bodies/7a0f1328f732915a2b1a44a3cc84f81d6eddfaffad7985d23be7e1b90924a1ee",
-     "content_type": "text/html; charset=utf-8",
-     "resource_type": "document",
-     "phase": "pc-main"
-    },
-    {
-     "sample_kind": "response",
-     "evidence_dir": "agent4-create-20261211",
-     "method": "GET",
-     "status": 200,
-     "ts": 1796931395.847,
-     "body_file": "bodies/a1be1562864144853d7302835e0e8271a020b396e6cbc5a58cc33afaffd8154b",
-     "content_type": "text/html; charset=utf-8",
-     "resource_type": "document",
-     "phase": "pc-main"
     }
    ]
   },
   "/App/TestSpeed": {
-   "count": 142,
-   "response_count": 142,
+   "count": 146,
+   "response_count": 146,
    "write_tap_count": 0,
-   "body_200_count": 141,
-   "has_replayable_200": true,
+   "body_200_count": 145,
+   "has_body_200_candidate": true,
    "methods": [
     "POST"
    ],
@@ -1596,7 +1620,7 @@
    ],
    "in_contract": true,
    "in_api_list": true,
-   "evidence_dir_count": 141,
+   "evidence_dir_count": 145,
    "evidence_dirs": [
     "a4-period-parameters",
     "admin-visual-real-h1-20261209",
@@ -1735,12 +1759,60 @@
     "member14-custom-init-20261208",
     "member14-returnwater-resume-20261211",
     "member14-verify-20261211",
+    "real-agent4-2001-readonly-20261211-051358",
+    "real-member-2001-h5-readonly-20261211",
+    "real-member-2001-h5-readonly-20261211-142114",
+    "real-member-2001-readonly-20261211",
     "real-member-dobet-2001-20261209",
     "real-member-dobet-2001-20261209-attempt1-wrong-frame",
     "real-member-waybet-2001-20261209",
     "real-member-waybet-2002-cross-period-20261209"
    ],
    "samples": [
+    {
+     "sample_kind": "response",
+     "evidence_dir": "real-member-2001-h5-readonly-20261211-142114",
+     "method": "POST",
+     "status": 200,
+     "ts": 1796970078.757,
+     "body_file": "bodies/db649ae891ade3af41515c8f9b7db8a985650a43fdcb2ce21278cde125a91867",
+     "content_type": "text/html; charset=utf-8",
+     "resource_type": "document",
+     "phase": "entry"
+    },
+    {
+     "sample_kind": "response",
+     "evidence_dir": "real-member-2001-h5-readonly-20261211",
+     "method": "POST",
+     "status": 200,
+     "ts": 1796969882.634,
+     "body_file": "bodies/ec782cfd1f2e4ec4b18cc90dc86e1ffef957f9c40ec91c5de27f25635809aef3",
+     "content_type": "text/html; charset=utf-8",
+     "resource_type": "document",
+     "phase": "entry"
+    },
+    {
+     "sample_kind": "response",
+     "evidence_dir": "real-member-2001-readonly-20261211",
+     "method": "POST",
+     "status": 200,
+     "ts": 1796938700.654,
+     "body_file": "bodies/9fcff7ef7e9f6940a310f2aaa0db6301617bbb4a3677cbdec676e8b48f855cc3",
+     "content_type": "text/html; charset=utf-8",
+     "resource_type": "document",
+     "phase": "entry"
+    },
+    {
+     "sample_kind": "response",
+     "evidence_dir": "real-agent4-2001-readonly-20261211-051358",
+     "method": "POST",
+     "status": 200,
+     "ts": 1796937242.976,
+     "body_file": "bodies/3819c83a767563d6e6439e50f071a65e6f985b5cba94572dfd57e16db49995d7",
+     "content_type": "text/html; charset=utf-8",
+     "resource_type": "document",
+     "phase": "entry"
+    },
     {
      "sample_kind": "response",
      "evidence_dir": "member14-verify-20261211",
@@ -1784,50 +1856,6 @@
      "content_type": "text/html; charset=utf-8",
      "resource_type": "document",
      "phase": "entry"
-    },
-    {
-     "sample_kind": "response",
-     "evidence_dir": "member14-returnwater-resume-20261211",
-     "method": "POST",
-     "status": 200,
-     "ts": 1796931901.979,
-     "body_file": "bodies/d63ece67deae895ade26df813029876d0a1dc56f8f25726dc86716a7dce0432d",
-     "content_type": "text/html; charset=utf-8",
-     "resource_type": "document",
-     "phase": "entry"
-    },
-    {
-     "sample_kind": "response",
-     "evidence_dir": "member14-create-rw-20261211",
-     "method": "POST",
-     "status": 200,
-     "ts": 1796931804.612,
-     "body_file": "bodies/52cf4a19753e0a706910ef79389292082c3c96dd92eb5852f2204ba3185a06cc",
-     "content_type": "text/html; charset=utf-8",
-     "resource_type": "document",
-     "phase": "entry"
-    },
-    {
-     "sample_kind": "response",
-     "evidence_dir": "member13-returnwater-resume-20261211",
-     "method": "POST",
-     "status": 200,
-     "ts": 1796931670.791,
-     "body_file": "bodies/354820e92ccfc8e53be90fc8a9285f88f9e76959fb73f883a320d788aeb66443",
-     "content_type": "text/html; charset=utf-8",
-     "resource_type": "document",
-     "phase": "entry"
-    },
-    {
-     "sample_kind": "response",
-     "evidence_dir": "member13-create-rw-20261211",
-     "method": "POST",
-     "status": 200,
-     "ts": 1796931573.665,
-     "body_file": "bodies/5091e0857c26f88b2e8c6b8b511f4eb01517cfee426d906f2a436bf38ffff1bb",
-     "content_type": "text/html; charset=utf-8",
-     "resource_type": "document",
-     "phase": "entry"
     }
    ]
   },
@@ -1836,7 +1864,7 @@
    "response_count": 2,
    "write_tap_count": 0,
    "body_200_count": 2,
-   "has_replayable_200": true,
+   "has_body_200_candidate": true,
    "methods": [
     "POST"
    ],
@@ -1879,11 +1907,11 @@
    ]
   },
   "/Bet/GetBetData": {
-   "count": 337,
-   "response_count": 337,
+   "count": 375,
+   "response_count": 375,
    "write_tap_count": 0,
-   "body_200_count": 333,
-   "has_replayable_200": true,
+   "body_200_count": 371,
+   "has_body_200_candidate": true,
    "methods": [
     "GET"
    ],
@@ -1896,7 +1924,7 @@
    ],
    "in_contract": true,
    "in_api_list": true,
-   "evidence_dir_count": 24,
+   "evidence_dir_count": 27,
    "evidence_dirs": [
     "a4-period-parameters",
     "h5-login-init-e1-20261209",
@@ -1918,6 +1946,9 @@
     "member13-verify-20261211",
     "member14-custom-init-20261208",
     "member14-verify-20261211",
+    "real-member-2001-h5-readonly-20261211",
+    "real-member-2001-h5-readonly-20261211-142114",
+    "real-member-2001-readonly-20261211",
     "real-member-dobet-2001-20261209",
     "real-member-dobet-2001-20261209-attempt1-wrong-frame",
     "real-member-waybet-2001-20261209",
@@ -1926,100 +1957,100 @@
    "samples": [
     {
      "sample_kind": "response",
-     "evidence_dir": "member14-verify-20261211",
+     "evidence_dir": "real-member-2001-h5-readonly-20261211-142114",
      "method": "GET",
      "status": 200,
-     "ts": 1796932191.873,
-     "body_file": "bodies/f73cc13ce575667aab1972ac6cfb082c2b285e5d243c5bfac4910623f13e1504",
+     "ts": 1796970181.179,
+     "body_file": "bodies/acb8631beca2a6dffcc98190015bb9dfcbb16df4a1754cf64383ce22f674de3d",
      "content_type": "text/html; charset=utf-8",
      "resource_type": "xhr",
-     "phase": "pc-main"
+     "phase": "h5-main"
     },
     {
      "sample_kind": "response",
-     "evidence_dir": "member14-verify-20261211",
+     "evidence_dir": "real-member-2001-h5-readonly-20261211-142114",
      "method": "GET",
      "status": 200,
-     "ts": 1796932186.773,
-     "body_file": "bodies/992a8b2b37478560f0a571eeb1483d0fb2e76d5d7fce2cc0d9a9d019670ed90d",
+     "ts": 1796970179.395,
+     "body_file": "bodies/605bcdccf9824ae74aba79f497a49d06fb10b0d03306ccddb8ce46608af1eed5",
      "content_type": "text/html; charset=utf-8",
      "resource_type": "xhr",
-     "phase": "pc-main"
+     "phase": "h5-main"
     },
     {
      "sample_kind": "response",
-     "evidence_dir": "member13-verify-20261211",
+     "evidence_dir": "real-member-2001-h5-readonly-20261211-142114",
      "method": "GET",
      "status": 200,
-     "ts": 1796932150.212,
-     "body_file": "bodies/da68a5b3a311419447603390ef1fdb5ddd4b3aa52d54525a20d3c4e6b33113ca",
+     "ts": 1796970167.546,
+     "body_file": "bodies/ace4773ccab033fece71728bec094750722b1ce80928feff29c58292e6be475a",
      "content_type": "text/html; charset=utf-8",
      "resource_type": "xhr",
-     "phase": "pc-main"
+     "phase": "h5-main"
     },
     {
      "sample_kind": "response",
-     "evidence_dir": "member13-verify-20261211",
+     "evidence_dir": "real-member-2001-h5-readonly-20261211-142114",
      "method": "GET",
      "status": 200,
-     "ts": 1796932145.119,
-     "body_file": "bodies/c0fa35245bb3b702c029cb1b06965e210ff9ccfba0ccda25ca6f7211acabc747",
+     "ts": 1796970166.541,
+     "body_file": "bodies/a4099008a1c2eda460b9815d36d403b13d5ed1f104bdaf750790c7f5e9fc8325",
      "content_type": "text/html; charset=utf-8",
      "resource_type": "xhr",
-     "phase": "pc-main"
+     "phase": "h5-main"
     },
     {
      "sample_kind": "response",
-     "evidence_dir": "member14-custom-init-20261208",
+     "evidence_dir": "real-member-2001-h5-readonly-20261211-142114",
      "method": "GET",
      "status": 200,
-     "ts": 1796932109.708,
-     "body_file": "bodies/2814bce2e4790639a182745ce076781bc48bf885a26591fa26866fbb8e3912bd",
+     "ts": 1796970163.968,
+     "body_file": "bodies/8bd56af1be17d1a386c3eb9033bbe367d90186c265b76239dacf5d36f73bf275",
      "content_type": "text/html; charset=utf-8",
      "resource_type": "xhr",
-     "phase": "pc-main"
+     "phase": "h5-main"
     },
     {
      "sample_kind": "response",
-     "evidence_dir": "member14-custom-init-20261208",
+     "evidence_dir": "real-member-2001-h5-readonly-20261211-142114",
      "method": "GET",
      "status": 200,
-     "ts": 1796932104.549,
-     "body_file": "bodies/da1bd1df9eda491951b0b4bff57ab58d1d20252b3d7c789b2bda553f2147e7bd",
+     "ts": 1796970158.969,
+     "body_file": "bodies/d85431e58f0614f9f0560a7856e6343440122f5579430479bc7d6d6e52a0f372",
      "content_type": "text/html; charset=utf-8",
      "resource_type": "xhr",
-     "phase": "pc-main"
+     "phase": "h5-main"
     },
     {
      "sample_kind": "response",
-     "evidence_dir": "member13-custom-init-20261208",
+     "evidence_dir": "real-member-2001-h5-readonly-20261211-142114",
      "method": "GET",
      "status": 200,
-     "ts": 1796932047.718,
-     "body_file": "bodies/db0ea47a98685369b96b521c5cb16213060a3d5da0b8141d732753e4989dcfb2",
+     "ts": 1796970147.917,
+     "body_file": "bodies/4769b95d1a468dd9bfa02d898622202009c9bb95290a27e8beec4936c736cf4d",
      "content_type": "text/html; charset=utf-8",
      "resource_type": "xhr",
-     "phase": "pc-main"
+     "phase": "h5-main"
     },
     {
      "sample_kind": "response",
-     "evidence_dir": "member13-custom-init-20261208",
+     "evidence_dir": "real-member-2001-h5-readonly-20261211-142114",
      "method": "GET",
      "status": 200,
-     "ts": 1796932042.617,
-     "body_file": "bodies/ad22906afc4d238320cd91434a940d871c0be53de5ff1153d1c458b12bb4db8c",
+     "ts": 1796970142.896,
+     "body_file": "bodies/8429459712b3f0c3e34d30e20bd7bab29d4d5b38a5a4a550f828c012b8626fe2",
      "content_type": "text/html; charset=utf-8",
      "resource_type": "xhr",
-     "phase": "pc-main"
+     "phase": "h5-main"
     }
    ]
   },
   "/Company/RedirectToGame": {
-   "count": 218,
-   "response_count": 218,
+   "count": 227,
+   "response_count": 227,
    "write_tap_count": 0,
    "body_200_count": 0,
-   "has_replayable_200": false,
+   "has_body_200_candidate": false,
    "methods": [
     "GET"
    ],
@@ -2031,9 +2062,10 @@
    ],
    "in_contract": false,
    "in_api_list": true,
-   "evidence_dir_count": 115,
+   "evidence_dir_count": 120,
    "evidence_dirs": [
     "a4-period-parameters",
+    "admin-visual-real-h1-20261211",
     "agent-2001-stat-b10-b4",
     "agent-2202-oddsdrop-b4",
     "agent-2202-oddsreduce-b5",
@@ -2144,12 +2176,66 @@
     "member14-custom-init-20261208",
     "member14-returnwater-resume-20261211",
     "member14-verify-20261211",
+    "real-agent4-2001-readonly-20261211-051358",
+    "real-member-2001-h5-readonly-20261211",
+    "real-member-2001-h5-readonly-20261211-142114",
+    "real-member-2001-readonly-20261211",
     "real-member-dobet-2001-20261209",
     "real-member-dobet-2001-20261209-attempt1-wrong-frame",
     "real-member-waybet-2001-20261209",
     "real-member-waybet-2002-cross-period-20261209"
    ],
    "samples": [
+    {
+     "sample_kind": "response",
+     "evidence_dir": "admin-visual-real-h1-20261211",
+     "method": "GET",
+     "status": 302,
+     "ts": 1796981196.549,
+     "content_type": "text/html; charset=utf-8",
+     "resource_type": "document",
+     "phase": "admin-main"
+    },
+    {
+     "sample_kind": "response",
+     "evidence_dir": "real-member-2001-h5-readonly-20261211-142114",
+     "method": "GET",
+     "status": 302,
+     "ts": 1796970114.759,
+     "content_type": "text/html; charset=utf-8",
+     "resource_type": "document",
+     "phase": "h5-main"
+    },
+    {
+     "sample_kind": "response",
+     "evidence_dir": "real-member-2001-h5-readonly-20261211",
+     "method": "GET",
+     "status": 302,
+     "ts": 1796969918.555,
+     "content_type": "text/html; charset=utf-8",
+     "resource_type": "document",
+     "phase": "h5-main"
+    },
+    {
+     "sample_kind": "response",
+     "evidence_dir": "real-member-2001-readonly-20261211",
+     "method": "GET",
+     "status": 302,
+     "ts": 1796938720.833,
+     "content_type": "text/html; charset=utf-8",
+     "resource_type": "document",
+     "phase": "pc-main"
+    },
+    {
+     "sample_kind": "response",
+     "evidence_dir": "real-agent4-2001-readonly-20261211-051358",
+     "method": "GET",
+     "status": 302,
+     "ts": 1796937255.258,
+     "content_type": "text/html; charset=utf-8",
+     "resource_type": "document",
+     "phase": "pc-main"
+    },
     {
      "sample_kind": "response",
      "evidence_dir": "member14-verify-20261211",
@@ -2179,56 +2265,6 @@
      "content_type": "text/html; charset=utf-8",
      "resource_type": "document",
      "phase": "pc-main"
-    },
-    {
-     "sample_kind": "response",
-     "evidence_dir": "member13-custom-init-20261208",
-     "method": "GET",
-     "status": 302,
-     "ts": 1796932041.953,
-     "content_type": "text/html; charset=utf-8",
-     "resource_type": "document",
-     "phase": "pc-main"
-    },
-    {
-     "sample_kind": "response",
-     "evidence_dir": "member14-returnwater-resume-20261211",
-     "method": "GET",
-     "status": 302,
-     "ts": 1796931911.839,
-     "content_type": "text/html; charset=utf-8",
-     "resource_type": "document",
-     "phase": "pc-main"
-    },
-    {
-     "sample_kind": "response",
-     "evidence_dir": "member14-create-rw-20261211",
-     "method": "GET",
-     "status": 302,
-     "ts": 1796931814.487,
-     "content_type": "text/html; charset=utf-8",
-     "resource_type": "document",
-     "phase": "pc-main"
-    },
-    {
-     "sample_kind": "response",
-     "evidence_dir": "member13-returnwater-resume-20261211",
-     "method": "GET",
-     "status": 302,
-     "ts": 1796931681.952,
-     "content_type": "text/html; charset=utf-8",
-     "resource_type": "document",
-     "phase": "pc-main"
-    },
-    {
-     "sample_kind": "response",
-     "evidence_dir": "member13-create-rw-20261211",
-     "method": "GET",
-     "status": 302,
-     "ts": 1796931583.544,
-     "content_type": "text/html; charset=utf-8",
-     "resource_type": "document",
-     "phase": "pc-main"
     }
    ]
   },
@@ -2237,7 +2273,7 @@
    "response_count": 8,
    "write_tap_count": 0,
    "body_200_count": 8,
-   "has_replayable_200": true,
+   "has_body_200_candidate": true,
    "methods": [
     "GET"
    ],
@@ -2339,11 +2375,11 @@
    ]
   },
   "/FollowBet/GetFollowBetList": {
-   "count": 9,
-   "response_count": 9,
+   "count": 10,
+   "response_count": 10,
    "write_tap_count": 0,
-   "body_200_count": 9,
-   "has_replayable_200": true,
+   "body_200_count": 10,
+   "has_body_200_candidate": true,
    "methods": [
     "?",
     "GET"
@@ -2352,13 +2388,14 @@
     "200"
    ],
    "content_types": [
-    "?",
-    "text/html; charset=utf-8"
+    "text/html; charset=utf-8",
+    "?"
    ],
    "in_contract": false,
    "in_api_list": true,
-   "evidence_dir_count": 7,
+   "evidence_dir_count": 8,
    "evidence_dirs": [
+    "admin-visual-real-h1-20261211",
     "agent-pc-complete2",
     "agent-pc-full",
     "agent-profit-b6-20261210",
@@ -2368,6 +2405,17 @@
     "agent-reports-visual-20261210"
    ],
    "samples": [
+    {
+     "sample_kind": "response",
+     "evidence_dir": "admin-visual-real-h1-20261211",
+     "method": "GET",
+     "status": 200,
+     "ts": 1796981243.3,
+     "body_file": "bodies/af300c8866c47d8ddc0d5c68ff43e056ac1ff981fd6f4ff9ba70862bcc214342",
+     "content_type": "text/html; charset=utf-8",
+     "resource_type": "xhr",
+     "phase": "admin-main"
+    },
     {
      "sample_kind": "response",
      "evidence_dir": "agent-pc-complete2",
@@ -2428,22 +2476,15 @@
      "method": "?",
      "status": 200,
      "body_file": "bodies/af300c8866c47d8ddc0d5c68ff43e056ac1ff981fd6f4ff9ba70862bcc214342"
-    },
-    {
-     "sample_kind": "response",
-     "evidence_dir": "agent-reports-visual-20261210",
-     "method": "?",
-     "status": 200,
-     "body_file": "bodies/af300c8866c47d8ddc0d5c68ff43e056ac1ff981fd6f4ff9ba70862bcc214342"
     }
    ]
   },
   "/Games/GetHoldMoney": {
-   "count": 869,
-   "response_count": 869,
+   "count": 887,
+   "response_count": 887,
    "write_tap_count": 0,
-   "body_200_count": 830,
-   "has_replayable_200": true,
+   "body_200_count": 848,
+   "has_body_200_candidate": true,
    "methods": [
     "?",
     "GET"
@@ -2458,8 +2499,9 @@
    ],
    "in_contract": true,
    "in_api_list": true,
-   "evidence_dir_count": 96,
+   "evidence_dir_count": 98,
    "evidence_dirs": [
+    "admin-visual-real-h1-20261211",
     "agent-2001-stat-b10-b4",
     "agent-2202-oddsdrop-b4",
     "agent-2202-oddsreduce-b5",
@@ -2555,105 +2597,106 @@
     "member13-create-rw-20261211",
     "member13-returnwater-resume-20261211",
     "member14-create-rw-20261211",
-    "member14-returnwater-resume-20261211"
+    "member14-returnwater-resume-20261211",
+    "real-agent4-2001-readonly-20261211-051358"
    ],
    "samples": [
     {
      "sample_kind": "response",
-     "evidence_dir": "member14-returnwater-resume-20261211",
+     "evidence_dir": "admin-visual-real-h1-20261211",
      "method": "GET",
      "status": 200,
-     "ts": 1796931937.386,
-     "body_file": "bodies/9ec3341ca310030a0575963def4e9082943bdf90fa5019baedd3a4872e110e5c",
+     "ts": 1796981253.202,
+     "body_file": "bodies/d01dc0856c3f2d0e58313cc0c7a645fea95b61c36584dbd382cec00b1a873ab4",
      "content_type": "text/html; charset=utf-8",
      "resource_type": "xhr",
-     "phase": "pc-main"
+     "phase": "admin-main"
     },
     {
      "sample_kind": "response",
-     "evidence_dir": "member14-create-rw-20261211",
+     "evidence_dir": "admin-visual-real-h1-20261211",
      "method": "GET",
      "status": 200,
-     "ts": 1796931916.302,
-     "body_file": "bodies/56a58366d389a6ab32a8068a365ec0d206ec24eb2b14e299218601c44e44a806",
+     "ts": 1796981248.081,
+     "body_file": "bodies/c24c0bdb31855fc33ee90e3fc4f9fe121c816b56bbd1732843702c78110a3532",
      "content_type": "text/html; charset=utf-8",
      "resource_type": "xhr",
-     "phase": "pc-main"
+     "phase": "admin-main"
     },
     {
      "sample_kind": "response",
-     "evidence_dir": "member14-create-rw-20261211",
+     "evidence_dir": "admin-visual-real-h1-20261211",
      "method": "GET",
      "status": 200,
-     "ts": 1796931911.211,
-     "body_file": "bodies/9ec3341ca310030a0575963def4e9082943bdf90fa5019baedd3a4872e110e5c",
+     "ts": 1796981242.943,
+     "body_file": "bodies/b3a8e8a0ff8009a2d65d4fd00a1874ac3398a89dacee38c47d197566f0f9540e",
      "content_type": "text/html; charset=utf-8",
      "resource_type": "xhr",
-     "phase": "pc-main"
+     "phase": "admin-main"
     },
     {
      "sample_kind": "response",
-     "evidence_dir": "member13-returnwater-resume-20261211",
+     "evidence_dir": "admin-visual-real-h1-20261211",
      "method": "GET",
      "status": 200,
-     "ts": 1796931707.487,
-     "body_file": "bodies/9ec3341ca310030a0575963def4e9082943bdf90fa5019baedd3a4872e110e5c",
+     "ts": 1796981237.8,
+     "body_file": "bodies/b8e902da11c7975e9a74451eda64169a1a570d5d8f93146598f58cb56990ca51",
      "content_type": "text/html; charset=utf-8",
      "resource_type": "xhr",
-     "phase": "pc-main"
+     "phase": "admin-main"
     },
     {
      "sample_kind": "response",
-     "evidence_dir": "member13-create-rw-20261211",
+     "evidence_dir": "admin-visual-real-h1-20261211",
      "method": "GET",
      "status": 200,
-     "ts": 1796931685.166,
-     "body_file": "bodies/56a58366d389a6ab32a8068a365ec0d206ec24eb2b14e299218601c44e44a806",
+     "ts": 1796981232.648,
+     "body_file": "bodies/bfc66b3a81be50a19c78a12817ff75bdca3f01318ebd73566a544ba91880cc7e",
      "content_type": "text/html; charset=utf-8",
      "resource_type": "xhr",
-     "phase": "pc-main"
+     "phase": "admin-main"
     },
     {
      "sample_kind": "response",
-     "evidence_dir": "member13-create-rw-20261211",
+     "evidence_dir": "admin-visual-real-h1-20261211",
      "method": "GET",
      "status": 200,
-     "ts": 1796931680.072,
-     "body_file": "bodies/9ec3341ca310030a0575963def4e9082943bdf90fa5019baedd3a4872e110e5c",
+     "ts": 1796981227.36,
+     "body_file": "bodies/68d352f5fc205f32c61ee9a97e7b0b5f498da4b1963a31e23b2b4c25117002ad",
      "content_type": "text/html; charset=utf-8",
      "resource_type": "xhr",
-     "phase": "pc-main"
+     "phase": "admin-main"
     },
     {
      "sample_kind": "response",
-     "evidence_dir": "agent4-login-verify-20261211",
+     "evidence_dir": "admin-visual-real-h1-20261211",
      "method": "GET",
      "status": 200,
-     "ts": 1796931559.558,
-     "body_file": "bodies/9ec3341ca310030a0575963def4e9082943bdf90fa5019baedd3a4872e110e5c",
+     "ts": 1796981222.245,
+     "body_file": "bodies/2dd1b555c6419310dd98849ec2d1123d8761dcf576bd2720cd7f7c3cd269763d",
      "content_type": "text/html; charset=utf-8",
      "resource_type": "xhr",
-     "phase": "pc-main"
+     "phase": "admin-main"
     },
     {
      "sample_kind": "response",
-     "evidence_dir": "agent4-first-init-20261211",
+     "evidence_dir": "admin-visual-real-h1-20261211",
      "method": "GET",
      "status": 200,
-     "ts": 1796931528.298,
-     "body_file": "bodies/9ec3341ca310030a0575963def4e9082943bdf90fa5019baedd3a4872e110e5c",
+     "ts": 1796981217.114,
+     "body_file": "bodies/365bf5c0308eb9a6454cb67a58870d86159efeda05616a3ffd24f77516760f05",
      "content_type": "text/html; charset=utf-8",
      "resource_type": "xhr",
-     "phase": "pc-main"
+     "phase": "admin-main"
     }
    ]
   },
   "/Games/GetOddsChanged": {
-   "count": 478,
-   "response_count": 478,
+   "count": 489,
+   "response_count": 489,
    "write_tap_count": 0,
-   "body_200_count": 450,
-   "has_replayable_200": true,
+   "body_200_count": 461,
+   "has_body_200_candidate": true,
    "methods": [
     "?",
     "GET"
@@ -2668,8 +2711,9 @@
    ],
    "in_contract": false,
    "in_api_list": true,
-   "evidence_dir_count": 96,
+   "evidence_dir_count": 98,
    "evidence_dirs": [
+    "admin-visual-real-h1-20261211",
     "agent-2001-stat-b10-b4",
     "agent-2202-oddsdrop-b4",
     "agent-2202-oddsreduce-b5",
@@ -2765,9 +2809,32 @@
     "member13-create-rw-20261211",
     "member13-returnwater-resume-20261211",
     "member14-create-rw-20261211",
-    "member14-returnwater-resume-20261211"
+    "member14-returnwater-resume-20261211",
+    "real-agent4-2001-readonly-20261211-051358"
    ],
    "samples": [
+    {
+     "sample_kind": "response",
+     "evidence_dir": "admin-visual-real-h1-20261211",
+     "method": "GET",
+     "status": 200,
+     "ts": 1796981256.683,
+     "body_file": "bodies/4850329487521983cd25007583dcd321b82f6601830962e2428af3e5018f4ff4",
+     "content_type": "text/html; charset=utf-8",
+     "resource_type": "xhr",
+     "phase": "admin-main"
+    },
+    {
+     "sample_kind": "response",
+     "evidence_dir": "real-agent4-2001-readonly-20261211-051358",
+     "method": "GET",
+     "status": 200,
+     "ts": 1796937285.448,
+     "body_file": "bodies/4850329487521983cd25007583dcd321b82f6601830962e2428af3e5018f4ff4",
+     "content_type": "text/html; charset=utf-8",
+     "resource_type": "xhr",
+     "phase": "pc-main"
+    },
     {
      "sample_kind": "response",
      "evidence_dir": "member14-returnwater-resume-20261211",
@@ -2833,37 +2900,15 @@
      "content_type": "text/html; charset=utf-8",
      "resource_type": "xhr",
      "phase": "pc-main"
-    },
-    {
-     "sample_kind": "response",
-     "evidence_dir": "agent4-login-verify-20261211",
-     "method": "GET",
-     "status": 200,
-     "ts": 1796931554.489,
-     "body_file": "bodies/4850329487521983cd25007583dcd321b82f6601830962e2428af3e5018f4ff4",
-     "content_type": "text/html; charset=utf-8",
-     "resource_type": "xhr",
-     "phase": "pc-main"
-    },
-    {
-     "sample_kind": "response",
-     "evidence_dir": "agent4-first-init-20261211",
-     "method": "GET",
-     "status": 200,
-     "ts": 1796931522.984,
-     "body_file": "bodies/4850329487521983cd25007583dcd321b82f6601830962e2428af3e5018f4ff4",
-     "content_type": "text/html; charset=utf-8",
-     "resource_type": "xhr",
-     "phase": "pc-main"
     }
    ]
   },
   "/H5/App/Index": {
-   "count": 69,
-   "response_count": 69,
+   "count": 83,
+   "response_count": 83,
    "write_tap_count": 0,
-   "body_200_count": 38,
-   "has_replayable_200": true,
+   "body_200_count": 48,
+   "has_body_200_candidate": true,
    "methods": [
     "GET"
    ],
@@ -2876,16 +2921,84 @@
    ],
    "in_contract": false,
    "in_api_list": false,
-   "evidence_dir_count": 6,
+   "evidence_dir_count": 8,
    "evidence_dirs": [
     "h5-login-init-e1-20261209",
     "h5-visual-real-e5-20261209",
     "h5-visual-real-e5-20261209-run1-partial",
     "h5-visual-real-e5-rule2301-probe",
     "member-h5",
-    "member-h5-deep"
+    "member-h5-deep",
+    "real-member-2001-h5-readonly-20261211",
+    "real-member-2001-h5-readonly-20261211-142114"
    ],
    "samples": [
+    {
+     "sample_kind": "response",
+     "evidence_dir": "real-member-2001-h5-readonly-20261211-142114",
+     "method": "GET",
+     "status": 200,
+     "ts": 1796970180.713,
+     "body_file": "bodies/e92fefe13b5528064c48136e472e147db43e02d83f6c965165ab0c7bf5619454",
+     "content_type": "text/html; charset=utf-8",
+     "resource_type": "document",
+     "phase": "h5-main"
+    },
+    {
+     "sample_kind": "response",
+     "evidence_dir": "real-member-2001-h5-readonly-20261211-142114",
+     "method": "GET",
+     "status": 200,
+     "ts": 1796970112.273,
+     "body_file": "bodies/d7561a6d6bfad58d18156e8b7c2e2eb379ad23d6f149bf38cc7623c1e84fe3d2",
+     "content_type": "text/html; charset=utf-8",
+     "resource_type": "document",
+     "phase": "h5-main"
+    },
+    {
+     "sample_kind": "response",
+     "evidence_dir": "real-member-2001-h5-readonly-20261211-142114",
+     "method": "GET",
+     "status": 200,
+     "ts": 1796970098.916,
+     "body_file": "bodies/f24b91a56097758ef5844f6815f0160b1311d2d74b1aa9ef5bdb41abda859f8e",
+     "content_type": "text/html; charset=utf-8",
+     "resource_type": "document",
+     "phase": "h5-main"
+    },
+    {
+     "sample_kind": "response",
+     "evidence_dir": "real-member-2001-h5-readonly-20261211",
+     "method": "GET",
+     "status": 200,
+     "ts": 1796969918.64,
+     "body_file": "bodies/77c050d6a95b05e6b7f5eba68ffa4ed21ab8912b9c3fb8e4f82a7bcbfdb950a0",
+     "content_type": "text/html; charset=utf-8",
+     "resource_type": "document",
+     "phase": "h5-main"
+    },
+    {
+     "sample_kind": "response",
+     "evidence_dir": "real-member-2001-h5-readonly-20261211",
+     "method": "GET",
+     "status": 200,
+     "ts": 1796969916.071,
+     "body_file": "bodies/eacddbd983d9cde1be5aea4a31cbf4d5f0d3ff9f90eaac8ad24ab21503f32b90",
+     "content_type": "text/html; charset=utf-8",
+     "resource_type": "document",
+     "phase": "h5-main"
+    },
+    {
+     "sample_kind": "response",
+     "evidence_dir": "real-member-2001-h5-readonly-20261211",
+     "method": "GET",
+     "status": 200,
+     "ts": 1796969902.757,
+     "body_file": "bodies/17db81a84567c3fee4806752059b3b39c2e3a2cfe029df3f370653254e40e41a",
+     "content_type": "text/html; charset=utf-8",
+     "resource_type": "document",
+     "phase": "h5-main"
+    },
     {
      "sample_kind": "response",
      "evidence_dir": "h5-visual-real-e5-rule2301-probe",
@@ -2907,81 +3020,15 @@
      "content_type": "text/html; charset=utf-8",
      "resource_type": "document",
      "phase": "h5-main"
-    },
-    {
-     "sample_kind": "response",
-     "evidence_dir": "h5-visual-real-e5-rule2301-probe",
-     "method": "GET",
-     "status": 200,
-     "ts": 1796795979.515,
-     "body_file": "bodies/9eca1ea7a5917d0e531ecb5b6f4e8a8edcc2ddc8a4f9153df1decee01e88111b",
-     "content_type": "text/html; charset=utf-8",
-     "resource_type": "document",
-     "phase": "h5-main"
-    },
-    {
-     "sample_kind": "response",
-     "evidence_dir": "h5-visual-real-e5-20261209",
-     "method": "GET",
-     "status": 200,
-     "ts": 1796791327.208,
-     "body_file": "bodies/08c325a7a7c13f64015f54f929c7d77988f247c3db55c922584385ccb8f9e06d",
-     "content_type": "text/html; charset=utf-8",
-     "resource_type": "document",
-     "phase": "h5-main"
-    },
-    {
-     "sample_kind": "response",
-     "evidence_dir": "h5-visual-real-e5-20261209",
-     "method": "GET",
-     "status": 200,
-     "ts": 1796791293.988,
-     "body_file": "bodies/1885920061ccca16c9c1bd8df213b3bc6f535c2bbc1909be36a1aba9e6b0e499",
-     "content_type": "text/html; charset=utf-8",
-     "resource_type": "document",
-     "phase": "h5-main"
-    },
-    {
-     "sample_kind": "response",
-     "evidence_dir": "h5-visual-real-e5-20261209",
-     "method": "GET",
-     "status": 200,
-     "ts": 1796791259.144,
-     "body_file": "bodies/9c8a42139aeade270f853ebfb107ff66327231aa260f5567cbc228e848a86531",
-     "content_type": "text/html; charset=utf-8",
-     "resource_type": "document",
-     "phase": "h5-main"
-    },
-    {
-     "sample_kind": "response",
-     "evidence_dir": "h5-visual-real-e5-20261209",
-     "method": "GET",
-     "status": 200,
-     "ts": 1796791224.532,
-     "body_file": "bodies/c09dee997e92adb03e211a0d0328e2318e6ff99ed6c63859a0b76b3c32a743dc",
-     "content_type": "text/html; charset=utf-8",
-     "resource_type": "document",
-     "phase": "h5-main"
-    },
-    {
-     "sample_kind": "response",
-     "evidence_dir": "h5-visual-real-e5-20261209",
-     "method": "GET",
-     "status": 200,
-     "ts": 1796791189.648,
-     "body_file": "bodies/5fb4ba152ebf7997bc629662cfce4af25f16e019b61c60d51231e809252a4ac9",
-     "content_type": "text/html; charset=utf-8",
-     "resource_type": "document",
-     "phase": "h5-main"
     }
    ]
   },
   "/H5/Member/DoLogin": {
-   "count": 6,
-   "response_count": 6,
+   "count": 8,
+   "response_count": 8,
    "write_tap_count": 0,
    "body_200_count": 0,
-   "has_replayable_200": false,
+   "has_body_200_candidate": false,
    "methods": [
     "POST"
    ],
@@ -2993,16 +3040,38 @@
    ],
    "in_contract": false,
    "in_api_list": false,
-   "evidence_dir_count": 6,
+   "evidence_dir_count": 8,
    "evidence_dirs": [
     "h5-login-init-e1-20261209",
     "h5-visual-real-e5-20261209",
     "h5-visual-real-e5-20261209-run1-partial",
     "h5-visual-real-e5-rule2301-probe",
     "member-h5",
-    "member-h5-deep"
+    "member-h5-deep",
+    "real-member-2001-h5-readonly-20261211",
+    "real-member-2001-h5-readonly-20261211-142114"
    ],
    "samples": [
+    {
+     "sample_kind": "response",
+     "evidence_dir": "real-member-2001-h5-readonly-20261211-142114",
+     "method": "POST",
+     "status": 200,
+     "ts": 1796970088.815,
+     "content_type": "text/html; charset=utf-8",
+     "resource_type": "xhr",
+     "phase": "h5-main"
+    },
+    {
+     "sample_kind": "response",
+     "evidence_dir": "real-member-2001-h5-readonly-20261211",
+     "method": "POST",
+     "status": 200,
+     "ts": 1796969892.656,
+     "content_type": "text/html; charset=utf-8",
+     "resource_type": "xhr",
+     "phase": "h5-main"
+    },
     {
      "sample_kind": "response",
      "evidence_dir": "h5-visual-real-e5-rule2301-probe",
@@ -3066,11 +3135,11 @@
    ]
   },
   "/H5/Member/GetAgreement": {
-   "count": 6,
-   "response_count": 6,
+   "count": 8,
+   "response_count": 8,
    "write_tap_count": 0,
-   "body_200_count": 6,
-   "has_replayable_200": true,
+   "body_200_count": 8,
+   "has_body_200_candidate": true,
    "methods": [
     "GET"
    ],
@@ -3082,16 +3151,40 @@
    ],
    "in_contract": false,
    "in_api_list": false,
-   "evidence_dir_count": 6,
+   "evidence_dir_count": 8,
    "evidence_dirs": [
     "h5-login-init-e1-20261209",
     "h5-visual-real-e5-20261209",
     "h5-visual-real-e5-20261209-run1-partial",
     "h5-visual-real-e5-rule2301-probe",
     "member-h5",
-    "member-h5-deep"
+    "member-h5-deep",
+    "real-member-2001-h5-readonly-20261211",
+    "real-member-2001-h5-readonly-20261211-142114"
    ],
    "samples": [
+    {
+     "sample_kind": "response",
+     "evidence_dir": "real-member-2001-h5-readonly-20261211-142114",
+     "method": "GET",
+     "status": 200,
+     "ts": 1796970088.82,
+     "body_file": "bodies/c25384106107a2f6773cadc624b3f40db421d4c3124880162f3d2f1d958c3025",
+     "content_type": "text/html; charset=utf-8",
+     "resource_type": "document",
+     "phase": "h5-main"
+    },
+    {
+     "sample_kind": "response",
+     "evidence_dir": "real-member-2001-h5-readonly-20261211",
+     "method": "GET",
+     "status": 200,
+     "ts": 1796969892.662,
+     "body_file": "bodies/8cbf9775d9ad83e7442c6731de6c02784b572df00d86580fe54c573d5f0a17ab",
+     "content_type": "text/html; charset=utf-8",
+     "resource_type": "document",
+     "phase": "h5-main"
+    },
     {
      "sample_kind": "response",
      "evidence_dir": "h5-visual-real-e5-rule2301-probe",
@@ -3161,11 +3254,11 @@
    ]
   },
   "/H5/Member/GetLoginNonce": {
-   "count": 6,
-   "response_count": 6,
+   "count": 8,
+   "response_count": 8,
    "write_tap_count": 0,
-   "body_200_count": 6,
-   "has_replayable_200": true,
+   "body_200_count": 8,
+   "has_body_200_candidate": true,
    "methods": [
     "GET"
    ],
@@ -3177,16 +3270,40 @@
    ],
    "in_contract": false,
    "in_api_list": false,
-   "evidence_dir_count": 6,
+   "evidence_dir_count": 8,
    "evidence_dirs": [
     "h5-login-init-e1-20261209",
     "h5-visual-real-e5-20261209",
     "h5-visual-real-e5-20261209-run1-partial",
     "h5-visual-real-e5-rule2301-probe",
     "member-h5",
-    "member-h5-deep"
+    "member-h5-deep",
+    "real-member-2001-h5-readonly-20261211",
+    "real-member-2001-h5-readonly-20261211-142114"
    ],
    "samples": [
+    {
+     "sample_kind": "response",
+     "evidence_dir": "real-member-2001-h5-readonly-20261211-142114",
+     "method": "GET",
+     "status": 200,
+     "ts": 1796970088.464,
+     "body_file": "bodies/48ad0c5f6befbe686f3b0f2c18347a754a0e25395e638c8a6d1d98b329af39af",
+     "content_type": "text/html; charset=utf-8",
+     "resource_type": "xhr",
+     "phase": "h5-main"
+    },
+    {
+     "sample_kind": "response",
+     "evidence_dir": "real-member-2001-h5-readonly-20261211",
+     "method": "GET",
+     "status": 200,
+     "ts": 1796969892.194,
+     "body_file": "bodies/48ad0c5f6befbe686f3b0f2c18347a754a0e25395e638c8a6d1d98b329af39af",
+     "content_type": "text/html; charset=utf-8",
+     "resource_type": "xhr",
+     "phase": "h5-main"
+    },
     {
      "sample_kind": "response",
      "evidence_dir": "h5-visual-real-e5-rule2301-probe",
@@ -3256,11 +3373,11 @@
    ]
   },
   "/H5/Member/Login": {
-   "count": 12,
-   "response_count": 12,
+   "count": 16,
+   "response_count": 16,
    "write_tap_count": 0,
-   "body_200_count": 6,
-   "has_replayable_200": true,
+   "body_200_count": 8,
+   "has_body_200_candidate": true,
    "methods": [
     "GET"
    ],
@@ -3273,16 +3390,40 @@
    ],
    "in_contract": false,
    "in_api_list": false,
-   "evidence_dir_count": 6,
+   "evidence_dir_count": 8,
    "evidence_dirs": [
     "h5-login-init-e1-20261209",
     "h5-visual-real-e5-20261209",
     "h5-visual-real-e5-20261209-run1-partial",
     "h5-visual-real-e5-rule2301-probe",
     "member-h5",
-    "member-h5-deep"
+    "member-h5-deep",
+    "real-member-2001-h5-readonly-20261211",
+    "real-member-2001-h5-readonly-20261211-142114"
    ],
    "samples": [
+    {
+     "sample_kind": "response",
+     "evidence_dir": "real-member-2001-h5-readonly-20261211-142114",
+     "method": "GET",
+     "status": 200,
+     "ts": 1796970084.058,
+     "body_file": "bodies/a82b6c80cdc78248385ed9611c47be5f977ccfd1171204f30d51165225c48634",
+     "content_type": "text/html; charset=utf-8",
+     "resource_type": "document",
+     "phase": "h5-main"
+    },
+    {
+     "sample_kind": "response",
+     "evidence_dir": "real-member-2001-h5-readonly-20261211",
+     "method": "GET",
+     "status": 200,
+     "ts": 1796969887.766,
+     "body_file": "bodies/47ee02f10881bad0c3ed0bf3bdc7a225d724439f3bbb96b9144ba3ca0414186a",
+     "content_type": "text/html; charset=utf-8",
+     "resource_type": "document",
+     "phase": "h5-main"
+    },
     {
      "sample_kind": "response",
      "evidence_dir": "h5-visual-real-e5-rule2301-probe",
@@ -3348,35 +3489,15 @@
      "content_type": "text/html; charset=utf-8",
      "resource_type": "document",
      "phase": "h5-main"
-    },
-    {
-     "sample_kind": "response",
-     "evidence_dir": "h5-visual-real-e5-rule2301-probe",
-     "method": "GET",
-     "status": 302,
-     "ts": 1796795964.415,
-     "content_type": "text/html; charset=utf-8",
-     "resource_type": "document",
-     "phase": "h5-main"
-    },
-    {
-     "sample_kind": "response",
-     "evidence_dir": "h5-visual-real-e5-20261209",
-     "method": "GET",
-     "status": 302,
-     "ts": 1796791033.461,
-     "content_type": "text/html; charset=utf-8",
-     "resource_type": "document",
-     "phase": "h5-main"
     }
    ]
   },
   "/Member/AcceptAgreement": {
-   "count": 26,
-   "response_count": 26,
+   "count": 29,
+   "response_count": 29,
    "write_tap_count": 0,
-   "body_200_count": 24,
-   "has_replayable_200": true,
+   "body_200_count": 27,
+   "has_body_200_candidate": true,
    "methods": [
     "GET"
    ],
@@ -3388,7 +3509,7 @@
    ],
    "in_contract": true,
    "in_api_list": true,
-   "evidence_dir_count": 25,
+   "evidence_dir_count": 28,
    "evidence_dirs": [
     "a4-period-parameters",
     "h5-login-init-e1-20261209",
@@ -3411,12 +3532,48 @@
     "member13-verify-20261211",
     "member14-custom-init-20261208",
     "member14-verify-20261211",
+    "real-member-2001-h5-readonly-20261211",
+    "real-member-2001-h5-readonly-20261211-142114",
+    "real-member-2001-readonly-20261211",
     "real-member-dobet-2001-20261209",
     "real-member-dobet-2001-20261209-attempt1-wrong-frame",
     "real-member-waybet-2001-20261209",
     "real-member-waybet-2002-cross-period-20261209"
    ],
    "samples": [
+    {
+     "sample_kind": "response",
+     "evidence_dir": "real-member-2001-h5-readonly-20261211-142114",
+     "method": "GET",
+     "status": 200,
+     "ts": 1796970097.064,
+     "body_file": "bodies/49601eeef85a7c436e6411985adc2604e246bf0176f65c318fa8e08062952837",
+     "content_type": "text/html; charset=utf-8",
+     "resource_type": "fetch",
+     "phase": "h5-main"
+    },
+    {
+     "sample_kind": "response",
+     "evidence_dir": "real-member-2001-h5-readonly-20261211",
+     "method": "GET",
+     "status": 200,
+     "ts": 1796969900.912,
+     "body_file": "bodies/49601eeef85a7c436e6411985adc2604e246bf0176f65c318fa8e08062952837",
+     "content_type": "text/html; charset=utf-8",
+     "resource_type": "fetch",
+     "phase": "h5-main"
+    },
+    {
+     "sample_kind": "response",
+     "evidence_dir": "real-member-2001-readonly-20261211",
+     "method": "GET",
+     "status": 200,
+     "ts": 1796938718.754,
+     "body_file": "bodies/49601eeef85a7c436e6411985adc2604e246bf0176f65c318fa8e08062952837",
+     "content_type": "text/html; charset=utf-8",
+     "resource_type": "fetch",
+     "phase": "pc-main"
+    },
     {
      "sample_kind": "response",
      "evidence_dir": "member14-verify-20261211",
@@ -3471,39 +3628,6 @@
      "content_type": "text/html; charset=utf-8",
      "resource_type": "fetch",
      "phase": "pc-main"
-    },
-    {
-     "sample_kind": "response",
-     "evidence_dir": "line-member-odds-20261210-205255",
-     "method": "GET",
-     "status": 200,
-     "ts": 1796907197.622,
-     "body_file": "bodies/49601eeef85a7c436e6411985adc2604e246bf0176f65c318fa8e08062952837",
-     "content_type": "text/html; charset=utf-8",
-     "resource_type": "fetch",
-     "phase": "pc-main"
-    },
-    {
-     "sample_kind": "response",
-     "evidence_dir": "line-member-bet-20261210-203641",
-     "method": "GET",
-     "status": 200,
-     "ts": 1796906224.385,
-     "body_file": "bodies/49601eeef85a7c436e6411985adc2604e246bf0176f65c318fa8e08062952837",
-     "content_type": "text/html; charset=utf-8",
-     "resource_type": "fetch",
-     "phase": "pc-main"
-    },
-    {
-     "sample_kind": "response",
-     "evidence_dir": "line-member-odds-20261210-185547",
-     "method": "GET",
-     "status": 200,
-     "ts": 1796900170.583,
-     "body_file": "bodies/49601eeef85a7c436e6411985adc2604e246bf0176f65c318fa8e08062952837",
-     "content_type": "text/html; charset=utf-8",
-     "resource_type": "fetch",
-     "phase": "pc-main"
     }
    ]
   },
@@ -3512,7 +3636,7 @@
    "response_count": 6,
    "write_tap_count": 0,
    "body_200_count": 6,
-   "has_replayable_200": true,
+   "has_body_200_candidate": true,
    "methods": [
     "GET"
    ],
@@ -3607,7 +3731,7 @@
    "response_count": 10,
    "write_tap_count": 0,
    "body_200_count": 10,
-   "has_replayable_200": true,
+   "has_body_200_candidate": true,
    "methods": [
     "GET"
    ],
@@ -3728,7 +3852,7 @@
    "response_count": 16,
    "write_tap_count": 14,
    "body_200_count": 16,
-   "has_replayable_200": true,
+   "has_body_200_candidate": true,
    "methods": [
     "POST"
    ],
@@ -3847,7 +3971,7 @@
    "response_count": 2,
    "write_tap_count": 0,
    "body_200_count": 0,
-   "has_replayable_200": false,
+   "has_body_200_candidate": false,
    "methods": [
     "POST"
    ],
@@ -3894,7 +4018,7 @@
    "response_count": 2,
    "write_tap_count": 0,
    "body_200_count": 2,
-   "has_replayable_200": true,
+   "has_body_200_candidate": true,
    "methods": [
     "POST"
    ],
@@ -3936,11 +4060,11 @@
    ]
   },
   "/Member/DoLogin": {
-   "count": 152,
-   "response_count": 152,
+   "count": 155,
+   "response_count": 155,
    "write_tap_count": 0,
    "body_200_count": 9,
-   "has_replayable_200": true,
+   "has_body_200_candidate": true,
    "methods": [
     "GET"
    ],
@@ -3953,9 +4077,10 @@
    ],
    "in_contract": true,
    "in_api_list": true,
-   "evidence_dir_count": 134,
+   "evidence_dir_count": 137,
    "evidence_dirs": [
     "a4-period-parameters",
+    "admin-visual-real-h1-20261211",
     "agent-2001-stat-b10-b4",
     "agent-2202-oddsdrop-b4",
     "agent-2202-oddsreduce-b5",
@@ -4085,6 +4210,8 @@
     "member14-custom-init-20261208",
     "member14-returnwater-resume-20261211",
     "member14-verify-20261211",
+    "real-agent4-2001-readonly-20261211-051358",
+    "real-member-2001-readonly-20261211",
     "real-member-dobet-2001-20261209",
     "real-member-dobet-2001-20261209-attempt1-wrong-frame",
     "real-member-waybet-2001-20261209",
@@ -4186,7 +4313,7 @@
    "response_count": 1,
    "write_tap_count": 0,
    "body_200_count": 1,
-   "has_replayable_200": true,
+   "has_body_200_candidate": true,
    "methods": [
     "POST"
    ],
@@ -4217,11 +4344,11 @@
    ]
   },
   "/Member/GetAgreement": {
-   "count": 24,
-   "response_count": 24,
+   "count": 25,
+   "response_count": 25,
    "write_tap_count": 0,
-   "body_200_count": 21,
-   "has_replayable_200": true,
+   "body_200_count": 22,
+   "has_body_200_candidate": true,
    "methods": [
     "GET"
    ],
@@ -4234,7 +4361,7 @@
    ],
    "in_contract": true,
    "in_api_list": true,
-   "evidence_dir_count": 20,
+   "evidence_dir_count": 21,
    "evidence_dirs": [
     "a4-period-parameters",
     "line-member-bet-20261210-203641",
@@ -4252,12 +4379,24 @@
     "member13-verify-20261211",
     "member14-custom-init-20261208",
     "member14-verify-20261211",
+    "real-member-2001-readonly-20261211",
     "real-member-dobet-2001-20261209",
     "real-member-dobet-2001-20261209-attempt1-wrong-frame",
     "real-member-waybet-2001-20261209",
     "real-member-waybet-2002-cross-period-20261209"
    ],
    "samples": [
+    {
+     "sample_kind": "response",
+     "evidence_dir": "real-member-2001-readonly-20261211",
+     "method": "GET",
+     "status": 200,
+     "ts": 1796938710.599,
+     "body_file": "bodies/54e406bcf2e17c1a842eb7b156de82583d429913085dc8d573dff3c7fe9afb7f",
+     "content_type": "text/html; charset=utf-8",
+     "resource_type": "document",
+     "phase": "pc-main"
+    },
     {
      "sample_kind": "response",
      "evidence_dir": "member14-verify-20261211",
@@ -4334,26 +4473,15 @@
      "content_type": "text/html; charset=utf-8",
      "resource_type": "document",
      "phase": "pc-main"
-    },
-    {
-     "sample_kind": "response",
-     "evidence_dir": "member11-first-init-20261209",
-     "method": "GET",
-     "status": 200,
-     "ts": 1796922266.529,
-     "body_file": "bodies/1d8abb2c845a218bbef2b38326a6fb9e6f3d6c85d665cb1aac023cc4a44b22bd",
-     "content_type": "text/html; charset=utf-8",
-     "resource_type": "document",
-     "phase": "pc-main"
     }
    ]
   },
   "/Member/GetBetDateDetail": {
-   "count": 86,
-   "response_count": 86,
+   "count": 90,
+   "response_count": 90,
    "write_tap_count": 0,
-   "body_200_count": 84,
-   "has_replayable_200": true,
+   "body_200_count": 88,
+   "has_body_200_candidate": true,
    "methods": [
     "GET"
    ],
@@ -4366,15 +4494,51 @@
    ],
    "in_contract": true,
    "in_api_list": true,
-   "evidence_dir_count": 5,
+   "evidence_dir_count": 8,
    "evidence_dirs": [
     "h5-visual-real-e5-20261209",
     "h5-visual-real-e5-20261209-run1-partial",
     "h5-visual-real-e5-rule2301-probe",
     "member-h5-deep",
-    "member-pc"
+    "member-pc",
+    "real-member-2001-h5-readonly-20261211",
+    "real-member-2001-h5-readonly-20261211-142114",
+    "real-member-2001-readonly-20261211"
    ],
    "samples": [
+    {
+     "sample_kind": "response",
+     "evidence_dir": "real-member-2001-h5-readonly-20261211-142114",
+     "method": "GET",
+     "status": 200,
+     "ts": 1796970171.892,
+     "body_file": "bodies/18b602be2ea9453ea9d720d853ad30565dc2b4ea88353e46fe2517b40fa10818",
+     "content_type": "text/html; charset=utf-8",
+     "resource_type": "xhr",
+     "phase": "h5-main"
+    },
+    {
+     "sample_kind": "response",
+     "evidence_dir": "real-member-2001-h5-readonly-20261211",
+     "method": "GET",
+     "status": 200,
+     "ts": 1796969988.223,
+     "body_file": "bodies/18b602be2ea9453ea9d720d853ad30565dc2b4ea88353e46fe2517b40fa10818",
+     "content_type": "text/html; charset=utf-8",
+     "resource_type": "xhr",
+     "phase": "h5-main"
+    },
+    {
+     "sample_kind": "response",
+     "evidence_dir": "real-member-2001-readonly-20261211",
+     "method": "GET",
+     "status": 200,
+     "ts": 1796938737.17,
+     "body_file": "bodies/18b602be2ea9453ea9d720d853ad30565dc2b4ea88353e46fe2517b40fa10818",
+     "content_type": "text/html; charset=utf-8",
+     "resource_type": "xhr",
+     "phase": "pc-main"
+    },
     {
      "sample_kind": "response",
      "evidence_dir": "h5-visual-real-e5-rule2301-probe",
@@ -4429,48 +4593,15 @@
      "content_type": "text/html; charset=utf-8",
      "resource_type": "xhr",
      "phase": "h5-main"
-    },
-    {
-     "sample_kind": "response",
-     "evidence_dir": "member-h5-deep",
-     "method": "GET",
-     "status": 200,
-     "ts": 1796625400.401,
-     "body_file": "bodies/68dc91bcf241565a36a6b095b76031487318b8d3c0f1a24797224e025bb2f7eb",
-     "content_type": "text/html; charset=utf-8",
-     "resource_type": "xhr",
-     "phase": "h5-main"
-    },
-    {
-     "sample_kind": "response",
-     "evidence_dir": "member-pc",
-     "method": "GET",
-     "status": 200,
-     "ts": 1796624748.541,
-     "body_file": "bodies/e41812b72ea0c514e1d1f10df9f8deed5d50c53fbd98892467b6e911ba15c458",
-     "content_type": "text/html; charset=utf-8",
-     "resource_type": "xhr",
-     "phase": "pc-main"
-    },
-    {
-     "sample_kind": "response",
-     "evidence_dir": "member-pc",
-     "method": "GET",
-     "status": 200,
-     "ts": 1796624724.375,
-     "body_file": "bodies/68dc91bcf241565a36a6b095b76031487318b8d3c0f1a24797224e025bb2f7eb",
-     "content_type": "text/html; charset=utf-8",
-     "resource_type": "xhr",
-     "phase": "pc-main"
     }
    ]
   },
   "/Member/GetBetDateSummary": {
-   "count": 29,
-   "response_count": 29,
+   "count": 37,
+   "response_count": 37,
    "write_tap_count": 0,
-   "body_200_count": 28,
-   "has_replayable_200": true,
+   "body_200_count": 36,
+   "has_body_200_candidate": true,
    "methods": [
     "GET"
    ],
@@ -4483,14 +4614,50 @@
    ],
    "in_contract": true,
    "in_api_list": true,
-   "evidence_dir_count": 4,
+   "evidence_dir_count": 7,
    "evidence_dirs": [
     "h5-visual-real-e5-20261209",
     "h5-visual-real-e5-20261209-run1-partial",
     "h5-visual-real-e5-rule2301-probe",
-    "member-pc"
+    "member-pc",
+    "real-member-2001-h5-readonly-20261211",
+    "real-member-2001-h5-readonly-20261211-142114",
+    "real-member-2001-readonly-20261211"
    ],
    "samples": [
+    {
+     "sample_kind": "response",
+     "evidence_dir": "real-member-2001-h5-readonly-20261211-142114",
+     "method": "GET",
+     "status": 200,
+     "ts": 1796970173.671,
+     "body_file": "bodies/01bdecfeefdd9962b2cd4c0db5092acccb22dc04612e47445abf6012bc1b553b",
+     "content_type": "text/html; charset=utf-8",
+     "resource_type": "xhr",
+     "phase": "h5-main"
+    },
+    {
+     "sample_kind": "response",
+     "evidence_dir": "real-member-2001-h5-readonly-20261211",
+     "method": "GET",
+     "status": 200,
+     "ts": 1796969990.094,
+     "body_file": "bodies/01bdecfeefdd9962b2cd4c0db5092acccb22dc04612e47445abf6012bc1b553b",
+     "content_type": "text/html; charset=utf-8",
+     "resource_type": "xhr",
+     "phase": "h5-main"
+    },
+    {
+     "sample_kind": "response",
+     "evidence_dir": "real-member-2001-readonly-20261211",
+     "method": "GET",
+     "status": 200,
+     "ts": 1796938740.476,
+     "body_file": "bodies/623b034178ce3681c94bc76aa68979d24b8452e8100038800d14942c6f337ff8",
+     "content_type": "text/html; charset=utf-8",
+     "resource_type": "xhr",
+     "phase": "pc-main"
+    },
     {
      "sample_kind": "response",
      "evidence_dir": "h5-visual-real-e5-rule2301-probe",
@@ -4545,25 +4712,15 @@
      "content_type": "text/html; charset=utf-8",
      "resource_type": "xhr",
      "phase": "pc-main"
-    },
-    {
-     "sample_kind": "response",
-     "evidence_dir": "member-pc",
-     "method": "GET",
-     "status": 302,
-     "ts": 1796624747.307,
-     "content_type": "text/html; charset=utf-8",
-     "resource_type": "xhr",
-     "phase": "pc-main"
     }
    ]
   },
   "/Member/GetBetPeriodSummary": {
-   "count": 10,
-   "response_count": 10,
+   "count": 12,
+   "response_count": 12,
    "write_tap_count": 0,
-   "body_200_count": 9,
-   "has_replayable_200": true,
+   "body_200_count": 11,
+   "has_body_200_candidate": true,
    "methods": [
     "GET"
    ],
@@ -4576,11 +4733,23 @@
    ],
    "in_contract": true,
    "in_api_list": true,
-   "evidence_dir_count": 1,
+   "evidence_dir_count": 2,
    "evidence_dirs": [
-    "member-pc"
+    "member-pc",
+    "real-member-2001-readonly-20261211"
    ],
    "samples": [
+    {
+     "sample_kind": "response",
+     "evidence_dir": "real-member-2001-readonly-20261211",
+     "method": "GET",
+     "status": 200,
+     "ts": 1796938738.947,
+     "body_file": "bodies/59d07a698b1b142b70d5dda7be034d84a0f7de6a51abf6eca42759384a8b35fb",
+     "content_type": "text/html; charset=utf-8",
+     "resource_type": "xhr",
+     "phase": "pc-main"
+    },
     {
      "sample_kind": "response",
      "evidence_dir": "member-pc",
@@ -4620,7 +4789,7 @@
    "response_count": 6,
    "write_tap_count": 0,
    "body_200_count": 6,
-   "has_replayable_200": true,
+   "has_body_200_candidate": true,
    "methods": [
     "GET"
    ],
@@ -4715,7 +4884,7 @@
    "response_count": 1,
    "write_tap_count": 0,
    "body_200_count": 1,
-   "has_replayable_200": true,
+   "has_body_200_candidate": true,
    "methods": [
     "GET"
    ],
@@ -4746,11 +4915,11 @@
    ]
   },
   "/Member/GetLoginNonce": {
-   "count": 158,
-   "response_count": 158,
+   "count": 161,
+   "response_count": 161,
    "write_tap_count": 0,
-   "body_200_count": 140,
-   "has_replayable_200": true,
+   "body_200_count": 143,
+   "has_body_200_candidate": true,
    "methods": [
     "?",
     "GET"
@@ -4765,9 +4934,10 @@
    ],
    "in_contract": true,
    "in_api_list": true,
-   "evidence_dir_count": 140,
+   "evidence_dir_count": 143,
    "evidence_dirs": [
     "a4-period-parameters",
+    "admin-visual-real-h1-20261211",
     "agent-2001-stat-b10-b4",
     "agent-2202-oddsdrop-b4",
     "agent-2202-oddsreduce-b5",
@@ -4903,12 +5073,47 @@
     "member14-custom-init-20261208",
     "member14-returnwater-resume-20261211",
     "member14-verify-20261211",
+    "real-agent4-2001-readonly-20261211-051358",
+    "real-member-2001-readonly-20261211",
     "real-member-dobet-2001-20261209",
     "real-member-dobet-2001-20261209-attempt1-wrong-frame",
     "real-member-waybet-2001-20261209",
     "real-member-waybet-2002-cross-period-20261209"
    ],
    "samples": [
+    {
+     "sample_kind": "response",
+     "evidence_dir": "admin-visual-real-h1-20261211",
+     "method": "GET",
+     "status": 200,
+     "ts": 1796981195.485,
+     "body_file": "bodies/48ad0c5f6befbe686f3b0f2c18347a754a0e25395e638c8a6d1d98b329af39af",
+     "content_type": "text/html; charset=utf-8",
+     "resource_type": "xhr",
+     "phase": "admin-main"
+    },
+    {
+     "sample_kind": "response",
+     "evidence_dir": "real-member-2001-readonly-20261211",
+     "method": "GET",
+     "status": 200,
+     "ts": 1796938710.408,
+     "body_file": "bodies/48ad0c5f6befbe686f3b0f2c18347a754a0e25395e638c8a6d1d98b329af39af",
+     "content_type": "text/html; charset=utf-8",
+     "resource_type": "xhr",
+     "phase": "pc-main"
+    },
+    {
+     "sample_kind": "response",
+     "evidence_dir": "real-agent4-2001-readonly-20261211-051358",
+     "method": "GET",
+     "status": 200,
+     "ts": 1796937254.689,
+     "body_file": "bodies/48ad0c5f6befbe686f3b0f2c18347a754a0e25395e638c8a6d1d98b329af39af",
+     "content_type": "text/html; charset=utf-8",
+     "resource_type": "xhr",
+     "phase": "pc-main"
+    },
     {
      "sample_kind": "response",
      "evidence_dir": "member14-verify-20261211",
@@ -4963,39 +5168,6 @@
      "content_type": "text/html; charset=utf-8",
      "resource_type": "xhr",
      "phase": "pc-main"
-    },
-    {
-     "sample_kind": "response",
-     "evidence_dir": "member14-create-rw-20261211",
-     "method": "GET",
-     "status": 200,
-     "ts": 1796931813.992,
-     "body_file": "bodies/48ad0c5f6befbe686f3b0f2c18347a754a0e25395e638c8a6d1d98b329af39af",
-     "content_type": "text/html; charset=utf-8",
-     "resource_type": "xhr",
-     "phase": "pc-main"
-    },
-    {
-     "sample_kind": "response",
-     "evidence_dir": "member13-returnwater-resume-20261211",
-     "method": "GET",
-     "status": 200,
-     "ts": 1796931681.458,
-     "body_file": "bodies/48ad0c5f6befbe686f3b0f2c18347a754a0e25395e638c8a6d1d98b329af39af",
-     "content_type": "text/html; charset=utf-8",
-     "resource_type": "xhr",
-     "phase": "pc-main"
-    },
-    {
-     "sample_kind": "response",
-     "evidence_dir": "member13-create-rw-20261211",
-     "method": "GET",
-     "status": 200,
-     "ts": 1796931583.157,
-     "body_file": "bodies/48ad0c5f6befbe686f3b0f2c18347a754a0e25395e638c8a6d1d98b329af39af",
-     "content_type": "text/html; charset=utf-8",
-     "resource_type": "xhr",
-     "phase": "pc-main"
     }
    ]
   },
@@ -5004,7 +5176,7 @@
    "response_count": 8,
    "write_tap_count": 0,
    "body_200_count": 8,
-   "has_replayable_200": true,
+   "has_body_200_candidate": true,
    "methods": [
     "GET"
    ],
@@ -5115,11 +5287,11 @@
    ]
   },
   "/Member/GetLowerMemberCount": {
-   "count": 28,
-   "response_count": 28,
+   "count": 30,
+   "response_count": 30,
    "write_tap_count": 0,
-   "body_200_count": 28,
-   "has_replayable_200": true,
+   "body_200_count": 30,
+   "has_body_200_candidate": true,
    "methods": [
     "GET"
    ],
@@ -5131,7 +5303,7 @@
    ],
    "in_contract": true,
    "in_api_list": true,
-   "evidence_dir_count": 19,
+   "evidence_dir_count": 20,
    "evidence_dirs": [
     "agent-account-form-probe-20261208",
     "agent-create-test-20261208",
@@ -5151,9 +5323,21 @@
     "member11-delete-ui-20261209",
     "member12-create-rw-20261211",
     "member13-create-rw-20261211",
-    "member14-create-rw-20261211"
+    "member14-create-rw-20261211",
+    "real-agent4-2001-readonly-20261211-051358"
    ],
    "samples": [
+    {
+     "sample_kind": "response",
+     "evidence_dir": "real-agent4-2001-readonly-20261211-051358",
+     "method": "GET",
+     "status": 200,
+     "ts": 1796937269.562,
+     "body_file": "bodies/e00228df40b174e608470018d392daaa6247268b876a7c66d3fd42c734f010ee",
+     "content_type": "text/html; charset=utf-8",
+     "resource_type": "xhr",
+     "phase": "pc-main"
+    },
     {
      "sample_kind": "response",
      "evidence_dir": "member14-create-rw-20261211",
@@ -5230,17 +5414,6 @@
      "content_type": "text/html; charset=utf-8",
      "resource_type": "xhr",
      "phase": "pc-main"
-    },
-    {
-     "sample_kind": "response",
-     "evidence_dir": "agent2-disable-ops-20261208",
-     "method": "GET",
-     "status": 200,
-     "ts": 1796737396.209,
-     "body_file": "bodies/556006924548d79a945be7dd3e223a8abda297169b1ee31b3e25de56b298bf2a",
-     "content_type": "text/html; charset=utf-8",
-     "resource_type": "xhr",
-     "phase": "pc-main"
     }
    ]
   },
@@ -5249,7 +5422,7 @@
    "response_count": 14,
    "write_tap_count": 0,
    "body_200_count": 14,
-   "has_replayable_200": true,
+   "has_body_200_candidate": true,
    "methods": [
     "GET"
    ],
@@ -5359,11 +5532,11 @@
    ]
   },
   "/Member/GetMemberList": {
-   "count": 37,
-   "response_count": 37,
+   "count": 39,
+   "response_count": 39,
    "write_tap_count": 0,
-   "body_200_count": 34,
-   "has_replayable_200": true,
+   "body_200_count": 36,
+   "has_body_200_candidate": true,
    "methods": [
     "GET"
    ],
@@ -5377,7 +5550,7 @@
    ],
    "in_contract": true,
    "in_api_list": true,
-   "evidence_dir_count": 26,
+   "evidence_dir_count": 27,
    "evidence_dirs": [
     "agent-2300-normal-b6",
     "agent-2300-normal-batch-b3",
@@ -5404,9 +5577,32 @@
     "member11-delete-ui-20261209",
     "member12-create-rw-20261211",
     "member13-create-rw-20261211",
-    "member14-create-rw-20261211"
+    "member14-create-rw-20261211",
+    "real-agent4-2001-readonly-20261211-051358"
    ],
    "samples": [
+    {
+     "sample_kind": "response",
+     "evidence_dir": "real-agent4-2001-readonly-20261211-051358",
+     "method": "GET",
+     "status": 200,
+     "ts": 1796937269.496,
+     "body_file": "bodies/a626d80d56692ca0c13c95dbd9f2626ddbc8e5c9137271ac169cefbc1f081d9c",
+     "content_type": "text/html; charset=utf-8",
+     "resource_type": "xhr",
+     "phase": "pc-main"
+    },
+    {
+     "sample_kind": "response",
+     "evidence_dir": "real-agent4-2001-readonly-20261211-051358",
+     "method": "GET",
+     "status": 200,
+     "ts": 1796937265.833,
+     "body_file": "bodies/fbc3decf0673802e1f44de7ca6c040901bce374dcfb767975243868fd622a918",
+     "content_type": "text/html; charset=utf-8",
+     "resource_type": "xhr",
+     "phase": "pc-main"
+    },
     {
      "sample_kind": "response",
      "evidence_dir": "member14-create-rw-20261211",
@@ -5472,28 +5668,6 @@
      "content_type": "text/html; charset=utf-8",
      "resource_type": "fetch",
      "phase": "pc-main"
-    },
-    {
-     "sample_kind": "response",
-     "evidence_dir": "line-probe-20261210-184735",
-     "method": "GET",
-     "status": 200,
-     "ts": 1796899682.568,
-     "body_file": "bodies/60d3f6d5c6d63f8e15b37ee9040f0fa0f4e5d09b1272d5e48655495d9ccdc8fa",
-     "content_type": "text/html; charset=utf-8",
-     "resource_type": "fetch",
-     "phase": "pc-main"
-    },
-    {
-     "sample_kind": "response",
-     "evidence_dir": "member11-delete-ui-20261209",
-     "method": "GET",
-     "status": 200,
-     "ts": 1796748981.42,
-     "body_file": "bodies/439c7b19bbb3f3d919bfb12e51042464717a54ae87394c66996bdf504a97716e",
-     "content_type": "text/html; charset=utf-8",
-     "resource_type": "xhr",
-     "phase": "pc-main"
     }
    ]
   },
@@ -5502,7 +5676,7 @@
    "response_count": 23,
    "write_tap_count": 0,
    "body_200_count": 23,
-   "has_replayable_200": true,
+   "has_body_200_candidate": true,
    "methods": [
     "GET"
    ],
@@ -5632,7 +5806,7 @@
    "response_count": 9,
    "write_tap_count": 0,
    "body_200_count": 9,
-   "has_replayable_200": true,
+   "has_body_200_candidate": true,
    "methods": [
     "GET"
    ],
@@ -5739,7 +5913,7 @@
    "response_count": 33,
    "write_tap_count": 0,
    "body_200_count": 33,
-   "has_replayable_200": true,
+   "has_body_200_candidate": true,
    "methods": [
     "GET"
    ],
@@ -5873,7 +6047,7 @@
    "response_count": 11,
    "write_tap_count": 0,
    "body_200_count": 11,
-   "has_replayable_200": true,
+   "has_body_200_candidate": true,
    "methods": [
     "GET"
    ],
@@ -5993,7 +6167,7 @@
    "response_count": 10,
    "write_tap_count": 0,
    "body_200_count": 10,
-   "has_replayable_200": true,
+   "has_body_200_candidate": true,
    "methods": [
     "GET"
    ],
@@ -6100,7 +6274,7 @@
    "response_count": 1,
    "write_tap_count": 0,
    "body_200_count": 1,
-   "has_replayable_200": true,
+   "has_body_200_candidate": true,
    "methods": [
     "GET"
    ],
@@ -6130,12 +6304,47 @@
     }
    ]
   },
+  "/Member/GetSaveDrawLog": {
+   "count": 1,
+   "response_count": 1,
+   "write_tap_count": 0,
+   "body_200_count": 1,
+   "has_body_200_candidate": true,
+   "methods": [
+    "GET"
+   ],
+   "statuses": [
+    "200"
+   ],
+   "content_types": [
+    "text/html; charset=utf-8"
+   ],
+   "in_contract": true,
+   "in_api_list": true,
+   "evidence_dir_count": 1,
+   "evidence_dirs": [
+    "admin-visual-real-h1-20261211"
+   ],
+   "samples": [
+    {
+     "sample_kind": "response",
+     "evidence_dir": "admin-visual-real-h1-20261211",
+     "method": "GET",
+     "status": 200,
+     "ts": 1796981253.901,
+     "body_file": "bodies/1f01f7a26d7cf5569792481707675bb8bd9521396c1d91745827ad2161949d4a",
+     "content_type": "text/html; charset=utf-8",
+     "resource_type": "xhr",
+     "phase": "admin-main"
+    }
+   ]
+  },
   "/Member/LockMember": {
    "count": 4,
    "response_count": 4,
    "write_tap_count": 0,
    "body_200_count": 4,
-   "has_replayable_200": true,
+   "has_body_200_candidate": true,
    "methods": [
     "POST"
    ],
@@ -6200,11 +6409,11 @@
    ]
   },
   "/Member/Login": {
-   "count": 283,
-   "response_count": 283,
+   "count": 288,
+   "response_count": 288,
    "write_tap_count": 0,
-   "body_200_count": 146,
-   "has_replayable_200": true,
+   "body_200_count": 149,
+   "has_body_200_candidate": true,
    "methods": [
     "?",
     "GET"
@@ -6219,9 +6428,10 @@
    ],
    "in_contract": true,
    "in_api_list": true,
-   "evidence_dir_count": 140,
+   "evidence_dir_count": 143,
    "evidence_dirs": [
     "a4-period-parameters",
+    "admin-visual-real-h1-20261211",
     "agent-2001-stat-b10-b4",
     "agent-2202-oddsdrop-b4",
     "agent-2202-oddsreduce-b5",
@@ -6357,12 +6567,47 @@
     "member14-custom-init-20261208",
     "member14-returnwater-resume-20261211",
     "member14-verify-20261211",
+    "real-agent4-2001-readonly-20261211-051358",
+    "real-member-2001-readonly-20261211",
     "real-member-dobet-2001-20261209",
     "real-member-dobet-2001-20261209-attempt1-wrong-frame",
     "real-member-waybet-2001-20261209",
     "real-member-waybet-2002-cross-period-20261209"
    ],
    "samples": [
+    {
+     "sample_kind": "response",
+     "evidence_dir": "admin-visual-real-h1-20261211",
+     "method": "GET",
+     "status": 200,
+     "ts": 1796981190.004,
+     "body_file": "bodies/d9c2d02f1e69042dc9870cf68b6464d7ad12f15dabb15248a9fe514611f36bb5",
+     "content_type": "text/html; charset=utf-8",
+     "resource_type": "document",
+     "phase": "admin-main"
+    },
+    {
+     "sample_kind": "response",
+     "evidence_dir": "real-member-2001-readonly-20261211",
+     "method": "GET",
+     "status": 200,
+     "ts": 1796938705.828,
+     "body_file": "bodies/d3b71f3b6ab6f1e328a7bdac0fafffecda21377e7dca75a15e19776b23212fa6",
+     "content_type": "text/html; charset=utf-8",
+     "resource_type": "document",
+     "phase": "pc-main"
+    },
+    {
+     "sample_kind": "response",
+     "evidence_dir": "real-agent4-2001-readonly-20261211-051358",
+     "method": "GET",
+     "status": 200,
+     "ts": 1796937250.299,
+     "body_file": "bodies/56c3f0947b96719eec4bd80e927eceeac62839e535f04910250c692d715bf728",
+     "content_type": "text/html; charset=utf-8",
+     "resource_type": "document",
+     "phase": "pc-main"
+    },
     {
      "sample_kind": "response",
      "evidence_dir": "member14-verify-20261211",
@@ -6417,48 +6662,15 @@
      "content_type": "text/html; charset=utf-8",
      "resource_type": "document",
      "phase": "pc-main"
-    },
-    {
-     "sample_kind": "response",
-     "evidence_dir": "member14-create-rw-20261211",
-     "method": "GET",
-     "status": 200,
-     "ts": 1796931809.703,
-     "body_file": "bodies/340753af1d3dca3a147872fa47a2679c8b69bed240089355c87bf904b955c308",
-     "content_type": "text/html; charset=utf-8",
-     "resource_type": "document",
-     "phase": "pc-main"
-    },
-    {
-     "sample_kind": "response",
-     "evidence_dir": "member13-returnwater-resume-20261211",
-     "method": "GET",
-     "status": 200,
-     "ts": 1796931677.162,
-     "body_file": "bodies/c67158d7c9232c5923fa5f4b7dfb49efb4bb813580074c833e17e928594515ea",
-     "content_type": "text/html; charset=utf-8",
-     "resource_type": "document",
-     "phase": "pc-main"
-    },
-    {
-     "sample_kind": "response",
-     "evidence_dir": "member13-create-rw-20261211",
-     "method": "GET",
-     "status": 200,
-     "ts": 1796931578.872,
-     "body_file": "bodies/68ac939e9b1945fbced849c16a840223ec7f4b8759301185ade73a8a10ae6976",
-     "content_type": "text/html; charset=utf-8",
-     "resource_type": "document",
-     "phase": "pc-main"
     }
    ]
   },
   "/Member/Logout": {
-   "count": 124,
-   "response_count": 124,
+   "count": 125,
+   "response_count": 125,
    "write_tap_count": 0,
-   "body_200_count": 97,
-   "has_replayable_200": true,
+   "body_200_count": 98,
+   "has_body_200_candidate": true,
    "methods": [
     "GET",
     "POST"
@@ -6474,9 +6686,10 @@
    ],
    "in_contract": true,
    "in_api_list": true,
-   "evidence_dir_count": 116,
+   "evidence_dir_count": 117,
    "evidence_dirs": [
     "a4-period-parameters",
+    "admin-visual-real-h1-20261211",
     "agent-2001-stat-b10-b4",
     "agent-2202-oddsdrop-b4",
     "agent-2202-oddsreduce-b5",
@@ -6596,6 +6809,17 @@
    "samples": [
     {
      "sample_kind": "response",
+     "evidence_dir": "admin-visual-real-h1-20261211",
+     "method": "POST",
+     "status": 200,
+     "ts": 1796981256.965,
+     "body_file": "bodies/cffddf9c369352694d927ddb9a3c270e01d740cac45ef1ffcfdd17d7ac80628d",
+     "content_type": "text/html; charset=utf-8",
+     "resource_type": "fetch",
+     "phase": "admin-main"
+    },
+    {
+     "sample_kind": "response",
      "evidence_dir": "member14-verify-20261211",
      "method": "POST",
      "status": 200,
@@ -6670,26 +6894,15 @@
      "content_type": "text/html; charset=utf-8",
      "resource_type": "fetch",
      "phase": "pc-main"
-    },
-    {
-     "sample_kind": "response",
-     "evidence_dir": "agent4-first-init-20261211",
-     "method": "POST",
-     "status": 200,
-     "ts": 1796931533.025,
-     "body_file": "bodies/51e8864eea16ead51e2a1259c48a00a1693659378c7e0f03e38bed4bda8e1d31",
-     "content_type": "text/html; charset=utf-8",
-     "resource_type": "fetch",
-     "phase": "pc-main"
     }
    ]
   },
   "/Member/MemberInfo": {
-   "count": 254,
-   "response_count": 254,
+   "count": 292,
+   "response_count": 292,
    "write_tap_count": 0,
-   "body_200_count": 253,
-   "has_replayable_200": true,
+   "body_200_count": 291,
+   "has_body_200_candidate": true,
    "methods": [
     "GET"
    ],
@@ -6702,7 +6915,7 @@
    ],
    "in_contract": true,
    "in_api_list": true,
-   "evidence_dir_count": 24,
+   "evidence_dir_count": 27,
    "evidence_dirs": [
     "a4-period-parameters",
     "h5-login-init-e1-20261209",
@@ -6724,12 +6937,48 @@
     "member13-verify-20261211",
     "member14-custom-init-20261208",
     "member14-verify-20261211",
+    "real-member-2001-h5-readonly-20261211",
+    "real-member-2001-h5-readonly-20261211-142114",
+    "real-member-2001-readonly-20261211",
     "real-member-dobet-2001-20261209",
     "real-member-dobet-2001-20261209-attempt1-wrong-frame",
     "real-member-waybet-2001-20261209",
     "real-member-waybet-2002-cross-period-20261209"
    ],
    "samples": [
+    {
+     "sample_kind": "response",
+     "evidence_dir": "real-member-2001-h5-readonly-20261211-142114",
+     "method": "GET",
+     "status": 200,
+     "ts": 1796970181.242,
+     "body_file": "bodies/8e3c79a69b75aafa285d22b4e950f1376f4492a7922b51a6809ea5b5b4b4fb25",
+     "content_type": "text/html; charset=utf-8",
+     "resource_type": "xhr",
+     "phase": "h5-main"
+    },
+    {
+     "sample_kind": "response",
+     "evidence_dir": "real-member-2001-h5-readonly-20261211",
+     "method": "GET",
+     "status": 200,
+     "ts": 1796969981.573,
+     "body_file": "bodies/8e3c79a69b75aafa285d22b4e950f1376f4492a7922b51a6809ea5b5b4b4fb25",
+     "content_type": "text/html; charset=utf-8",
+     "resource_type": "xhr",
+     "phase": "h5-main"
+    },
+    {
+     "sample_kind": "response",
+     "evidence_dir": "real-member-2001-readonly-20261211",
+     "method": "GET",
+     "status": 200,
+     "ts": 1796938726.918,
+     "body_file": "bodies/8e3c79a69b75aafa285d22b4e950f1376f4492a7922b51a6809ea5b5b4b4fb25",
+     "content_type": "text/html; charset=utf-8",
+     "resource_type": "xhr",
+     "phase": "pc-main"
+    },
     {
      "sample_kind": "response",
      "evidence_dir": "member14-verify-20261211",
@@ -6784,39 +7033,6 @@
      "content_type": "text/html; charset=utf-8",
      "resource_type": "xhr",
      "phase": "pc-main"
-    },
-    {
-     "sample_kind": "response",
-     "evidence_dir": "member12-custom-init-20261208",
-     "method": "GET",
-     "status": 200,
-     "ts": 1796922422.764,
-     "body_file": "bodies/a744abc0efb1725c7f2d8a5fc0e08a235e26d9d7653587e442ef8f565b63efc1",
-     "content_type": "text/html; charset=utf-8",
-     "resource_type": "xhr",
-     "phase": "pc-main"
-    },
-    {
-     "sample_kind": "response",
-     "evidence_dir": "line-member-odds-20261210-205255",
-     "method": "GET",
-     "status": 200,
-     "ts": 1796907215.51,
-     "body_file": "bodies/d54ca2d40e36d5592c761dd7b33bdd7b6dfa8baa8caa2a96f55c0c800adb7576",
-     "content_type": "text/html; charset=utf-8",
-     "resource_type": "xhr",
-     "phase": "pc-main"
-    },
-    {
-     "sample_kind": "response",
-     "evidence_dir": "line-member-bet-20261210-203641",
-     "method": "GET",
-     "status": 200,
-     "ts": 1796906237.238,
-     "body_file": "bodies/1c8a2280ac4816fe8077cb0f7bf3eb90707035c3b1b86a405003fce4f446e492",
-     "content_type": "text/html; charset=utf-8",
-     "resource_type": "xhr",
-     "phase": "pc-main"
     }
    ]
   },
@@ -6825,7 +7041,7 @@
    "response_count": 2,
    "write_tap_count": 0,
    "body_200_count": 2,
-   "has_replayable_200": true,
+   "has_body_200_candidate": true,
    "methods": [
     "POST"
    ],
@@ -6871,7 +7087,7 @@
    "response_count": 1,
    "write_tap_count": 0,
    "body_200_count": 1,
-   "has_replayable_200": true,
+   "has_body_200_candidate": true,
    "methods": [
     "POST"
    ],
@@ -6906,7 +7122,7 @@
    "response_count": 1,
    "write_tap_count": 0,
    "body_200_count": 1,
-   "has_replayable_200": true,
+   "has_body_200_candidate": true,
    "methods": [
     "POST"
    ],
@@ -6941,7 +7157,7 @@
    "response_count": 2,
    "write_tap_count": 0,
    "body_200_count": 2,
-   "has_replayable_200": true,
+   "has_body_200_candidate": true,
    "methods": [
     "POST"
    ],
@@ -6987,7 +7203,7 @@
    "response_count": 1,
    "write_tap_count": 0,
    "body_200_count": 1,
-   "has_replayable_200": true,
+   "has_body_200_candidate": true,
    "methods": [
     "POST"
    ],
@@ -7022,7 +7238,7 @@
    "response_count": 9,
    "write_tap_count": 4,
    "body_200_count": 1,
-   "has_replayable_200": true,
+   "has_body_200_candidate": true,
    "methods": [
     "POST"
    ],
@@ -7131,7 +7347,7 @@
    "response_count": 6,
    "write_tap_count": 4,
    "body_200_count": 0,
-   "has_replayable_200": false,
+   "has_body_200_candidate": false,
    "methods": [
     "POST"
    ],
@@ -7236,7 +7452,7 @@
    "response_count": 2,
    "write_tap_count": 0,
    "body_200_count": 2,
-   "has_replayable_200": true,
+   "has_body_200_candidate": true,
    "methods": [
     "POST"
    ],
@@ -7282,7 +7498,7 @@
    "response_count": 17,
    "write_tap_count": 14,
    "body_200_count": 17,
-   "has_replayable_200": true,
+   "has_body_200_candidate": true,
    "methods": [
     "POST"
    ],
@@ -7402,7 +7618,7 @@
    "response_count": 8,
    "write_tap_count": 0,
    "body_200_count": 8,
-   "has_replayable_200": true,
+   "has_body_200_candidate": true,
    "methods": [
     "POST"
    ],
@@ -7490,11 +7706,11 @@
    ]
   },
   "/Monitor/GetBetList": {
-   "count": 6,
-   "response_count": 6,
+   "count": 7,
+   "response_count": 7,
    "write_tap_count": 0,
-   "body_200_count": 6,
-   "has_replayable_200": true,
+   "body_200_count": 7,
+   "has_body_200_candidate": true,
    "methods": [
     "GET"
    ],
@@ -7506,16 +7722,28 @@
    ],
    "in_contract": false,
    "in_api_list": true,
-   "evidence_dir_count": 6,
+   "evidence_dir_count": 7,
    "evidence_dirs": [
     "agent-2300-normal-batch-b3",
     "agent-game-2102-slow",
     "agent-game-2202-human2",
     "agent-pc-complete2",
     "agent-pc-full",
-    "agent-pc-games2002plus"
+    "agent-pc-games2002plus",
+    "real-agent4-2001-readonly-20261211-051358"
    ],
    "samples": [
+    {
+     "sample_kind": "response",
+     "evidence_dir": "real-agent4-2001-readonly-20261211-051358",
+     "method": "GET",
+     "status": 200,
+     "ts": 1796937281.58,
+     "body_file": "bodies/62c66fe9ea38bc0465d63ce75826500059ed39736aec1d56ba056589e4cea85b",
+     "content_type": "text/html; charset=utf-8",
+     "resource_type": "xhr",
+     "phase": "pc-main"
+    },
     {
      "sample_kind": "response",
      "evidence_dir": "agent-2300-normal-batch-b3",
@@ -7585,11 +7813,11 @@
    ]
   },
   "/Monitor/GetPageInit": {
-   "count": 44,
-   "response_count": 44,
+   "count": 45,
+   "response_count": 45,
    "write_tap_count": 0,
-   "body_200_count": 44,
-   "has_replayable_200": true,
+   "body_200_count": 45,
+   "has_body_200_candidate": true,
    "methods": [
     "GET"
    ],
@@ -7601,7 +7829,7 @@
    ],
    "in_contract": true,
    "in_api_list": true,
-   "evidence_dir_count": 8,
+   "evidence_dir_count": 9,
    "evidence_dirs": [
     "agent-2300-normal-batch-b3",
     "agent-exp-monitor5",
@@ -7610,9 +7838,21 @@
     "agent-missing-games-monitor-b1",
     "agent-pc-complete2",
     "agent-pc-full",
-    "agent-pc-games2002plus"
+    "agent-pc-games2002plus",
+    "real-agent4-2001-readonly-20261211-051358"
    ],
    "samples": [
+    {
+     "sample_kind": "response",
+     "evidence_dir": "real-agent4-2001-readonly-20261211-051358",
+     "method": "GET",
+     "status": 200,
+     "ts": 1796937272.027,
+     "body_file": "bodies/d5b1277b5d5da913467c313d1c44cb54d26515ceae0212b3a2970d5d638dcde2",
+     "content_type": "text/html; charset=utf-8",
+     "resource_type": "xhr",
+     "phase": "pc-main"
+    },
     {
      "sample_kind": "response",
      "evidence_dir": "agent-missing-games-monitor-b1",
@@ -7689,26 +7929,15 @@
      "content_type": "text/html; charset=utf-8",
      "resource_type": "xhr",
      "phase": "pc-main"
-    },
-    {
-     "sample_kind": "response",
-     "evidence_dir": "agent-exp-monitor5",
-     "method": "GET",
-     "status": 200,
-     "ts": 1796630693.436,
-     "body_file": "bodies/8e5c74c3b8e34c0259ca2a4059a03cf829f69c9203627a5e510e074354c1ca57",
-     "content_type": "text/html; charset=utf-8",
-     "resource_type": "xhr",
-     "phase": "pc-main"
     }
    ]
   },
   "/Monitor/GetPageRefresh": {
-   "count": 25,
-   "response_count": 25,
+   "count": 28,
+   "response_count": 28,
    "write_tap_count": 0,
-   "body_200_count": 24,
-   "has_replayable_200": true,
+   "body_200_count": 27,
+   "has_body_200_candidate": true,
    "methods": [
     "GET"
    ],
@@ -7720,13 +7949,36 @@
    ],
    "in_contract": true,
    "in_api_list": true,
-   "evidence_dir_count": 3,
+   "evidence_dir_count": 4,
    "evidence_dirs": [
     "agent-exp-monitor5",
     "agent-game-2202-human2",
-    "agent-missing-games-monitor-b1"
+    "agent-missing-games-monitor-b1",
+    "real-agent4-2001-readonly-20261211-051358"
    ],
    "samples": [
+    {
+     "sample_kind": "response",
+     "evidence_dir": "real-agent4-2001-readonly-20261211-051358",
+     "method": "GET",
+     "status": 200,
+     "ts": 1796937283.824,
+     "body_file": "bodies/d142f033d0d9c94dee7c5642600985467fab7e1c4c0e0d3c1ead11188847bfe6",
+     "content_type": "text/html; charset=utf-8",
+     "resource_type": "xhr",
+     "phase": "pc-main"
+    },
+    {
+     "sample_kind": "response",
+     "evidence_dir": "real-agent4-2001-readonly-20261211-051358",
+     "method": "GET",
+     "status": 200,
+     "ts": 1796937276.238,
+     "body_file": "bodies/7647369bdcb9dabaf685d94fdf47319c057703df9b71baaa84c1e26a4cbd6693",
+     "content_type": "text/html; charset=utf-8",
+     "resource_type": "xhr",
+     "phase": "pc-main"
+    },
     {
      "sample_kind": "response",
      "evidence_dir": "agent-missing-games-monitor-b1",
@@ -7792,28 +8044,6 @@
      "content_type": "text/html; charset=utf-8",
      "resource_type": "xhr",
      "phase": "pc-main"
-    },
-    {
-     "sample_kind": "response",
-     "evidence_dir": "agent-missing-games-monitor-b1",
-     "method": "GET",
-     "status": 200,
-     "ts": 1796650787.525,
-     "body_file": "bodies/ea8cce07d234fe61b4d424700102eb4b839c36c14385892d3eccd3e2c9d25074",
-     "content_type": "text/html; charset=utf-8",
-     "resource_type": "xhr",
-     "phase": "pc-main"
-    },
-    {
-     "sample_kind": "response",
-     "evidence_dir": "agent-missing-games-monitor-b1",
-     "method": "GET",
-     "status": 200,
-     "ts": 1796650782.642,
-     "body_file": "bodies/c871b495d52aabe03899d828e05316c6c392905fca86c841ce0d329935699e7d",
-     "content_type": "text/html; charset=utf-8",
-     "resource_type": "xhr",
-     "phase": "pc-main"
     }
    ]
   },
@@ -7822,7 +8052,7 @@
    "response_count": 6,
    "write_tap_count": 0,
    "body_200_count": 6,
-   "has_replayable_200": true,
+   "has_body_200_candidate": true,
    "methods": [
     "GET"
    ],
@@ -7917,7 +8147,7 @@
    "response_count": 14,
    "write_tap_count": 0,
    "body_200_count": 14,
-   "has_replayable_200": true,
+   "has_body_200_candidate": true,
    "methods": [
     "GET"
    ],
@@ -8034,7 +8264,7 @@
    "response_count": 12,
    "write_tap_count": 0,
    "body_200_count": 12,
-   "has_replayable_200": true,
+   "has_body_200_candidate": true,
    "methods": [
     "GET"
    ],
@@ -8125,11 +8355,11 @@
    ]
   },
   "/Notice/GetLatestNotices": {
-   "count": 310,
-   "response_count": 310,
+   "count": 319,
+   "response_count": 319,
    "write_tap_count": 0,
-   "body_200_count": 302,
-   "has_replayable_200": true,
+   "body_200_count": 311,
+   "has_body_200_candidate": true,
    "methods": [
     "?",
     "GET"
@@ -8144,9 +8374,10 @@
    ],
    "in_contract": true,
    "in_api_list": true,
-   "evidence_dir_count": 110,
+   "evidence_dir_count": 113,
    "evidence_dirs": [
     "a4-period-parameters",
+    "admin-visual-real-h1-20261211",
     "agent-2001-stat-b10-b4",
     "agent-2202-oddsdrop-b4",
     "agent-2202-oddsreduce-b5",
@@ -8252,12 +8483,69 @@
     "member14-custom-init-20261208",
     "member14-returnwater-resume-20261211",
     "member14-verify-20261211",
+    "real-agent4-2001-readonly-20261211-051358",
+    "real-member-2001-readonly-20261211",
     "real-member-dobet-2001-20261209",
     "real-member-dobet-2001-20261209-attempt1-wrong-frame",
     "real-member-waybet-2001-20261209",
     "real-member-waybet-2002-cross-period-20261209"
    ],
    "samples": [
+    {
+     "sample_kind": "response",
+     "evidence_dir": "admin-visual-real-h1-20261211",
+     "method": "GET",
+     "status": 200,
+     "ts": 1796981256.566,
+     "body_file": "bodies/d710c765775de340a099a07c48a37288f20d42ca7b7aebb3f70ea39553e80889",
+     "content_type": "text/html; charset=utf-8",
+     "resource_type": "xhr",
+     "phase": "admin-main"
+    },
+    {
+     "sample_kind": "response",
+     "evidence_dir": "admin-visual-real-h1-20261211",
+     "method": "GET",
+     "status": 200,
+     "ts": 1796981219.061,
+     "body_file": "bodies/41be6ef32c9f7356c9fe8ac173ccb7e70d302176d9f07e401e9c8569e6101b10",
+     "content_type": "text/html; charset=utf-8",
+     "resource_type": "xhr",
+     "phase": "admin-main"
+    },
+    {
+     "sample_kind": "response",
+     "evidence_dir": "real-member-2001-readonly-20261211",
+     "method": "GET",
+     "status": 200,
+     "ts": 1796938721.483,
+     "body_file": "bodies/f08b7681e08946e95323fd6918482917df18ea5be807971d31f40ada695d4274",
+     "content_type": "text/html; charset=utf-8",
+     "resource_type": "xhr",
+     "phase": "pc-main"
+    },
+    {
+     "sample_kind": "response",
+     "evidence_dir": "real-agent4-2001-readonly-20261211-051358",
+     "method": "GET",
+     "status": 200,
+     "ts": 1796937285.266,
+     "body_file": "bodies/25e3a5e2beb56e3d49b83c4170cc2683346e430921ab3abf639d32ec318846b6",
+     "content_type": "text/html; charset=utf-8",
+     "resource_type": "xhr",
+     "phase": "pc-main"
+    },
+    {
+     "sample_kind": "response",
+     "evidence_dir": "real-agent4-2001-readonly-20261211-051358",
+     "method": "GET",
+     "status": 200,
+     "ts": 1796937255.182,
+     "body_file": "bodies/f09a1139b0b321206cc5f8d0ef7173ef4a62d69da67a3267176ca4888e356612",
+     "content_type": "text/html; charset=utf-8",
+     "resource_type": "xhr",
+     "phase": "pc-main"
+    },
     {
      "sample_kind": "response",
      "evidence_dir": "member14-verify-20261211",
@@ -8290,70 +8578,15 @@
      "content_type": "text/html; charset=utf-8",
      "resource_type": "xhr",
      "phase": "pc-main"
-    },
-    {
-     "sample_kind": "response",
-     "evidence_dir": "member13-custom-init-20261208",
-     "method": "GET",
-     "status": 200,
-     "ts": 1796932041.986,
-     "body_file": "bodies/f08b7681e08946e95323fd6918482917df18ea5be807971d31f40ada695d4274",
-     "content_type": "text/html; charset=utf-8",
-     "resource_type": "xhr",
-     "phase": "pc-main"
-    },
-    {
-     "sample_kind": "response",
-     "evidence_dir": "member14-returnwater-resume-20261211",
-     "method": "GET",
-     "status": 200,
-     "ts": 1796931911.873,
-     "body_file": "bodies/25e3a5e2beb56e3d49b83c4170cc2683346e430921ab3abf639d32ec318846b6",
-     "content_type": "text/html; charset=utf-8",
-     "resource_type": "xhr",
-     "phase": "pc-main"
-    },
-    {
-     "sample_kind": "response",
-     "evidence_dir": "member14-returnwater-resume-20261211",
-     "method": "GET",
-     "status": 200,
-     "ts": 1796931911.792,
-     "body_file": "bodies/f09a1139b0b321206cc5f8d0ef7173ef4a62d69da67a3267176ca4888e356612",
-     "content_type": "text/html; charset=utf-8",
-     "resource_type": "xhr",
-     "phase": "pc-main"
-    },
-    {
-     "sample_kind": "response",
-     "evidence_dir": "member14-create-rw-20261211",
-     "method": "GET",
-     "status": 200,
-     "ts": 1796931906.758,
-     "body_file": "bodies/25e3a5e2beb56e3d49b83c4170cc2683346e430921ab3abf639d32ec318846b6",
-     "content_type": "text/html; charset=utf-8",
-     "resource_type": "xhr",
-     "phase": "pc-main"
-    },
-    {
-     "sample_kind": "response",
-     "evidence_dir": "member14-create-rw-20261211",
-     "method": "GET",
-     "status": 200,
-     "ts": 1796931814.385,
-     "body_file": "bodies/f09a1139b0b321206cc5f8d0ef7173ef4a62d69da67a3267176ca4888e356612",
-     "content_type": "text/html; charset=utf-8",
-     "resource_type": "xhr",
-     "phase": "pc-main"
     }
    ]
   },
   "/Notice/GetNoticeList": {
-   "count": 1,
-   "response_count": 1,
+   "count": 2,
+   "response_count": 2,
    "write_tap_count": 0,
-   "body_200_count": 1,
-   "has_replayable_200": true,
+   "body_200_count": 2,
+   "has_body_200_candidate": true,
    "methods": [
     "GET"
    ],
@@ -8365,11 +8598,23 @@
    ],
    "in_contract": false,
    "in_api_list": true,
-   "evidence_dir_count": 1,
+   "evidence_dir_count": 2,
    "evidence_dirs": [
+    "admin-visual-real-h1-20261211",
     "agent-notice-readonly-20261209"
    ],
    "samples": [
+    {
+     "sample_kind": "response",
+     "evidence_dir": "admin-visual-real-h1-20261211",
+     "method": "GET",
+     "status": 200,
+     "ts": 1796981246.728,
+     "body_file": "bodies/7f43dd2ae566c6819b7f5b42ef3f6b10d8ef602086592a2b76fb5e9c09631b32",
+     "content_type": "text/html; charset=utf-8",
+     "resource_type": "xhr",
+     "phase": "admin-main"
+    },
     {
      "sample_kind": "response",
      "evidence_dir": "agent-notice-readonly-20261209",
@@ -8384,11 +8629,11 @@
    ]
   },
   "/Notice/GetUpdateData": {
-   "count": 217,
-   "response_count": 217,
+   "count": 223,
+   "response_count": 223,
    "write_tap_count": 0,
-   "body_200_count": 210,
-   "has_replayable_200": true,
+   "body_200_count": 216,
+   "has_body_200_candidate": true,
    "methods": [
     "?",
     "GET"
@@ -8403,9 +8648,10 @@
    ],
    "in_contract": true,
    "in_api_list": true,
-   "evidence_dir_count": 110,
+   "evidence_dir_count": 113,
    "evidence_dirs": [
     "a4-period-parameters",
+    "admin-visual-real-h1-20261211",
     "agent-2001-stat-b10-b4",
     "agent-2202-oddsdrop-b4",
     "agent-2202-oddsreduce-b5",
@@ -8511,12 +8757,80 @@
     "member14-custom-init-20261208",
     "member14-returnwater-resume-20261211",
     "member14-verify-20261211",
+    "real-agent4-2001-readonly-20261211-051358",
+    "real-member-2001-readonly-20261211",
     "real-member-dobet-2001-20261209",
     "real-member-dobet-2001-20261209-attempt1-wrong-frame",
     "real-member-waybet-2001-20261209",
     "real-member-waybet-2002-cross-period-20261209"
    ],
    "samples": [
+    {
+     "sample_kind": "response",
+     "evidence_dir": "admin-visual-real-h1-20261211",
+     "method": "GET",
+     "status": 200,
+     "ts": 1796981256.568,
+     "body_file": "bodies/7b9ff46dccddef389489917265472e30d75c4a0a7d29557e1cd17c97ef693bd0",
+     "content_type": "text/html; charset=utf-8",
+     "resource_type": "xhr",
+     "phase": "admin-main"
+    },
+    {
+     "sample_kind": "response",
+     "evidence_dir": "admin-visual-real-h1-20261211",
+     "method": "GET",
+     "status": 200,
+     "ts": 1796981226.541,
+     "body_file": "bodies/b33b1c25e762d3816967bfe5e91fcecf34b1a3bc5061ad4fee8d5353ddec2a40",
+     "content_type": "text/html; charset=utf-8",
+     "resource_type": "xhr",
+     "phase": "admin-main"
+    },
+    {
+     "sample_kind": "response",
+     "evidence_dir": "admin-visual-real-h1-20261211",
+     "method": "GET",
+     "status": 200,
+     "ts": 1796981197.063,
+     "body_file": "bodies/4b064dcc363583e48e4c17a1948aa4c4df7ebdecbc1634b0d4be7f3848fc2c83",
+     "content_type": "text/html; charset=utf-8",
+     "resource_type": "xhr",
+     "phase": "admin-main"
+    },
+    {
+     "sample_kind": "response",
+     "evidence_dir": "real-member-2001-readonly-20261211",
+     "method": "GET",
+     "status": 200,
+     "ts": 1796938721.483,
+     "body_file": "bodies/4260edf130776ea7ef9292680befa9664732e8adfe740dd21024a394d910ce98",
+     "content_type": "text/html; charset=utf-8",
+     "resource_type": "xhr",
+     "phase": "pc-main"
+    },
+    {
+     "sample_kind": "response",
+     "evidence_dir": "real-agent4-2001-readonly-20261211-051358",
+     "method": "GET",
+     "status": 200,
+     "ts": 1796937285.441,
+     "body_file": "bodies/b8ed5d3deb52405acf7ee3aed3fa39817968987409f975daa6254f150e0d2262",
+     "content_type": "text/html; charset=utf-8",
+     "resource_type": "xhr",
+     "phase": "pc-main"
+    },
+    {
+     "sample_kind": "response",
+     "evidence_dir": "real-agent4-2001-readonly-20261211-051358",
+     "method": "GET",
+     "status": 200,
+     "ts": 1796937255.267,
+     "body_file": "bodies/181d603fbf676e0dfd8257a97ff53eeacac7470bc26d3463308a58deacfe6253",
+     "content_type": "text/html; charset=utf-8",
+     "resource_type": "xhr",
+     "phase": "pc-main"
+    },
     {
      "sample_kind": "response",
      "evidence_dir": "member14-verify-20261211",
@@ -8538,72 +8852,6 @@
      "content_type": "text/html; charset=utf-8",
      "resource_type": "xhr",
      "phase": "pc-main"
-    },
-    {
-     "sample_kind": "response",
-     "evidence_dir": "member14-custom-init-20261208",
-     "method": "GET",
-     "status": 200,
-     "ts": 1796932103.035,
-     "body_file": "bodies/e6ca5c193a37f5cfb835fc2a5c1d376147f446d8d0f85cf5b93e9ab04e28933e",
-     "content_type": "text/html; charset=utf-8",
-     "resource_type": "xhr",
-     "phase": "pc-main"
-    },
-    {
-     "sample_kind": "response",
-     "evidence_dir": "member13-custom-init-20261208",
-     "method": "GET",
-     "status": 200,
-     "ts": 1796932041.985,
-     "body_file": "bodies/81df607c6b8ed3f83174ab8436a17e96a48187d374618a15f24c3345027ba719",
-     "content_type": "text/html; charset=utf-8",
-     "resource_type": "xhr",
-     "phase": "pc-main"
-    },
-    {
-     "sample_kind": "response",
-     "evidence_dir": "member14-returnwater-resume-20261211",
-     "method": "GET",
-     "status": 200,
-     "ts": 1796931911.877,
-     "body_file": "bodies/5c35dc8225f1536bc604cabdf401e33746b13a94f699970c48a29abbc8b0bef1",
-     "content_type": "text/html; charset=utf-8",
-     "resource_type": "xhr",
-     "phase": "pc-main"
-    },
-    {
-     "sample_kind": "response",
-     "evidence_dir": "member14-create-rw-20261211",
-     "method": "GET",
-     "status": 200,
-     "ts": 1796931906.761,
-     "body_file": "bodies/657648f573e8920fd77835e55a4ec363015c0e8ac2c9b3c3948f2119aacf7a54",
-     "content_type": "text/html; charset=utf-8",
-     "resource_type": "xhr",
-     "phase": "pc-main"
-    },
-    {
-     "sample_kind": "response",
-     "evidence_dir": "member14-create-rw-20261211",
-     "method": "GET",
-     "status": 200,
-     "ts": 1796931874.582,
-     "body_file": "bodies/5dfd7b90b67bb9e895cb498a33e3f9b102707ce81b2ca98e45cfb0c2c79b38c7",
-     "content_type": "text/html; charset=utf-8",
-     "resource_type": "xhr",
-     "phase": "pc-main"
-    },
-    {
-     "sample_kind": "response",
-     "evidence_dir": "member14-create-rw-20261211",
-     "method": "GET",
-     "status": 200,
-     "ts": 1796931844.564,
-     "body_file": "bodies/23a53662ed52bfb9badda4c66cafd39add13560a8891041c29c33f5f0b9b7508",
-     "content_type": "text/html; charset=utf-8",
-     "resource_type": "xhr",
-     "phase": "pc-main"
     }
    ]
   },
@@ -8612,7 +8860,7 @@
    "response_count": 2,
    "write_tap_count": 0,
    "body_200_count": 2,
-   "has_replayable_200": true,
+   "has_body_200_candidate": true,
    "methods": [
     "GET"
    ],
@@ -8659,7 +8907,7 @@
    "response_count": 2,
    "write_tap_count": 0,
    "body_200_count": 2,
-   "has_replayable_200": true,
+   "has_body_200_candidate": true,
    "methods": [
     "GET"
    ],
@@ -8706,7 +8954,7 @@
    "response_count": 1,
    "write_tap_count": 0,
    "body_200_count": 1,
-   "has_replayable_200": true,
+   "has_body_200_candidate": true,
    "methods": [
     "GET"
    ],
@@ -8741,7 +8989,7 @@
    "response_count": 3,
    "write_tap_count": 0,
    "body_200_count": 3,
-   "has_replayable_200": true,
+   "has_body_200_candidate": true,
    "methods": [
     "GET"
    ],
@@ -8800,7 +9048,7 @@
    "response_count": 6,
    "write_tap_count": 0,
    "body_200_count": 5,
-   "has_replayable_200": true,
+   "has_body_200_candidate": true,
    "methods": [
     "GET"
    ],
@@ -8894,7 +9142,7 @@
    "response_count": 2,
    "write_tap_count": 0,
    "body_200_count": 2,
-   "has_replayable_200": true,
+   "has_body_200_candidate": true,
    "methods": [
     "POST"
    ],
@@ -8936,11 +9184,11 @@
    ]
   },
   "/ProfitReport/GetInit": {
-   "count": 1,
-   "response_count": 1,
+   "count": 2,
+   "response_count": 2,
    "write_tap_count": 0,
-   "body_200_count": 1,
-   "has_replayable_200": true,
+   "body_200_count": 2,
+   "has_body_200_candidate": true,
    "methods": [
     "GET"
    ],
@@ -8952,11 +9200,23 @@
    ],
    "in_contract": false,
    "in_api_list": true,
-   "evidence_dir_count": 1,
+   "evidence_dir_count": 2,
    "evidence_dirs": [
+    "admin-visual-real-h1-20261211",
     "agent-profit-report-c1-20261209"
    ],
    "samples": [
+    {
+     "sample_kind": "response",
+     "evidence_dir": "admin-visual-real-h1-20261211",
+     "method": "GET",
+     "status": 200,
+     "ts": 1796981229.575,
+     "body_file": "bodies/0ac0cd8d58f7307926410a4377a24a42d66524348d34ef91ed7deb55887d8e8a",
+     "content_type": "text/html; charset=utf-8",
+     "resource_type": "xhr",
+     "phase": "admin-main"
+    },
     {
      "sample_kind": "response",
      "evidence_dir": "agent-profit-report-c1-20261209",
@@ -8975,7 +9235,7 @@
    "response_count": 2,
    "write_tap_count": 0,
    "body_200_count": 1,
-   "has_replayable_200": true,
+   "has_body_200_candidate": true,
    "methods": [
     "GET"
    ],
@@ -9021,7 +9281,7 @@
    "response_count": 3,
    "write_tap_count": 0,
    "body_200_count": 2,
-   "has_replayable_200": true,
+   "has_body_200_candidate": true,
    "methods": [
     "GET"
    ],
@@ -9074,11 +9334,11 @@
    ]
   },
   "/Report/GetCompanyGames": {
-   "count": 8,
-   "response_count": 8,
+   "count": 11,
+   "response_count": 11,
    "write_tap_count": 0,
-   "body_200_count": 8,
-   "has_replayable_200": true,
+   "body_200_count": 11,
+   "has_body_200_candidate": true,
    "methods": [
     "?",
     "GET"
@@ -9087,13 +9347,14 @@
     "200"
    ],
    "content_types": [
-    "?",
-    "text/html; charset=utf-8"
+    "text/html; charset=utf-8",
+    "?"
    ],
    "in_contract": true,
    "in_api_list": true,
-   "evidence_dir_count": 8,
+   "evidence_dir_count": 9,
    "evidence_dirs": [
+    "admin-visual-real-h1-20261211",
     "agent-pc-complete2",
     "agent-pc-full",
     "agent-profit-b6-20261210",
@@ -9104,6 +9365,17 @@
     "agent-reports-visual-20261210"
    ],
    "samples": [
+    {
+     "sample_kind": "response",
+     "evidence_dir": "admin-visual-real-h1-20261211",
+     "method": "GET",
+     "status": 200,
+     "ts": 1796981233.406,
+     "body_file": "bodies/3b6127268beab418edeb7ebea391624befc9923bcfee9909b09f80673f86b90a",
+     "content_type": "text/html; charset=utf-8",
+     "resource_type": "xhr",
+     "phase": "admin-main"
+    },
     {
      "sample_kind": "response",
      "evidence_dir": "agent-report-c2-20261209",
@@ -9164,13 +9436,6 @@
      "method": "?",
      "status": 200,
      "body_file": "bodies/3b6127268beab418edeb7ebea391624befc9923bcfee9909b09f80673f86b90a"
-    },
-    {
-     "sample_kind": "response",
-     "evidence_dir": "agent-reports-visual-20261210",
-     "method": "?",
-     "status": 200,
-     "body_file": "bodies/3b6127268beab418edeb7ebea391624befc9923bcfee9909b09f80673f86b90a"
     }
    ]
   },
@@ -9179,7 +9444,7 @@
    "response_count": 2,
    "write_tap_count": 0,
    "body_200_count": 1,
-   "has_replayable_200": true,
+   "has_body_200_candidate": true,
    "methods": [
     "GET"
    ],
@@ -9220,12 +9485,47 @@
     }
    ]
   },
+  "/Report/GetPeriodData": {
+   "count": 1,
+   "response_count": 1,
+   "write_tap_count": 0,
+   "body_200_count": 1,
+   "has_body_200_candidate": true,
+   "methods": [
+    "GET"
+   ],
+   "statuses": [
+    "200"
+   ],
+   "content_types": [
+    "text/html; charset=utf-8"
+   ],
+   "in_contract": true,
+   "in_api_list": true,
+   "evidence_dir_count": 1,
+   "evidence_dirs": [
+    "admin-visual-real-h1-20261211"
+   ],
+   "samples": [
+    {
+     "sample_kind": "response",
+     "evidence_dir": "admin-visual-real-h1-20261211",
+     "method": "GET",
+     "status": 200,
+     "ts": 1796981236.992,
+     "body_file": "bodies/55fd6ec636cf3d10d3691e320de7316335a381814381886ede5de3db17be4d6a",
+     "content_type": "text/html; charset=utf-8",
+     "resource_type": "xhr",
+     "phase": "admin-main"
+    }
+   ]
+  },
   "/Report/GetReportBetDetail": {
    "count": 2,
    "response_count": 2,
    "write_tap_count": 0,
    "body_200_count": 2,
-   "has_replayable_200": true,
+   "has_body_200_candidate": true,
    "methods": [
     "GET"
    ],
@@ -9268,11 +9568,11 @@
    ]
   },
   "/Report/GetReportLimitDays": {
-   "count": 8,
-   "response_count": 8,
+   "count": 11,
+   "response_count": 11,
    "write_tap_count": 0,
-   "body_200_count": 8,
-   "has_replayable_200": true,
+   "body_200_count": 11,
+   "has_body_200_candidate": true,
    "methods": [
     "?",
     "GET"
@@ -9281,13 +9581,14 @@
     "200"
    ],
    "content_types": [
-    "?",
-    "text/html; charset=utf-8"
+    "text/html; charset=utf-8",
+    "?"
    ],
    "in_contract": true,
    "in_api_list": true,
-   "evidence_dir_count": 8,
+   "evidence_dir_count": 9,
    "evidence_dirs": [
+    "admin-visual-real-h1-20261211",
     "agent-pc-complete2",
     "agent-pc-full",
     "agent-profit-b6-20261210",
@@ -9298,6 +9599,17 @@
     "agent-reports-visual-20261210"
    ],
    "samples": [
+    {
+     "sample_kind": "response",
+     "evidence_dir": "admin-visual-real-h1-20261211",
+     "method": "GET",
+     "status": 200,
+     "ts": 1796981232.998,
+     "body_file": "bodies/0ac0cd8d58f7307926410a4377a24a42d66524348d34ef91ed7deb55887d8e8a",
+     "content_type": "text/html; charset=utf-8",
+     "resource_type": "xhr",
+     "phase": "admin-main"
+    },
     {
      "sample_kind": "response",
      "evidence_dir": "agent-report-c2-20261209",
@@ -9358,13 +9670,6 @@
      "method": "?",
      "status": 200,
      "body_file": "bodies/646087b8089a7a14c4109068a9aa012af39e2b25e142a9e440c16dacecb3b9e9"
-    },
-    {
-     "sample_kind": "response",
-     "evidence_dir": "agent-reports-visual-20261210",
-     "method": "?",
-     "status": 200,
-     "body_file": "bodies/646087b8089a7a14c4109068a9aa012af39e2b25e142a9e440c16dacecb3b9e9"
     }
    ]
   },
@@ -9373,7 +9678,7 @@
    "response_count": 2,
    "write_tap_count": 0,
    "body_200_count": 2,
-   "has_replayable_200": true,
+   "has_body_200_candidate": true,
    "methods": [
     "GET"
    ],
@@ -9420,7 +9725,7 @@
    "response_count": 9,
    "write_tap_count": 0,
    "body_200_count": 9,
-   "has_replayable_200": true,
+   "has_body_200_candidate": true,
    "methods": [
     "?",
     "GET"
@@ -9530,7 +9835,7 @@
    "response_count": 8,
    "write_tap_count": 0,
    "body_200_count": 8,
-   "has_replayable_200": true,
+   "has_body_200_candidate": true,
    "methods": [
     "GET"
    ],
@@ -9649,7 +9954,7 @@
    "response_count": 8,
    "write_tap_count": 0,
    "body_200_count": 6,
-   "has_replayable_200": true,
+   "has_body_200_candidate": true,
    "methods": [
     "GET"
    ],
@@ -9766,7 +10071,7 @@
    "response_count": 6,
    "write_tap_count": 0,
    "body_200_count": 6,
-   "has_replayable_200": true,
+   "has_body_200_candidate": true,
    "methods": [
     "GET"
    ],
@@ -9849,7 +10154,7 @@
    "response_count": 5,
    "write_tap_count": 0,
    "body_200_count": 5,
-   "has_replayable_200": true,
+   "has_body_200_candidate": true,
    "methods": [
     "GET"
    ],
@@ -9932,7 +10237,7 @@
    "response_count": 5,
    "write_tap_count": 0,
    "body_200_count": 5,
-   "has_replayable_200": true,
+   "has_body_200_candidate": true,
    "methods": [
     "GET"
    ],
@@ -10015,7 +10320,7 @@
    "response_count": 5,
    "write_tap_count": 0,
    "body_200_count": 5,
-   "has_replayable_200": true,
+   "has_body_200_candidate": true,
    "methods": [
     "GET"
    ],
@@ -10098,7 +10403,7 @@
    "response_count": 15,
    "write_tap_count": 0,
    "body_200_count": 15,
-   "has_replayable_200": true,
+   "has_body_200_candidate": true,
    "methods": [
     "GET"
    ],
@@ -10215,7 +10520,7 @@
    "response_count": 19,
    "write_tap_count": 0,
    "body_200_count": 17,
-   "has_replayable_200": true,
+   "has_body_200_candidate": true,
    "methods": [
     "GET"
    ],
@@ -10335,7 +10640,7 @@
    "response_count": 13,
    "write_tap_count": 0,
    "body_200_count": 13,
-   "has_replayable_200": true,
+   "has_body_200_candidate": true,
    "methods": [
     "?",
     "GET"
@@ -10456,7 +10761,7 @@
    "response_count": 6,
    "write_tap_count": 0,
    "body_200_count": 6,
-   "has_replayable_200": true,
+   "has_body_200_candidate": true,
    "methods": [
     "GET"
    ],
@@ -10551,7 +10856,7 @@
    "response_count": 5,
    "write_tap_count": 0,
    "body_200_count": 5,
-   "has_replayable_200": true,
+   "has_body_200_candidate": true,
    "methods": [
     "GET"
    ],
@@ -10618,11 +10923,11 @@
    ]
   },
   "/SystemLog/GetNoticeLogs": {
-   "count": 1,
-   "response_count": 1,
+   "count": 2,
+   "response_count": 2,
    "write_tap_count": 0,
-   "body_200_count": 1,
-   "has_replayable_200": true,
+   "body_200_count": 2,
+   "has_body_200_candidate": true,
    "methods": [
     "GET"
    ],
@@ -10634,11 +10939,23 @@
    ],
    "in_contract": false,
    "in_api_list": true,
-   "evidence_dir_count": 1,
+   "evidence_dir_count": 2,
    "evidence_dirs": [
+    "admin-visual-real-h1-20261211",
     "agent-system-logs-real-c6-20261209"
    ],
    "samples": [
+    {
+     "sample_kind": "response",
+     "evidence_dir": "admin-visual-real-h1-20261211",
+     "method": "GET",
+     "status": 200,
+     "ts": 1796981250.169,
+     "body_file": "bodies/7015f33161b77215d5c6a5db1cb1632d90cd68a3062383e240031ebc44f0a039",
+     "content_type": "text/html; charset=utf-8",
+     "resource_type": "xhr",
+     "phase": "admin-main"
+    },
     {
      "sample_kind": "response",
      "evidence_dir": "agent-system-logs-real-c6-20261209",
@@ -10657,7 +10974,7 @@
    "response_count": 6,
    "write_tap_count": 0,
    "body_200_count": 0,
-   "has_replayable_200": false,
+   "has_body_200_candidate": false,
    "methods": [
     "GET"
    ],
@@ -10752,7 +11069,7 @@
    "response_count": 10,
    "write_tap_count": 0,
    "body_200_count": 10,
-   "has_replayable_200": true,
+   "has_body_200_candidate": true,
    "methods": [
     "GET"
    ],
@@ -10823,7 +11140,7 @@
    "response_count": 5,
    "write_tap_count": 0,
    "body_200_count": 5,
-   "has_replayable_200": true,
+   "has_body_200_candidate": true,
    "methods": [
     "GET"
    ],
@@ -10894,7 +11211,7 @@
    "response_count": 5,
    "write_tap_count": 0,
    "body_200_count": 5,
-   "has_replayable_200": true,
+   "has_body_200_candidate": true,
    "methods": [
     "GET"
    ],
@@ -10960,12 +11277,47 @@
     }
    ]
   },
+  "/TradingBackendReport/GetInit": {
+   "count": 1,
+   "response_count": 1,
+   "write_tap_count": 0,
+   "body_200_count": 1,
+   "has_body_200_candidate": true,
+   "methods": [
+    "GET"
+   ],
+   "statuses": [
+    "200"
+   ],
+   "content_types": [
+    "text/html; charset=utf-8"
+   ],
+   "in_contract": false,
+   "in_api_list": true,
+   "evidence_dir_count": 1,
+   "evidence_dirs": [
+    "admin-visual-real-h1-20261211"
+   ],
+   "samples": [
+    {
+     "sample_kind": "response",
+     "evidence_dir": "admin-visual-real-h1-20261211",
+     "method": "GET",
+     "status": 200,
+     "ts": 1796981239.845,
+     "body_file": "bodies/f9c36e99dc4089b7589217152737d191ac015d9e1578baed38f442bac0c5bd0e",
+     "content_type": "text/html; charset=utf-8",
+     "resource_type": "xhr",
+     "phase": "admin-main"
+    }
+   ]
+  },
   "/Url/GetUrlList": {
    "count": 1,
    "response_count": 1,
    "write_tap_count": 0,
    "body_200_count": 1,
-   "has_replayable_200": true,
+   "has_body_200_candidate": true,
    "methods": [
     "POST"
    ],
@@ -10996,11 +11348,11 @@
    ]
   },
   "/Url/NetTestGet": {
-   "count": 15,
-   "response_count": 15,
+   "count": 17,
+   "response_count": 17,
    "write_tap_count": 0,
-   "body_200_count": 15,
-   "has_replayable_200": true,
+   "body_200_count": 17,
+   "has_body_200_candidate": true,
    "methods": [
     "GET",
     "POST"
@@ -11013,14 +11365,38 @@
    ],
    "in_contract": true,
    "in_api_list": true,
-   "evidence_dir_count": 4,
+   "evidence_dir_count": 6,
    "evidence_dirs": [
     "h5-visual-real-e5-20261209",
     "h5-visual-real-e5-20261209-run1-partial",
     "member-h5-deep",
-    "member-pc"
+    "member-pc",
+    "real-member-2001-h5-readonly-20261211",
+    "real-member-2001-h5-readonly-20261211-142114"
    ],
    "samples": [
+    {
+     "sample_kind": "response",
+     "evidence_dir": "real-member-2001-h5-readonly-20261211-142114",
+     "method": "POST",
+     "status": 200,
+     "ts": 1796970159.537,
+     "body_file": "bodies/2d9d3ceca1339cbf660cdb3979a333e64d1113c91f0302fea6783a3af95e504e",
+     "content_type": "text/html; charset=utf-8",
+     "resource_type": "xhr",
+     "phase": "h5-main"
+    },
+    {
+     "sample_kind": "response",
+     "evidence_dir": "real-member-2001-h5-readonly-20261211",
+     "method": "POST",
+     "status": 200,
+     "ts": 1796969963.331,
+     "body_file": "bodies/3e53b63d8e2bbe2d96f9a8bf51df3d4d3770adb419ac77189283fdaac03f0365",
+     "content_type": "text/html; charset=utf-8",
+     "resource_type": "xhr",
+     "phase": "h5-main"
+    },
     {
      "sample_kind": "response",
      "evidence_dir": "h5-visual-real-e5-20261209",
@@ -11086,28 +11462,6 @@
      "content_type": "text/html; charset=utf-8",
      "resource_type": "xhr",
      "phase": "h5-main"
-    },
-    {
-     "sample_kind": "response",
-     "evidence_dir": "h5-visual-real-e5-20261209-run1-partial",
-     "method": "POST",
-     "status": 200,
-     "ts": 1796790697.871,
-     "body_file": "bodies/cdb25557dfadc8744c39a14bc4f62eaed4ad27ce568b7d08deb9c1a4329ddc18",
-     "content_type": "text/html; charset=utf-8",
-     "resource_type": "xhr",
-     "phase": "h5-main"
-    },
-    {
-     "sample_kind": "response",
-     "evidence_dir": "h5-visual-real-e5-20261209-run1-partial",
-     "method": "POST",
-     "status": 200,
-     "ts": 1796790637.856,
-     "body_file": "bodies/7bc45621652745b42ed45f232d85c8ab8bb9484a4fb4f5483b77826089f515e3",
-     "content_type": "text/html; charset=utf-8",
-     "resource_type": "xhr",
-     "phase": "h5-main"
     }
    ]
   },
@@ -11116,7 +11470,7 @@
    "response_count": 2,
    "write_tap_count": 0,
    "body_200_count": 2,
-   "has_replayable_200": true,
+   "has_body_200_candidate": true,
    "methods": [
     "POST"
    ],
@@ -11163,7 +11517,7 @@
    "response_count": 2,
    "write_tap_count": 0,
    "body_200_count": 2,
-   "has_replayable_200": true,
+   "has_body_200_candidate": true,
    "methods": [
     "POST"
    ],
@@ -11210,7 +11564,7 @@
    "response_count": 10,
    "write_tap_count": 0,
    "body_200_count": 9,
-   "has_replayable_200": true,
+   "has_body_200_candidate": true,
    "methods": [
     "GET"
    ],
@@ -11267,7 +11621,7 @@
    "response_count": 10,
    "write_tap_count": 0,
    "body_200_count": 9,
-   "has_replayable_200": true,
+   "has_body_200_candidate": true,
    "methods": [
     "GET"
    ],
@@ -11324,7 +11678,7 @@
    "response_count": 7,
    "write_tap_count": 0,
    "body_200_count": 7,
-   "has_replayable_200": true,
+   "has_body_200_candidate": true,
    "methods": [
     "GET"
    ],
@@ -11359,7 +11713,7 @@
    "response_count": 10,
    "write_tap_count": 0,
    "body_200_count": 9,
-   "has_replayable_200": true,
+   "has_body_200_candidate": true,
    "methods": [
     "GET"
    ],
@@ -11416,7 +11770,7 @@
    "response_count": 3,
    "write_tap_count": 0,
    "body_200_count": 3,
-   "has_replayable_200": true,
+   "has_body_200_candidate": true,
    "methods": [
     "GET"
    ],
@@ -11451,7 +11805,7 @@
    "response_count": 89,
    "write_tap_count": 0,
    "body_200_count": 88,
-   "has_replayable_200": true,
+   "has_body_200_candidate": true,
    "methods": [
     "GET"
    ],
@@ -11570,7 +11924,7 @@
    "response_count": 4,
    "write_tap_count": 0,
    "body_200_count": 4,
-   "has_replayable_200": true,
+   "has_body_200_candidate": true,
    "methods": [
     "POST"
    ],
