@@ -26,10 +26,14 @@
 - 准备相同的多级代理树、会员、营业日期范围和单游戏注单。在明细点击
   「返回」，确认落在原会员的日汇总；再点「返回」，确认目标是响应指定的
   代理汇总。两次均核对目标节点、`childtype`、游戏和日期范围。
-- 未修复基线：`python3 tools/verify_agent_report_back_1328.py`。
+- 四族直属会员路径：`python3 tools/verify_agent_report_back_1328.py`。根汇总
+  可以显式带当前一级代理的 `parentid`；以返回请求的节点和参数验收。
   两级夹具对照：`python3 tools/verify_agent_report_c2.py --game 2001 --back fixture`
   （游戏可替换为 `2102`、`2202`、`2300`）。仅证明前端消费两个注入的
   节点链，第二级只验请求指向上级代理，不证明原生层级数据正确。
-- sim 与 Go 分别验收。Go 源码当前通用 `pathInfo()` 把最后节点设为
-  `IsLink=0`，明细复用该函数；是否实际复现尚未由 Go 浏览器样本确认。
-  不改变前端 fallback，也不在前端拼造代理链。
+- 多级 2001 路径：`unshare --net sh -c 'ip link set lo up && python3 tools/verify_agent_report_native_1336.py --acceptance'`。
+  从隔离 sim 的现有代理树和注单生成返回节点；验证明细限在所选一天、
+  返回后恢复原两天日期范围，不注入响应或使用浏览器历史返回。
+- Go 使用私有 PostgreSQL 的 `TestAgentReportReturnPathIntegration` 验证
+  非空日汇总和注单明细各自的末级可点击节点。它不是 Go 浏览器验收；
+  共享 nginx 的代理 `/Report/*` 仍走 Go，直连隔离代理端仍走 sim。

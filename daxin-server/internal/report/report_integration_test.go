@@ -115,6 +115,48 @@ func todayRange() (string, string) {
 	return today, today
 }
 
+func TestAgentReportReturnPathIntegration(t *testing.T) {
+	db := reportDB(t)
+	tx := db.Begin()
+	defer tx.Rollback()
+	tr := setupTree(t, tx)
+	svc := NewService(tx)
+	ctx := context.Background()
+	today := time.Now()
+	now := time.Date(today.Year(), today.Month(), today.Day(), 12, 0, 0, 0, today.Location())
+	day := now.Format("2006-01-02")
+	placeBet(t, tx, tr.memberB, tr.agentB, 3, tr.lv1, decimal.NewFromInt(2), decimal.NewFromInt(-2),
+		decimal.NewFromInt(2), false, now)
+	viewer, err := svc.Account(ctx, tr.lv1)
+	if err != nil {
+		t.Fatal(err)
+	}
+	q := Query{StartDate: day, EndDate: day, SettleStatus: 1, GameIDs: []int{2001}, ParentID: tr.memberB, ChildType: ChildTypeMember}
+	daily, err := svc.MemberSummary(ctx, viewer, q)
+	if err != nil || daily.RecordCount == 0 {
+		t.Fatalf("daily report empty or failed: %v", err)
+	}
+	q.ChildType = ChildTypeMemberBet
+	detail, err := svc.BetDetail(ctx, viewer, q)
+	if err != nil || detail.RecordCount == 0 {
+		t.Fatalf("detail report empty or failed: %v", err)
+	}
+	check := func(label string, path PathInfo, target int64, childType int) {
+		t.Helper()
+		var last PathNode
+		for _, node := range path.NodeList {
+			if node.IsLink == 1 {
+				last = node
+			}
+		}
+		if last.NodeId != target || last.ChildType != childType {
+			t.Errorf("%s last link = %+v, want node %d type %d", label, last, target, childType)
+		}
+	}
+	check("daily", daily.PathInfo, tr.agentB, ChildTypeLine)
+	check("detail", detail.PathInfo, tr.memberB, ChildTypeMember)
+}
+
 func TestReportSummaryIntegration(t *testing.T) {
 	db := reportDB(t)
 	tx := db.Begin()

@@ -29,21 +29,29 @@ def shape(data):
 
 
 def verify_hierarchy(page, day, agent_id, member_id, out, result):
+    start_day = (date.fromisoformat(day) - timedelta(days=1)).isoformat()
+
     def click(step, endpoint, action, module, parent=None, child_type=None):
         response = response_after(page, '/Report/' + endpoint, action)
         query = parse_qs(urlsplit(response.url).query)
         body = response.json()
-        context = location(page)
         data = body['Data']
-        result[step] = {'location': context, 'context': shape(data)}
+        result[step] = {'location': location(page), 'context': shape(data)}
         assert body['Status'] == 1 and data['RecordCount'] > 0, step
-        assert context['module'] == module and context['reportType'] == '0', step
         assert query.get('gameIds') == [str(GAME)], step
-        assert (query.get('startDate') or query.get('start')) == [day], step
+        expected_start = day if step == 'detail' else start_day
+        assert (query.get('startDate') or query.get('start')) == [expected_start], step
         assert (query.get('endDate') or query.get('end')) == [day], step
         if parent is not None:
             assert query.get('parentid') == [str(parent)], step
             assert query.get('childtype') == [str(child_type)], step
+        page.wait_for_function("""([module, parent]) => {
+          const [path, query] = decodeURIComponent(location.hash).split('?');
+          const params = new URLSearchParams(query);
+          return path === module && (parent === null || params.get('parentid') === String(parent));
+        }""", arg=[module, parent])
+        result[step]['location'] = location(page)
+        assert result[step]['location']['reportType'] == '0', step
         return data
 
     def row(data, parent, child_type):
@@ -73,8 +81,8 @@ def verify_hierarchy(page, day, agent_id, member_id, out, result):
         box.uncheck()
     selected_game.check()
     expect(report.locator('.checkbox_game:checked')).to_have_count(1)
-    for name in ('startDate', 'endDate'):
-        report.locator(f'input[name={name}]').fill(day)
+    report.locator('input[name=startDate]').fill(start_day)
+    report.locator('input[name=endDate]').fill(day)
     report.locator('input[name=endDate]').press('Tab')
 
     total = click('total', 'GetReportSummary', report.locator('input[type=submit]').click, '#!report.list')

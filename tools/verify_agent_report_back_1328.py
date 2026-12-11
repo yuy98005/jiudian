@@ -22,8 +22,8 @@ def location(page):
     return {'module': module, **{key: params[key][0] for key in CONTEXT_KEYS if key in params}}
 
 
-def report_data(page, endpoint, action, gid, day):
-    response = response_after(page, '/Report/' + endpoint, action)
+def report_data(page, endpoint, action, gid, day, target=None):
+    response = response_after(page, '/Report/' + endpoint, action, query=target)
     body = response.json()
     assert body['Status'] == 1
     query = parse_qs(urlsplit(response.url).query)
@@ -77,25 +77,22 @@ def verify(page, gid, day, out, result):
     assert [(r['BetId'], r['GameId']) for r in detail['Details'] if r['BetId']] == [(910000 + gid, gid)]
     result['drill_down_passed'] = True
     page.screenshot(path=str(out / f'{gid}-detail.png'))
-    detail_page.locator('.fn-path-back').click()
+    member_id = result['member']['parentid']
+    report_data(page, 'GetReportMemberSummary', detail_page.locator('.fn-path-back').click,
+                gid, day, {'parentid': member_id, 'childtype': '6'})
     expect(detail_page).to_be_hidden()
     expect(report).to_be_visible()
     result['detail_back'] = location(page)
     page.screenshot(path=str(out / f'{gid}-detail-back.png'))
-    if result['detail_back'] != result['member']:
-        # Reach the second return control independently, without rewriting an API response.
-        page.go_back()
-        expect(detail_page).to_be_visible()
-        page.go_back()
     expect(report.locator('tbody a.fn-view-report').first).to_contain_text(day)
-    previous = page.evaluate('location.hash')
-    report.locator('.fn-path-back').click()
-    page.wait_for_function('previous => location.hash !== previous', arg=previous)
-    expect(report).to_be_visible()
+    root_id = str(result['member_nodes'][0]['NodeId'])
+    report_data(page, 'GetReportSummary', report.locator('.fn-path-back').click,
+                gid, day, {'parentid': root_id, 'childtype': '0'})
+    expect(report.locator('tbody a.fn-view-report').first).to_contain_text('huiyuan111')
     result['member_back'] = location(page)
     page.screenshot(path=str(out / f'{gid}-member-back.png'))
     result['passed'] = (result['detail_back'] == result['member']
-                        and result['member_back'] == result['summary'])
+                        and result['member_back'] == dict(result['summary'], parentid=root_id))
 
 
 def main():

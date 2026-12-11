@@ -64,6 +64,22 @@ class AgentReportC2Test(unittest.TestCase):
         ds=reporting.summary(self.q(),discount=True)['Data']
         self.assertEqual(ds['DataList'][0]['MemberDiscountMoney'],95.0)
         self.assertEqual(ds['DataList'][0]['CompanyDiscountRateTurnOver'],50.0)
+    def test_drilldown_stays_in_viewers_branch(self):
+        membership = sim._agent_account_rows()
+        membership.append({'MemberId': 6000001, 'ParentId': 4329962,
+                           'Account': 'reportqa', 'MemberLevel': 11})
+        sim._agent_account_save(membership)
+        first_bet = sim._bets()[0]
+        second_bet = dict(first_bet, BetId=910002, Account='reportqa', MemberId=6000001)
+        sim._save_json(sim.BETS_FILE, [first_bet, second_bet])
+        query = dict(self.q(), _local_memberid=['4329962'])
+        for report in (reporting.member_summary, reporting.detail):
+            self.assertEqual(report(dict(query, parentid=['4327489']))['Status'], 0)
+        detail = reporting.detail(dict(query, parentid=['6000001']))['Data']
+        self.assertEqual(detail['RecordCount'], 1)
+        self.assertEqual(detail['Details'][0]['BetId'], 910002)
+        self.assertEqual([node['NodeId'] for node in detail['PathInfo']['NodeList']], [4329962, 6000001])
+
     def test_sim_handle_routes_and_empty_real_schema_shape(self):
         p=sim.handle('/Report/GetReportBetDetail',self.q(),{},game_id=2001)
         self.assertEqual(p['Status'],1)

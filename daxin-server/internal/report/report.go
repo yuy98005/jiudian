@@ -459,7 +459,7 @@ func (s *Service) Summary(ctx context.Context, viewer Account, q Query) (*Summar
 	}
 
 	data := &SummaryData{
-		PathInfo:    s.pathInfo(ctx, target),
+		PathInfo:    s.reportPath(ctx, viewer, target, q, false),
 		ParentLevel: target.Level,
 		ChildLevel:  childLevel,
 		PageIndex:   pageIndex,
@@ -659,6 +659,41 @@ func (s *Service) pathInfo(ctx context.Context, target Account) PathInfo {
 	return info
 }
 
+func (s *Service) reportPath(ctx context.Context, viewer, target Account, q Query, detail bool) PathInfo {
+	info := s.pathInfo(ctx, target)
+	if q.Admin {
+		return info
+	}
+	for i, node := range info.NodeList {
+		if node.NodeId == viewer.MemberID {
+			info.NodeList = info.NodeList[i:]
+			break
+		}
+	}
+	nodes := info.NodeList
+	if len(nodes) == 0 || nodes[0].NodeId != viewer.MemberID {
+		info.NodeList = []PathNode{}
+		return info
+	}
+	nodes[0].ChildType = 0
+	for i := range nodes {
+		nodes[i].ReportType = q.ReportType
+	}
+	last := &nodes[len(nodes)-1]
+	if detail && target.Level == LevelMember {
+		last.IsLink = 1
+		last.ChildType = ChildTypeMember
+		if len(nodes) > 2 {
+			nodes[len(nodes)-2].ChildType = ChildTypeMemberAgg
+		}
+	} else if target.Level == LevelMember && len(nodes) > 1 {
+		last.ChildType = ChildTypeLine
+	} else if q.ChildType == ChildTypeMemberAgg {
+		last.IsLink = 1
+	}
+	return info
+}
+
 // MemberSummaryRow 会员日报行（/Report/GetReportMemberSummary）。
 type MemberSummaryRow struct {
 	ReportDay           string `json:"ReportDay"`
@@ -738,7 +773,7 @@ func (s *Service) MemberSummary(ctx context.Context, viewer Account, q Query) (*
 	}
 	return &MemberSummaryData{
 		DataList:    rows,
-		PathInfo:    s.pathInfo(ctx, target),
+		PathInfo:    s.reportPath(ctx, viewer, target, q, false),
 		PageIndex:   maxInt(q.PageIndex, 1),
 		PageSize:    pageSizeOf(q),
 		PageCount:   1,
@@ -1025,6 +1060,8 @@ func (s *Service) BetDetail(ctx context.Context, viewer Account, q Query) (*BetD
 		currentGame = games[0].GameId
 	}
 	pageSize := pageSizeOf(q)
+	path := s.reportPath(ctx, viewer, target, q, true)
+	path.ReportName = "报表 注单报表"
 	return &BetDetailData{
 		PageIndex:     maxInt(q.PageIndex, 1),
 		PageCount:     (len(rows) + pageSize - 1) / pageSize,
@@ -1033,7 +1070,7 @@ func (s *Service) BetDetail(ctx context.Context, viewer Account, q Query) (*BetD
 		LevelLow:      10,
 		LevelHigh:     2,
 		DataList:      rows,
-		PathInfo:      PathInfo{ReportName: "报表 注单报表", NodeList: s.pathInfo(ctx, target).NodeList},
+		PathInfo:      path,
 		GameList:      games,
 		CurrentGameId: currentGame,
 	}, nil
