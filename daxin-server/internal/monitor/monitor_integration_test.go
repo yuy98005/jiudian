@@ -4,6 +4,7 @@ import (
 	"context"
 	"fmt"
 	"os"
+	"slices"
 	"testing"
 	"time"
 
@@ -248,6 +249,62 @@ func TestMonitorPageInitIntegration(t *testing.T) {
 	}
 	if again.MainData.LastDrawPeriodNo == 0 {
 		t.Errorf("LastDrawPeriodNo 为空")
+	}
+}
+
+func TestMonitorKenoDrawAndMissDataIntegration(t *testing.T) {
+	db := monitorDB(t)
+	tx := db.Begin()
+	if tx.Error != nil {
+		t.Fatal(tx.Error)
+	}
+	defer tx.Rollback()
+	if err := tx.Exec(`CREATE TEMP TABLE draws (
+		game_id int, period_no text, draw_result text, status int
+	) ON COMMIT DROP`).Error; err != nil {
+		t.Fatal(err)
+	}
+	if err := tx.Exec(`INSERT INTO draws VALUES
+		(2202, '20261210006', '13,14,15,16,17,18,19,20', 0),
+		(2202, '20261210005', '13,14,15,16,17,18,19,19', 1),
+		(2202, '20261210004', '13,14,15,16,17,18,bad,19,20', 1),
+		(2202, '20261210003', '20,01,02,03,04,05,06,07', 1),
+		(2202, '20261210002', '08,09,10,11,12,13,14,15', 1),
+		(2202, '20261210001', '16,17,18,19,01,02,03,04', 1),
+		(2203, '20261210001', '01,02,03,04,05,06,07,08', 1)`).Error; err != nil {
+		t.Fatal(err)
+	}
+
+	svc := NewService(tx)
+	ctx := context.Background()
+	viewer := Account{Level: 2}
+	for _, tc := range []struct {
+		gameID int
+		period int64
+		draw   []int
+		misses []int
+	}{
+		{2202, 20261210003, []int{20, 1, 2, 3, 4, 5, 6, 7},
+			[]int{0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 2, 2, 2, 2, 0}},
+		{2203, 20261210001, []int{1, 2, 3, 4, 5, 6, 7, 8},
+			[]int{0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1}},
+	} {
+		t.Run(fmt.Sprint(tc.gameID), func(t *testing.T) {
+			init, err := svc.PageInit(ctx, viewer, true, tc.gameID, nil)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if !slices.Equal(init.MissData, tc.misses) {
+				t.Errorf("MissData = %v, want %v", init.MissData, tc.misses)
+			}
+			if init.PrevPeriod == nil || init.PrevPeriod.PeriodNo != tc.period ||
+				!slices.Equal(init.PrevPeriod.DrawNumber, tc.draw) || init.MainData.LastDrawPeriodNo != tc.period {
+				t.Errorf("PrevPeriod = %+v, LastDrawPeriodNo = %d", init.PrevPeriod, init.MainData.LastDrawPeriodNo)
+			}
+			if len(init.RecentDrawResultData) != 0 {
+				t.Error("快乐彩不应返回 RecentDrawResultData")
+			}
+		})
 	}
 }
 

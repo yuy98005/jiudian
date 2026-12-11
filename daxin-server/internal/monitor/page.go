@@ -84,7 +84,7 @@ type PageData struct {
 	ProxyList            any          `json:"ProxyList"`
 	RecentDrawResultData []RecentDraw `json:"RecentDrawResultData,omitempty"`
 	DoubleDragonData     any          `json:"DoubleDragonData,omitempty"`
-	MissData             any          `json:"MissData,omitempty"`
+	MissData             []int        `json:"MissData,omitempty"`
 	MainData             MainData     `json:"MainData"`
 }
 
@@ -168,6 +168,12 @@ func (s *Service) PageInit(ctx context.Context, viewer Account, admin bool, game
 		return nil, err
 	}
 	data.HandicapIds = []int{1, 2, 3, 4, 5, 6, 7, 8, 9}
+	if gameID == 2202 || gameID == 2203 {
+		if err := s.setKenoDrawData(ctx, data, gameID); err != nil {
+			return nil, err
+		}
+		return data, nil
+	}
 	draws := s.recentDraws(ctx, gameID, 10)
 	if len(draws) > 0 {
 		data.RecentDrawResultData = draws
