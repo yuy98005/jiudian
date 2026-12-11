@@ -10,6 +10,11 @@
 - 退出：确认后 `/Member/Logout`
 - 保活/测速：`/Url/NetTestGet`
 
+## 修改密码页的窄屏返回（RIZ-1295，仅隔离仿真）
+
+- `5668eb5` 为 `Layout_2` 的密码表单留出底栏空间。`360×300` 的独立触控复验中，从 `2001`、`2102` 分别进入修改密码页；上滑表单时底栏不移动，点底栏「游戏」后表单关闭、原游戏玩法列表恢复，iframe 仍是原游戏及 `#/bet`。
+- 证据：`capture-evidence/local-verification/member-h5-1295-password-return-to-game-300.json` 及同名前缀的四张截图。复跑 `python3 tools/verify_member_h5_password_focus_qa.py --compact-return-300 --output <新证据路径>`，仅使用一次性本地仿真。未提交改密或下注；不替代真机软键盘验收。
+
 ## 内层导航行为
 
 - Vue hash 路由切换，不刷新整页
