@@ -215,10 +215,54 @@ def visual_state(frame):
             result_first_period: /^\d{10,13}$/.test(resultTxt) ? resultTxt : null,
             result_empty: empty,
             image_count: images.length, image_decode_failures: decoded.filter(x => !x).length,
-            font_set_ready: fontsReady, failed_font_faces: [...document.fonts].filter(x => x.status === 'error').length,
-            visible_sprites: [...document.querySelectorAll('[class*="ball-"]')].filter(el =>
-              visible(el) && getComputedStyle(el).backgroundImage !== 'none').length};
+            font_set_ready: fontsReady, failed_font_faces: [...document.fonts].filter(x => x.status === 'error').length};
     }''')
+
+
+def result_sprite_state(frame, frame_visible_width):
+    return frame.evaluate(r'''async width => {
+        const visible = el => {
+            const r = el.getBoundingClientRect();
+            return r.width && r.height && r.top < innerHeight && r.bottom > 0 &&
+                r.left < width && r.right > 0 && getComputedStyle(el).visibility === 'visible';
+        };
+        const balls = [...document.querySelectorAll('.result .ball-pk10')].filter(visible);
+        const firstRow = balls[0]?.closest('tr');
+        const first = balls.filter(el => el.closest('tr') === firstRow).slice(0, 11);
+        const assets = new Map();
+        const samples = first.map(el => {
+            const style = getComputedStyle(el);
+            const digitClass = [...el.classList].find(c => /^ball-(?:[1-9]|10)$/.test(c));
+            const match = /^url\("([^"]+)"\)$/.exec(style.backgroundImage);
+            const url = match && new URL(match[1]);
+            const local = url?.origin === location.origin &&
+                /^\/(?:(?:g|Areas\/H5)\/)?Images\/Default\/ball-pk10\.png$/.test(url.pathname);
+            if (local) assets.set(url.pathname, url.href);
+            return {
+                digit: digitClass ? Number(digitClass.slice(5)) : null,
+                asset: local ? url.pathname : null,
+                position: style.backgroundPosition,
+                size: style.backgroundSize,
+            };
+        });
+        const decoded = await Promise.all([...assets].map(async ([path, url]) => {
+            const img = new Image();
+            img.src = url;
+            const ok = await Promise.race([
+                img.decode().then(() => true, () => false),
+                new Promise(resolve => setTimeout(() => resolve(false), 2000)),
+            ]);
+            return {path, decoded: ok, width: img.naturalWidth, height: img.naturalHeight};
+        }));
+        const framesMatch = firstRow && samples.length === 10 &&
+            new Set(samples.map(s => s.digit)).size === 10 &&
+            samples.every(s => s.digit && s.asset && s.size === 'auto' &&
+                s.position === `0px ${-(s.digit - 1) * 21}px`);
+        const passed = Boolean(framesMatch && decoded.length === 1 &&
+            decoded[0].decoded && decoded[0].width >= 20 && decoded[0].height >= 209);
+        return {status: passed ? 'passed' : balls.length ? 'failed' : 'no_visible_balls',
+            visible_count: balls.length, first_row: samples, assets: decoded};
+    }''', frame_visible_width)
 
 
 def h5_login(page, origin):
@@ -258,6 +302,9 @@ def capture(browser, surface, out):
         right = min(viewport['width'], math.floor(box['x'] + box['width']))
         bottom = min(viewport['height'], math.floor(box['y'] + box['height']))
         clip = {'x': left, 'y': top, 'width': right - left, 'height': bottom - top}
+        if scene == 'results':
+            state['sprite_check'] = result_sprite_state(frame, right - box['x'])
+            pending = settle(page, resources)
         filename = f'{surface}-{scene}.png'
         # Keep the result layout, but do not publish balance or recent ticket values.
         private = ['.myinfo #Credit', '.myinfo #Balance', '.myinfo #BetMoney', '#bd_betlist td',
@@ -320,7 +367,10 @@ def capture(browser, surface, out):
                                                     'local_mime_mismatch', 'local_request_failed',
                                                     'local_abort')) and
                         all(s['game_state']['game'] == 2001 and not s['pending_resources'] and
-                            (s['game_state']['visible_sprites'] or s['game_state']['result_empty']) and
+                            (s['name'] != 'results' or
+                             s['game_state']['sprite_check']['status'] == 'passed' or
+                             (s['game_state']['result_empty'] and
+                              s['game_state']['sprite_check']['status'] == 'no_visible_balls')) and
                             all(a['font_set_ready'] and not a['image_decode_failures'] and
                                 not a['failed_font_faces'] for a in (s['game_state'], s['shell_assets']))
                             for s in report['scenes']))
@@ -342,7 +392,7 @@ def main():
     selected = args.surface or SURFACES
     with sync_playwright() as p:
         browser = p.chromium.launch(headless=True, args=['--no-sandbox'])
-        metadata = {'schema_version': 1, 'source': 'group1-local-sim', 'created_at': stamp.isoformat(),
+        metadata = {'schema_version': 2, 'source': 'group1-local-sim', 'created_at': stamp.isoformat(),
                     'checkout': git('rev-parse', 'HEAD'), 'browser': browser.version,
                     'product_paths_dirty': bool(git('status', '--porcelain', '--',
                                                     'daxin-frontend', 'daxin-agent', 'daxin-member', 'shared')),
