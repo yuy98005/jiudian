@@ -27,11 +27,12 @@ trap cleanup EXIT
 trap 'exit 130' INT
 trap 'exit 143' TERM
 source_root="$root"
-if [[ "${1:-}" == isolated-ready ]]; then
+if [[ "${1:-}" == isolated-ready || "${1:-}" == isolated-go-tests ]]; then
     revision="$(git -C "$root" rev-parse --verify "${2:-HEAD}^{commit}")"
     source_root="$work/source"
     mkdir "$source_root"
-    git -C "$root" archive "$revision" daxin-server | tar -x -C "$source_root"
+    git -C "$root" archive "$revision" daxin-server docs/data/game-catalog.json \
+        docs/data/golden tools/import_catalog.py | tar -x -C "$source_root"
 fi
 "${as_owner[@]}" "$pg/initdb" -D "$work/data" -A trust --no-locale -E UTF8 >/dev/null
 "${as_owner[@]}" "$pg/pg_ctl" -D "$work/data" -l "$work/postgres.log" \
@@ -44,6 +45,22 @@ done
 cd "$root/daxin-server"
 export DAXIN_RUN_DB_TESTS=1
 export DAXIN_DATABASE_URL="host=$work port=55432 user=$owner dbname=riz1312 sslmode=disable"
+if [[ "${1:-}" == isolated-go-tests ]]; then
+    cd "$source_root"
+    python3 tools/import_catalog.py --sql-only "$work/catalog.sql" >&2
+    if [[ "$(id -u)" == 0 ]]; then
+        chown postgres "$work/catalog.sql"
+    fi
+    "${as_owner[@]}" "$pg/psql" -X -q -v ON_ERROR_STOP=1 -h "$work" -p 55432 \
+        -d riz1312 -f "$work/catalog.sql"
+    cd "$source_root/daxin-server"
+    cache="$(env -u DAXIN_DATABASE_URL "$go" env GOCACHE)"
+    modules="$(env -u DAXIN_DATABASE_URL "$go" env GOMODCACHE)"
+    env -i PATH="$PATH" HOME="$work" GOCACHE="$cache" GOMODCACHE="$modules" \
+        DAXIN_RUN_DB_TESTS=1 DAXIN_DATABASE_URL="$DAXIN_DATABASE_URL" \
+        DAXIN_DRAW_SOURCE=local timeout --kill-after=5s 200s "$go" test -p 1 -json -count=1 ./internal/...
+    exit
+fi
 if [[ "${1:-}" == isolated-ready ]]; then
     cd "$source_root/daxin-server"
     "$go" build -o "$work/server" ./cmd/server

@@ -243,6 +243,8 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--lanes', default='sim,go,browser', help='逗号分隔：sim,go,browser')
     ap.add_argument('--outdir', default=str(DEFAULT_OUTDIR))
+    ap.add_argument('--isolated-go-revision', metavar='COMMIT',
+                    help='Run the Go lane from a Git commit against temporary PostgreSQL')
     args = ap.parse_args()
     selected = [x.strip() for x in args.lanes.split(',') if x.strip()]
     manifest = load_json(MANIFEST)
@@ -260,6 +262,10 @@ def main():
         if name == 'sim':
             lanes[name] = run_sim(cfg, lane_dir)
         elif name == 'go':
+            if args.isolated_go_revision:
+                cfg = dict(cfg, command=['bash', 'tools/verify_draw_recovery_1312.sh',
+                                        'isolated-go-tests', args.isolated_go_revision],
+                           cwd='.', env_file=None, env={})
             lanes[name] = run_go(cfg, lane_dir)
         elif name == 'browser':
             lanes[name] = run_browser(cfg, lane_dir)

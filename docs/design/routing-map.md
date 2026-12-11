@@ -61,6 +61,7 @@
 ### RIZ-1313 本机发布路由复核
 
 - RIZ-1339/1340 的 Go 环境预检：`bash tools/verify_draw_recovery_1312.sh isolated-ready <commit>`。从指定已提交版本构建 Go 并应用同版本 schema；使用临时 PostgreSQL Unix socket、临时回环 Redis、回环 Go 和本地模拟开奖。检查 `/readyz` 后退出并清理。该命令不加载现网配置，不会启动 sim 或 nginx，也不验证登录、会话撤销或正式发布配置。
+- 候选 Go 回归：`python3 tools/run_test_gate.py --lanes go --isolated-go-revision <commit> --outdir <独立证据目录>`。临时 PostgreSQL 只监听私有 Unix socket，使用同一提交的迁移、游戏目录和黄金样本，不读取共享 Go 配置；门禁仍检查必跑用例，缺失或跳过视为失败。
 
 - `127.0.0.1:18081` 仅识别九个数字游戏 Host 及代理、管理端的三个 Host。数字域只放行 H5 首页读取和 DoBet 路由探测；代理和管理端只放行两个报表认证探测，不转发 Cookie、Authorization 或管理令牌。未知 Host 返回 421，其余未放行路径返回 501，不回落到 sim。
 - DoBet 探测不向 Go 转发 Cookie 或 Authorization，只验证直连、cookieless 前缀和末尾斜杠能到达 Go 登录守卫。复跑：`python3 tools/verify_release_routes.py`。
@@ -69,7 +70,8 @@
 
 ## 三、Go 桥接身份解析
 
-- sim 登录成功时签 `daxin_go_session` cookie（`id.账号名.过期.签名`）；Go 先按 id 查，查不到按账号名兜底。
+- RIZ-1339 隔离候选：三端签发带会话 ID 与签发端的 host-only `daxin_go_session`。Go 必须通过 `DAXIN_BRIDGE_STATE_FILE` 指向同一套 sim 状态文件（绝对路径、进程可读）；缺失、不可读、解码失败、会话不匹配或已撤销均拒绝桥接，不回退旧格式。JWT 不受影响。登出同时撤销对应会话并清除浏览器桥接 Cookie。
+- 候选 Go 的报表和监控接受管理/代理签发，会员注单接口只接受会员签发。Go 先按 id 查，查不到按账号名兜底。旧 Cookie 必须重新登录；候选 sim 与 Go 需成组启用，不单独替换共享服务。
 - QA 账号在 sim 和 Go 库的 ID 不同但**账号名一致**，所以报表身份解析正常。
 - 直连隔离环境（纯 sim）时这个 cookie 存在但没有 Go 可路由，无实际效果。
 
