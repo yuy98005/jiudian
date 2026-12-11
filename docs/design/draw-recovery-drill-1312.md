@@ -39,7 +39,7 @@ RIZ-1323 扩展演练：前 100 笔同一缺期、后续 1 笔已有开奖号码
 
 ```bash
 /usr/local/go/bin/go -C daxin-server test -v -count=1 ./internal/draw -run '^TestSchedulerRecoversMissingDrawWithoutBets$' > /tmp/riz1323-scheduler-fixture.log &&
-  python3 tools/verify_draw_alert_delivery.py /tmp/riz1323-scheduler-fixture.log
+  python3 tools/verify_draw_alert_delivery.py /tmp/riz1323-scheduler-fixture.log --http
 ```
 
-QA 收件器只输出游戏 ID、期号和状态，按 `(game_id, period_no)` 独立开警、去重、销警。`draw_retry_expired` 不销警；只有同键 `draw_recovered` 可以销警。此入口是离线重放，不是常驻进程，未验证实际值班渠道送达或接收端跨重启状态。接入真实通知前需要明确值班目标、持久化去重/已开事件状态，以及一次端到端收件确认。
+QA 收件器只输出游戏 ID、期号和状态，按 `(game_id, period_no)` 独立开警、去重、销警。`draw_retry_expired` 不销警；只有同键 `draw_recovered` 可以销警。`--http` 将日志事件投递至一次性回环 HTTP 收件端，重启监听后使用同一临时 SQLite 核对重复开警与销警；省略参数只做离线重放。这不是常驻采集器，没有验证真实值班渠道送达、乱序事件或采集端断点恢复。
