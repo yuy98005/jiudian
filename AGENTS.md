@@ -33,7 +33,7 @@
 | 数据库 | PostgreSQL `daxin` 库（本机），`sudo -u postgres psql -d daxin` |
 | 凭据 | `/opt/ops/secrets/daxin.env`（真实站密码）+ `daxin-go-runtime.env`（DB密码/AdminToken/Bridge/DrawProxy）**只读键名不读值进对话** |
 | Go 工具链 | 系统 `/usr/bin/go` 是 1.18 太旧；**用 `/usr/local/go/bin/go`（1.27.5）**；`go.mod` 版本 `1.23`（向后兼容） |
-| 角色调度台 | `python3 tools/devin_dispatcher.py --host 127.0.0.1 --port 18765`（必须在会话内运行）；公网入口 `https://devin-dispatch.hq888888.cc`，nginx 模板 `deploy/nginx/devin-dispatcher.conf`，Basic Auth 用户 `devin`、密码=调度台令牌；令牌 `/opt/ops/secrets/devin-dispatcher.token`，配置 `/opt/ops/devin-dispatcher/roles.json`，日志 `/opt/ops/devin-dispatcher/logs/`；只调度既有角色会话，busy 自动跳过。无人值守权限在本机 `.devin/config.local.json`：放行必要 Linear 写、git add/commit 和常用只读命令，禁止 push/reset/rm |
+| 角色调度台 | `python3 tools/devin_dispatcher.py --host 127.0.0.1 --port 18765`（必须在会话内运行）；公网入口 `https://devin-dispatch.hq888888.cc`，nginx 模板 `deploy/nginx/devin-dispatcher.conf`，Basic Auth 用户 `devin`、密码=调度台令牌（同时作为应用登录）；令牌 `/opt/ops/secrets/devin-dispatcher.token`，配置 `/opt/ops/devin-dispatcher/roles.json`，日志 `/opt/ops/devin-dispatcher/logs/`；只调度既有角色会话，busy 自动跳过。无人值守权限在本机 `.devin/config.local.json`：放行必要 Linear 写、git add/commit 和常用只读命令，禁止 push/reset/rm |
 
 ## 三、常用命令
 

@@ -6,7 +6,9 @@ The dispatcher resumes existing local Devin CLI sessions by ID and sends a short
 continuation prompt. It intentionally skips sessions whose Devin lock is held.
 """
 import argparse
+import base64
 import fcntl
+import hashlib
 import hmac
 import json
 import os
@@ -459,18 +461,34 @@ class Handler(BaseHTTPRequestHandler):
         except Exception:
             pass
 
+    def _basic_auth_session(self):
+        header = self.headers.get('Authorization') or ''
+        if not header.lower().startswith('basic '):
+            return None, None
+        try:
+            decoded = base64.b64decode(header.split(None, 1)[1]).decode('utf-8')
+            _user, password = decoded.split(':', 1)
+        except Exception:
+            return None, None
+        if not hmac.compare_digest(password, AUTH.token):
+            return None, None
+        csrf = hashlib.sha256(('daxin-dispatcher-basic-csrf:' + AUTH.token).encode('utf-8')).hexdigest()
+        return 'basic', {'csrf': csrf, 'created': time.time()}
+
     def _cookie_session(self):
         raw = self.headers.get('Cookie') or ''
         jar = cookies.SimpleCookie()
         try:
             jar.load(raw)
         except cookies.CookieError:
-            return None, None
+            jar = cookies.SimpleCookie()
         morsel = jar.get('daxin_dispatch_session')
-        if not morsel:
-            return None, None
-        sid = morsel.value
-        return sid, AUTH.validate(sid)
+        if morsel:
+            sid = morsel.value
+            row = AUTH.validate(sid)
+            if row:
+                return sid, row
+        return self._basic_auth_session()
 
     def _send(self, status, body, content_type='application/json; charset=utf-8', extra=None):
         if isinstance(body, str):
