@@ -12,7 +12,12 @@ OUT.mkdir(parents=True,exist_ok=True)
 BASE=local_sim_harness.base_url('agent'); STATE=local_sim_harness.STATE_PATH; BETS=local_sim_harness.BETS_PATH
 state0=STATE.read_bytes() if STATE.exists() else b'{}'; bets0=BETS.read_bytes() if BETS.exists() else b'[]'
 seed_state={'open':True,'paused':False,'balance':1000,'credit':1000,'adjust':{},'finance':{'report_share_rate':0.5},'member_settings':{'actual_hold_rate':{},'odds_gap':{},'hold_money_discount':{'5000001':{'2001':[{'MarketTypeId':2034,'DiscountRate':95}]}}}}
-TODAY=time.strftime('%Y-%m-%d')
+# 报表营业日按 06:00 切日；06:00 前页面默认仍查询前一天。
+_NOW=time.localtime()
+if _NOW.tm_hour < 6:
+    TODAY=time.strftime('%Y-%m-%d', time.localtime(time.mktime(_NOW)-86400))
+else:
+    TODAY=time.strftime('%Y-%m-%d', _NOW)
 PERIOD=TODAY.replace('-','')+'001'
 seed_bets=[{'BetId':910001,'GameId':2001,'GameName':'英国赛车','PeriodNo':PERIOD,'BetNo':203401,'BetNoFullName':'第三名 龙','BetNoName':'第三名 龙','Odds':2.0,'BetMoney':100.0,'TotalBetMoney':100.0,'BetTime':TODAY+' 10:00:00','BetStatus':1,'IsCancel':False,'SettleStatus':1,'ResultStatus':'赢','MemberProfitMoney':100.0,'ResultMoney':200.0,'Account':'huiyuan111','MemberReturnWaterRate':0.865,'HandicapId':1}]
 res={'passed':False,'steps':[]}
