@@ -39,6 +39,8 @@ SIXTH_BALL_TAB = '\u7b2c\u516d\u7403'
 SIXTH_BALL_MARKETS = (4061, 4062, 4063, 4066, 4067, 4068, 4069)
 SEVENTH_BALL_TAB = '\u7b2c\u4e03\u7403'
 SEVENTH_BALL_MARKETS = (4071, 4072, 4073, 4076, 4077, 4078, 4079)
+EIGHTH_BALL_TAB = '\u7b2c\u516b\u7403'
+EIGHTH_BALL_MARKETS = (4081, 4082, 4083, 4086, 4087, 4088, 4089)
 POSITION_OPTIONS = '\u5927 \u5c0f \u5355 \u53cc \u5c3e\u5927 \u5c3e\u5c0f \u5408\u5355 \u5408\u53cc'.split()
 
 
@@ -75,8 +77,8 @@ def check_two_sided(page, panel, tabs, out, game):
                       body.querySelectorAll('tr[name="betno"]').length])''')
     assert groups == [[f'\u7b2c{i}\u7403', 8] for i in '\u4e00\u4e09\u4e94\u4e03\u4e8c\u56db\u516d\u516b'] + [
         ['\u603b\u6570', 14]]
-    expect(tabs.locator('a.item')).to_have_count(9)
-    expect(tabs.locator('span.item')).to_have_count(2)
+    expect(tabs.locator('a.item')).to_have_count(10)
+    expect(tabs.locator('span.item')).to_have_count(1)
     expect(panel.locator('#bd_totalcountdata a')).to_have_count(0)
     refreshed = monitor_response(page, 'GetPageRefresh', panel.locator('.fn-refresh'),
                                  game, 'liangm', TWO_SIDED_MARKETS)
@@ -144,8 +146,8 @@ def check(page, resources, out, game, family):
         assert counts == [20, 2, 2, 2]
         first_labels = [str(i) for i in range(1, 21)] + list(TOTAL_NAMES)
         expect(displayed.locator('td.t')).to_have_text(first_labels)
-        expect(tabs.locator('a.item')).to_have_count(9)
-        expect(tabs.locator('span.item')).to_have_count(2)
+        expect(tabs.locator('a.item')).to_have_count(10)
+        expect(tabs.locator('span.item')).to_have_count(1)
         expect(panel.locator('#bd_totalcountdata a')).to_have_count(0)
         refreshed = monitor_response(page, 'GetPageRefresh', panel.locator('.fn-refresh'), game, link, markets)
         assert sorted(row['BetNo'] for row in refreshed) == sorted(row['BetNo'] for row in odds)
@@ -161,6 +163,8 @@ def check(page, resources, out, game, family):
         result['sixth_ball'] = check_ball(page, panel, tabs, out, game, 'sixth', SIXTH_BALL_TAB, SIXTH_BALL_MARKETS)
         result['seventh_ball'] = check_ball(page, panel, tabs, out, game, 'seventh', SEVENTH_BALL_TAB,
                                             SEVENTH_BALL_MARKETS)
+        result['eighth_ball'] = check_ball(page, panel, tabs, out, game, 'eighth', EIGHTH_BALL_TAB,
+                                           EIGHTH_BALL_MARKETS)
         returned = monitor_response(page, 'GetPageInit', tabs.get_by_role('link', name=tab), game, link, markets)
         expect(tabs.locator('a.item.on')).to_contain_text(tab)
         expect(displayed.locator('td.t')).to_have_text(first_labels)

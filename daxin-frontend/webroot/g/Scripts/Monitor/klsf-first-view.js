@@ -42,7 +42,7 @@
     G.map.monitor.liangm[0] = route[0];
     configure(G.map.monitor.liangm, "liangm", twoSided);
 
-    ["first", "second", "third", "fourth", "fifth", "sixth", "seventh"].forEach(function (link, index) {
+    ["first", "second", "third", "fourth", "fifth", "sixth", "seventh", "eighth"].forEach(function (link, index) {
         var marketBase = 4010 + index * 10;
         var ballLabel = labels[index + 2];
         var ballRoute = [route[0], route[1], null, {statMoney: route[3].statMoney}];
