@@ -4,6 +4,7 @@
 - 页面路由：入口安全码 -> 测速 -> 登录 -> 后台 shell -> 游戏 iframe
 - API mock：优先 mock/data/<路径>.json，没有则返回通用空成功结构
 """
+import html
 import json
 import os
 import posixpath
@@ -27,6 +28,7 @@ from http.server import ThreadingHTTPServer, SimpleHTTPRequestHandler
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'webroot')
 MOCK = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'mock')
 PORT = int(os.environ.get('PORT', '18082'))
+AGENT_LEVEL_NAMES = ('总控', '公司', *(name + '级代理' for name in '一二三四五六七八九'))
 
 # 页面路由（精确路径 -> 页面文件）
 PAGE_ROUTES = {
@@ -142,28 +144,48 @@ class Handler(SimpleHTTPRequestHandler):
             html = re.sub(r'(<div class="col-3 tl"><span>)\d{2}:\d{2}:\d{2}(</span></div>)', r'\g<1>%s\g<2>' % now_time, html, count=1)
         return html.encode('utf-8')
 
+    def render_agent_bootstrap(self, data, game=False):
+        if not sim:
+            return data
+        member_id = self.current_auth_member()
+        row = sim.session_account_row(member_id, 'agent') or {}
+        page = data.decode('utf-8')
+
+        # Operator accounts keep their existing shell persona and group permissions.
+        if row.get('MemberLevel') is not None:
+            level = int(row['MemberLevel'])
+            page = re.sub(r'^(\s*Level: )\d+(,)$', rf'\g<1>{level}\2', page, count=1, flags=re.M)
+            if game:
+                page = re.sub(r'^(\s*IsAllowAutoReduceOdds: )[01](,)$',
+                              rf'\g<1>{int(level == 2)}\2', page, count=1, flags=re.M)
+            else:
+                account = str(row.get('Account') or '')
+                js_account = json.dumps(account).replace('<', r'\u003c')
+                page = re.sub(r'^(\s*(?:Main)?Account: )"zzk688",',
+                              lambda match: match[1] + js_account + ',', page, flags=re.M)
+                level_name = AGENT_LEVEL_NAMES[level] if 0 <= level < len(AGENT_LEVEL_NAMES) else ''
+                page = page.replace('zzk688&nbsp;<span>一级代理</span>',
+                                    f'{html.escape(account)}&nbsp;<span>{level_name}</span>', 1)
+                if level > 2:
+                    page = re.sub(r'<span class="item" name="(?:调赔记录|系统设置)">[^<]*<a\b[^>]*>[^<]*</a>\s*</span>',
+                                  '', page)
+
+        if not game:
+            for key, val in sim.operator_privileges_for_member(member_id).items():
+                if not val:
+                    page = page.replace('%s: true' % key, '%s: false' % key)
+            if sim.agent_notice_write_enabled() and 'NotifyUpdate' not in page:
+                page = page.replace('ReportAwardDetail: true', 'ReportAwardDetail: true,\n  NotifyUpdate: true', 1)
+        return page.encode('utf-8')
+
     def send_html(self, rel):
         fp = os.path.join(ROOT, rel)
         if not os.path.exists(fp):
             self.send_error(404); return
         data = open(fp, 'rb').read()
         data = self.render_entry_dynamic_html(rel, data)
-        if rel == '_pages/index.html' and sim:
-            try:
-                html = data.decode('utf-8')
-                try:
-                    priv = sim.operator_privileges_for_member(self.current_member_cookie())
-                    for key, val in priv.items():
-                        if not val:
-                            html = html.replace('%s: true' % key, '%s: false' % key)
-                except Exception:
-                    pass
-                if sim.agent_notice_write_enabled():
-                    if 'NotifyUpdate' not in html:
-                        html = html.replace('ReportAwardDetail: true', 'ReportAwardDetail: true,\n  NotifyUpdate: true', 1)
-                data = html.encode('utf-8')
-            except Exception:
-                pass
+        if rel == '_pages/index.html':
+            data = self.render_agent_bootstrap(data)
         self.send_response(200)
         self.send_header('Content-Type', 'text/html; charset=utf-8')
         self.send_header('Content-Length', str(len(data)))
@@ -190,6 +212,7 @@ class Handler(SimpleHTTPRequestHandler):
         if not os.path.exists(fp):
             self.send_error(404); return
         data = open(fp, 'rb').read()
+        data = self.render_agent_bootstrap(data, game=True)
         self.send_response(200)
         self.send_header('Content-Type', 'text/html; charset=utf-8')
         self.send_header('Content-Length', str(len(data)))

@@ -7103,8 +7103,10 @@ def api_agent_account_list(query):
     # 真实浏览器账户列表初始加载就是不带参数的裸调，返回当前代理的直接下级；
     # 早期“裸调回退静态 zzk 演示证据”导致列表页与动态账户体系完全脱节，已确认是错误口径。
     rows = [x for x in _agent_account_rows() if int(x.get('MemberLevel') or 0) >= 3]
-    try: level = int(_query_value(query, 'MemberLevel', _query_value(query, 'memberlevel', '3')) or 3)
-    except Exception: level = 3
+    viewer = _agent_account_find(_query_value(query, '_local_memberid', '')) or {}
+    default_level = int(viewer.get('MemberLevel', 2)) + 1
+    try: level = int(_query_value(query, 'MemberLevel', _query_value(query, 'memberlevel', default_level)) or default_level)
+    except (ValueError, TypeError): level = default_level
     rows = [x for x in rows if int(x.get('MemberLevel') or 0) == level]
     try: status = int(_query_value(query, 'status', '1') or 1)
     except Exception: status = 1

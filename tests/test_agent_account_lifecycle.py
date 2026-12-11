@@ -61,6 +61,17 @@ class AgentAccountLifecycleTest(unittest.TestCase):
         self.assertEqual(detail['Status'],1)
         self.assertEqual(detail['Data']['Account'],'dx78132730')
 
+    def test_member_list_defaults_to_the_signed_in_agents_next_level(self):
+        root_query = {'_local_memberid': ['4327465']}
+        child_query = {'_local_memberid': ['4329962']}
+        root_data = sim.api_agent_account_list(root_query)['Data']
+        child_data = sim.api_agent_account_list(child_query)['Data']
+        self.assertEqual(root_data['SearchModel']['MemberLevel'], 3)
+        self.assertEqual(child_data['SearchModel']['MemberLevel'], 4)
+        self.assertNotIn('dx78132730', [row['Account'] for row in child_data['MemberList']])
+        members = sim.api_agent_account_list(dict(child_query, MemberLevel=['11']))['Data']
+        self.assertEqual(members['SearchModel']['MemberLevel'], 11)
+
     def test_create_member_initializes_lifecycle_flags_and_rejects_duplicates(self):
         before=len(sim._agent_account_rows())
         mid=self.create_account()
