@@ -88,6 +88,79 @@ type PageData struct {
 	MainData             MainData     `json:"MainData"`
 }
 
+func marketIDSum(stakes map[int]decimal.Decimal, ids ...int) decimal.Decimal {
+	total := decimal.Zero
+	for _, id := range ids {
+		total = total.Add(stakes[id])
+	}
+	return total
+}
+
+func racingPositionMarkets(first, last int, suffixes ...int) []int {
+	out := make([]int, 0, (last-first+1)*len(suffixes))
+	for pos := first; pos <= last; pos++ {
+		for _, suffix := range suffixes {
+			out = append(out, pos*10+suffix)
+		}
+	}
+	return out
+}
+
+func racingSumMoney(stakes map[int]decimal.Decimal) []Num {
+	liangm := []int{2002, 2003}
+	liangm = append(liangm, racingPositionMarkets(201, 210, 2, 3)...)
+	liangm = append(liangm, racingPositionMarkets(201, 205, 4)...)
+	return []Num{
+		num(marketIDSum(stakes, 2001, 2002, 2003)),
+		num(marketIDSum(stakes, liangm...)),
+		num(marketIDSum(stakes, racingPositionMarkets(201, 205, 1, 2, 3, 4)...)),
+		num(marketIDSum(stakes, racingPositionMarkets(206, 210, 1, 2, 3)...)),
+	}
+}
+
+var kenoSumMoneyGroups = [][]int{
+	{4201, 4002, 4003, 4006},
+	{4012, 4013, 4016, 4017, 4032, 4033, 4036, 4037, 4052, 4053, 4056, 4057,
+		4072, 4073, 4076, 4077, 4022, 4023, 4026, 4027, 4042, 4043, 4046, 4047,
+		4062, 4063, 4066, 4067, 4082, 4083, 4086, 4087, 4002, 4003, 4006, 4014, 4024, 4034, 4044},
+	{4011, 4012, 4013, 4016, 4017, 4018, 4019, 4014},
+	{4021, 4022, 4023, 4026, 4027, 4028, 4029, 4024},
+	{4031, 4032, 4033, 4036, 4037, 4038, 4039, 4034},
+	{4041, 4042, 4043, 4046, 4047, 4048, 4049, 4044},
+	{4051, 4052, 4053, 4056, 4057, 4058, 4059},
+	{4061, 4062, 4063, 4066, 4067, 4068, 4069},
+	{4071, 4072, 4073, 4076, 4077, 4078, 4079},
+	{4081, 4082, 4083, 4086, 4087, 4088, 4089},
+	{4310, 4330, 4350, 4360, 4320, 4340},
+}
+
+func kenoSumMoney(stakes map[int]decimal.Decimal) []Num {
+	out := make([]Num, 0, len(kenoSumMoneyGroups))
+	for _, ids := range kenoSumMoneyGroups {
+		out = append(out, num(marketIDSum(stakes, ids...)))
+	}
+	return out
+}
+
+func totalMarketStake(stakes map[int]decimal.Decimal) decimal.Decimal {
+	total := decimal.Zero
+	for _, money := range stakes {
+		total = total.Add(money)
+	}
+	return total
+}
+
+func monitorSumMoney(gameID int, stakes map[int]decimal.Decimal) []Num {
+	switch gameID {
+	case 2001, 2002, 2003:
+		return racingSumMoney(stakes)
+	case 2202, 2203:
+		return kenoSumMoney(stakes)
+	default:
+		return []Num{num(totalMarketStake(stakes))}
+	}
+}
+
 // PageInit GET /Monitor/GetPageInit：页面首屏。
 func (s *Service) PageInit(ctx context.Context, viewer Account, admin bool, gameID int, marketTypeIDs []int) (*PageData, error) {
 	data, err := s.pageData(ctx, viewer, admin, gameID, marketTypeIDs, 0)
@@ -242,21 +315,20 @@ func (s *Service) pageData(ctx context.Context, viewer Account, admin bool, game
 			viewer.Level, gameID, from, to).Scan(&todayProfit).Error
 	}
 
-	// 4. 按盘口汇总（SumMoney 下标 = 盘口-1）
-	sumMoney := make([]Num, 9)
-	var perHandicap []struct {
-		HandicapID int             `gorm:"column:handicap_id"`
-		Sum        decimal.Decimal `gorm:"column:sum_money"`
+	// 4. 顶部标签注额（SumMoney 下标 = 前端 monitor 标签，不是 A-I 盘口）。
+	var marketRows []struct {
+		MarketID int             `gorm:"column:market_type_id"`
+		Sum      decimal.Decimal `gorm:"column:sum_money"`
 	}
-	if err := s.db.WithContext(ctx).Raw(`SELECT b.handicap_id, COALESCE(SUM(b.total_money), 0) AS sum_money
-		FROM bets b WHERE `+joinAnd(where)+` GROUP BY b.handicap_id`, args...).Scan(&perHandicap).Error; err != nil {
+	if err := s.db.WithContext(ctx).Raw(`SELECT b.market_type_id, COALESCE(SUM(b.total_money), 0) AS sum_money
+		FROM bets b WHERE `+joinAnd(where)+` GROUP BY b.market_type_id`, args...).Scan(&marketRows).Error; err != nil {
 		return nil, err
 	}
-	for _, h := range perHandicap {
-		if h.HandicapID >= 1 && h.HandicapID <= 9 {
-			sumMoney[h.HandicapID-1] = num(h.Sum)
-		}
+	stakes := make(map[int]decimal.Decimal, len(marketRows))
+	for _, row := range marketRows {
+		stakes[row.MarketID] = row.Sum
 	}
+	sumMoney := monitorSumMoney(gameID, stakes)
 
 	return &PageData{
 		Level:       viewer.Level,

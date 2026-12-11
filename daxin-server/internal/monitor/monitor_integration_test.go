@@ -169,8 +169,8 @@ func TestMonitorPageInitIntegration(t *testing.T) {
 	if !decimal.Decimal(first.Odds).IsPositive() {
 		t.Errorf("赔率应 > 0: %+v", first)
 	}
-	if len(init.MainData.SumMoney) != 9 {
-		t.Errorf("SumMoney 长度 = %d, want 9", len(init.MainData.SumMoney))
+	if len(init.MainData.SumMoney) != 1 {
+		t.Errorf("快三 SumMoney 长度 = %d, want 1（整合）", len(init.MainData.SumMoney))
 	}
 
 	// 市场过滤
@@ -234,15 +234,20 @@ func TestMonitorSumMoneyAndQuickOddsIntegration(t *testing.T) {
 	}
 	lv1 := insert(2, 0)
 	member := insert(11, lv1)
-	// 两注：A 盘 2 元、C 盘 3 元
 	for _, row := range []struct {
+		betNo    int
+		marketID int
 		handicap int
 		money    string
-	}{{1, "2"}, {3, "3"}} {
+	}{
+		{200103, 2001, 1, "2"},
+		{201201, 2012, 3, "3"},
+		{201101, 2011, 1, "5"},
+	} {
 		if err := tx.Exec(`INSERT INTO bets (member_id, game_id, period_no, bet_no, market_type_id, odds,
 				bet_money, total_money, handicap_id, bet_status, settle_status, created_at)
-			VALUES (?, 2001, '20261210888', 201302, 21002, 1.9, ?, ?, ?, 1, 0, now())`,
-			member, row.money, row.money, row.handicap).Error; err != nil {
+			VALUES (?, 2001, '20261210888', ?, ?, 1.9, ?, ?, ?, 1, 0, now())`,
+			member, row.betNo, row.marketID, row.money, row.money, row.handicap).Error; err != nil {
 			t.Fatal(err)
 		}
 	}
@@ -252,14 +257,14 @@ func TestMonitorSumMoneyAndQuickOddsIntegration(t *testing.T) {
 	if err != nil {
 		t.Fatalf("PageInit: %v", err)
 	}
-	if !decimal.Decimal(init.MainData.SumMoney[0]).Equal(decimal.NewFromInt(2)) {
-		t.Errorf("A 盘合计 = %s, want 2", decimal.Decimal(init.MainData.SumMoney[0]))
+	want := []string{"2", "3", "8", "0"}
+	if len(init.MainData.SumMoney) != len(want) {
+		t.Fatalf("赛车 SumMoney 长度 = %d, want %d", len(init.MainData.SumMoney), len(want))
 	}
-	if !decimal.Decimal(init.MainData.SumMoney[2]).Equal(decimal.NewFromInt(3)) {
-		t.Errorf("C 盘合计 = %s, want 3", decimal.Decimal(init.MainData.SumMoney[2]))
-	}
-	if !decimal.Decimal(init.MainData.SumMoney[1]).IsZero() {
-		t.Errorf("B 盘应 0，得到 %s", decimal.Decimal(init.MainData.SumMoney[1]))
+	for i, expected := range want {
+		if !decimal.Decimal(init.MainData.SumMoney[i]).Equal(decimal.RequireFromString(expected)) {
+			t.Errorf("SumMoney[%d] = %s, want %s", i, decimal.Decimal(init.MainData.SumMoney[i]), expected)
+		}
 	}
 
 	// 快速调赔：结构 + 一级代理列表
@@ -281,5 +286,73 @@ func TestMonitorSumMoneyAndQuickOddsIntegration(t *testing.T) {
 	}
 	if q.OpenSelectedBetNo == nil || q.DrawSelectedBetNo == nil {
 		t.Errorf("选中列表应为空数组而非 null")
+	}
+}
+
+func TestMonitorSumMoneyKenoCategoriesIntegration(t *testing.T) {
+	db := monitorDB(t)
+	tx := db.Begin()
+	defer tx.Rollback()
+	svc := NewService(tx)
+	ctx := context.Background()
+
+	suffix := time.Now().UnixNano()
+	var lv1, member int64
+	for _, row := range []struct {
+		level  int
+		parent int64
+		name   string
+	}{
+		{2, 0, fmt.Sprintf("mk2_%d", suffix)},
+		{11, 0, fmt.Sprintf("mk11_%d", suffix)},
+	} {
+		parent := row.parent
+		if row.level == 11 {
+			parent = lv1
+		}
+		var id int64
+		if err := tx.Raw(`INSERT INTO accounts (account, nickname, member_level, parent_id, balance, handicap_id)
+			VALUES (?, ?, ?, ?, 0, 1) RETURNING member_id`, row.name, row.name, row.level, parent).Scan(&id).Error; err != nil {
+			t.Fatal(err)
+		}
+		if row.level == 2 {
+			lv1 = id
+		} else {
+			member = id
+		}
+	}
+
+	for _, row := range []struct {
+		betNo    int
+		marketID int
+		money    string
+	}{
+		{420101, 4201, "11"},
+		{400201, 4002, "5"},
+		{401101, 4011, "100"},
+		{401201, 4012, "7"},
+		{402101, 4021, "50"},
+		{431000, 4310, "3"},
+	} {
+		if err := tx.Exec(`INSERT INTO bets (member_id, game_id, period_no, bet_no, market_type_id, odds,
+				bet_money, total_money, handicap_id, bet_status, settle_status, created_at)
+			VALUES (?, 2202, '20261210888', ?, ?, 1.9, ?, ?, 1, 1, 0, now())`,
+			member, row.betNo, row.marketID, row.money, row.money).Error; err != nil {
+			t.Fatal(err)
+		}
+	}
+	viewer, _ := svc.Account(ctx, lv1)
+	init, err := svc.PageInit(ctx, viewer, false, 2202, nil)
+	if err != nil {
+		t.Fatalf("PageInit: %v", err)
+	}
+	want := []string{"16", "12", "107", "50", "0", "0", "0", "0", "0", "0", "3"}
+	if len(init.MainData.SumMoney) != len(want) {
+		t.Fatalf("快乐彩 SumMoney 长度 = %d, want %d", len(init.MainData.SumMoney), len(want))
+	}
+	for i, expected := range want {
+		if !decimal.Decimal(init.MainData.SumMoney[i]).Equal(decimal.RequireFromString(expected)) {
+			t.Errorf("SumMoney[%d] = %s, want %s", i, decimal.Decimal(init.MainData.SumMoney[i]), expected)
+		}
 	}
 }
