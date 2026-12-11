@@ -2,6 +2,7 @@
 """Replay scheduler events into a local, in-memory QA alert inbox."""
 
 import argparse
+import hashlib
 import http.client
 import json
 import re
@@ -16,6 +17,7 @@ EVENT = re.compile(
     r'\b(draw_missing|draw_recovered|draw_retry_expired) game_id=([0-9]{4}) '
     r'period_no=([0-9]{11,12})(?=\s|$)'
 )
+EVENT_ID = re.compile(r'[a-f0-9]{64}:[0-9]+')
 
 
 def replay(lines):
@@ -52,15 +54,25 @@ def qa_receiver(database):
                 return
             try:
                 size = int(self.headers.get('Content-Length', '0'))
-                if not 0 < size <= 128:
+                if not 0 < size <= 256:
                     raise ValueError
-                event, game, period = EVENT.fullmatch(self.rfile.read(size).decode()).groups()
+                identity, body = self.rfile.read(size).decode().split('\n', 1)
+                if not EVENT_ID.fullmatch(identity):
+                    raise ValueError
+                event, game, period = EVENT.fullmatch(body).groups()
             except (ValueError, AttributeError):
                 self.send_error(400)
                 return
             key = (int(game), period)
             with closing(sqlite3.connect(database)) as db, db:
-                if event == 'draw_missing':
+                inserted = db.execute('INSERT OR IGNORE INTO processed VALUES (?, ?)', (identity, body)).rowcount
+                if not inserted:
+                    stored, = db.execute('SELECT body FROM processed WHERE id = ?', (identity,)).fetchone()
+                    if stored != body:
+                        self.send_error(409)
+                        return
+                    changed = 0
+                elif event == 'draw_missing':
                     changed = db.execute('INSERT OR IGNORE INTO active VALUES (?, ?)', key).rowcount
                     state = 'opened'
                 elif event == 'draw_recovered':
@@ -84,19 +96,26 @@ def qa_receiver(database):
 
 
 def http_rehearsal(lines):
-    events = [match.group() for line in lines if (match := EVENT.search(line))]
-    if len(events) != 2 or not events[0].startswith('draw_missing ') or not events[1].startswith('draw_recovered '):
+    snapshot = ''.join(lines)
+    digest = hashlib.sha256(snapshot.encode()).hexdigest()
+    events = [(f'{digest}:{index}', match.group()) for index, line in enumerate(snapshot.splitlines())
+              if (match := EVENT.search(line))]
+    if len(events) != 2 or not events[0][1].startswith('draw_missing ') or not events[1][1].startswith('draw_recovered '):
         raise ValueError('expected one missing event followed by one recovery in fixture log')
     missing, recovered = events
-    _, game, period = EVENT.fullmatch(missing).groups()
+    _, game, period = EVENT.fullmatch(missing[1]).groups()
     other = f'game_id=2102 period_no={period}'
+    synthetic = hashlib.sha256(b'Draw alert QA synthetic events v1').hexdigest()
+    other_missing = (synthetic + ':0', 'draw_missing ' + other)
+    other_expired = (synthetic + ':1', 'draw_retry_expired ' + other)
+    new_pair = [(synthetic + ':2', missing[1]), (synthetic + ':3', recovered[1])]
 
-    def post(port, bodies):
-        for body in bodies:
+    def post(port, bodies, expected=204):
+        for identity, body in bodies:
             with closing(http.client.HTTPConnection('127.0.0.1', port, timeout=5)) as conn:
-                conn.request('POST', '/events', body=body)
+                conn.request('POST', '/events', body=identity + '\n' + body)
                 response = conn.getresponse()
-                if response.status != 204:
+                if response.status != expected:
                     raise RuntimeError('QA receiver returned HTTP %d' % response.status)
                 response.read()
 
@@ -104,17 +123,31 @@ def http_rehearsal(lines):
         database = Path(directory) / 'inbox.sqlite'
         with closing(sqlite3.connect(database)) as db, db:
             db.executescript('CREATE TABLE active (game INT, period TEXT, PRIMARY KEY (game, period));'
-                             'CREATE TABLE inbox (game INT, period TEXT, state TEXT);')
+                             'CREATE TABLE inbox (game INT, period TEXT, state TEXT);'
+                             'CREATE TABLE processed (id TEXT PRIMARY KEY, body TEXT NOT NULL);')
+        query = 'SELECT game, period, state FROM inbox ORDER BY rowid'
         with qa_receiver(database) as port:
-            post(port, [missing, missing, 'draw_missing ' + other])
+            post(port, [missing, missing, other_missing])
         with qa_receiver(database) as port:
-            post(port, [missing, 'draw_retry_expired ' + other, recovered, recovered])
+            post(port, [missing, other_expired, recovered, recovered])
         with closing(sqlite3.connect(database)) as db:
-            inbox = db.execute('SELECT game, period, state FROM inbox ORDER BY rowid').fetchall()
+            before = db.execute(query).fetchall()
+        with qa_receiver(database) as port:
+            post(port, events)
+            post(port, [(missing[0], recovered[1])], expected=409)
+            with closing(sqlite3.connect(database)) as db:
+                after = db.execute(query).fetchall()
+            post(port, new_pair)
+        with closing(sqlite3.connect(database)) as db:
+            inbox = db.execute(query).fetchall()
             active = db.execute('SELECT game, period FROM active ORDER BY game, period').fetchall()
     checks = {
-        'http_delivered_open_and_recovery_once': inbox == [
+        'http_delivered_open_and_recovery_once': before == [
             (int(game), period, 'opened'), (2102, period, 'opened'), (int(game), period, 'resolved'),
+        ],
+        'closed_pair_replay_does_not_notify_after_restart': after == before,
+        'new_event_ids_for_same_period_are_not_suppressed': inbox == before + [
+            (int(game), period, 'opened'), (int(game), period, 'resolved'),
         ],
         'other_game_stays_open_after_expiry': active == [(2102, period)],
     }
