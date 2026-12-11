@@ -1,4 +1,4 @@
-import json, os, urllib.parse, urllib.request
+import json
 from pathlib import Path
 from playwright.sync_api import sync_playwright
 from cryptography.hazmat.primitives import serialization
@@ -9,10 +9,11 @@ ROOT=Path('/opt/workspaces/other-project'); OUT=ROOT/'capture-evidence/local-ver
 BASE=local_sim_harness.base_url('agent')
 STATE=local_sim_harness.STATE_PATH
 
-def req(path,data=None):
- body=urllib.parse.urlencode(data).encode() if data is not None else None
- r=urllib.request.Request(BASE+path,data=body,method='POST' if data is not None else 'GET')
- with urllib.request.urlopen(r,timeout=8) as x: return json.loads(x.read().decode())
+def req(page,path):
+ response=page.request.get(BASE+path,timeout=8000,max_redirects=0)
+ if response.status != 200:
+  raise RuntimeError(f'{path}: HTTP {response.status}')
+ return response.json()
 
 def enc_safe(text):
  with open(ROOT/'shared/local_rsa_private.pem','rb') as f:
@@ -47,10 +48,11 @@ def main():
    notice_hits=[]
    page.on('response',lambda r: notice_hits.append({'status':r.status,'url':r.url}) if ('/Notice/GetNoticeList' in r.url or '/Htmls/Notice/list.html' in r.url) else None)
    login(page)
+   page.wait_for_url('**/App/Index*',timeout=8000)
    res['errors']=errors
    def step(name,ok,extra=None): res['steps'].append({'name':name,'passed':bool(ok),'detail':extra})
    try:
-    latest_before=req('/Notice/GetLatestNotices?DataLimit=30')['Data']['Details']
+    latest_before=req(page,'/Notice/GetLatestNotices?DataLimit=30')['Data']['Details']
     page.evaluate("G.util.setHash('#!notice.notice')"); page.wait_for_timeout(1800)
     hash_now=page.evaluate('location.hash')
     notice_count=page.locator('#notice').count()
@@ -71,18 +73,18 @@ def main():
     }
     step('write_buttons_hidden', counts=={'add':0,'edit':0,'remove':0}, counts)
     denied={'Status':2,'Data':'对不起，您没有操作权限。'}
-    list0=req('/Notice/GetNoticeList')
+    list0=req(page,'/Notice/GetNoticeList')
     step('default_list_read_denied', list0==denied, {'response':list0})
 
     # 写端点先过 F7 安全码两段式；这里带正确本地安全码，专门验证越过安全码后仍被公告权限拒绝。
     infos=enc_safe('safe123')
     payload={'data':json.dumps({'NoticeContent':'权限边界验证公告','ShowOrder':'1','IsUsed':'true','IsOperatorEnabled':'true'},ensure_ascii=False),'InfoS':infos}
     create=post_in_page(page,'/Notice/CreateNoticeData/',payload).get('json')
-    latest_after_create=req('/Notice/GetLatestNotices?DataLimit=30')['Data']['Details']
+    latest_after_create=req(page,'/Notice/GetLatestNotices?DataLimit=30')['Data']['Details']
     step('direct_create_denied', create=={'Status':2,'Data':'未授权的操作'} and not any(x.get('NoticeContent')=='权限边界验证公告' for x in latest_after_create),
          {'response':create,'latest_mutated':latest_after_create!=latest_before})
     delete=post_in_page(page,'/Notice/DeleteNoticeData/',{'noticeid':'488','InfoS':infos}).get('json')
-    latest_after_delete=req('/Notice/GetLatestNotices?DataLimit=30')['Data']['Details']
+    latest_after_delete=req(page,'/Notice/GetLatestNotices?DataLimit=30')['Data']['Details']
     step('direct_delete_denied', delete=={'Status':2,'Data':'未授权的操作'} and latest_after_delete==latest_before,
          {'response':delete,'latest_mutated':latest_after_delete!=latest_before})
    except Exception as e:
@@ -97,6 +99,7 @@ def main():
    STATE.write_bytes(state0)
   OUT.write_text(json.dumps(res,ensure_ascii=False,indent=2),encoding='utf-8')
   print(json.dumps({'passed':res.get('passed'),'steps':[(x['name'],x['passed']) for x in res.get('steps',[])],'missing':res.get('missing_steps'),'errors':res.get('errors'),'exception':res.get('exception')},ensure_ascii=False,indent=2))
+ return 0 if res.get('passed') else 1
 
 if __name__=='__main__':
- main()
+ raise SystemExit(main())

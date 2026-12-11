@@ -17,6 +17,7 @@ import sim
 from cryptography.hazmat.primitives import serialization
 from cryptography.hazmat.primitives.asymmetric import padding
 from playwright.sync_api import sync_playwright
+from verify_agent_context_routes import login
 
 OUT = ROOT / 'capture-evidence' / 'local-verification' / 'agent-operator-pages-c4'
 OUT.mkdir(parents=True, exist_ok=True)
@@ -84,8 +85,8 @@ def main():
                         res['api_errors'].append(item)
             page.on('response', on_response)
 
-            page.goto(base, wait_until='domcontentloaded')
-            page.wait_for_timeout(2200)
+            login(page, root_url)
+            page.wait_for_url('**/App/Index*')
 
             def open_page(name, hashv, required, shot):
                 before = len(api_seen)
