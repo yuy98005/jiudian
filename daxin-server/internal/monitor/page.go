@@ -274,16 +274,17 @@ func (s *Service) pageData(ctx context.Context, viewer Account, admin bool, game
 		handicap = 1
 	}
 	oddsSQL := `SELECT m.bet_no, m.bet_market_id, COALESCE(o.odds, om.a_odds) AS odds,
-			COALESCE(o.is_paused, 0) AS is_paused,
+			CASE WHEN mc.is_paused THEN 1 ELSE COALESCE(o.is_paused, 0) END AS is_paused,
 			COALESCE(SUM(b.total_money), 0) AS total_money,
 			COALESCE(SUM(sp.hold_rate * b.total_money / 100), 0) AS hold_money
 		FROM bet_item_setting_map m
 		JOIN odds_matrix om ON om.game_id = m.game_id AND om.setting_market_id = m.setting_market_id AND om.handicap_id = ?
 		LEFT JOIN game_odds_overrides o ON o.game_id = m.game_id AND o.bet_no = m.bet_no
+		LEFT JOIN game_market_controls mc ON mc.game_id = m.game_id AND mc.market_type_id = m.bet_market_id
 		` + betJoin + `
 		LEFT JOIN bet_shares sp ON sp.bet_id = b.id AND sp.level = ?
 		WHERE m.game_id = ?` + oddsFilter + `
-		GROUP BY m.bet_no, m.bet_market_id, o.odds, om.a_odds, o.is_paused
+		GROUP BY m.bet_no, m.bet_market_id, o.odds, om.a_odds, o.is_paused, mc.is_paused
 		ORDER BY m.bet_market_id, m.bet_no`
 	oddsArgsFull := []any{handicap}
 	oddsArgsFull = append(oddsArgsFull, args...)

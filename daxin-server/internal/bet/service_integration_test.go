@@ -322,6 +322,82 @@ func TestDynamicOddsOverrideAndBetShares(t *testing.T) {
 	}
 }
 
+func TestMarketControlRejectsBetsWithoutChangingOdds(t *testing.T) {
+	tx := betIntegrationDB(t).Begin()
+	defer tx.Rollback()
+	member := createBetTestAccount(t, tx, "100")
+	period := "20200101001"
+	svc := newTestBetService(t, tx, &fakeDrawProvider{period: &draw.Period{PeriodNo: period}})
+	router := gin.New()
+	NewAdminOddsHandler(tx, svc.odds, "test-key").RegisterRoutes(router)
+	write := func(body, token string, want int) {
+		t.Helper()
+		req := httptest.NewRequest(http.MethodPost, "/api/admin/odds/market-status", bytes.NewBufferString(body))
+		req.Header.Set("Content-Type", "application/json")
+		req.Header.Set("X-Admin-Token", token)
+		res := httptest.NewRecorder()
+		router.ServeHTTP(res, req)
+		if res.Code != want {
+			t.Fatalf("market status HTTP %d want %d: %s", res.Code, want, res.Body)
+		}
+	}
+	const closeMarket = `{"gameId":2001,"marketTypeIds":[2012],"isPaused":true}`
+	write(closeMarket, "", http.StatusUnauthorized)
+	write(`{"gameId":2001,"marketTypeIds":[2012,99999],"isPaused":true}`, "test-key", http.StatusBadRequest)
+	var controls int64
+	if err := tx.Table("game_market_controls").Where("game_id = ? AND market_type_id = ?", 2001, 2012).
+		Count(&controls).Error; err != nil || controls != 0 {
+		t.Fatalf("unauthorized or invalid writes changed market controls: count=%d err=%v", controls, err)
+	}
+	getDeal := func(game int) *dealOddsResult {
+		t.Helper()
+		deal, ok, err := resolveDealOdds(tx, svc.odds, game, 201201, 1)
+		if err != nil || !ok {
+			t.Fatalf("resolve deal for %d: %v, %v", game, ok, err)
+		}
+		return deal
+	}
+	base := getDeal(2001)
+	if base.IsPaused != 0 {
+		t.Fatal("invalid batch must not pause the first market")
+	}
+	write(closeMarket, "test-key", http.StatusOK)
+	place := func(game int, odds decimal.Decimal) PlaceItemResult {
+		t.Helper()
+		out, err := svc.Place(context.Background(), member, PlaceRequest{
+			GameID: game, PeriodNo: period,
+			BetItems: []PlaceItem{{BetNo: 201201, Odds: odds, BetMoney: decimal.NewFromInt(2)}},
+		})
+		if err != nil || out == nil || out.Data == nil || len(out.Data.BetItems) != 1 {
+			t.Fatalf("place: %+v, %v", out, err)
+		}
+		return out.Data.BetItems[0]
+	}
+	if row := place(2001, base.Odds); row.Status == 1 || row.FailReason != "该投注项已停押" {
+		t.Fatalf("closed market accepted bet or returned wrong reason: %+v", row)
+	}
+	if row := place(2002, getDeal(2002).Odds); row.Status != 1 {
+		t.Fatalf("same market in another game was blocked: %+v", row)
+	}
+	write(`{"gameId":2001,"marketTypeIds":[2012],"isPaused":false}`, "test-key", http.StatusOK)
+	if deal := getDeal(2001); deal.IsPaused != 0 || !deal.Odds.Equal(base.Odds) {
+		t.Fatalf("reopen changed original deal: %+v", deal)
+	}
+	if row := place(2001, base.Odds); row.Status != 1 {
+		t.Fatalf("reopened market rejected bet: %+v", row)
+	}
+	if err := tx.Exec(`INSERT INTO game_odds_overrides (game_id, bet_no, odds, is_paused, updated_by)
+		VALUES (2001, 201201, 2.5, 1, 'market-control-test')
+		ON CONFLICT (game_id, bet_no) DO UPDATE SET odds = EXCLUDED.odds, is_paused = EXCLUDED.is_paused`).Error; err != nil {
+		t.Fatal(err)
+	}
+	write(closeMarket, "test-key", http.StatusOK)
+	write(`{"gameId":2001,"marketTypeIds":[2012],"isPaused":false}`, "test-key", http.StatusOK)
+	if deal := getDeal(2001); deal.IsPaused != 1 || !deal.Odds.Equal(decimal.RequireFromString("2.5")) {
+		t.Fatalf("market changes must preserve single-item override: %+v", deal)
+	}
+}
+
 func TestAdminOddsEndpointRequiresTokenAndPersistsOverride(t *testing.T) {
 	db := betIntegrationDB(t)
 	tx := db.Begin()

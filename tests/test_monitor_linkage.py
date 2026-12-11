@@ -6,6 +6,7 @@ import os
 import shutil
 import sys
 import unittest
+from unittest.mock import patch
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, 'shared'))
@@ -121,6 +122,21 @@ class MonitorLinkageTest(unittest.TestCase):
         self.assertEqual(sim._bets(), [])
         self.assertEqual(write([2001], '0')['Status'], 1)
         self.assertFalse(flags(2001, '/Monitor/GetPageInit')[200103])
+
+    def test_shared_market_pause_requires_go_confirmation(self):
+        body = {'marketTypeIds': ['[2001]'], 'isPaused': ['1']}
+        with patch.object(sim, '_go_sync_blocked', return_value=False), \
+                patch.object(sim, '_go_market_status_sync', return_value=False) as sync, \
+                patch.dict(os.environ, {'DAXIN_GO_MARKET_CONTROL_SYNC': '0'}):
+            self.assertEqual(sim.api_update_market_status(body, 2001)['Status'], 2)
+            sync.assert_not_called()
+            os.environ['DAXIN_GO_MARKET_CONTROL_SYNC'] = '1'
+            self.assertEqual(sim.api_update_market_status(body, 2001)['Status'], 2)
+            self.assertNotIn('2001', sim._paused_markets(sim._state(), 2001))
+            sync.return_value = True
+            self.assertEqual(sim.api_update_market_status(body, 2001)['Status'], 1)
+            self.assertIn('2001', sim._paused_markets(sim._state(), 2001))
+            sync.assert_called_with(2001, [2001], True)
 
 
 class MonitorBetListSchemaTest(unittest.TestCase):

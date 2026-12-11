@@ -132,4 +132,5 @@ func (h *AdminOddsHandler) RegisterRoutes(r *gin.Engine) {
 	g := r.Group("/api/admin/odds")
 	g.GET("", h.List)
 	g.POST("", h.Upsert)
+	g.POST("/market-status", h.SetMarketStatus)
 }

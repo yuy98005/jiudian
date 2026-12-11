@@ -443,6 +443,30 @@ func TestMonitorSumMoneyAndQuickOddsIntegration(t *testing.T) {
 	}
 }
 
+func TestMonitorMarketControlReadbackIntegration(t *testing.T) {
+	tx := monitorDB(t).Begin()
+	defer tx.Rollback()
+	if err := tx.Exec(`INSERT INTO game_market_controls (game_id, market_type_id, is_paused)
+		VALUES (2001, 2012, true), (2002, 2012, false)
+		ON CONFLICT (game_id, market_type_id) DO UPDATE SET is_paused = EXCLUDED.is_paused`).Error; err != nil {
+		t.Fatal(err)
+	}
+	for _, game := range []int{2001, 2002} {
+		data, err := NewService(tx).PageInit(context.Background(), Account{Level: 2}, true, game, []int{2012})
+		if err != nil {
+			t.Fatal(err)
+		}
+		if len(data.MainData.OddsData) != 2 {
+			t.Fatalf("game %d: expected both market sides, got %v", game, data.MainData.OddsData)
+		}
+		for _, row := range data.MainData.OddsData {
+			if row.IsPaused != (game == 2001) {
+				t.Errorf("game %d row %d: IsPaused=%v", game, row.BetNo, row.IsPaused)
+			}
+		}
+	}
+}
+
 func TestMonitorSumMoneyKenoCategoriesIntegration(t *testing.T) {
 	db := monitorDB(t)
 	tx := db.Begin()

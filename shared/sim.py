@@ -2847,15 +2847,21 @@ def api_update_market_status(body, gid):
             raise ValueError
     except (TypeError, ValueError):
         return {'Status': 2, 'Data': '玩法停押参数错误'}
-    with _lock:
-        st = _state()
-        market_flags = st.setdefault('paused_markets', {}).setdefault(str(gid), {})
-        for market in ids:
-            if paused == '1':
-                market_flags[str(market)] = True
-            else:
-                market_flags.pop(str(market), None)
-        _save_json(STATE_FILE, st)
+    with _CONTROL_UPDATE_LOCK:
+        if not _go_sync_blocked('DAXIN_GO_CONTROL_SYNC'):
+            if not sim_isolation.truthy(os.environ.get('DAXIN_GO_MARKET_CONTROL_SYNC')):
+                return {'Status': 2, 'Data': '共享玩法停押尚未启用'}
+            if not _go_market_status_sync(gid, sorted(ids), paused == '1'):
+                return {'Status': 2, 'Data': '玩法停押未获成交服务确认，请重试'}
+        with _lock:
+            st = _state()
+            market_flags = st.setdefault('paused_markets', {}).setdefault(str(gid), {})
+            for market in ids:
+                if paused == '1':
+                    market_flags[str(market)] = True
+                else:
+                    market_flags.pop(str(market), None)
+            _save_json(STATE_FILE, st)
     return resp(None)
 
 
@@ -2884,6 +2890,21 @@ def _go_sync_blocked(switch_name):
     if os.environ.get(switch_name, '1') == '0':
         return True
     return bool(STATE_ISOLATED or sim_isolation.truthy(os.environ.get('DAXIN_STATE_ISOLATED')) or sim_isolation.truthy(os.environ.get('DAXIN_ISOLATE_STATE')))
+
+
+def _go_market_status_sync(game_id, market_ids, paused):
+    tok = _go_admin_token()
+    if not tok:
+        return False
+    try:
+        import urllib.request
+        body = json.dumps({'gameId': game_id, 'marketTypeIds': market_ids, 'isPaused': paused}).encode('utf-8')
+        req = urllib.request.Request('http://127.0.0.1:19000/api/admin/odds/market-status', data=body, method='POST',
+                                     headers={'Content-Type': 'application/json', 'X-Admin-Token': tok})
+        with urllib.request.urlopen(req, timeout=2) as response:
+            return response.status == 200 and json.load(response).get('Status') == 1
+    except (OSError, ValueError, AttributeError):
+        return False
 
 
 def _go_control_sync(game_id, is_open):

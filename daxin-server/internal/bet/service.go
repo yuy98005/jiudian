@@ -224,6 +224,15 @@ func (s *Service) Place(ctx context.Context, memberID int64, req PlaceRequest) (
 		validShares := make([][]BetShare, 0, len(req.BetItems))
 		validIndexes := make([]int, 0, len(req.BetItems))
 
+		var pausedMarkets []int
+		if err := tx.Table("game_market_controls").Where("game_id = ? AND is_paused", req.GameID).
+			Pluck("market_type_id", &pausedMarkets).Error; err != nil {
+			return err
+		}
+		marketPaused := make(map[int]bool, len(pausedMarkets))
+		for _, market := range pausedMarkets {
+			marketPaused[market] = true
+		}
 		for index, item := range req.BetItems {
 			handicapID := account.HandicapID
 			if item.HandicapID >= 1 && item.HandicapID <= 9 {
@@ -267,7 +276,7 @@ func (s *Service) Place(ctx context.Context, memberID int64, req PlaceRequest) (
 				reason = "低于单注最低金额"
 			case !item.Odds.IsPositive():
 				reason = "赔率参数错误"
-			case isPaused != 0:
+			case isPaused != 0 || marketPaused[marketTypeID]:
 				reason = "该投注项已停押"
 			case deal.Odds.Sub(item.Odds).Abs().GreaterThan(tolerance):
 				reason = "赔率已变动，请确认后重新投注"
