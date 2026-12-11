@@ -19,6 +19,10 @@ SUITES = {
         'Operator/loginlog.html', 'OperatorGroup/list.html', 'SystemLog/notice.html',
         'SystemLog/memberlogin.html', 'SystemLog/membermanage.html', 'followbet/list.html',
     )),
+    'game-operations': ('RIZ-1288', 'templatesgame/Htmls', 'g/Htmls', (
+        'Stat/stat.html', 'Stat/detail.html', 'DrawResult/result.html',
+        'OddsLog/oddslog.html',
+    )),
 }
 BOM = b'\xef\xbb\xbf'
 
