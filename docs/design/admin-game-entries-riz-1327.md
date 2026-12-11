@@ -75,6 +75,14 @@ group1，1650×950、DPR 1。按 2102 → 2202 → 2300 → 2001 从游戏菜单
 
 证据：`capture-evidence/local-verification/riz-1327-2300-report-detail-back-20261211T174601798248Z/`，基线 `e0bb685`。无页面异常、资源失败或业务写请求。只验证隔离 group1 的根节点回退，不外推有上级面包屑时的逐级返回。
 
+### 混合游戏明细：标签切换但接口未过滤
+
+运行 `python3 tools/verify_admin_report_2300_drilldown.py --verify-mixed-filter`。隔离 group1 复选 2001、2103，查询 `2026-12-09` 后点击汇总会员行和日期。初始明细「全部」返回并显示 3 条实际记录（2001 两条、2103 一条），不计合计行。
+
+两次标签点击均重新发送 `GET /Report/GetReportBetDetail`，保留 `gameIds=2001,2103` 与起止日期，分别发送 `gameId=2001`、`gameId=2103`，均为第 1 页。两个标签各自正确选中且旧行被重绘。响应 HTTP 200、`Status=1`，`CurrentGameId` 都正确，但 `RecordCount` 都是 3，响应和页面仍各包含两款游戏。过滤验收 0/2，此脚本预期以非零退出复现差异。第一处偏差在响应：`shared/reporting.py` 的 `detail()` 仅用 `gameId` 标记当前标签，取行使用 `gameIds` 集合。待后端让明细行及记录数按所选标签收窄，同时保留查询游戏集合与「全部」基线。
+
+证据：`capture-evidence/local-verification/riz-1327-mixed-report-mixed-filter-20261211T174826120415Z/`，基线 `5bea152`。2300 单游戏下钻、标签和根节点返回回归通过。无页面异常、资源失败或业务写请求；未访问真实站。
+
 ## 四族操盘记录：公司赔率变化的玩法筛选
 
 group1，1650×950，checkout `ceb8e45`。实点游戏菜单切 2102 → 2202 → 2300 → 2001，经「盈亏统计 → 操盘记录」进入默认「赔率变化」。用日历选 `2026-12-10`，等当日下拉与默认首期查询都返回后，选 `20261210255`，再选玩法及清回「全部」。
