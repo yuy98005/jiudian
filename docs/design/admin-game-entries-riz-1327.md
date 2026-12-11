@@ -87,3 +87,17 @@ group1，1650×950，checkout `2fd98f2`。实点 2001 游戏菜单 → 盈亏统
 六次筛选/翻页/清除均 HTTP 200、`Status=1`，日期/期号及 Referer 游戏正确。单玩法的每条响应记录 `MarketTypeId` 均等于请求值；界面投注选项列与响应顺序一致。无业务写请求、页面异常或真实站访问。只证明本地该分类按玩法过滤，不代表按一级代理账号过滤，也不是现网非空日志对照。
 
 复跑：`python3 tools/verify_admin_odds_log_play_type.py --subcompany <新证据目录>`。证据：`capture-evidence/local-verification/riz-1327-odds-subcompany-filter-20261211T173701Z/` 下的 `result.json` 和四张遮罩截图。下一步可在同一天、期号选「全部」的同条件下，对照 group1 已有的 2001、2003、2102 三组非空日志，核对实际返回记录的游戏归属。
+
+## 一级代理赔率变化：同日非空记录的跨游戏隔离
+
+group1，1650×950，checkout `a73fce7`。按 2003 → 2102 → 2001 实点游戏菜单，每款进入「盈亏统计 → 操盘记录 → 一级代理赔率变化」，日历同选 `2026-12-10`，期号选「全部」且玩法保留「全部」。对比的是相同筛选条件下的原生 `GetSubCompanyAdjustOddsData` 响应，不是用不同期号制造天然隔离。
+
+| 游戏 | 总数及分页 | 所有记录的 `GameId` | 实际记录期号 |
+| --- | --- | --- | --- |
+| 2003 | 6，第 1 页全部 | 2003 | `20261210055` |
+| 2102 | 2，第 1 页全部 | 2102 | `20261210480` |
+| 2001 | 42，第 1 页 30、第 2 页 12 | 2001 | `20261210255` |
+
+四页共 50 条，日期均与选择一致，游戏内跨页记录 ID 无重复；界面投注选项顺序与响应一致。四页均为 GET、HTTP 200、`Status=1`，Referer 和运行时游戏正确。无页面异常、业务写请求或真实站访问。通过的是三个有样本游戏的本地日志隔离，不外推其它游戏、不同代理线或真实站日志。
+
+复跑：`python3 tools/verify_admin_odds_log_play_type.py --game-isolation <新证据目录>`。证据：`capture-evidence/local-verification/riz-1327-odds-game-isolation-20261211T173916Z/` 下的 `result.json` 与遮罩截图。

@@ -14,6 +14,7 @@ from verify_admin_game_entries import GAME_TYPES, ORIGIN, capture_entry, url_gam
 from verify_visual_resources_2001 import PC, Resources, git, path
 
 PLAY_TYPES = {2102: '1002', 2202: '4002', 2300: '13001', 2001: '2001'}
+ISOLATION_TOTALS = {2003: 6, 2102: 2, 2001: 42}
 
 
 def observe(page, endpoint, action):
@@ -28,7 +29,7 @@ def observe(page, endpoint, action):
     return request, payload.get('Data')
 
 
-def check_game(page, resources, out, gid, *, subcompany=False):
+def check_game(page, resources, out, gid, *, subcompany=False, isolation_total=None):
     row = {'game': gid, 'steps': {}}
     stage = 'entry'
     try:
@@ -43,8 +44,8 @@ def check_game(page, resources, out, gid, *, subcompany=False):
         opened, _ = observe(page, ODDS, lambda: page.locator('#nav a[name="oddslog"]').click())
         row['steps']['open'] = opened
         form = frame.locator('#oddslog')
-        endpoint = SUB_ODDS if subcompany else ODDS
-        if subcompany:
+        endpoint = SUB_ODDS if subcompany or isolation_total is not None else ODDS
+        if endpoint == SUB_ODDS:
             switched, _ = observe(page, endpoint, lambda: form.locator('#RecordType').select_option('10'))
             row['steps']['category'] = switched
         stage = 'history'
@@ -52,12 +53,17 @@ def check_game(page, resources, out, gid, *, subcompany=False):
         with page.expect_response(lambda r: path(r.url).lower() == endpoint):
             dated, data = observe(page, PERIODS, lambda: select_date(frame, '#oddslog #Date', HISTORICAL_DATE))
         row['steps']['date'] = dated
-        assert dated['Date'] == HISTORICAL_DATE and HISTORICAL_PERIOD in map(str, data['Periods'])
-        period, data = observe(page, endpoint, lambda: form.locator('#PeriodId').select_option(HISTORICAL_PERIOD))
+        assert dated['Date'] == HISTORICAL_DATE and data['Periods']
+        period_filter = '0' if isolation_total is not None else HISTORICAL_PERIOD
+        if period_filter != '0':
+            assert period_filter in map(str, data['Periods'])
+        period, data = observe(page, endpoint, lambda: form.locator('#PeriodId').select_option(period_filter))
         row['steps']['period'] = period
-        assert (period['Date'], period['Period'], period['MarketType']) == (HISTORICAL_DATE, HISTORICAL_PERIOD, '0')
-        stage = 'play_type'
-        if subcompany:
+        assert (period['Date'], period['Period'], period['MarketType']) == (HISTORICAL_DATE, period_filter, '0')
+        stage = 'result'
+        if isolation_total is not None:
+            check_game_isolation(page, form, out, row, data, isolation_total)
+        elif subcompany:
             check_nonempty(page, form, out, row, data)
         else:
             check_empty_filter(page, form, out, row, PLAY_TYPES[gid])
@@ -134,10 +140,44 @@ def check_nonempty(page, form, out, row, baseline):
     row['distinct_rows_across_first_play_pages'] = len(first_ids)
 
 
+def check_game_isolation(page, form, out, row, data, total):
+    tbody = form.locator('#LogContainer tbody')
+    seen = set()
+    step = row['steps']['period']
+    assert data['RecordCount'] == total
+    page_size = data['PageSize']
+    assert page_size == 30
+    for index in range(1, (total + page_size - 1) // page_size + 1):
+        if index > 1:
+            step, data = observe(page, SUB_ODDS, lambda: form.locator('#pager .btn-next').click())
+            row['steps'][f'page_{index}'] = step
+        details = data['Details']
+        gids = sorted({str(item['GameId']) for item in details})
+        periods = sorted({str(item['PeriodNo']) for item in details})
+        step.update(total=data['RecordCount'], response_page=data['PageIndex'], rows=len(details),
+                    returned_games=gids, returned_periods=periods)
+        assert (step['Date'], step['Period'], step['MarketType'], step['pageindex'] or '1') == (
+            HISTORICAL_DATE, '0', '0', str(index))
+        assert (step['total'], step['response_page'], step['rows']) == (
+            total, index, min(page_size, total - len(seen)))
+        assert gids == [str(row['game'])]
+        assert all(str(item['CreatedTimeString']).startswith(HISTORICAL_DATE) for item in details)
+        ids = {item['Id'] for item in details}
+        assert len(ids) == len(details) and not seen.intersection(ids)
+        seen.update(ids)
+        expect(tbody.locator('tr td:nth-child(5)')).to_have_text([str(item['BetNoName']) for item in details])
+        form.screenshot(path=out / f"isolation-{row['game']}-{index}.png",
+                        mask=[tbody, form.locator('#SubCompanyId')])
+    assert len(seen) == total
+    row['distinct_rows_checked'] = len(seen)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('out', type=Path, help='New evidence directory')
-    parser.add_argument('--subcompany', action='store_true', help='Use the historical 2001 nonempty log sample')
+    modes = parser.add_mutually_exclusive_group()
+    modes.add_argument('--subcompany', action='store_true', help='Use the historical 2001 nonempty log sample')
+    modes.add_argument('--game-isolation', action='store_true', help='Compare three nonempty sets under the same query')
     args = parser.parse_args()
     args.out.mkdir()
     with slot_lease(1), sync_playwright() as p:
@@ -148,7 +188,10 @@ def main():
         auth = login(page, ORIGIN, allow_fallback=False)['authentication_status']
         rows = []
         if auth == 'dologin-reached-shell':
-            if args.subcompany:
+            if args.game_isolation:
+                rows = [check_game(page, resources, args.out, gid, isolation_total=total)
+                        for gid, total in ISOLATION_TOTALS.items()]
+            elif args.subcompany:
                 page.locator('#lottery_list a.item[gameid="2102"]').click()
                 page.wait_for_function("new URL(document.querySelector('#ifr_main').contentWindow.location.href)"
                                        ".searchParams.get('GameId') === '2102'")
@@ -156,7 +199,8 @@ def main():
             else:
                 rows = [check_game(page, resources, args.out, gid) for gid in PLAY_TYPES]
         browser.close()
-    passed = (len(rows) == (1 if args.subcompany else len(PLAY_TYPES)) and all(row['passed'] for row in rows)
+    expected_games = len(ISOLATION_TOTALS if args.game_isolation else PLAY_TYPES)
+    passed = (len(rows) == (1 if args.subcompany else expected_games) and all(row['passed'] for row in rows)
               and not resources.blocked and not resources.page_errors)
     result = {'checkout': git('rev-parse', 'HEAD'), 'source': ORIGIN, 'viewport': PC,
               'authentication': auth, 'games': rows, 'blocked_writes': resources.blocked,
