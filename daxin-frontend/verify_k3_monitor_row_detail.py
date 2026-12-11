@@ -17,10 +17,46 @@ from verify_ssc_monitor_first_view_contract import (
 )
 
 ROWS = (1300104, 1302100)
+GAMES = (2300, 2301)
 EMPTY_LABEL = '\u6682\u65e0\u6570\u636e'
 
 
-def check_row(page, frame, panel, out, game, betno):
+def install_nonempty_replay(page):
+    served = []
+
+    def reply(route):
+        request = route.request
+        url = urlsplit(request.url)
+        query = {key.lower(): values for key, values in parse_qs(url.query).items()}
+        game = url_game(request.headers.get('referer', ''))
+        if (request.method != 'GET' or f'{url.scheme}://{url.netloc}' != ORIGIN
+                or game not in map(str, GAMES)
+                or query.get('gameid', [game]) != [game]
+                or query.get('action') != ['monitor.detail']
+                or query.get('betno') != [str(ROWS[0])]):
+            return route.fallback()
+        rows = [
+            {'BetId': 900000 + int(game) * 10 + index, 'HandicapName': 'A',
+             'BetNoFullName': 'QA \u70b9\u6570 4\u70b9', 'BetTime': '2026-01-01 12:00:00',
+             'MemberAccount': f'replay-{game}-{index}', 'BetMoney': amount, 'Odds': 7.5,
+             'ReturnWaterRate': 0.5, 'HoldMoney': amount, 'SellStatus': '-',
+             'BetStatus': 'QA replay'}
+            for index, amount in enumerate((12, 25), 1)
+        ]
+        total = sum(row['BetMoney'] for row in rows)
+        served.append({'game': int(game), 'bet_no': ROWS[0], 'rows': len(rows)})
+        route.fulfill(json={'Status': 1, 'Data': {
+            'BetList': rows, 'GameList': [{'GameId': int(game)}], 'Details': [],
+            'CurrentMemberLevel': 2, 'RecordCount': len(rows), 'PageCount': 1,
+            'TotalBetMoney': total, 'TotalHoldMoney': total,
+            'Condition': {'PageIndex': 1, 'PageSize': 20, 'RecordCount': len(rows), 'PageCount': 1},
+        }})
+
+    page.route(lambda url: path(url) == '/Monitor/GetBetList', reply)
+    return served
+
+
+def check_row(page, frame, panel, out, game, betno, replay=False):
     row = panel.locator(f'tr[name="betno"][id="{betno}"]')
     with page.expect_response(lambda r: path(r.url) == '/Monitor/GetBetList'
                               and r.request.method == 'GET') as pending:
@@ -37,6 +73,9 @@ def check_row(page, frame, panel, out, game, betno):
     assert returned_games == [game]
     count = len(data['BetList'])
     assert data['Condition']['PageSize'] == 20
+    replayed = replay and betno == ROWS[0]
+    if replay:
+        assert count == (2 if replayed else 0)
     if not count:
         assert data['RecordCount'] == data['Condition']['RecordCount'] == 0
 
@@ -49,6 +88,12 @@ def check_row(page, frame, panel, out, game, betno):
     if count:
         expect(rows).to_have_count(count)
         expect(empty_label).to_have_count(0)
+        if replayed:
+            for column, key in ((1, 'BetId'), (3, 'BetNoFullName'), (5, 'MemberAccount'), (6, 'BetMoney')):
+                expect(rows.locator(f'td:nth-child({column})')).to_have_text(
+                    [str(item[key]) for item in data['BetList']])
+            expect(detail.locator('tfoot td').nth(1)).to_have_text(str(data['TotalBetMoney']))
+            dialog.screenshot(path=out / f'replay-detail-{game}-{betno}.png')
     else:
         expect(rows).to_have_count(1)
         expect(empty_label).to_be_visible()
@@ -63,10 +108,11 @@ def check_row(page, frame, panel, out, game, betno):
             'referer_game': game, 'response_games': returned_games, 'http': response.status,
             'status': payload['Status'], 'record_count': data['RecordCount'],
             'response_rows': count, 'rendered_body_rows': rendered_count,
-            'empty_message_visible': empty, 'closed_and_returned_to_monitor': True}
+            'empty_message_visible': empty, 'closed_and_returned_to_monitor': True,
+            'source': 'synthetic replay' if replayed else 'native sim'}
 
 
-def check_game(page, resources, out, game, markets, names):
+def check_game(page, resources, out, game, markets, names, replay=False):
     entry = capture_entry(page, resources, out, game, 4)
     assert not entry.get('error') and (entry['runtime']['game'], entry['runtime']['type']) == (game, 4)
     odds = monitor_response(page, 'GetPageInit', page.locator('#nav a[name="monitor"]').first,
@@ -78,20 +124,24 @@ def check_game(page, resources, out, game, markets, names):
     checked = []
     for betno in ROWS:
         expect(panel.locator(f'tr[name="betno"][id="{betno}"] td.t')).to_have_text(names[str(betno)])
-        checked.append(check_row(page, frame, panel, out, game, betno))
+        checked.append(check_row(page, frame, panel, out, game, betno, replay))
     return {'game': game, 'entry': entry['entry'], 'details': checked}
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('out', type=Path, help='New evidence directory')
+    parser.add_argument('--replay-nonempty', action='store_true',
+                        help='Replay two synthetic rows for the first option, then verify a native empty read')
     args = parser.parse_args()
     _, contract = read_contract()
     markets = tuple(int(market) for group in contract['candidate_groups'] for market in group)
     template = 'daxin-frontend/webroot/g/Htmls/Monitor/betdetail.html'
-    result = {'checkout': git('rev-parse', 'HEAD'), 'origin': ORIGIN,
-              'scope': 'native group1 row-detail requests; no fixture injection or business writes',
+    scope = ('group1 row-detail replay followed by native empty read' if args.replay_nonempty
+             else 'native group1 row-detail requests; no fixture injection')
+    result = {'checkout': git('rev-parse', 'HEAD'), 'origin': ORIGIN, 'scope': scope,
               'template_sha256': hashlib.sha256((ROOT / template).read_bytes()).hexdigest(), 'games': []}
+    served = []
     with slot_lease(1), sync_playwright() as playwright:
         args.out.mkdir()
         with playwright.chromium.launch(headless=True, args=['--no-sandbox']) as browser:
@@ -100,10 +150,12 @@ def main():
             resources = Resources(page, ORIGIN, 'daxin-frontend')
             try:
                 assert login(page, ORIGIN, allow_fallback=False)['authentication_status'] == 'dologin-reached-shell'
-                for game in (2300, 2301):
+                if args.replay_nonempty:
+                    served = install_nonempty_replay(page)
+                for game in GAMES:
                     result['step_game'] = game
                     result['games'].append(check_game(page, resources, args.out, game, markets,
-                                                      contract['option_labels_by_betno']))
+                                                      contract['option_labels_by_betno'], args.replay_nonempty))
             except Exception as exc:
                 frame = next(f for f in reversed(traceback.extract_tb(exc.__traceback__))
                              if f.filename == __file__)
@@ -113,7 +165,12 @@ def main():
         detail['response_rows'] == 0 and detail['empty_message_visible']
         for game in result['games'] for detail in game['details']
     )
-    result['passed'] = (len(result['games']) == 2 and result['empty_cases_verified'] > 0
+    if args.replay_nonempty:
+        result['replayed_requests'] = served
+    expected_replays = [{'game': game, 'bet_no': ROWS[0], 'rows': 2}
+                        for game in GAMES] if args.replay_nonempty else []
+    result['passed'] = (len(result['games']) == len(GAMES) and result['empty_cases_verified'] > 0
+                        and served == expected_replays
                         and not result['blocked_writes'] and not result['page_errors'])
     (args.out / 'result.json').write_text(json.dumps(result, indent=2, ensure_ascii=False) + '\n', encoding='utf-8')
     print(f"{len(result['games'])}/2 verified: {args.out} (passed={result['passed']})")
