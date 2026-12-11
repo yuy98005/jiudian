@@ -127,16 +127,30 @@ class MonitorLinkageTest(unittest.TestCase):
         body = {'marketTypeIds': ['[2001]'], 'isPaused': ['1']}
         with patch.object(sim, '_go_sync_blocked', return_value=False), \
                 patch.object(sim, '_go_market_status_sync', return_value=False) as sync, \
-                patch.dict(os.environ, {'DAXIN_GO_MARKET_CONTROL_SYNC': '0'}):
+                patch.dict(os.environ, {'DAXIN_GO_MARKET_CONTROL_SYNC': '0',
+                                        'DAXIN_GO_MARKET_CONTROL_AGENT_IDS': '42,43'}):
             self.assertEqual(sim.api_update_market_status(body, 2001)['Status'], 2)
             sync.assert_not_called()
             os.environ['DAXIN_GO_MARKET_CONTROL_SYNC'] = '1'
             self.assertEqual(sim.api_update_market_status(body, 2001)['Status'], 2)
-            self.assertNotIn('2001', sim._paused_markets(sim._state(), 2001))
-            sync.return_value = True
-            self.assertEqual(sim.api_update_market_status(body, 2001)['Status'], 1)
-            self.assertIn('2001', sim._paused_markets(sim._state(), 2001))
-            sync.assert_called_with(2001, [2001], True)
+            with patch.object(sim, '_agent_account_find', side_effect=lambda mid: {
+                    'MemberLevel': 3 if mid == '43' else 2,
+            }), patch.object(sim, 'session_account_row', return_value={'MemberLevel': 2}) as session:
+                def update(mid):
+                    return sim.api_update_market_status(body, 2001, {'_local_memberid': [mid]})['Status']
+
+                self.assertEqual(update('44'), 2)  # Not explicitly authorized.
+                self.assertEqual(update('43'), 2)  # Allowlist cannot grant a lower level global control.
+                session.return_value = None
+                self.assertEqual(update('42'), 2)
+                sync.assert_not_called()
+                session.return_value = {'MemberLevel': 2}
+                self.assertEqual(update('42'), 2)
+                self.assertNotIn('2001', sim._paused_markets(sim._state(), 2001))
+                sync.return_value = True
+                self.assertEqual(update('42'), 1)
+                self.assertIn('2001', sim._paused_markets(sim._state(), 2001))
+                sync.assert_called_with(2001, [2001], True)
 
 
 class MonitorBetListSchemaTest(unittest.TestCase):

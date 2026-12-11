@@ -2835,7 +2835,7 @@ def _paused_markets(st, gid):
     return (st.get('paused_markets') or {}).get(str(gid), {})
 
 
-def api_update_market_status(body, gid):
+def api_update_market_status(body, gid, query=None):
     try:
         paused = str(_case_value(body, 'isPaused'))
         ids = json.loads(_case_value(body, 'marketTypeIds'))
@@ -2851,6 +2851,11 @@ def api_update_market_status(body, gid):
         if not _go_sync_blocked('DAXIN_GO_CONTROL_SYNC'):
             if not sim_isolation.truthy(os.environ.get('DAXIN_GO_MARKET_CONTROL_SYNC')):
                 return {'Status': 2, 'Data': '共享玩法停押尚未启用'}
+            member_id = str(_query_value(query or {}, '_local_memberid', ''))
+            allowed = {value.strip() for value in os.environ.get('DAXIN_GO_MARKET_CONTROL_AGENT_IDS', '').split(',')}
+            agent = _agent_account_find(member_id) if member_id and member_id in allowed else None
+            if not agent or int(agent.get('MemberLevel') or 0) != 2 or not session_account_row(member_id, 'agent'):
+                return {'Status': 2, 'Data': '无权修改全局玩法停押'}
             if not _go_market_status_sync(gid, sorted(ids), paused == '1'):
                 return {'Status': 2, 'Data': '玩法停押未获成交服务确认，请重试'}
         with _lock:
@@ -9110,7 +9115,7 @@ def handle(path, query, body, raw_body='', game_id=None, end='member'):
     if p.rstrip('/') == '/Monitor/UpdateStatus':
         if end != 'agent':
             return {'Status': 2, 'Data': '不支持此操作'}
-        return api_update_market_status(body or {}, gid)
+        return api_update_market_status(body or {}, gid, query)
     if p == '/ProfitReport/GetInit' or p == '/ProfitReport/GetInit/':
         return api_profit_report_init(query)
     if p == '/ProfitReport/GetPeriodData':
