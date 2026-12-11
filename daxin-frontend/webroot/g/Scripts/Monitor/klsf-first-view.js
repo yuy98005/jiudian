@@ -9,8 +9,7 @@
         "\u7b2c\u4e03\u7403", "\u7b2c\u516b\u7403", "\u5176\u4ed6"];
     var tabs = [
         {link: "#!monitor", module: "zhengm"},
-        {link: "#!monitor.liangm|liangm?link=liangm", module: "liangm"},
-        {link: "#!monitor.first|first?link=first", module: "first"}
+        {link: "#!monitor.liangm|liangm?link=liangm", module: "liangm"}
     ];
 
     var totals = ["4002", "4003", "4006"];
@@ -43,9 +42,27 @@
     G.map.monitor.liangm[0] = route[0];
     configure(G.map.monitor.liangm, "liangm", twoSided);
 
-    var firstBall = [route[0], route[1], null, {statMoney: route[3].statMoney}];
-    configure(firstBall, "first", [["4011"], twoSided[0].concat(["4018", "4019", "4014"])]);
-    G.map.monitor.first = firstBall;
+    ["first", "second"].forEach(function (link, index) {
+        var marketBase = 4010 + index * 10;
+        var ballLabel = labels[index + 2];
+        var ballRoute = [route[0], route[1], null, {statMoney: route[3].statMoney}];
+        var sideMarkets = [2, 3, 6, 7, 8, 9, 4].map(function (kind) {
+            return String(marketBase + kind);
+        });
+        configure(ballRoute, link, [[String(marketBase + 1)], sideMarkets]);
+        G.map.monitor[link] = ballRoute;
+        tabs.push({link: "#!monitor." + link + "|" + link + "?link=" + link, module: link});
+
+        for (var number = 1; number <= 20; number++) {
+            G.betnoMapping[(marketBase + 1) * 100 + number] = [ballLabel, String(number)];
+        }
+        var extraOptions = [["\u4e1c", "\u5357", "\u897f", "\u5317"], ["\u4e2d", "\u53d1", "\u767d"]];
+        extraOptions.forEach(function (names, group) {
+            names.forEach(function (name, option) {
+                G.betnoMapping[(marketBase + 8 + group) * 100 + option + 1] = [ballLabel, name];
+            });
+        });
+    });
 
     // Unimplemented tabs remain totals only, not links into the racing routes.
     G.dict.monitor = labels.map(function (name, index) {
@@ -63,12 +80,7 @@
     });
     for (var number = 1; number <= 20; number++) {
         G.betnoMapping[420100 + number] = [firstTab, String(number)];
-        G.betnoMapping[401100 + number] = [labels[2], String(number)];
     }
-    ["\u4e1c", "\u5357", "\u897f", "\u5317", "\u4e2d", "\u53d1", "\u767d"].forEach(function (name, i) {
-        var betNo = i < 4 ? 401801 + i : 401901 + (i - 4);
-        G.betnoMapping[betNo] = [labels[2], name];
-    });
     $.extend(G.betnoMapping, {
         400201: ["\u603b\u6570\u5927\u5c0f", "\u603b\u6570\u5927"],
         400202: ["\u603b\u6570\u5927\u5c0f", "\u603b\u6570\u5c0f"],
