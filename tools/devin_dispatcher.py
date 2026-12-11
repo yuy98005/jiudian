@@ -548,7 +548,8 @@ class Handler(BaseHTTPRequestHandler):
                 self._send(401, {'error': 'invalid token'})
                 return
             sid, csrf = result
-            cookie = 'daxin_dispatch_session=%s; Path=/; HttpOnly; SameSite=Strict; Max-Age=43200' % sid
+            secure = '; Secure' if self.headers.get('X-Dispatcher-Public') == '1' else ''
+            cookie = 'daxin_dispatch_session=%s; Path=/; HttpOnly; SameSite=Strict; Max-Age=43200%s' % (sid, secure)
             self._send(200, {'ok': True, 'csrf': csrf}, extra={'Set-Cookie': cookie})
             return
         if path == '/api/logout':
