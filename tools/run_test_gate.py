@@ -14,6 +14,8 @@ import sys
 import time
 from pathlib import Path
 
+from qa_slot_lock import LEASE_FD, SlotBusy, slot_lease
+
 ROOT = Path('/opt/workspaces/other-project')
 MANIFEST = ROOT / 'tools' / 'test_gate_manifest.json'
 DEFAULT_OUTDIR = ROOT / 'capture-evidence' / 'local-verification' / 'test-gate'
@@ -47,11 +49,11 @@ def load_env_file(fp):
     return out
 
 
-def run_process(command, cwd, env, timeout, stdout_fp, stderr_fp):
+def run_process(command, cwd, env, timeout, stdout_fp, stderr_fp, pass_fds=()):
     start = time.time()
     proc = subprocess.Popen(
         command, cwd=str(cwd), env=env,
-        stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+        stdout=subprocess.PIPE, stderr=subprocess.PIPE, pass_fds=pass_fds,
     )
     try:
         out, err = proc.communicate(timeout=timeout)
@@ -173,23 +175,34 @@ def run_go(cfg, lane_dir):
 
 
 def run_browser(cfg, lane_dir):
+    try:
+        with slot_lease(cfg['qa_group']) as fd:
+            return run_browser_with_lease(cfg, lane_dir, fd)
+    except SlotBusy as exc:
+        return {'passed': False, 'error': str(exc), 'setup': None, 'teardown': None, 'scripts': []}
+
+
+def run_browser_with_lease(cfg, lane_dir, fd):
     scripts = []
     all_ok = True
     env = clean_env()
     env.update(cfg.get('env') or {})
+    lifecycle_env = dict(env, **{LEASE_FD: str(fd)})
     setup = None
     teardown = None
     setup_ok = True
-    if cfg.get('setup_command'):
-        setup = run_process(cfg['setup_command'], ROOT, env, int(cfg.get('timeout', 240)), lane_dir / 'setup.stdout.txt', lane_dir / 'setup.stderr.txt')
-        setup_ok = setup['returncode'] == 0 and not setup['timed_out']
     try:
+        if cfg.get('setup_command'):
+            setup = run_process(cfg['setup_command'], ROOT, lifecycle_env, int(cfg.get('timeout', 240)),
+                                lane_dir / 'setup.stdout.txt', lane_dir / 'setup.stderr.txt', pass_fds=(fd,))
+            setup_ok = setup['returncode'] == 0 and not setup['timed_out']
         if setup_ok:
             for script in cfg.get('scripts') or []:
                 script_dir = lane_dir / script['id']
                 script_dir.mkdir(parents=True, exist_ok=True)
                 cmd = script['command']
-                proc = run_process(cmd, ROOT / script.get('cwd', '.'), env, int(script.get('timeout', cfg.get('timeout', 240))), script_dir / 'stdout.txt', script_dir / 'stderr.txt')
+                proc = run_process(cmd, ROOT / script.get('cwd', '.'), env, int(script.get('timeout', cfg.get('timeout', 240))),
+                                   script_dir / 'stdout.txt', script_dir / 'stderr.txt', pass_fds=(fd,))
                 row = {'id': script['id'], 'why': script.get('why'), 'command': cmd, 'process': proc,
                        'passed': proc['returncode'] == 0 and not proc['timed_out']}
                 result_fp = ROOT / script.get('result', '')
@@ -209,7 +222,8 @@ def run_browser(cfg, lane_dir):
             all_ok = False
     finally:
         if cfg.get('teardown_command'):
-            teardown = run_process(cfg['teardown_command'], ROOT, env, int(cfg.get('timeout', 240)), lane_dir / 'teardown.stdout.txt', lane_dir / 'teardown.stderr.txt')
+            teardown = run_process(cfg['teardown_command'], ROOT, lifecycle_env, int(cfg.get('timeout', 240)),
+                                   lane_dir / 'teardown.stdout.txt', lane_dir / 'teardown.stderr.txt', pass_fds=(fd,))
     teardown_ok = not teardown or (teardown['returncode'] == 0 and not teardown['timed_out'])
     return {
         'title': cfg.get('title'), 'isolation': cfg.get('isolation'),

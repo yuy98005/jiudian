@@ -20,6 +20,9 @@ import sys
 import time
 import urllib.request
 from pathlib import Path
+from contextlib import ExitStack
+
+from qa_slot_lock import LEASE_FD, SlotBusy, slot_lease
 
 ROOT = Path('/opt/workspaces/other-project')
 ENV_ROOT = Path('/opt/ops/qa-env')
@@ -181,19 +184,22 @@ def main():
         return
     target = sys.argv[2] if len(sys.argv) > 2 else 'all'
     groups = (1, 2, 3) if target == 'all' else (int(target),)
-    for g in groups:
-        if cmd == 'start':
-            start_group(g)
-        elif cmd == 'stop':
-            stop_group(g)
-            print('group%d stopped' % g)
-        elif cmd == 'reset':
-            reset_group(g)
-        elif cmd == 'status':
-            status_group(g)
-        else:
-            print(__doc__)
-            sys.exit(1)
+    actions = {'start': start_group, 'stop': stop_group, 'reset': reset_group, 'status': status_group}
+    if cmd not in actions:
+        print(__doc__)
+        sys.exit(1)
+    try:
+        with ExitStack() as leases:
+            if cmd != 'status':
+                inherited_fd = os.environ.get(LEASE_FD)
+                for g in groups:
+                    leases.enter_context(slot_lease(g, inherited_fd))
+            for g in groups:
+                actions[cmd](g)
+                if cmd == 'stop':
+                    print('group%d stopped' % g)
+    except (SlotBusy, OSError, ValueError) as exc:
+        sys.exit(str(exc))
 
 
 if __name__ == '__main__':

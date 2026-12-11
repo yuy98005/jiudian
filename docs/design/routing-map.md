@@ -49,6 +49,8 @@
 - nginx 另有精确 server_name：`gate-member/gate-agent/gate-manage.hq888888.cc`（模板 `deploy/nginx/hq888888-test-gate.conf`，本机 `/etc/nginx/conf.d/` 同名）。路径分流复刻主共享环境，但 sim 上游固定到 group9；Go 仍是本机共享 19000。
 - 只能用 port 80 的精确 gate-* 域名，不要用 `:18080`：原版测速页生成链接不保留非标准端口。
 - 会员 DoBet 探测只用 0 元非法注验证身份/参数链，不产生真实扣款注单。
+- 同组 `start/reset/stop` 与浏览器门禁共用 `/opt/ops/qa-env/groupN.lock`。门禁从 setup 持有到 teardown；冲突会报 `QA groupN is busy`，不会执行竞争方的 setup/teardown。不同组使用不同锁；独立门禁请用不同 `--outdir`。
+- 排查占用：用 `lslocks` 查上述锁文件，再用 `python3 tools/qa_env.py status N` 查看进程。等待持有方退出后重试；不要删除锁文件。若进程被强制终止，先确认锁已释放，再对一次性槽位执行 `stop N`。复验命令：`python3 tools/verify_qa_slot_lock.py`（仅使用 group91/92）。
 
 ### RIZ-1313 本机发布路由复核
 

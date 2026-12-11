@@ -68,6 +68,7 @@
     },
     "browser": {
       "title": "三端浏览器混合路由冒烟",
+      "qa_group": 9,
       "timeout": 240,
       "scripts": [
         {
