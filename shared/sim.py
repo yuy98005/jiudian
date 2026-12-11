@@ -565,6 +565,63 @@ def _current_member_account(default='huiyuan111'):
         return default
 
 
+def _member_context(query=None, default='huiyuan111'):
+    explicit = isinstance(query, dict) and '_local_memberid' in query
+    row = None
+    if explicit:
+        try:
+            mid = int(_query_value(query, '_local_memberid', 0) or 0)
+        except Exception:
+            mid = 0
+        candidate = session_account_row(mid, 'member') if mid else None
+        row = candidate
+        account = (row.get('Account') or row.get('CustomAccount') or '') if row else ''
+    else:
+        account = _current_member_account(default)
+        row = _member_account_row(account)
+    return {
+        'account': account,
+        'row': row,
+        'member_id': int(row.get('MemberId') or 0) if row else 0,
+        'explicit': explicit,
+    }
+
+
+def _member_bet_matches(bet, context):
+    try:
+        mid = int((context or {}).get('member_id') or 0)
+    except Exception:
+        mid = 0
+    if mid:
+        try:
+            bet_mid = int(bet.get('MemberId') or 0)
+        except Exception:
+            bet_mid = 0
+        if bet_mid:
+            return bet_mid == mid
+    aliases = set()
+    account = str((context or {}).get('account') or '').lower()
+    if account:
+        aliases.add(account)
+    row = (context or {}).get('row') or {}
+    for key in ('Account', 'CustomAccount'):
+        val = str(row.get(key) or '').lower()
+        if val:
+            aliases.add(val)
+    return bool(aliases) and str(bet.get('Account') or '').lower() in aliases
+
+
+def _member_wallet_values(st, context):
+    row = (context or {}).get('row')
+    account = str((context or {}).get('account') or '').lower()
+    if row and account != 'huiyuan111':
+        credit = row.get('Credit')
+        if credit in (None, ''):
+            credit = row.get('Amount')
+        return credit, row.get('Balance')
+    return st.get('credit', 100000), st.get('balance', 98500)
+
+
 # ---------- F2 资金快照基础 ----------
 def _finance_float(v, default=0.0):
     try:
@@ -1004,7 +1061,8 @@ def api_bet_data(query, body=None, game_id=None):
     rows = current_odds(info['period_no'], gid) if cfg.get('implemented') else []
     # 期号 int 型；CloseTime=距开奖、ActualCloseTime=距封盘（浮点秒）
     is_closed = info['is_closed'] or paused or not is_business_open(sim_ts)
-    account_paused = _account_chain_status(_member_account_row(_current_member_account()))['paused']
+    member_ctx = _member_context(query)
+    account_paused = _account_chain_status(member_ctx.get('row'))['paused']
     # 优先使用真实抓包蓝本：各游戏类型字段、OddsDatas、快选、统计结构不混用。
     # 注意：赛车蓝本已补齐 171 项；仍保留基础盘口合并作为旧蓝图/个别缺行兜底，
     # 重复 BetNo 以真实蓝本赔率覆盖基础占位赔率。
@@ -1419,18 +1477,19 @@ def _decorate_bet_row(row):
     return b
 
 
-def api_member_info(game_id=None):
+def api_member_info(game_id=None, query=None):
     settle_due_bets()
     gid = game_id_from_sources({'GameId': game_id} if game_id else None)
     st = _state()
-    account = _current_member_account()
-    all_bets = [b for b in _bets() if b.get('Account') == account and int(b.get('GameId') or GAME_ID) == gid]
+    member_ctx = _member_context(query)
+    all_bets = [b for b in _bets() if _member_bet_matches(b, member_ctx) and int(b.get('GameId') or GAME_ID) == gid]
     latest = all_bets[:5]
     active = [b for b in all_bets if int(b.get('SettleStatus') or 0) == 0 and not b.get('IsCancel')]
+    credit, balance = _member_wallet_values(st, member_ctx)
     return resp({
-        'Credit': st.get('credit', 100000), 'Balance': st.get('balance', 98500),
+        'Credit': credit, 'Balance': balance,
         'BetMoney': round(sum(float(b.get('BetMoney') or 0) for b in active), 2),
-        'IsPaused': 1 if (_game_fast_closed(st, gid) or _account_chain_status(_member_account_row(account))['paused']) else 0,
+        'IsPaused': 1 if (_game_fast_closed(st, gid) or _account_chain_status(member_ctx.get('row'))['paused']) else 0,
         'BetData': [
             {'BetNoFullName': b['BetNoFullName'], 'Odds': b['Odds'],
              'BetMoney': b['BetMoney'], 'BetTime': b['BetTime']} for b in latest
@@ -1480,8 +1539,8 @@ def api_bet_details(query):
     page_size = _query_int(query, 'pagesize', 30)
     fail = str(_query_value(query, 'fail', '0'))
     game_id = str(_query_value(query, 'gameid', ''))
-    account = _current_member_account()
-    bets = [dict(b) for b in _bets_after_settlement() if b.get('Account') == account]
+    member_ctx = _member_context(query)
+    bets = [dict(b) for b in _bets_after_settlement() if _member_bet_matches(b, member_ctx)]
     if game_id and game_id != '0':
         bets = [b for b in bets if str(b.get('GameId', '')) == game_id]
     if fail == '1':
@@ -1666,8 +1725,9 @@ def _bet_date(row):
         return raw[:10]
 
 
-def _member_rows():
-    return [_decorate_bet_row(b) for b in _bets_after_settlement() if b.get('Account') == 'huiyuan111']
+def _member_rows(query=None):
+    member_ctx = _member_context(query)
+    return [_decorate_bet_row(b) for b in _bets_after_settlement() if _member_bet_matches(b, member_ctx)]
 
 
 def _sum_money(rows, key):
@@ -1693,7 +1753,7 @@ def _member_rows_for_game(rows, query):
 
 def api_history(query=None):
     """会员账户历史首页：上周/本周按日汇总。"""
-    rows = _member_rows_for_game(_member_rows(), query or {})
+    rows = _member_rows_for_game(_member_rows(query), query or {})
     lt = time.localtime(_sim_now())
     today = datetime.date(lt.tm_year, lt.tm_mon, lt.tm_mday)
     current_monday = today - datetime.timedelta(days=today.weekday())
@@ -1729,16 +1789,12 @@ def api_member_package_bets(query, game_id=None):
     本地按注单文件中的连码/包注类注单如实填充；无则空态。"""
     rows = _bets()
     gid = int(game_id or GAME_ID)
-    mid = 0
-    try:
-        mid = int(_query_value(query or {}, '_local_memberid', '') or 0)
-    except Exception:
-        mid = 0
+    member_ctx = _member_context(query)
     items = []
     for b in rows:
         if gid and int(b.get('GameId') or 0) != gid:
             continue
-        if mid and int(b.get('MemberId') or mid) != mid:
+        if not _member_bet_matches(b, member_ctx):
             continue
         if not b.get('IsPackage') and not b.get('PackageCount'):
             continue
@@ -1758,7 +1814,7 @@ def api_bet_date_summary(query):
     if not str(_query_value(query, 'date', '')):
         return {'Status': 2, 'Data': '参数错误(C1)'}
     date = str(_query_value(query, 'date', time.strftime('%Y-%m-%d')))
-    rows = [r for r in _member_rows_for_game(_member_rows(), query) if _bet_date(r) == date]
+    rows = [r for r in _member_rows_for_game(_member_rows(query), query) if _bet_date(r) == date]
     grouped = {}
     for r in rows:
         key = (int(r.get('SettleStatus') or 0), int(r.get('GameId') or 0))
@@ -1786,7 +1842,7 @@ def api_bet_period_summary(query):
     date = str(_query_value(query, 'date', time.strftime('%Y-%m-%d')))
     game_id = str(_query_value(query, 'gameid', ''))
     settle_status = int(_query_value(query, 'SettleStatus', _query_value(query, 'settlestatus', '1')) or 0)
-    rows = [r for r in _member_rows() if _bet_date(r) == date and int(r.get('SettleStatus') or 0) == settle_status]
+    rows = [r for r in _member_rows(query) if _bet_date(r) == date and int(r.get('SettleStatus') or 0) == settle_status]
     if game_id and game_id != '0':
         rows = [r for r in rows if str(r.get('GameId', '')) == game_id]
     grouped = {}
@@ -1823,7 +1879,7 @@ def api_bet_date_detail(query):
     period_no = str(_query_value(query, 'period', ''))
     settle_status = int(_query_value(query, 'SettleStatus', _query_value(query, 'settlestatus', '1')) or 0)
     winlose = str(_query_value(query, 'WinLoseStatus', _query_value(query, 'winlosestatus', '')))
-    rows = [r for r in _member_rows() if _bet_date(r) == date and int(r.get('SettleStatus') or 0) == settle_status]
+    rows = [r for r in _member_rows(query) if _bet_date(r) == date and int(r.get('SettleStatus') or 0) == settle_status]
     if game_id and game_id != '0':
         rows = [r for r in rows if str(r.get('GameId', '')) == game_id]
     if period_no:
@@ -3091,7 +3147,7 @@ def api_update_odds(body, game_id=None):
         return _api_update_odds_impl(body, game_id)
 
 
-def api_do_bet(body, raw='', game_id=None):
+def api_do_bet(body, raw='', game_id=None, query=None):
     """会员端下注：解析 PC/H5 真实提交格式；游戏上下文来自本地游戏域。"""
     items = []
     parsed_payload = {}
@@ -3163,7 +3219,10 @@ def api_do_bet(body, raw='', game_id=None):
     current_period = str(period_info(sim_ts, game_id=game_id)['period_no'])
     if submit_period not in (None, '') and str(submit_period) != current_period:
         return {'Status': 2, 'Data': '期数参数不正确'}
-    return place_bet(items, account=_current_member_account(), game_id=game_id, ts=sim_ts)
+    member_ctx = _member_context(query)
+    if member_ctx['explicit'] and not member_ctx['row']:
+        return {'Status': 2, 'Data': '登录已失效，请重新登录'}
+    return place_bet(items, account=member_ctx['account'], game_id=game_id, ts=sim_ts)
 
 def game_odds_rows(game_id):
     """当前游戏赔率行：优先真实 GetBetData 蓝本，避免非赛车快选回退到赛车赔率。"""
@@ -3344,15 +3403,22 @@ def api_update_member_quickselect(body, game_id=None):
     return {'Status': 1, 'Data': '保存成功'}
 
 
-def api_personal_info(game_id=None):
+def api_personal_info(game_id=None, query=None):
     """会员个人资讯：以真实 grab3 响应为蓝本，补当前安全模板需要的 BindIp。"""
     fp = os.path.normpath(os.path.join(BASE, '..', 'daxin-member', 'mock', 'data', 'App', 'GetPersonalInfo.json'))
     obj = _load_json(fp, None) or {'Status': 1, 'Data': {}}
     data = obj.setdefault('Data', {})
     st = _state()
     cfg = game_config(game_id)
-    data['Credit'] = st.get('credit', 100000.0)
-    data['Balance'] = st.get('balance', 98500.0)
+    member_ctx = _member_context(query)
+    credit, balance = _member_wallet_values(st, member_ctx)
+    data['Credit'] = credit
+    data['Balance'] = balance
+    row = member_ctx.get('row') or {}
+    if row:
+        data['Account'] = row.get('Account') or row.get('CustomAccount') or data.get('Account')
+        data['Nickname'] = row.get('Nickname') or data.get('Nickname')
+        data['MoneyType'] = int(row.get('MoneyType') or data.get('MoneyType') or 1)
     data['IsPaused'] = _game_fast_closed(st, game_id)
     data['GameType'] = cfg.get('GameType', data.get('GameType', 1))
     data['BindIp'] = st.get('binding_ips', [])
@@ -8730,15 +8796,15 @@ def handle(path, query, body, raw_body='', game_id=None, end='member'):
     if p == '/Bet/GetBetData':
         return api_bet_data(query, body, gid)
     if p == '/Bet/DoBet':
-        return api_do_bet(body or {}, raw_body, gid)
+        return api_do_bet(body or {}, raw_body, gid, query)
     if p == '/Member/GetQuickSelectBetOddsData':
         return api_quickselect(query, gid)
     if p == '/Member/UpdateMemberQuickSelect':
         return api_update_member_quickselect(body or {}, gid)
     if p == '/Member/MemberInfo':
-        return api_member_info(gid)
+        return api_member_info(gid, query)
     if p == '/App/GetPersonalInfo':
-        return api_personal_info(gid)
+        return api_personal_info(gid, query)
     if p in ('/Member/GetMemberBindingIp', '/Member/GetMemberBindingIp/'):
         return api_member_binding_ip()
     if p == '/Member/AddMemberBindingIps':
