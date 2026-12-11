@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Compare the six RIZ-1286 settings templates with the archived admin pages."""
+"""Compare admin frontend templates with the archived admin pages."""
 import argparse
 import hashlib
 import json
@@ -7,15 +7,24 @@ from pathlib import Path
 
 
 FRONTEND = Path(__file__).resolve().parent
-ARCHIVE = FRONTEND.parent / 'daxin-admin/capture/grab3/templatesgame/Htmls/Setting'
-LOCAL = FRONTEND / 'webroot/g/Htmls/Setting'
-TEMPLATES = ('basic', 'odds', 'oddsreduce', 'oddsdrop', 'betlimit', 'other')
+ARCHIVE = FRONTEND.parent / 'daxin-admin/capture/grab3'
+WEBROOT = FRONTEND / 'webroot'
+SUITES = {
+    'settings': ('RIZ-1286', 'templatesgame/Htmls', 'g/Htmls', (
+        'Setting/basic.html', 'Setting/odds.html', 'Setting/oddsreduce.html',
+        'Setting/oddsdrop.html', 'Setting/betlimit.html', 'Setting/other.html',
+    )),
+    'operations': ('RIZ-1287', 'templatesshell/Htmls', 'Htmls', (
+        'SubCompany/list.html', 'Notice/list.html', 'Operator/list.html',
+        'Operator/loginlog.html', 'OperatorGroup/list.html', 'SystemLog/notice.html',
+        'SystemLog/memberlogin.html', 'SystemLog/membermanage.html', 'followbet/list.html',
+    )),
+}
 BOM = b'\xef\xbb\xbf'
 
 
-def compare(name):
-    filename = name + '.html'
-    paths = (ARCHIVE / filename, LOCAL / filename)
+def compare(filename, archive, local_root):
+    paths = (archive / filename, local_root / filename)
     if not all(path.is_file() for path in paths):
         return {'template': filename, 'result': 'missing', 'archive_exists': paths[0].is_file(),
                 'local_exists': paths[1].is_file()}
@@ -33,11 +42,13 @@ def compare(name):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--suite', choices=SUITES, default='settings')
     parser.add_argument('--output', type=Path, help='Write JSON evidence to this file')
     args = parser.parse_args()
-    rows = [compare(name) for name in TEMPLATES]
+    issue, archive, local, templates = SUITES[args.suite]
+    rows = [compare(name, ARCHIVE / archive, WEBROOT / local) for name in templates]
     passed = all(row['result'] in ('identical', 'bom_only') for row in rows)
-    report = json.dumps({'scope': 'RIZ-1286 archived template parity', 'passed': passed,
+    report = json.dumps({'scope': f'{issue} archived template parity', 'passed': passed,
                          'templates': rows}, indent=2)
     if args.output:
         with args.output.open('x', encoding='utf-8') as output:
