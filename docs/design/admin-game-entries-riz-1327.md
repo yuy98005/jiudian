@@ -83,6 +83,12 @@
 
 复跑：`python3 tools/verify_admin_klsf_monitor_rows.py --fourth-ball`。证据：`capture-evidence/local-verification/riz-1327-klsf-native-fourth-ball-20261211T204106808955Z/result.json`。浏览器在复验期间加载过 `be6ecba` 和随后仅新增第七球配置的版本，两个脚本哈希均已记录，第四球配置未变。本轮未独立验收第五球或真实站。
 
+### 快乐彩：第五球与手动刷新
+
+核对 `ffb8536` 交付后，在隔离 group1 对 2202、2203 原生实点「正码 → 第五球 → 刷新」。两款的第五球初始化和刷新均为 HTTP 200、`Status=1`，Referer 匹配当前游戏，`Link=fifth`，玩法为 `4051,4052,4053,4056,4057,4058,4059`。各返回并渲染 35 行，不含龙虎两项；刷新前后号码、玩法和选项文案逐行一致，保持「第五球」选中。无页面异常或业务写请求。
+
+复跑：`python3 tools/verify_admin_klsf_monitor_rows.py --fifth-ball`。证据：`capture-evidence/local-verification/riz-1327-klsf-native-fifth-ball-20261211T204245107920Z/result.json`。运行基线为 `4aee0e5`，浏览器实际加载的是含第七球在途配置的本地脚本，哈希已记录。本轮未独立验收第六球或真实站。
+
 ## 四族操盘日志：入口、筛选调用与空态
 
 group1 管理端用 2001 / 2102 / 2202 / 2300 同条件点击：切游戏 → 盈亏统计 → 操盘记录 → 打开日期选择器点 `2026-12-10` → 从期号下拉选首项 → 分类切到「一级代理赔率变化」。16/16 个预期 GET 返回 HTTP 200、`Status=1`，均无显式 GameId，Referer 中的游戏 ID 正确；分类结果的四张表均显示「暂无数据」。玩法下拉项数（含不限）分别为 39 / 22 / 71 / 9，未逐项验词或点击玩法过滤。

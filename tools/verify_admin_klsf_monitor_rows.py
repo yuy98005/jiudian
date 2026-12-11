@@ -23,6 +23,7 @@ BALL_TABS = {
     'second-ball': ('second', 4020, '\u7b2c\u4e8c\u7403'),
     'third-ball': ('third', 4030, '\u7b2c\u4e09\u7403'),
     'fourth-ball': ('fourth', 4040, '\u7b2c\u56db\u7403'),
+    'fifth-ball': ('fifth', 4050, '\u7b2c\u4e94\u7403'),
 }
 BALL_COUNTS = (20, 2, 2, 2, 2, 4, 3, 2)
 TWO_SIDED_POSITIONS = (1, 3, 5, 7, 2, 4, 6, 8)
@@ -154,7 +155,11 @@ def native_check(page, resources, out, evidence, mode):
             evidence['return_to_first'] = {'rendered_rows': rows.count(), 'same_rows_as_initial': True}
         elif mode in BALL_TABS:
             ball_link, base_market, ball_label = BALL_TABS[mode]
-            ball_markets = tuple(base_market + kind for kind in (1, 2, 3, 6, 7, 8, 9, 4))
+            kinds = (1, 2, 3, 6, 7, 8, 9)
+            if base_market < 4050:  # Dragon/tiger is available only on the first four balls.
+                kinds += (4,)
+            ball_markets = tuple(base_market + kind for kind in kinds)
+            expected_count = sum(BALL_COUNTS[:len(kinds)])
             expected = Counter((market * 100 + option, market)
                                for market, count in zip(ball_markets, BALL_COUNTS)
                                for option in range(1, count + 1))
@@ -162,11 +167,12 @@ def native_check(page, resources, out, evidence, mode):
                 '\u5927 \u5c0f \u5355 \u53cc \u5c3e\u5927 \u5c3e\u5c0f '
                 '\u5408\u5355 \u5408\u53cc \u4e1c \u5357 \u897f \u5317 '
                 '\u4e2d \u53d1 \u767d \u9f99 \u864e'.split())
+            labels = labels[:expected_count]
             for control, endpoint in (
                 (tabs.get_by_role('link', name=ball_label), ENDPOINT),
                 (panel.locator('.fn-refresh'), '/Monitor/GetPageRefresh'),
             ):
-                observed = receive(control, endpoint, ball_link, ball_markets, sum(BALL_COUNTS))
+                observed = receive(control, endpoint, ball_link, ball_markets, expected_count)
                 assert observed == expected
                 check_rows(ball_label, observed)
                 expect(rows.locator('td.t')).to_have_text(labels)
