@@ -75,6 +75,15 @@ func runOfficialDrawDrill(t *testing.T, cold bool) {
 		}
 		bets = append(bets, row)
 	}
+	shareSnapshot := []BetShare{
+		{BetID: bets[0].ID, Level: 0, HoldRate: decimal.NewFromInt(50), UpperHoldSum: decimal.NewFromInt(50),
+			WaterRate: decimal.NewFromInt(1), Odds: decimal.NewFromInt(2)},
+		{BetID: bets[0].ID, Level: 2, HoldRate: decimal.NewFromInt(50), UpperHoldSum: decimal.NewFromInt(100),
+			WaterRate: bets[0].WaterRate, Odds: bets[0].Odds},
+	}
+	if err := tx.Create(&shareSnapshot).Error; err != nil {
+		t.Fatal(err)
+	}
 	settlement := NewSettlementService(tx, draws, nil)
 	assertBet := func(index int, status int16, payout string) {
 		t.Helper()
@@ -159,6 +168,53 @@ func runOfficialDrawDrill(t *testing.T, cold bool) {
 	if err != nil || corrected.Codes != correction {
 		t.Fatalf("corrected official fixture: result=%+v err=%v", corrected, err)
 	}
+	var settledBet Bet
+	if err := tx.First(&settledBet, bets[0].ID).Error; err != nil {
+		t.Fatal(err)
+	}
+	readShares := func() []BetShareResult {
+		t.Helper()
+		var rows []BetShareResult
+		if err := tx.Where("bet_id = ?", settledBet.ID).Order("level").Find(&rows).Error; err != nil {
+			t.Fatal(err)
+		}
+		return rows
+	}
+	originalShares := readShares()
+	if len(originalShares) != 2 || originalShares[0].Level != 0 || originalShares[1].Level != 2 {
+		t.Fatalf("expected two settled share levels, got %+v", originalShares)
+	}
+	if ResultForBet(settledBet.GameID, settledBet.BetNo, corrected.Numbers) != ResultLose {
+		t.Fatal("correction fixture must turn the original win into a loss")
+	}
+	revisedPayout := decimal.Zero
+	revisedWater := settledBet.TotalMoney.Mul(settledBet.WaterRate).Div(hundredDec)
+	revisedProfit := revisedPayout.Sub(settledBet.TotalMoney)
+	assertDelta := func(label string, old, revised decimal.Decimal, want string) {
+		t.Helper()
+		if got := revised.Sub(old).String(); got != want {
+			t.Fatalf("%s delta=%s want=%s", label, got, want)
+		}
+	}
+	assertDelta("member payout", settledBet.ResultMoney, revisedPayout, "-19.827")
+	assertDelta("member water", settledBet.WaterMoney, revisedWater, "0")
+	assertDelta("member net", settledBet.NetProfitMoney, revisedProfit.Add(revisedWater), "-19.827")
+	var storedSnapshot []BetShare
+	if err := tx.Where("bet_id = ?", settledBet.ID).Find(&storedSnapshot).Error; err != nil {
+		t.Fatal(err)
+	}
+	revisedShares := ComputeShareResults(settledBet.ID, storedSnapshot, settledBet.TotalMoney, revisedProfit, settledBet.WaterRate, false)
+	assertDelta("house share result", originalShares[0].ResultMoney, revisedShares[0].ResultMoney, "9.9135")
+	assertDelta("house odds difference", originalShares[0].OddsDiff, revisedShares[0].OddsDiff, "-0.0865")
+	assertDelta("house total profit", originalShares[0].TotalProfit, revisedShares[0].TotalProfit, "9.827")
+	assertDelta("agent total profit", originalShares[1].TotalProfit, revisedShares[1].TotalProfit, "9.9135")
+	assertDelta("agent profit turnover", originalShares[1].ProfitTurnover, revisedShares[1].ProfitTurnover, "-19.827")
+	for i, revised := range revisedShares {
+		assertDelta("share water", originalShares[i].WaterMoney, revised.WaterMoney, "0")
+		assertDelta("share commission", originalShares[i].CommissionDiff, revised.CommissionDiff, "0")
+		assertDelta("hold turnover", originalShares[i].HoldTurnover, revised.HoldTurnover, "0")
+	}
+	t.Log("read-only correction: member payout -19.827, water 0; total-profit deltas house +9.827, agent +9.9135")
 	if err := store.SaveResult(ctx, corrected); err != nil {
 		t.Fatal(err)
 	}
@@ -171,5 +227,10 @@ func runOfficialDrawDrill(t *testing.T, cold bool) {
 	}
 	assertMoney("1019.827", 2)
 	assertBet(0, 1, "19.827")
+	wantShares, _ := json.Marshal(originalShares)
+	gotShares, _ := json.Marshal(readShares())
+	if string(gotShares) != string(wantShares) {
+		t.Fatal("original report share rows changed")
+	}
 	t.Log("repeat and attempted correction left final draw, payout, water, and balance unchanged")
 }
