@@ -8,7 +8,6 @@ continuation prompt. It intentionally skips sessions whose Devin lock is held.
 import argparse
 import fcntl
 import hmac
-import html
 import json
 import os
 import secrets
@@ -113,8 +112,13 @@ def load_json_file(path, default):
 
 
 def ensure_config():
-    STATE_DIR.mkdir(parents=True, exist_ok=True)
-    LOG_DIR.mkdir(parents=True, exist_ok=True)
+    STATE_DIR.mkdir(parents=True, exist_ok=True, mode=0o700)
+    LOG_DIR.mkdir(parents=True, exist_ok=True, mode=0o700)
+    try:
+        os.chmod(STATE_DIR, 0o700)
+        os.chmod(LOG_DIR, 0o700)
+    except OSError:
+        pass
     if not CONFIG_PATH.exists():
         CONFIG_PATH.write_text(json.dumps(DEFAULT_CONFIG, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
     cfg = load_json_file(CONFIG_PATH, {})
@@ -360,7 +364,8 @@ class Dispatcher:
         ]
         job.update(status='running', message='已发送继续', log=str(log_path), started_text=now_text())
         try:
-            logf = log_path.open('ab')
+            fd = os.open(str(log_path), os.O_WRONLY | os.O_CREAT | os.O_APPEND, 0o600)
+            logf = os.fdopen(fd, 'ab')
             logf.write(('[%s] role=%s session=%s cmd=%s\n' % (now_text(), role, sid, ' '.join(cmd[:-1] + ['<prompt>']))).encode())
             logf.flush()
             proc = subprocess.Popen(cmd, cwd=str(ROOT), stdin=subprocess.DEVNULL, stdout=logf,
