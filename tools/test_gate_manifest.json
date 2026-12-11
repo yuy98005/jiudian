@@ -51,6 +51,12 @@
           "package": "daxin-server/internal/bet",
           "test": "TestSettlementPaysWinAndWaterIdempotently",
           "why": "重复结算/重复操作必须幂等"
+        },
+        {
+          "id": "cross_game_odds_isolation",
+          "package": "daxin-server/internal/bet",
+          "test": "TestOddsOverrideDoesNotLeakAcrossGames",
+          "why": "跨游戏赔率/盘口覆盖不得互相串用"
         }
       ]
     },
