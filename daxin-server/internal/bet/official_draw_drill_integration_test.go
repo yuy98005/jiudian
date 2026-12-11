@@ -20,6 +20,11 @@ func TestOfficialDrawDrill(t *testing.T) {
 	if !strings.HasPrefix(os.Getenv("DAXIN_DATABASE_URL"), "host=/tmp/daxin-riz1312-") {
 		t.Skip("use tools/verify_draw_recovery_1312.sh to run against a private PostgreSQL socket")
 	}
+	t.Run("newer_draw_materialized", func(t *testing.T) { runOfficialDrawDrill(t, false) })
+	t.Run("both_draws_missing_locally", func(t *testing.T) { runOfficialDrawDrill(t, true) })
+}
+
+func runOfficialDrawDrill(t *testing.T, cold bool) {
 	db := betIntegrationDB(t)
 	tx := db.Begin()
 	if tx.Error != nil {
@@ -108,10 +113,32 @@ func TestOfficialDrawDrill(t *testing.T) {
 			t.Fatalf("balance=%s, want %s", account.Balance, wantBalance)
 		}
 	}
-	// Materialize the newer draw as the scheduler would. Use a separate service
-	// source to keep the upstream throttle independent for this first check.
-	materializer := draw.NewService(draw.NewOfficial(server.URL, draw.NewLocal()), store)
-	if r, err := materializer.Result(ctx, 2001, newer); err != nil || r.Source != "official" {
+	if cold {
+		// The older bet gets the first upstream slot. The newer result is in
+		// the latest response but is not persisted by the older lookup.
+		for i := 1; i <= 2; i++ {
+			settle(0)
+			assertMoney("980", 0)
+			assertBet(0, 0, "0")
+			assertBet(1, 0, "0")
+			if requests.Load() != int32(2*i) {
+				t.Fatalf("round %d upstream requests=%d; expected one latest and one history lookup per round",
+					i, requests.Load())
+			}
+			if r, err := store.FindResult(ctx, 2001, newer); r != nil || err != nil {
+				t.Fatalf("newer period unexpectedly stored: result=%+v err=%v", r, err)
+			}
+			time.Sleep(1600 * time.Millisecond)
+		}
+		t.Logf("two settlement-only passes left both bets pending even though latest=%s", newer)
+	}
+	// A separate result lookup, like the scheduler's, can obtain the newer draw.
+	// Keep the real per-game throttle shared with settlement in the cold case.
+	materializer := draws
+	if !cold {
+		materializer = draw.NewService(draw.NewOfficial(server.URL, draw.NewLocal()), store)
+	}
+	if r, err := materializer.Result(ctx, 2001, newer); err != nil || r == nil || r.Source != "official" {
 		t.Fatalf("materialize newer: result=%+v err=%v", r, err)
 	}
 	settle(1)
