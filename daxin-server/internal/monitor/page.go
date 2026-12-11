@@ -211,8 +211,8 @@ func (s *Service) pageData(ctx context.Context, viewer Account, admin bool, game
 		DrawCountDown:  cur.DrawCD,
 	}
 
-	where := []string{"b.game_id = ?", "b.created_at >= ?", "b.created_at < ?"}
-	args := []any{gameID, from, to}
+	where := []string{"b.game_id = ?", "b.period_no = ?"}
+	args := []any{gameID, cur.PeriodNo}
 	if !admin && viewer.MemberID != 0 {
 		where = append(where, `b.member_id IN (
 			WITH RECURSIVE sub AS (

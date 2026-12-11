@@ -9,6 +9,7 @@ import (
 
 	"daxin-server/internal/bet"
 	"daxin-server/internal/config"
+	"daxin-server/internal/draw"
 
 	"github.com/shopspring/decimal"
 	"gorm.io/driver/postgres"
@@ -26,6 +27,41 @@ func monitorDB(t *testing.T) *gorm.DB {
 		t.Skipf("PostgreSQL unavailable: %v", err)
 	}
 	return db
+}
+
+func currentPeriodNo(t *testing.T, ctx context.Context, gameID int) string {
+	t.Helper()
+	period, err := draw.NewLocal().CurrentPeriod(ctx, gameID)
+	if err != nil {
+		t.Fatalf("CurrentPeriod(%d): %v", gameID, err)
+	}
+	return period.PeriodNo
+}
+
+func requireMarketStatMoney(t *testing.T, rows []MarketStat, marketID int, expected decimal.Decimal) {
+	t.Helper()
+	for _, row := range rows {
+		if row.MarketTypeId == marketID {
+			if !decimal.Decimal(row.SumMoney).Equal(expected) {
+				t.Errorf("MarketTypeId %d TotalStatData = %s, want %s", marketID, decimal.Decimal(row.SumMoney), expected)
+			}
+			return
+		}
+	}
+	t.Errorf("MarketTypeId %d TotalStatData 行缺失", marketID)
+}
+
+func requireOddsTotalMoney(t *testing.T, rows []OddsItem, betNo int, expected decimal.Decimal) {
+	t.Helper()
+	for _, row := range rows {
+		if row.BetNo == betNo {
+			if !decimal.Decimal(row.TotalMoney).Equal(expected) {
+				t.Errorf("BetNo %d TotalMoney = %s, want %s", betNo, decimal.Decimal(row.TotalMoney), expected)
+			}
+			return
+		}
+	}
+	t.Errorf("BetNo %d OddsData 行缺失", betNo)
 }
 
 func TestMonitorListIntegration(t *testing.T) {
@@ -234,6 +270,7 @@ func TestMonitorSumMoneyAndQuickOddsIntegration(t *testing.T) {
 	}
 	lv1 := insert(2, 0)
 	member := insert(11, lv1)
+	periodNo := currentPeriodNo(t, ctx, 2001)
 	for _, row := range []struct {
 		betNo    int
 		marketID int
@@ -246,10 +283,15 @@ func TestMonitorSumMoneyAndQuickOddsIntegration(t *testing.T) {
 	} {
 		if err := tx.Exec(`INSERT INTO bets (member_id, game_id, period_no, bet_no, market_type_id, odds,
 				bet_money, total_money, handicap_id, bet_status, settle_status, created_at)
-			VALUES (?, 2001, '20261210888', ?, ?, 1.9, ?, ?, ?, 1, 0, now())`,
-			member, row.betNo, row.marketID, row.money, row.money, row.handicap).Error; err != nil {
+			VALUES (?, 2001, ?, ?, ?, 1.9, ?, ?, ?, 1, 0, now())`,
+			member, periodNo, row.betNo, row.marketID, row.money, row.money, row.handicap).Error; err != nil {
 			t.Fatal(err)
 		}
+	}
+	if err := tx.Exec(`INSERT INTO bets (member_id, game_id, period_no, bet_no, market_type_id, odds,
+			bet_money, total_money, handicap_id, bet_status, settle_status, created_at)
+		VALUES (?, 2001, '19990101001', 200103, 2001, 1.9, 100, 100, 1, 1, 0, now())`, member).Error; err != nil {
+		t.Fatal(err)
 	}
 
 	viewer, _ := svc.Account(ctx, lv1)
@@ -266,6 +308,8 @@ func TestMonitorSumMoneyAndQuickOddsIntegration(t *testing.T) {
 			t.Errorf("SumMoney[%d] = %s, want %s", i, decimal.Decimal(init.MainData.SumMoney[i]), expected)
 		}
 	}
+	requireMarketStatMoney(t, init.MainData.TotalStatData, 2001, decimal.NewFromInt(2))
+	requireOddsTotalMoney(t, init.MainData.OddsData, 200103, decimal.NewFromInt(2))
 
 	// 快速调赔：结构 + 一级代理列表
 	q, err := svc.QuickOdds(ctx, Account{Level: 0}, true, 2001)
@@ -322,6 +366,7 @@ func TestMonitorSumMoneyKenoCategoriesIntegration(t *testing.T) {
 		}
 	}
 
+	periodNo := currentPeriodNo(t, ctx, 2202)
 	for _, row := range []struct {
 		betNo    int
 		marketID int
@@ -336,10 +381,15 @@ func TestMonitorSumMoneyKenoCategoriesIntegration(t *testing.T) {
 	} {
 		if err := tx.Exec(`INSERT INTO bets (member_id, game_id, period_no, bet_no, market_type_id, odds,
 				bet_money, total_money, handicap_id, bet_status, settle_status, created_at)
-			VALUES (?, 2202, '20261210888', ?, ?, 1.9, ?, ?, 1, 1, 0, now())`,
-			member, row.betNo, row.marketID, row.money, row.money).Error; err != nil {
+			VALUES (?, 2202, ?, ?, ?, 1.9, ?, ?, 1, 1, 0, now())`,
+			member, periodNo, row.betNo, row.marketID, row.money, row.money).Error; err != nil {
 			t.Fatal(err)
 		}
+	}
+	if err := tx.Exec(`INSERT INTO bets (member_id, game_id, period_no, bet_no, market_type_id, odds,
+			bet_money, total_money, handicap_id, bet_status, settle_status, created_at)
+		VALUES (?, 2202, '19990101001', 431000, 4310, 1.9, 50, 50, 1, 1, 0, now())`, member).Error; err != nil {
+		t.Fatal(err)
 	}
 	viewer, _ := svc.Account(ctx, lv1)
 	init, err := svc.PageInit(ctx, viewer, false, 2202, nil)
@@ -355,4 +405,6 @@ func TestMonitorSumMoneyKenoCategoriesIntegration(t *testing.T) {
 			t.Errorf("SumMoney[%d] = %s, want %s", i, decimal.Decimal(init.MainData.SumMoney[i]), expected)
 		}
 	}
+	requireMarketStatMoney(t, init.MainData.TotalStatData, 4310, decimal.NewFromInt(3))
+	requireOddsTotalMoney(t, init.MainData.OddsData, 431000, decimal.NewFromInt(3))
 }
