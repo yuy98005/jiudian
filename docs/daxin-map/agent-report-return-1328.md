@@ -27,8 +27,9 @@
   「返回」，确认落在原会员的日汇总；再点「返回」，确认目标是响应指定的
   代理汇总。两次均核对目标节点、`childtype`、游戏和日期范围。
 - 未修复基线：`python3 tools/verify_agent_report_back_1328.py`。
-  单层夹具对照：`python3 tools/verify_agent_report_c2.py --game 2001 --back fixture`；
-  仅证明明细补上会员链接时前端可正常返回，不证明原生接口或第二级已修。
+  两级夹具对照：`python3 tools/verify_agent_report_c2.py --game 2001 --back fixture`
+  （游戏可替换为 `2102`、`2202`、`2300`）。仅证明前端消费两个注入的
+  节点链，第二级只验请求指向上级代理，不证明原生层级数据正确。
 - sim 与 Go 分别验收。Go 源码当前通用 `pathInfo()` 把最后节点设为
   `IsLink=0`，明细复用该函数；是否实际复现尚未由 Go 浏览器样本确认。
   不改变前端 fallback，也不在前端拼造代理链。

@@ -48,15 +48,16 @@ if args.back:
 def step(name,ok,**kw): res['steps'].append(dict(name=name,passed=bool(ok),**kw))
 
 
-def add_member_breadcrumb(route):
+def add_breadcrumb(route, detail):
  response=route.fetch()
  payload=response.json()
  member_id=int(parse_qs(urlsplit(route.request.url).query)['parentid'][0])
- nodes=payload['Data']['PathInfo']['NodeList']
- if nodes and nodes[-1]['NodeId']==member_id:
-  nodes.pop()
- nodes.append({'NodeId':member_id,'NodeName':'huiyuan111','NodeLevel':11,
-               'IsLink':1,'ReportType':0,'ChildType':6})
+ # Shape only: the disposable fixture does not model a real multi-level tree.
+ payload['Data']['PathInfo']['NodeList']=[
+     {'NodeId':4327465,'NodeName':'root','NodeLevel':2,'IsLink':1,'ChildType':0},
+     {'NodeId':4330041,'NodeName':'agent fixture','NodeLevel':3,'IsLink':1,'ChildType':2 if detail else 1},
+     {'NodeId':member_id,'NodeName':'huiyuan111','NodeLevel':11,'IsLink':int(detail),'ChildType':6 if detail else 1},
+ ]
  route.fulfill(response=response,json=payload)
 
 
@@ -74,7 +75,8 @@ try:
   if args.back:
    page.route('**/*',lambda route: route.continue_() if route.request.url.startswith(BASE+'/') else route.abort())
   if args.back=='fixture':
-   page.route('**/Report/GetReportBetDetail?*',add_member_breadcrumb)
+   page.route('**/Report/GetReportBetDetail?*',lambda route:add_breadcrumb(route,True))
+   page.route('**/Report/GetReportMemberSummary?*',lambda route:add_breadcrumb(route,False))
   V.login(page,BASE)
   page.locator('#nav a[href="#!report"]').click()
   submit=page.locator('#report input[type="submit"]')
@@ -115,6 +117,17 @@ try:
         all(summary_context.values()) and returned_context==summary_context,
         links=breadcrumbs, hash=returned_hash, expected=summary_context, actual=returned_context)
    page.screenshot(path=str(OUT/'returned.png'),full_page=True)
+   if args.back=='fixture' and returned_hash.startswith('#!report.member_summary'):
+    with page.expect_response(lambda r:urlsplit(r.url).path.endswith('/Report/GetReportSummary')) as returned:
+     page.locator('#report .fn-path-back').click()
+    params=parse_qs(urlsplit(returned.value.url).query)
+    step('summary_back_uses_agent_breadcrumb',
+         returned.value.json()['Status']==1 and params.get('parentid')==['4330041'] and
+         params.get('childtype')==['1'] and all(
+             params.get(key)==summary_context[key] for key in ('gameIds','startDate','endDate')),
+         parentid=params.get('parentid'), childtype=params.get('childtype'),
+         gameIds=params.get('gameIds'), startDate=params.get('startDate'), endDate=params.get('endDate'))
+    page.screenshot(path=str(OUT/'returned-agent-summary.png'),full_page=True)
   if args.game==2001:
    # 退水报表/明细：真实当前账号隐藏入口；本地用同一报表参数直接验证模板与数值，不冒充真实入口可见。
    h=detail_hash
