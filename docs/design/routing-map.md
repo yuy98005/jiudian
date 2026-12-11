@@ -33,6 +33,7 @@
 
 - 隔离环境是**纯 sim**：没有 nginx，报表也走 sim 的 mock，不代表 Go 行为。
   要验证 Go 报表页，用主共享环境（上表第一节）。
+- 管理端游戏 iframe 上下文（RIZ-1333）：显式 `GameId` 优先；监控请求不带游戏号时，应用从游戏 iframe 的 `Referer` 补足后传给 sim。一次性隔离 HTTP 验证 2202 `GetPageInit` / `GetPageRefresh` 返回 11 个快乐彩汇总项，显式指定 2001 或无游戏上下文则返回 4 个赛车汇总项。此验证只覆盖 API，不替代 RIZ-1327 的九游戏浏览器点击及 `Global.GameId` / `GameType` 验收。
 - 状态文件 `/opt/ops/qa-env/groupN/state.json`+`bets.json`，互不污染；
   基线 `/opt/ops/qa-env/baseline/`（含 QA 账号，2026-12-11 快照）。
 - 管理：`python3 tools/qa_env.py start|stop|reset|status N`；`reset` 回基线。
