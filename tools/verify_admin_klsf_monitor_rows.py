@@ -18,6 +18,8 @@ from verify_visual_resources_2001 import PC, ROOT, Resources, git, path
 ENDPOINT = '/Monitor/GetPageInit'
 GAMES = (2202, 2203)
 KLSF_MARKETS = (4201, 4002, 4003, 4006)
+FIRST_BALL_MARKETS = (4011, 4012, 4013, 4016, 4017, 4018, 4019, 4014)
+FIRST_BALL_COUNTS = (20, 2, 2, 2, 2, 4, 3, 2)
 TWO_SIDED_POSITIONS = (1, 3, 5, 7, 2, 4, 6, 8)
 TWO_SIDED_MARKETS = tuple(4000 + pos * 10 + kind for pos in TWO_SIDED_POSITIONS
                           for kind in (2, 3, 6, 7)) + (4002, 4003, 4006, 4014, 4024, 4034, 4044)
@@ -74,7 +76,7 @@ def check(page, resources, out, evidence):
     evidence['reproduced'] = evidence['ui']['odds_rows'] == 0
 
 
-def native_check(page, resources, out, evidence, two_sided=False):
+def native_check(page, resources, out, evidence, mode):
     game = evidence['game']
     klsf = game in GAMES
     family = 3 if klsf else 1
@@ -125,7 +127,7 @@ def native_check(page, resources, out, evidence, two_sided=False):
             '\u603b\u6570\u5927', '\u603b\u6570\u5c0f', '\u603b\u6570\u5355',
             '\u603b\u6570\u53cc', '\u603b\u6570\u5c3e\u5927', '\u603b\u6570\u5c3e\u5c0f'])
         evidence['two_sided_visible'] = tabs.locator('a.item[href*="liangm"]').is_visible()
-        if two_sided:
+        if mode == 'two-sided':
             two_label = '\u4e24\u9762\u76d8'
             selected = receive(tabs.locator('a.item[href*="liangm"]'), ENDPOINT,
                                'liangm', TWO_SIDED_MARKETS, 78)
@@ -142,6 +144,25 @@ def native_check(page, resources, out, evidence, two_sided=False):
             assert returned == initial
             check_rows(label, returned)
             evidence['return_to_first'] = {'rendered_rows': rows.count(), 'same_rows_as_initial': True}
+        elif mode == 'first-ball':
+            first_label = '\u7b2c\u4e00\u7403'
+            expected = Counter((market * 100 + option, market)
+                               for market, count in zip(FIRST_BALL_MARKETS, FIRST_BALL_COUNTS)
+                               for option in range(1, count + 1))
+            labels = [str(i) for i in range(1, 21)] + list(
+                '\u5927 \u5c0f \u5355 \u53cc \u5c3e\u5927 \u5c3e\u5c0f '
+                '\u5408\u5355 \u5408\u53cc \u4e1c \u5357 \u897f \u5317 '
+                '\u4e2d \u53d1 \u767d \u9f99 \u864e'.split())
+            for control, endpoint in (
+                (tabs.get_by_role('link', name=first_label), ENDPOINT),
+                (panel.locator('.fn-refresh'), '/Monitor/GetPageRefresh'),
+            ):
+                observed = receive(control, endpoint, 'first', FIRST_BALL_MARKETS, sum(FIRST_BALL_COUNTS))
+                assert observed == expected
+                check_rows(first_label, observed)
+                expect(rows.locator('td.t')).to_have_text(labels)
+            evidence['first_ball'] = {'active_tab': first_label, 'rendered_rows': rows.count(),
+                                      'labels': labels, 'refresh_matches_initial': True}
         else:
             refreshed = receive(panel.locator('.fn-refresh'), '/Monitor/GetPageRefresh')
             assert refreshed == initial
@@ -154,17 +175,22 @@ def native_check(page, resources, out, evidence, two_sided=False):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     options = parser.add_mutually_exclusive_group()
-    options.add_argument('--native', action='store_true', help='acceptance without altering requests')
-    options.add_argument('--two-sided', action='store_true', help='verify two-sided tab and return')
+    options.add_argument('--native', dest='mode', action='store_const', const='retest',
+                         help='acceptance without altering requests')
+    options.add_argument('--two-sided', dest='mode', action='store_const', const='two-sided',
+                         help='verify two-sided tab and return')
+    options.add_argument('--first-ball', dest='mode', action='store_const', const='first-ball',
+                         help='verify first-ball tab and refresh')
+    parser.set_defaults(mode='render')
     args = parser.parse_args()
-    native = args.native or args.two_sided
+    mode = args.mode
+    native = mode != 'render'
     stamp = datetime.now(timezone.utc).strftime('%Y%m%dT%H%M%S%fZ')
-    mode = 'two-sided' if args.two_sided else ('retest' if native else 'render')
     out = ROOT / 'capture-evidence/local-verification' / f'riz-1327-klsf-native-{mode}-{stamp}'
     source = 'isolated group1; native requests' if native else 'isolated group1; request-only control'
     result = {'checkout': git('rev-parse', 'HEAD'), 'source': source,
               'games': []}
-    games = (*GAMES, 2001) if args.native else GAMES
+    games = (*GAMES, 2001) if mode == 'retest' else GAMES
     with slot_lease(1), sync_playwright() as p:
         out.mkdir()
         with p.chromium.launch(headless=True, args=['--no-sandbox']) as browser:
@@ -186,7 +212,7 @@ def main():
                     evidence = {'game': game}
                     result['games'].append(evidence)
                     if native:
-                        native_check(page, resources, out, evidence, two_sided=args.two_sided)
+                        native_check(page, resources, out, evidence, mode)
                     else:
                         check(page, resources, out, evidence)
             except Exception as exc:
