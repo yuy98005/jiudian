@@ -118,9 +118,9 @@ def post_dobet_zero(page, probe_game):
         'gameId': int(probe_game['gameId']),
         'periodNo': str(probe_game['periodNo']),
         'betItems': [{
-            'betNo': 201101,
-            'betNoFullName': '冠军-大',
-            'odds': 9.9135,
+            'betNo': int(probe_game['betNo']),
+            'betNoFullName': probe_game['betNoFullName'],
+            'odds': float(probe_game['odds']),
             'betMoney': 0,
         }],
     }
@@ -169,27 +169,43 @@ def direct_json_via_nginx(base, path):
         return resp.status, json.loads(resp.read().decode('utf-8'))
 
 
-def choose_open_type1_game(base, min_close_cd=35):
-    """在同类赛车游戏里找足够远离封盘时间的探测窗口；找不到就显式 skip。"""
+# 每个游戏类型取一个静态基线中确定存在且未停押的投注项；0 元探测不会成交，
+# 只要求它能通过 Go 的存在性/赔率校验，从而稳定走到金额校验。
+PROBE_ITEMS = {
+    2001: {'betNo': 201101, 'betNoFullName': '冠军-大', 'odds': 9.9135},
+    2002: {'betNo': 201101, 'betNoFullName': '冠军-大', 'odds': 9.9135},
+    2003: {'betNo': 201101, 'betNoFullName': '冠军-大', 'odds': 9.9135},
+    2102: {'betNo': 100201, 'betNoFullName': '第一球 大', 'odds': 1.9827},
+    2103: {'betNo': 100201, 'betNoFullName': '第一球 大', 'odds': 1.9827},
+    2202: {'betNo': 400201, 'betNoFullName': '正码一 大', 'odds': 1.9826},
+    2203: {'betNo': 400201, 'betNoFullName': '正码一 大', 'odds': 1.9826},
+    2300: {'betNo': 1300104, 'betNoFullName': '点数 4', 'odds': 49.38},
+    2301: {'betNo': 1300104, 'betNoFullName': '点数 4', 'odds': 49.38},
+}
+
+
+def choose_open_probe_game(base, min_close_cd=10):
+    """在九游戏里找足够远离封盘时间的探测窗口；找不到就显式 skip。"""
     candidates = []
-    for gid in (2001, 2002, 2003):
+    for gid in PROBE_ITEMS:
         try:
             status, payload = direct_json_via_nginx(base, '/api/draw/current?game_id=%d' % gid)
             data = payload.get('Data') or {}
-            row = {
+            row = dict(PROBE_ITEMS[gid])
+            row.update({
                 'gameId': gid,
                 'periodNo': data.get('PeriodNo'),
                 'isClosed': bool(data.get('IsClosed')),
                 'closeCd': int(data.get('CloseCd') or 0),
                 'http': status,
-            }
+            })
             candidates.append({k: row[k] for k in ('gameId', 'isClosed', 'closeCd')})
             if status == 200 and payload.get('Status') == 1 and not row['isClosed'] and row['closeCd'] >= min_close_cd and row['periodNo']:
                 row['candidates'] = candidates
                 return row
         except Exception as exc:
             candidates.append({'gameId': gid, 'error': type(exc).__name__})
-    return {'error': 'no type1 game open with enough close buffer', 'candidates': candidates}
+    return {'error': 'no game open with enough close buffer', 'candidates': candidates}
 
 
 def mixed_base(host):
@@ -304,7 +320,7 @@ def main():
             step(rows, 'member_go_draw_current_status1', (go_draw.get('json') or {}).get('Status') == 1 and data.get('GameId') == 2001,
                  {'http': go_draw.get('httpStatus'), 'status': (go_draw.get('json') or {}).get('Status'), 'gameId': data.get('GameId')})
             if business_open_now():
-                probe_game = choose_open_type1_game(mixed_base('member.hq888888.cc'))
+                probe_game = choose_open_probe_game(mixed_base('member.hq888888.cc'))
                 if probe_game.get('periodNo'):
                     probe = post_dobet_zero(page, probe_game)
                     body = probe.get('json') or {}
