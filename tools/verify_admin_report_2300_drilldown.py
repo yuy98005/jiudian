@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Verify the native group1 admin report drilldown for a settled 2300 fixture."""
+import argparse
 import json
 from collections import Counter
 from datetime import datetime, timezone
@@ -18,7 +19,7 @@ GAME = 2300
 DAY = '2026-12-10'
 
 
-def read_after_click(page, link, endpoint, result):
+def read_after_click(page, link, endpoint, result, **expected_args):
     route = f'/Report/{endpoint}'
     expect(link).to_be_visible()
     expect(link).to_be_enabled()
@@ -27,17 +28,18 @@ def read_after_click(page, link, endpoint, result):
     response = pending.value
     payload = response.json()
     query = parse_qs(urlsplit(response.url).query)
-    args = {key: query.get(key) for key in ('gameIds', 'startDate', 'endDate')}
+    expected = {'gameIds': [str(GAME)], 'startDate': [DAY], 'endDate': [DAY], **expected_args}
+    args = {key: query.get(key) for key in expected}
     result['requests'].append({'path': route, 'method': response.request.method,
                                'http': response.status, 'status': payload.get('Status'),
                                'args': args})
     assert response.request.method == 'GET' and response.status == 200
     assert payload['Status'] == 1, 'report did not return success'
-    assert args == {'gameIds': [str(GAME)], 'startDate': [DAY], 'endDate': [DAY]}
+    assert args == expected
     return payload['Data']
 
 
-def drilldown(page, result, out):
+def drilldown(page, result, out, verify_game_tab):
     result['step'] = 'summary'
     page.locator('#nav a[href="#!report"]').click()
     submit = page.locator(FORM)
@@ -85,17 +87,51 @@ def drilldown(page, result, out):
     expect(tabs.locator('.item[id="0"].active')).to_be_visible()
     expect(tabs.locator(f'.item[id="{GAME}"]')).to_be_visible()
     tabs.screenshot(path=str(out / 'detail-game-tabs.png'))
+    if verify_game_tab:
+        check_game_tab(page, module, tabs, rendered, rows, result, out)
     result['step'] = 'complete'
 
 
+def check_game_tab(page, module, tabs, rendered, baseline_rows, result, out):
+    result['step'] = 'detail-game-tab'
+    tab = tabs.locator(f'.item[id="{GAME}"]')
+    old_row = rendered.first.element_handle()
+    data = read_after_click(page, tab, 'GetReportBetDetail', result,
+                            gameId=[str(GAME)], pageindex=['1'])
+    rows = [row for row in data['DataList'] if row.get('BetId')]
+    filtered = result['game_tab'] = {
+        'current_game': data['CurrentGameId'], 'record_count': data['RecordCount'],
+        'page': data['PageIndex'], 'games': sorted({row['GameId'] for row in rows}),
+        'days': sorted({row['BetTime'][:10] for row in rows}),
+        'same_records_as_baseline': Counter(row['BetId'] for row in rows)
+        == Counter(row['BetId'] for row in baseline_rows),
+    }
+    assert filtered['current_game'] == GAME and filtered['page'] == 1
+    assert filtered['games'] == [GAME] and filtered['days'] == [DAY]
+    assert len(rows) == filtered['record_count'] == len(baseline_rows)
+    assert filtered['same_records_as_baseline']
+    page.wait_for_function('(row) => !row.isConnected', arg=old_row)
+    expect(tabs.locator('.item.active')).to_have_attribute('id', str(GAME))
+    expect(rendered).to_have_count(len(rows))
+    expect(rendered.first).to_be_visible()
+    expect(module.locator('tbody tr[gameid]:not([gameid=""])')).to_have_count(len(rows))
+    filtered.update(rendered_rows=rendered.count(), redrawn=True,
+                    return_visible=module.locator('.fn-path-back[value="返回"]').is_visible())
+    tabs.screenshot(path=str(out / 'detail-game-tab-selected.png'))
+
+
 def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--verify-game-tab', action='store_true')
+    args = parser.parse_args()
     with slot_lease(1):
-        return run()
+        return run(args.verify_game_tab)
 
 
-def run():
+def run(verify_game_tab):
     stamp = datetime.now(timezone.utc).strftime('%Y%m%dT%H%M%S%fZ')
-    out = ROOT / 'capture-evidence/local-verification' / f'riz-1327-2300-report-drilldown-{stamp}'
+    test = 'detail-game-tab' if verify_game_tab else 'drilldown'
+    out = ROOT / 'capture-evidence/local-verification' / f'riz-1327-2300-report-{test}-{stamp}'
     out.mkdir()
     result = {'checkout': git('rev-parse', 'HEAD'), 'source': 'group1 local direct',
               'game': GAME, 'date': DAY, 'requests': [], 'step': 'login'}
@@ -108,7 +144,7 @@ def run():
             result['authentication'] = login(page, ORIGIN, allow_fallback=False)['authentication_status']
             assert result['authentication'] == 'dologin-reached-shell'
             resources.phase = 'drilldown'
-            drilldown(page, result, out)
+            drilldown(page, result, out, verify_game_tab)
         except Exception as exc:
             result['failure'] = type(exc).__name__
         finally:
