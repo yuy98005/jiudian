@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Compare admin frontend templates with the archived admin pages."""
+"""Compare admin frontend templates and assets with the archived admin pages."""
 import argparse
 import hashlib
 import json
@@ -9,6 +9,7 @@ from pathlib import Path
 FRONTEND = Path(__file__).resolve().parent
 ARCHIVE = FRONTEND.parent / 'daxin-admin/capture/grab3'
 WEBROOT = FRONTEND / 'webroot'
+MIRROR_GAME = FRONTEND.parent / 'daxin-static/site/assets/2001c2.gs2566762andapple.com'
 SUITES = {
     'settings': ('RIZ-1286', 'templatesgame/Htmls', 'g/Htmls', (
         'Setting/basic.html', 'Setting/odds.html', 'Setting/oddsreduce.html',
@@ -24,36 +25,47 @@ SUITES = {
         'OddsLog/oddslog.html',
     )),
 }
+DRAW_ASSETS = (
+    'Scripts/App/Libs/require.css.js',
+    'Scripts/App/Plugins/Calendar/jquery.calendar.css',
+    'Scripts/App/Plugins/Calendar/jquery.calendar.js',
+    'Images/Default/ball-pk10.png',
+)
 BOM = b'\xef\xbb\xbf'
 
 
-def compare(filename, archive, local_root):
+def compare(filename, archive, local_root, *, kind='template'):
     paths = (archive / filename, local_root / filename)
     if not all(path.is_file() for path in paths):
-        return {'template': filename, 'result': 'missing', 'archive_exists': paths[0].is_file(),
+        return {kind: filename, 'result': 'missing', 'archive_exists': paths[0].is_file(),
                 'local_exists': paths[1].is_file()}
     archived, local = (path.read_bytes() for path in paths)
     if archived == local:
         result = 'identical'
-    elif archived.removeprefix(BOM) == local.removeprefix(BOM):
+    elif kind == 'template' and archived.removeprefix(BOM) == local.removeprefix(BOM):
         result = 'bom_only'
     else:
         result = 'different'
-    return {'template': filename, 'result': result,
+    return {kind: filename, 'result': result,
             'archive_sha256': hashlib.sha256(archived).hexdigest(),
             'local_sha256': hashlib.sha256(local).hexdigest()}
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--suite', choices=SUITES, default='settings')
+    parser.add_argument('--suite', choices=(*SUITES, 'draw-assets'), default='settings')
     parser.add_argument('--output', type=Path, help='Write JSON evidence to this file')
     args = parser.parse_args()
-    issue, archive, local, templates = SUITES[args.suite]
-    rows = [compare(name, ARCHIVE / archive, WEBROOT / local) for name in templates]
-    passed = all(row['result'] in ('identical', 'bom_only') for row in rows)
-    report = json.dumps({'scope': f'{issue} archived template parity', 'passed': passed,
-                         'templates': rows}, indent=2)
+    if args.suite == 'draw-assets':
+        rows = [compare(name, MIRROR_GAME, WEBROOT / 'g', kind='asset') for name in DRAW_ASSETS]
+        passed = all(row['result'] == 'identical' for row in rows)
+        result = {'scope': 'RIZ-1307 archived draw asset parity', 'passed': passed, 'assets': rows}
+    else:
+        issue, archive, local, templates = SUITES[args.suite]
+        rows = [compare(name, ARCHIVE / archive, WEBROOT / local) for name in templates]
+        passed = all(row['result'] in ('identical', 'bom_only') for row in rows)
+        result = {'scope': f'{issue} archived template parity', 'passed': passed, 'templates': rows}
+    report = json.dumps(result, indent=2)
     if args.output:
         with args.output.open('x', encoding='utf-8') as output:
             output.write(report + '\n')
