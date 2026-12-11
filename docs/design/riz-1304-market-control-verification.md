@@ -39,3 +39,9 @@
 第一处写入在 `daxin-agent/server.py` 的受保护路由会话校验：`current_auth_member()` 调用 `sim.session_active()`，后者通过 `_state()` 读取会话，可能先执行日重置。之后的账号可用性检查也需保持只读。因此，修复验收不能止于 `api_update_market_status` 的单元测试：应覆盖代理 HTTP 入口的会话及账号检查、业务校验和拒绝响应，确保拒绝前后文件一致，同时保留普通业务请求的日重置规则。
 
 证据：`capture-evidence/local-verification/riz-1304-http-2oB0WxCT/result.json`。Go 回包模拟，未访问真实站或共享服务。
+
+### `956fafe` 修复复验通过
+
+同样用一次性回环 HTTP 服务，对照当前日/跨日、Cookie/URL 会话、无会话/停用账号/同步总开关关闭/Go 未确认，共 16 个拒绝场景：全部按预期拒绝，状态文件及注单文件不变；Go 未确认分支只调用一次模拟同步，其余未调用。跨日拒绝之后正常访问代理页面的两个正向对照均恢复了应有的信用日重置，现金余额不变。
+
+独立复跑会话守卫、监控联动、开收盘及信用日重置回归 25/25。证据：`capture-evidence/local-verification/riz-1304-http-retest-Spp2NVhG/` 的 `result.json` 和 `regression.log`。原跨日拒绝副作用在这一范围已修复；不代表真实代理线作用域或共享切流已验收。
