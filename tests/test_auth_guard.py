@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """登录守卫矩阵：无会话/跨端/伪造/禁用 不得访问受保护页面与 API。"""
-import os, subprocess, time, unittest, urllib.request, urllib.error, sys
+import json, os, subprocess, time, unittest, urllib.request, urllib.error, sys
+from pathlib import Path
 ROOT = '/opt/workspaces/other-project'
 sys.path.insert(0, os.path.join(ROOT, 'shared'))
 import daxin_test_isolation  # noqa: F401
@@ -86,6 +87,37 @@ class AuthGuardTest(unittest.TestCase):
         finally:
             row['IsDisabled'] = False
             sim._agent_account_replace(row)
+
+    def test_market_status_rejection_does_not_reset_credit_during_http_auth(self):
+        path = Path(sim.STATE_FILE)
+        original = path.read_bytes()
+        try:
+            agent_id, _ = entry_security.parse_member_session(self.acookie)
+            url_sid = sim.session_url_sid(agent_id)
+            state = sim._state()
+            state['credit_reset_day'] = '20000101'
+            port = self.servers['agent'][0]
+            agent = next(r for r in state['agent_accounts'] if r['MemberId'] == agent_id)
+            for disabled in (False, True):
+                agent['IsDisabled'] = disabled
+                sim._save_json(sim.STATE_FILE, state)
+                before = path.read_bytes()
+                for prefix, headers in (('', {'Cookie': 'daxin_agent_memberid=' + self.acookie}),
+                                        ('/(S(%s))' % url_sid, {})):
+                    req = urllib.request.Request(
+                        'http://127.0.0.1:%d%s/g/Monitor/UpdateStatus' % (port, prefix),
+                        data=b'isPaused=1&marketTypeIds=%5B99999%5D', headers=headers,
+                    )
+                    if disabled:
+                        with self.assertRaises(urllib.error.HTTPError) as caught:
+                            self.op.open(req, timeout=5)
+                        self.assertEqual(caught.exception.code, 302)
+                    else:
+                        with self.op.open(req, timeout=5) as response:
+                            self.assertEqual(json.load(response)['Status'], 2)
+                    self.assertEqual(path.read_bytes(), before)
+        finally:
+            path.write_bytes(original)
 
     def test_public_paths_open(self):
         for end, paths in (('member', ('/', '/Member/Login', '/e/Scripts/TestSpeedAI.js')),

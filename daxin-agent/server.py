@@ -328,13 +328,13 @@ class Handler(SimpleHTTPRequestHandler):
             pass
         return 0
 
-    def current_auth_member(self):
+    def current_auth_member(self, snapshot=None):
         """已认证会员 id：有效 cookie 会话优先，否则活动 URL SID（cookieless 语义）。"""
         mid = self.current_member_cookie()
-        if mid and sim and sim.session_active(self.current_session_id(), mid):
+        if mid and sim and sim.session_active(self.current_session_id(), mid, snapshot=snapshot):
             return mid
         if sim and getattr(self, '_url_sid', ''):
-            return sim.session_member_by_url_sid(self._url_sid)
+            return sim.session_member_by_url_sid(self._url_sid, snapshot=snapshot)
         return 0
 
     def current_session_id(self):
@@ -349,7 +349,7 @@ class Handler(SimpleHTTPRequestHandler):
         return ''
 
 
-    def mock_api(self, path, query, body):
+    def mock_api(self, path, query, body, auth_member=None):
         # 先恢复游戏上下文；动态引擎和静态 typeN mock 都必须使用同一个 GameId。
         rel = path.strip('/')
         gid = self.request_game_id(query)
@@ -364,7 +364,7 @@ class Handler(SimpleHTTPRequestHandler):
                     sim_query['_client_ip'] = [self.client_address[0]]
                 except Exception:
                     pass
-                mid_cookie = self.current_auth_member()
+                mid_cookie = self.current_auth_member() if auth_member is None else auth_member
                 if mid_cookie:
                     sim_query['_local_memberid'] = [str(mid_cookie)]
                 sid_cookie = self.current_session_id()
@@ -382,6 +382,9 @@ class Handler(SimpleHTTPRequestHandler):
                     return
             except Exception:
                 pass
+        if path in ('/Monitor/UpdateStatus', '/g/Monitor/UpdateStatus'):
+            self.send_json({'Status': 2, 'Data': '玩法停押处理失败'})
+            return
         # 游戏端 /g/ 前缀去掉后按同一套 mock 数据查找（找不到再试带前缀）
         rel_no_g = rel[2:] if rel.startswith('g/') else rel
         cands = [os.path.join(MOCK, 'data', 'game%d' % gid, rel_no_g + '.json'),
@@ -458,14 +461,18 @@ class Handler(SimpleHTTPRequestHandler):
             self._url_sid = _m_sid.group(1)
         path = re.sub(r'^/\(S\([^)]*\)\)', '', path) or '/'
         # 登录守卫：无有效会话访问受保护页面跳登录页，API 跳回入口页
-        if sim and not sim.is_public_request(path) and sim.session_account_row(self.current_auth_member(), 'agent') is None:
-            self.send_response(302)
-            if path in PAGE_PATHS and method == 'GET':
-                self.send_header('Location', '/Member/Login')
-            else:
-                self.send_header('Location', '/')
-            self.end_headers()
-            return
+        auth_member = None
+        if sim and not sim.is_public_request(path):
+            snapshot = sim.state_snapshot() if path in ('/Monitor/UpdateStatus', '/g/Monitor/UpdateStatus') else None
+            auth_member = self.current_auth_member(snapshot=snapshot)
+            if sim.session_account_row(auth_member, 'agent', snapshot=snapshot) is None:
+                self.send_response(302)
+                if path in PAGE_PATHS and method == 'GET':
+                    self.send_header('Location', '/Member/Login')
+                else:
+                    self.send_header('Location', '/')
+                self.end_headers()
+                return
         query = urllib.parse.parse_qs(urllib.parse.urlsplit(self.path).query)
 
         # 测速 ping（原站探活接口，本地假应答）
@@ -576,7 +583,7 @@ class Handler(SimpleHTTPRequestHandler):
             n = int(self.headers.get('Content-Length', '0') or 0)
             if n:
                 body = self.rfile.read(n)
-            self.mock_api(path, query, body)
+            self.mock_api(path, query, body, auth_member)
             return
 
         # 静态文件：游戏 iframe 的根路径资源按游戏类型分发；缺文件再回退共享 /g。

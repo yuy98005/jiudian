@@ -6,6 +6,7 @@ import os
 import shutil
 import sys
 import unittest
+from pathlib import Path
 from unittest.mock import patch
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -136,9 +137,9 @@ class MonitorLinkageTest(unittest.TestCase):
             sync.assert_not_called()
             os.environ['DAXIN_GO_MARKET_CONTROL_SYNC'] = '1'
             self.assertEqual(sim.api_update_market_status(body, 2001)['Status'], 2)
-            with patch.object(sim, '_agent_account_find', side_effect=lambda mid: {
-                    'MemberLevel': 3 if mid == '43' else 2,
-            }), patch.object(sim, 'session_account_row', return_value={'MemberLevel': 2}) as session:
+            with patch.object(sim, 'session_account_row', side_effect=lambda mid, *args, **kwargs: (
+                    {'MemberLevel': 3} if mid == '43' else session.return_value
+            )) as session:
                 def update(mid):
                     return sim.api_update_market_status(body, 2001, {'_local_memberid': [mid]})['Status']
 
@@ -158,6 +159,32 @@ class MonitorLinkageTest(unittest.TestCase):
                 self.assertEqual(update('42'), 1)
                 self.assertIn('2001', sim._paused_markets(sim._state(), 2001))
                 sync.assert_called_with(2001, [2001], True)
+
+    def test_cross_day_rejections_do_not_reset_credit_or_seed_accounts(self):
+        body = {'marketTypeIds': ['[2001]'], 'isPaused': ['1']}
+        path = Path(sim.STATE_FILE)
+        with patch.object(sim, '_isolated_state', return_value=False), \
+                patch.object(sim, '_go_market_status_sync', return_value=False) as sync, \
+                patch.dict(os.environ, {'DAXIN_GO_MARKET_CONTROL_SYNC': '1',
+                                        'DAXIN_GO_MARKET_CONTROL_AGENT_IDS': '42'}):
+            for control, disabled in (('0', False), ('1', True), ('1', False)):
+                with self.subTest(control=control, disabled=disabled), \
+                        patch.dict(os.environ, {'DAXIN_GO_CONTROL_SYNC': control}):
+                    sim._save_json(sim.STATE_FILE, {
+                        'credit_reset_day': '20000101',
+                        'agent_accounts': [
+                            {'MemberId': 41, 'MemberLevel': 1, 'IsDisabled': disabled},
+                            {'MemberId': 42, 'ParentId': 41, 'MemberLevel': 2,
+                             'MoneyType': 1, 'Credit': 50, 'Balance': 25},
+                        ],
+                    })
+                    before = path.read_bytes()
+                    sync.reset_mock()
+                    response = sim.api_update_market_status(body, 2001, {'_local_memberid': ['42']})
+                    self.assertEqual(response['Status'], 2)
+                    self.assertEqual(sync.call_count, int(control == '1' and not disabled))
+                    self.assertEqual(path.read_bytes(), before)
+                    self.assertEqual(sim._state()['agent_accounts'][1]['Balance'], 50)
 
 
 class MonitorBetListSchemaTest(unittest.TestCase):

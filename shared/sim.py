@@ -633,7 +633,7 @@ def _finance_float(v, default=0.0):
         return default
 
 
-def _finance_chain_rows(member_row):
+def _finance_chain_rows(member_row, find_account=None):
     """自下而上返回会员/代理链 [member, parent, ..., level2]，防环。"""
     chain = []
     cur = member_row
@@ -650,13 +650,13 @@ def _finance_chain_rows(member_row):
         pid = cur.get('ParentId')
         if not pid:
             break
-        cur = _agent_account_find(pid)
+        cur = (find_account or _agent_account_find)(pid)
     return chain
 
 
-def _account_chain_status(row):
+def _account_chain_status(row, find_account=None):
     """账号及上级链状态。F4 真实证据用该链判断登录/下注传播，防环逻辑复用资金链。"""
-    rows = _finance_chain_rows(row) if row else []
+    rows = _finance_chain_rows(row, find_account) if row else []
     return {
         'disabled': any(bool(x.get('IsDisabled')) for x in rows),
         # 2026-12-09 层级实测：上级停用/停押会传播到下级；上级锁定只锁定本人，不阻断下级新登录。
@@ -1984,7 +1984,7 @@ def _monitor_total_stat_data(base_rows, bet_meta, stake_by_betno):
     return out
 
 
-def _monitor_game_odds(period_no, game_id):
+def _monitor_game_odds_catalog(game_id):
     """monitor 使用的游戏赔率行：优先真实 GetPageInit 蓝图，其次会员 GetBetData 蓝图。
 
     type1 会员蓝图只覆盖两面盘等常见玩法，赛车 monitor 还需要 base_odds 里的
@@ -2005,9 +2005,9 @@ def _monitor_game_odds(period_no, game_id):
             order = []
             source_rows = list(rows)
             if gtype == 1:
-                source_rows = list(base_odds()) + list(game_odds_rows(game_id)) + source_rows
+                source_rows = list(base_odds()) + list(game_odds_rows(game_id, catalog_only=True)) + source_rows
             else:
-                source_rows = list(game_odds_rows(game_id)) + source_rows
+                source_rows = list(game_odds_rows(game_id, catalog_only=True)) + source_rows
             for row in source_rows:
                 try:
                     bn = int(row.get('BetNo'))
@@ -2018,7 +2018,7 @@ def _monitor_game_odds(period_no, game_id):
                 merged[bn] = row
             rows = [merged[bn] for bn in order]
     else:
-        bp_rows = game_odds_rows(game_id)
+        bp_rows = game_odds_rows(game_id, catalog_only=True)
         if int(game_config(game_id).get('GameType', 1)) == 1:
             merged = {}
             order = []
@@ -2033,10 +2033,14 @@ def _monitor_game_odds(period_no, game_id):
             rows = [merged[bn] for bn in order]
         else:
             rows = bp_rows
+    return rows
+
+
+def _monitor_game_odds(period_no, game_id):
     st = _state()
     adjust = st.get('adjust', {})
     out = []
-    for row in rows:
+    for row in _monitor_game_odds_catalog(game_id):
         item = dict(row)
         try:
             bet_no = int(item.get('BetNo'))
@@ -2842,7 +2846,7 @@ def api_update_market_status(body, gid, query=None):
         if paused not in ('0', '1') or not isinstance(ids, list) or not ids:
             raise ValueError
         ids = {int(str(value)) for value in ids}
-        known = {int(row['MarketTypeId']) for row in _monitor_game_odds(None, gid) if row.get('MarketTypeId')}
+        known = {int(row['MarketTypeId']) for row in _monitor_game_odds_catalog(gid) if row.get('MarketTypeId')}
         if not ids <= known:
             raise ValueError
     except (TypeError, ValueError):
@@ -2854,8 +2858,10 @@ def api_update_market_status(body, gid, query=None):
                 return {'Status': 2, 'Data': '共享玩法停押尚未启用'}
             member_id = str(_query_value(query or {}, '_local_memberid', ''))
             allowed = {value.strip() for value in os.environ.get('DAXIN_GO_MARKET_CONTROL_AGENT_IDS', '').split(',')}
-            agent = _agent_account_find(member_id) if member_id and member_id in allowed else None
-            if not agent or int(agent.get('MemberLevel') or 0) != 2 or not session_account_row(member_id, 'agent'):
+            agent = None
+            if member_id and member_id in allowed:
+                agent = session_account_row(member_id, 'agent', snapshot=state_snapshot(), allow_operator=False)
+            if not agent or int(agent.get('MemberLevel') or 0) != 2:
                 return {'Status': 2, 'Data': '无权修改全局玩法停押'}
             if not _go_market_status_sync(gid, sorted(ids), paused == '1'):
                 return {'Status': 2, 'Data': '玩法停押未获成交服务确认，请重试'}
@@ -3288,11 +3294,13 @@ def api_do_bet(body, raw='', game_id=None, query=None):
         return {'Status': 2, 'Data': '登录已失效，请重新登录'}
     return place_bet(items, account=member_ctx['account'], game_id=game_id, ts=sim_ts)
 
-def game_odds_rows(game_id):
+def game_odds_rows(game_id, catalog_only=False):
     """当前游戏赔率行：优先真实 GetBetData 蓝本，避免非赛车快选回退到赛车赔率。"""
     bp = game_blueprint(game_id, 'GetBetData')
     if bp and isinstance(bp.get('Data'), dict) and isinstance(bp['Data'].get('OddsDatas'), list):
         return bp['Data']['OddsDatas']
+    if catalog_only:
+        return base_odds()
     info = period_info(game_id=game_id)
     return current_odds(info['period_no'], game_id)
 
@@ -6957,11 +6965,15 @@ def session_revoke_member(member_id, reason, except_sid=None):
     return n
 
 
-def session_active(session_id, member_id):
+def state_snapshot():
+    return _load_json(STATE_FILE, {}) or {}
+
+
+def session_active(session_id, member_id, snapshot=None):
     sid = str(session_id or '')
     if not sid:
         return False
-    rows = _session_store_rows(_state())
+    rows = _session_store_rows(_state() if snapshot is None else snapshot)
     row = rows.get(sid)
     if not row or row.get('Revoked'):
         return False
@@ -6971,7 +6983,7 @@ def session_active(session_id, member_id):
         return False
 
 
-def session_account_row(member_id, end):
+def session_account_row(member_id, end, snapshot=None, allow_operator=True):
     """签名 cookie 对应的有效会话账号行；不存在/链路禁用/锁定返回 None。
     end='member' 要求 11 级会员；end='agent' 要求非会员层级代理账号或操作员。
     状态口径与 _account_login_status_error 一致：禁用沿链传播、锁定看本人。"""
@@ -6981,9 +6993,15 @@ def session_account_row(member_id, end):
         return None
     if not mid:
         return None
-    row = _agent_account_find(mid)
+    def find_account(account_id):
+        if snapshot is None:
+            return _agent_account_find(account_id)
+        return next((r for r in snapshot.get('agent_accounts') or []
+                     if int(r.get('MemberId') or 0) == int(account_id)), None)
+
+    row = find_account(mid)
     if row is not None:
-        st = _account_chain_status(row)
+        st = _account_chain_status(row, find_account)
         if st['disabled'] or st['locked']:
             return None
         level = int(row.get('MemberLevel') or 0)
@@ -6992,8 +7010,9 @@ def session_account_row(member_id, end):
         if end == 'agent' and level == 11:
             return None
         return row
-    if end == 'agent':
-        op = next((x for x in _operator_rows() if int(x.get('MemberId') or 0) == mid), None)
+    if end == 'agent' and allow_operator:
+        operators = _operator_rows() if snapshot is None else snapshot.get('operators') or []
+        op = next((x for x in operators if int(x.get('MemberId') or 0) == mid), None)
         if op and not op.get('IsDisabled') and not op.get('IsLocked'):
             return op
     return None
@@ -8007,12 +8026,12 @@ def session_url_sid(member_id, game_id=None):
     return url_sids[key]
 
 
-def session_member_by_url_sid(url_sid):
+def session_member_by_url_sid(url_sid, snapshot=None):
     """cookieless 语义：URL SID 即会话凭证。活动会话命中返回 member_id，否则 0。"""
     val = str(url_sid or '')
     if len(val) != 24:
         return 0
-    rows = _session_store_rows(_state())
+    rows = _session_store_rows(_state() if snapshot is None else snapshot)
     for row in rows.values():
         if row.get('Revoked'):
             continue
