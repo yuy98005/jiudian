@@ -12,6 +12,7 @@ from verify_h5_e2e4 import BASE, GAMENAMES, local_sim_harness, login, switch_gam
 
 EVIDENCE = Path(__file__).resolve().parents[1] / 'capture-evidence/local-verification'
 REPRESENTATIVES = (2001, 2102, 2202, 2300)
+ACCEPTANCE_VIEWPORTS = ((375, 667), (390, 844), (360, 640), (430, 932))
 
 
 def check(page, layout, gid=2001, verify_return=False):
@@ -26,6 +27,17 @@ def check(page, layout, gid=2001, verify_return=False):
         expect(page.locator('#app')).to_have_class(layout)
         page.touchscreen.tap(page.viewport_size['width'] - 4, 300)
     expect(page.locator('#app')).to_have_class(layout)
+    if verify_return:
+        menu.tap()
+        overlay = page.locator('.van-overlay:visible')
+        expect(overlay).to_be_visible()
+        x = page.viewport_size['width'] - 4
+        page.wait_for_function('x => document.elementFromPoint(x,300)?.classList.contains("van-overlay")',
+                               arg=x, timeout=3000)
+        page.touchscreen.tap(x, 300)
+        expect(overlay).to_have_count(0)
+        page.wait_for_function('x => document.elementFromPoint(x,300)?.id === "ifr_main"', arg=x,
+                               timeout=3000)
     menu.tap()
     page.get_by_text('规则', exact=True).tap()
     main = frame.locator('.main')
@@ -66,36 +78,46 @@ def check(page, layout, gid=2001, verify_return=False):
         expect(title).to_have_text(GAMENAMES[gid])
         assert page.frame(name='ifr_main').evaluate('Global.GameId') == gid
         result['return_game'] = gid
+        result['menu_overlay_closed'] = True
     return result
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--families', action='store_true', help='Check four representatives at 320x620')
-    families = parser.parse_args().families
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument('--families', action='store_true', help='Check four representatives at 320x620')
+    mode.add_argument('--acceptance-viewports', action='store_true', help='Check all four QA viewports')
+    args = parser.parse_args()
+    families = args.families or args.acceptance_viewports
     if local_sim_harness.PREEXISTING_URLS.get('member'):
         raise RuntimeError('Run against a disposable local member instance')
     out = EVIDENCE / ('member-h5-1330-frontend' if families else 'member-h5-1295')
     out.mkdir(parents=True, exist_ok=True)
-    width, height = (320, 620) if families else (360, 640)
+    sizes = ACCEPTANCE_VIEWPORTS if args.acceptance_viewports else ((320, 620) if families else (360, 640),)
     rows = {}
     with sync_playwright() as playwright, playwright.chromium.launch() as browser:
-        for gid in REPRESENTATIVES if families else (2001,):
-            for layout in ('Layout_1', 'Layout_2'):
-                key = f'{gid}-{layout}' if families else layout
-                with browser.new_context(viewport={'width': width, 'height': height},
-                                         is_mobile=True, has_touch=True) as context:
-                    page = context.new_page()
-                    page.set_default_timeout(7000)
-                    page.route('**/*', lambda route: route.continue_()
-                               if route.request.url.startswith(BASE + '/')
-                               and '/Bet/DoBet' not in route.request.url else route.abort())
-                    try:
-                        rows[key] = check(page, layout, gid, verify_return=families)
-                    except Exception as exc:
-                        rows[key] = {'passed': False, 'error': str(exc).split('\n', 1)[0]}
-                    page.screenshot(path=str(out / f'{key}-rule-touch.png'))
-    (out / 'rule-touch-result.json').write_text(json.dumps(rows, ensure_ascii=False, indent=2) + '\n')
+        cases = ((width, height, gid, layout) for width, height in sizes
+                 for gid in (REPRESENTATIVES if families else (2001,))
+                 for layout in ('Layout_1', 'Layout_2'))
+        for width, height, gid, layout in cases:
+            key = f'{gid}-{layout}' if families else layout
+            if args.acceptance_viewports:
+                key = f'{width}x{height}-{key}'
+            with browser.new_context(viewport={'width': width, 'height': height},
+                                     is_mobile=True, has_touch=True) as context:
+                page = context.new_page()
+                page.set_default_timeout(7000)
+                page.route('**/*', lambda route: route.continue_()
+                           if route.request.url.startswith(BASE + '/')
+                           and '/Bet/DoBet' not in route.request.url else route.abort())
+                try:
+                    rows[key] = check(page, layout, gid, verify_return=families)
+                except Exception as exc:
+                    rows[key] = {'passed': False, 'error': str(exc).split('\n', 1)[0]}
+                print(key, rows[key], flush=True)
+                page.screenshot(path=str(out / f'{key}-rule-touch.png'))
+    name = 'rule-touch-viewports.json' if args.acceptance_viewports else 'rule-touch-result.json'
+    (out / name).write_text(json.dumps(rows, ensure_ascii=False, indent=2) + '\n')
     print(json.dumps(rows, ensure_ascii=False))
     return 0 if all(row['passed'] for row in rows.values()) else 1
 
