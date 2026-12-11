@@ -23,7 +23,13 @@ def fingerprints(bundle):
         name = match[1].decode()
         if name in MODULES:
             end = matches[i + 1].start() if i + 1 < len(matches) else len(bundle)
-            fingerprint[name] = digest(bundle[match.start():end])
+            definition = bundle[match.start():end]
+            # Some bundles declare sell-report globals between these two AMD definitions.
+            if name == 'Report/report':
+                head, separator, _ = definition.partition(b';RTSellReport=')
+                if separator:
+                    definition = head + b';'
+            fingerprint[name] = digest(definition)
     if set(fingerprint) != set(MODULES):
         raise ValueError(f'Missing bundle definitions: {set(MODULES) - fingerprint.keys()}')
     return fingerprint
@@ -33,13 +39,15 @@ def main():
     families = []
     for number, games in enumerate(FAMILIES, start=1):
         assets = WEB / f'game-assets/type{number}'
+        bundle = (assets / 'Scripts/module.js').read_bytes()
         families.append({
             'game_type': number,
             'games': games,
             'representative': games[0],
             'account_list': digest((assets / 'Htmls/Account/list.html').read_bytes()),
             'monitor_guide': digest((assets / 'Htmls/Monitor/guide-monitor.html').read_bytes()),
-            'modules': fingerprints((assets / 'Scripts/module.js').read_bytes()),
+            'modules': fingerprints(bundle),
+            'sell_report_module_present': b'Report/report.sell' in MODULE_START.findall(bundle),
         })
     groups = {}
     for asset in ('account_list', 'monitor_guide', *MODULES):
