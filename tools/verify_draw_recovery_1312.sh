@@ -29,6 +29,12 @@ done
 cd "$root/daxin-server"
 export DAXIN_RUN_DB_TESTS=1
 export DAXIN_DATABASE_URL="host=$work port=55432 user=$owner dbname=riz1312 sslmode=disable"
+if [[ "${1:-}" == credit ]]; then
+    "$go" test -v -count=1 ./internal/store -run '^TestCreditDailyResetInitializesThenResetsWithLedger$' \
+        | tee "$work/test.log"
+    grep -q '^--- PASS: TestCreditDailyResetInitializesThenResetsWithLedger ' "$work/test.log"
+    exit
+fi
 "$go" test -v -count=1 ./internal/draw ./internal/bet \
     -run 'Test(OfficialDrawDrill|OfficialHistory|GormResultStore|SettleSkipsNotReady|SettlementPaysWin)' \
     | tee "$work/test.log"

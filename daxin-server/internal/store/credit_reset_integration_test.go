@@ -46,8 +46,8 @@ func TestCreditDailyResetInitializesThenResetsWithLedger(t *testing.T) {
 	creditID := createCreditAccount(t, tx, 1, "10", "100")
 	cashID := createCreditAccount(t, tx, 2, "10", "100")
 	resetter := NewCreditResetter(tx)
-	day1 := time.Date(2026, 1, 10, 12, 0, 0, 0, time.Local)
-	resetter.now = func() time.Time { return day1 }
+	clock := time.Date(2026, 1, 10, 23, 59, 0, 0, time.Local)
+	resetter.now = func() time.Time { return clock }
 
 	count, err := resetter.ResetDue(context.Background())
 	if err != nil {
@@ -64,11 +64,7 @@ func TestCreditDailyResetInitializesThenResetsWithLedger(t *testing.T) {
 		t.Fatalf("first scan row=%+v, want balance unchanged and day initialized", row)
 	}
 
-	yesterday := time.Date(2026, 1, 9, 0, 0, 0, 0, time.Local)
-	if err := tx.Model(&creditAccountRow{}).Where("member_id = ?", creditID).
-		Update("credit_reset_day", yesterday).Error; err != nil {
-		t.Fatal(err)
-	}
+	clock = clock.Add(2 * time.Minute)
 	count, err = resetter.ResetDue(context.Background())
 	if err != nil {
 		t.Fatalf("second reset scan: %v", err)
@@ -83,10 +79,17 @@ func TestCreditDailyResetInitializesThenResetsWithLedger(t *testing.T) {
 	if !row.Balance.Equal(decimal.RequireFromString("100")) {
 		t.Fatalf("credit balance=%s want reset to credit 100", row.Balance)
 	}
-	var logCount int64
-	tx.Model(&creditBalanceLog{}).Where("member_id = ? AND change_type='credit_daily_reset' AND amount=90", creditID).Count(&logCount)
-	if logCount != 1 {
-		t.Fatalf("credit reset ledger count=%d want 1", logCount)
+	if count, err := resetter.ResetDue(context.Background()); err != nil || count != 0 {
+		t.Fatalf("same-day repeat count=%d err=%v", count, err)
+	}
+	var logs []creditBalanceLog
+	if err := tx.Where("member_id IN ?", []int64{creditID, cashID}).Find(&logs).Error; err != nil {
+		t.Fatal(err)
+	}
+	if len(logs) != 1 || logs[0].MemberID != creditID || logs[0].ChangeType != "credit_daily_reset" ||
+		logs[0].Amount.String() != "90" || logs[0].BalanceAfter.String() != "100" ||
+		logs[0].RefID != fmt.Sprintf("credit-reset-%d-20260111", creditID) {
+		t.Fatalf("unexpected reset ledger: %+v", logs)
 	}
 	row = creditAccountRow{}
 	if err := tx.Where("member_id = ?", cashID).First(&row).Error; err != nil {
@@ -95,4 +98,5 @@ func TestCreditDailyResetInitializesThenResetsWithLedger(t *testing.T) {
 	if !row.Balance.Equal(decimal.RequireFromString("10")) || row.CreditResetDay != nil {
 		t.Fatalf("cash row=%+v, want untouched", row)
 	}
+	t.Log("fixed midnight: credit 10 -> 100 with one +90 ledger entry; cash 10 -> 10; same-day repeat 0")
 }
