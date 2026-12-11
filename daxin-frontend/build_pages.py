@@ -90,7 +90,8 @@ def transform_game_frame(html):
                         '        GameType: currentGame ? currentGame.GameType : 1,\n'
                         '        BalanceGroup: currentGame ? currentGame.BalanceGroup : 1,', 1)
     html = re.sub(r'(<script[^>]+src="/g/Scripts/app\.js[^"]*"[^>]*></script>)',
-                  r'\1\n            <script src="/g/Scripts/Monitor/klsf-first-view.js"></script>',
+                  r'\1\n            <script src="/g/Scripts/Monitor/klsf-first-view.js"></script>'
+                  r'\n            <script src="/g/Scripts/Monitor/ssc-first-view.js"></script>',
                   html, count=1)
     return html
 
