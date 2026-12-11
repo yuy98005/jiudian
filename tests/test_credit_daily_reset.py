@@ -4,6 +4,7 @@
 首次无 credit_reset_day 只初始化不重置（保护既有余额/测试种子）。"""
 import time
 import unittest
+from unittest.mock import patch
 
 import daxin_test_isolation  # noqa: F401
 import sim
@@ -54,6 +55,18 @@ class TestCreditDailyReset(unittest.TestCase):
         s = _state_with(rows, reset_day=yesterday)
         out = sim._credit_daily_reset(s)
         self.assertEqual(out['agent_accounts'][0]['Balance'], 100000.0)
+
+    def test_explicit_zero_and_legacy_credit_priority(self):
+        rows = [
+            {'MoneyType': 1, 'Balance': 12, 'Amount': 0},
+            {'MoneyType': 1, 'Balance': 12, 'Credit': 0, 'Amount': 80},
+            {'MoneyType': 1, 'Balance': 12, 'Credit': 40, 'Amount': 80},
+            {'MoneyType': 1, 'Balance': 12, 'Credit': '', 'Amount': 75},
+            {'MoneyType': 2, 'Balance': 12, 'Amount': 0},
+        ]
+        with patch.object(time, 'strftime', return_value='20260111'):
+            out = sim._credit_daily_reset(_state_with(rows, reset_day='20260110'))
+        self.assertEqual([r['Balance'] for r in out['agent_accounts']], [0, 0, 40, 75, 12])
 
 
 if __name__ == '__main__':

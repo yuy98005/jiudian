@@ -97,9 +97,17 @@ def _save_json(fp, obj):
     else:
         os.rename(tmp, fp)
 
+def _configured_credit(row, default=None):
+    for key in ('Credit', 'Amount'):
+        value = row.get(key)
+        if value not in (None, ''):
+            return value
+    return default
+
+
 def _credit_daily_reset(s):
     """信用模式每日重置（用户定案 2026-12-09）：跨自然日首次访问时，
-    信用模式(MoneyType=1)账户 Balance 重置为 Credit 额度；现金模式(MoneyType=2)不重置。
+    信用模式(MoneyType=1)账户 Balance 重置为配置额度；现金模式(MoneyType=2)不重置。
     首次无 credit_reset_day 字段时只初始化日期、不重置（避免污染既有余额/测试种子）。"""
     today = time.strftime('%Y%m%d')
     last = s.get('credit_reset_day')
@@ -109,9 +117,28 @@ def _credit_daily_reset(s):
         return s
     if last == today:
         return s
+    audits = []
     for row in s.get('agent_accounts') or []:
         if int(row.get('MoneyType') or 1) == 1:
-            row['Balance'] = float(row.get('Credit') or 100000.0)
+            before = float(row.get('Balance') or 0)
+            after = float(_configured_credit(row, 100000.0))
+            row['Balance'] = after
+            if before != after and row.get('MemberId'):
+                audits.append({
+                    'MemberId': int(row['MemberId']), 'GameId': 0,
+                    'Description': '信用额度日重置',
+                    'BeforeDescription': '余额 %s' % _json_money(before),
+                    'AfterDescription': '余额 %s' % _json_money(after),
+                    'OperatorAccount': 'system', 'OperatorLevel': 0,
+                    'CreatedIp': '', 'CreatedTime': _audit_now(),
+                })
+    if audits:
+        # Write audit and balances together; _audit_append would re-enter _state().
+        rows = _audit_rows_from_state(s, 'member_manage_logs')
+        last_id = max((int(r.get('Id') or 0) for r in rows), default=0)
+        for i, audit in enumerate(audits, start=1):
+            audit['Id'] = last_id + i
+        s['member_manage_logs'] = (audits[::-1] + rows)[:1000]
     s['credit_reset_day'] = today
     _save_json(STATE_FILE, s)
     return s
@@ -616,10 +643,7 @@ def _member_wallet_values(st, context):
     row = (context or {}).get('row')
     account = str((context or {}).get('account') or '').lower()
     if row and account != 'huiyuan111':
-        credit = row.get('Credit')
-        if credit in (None, ''):
-            credit = row.get('Amount')
-        return credit, row.get('Balance')
+        return _configured_credit(row), row.get('Balance')
     return st.get('credit', 100000), st.get('balance', 98500)
 
 
@@ -7392,15 +7416,19 @@ def api_agent_update_member_setting(body):
     if 'IsOverLevelSaveDraw' in payload:
         row['IsOverLevelSaveDraw'] = str(payload.get('IsOverLevelSaveDraw')).lower() in ('1', 'true') or payload.get('IsOverLevelSaveDraw') is True
     bgs = payload.get('BalanceGroupSetting') or []
+    old_amount = _configured_credit(before, 0) if int(row.get('MoneyType') or 1) == 1 else before.get('Amount') or 0
     if bgs:
         try:
-            new_amount = int(bgs[0].get('Amount') or row.get('Amount') or 0)
-            old_amount = int(row.get('Amount') or 0)
+            submitted = bgs[0].get('Amount')
+            new_amount = int(old_amount if submitted in (None, '') else submitted)
             # 信用模式：上级改“信用额度”时，剩余额度同 delta 顺延（真实表单 min=max 公式即此语义）；
             # 现金模式：余额只能通过 DoSaveDraw 存取，不能用编辑额度直接变钱包。
-            if int(row.get('MoneyType') or 1) == 1:
-                row['Balance'] = round(float(row.get('Balance') or 0) + (new_amount - old_amount), 2)
-            row['Amount'] = new_amount
+            if submitted not in (None, ''):
+                if int(row.get('MoneyType') or 1) == 1:
+                    row['Balance'] = round(float(row.get('Balance') or 0) + (new_amount - float(old_amount)), 2)
+                    if 'Credit' in row:
+                        row['Credit'] = new_amount
+                row['Amount'] = new_amount
         except Exception:
             pass
     if isinstance(payload.get('HoldSetting'), list): row['HoldSetting'] = payload.get('HoldSetting')
@@ -7409,9 +7437,10 @@ def api_agent_update_member_setting(body):
     mid = int(row.get('MemberId') or 0)
     if password_changed:
         _append_member_manage_log(mid, u'修改密码', u'原密码不展示', u'密码已重置')
-    if int(before.get('Amount') or 0) != int(row.get('Amount') or 0):
-        _append_member_manage_log(mid, u'修改会员额度', u'额度 %s' % int(before.get('Amount') or 0),
-                                  u'额度 %s' % int(row.get('Amount') or 0))
+    current_amount = _configured_credit(row, 0) if int(row.get('MoneyType') or 1) == 1 else row.get('Amount') or 0
+    if float(old_amount) != float(current_amount):
+        _append_member_manage_log(mid, u'修改会员额度', u'额度 %s' % _json_money(float(old_amount)),
+                                  u'额度 %s' % _json_money(float(current_amount)))
     if before.get('Nickname') != row.get('Nickname'):
         _append_member_manage_log(mid, u'修改会员设置 - 名称变更(来自上级)',
                                   before.get('Nickname') or '', row.get('Nickname') or '')

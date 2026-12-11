@@ -3,7 +3,6 @@ import secrets
 import time
 from datetime import datetime
 from pathlib import Path
-from unittest import expectedFailure
 from unittest.mock import patch
 
 from cryptography.hazmat.primitives import serialization
@@ -14,7 +13,6 @@ import sim
 
 
 class MoneyModesDrill(IsolatedSimTestCase):
-    @expectedFailure
     def test_midnight_uses_configured_amount_for_new_credit_account(self):
         self.assert_using_isolated_sim_files(sim)
         state = {'credit_reset_day': '20260110', 'agent_accounts': [
@@ -123,4 +121,23 @@ class MoneyModesDrill(IsolatedSimTestCase):
             cash_info = read('/App/GetPersonalInfo', query(cash), 'member')
             self.assertEqual(cash_info['Balance'], 90.09)
             self.assertEqual(credit_info['Credit'], 150)
-            print(f'cross-midnight sim credit={credit_info["Balance"]} expected=150; cash={cash_info["Balance"]}')
+            self.assertEqual(credit_info['Balance'], 150)
+            audit = read('/Member/GetManageLog', query(credit), 'agent')['Details']
+            resets = [r for r in audit if r['Description'] == '信用额度日重置']
+            self.assertEqual(len(resets), 1)
+            self.assertIn('140.09', resets[0]['BeforeDescription'])
+            self.assertIn('150', resets[0]['AfterDescription'])
+            cash_audit = read('/Member/GetManageLog', query(cash), 'agent')['Details']
+            self.assertFalse(any(r['Description'] == '信用额度日重置' for r in cash_audit))
+            print(f'cross-midnight sim credit={credit_info["Balance"]}; cash={cash_info["Balance"]}')
+
+            legacy = sim._agent_account_find(credit)
+            legacy['Credit'] = 150
+            legacy['Amount'] = 200
+            sim._agent_account_replace(legacy)
+            zero = {'Data': json.dumps({'MemberId': credit, 'BalanceGroupSetting': [{'Amount': 0}]})}
+            self.assertEqual(sim.api_agent_update_member_setting(zero)['Status'], 1)
+            self.assertEqual(read('/App/GetPersonalInfo', query(credit), 'member')['Balance'], 0)
+            clock[0] = datetime(2026, 1, 12, 0, 1).timestamp()
+            credit_info = read('/App/GetPersonalInfo', query(credit), 'member')
+            self.assertEqual((credit_info['Credit'], credit_info['Balance']), (0, 0))
