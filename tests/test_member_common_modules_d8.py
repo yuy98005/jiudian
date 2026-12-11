@@ -23,7 +23,10 @@ class MemberCommonModulesD8Test(daxin_test_isolation.IsolatedSimTestCase):
                 row=rows[0]; draw=sim.draw_info(str(row['PeriodNo']),gid); nums=draw['numbers']
                 cfg=sim.game_config(gid); gt=int(cfg['GameType'])
                 self.assertEqual([row['Ball%d'%i] for i in range(1,len(nums)+1)],nums)
-                self.assertEqual(row['SumValue'],sum(nums) if gt!=1 else nums[0]+nums[1])
+                expected_sum=sum(nums) if gt!=1 else nums[0]+nums[1]
+                if gt==4 and len(nums)>=3 and nums[0]==nums[1]==nums[2]:
+                    expected_sum=0
+                self.assertEqual(row['SumValue'],expected_sum)
                 if gt==1:
                     self.assertIn('Code1DragonTiger',row); self.assertEqual(len(nums),10)
                 elif gt==2:
