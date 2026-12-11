@@ -444,7 +444,7 @@
         var params = $.extend(this.param, param || {});
         G.get({
             url: "/Monitor/GetPageInit",
-            data: params,
+            data: $.extend({}, params, { handicapId: this.handicap.val() }),
             success: function (x) {
                 x = G.format.monitor(x, _this.param, G.marketTypeId[_this.param.Link]);
                 _this.doUpdatePeriodInfo(x);
@@ -484,12 +484,17 @@
 
     Monitor.prototype.doUpdatePackageHandicapInfo = function (data) {
         if (this.tpl_package_handicap_info) {
+            var handicapId = this.handicap.val();
             loadModule({
                 html: this.tpl_package_handicap_info,
                 bd: this.bd_package_handicap_info,
                 jsondata: data,
                 param: this.param
             });
+            this.handicap = $('[name=handicapId]', this.form);
+            if (this.handicap.find('option').filter(function () { return this.value === handicapId; }).length) {
+                this.handicap.val(handicapId);
+            }
         }
     };
 
