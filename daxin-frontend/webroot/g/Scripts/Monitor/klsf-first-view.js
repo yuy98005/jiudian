@@ -68,9 +68,19 @@
         });
     });
 
-    // Unimplemented tabs remain totals only, not links into the racing routes.
+    var otherMarkets = ["4310", "4330", "4350", "4360", "4320", "4340"];
+    var otherLabels = ["\u4efb\u9009\u4e8c", "\u4efb\u9009\u4e09", "\u4efb\u9009\u56db",
+        "\u4efb\u9009\u4e94", "\u4efb\u9009\u4e8c\u8fde\u7ec4", "\u9009\u4e09\u524d\u7ec4"];
+    var otherRoute = [route[0], route[1], null, {statMoney: route[3].statMoney}];
+    configure(otherRoute, "other", [otherMarkets]);
+    G.map.monitor.other = otherRoute;
+    tabs.push({link: "#!monitor.other|other?link=other", module: "other"});
+    otherMarkets.forEach(function (market, index) {
+        G.betnoMapping[Number(market) * 100] = [otherLabels[index], ""];
+    });
+
     G.dict.monitor = labels.map(function (name, index) {
-        return $.extend({name: name, link: "", module: ""}, tabs[index]);
+        return $.extend({name: name}, tabs[index]);
     });
     positionOrder.forEach(function (position) {
         $.each(positionOptions, function (kind, names) {

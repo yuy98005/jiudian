@@ -63,7 +63,11 @@
                                                     {{/if}}
                                                     <tr name="betno" id="{{_item.BetNo}}" marketType="{{_item.MarketTypeId}}" class="betno {{if _item.IsPaused == 1}}status-stop{{/if}}">
                                                         <td class="t">
+                                                            {{if Param.Link == "other"}}
+                                                            {{_item.BetNo | format_prename}}
+                                                            {{else}}
                                                             {{_item.BetNo | format_sufname}}
+                                                            {{/if}}
                                                         </td>
                                                         <td betno="{{_item.BetNo}}">
                                                             {{if !Data.IsReadOnly}}
