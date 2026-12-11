@@ -113,10 +113,10 @@ def fetch_json(page, path):
     }''', path)
 
 
-def post_dobet_zero(page, period_no):
+def post_dobet_zero(page, probe_game):
     payload = {
-        'gameId': 2001,
-        'periodNo': str(period_no),
+        'gameId': int(probe_game['gameId']),
+        'periodNo': str(probe_game['periodNo']),
         'betItems': [{
             'betNo': 201101,
             'betNoFullName': '冠军-大',
@@ -128,7 +128,7 @@ def post_dobet_zero(page, period_no):
       const body = new URLSearchParams({betParams: JSON.stringify(payload)});
       const r = await fetch('/Bet/DoBet', {
         method:'POST',
-        headers:{'Content-Type':'application/x-www-form-urlencoded','X-Game-Id':'2001','X-Requested-With':'XMLHttpRequest'},
+        headers:{'Content-Type':'application/x-www-form-urlencoded','X-Game-Id':String(payload.gameId),'X-Requested-With':'XMLHttpRequest'},
         body: body.toString(),
       });
       const text = await r.text();
@@ -157,16 +157,60 @@ def business_open_now():
     return hour >= 9 or hour < 4
 
 
+def direct_json_via_nginx(base, path):
+    """用 127.0.0.1 + Host 读本机 nginx，避免 context.request/系统 DNS 走到公网。"""
+    parts = urllib.parse.urlsplit(base)
+    port = parts.port or 80
+    req = urllib.request.Request(
+        'http://127.0.0.1:%d%s' % (port, path),
+        headers={'Host': parts.hostname, 'User-Agent': 'mixed-route-gate/1.0'},
+    )
+    with urllib.request.urlopen(req, timeout=6) as resp:
+        return resp.status, json.loads(resp.read().decode('utf-8'))
+
+
+def choose_open_type1_game(base, min_close_cd=35):
+    """在同类赛车游戏里找足够远离封盘时间的探测窗口；找不到就显式 skip。"""
+    candidates = []
+    for gid in (2001, 2002, 2003):
+        try:
+            status, payload = direct_json_via_nginx(base, '/api/draw/current?game_id=%d' % gid)
+            data = payload.get('Data') or {}
+            row = {
+                'gameId': gid,
+                'periodNo': data.get('PeriodNo'),
+                'isClosed': bool(data.get('IsClosed')),
+                'closeCd': int(data.get('CloseCd') or 0),
+                'http': status,
+            }
+            candidates.append({k: row[k] for k in ('gameId', 'isClosed', 'closeCd')})
+            if status == 200 and payload.get('Status') == 1 and not row['isClosed'] and row['closeCd'] >= min_close_cd and row['periodNo']:
+                row['candidates'] = candidates
+                return row
+        except Exception as exc:
+            candidates.append({'gameId': gid, 'error': type(exc).__name__})
+    return {'error': 'no type1 game open with enough close buffer', 'candidates': candidates}
+
+
+def mixed_base(host):
+    port = os.environ.get('DAXIN_MIXED_ROUTE_PORT', '').strip()
+    prefix = os.environ.get('DAXIN_MIXED_HOST_PREFIX', '').strip()
+    suffix = ':' + port if port and port != '80' else ''
+    return 'http://' + prefix + host + suffix
+
+
 def bridge_login_request(context, base, account, password):
     """本机 nginx 调 /Member/DoLogin 并把 Go 桥 cookie 注入浏览器 context。
 
     不能走 context.request：Playwright APIRequestContext 不继承 Chromium 的
     host-resolver-rules，可能绕出本机。这里固定 127.0.0.1 + Host 头。
     """
-    host = urllib.parse.urlsplit(base).netloc
+    parts = urllib.parse.urlsplit(base)
+    host = parts.hostname
+    port = parts.port or 80
     body = urllib.parse.urlencode({'Info': rsa_enc(account + ',' + password)}).encode()
     req = urllib.request.Request(
-        'http://127.0.0.1/Member/DoLogin', data=body,
+        'http://127.0.0.1:%d/Member/DoLogin' % port, data=body,
         headers={'Host': host, 'Content-Type': 'application/x-www-form-urlencoded', 'User-Agent': 'Mozilla/5.0'},
     )
     try:
@@ -192,7 +236,7 @@ def run_end(browser, end, base, account, password, rows, evidence):
     page = context.new_page()
     page_errors = []
     page.on('pageerror', lambda e: page_errors.append(str(e)[:240]))
-    host = urllib.parse.urlsplit(base).netloc
+    host = urllib.parse.urlsplit(base).hostname
     try:
         entry_login(page, base, account, password)
         fallback_used = False
@@ -233,7 +277,9 @@ def run_end(browser, end, base, account, password, rows, evidence):
 def main():
     rows = []
     evidence = {'passed': False, 'generated_at': time.strftime('%Y-%m-%d %H:%M:%S'), 'steps': rows,
-                'boundary': '本机 nginx + 本地 sim/Go；不触真实站；证据不含密码/cookie 值'}
+                'boundary': '本机 nginx + 本地 sim/Go；不触真实站；证据不含密码/cookie 值',
+                'mixed_route_port': os.environ.get('DAXIN_MIXED_ROUTE_PORT', '80'),
+                'mixed_host_prefix': os.environ.get('DAXIN_MIXED_HOST_PREFIX', '')}
     passwords = {
         'member': load_secret(SIM_SECRET, 'DAXIN_TEST_HYQA01_PASSWORD'),
         'agent': load_secret(SIM_SECRET, 'DAXIN_TEST_DXQA01_PASSWORD'),
@@ -248,7 +294,7 @@ def main():
     with sync_playwright() as p:
         browser = p.chromium.launch(headless=True, args=['--no-sandbox', RESOLVER])
         # 会员：sim 页面/会员信息 + Go draw；营业窗口内用 0 元非法注探测 Go 写桥身份解析。
-        page, context, perr = run_end(browser, 'member', 'http://member.hq888888.cc', 'hyqa01', passwords['member'], rows, evidence)
+        page, context, perr = run_end(browser, 'member', mixed_base('member.hq888888.cc'), 'hyqa01', passwords['member'], rows, evidence)
         if page:
             sim_info = fetch_json(page, '/Member/MemberInfo')
             step(rows, 'member_sim_memberinfo_status1', (sim_info.get('json') or {}).get('Status') == 1,
@@ -258,21 +304,28 @@ def main():
             step(rows, 'member_go_draw_current_status1', (go_draw.get('json') or {}).get('Status') == 1 and data.get('GameId') == 2001,
                  {'http': go_draw.get('httpStatus'), 'status': (go_draw.get('json') or {}).get('Status'), 'gameId': data.get('GameId')})
             if business_open_now():
-                probe = post_dobet_zero(page, data.get('PeriodNo'))
-                body = probe.get('json') or {}
-                items = ((body.get('Data') or {}).get('BetItems') or []) if isinstance(body.get('Data'), dict) else []
-                first = items[0] if items else {}
-                ok = (probe.get('httpStatus') == 200 and body.get('Status') == 1
-                      and first.get('Status') == 3 and first.get('FailReason') == '请输入正确的下注金额')
-                step(rows, 'member_go_dobet_bridge_zero_money_probe', ok,
-                     {'http': probe.get('httpStatus'), 'status': body.get('Status'), 'itemStatus': first.get('Status'), 'failReason': first.get('FailReason'), 'message': body.get('Data') if isinstance(body.get('Data'), str) else body.get('Message')})
+                probe_game = choose_open_type1_game(mixed_base('member.hq888888.cc'))
+                if probe_game.get('periodNo'):
+                    probe = post_dobet_zero(page, probe_game)
+                    body = probe.get('json') or {}
+                    items = ((body.get('Data') or {}).get('BetItems') or []) if isinstance(body.get('Data'), dict) else []
+                    first = items[0] if items else {}
+                    ok = (probe.get('httpStatus') == 200 and body.get('Status') == 1
+                          and first.get('Status') == 3 and first.get('FailReason') == '请输入正确的下注金额')
+                    step(rows, 'member_go_dobet_bridge_zero_money_probe', ok,
+                         {'http': probe.get('httpStatus'), 'status': body.get('Status'), 'itemStatus': first.get('Status'),
+                          'failReason': first.get('FailReason'), 'message': body.get('Data') if isinstance(body.get('Data'), str) else body.get('Message'),
+                          'probeGameId': probe_game.get('gameId'), 'probeCloseCd': probe_game.get('closeCd')})
+                else:
+                    step(rows, 'member_go_dobet_bridge_zero_money_probe', True,
+                         {'reason': probe_game.get('error'), 'candidates': probe_game.get('candidates')}, skipped=True)
             else:
                 step(rows, 'member_go_dobet_bridge_zero_money_probe', True, {'reason': '04:00-09:00 休市窗口，无法区分账户映射；营业时段自动执行'}, skipped=True)
             evidence['member_pageerrors'] = perr
             context.close()
 
         # 代理：sim 监控 + Go 报表桥（cookie 带账号名，可按名字跨 sim/Go ID 解析）。
-        page, context, perr = run_end(browser, 'agent', 'http://agent.hq888888.cc', 'dxqa01', passwords['agent'], rows, evidence)
+        page, context, perr = run_end(browser, 'agent', mixed_base('agent.hq888888.cc'), 'dxqa01', passwords['agent'], rows, evidence)
         if page:
             monitor = fetch_json(page, '/Monitor/GetPageInit?GameId=2001&statMoney=1')
             step(rows, 'agent_sim_monitor_status1', (monitor.get('json') or {}).get('Status') == 1,
@@ -284,7 +337,7 @@ def main():
             context.close()
 
         # 管理：sim 监控 + Go 公司视角报表桥（member_id=0）。
-        page, context, perr = run_end(browser, 'admin', 'http://manage.hq888888.cc', 'zzkk688888', passwords['admin'], rows, evidence)
+        page, context, perr = run_end(browser, 'admin', mixed_base('manage.hq888888.cc'), 'zzkk688888', passwords['admin'], rows, evidence)
         if page:
             monitor = fetch_json(page, '/Monitor/GetPageInit?GameId=2001&statMoney=1')
             step(rows, 'admin_sim_monitor_status1', (monitor.get('json') or {}).get('Status') == 1,

@@ -75,6 +75,8 @@ python3 tools/verify_qa_account_handoff.py
 python3 tools/verify_qa_env_acceptance.py
 
 # 三分流测试门禁：sim、Go+PostgreSQL、浏览器混合路由分别落证据
+# 浏览器 lane 自动 reset/stop QA canary group9；需要 nginx 精确 gate-* 入口
+#（模板 deploy/nginx/hq888888-test-gate.conf，本机已装 /etc/nginx/conf.d/ 同名文件）
 python3 tools/run_test_gate.py --lanes sim,go,browser
 ```
 
@@ -146,6 +148,7 @@ settlement（会员派彩/退水、各级分账）、主报表与下钻、监控
 - **Python 函数不能定义在 `serve_forever()` 之后**：模块执行会阻塞在 main 块，后面的 def 永远不生效（本轮踩过：桥接 cookie 一直不签发）
 - **sim 经 nginx 访问是"代理模式"**：带 `X-Forwarded-For` 时登录走严格校验，开发短密码（如 `x`）只在直连 1808x 生效；用浏览器/真实密码不受影响
 - **Playwright `context.request` 不继承 Chromium `--host-resolver-rules`**：会按系统 DNS 走公网。混合路由脚本里浏览器页面可用 resolver；带 Host 语义的非页面请求必须 `urllib` 固定 `127.0.0.1 + Host` 后再把 cookie 注入 context（2026-12-11 踩过）
+- **测试门禁不要用非标准端口域名**：原版 TestSpeedAI 生成入口链接只拼 host 不保留 `:18080`，会跳回 80 端口主共享环境；要用 port 80 的精确 `gate-member/gate-agent/gate-manage.hq888888.cc` server_name 覆盖通配 server（2026-12-11 踩过）
 
 ## 九、验收证据索引（本地仿真+Go部署，非真实站）
 

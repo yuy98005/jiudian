@@ -43,6 +43,13 @@
 - 账号密码同主环境：`/opt/ops/secrets/daxin-sim-test-accounts.env`。
 - 每组三端互相同步（同一份 state），跨组完全隔离。
 
+### RIZ-1310 浏览器门禁 canary（group9 + gate-* 域名）
+
+- `python3 tools/run_test_gate.py --lanes browser` 会每次 `reset 9` 到基线、跑完后 `stop 9`，不给测试组占用。
+- nginx 另有精确 server_name：`gate-member/gate-agent/gate-manage.hq888888.cc`（模板 `deploy/nginx/hq888888-test-gate.conf`，本机 `/etc/nginx/conf.d/` 同名）。路径分流复刻主共享环境，但 sim 上游固定到 group9；Go 仍是本机共享 19000。
+- 只能用 port 80 的精确 gate-* 域名，不要用 `:18080`：原版测速页生成链接不保留非标准端口。
+- 会员 DoBet 探测只用 0 元非法注验证身份/参数链，不产生真实扣款注单。
+
 ## 三、Go 桥接身份解析
 
 - sim 登录成功时签 `daxin_go_session` cookie（`id.账号名.过期.签名`）；Go 先按 id 查，查不到按账号名兜底。

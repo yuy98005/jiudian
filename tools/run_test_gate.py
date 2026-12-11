@@ -175,27 +175,47 @@ def run_go(cfg, lane_dir):
 def run_browser(cfg, lane_dir):
     scripts = []
     all_ok = True
-    for index, script in enumerate(cfg.get('scripts') or []):
-        script_dir = lane_dir / script['id']
-        script_dir.mkdir(parents=True, exist_ok=True)
-        cmd = script['command']
-        proc = run_process(cmd, ROOT / script.get('cwd', '.'), clean_env(), int(script.get('timeout', cfg.get('timeout', 240))), script_dir / 'stdout.txt', script_dir / 'stderr.txt')
-        row = {'id': script['id'], 'why': script.get('why'), 'command': cmd, 'process': proc,
-               'passed': proc['returncode'] == 0 and not proc['timed_out']}
-        result_fp = ROOT / script.get('result', '')
-        if script.get('result') and result_fp.exists():
-            try:
-                data = load_json(result_fp)
-                row['evidence'] = {'result_file': rel(result_fp), 'passed': data.get('passed'), 'summary': data.get('summary')}
-            except Exception as exc:
-                row['evidence'] = {'result_file': rel(result_fp), 'parse_error': repr(exc)}
-                row['passed'] = False
-        elif script.get('result'):
-            row['evidence'] = {'result_file': rel(result_fp), 'missing': True}
-            row['passed'] = False
-        scripts.append(row)
-        all_ok = all_ok and row['passed']
-    return {'title': cfg.get('title'), 'scripts': scripts, 'passed': bool(scripts) and all_ok}
+    env = clean_env()
+    env.update(cfg.get('env') or {})
+    setup = None
+    teardown = None
+    setup_ok = True
+    if cfg.get('setup_command'):
+        setup = run_process(cfg['setup_command'], ROOT, env, int(cfg.get('timeout', 240)), lane_dir / 'setup.stdout.txt', lane_dir / 'setup.stderr.txt')
+        setup_ok = setup['returncode'] == 0 and not setup['timed_out']
+    try:
+        if setup_ok:
+            for script in cfg.get('scripts') or []:
+                script_dir = lane_dir / script['id']
+                script_dir.mkdir(parents=True, exist_ok=True)
+                cmd = script['command']
+                proc = run_process(cmd, ROOT / script.get('cwd', '.'), env, int(script.get('timeout', cfg.get('timeout', 240))), script_dir / 'stdout.txt', script_dir / 'stderr.txt')
+                row = {'id': script['id'], 'why': script.get('why'), 'command': cmd, 'process': proc,
+                       'passed': proc['returncode'] == 0 and not proc['timed_out']}
+                result_fp = ROOT / script.get('result', '')
+                if script.get('result') and result_fp.exists():
+                    try:
+                        data = load_json(result_fp)
+                        row['evidence'] = {'result_file': rel(result_fp), 'passed': data.get('passed'), 'summary': data.get('summary')}
+                    except Exception as exc:
+                        row['evidence'] = {'result_file': rel(result_fp), 'parse_error': repr(exc)}
+                        row['passed'] = False
+                elif script.get('result'):
+                    row['evidence'] = {'result_file': rel(result_fp), 'missing': True}
+                    row['passed'] = False
+                scripts.append(row)
+                all_ok = all_ok and row['passed']
+        else:
+            all_ok = False
+    finally:
+        if cfg.get('teardown_command'):
+            teardown = run_process(cfg['teardown_command'], ROOT, env, int(cfg.get('timeout', 240)), lane_dir / 'teardown.stdout.txt', lane_dir / 'teardown.stderr.txt')
+    teardown_ok = not teardown or (teardown['returncode'] == 0 and not teardown['timed_out'])
+    return {
+        'title': cfg.get('title'), 'isolation': cfg.get('isolation'),
+        'setup': setup, 'teardown': teardown, 'env_keys': sorted((cfg.get('env') or {}).keys()),
+        'scripts': scripts, 'passed': bool(scripts) and all_ok and teardown_ok,
+    }
 
 
 def git_info():
