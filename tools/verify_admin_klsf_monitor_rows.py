@@ -22,6 +22,7 @@ BALL_TABS = {
     'first-ball': ('first', 4010, '\u7b2c\u4e00\u7403'),
     'second-ball': ('second', 4020, '\u7b2c\u4e8c\u7403'),
     'third-ball': ('third', 4030, '\u7b2c\u4e09\u7403'),
+    'fourth-ball': ('fourth', 4040, '\u7b2c\u56db\u7403'),
 }
 BALL_COUNTS = (20, 2, 2, 2, 2, 4, 3, 2)
 TWO_SIDED_POSITIONS = (1, 3, 5, 7, 2, 4, 6, 8)
