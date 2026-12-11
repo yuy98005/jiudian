@@ -12,8 +12,8 @@
                             <table width="100%" cellpadding="0" cellspacing="0">
                                 <tr>
                                     {{each Data.OddsData as item i}}
-                                    {{if Param.Link == "zhengh" ? (i == 0 || i == 2 || i == 4 || i == 5) : (Param.Link != "liangm" || i == 0 || i == 4 || i == 8)}}
-                                    <td width="{{if Param.Link == 'zhengh'}}25%{{else if Param.Link == 'liangm'}}33%{{else}}50%{{/if}}" class="vt">
+                                    {{if Data.K3GroupLabels ? i % 2 == 0 : (Param.Link == "zhengh" ? (i == 0 || i == 2 || i == 4 || i == 5) : (Param.Link != "liangm" || i == 0 || i == 4 || i == 8))}}
+                                    <td width="{{if Data.K3GroupLabels || Param.Link == 'liangm'}}33%{{else if Param.Link == 'zhengh'}}25%{{else}}50%{{/if}}" class="vt">
                                         <div class="mr5">
                                     {{/if}}
                                             <table class="t-1 mt5">
@@ -27,7 +27,7 @@
                                                     {{if Param.Link == "liangm" || Param.Link == "zhengh"}}
                                                     <tr class="bg1">
                                                         <td colspan="4"><div class="inner">
-                                                            {{if Param.Link == "zhengh" && i == 5}}总和-龙虎和{{else if i == 8}}总数{{else if item[0]}}{{item[0].BetNo | format_prename}}{{/if}}
+                                                            {{if Data.K3GroupLabels}}{{Data.K3GroupLabels[i]}}{{else if Param.Link == "zhengh" && i == 5}}总和-龙虎和{{else if i == 8}}总数{{else if item[0]}}{{item[0].BetNo | format_prename}}{{/if}}
                                                         </div></td>
                                                     </tr>
                                                     {{/if}}
@@ -56,7 +56,7 @@
                                                 </thead>
                                                 <tbody>
                                                     {{each item as _item j}}
-                                                    {{if Param.Link == "zhengh" && i == 5 && _item.MarketTypeId >= 1125 && _item.BetNo % 100 == 1}}
+                                                    {{if !Data.K3GroupLabels && Param.Link == "zhengh" && i == 5 && _item.MarketTypeId >= 1125 && _item.BetNo % 100 == 1}}
                                                     <tr class="bg1">
                                                         <td colspan="4"><div class="inner">{{_item.BetNo | format_prename}}</div></td>
                                                     </tr>
@@ -70,6 +70,8 @@
                                                         <td class="t">
                                                             {{if Param.Link == "other"}}
                                                             {{_item.BetNo | format_prename}}
+                                                            {{else if _item.K3Dice}}
+                                                            <span role="img" aria-label="{{_item.BetNo | format_sufname}}">{{each _item.K3Dice as die}}<i class="ball-k3 ball-{{die}}"></i>{{/each}}</span>
                                                             {{else}}
                                                             {{_item.BetNo | format_sufname}}
                                                             {{/if}}
@@ -98,7 +100,7 @@
                                                     {{/each}}
                                                 </tbody>
                                             </table>
-                                    {{if Param.Link == "zhengh" ? (i == 1 || i == 3 || i == 4 || i == 5) : (Param.Link != "liangm" || i == 3 || i == 7 || i == 8)}}
+                                    {{if Data.K3GroupLabels ? i % 2 == 1 : (Param.Link == "zhengh" ? (i == 1 || i == 3 || i == 4 || i == 5) : (Param.Link != "liangm" || i == 3 || i == 7 || i == 8))}}
                                         </div>
                                     </td>
                                     {{/if}}
@@ -107,6 +109,7 @@
                                 #template tpl_hedge
                             </table>
                         </td>
+                        {{if !Data.K3GroupLabels}}
                         <td width="155" valign="top" id="bd_totalcountdata">
                             #template tpl_totalcountdata
                             <script type="text/html" id="tpl_totalcountdata">
@@ -136,7 +139,8 @@
                                 </div>
                             </script>
                         </td>
-                        <td width="155" valign="top" id="bd_doubledragondata">
+                        {{/if}}
+                        <td width="{{if Data.K3GroupLabels}}220{{else}}155{{/if}}" valign="top" id="bd_doubledragondata">
                             #template tpl_doubledragondata
                             
                         </td>
@@ -150,6 +154,30 @@
 
 
 <script type="text/html" id="tpl_doubledragondata">
+    {{if Data.K3GroupLabels}}
+    <div class="mt5 static-data">
+        <div class="static-header double-dragon-header">近期开奖结果</div>
+        <table class="t-1">
+            <tbody>
+                {{if !Data.RecentDrawResultData || !Data.RecentDrawResultData.length}}
+                <tr><td colspan="5">暂无数据</td></tr>
+                {{else}}
+                {{each Data.RecentDrawResultData as item}}
+                <tr>
+                    <td>{{(item.PeriodNo + "").substr(-3)}}</td>
+                    <td class="bg-blue">
+                        <span role="img" aria-label="{{item.Ball1}} {{item.Ball2}} {{item.Ball3}}"><i class="ball-k3 ball-{{item.Ball1}}"></i><i class="ball-k3 ball-{{item.Ball2}}"></i><i class="ball-k3 ball-{{item.Ball3}}"></i></span>
+                    </td>
+                    <td class="bg-pink red">{{item.SumValue}}</td>
+                    <td class="bg-blue blue">{{item.BigSmall}}</td>
+                    <td class="bg-wuxing blue">{{item.SingleDouble}}</td>
+                </tr>
+                {{/each}}
+                {{/if}}
+            </tbody>
+        </table>
+    </div>
+    {{else}}
     <div class="mt5 static-data">
         <div class="static-header double-dragon-header">两面长龙排行</div>
         <table class="t-1">
@@ -170,4 +198,5 @@
             </tbody>
         </table>
     </div>
+    {{/if}}
 </script>

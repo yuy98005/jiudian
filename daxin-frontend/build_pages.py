@@ -91,7 +91,8 @@ def transform_game_frame(html):
                         '        BalanceGroup: currentGame ? currentGame.BalanceGroup : 1,', 1)
     html = re.sub(r'(<script[^>]+src="/g/Scripts/app\.js[^"]*"[^>]*></script>)',
                   r'\1\n            <script src="/g/Scripts/Monitor/klsf-first-view.js"></script>'
-                  r'\n            <script src="/g/Scripts/Monitor/ssc-first-view.js"></script>',
+                  r'\n            <script src="/g/Scripts/Monitor/ssc-first-view.js"></script>'
+                  r'\n            <script src="/g/Scripts/Monitor/k3-first-view.js"></script>',
                   html, count=1)
     return html
 

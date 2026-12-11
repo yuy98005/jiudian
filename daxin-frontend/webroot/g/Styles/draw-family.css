@@ -1,4 +1,4 @@
-#result .ball-ssc, #result .ball-klsf, #result .ball-k3, #result .ball-sb {
+#result .ball-ssc, #result .ball-klsf, #result .ball-k3, #result .ball-sb, #monitor .ball-k3 {
     display: inline-block;
     vertical-align: middle;
     width: 26px;
@@ -8,7 +8,7 @@
 
 #result .ball-ssc { background-image: url(/g/Images/Default/ball-ssc.png); }
 #result .ball-klsf { background-image: url(/g/Images/Default/ball-klsf.png); }
-#result .ball-k3 { height: 27px; background-image: url(/g/Images/Default/ball-k3.png); }
+#result .ball-k3, #monitor .ball-k3 { height: 27px; background-image: url(/g/Images/Default/ball-k3.png); }
 #result .ball-sb { height: 27px; background-image: url(/g/Images/Default/ball-sb.png); }
 
 #result .ball-ssc.ball-0 { background-position: 0 0; }
@@ -42,3 +42,10 @@
 #result .ball-klsf.ball-18 { background-position: 0 -459px; }
 #result .ball-klsf.ball-19 { background-position: 0 -486px; }
 #result .ball-klsf.ball-20 { background-position: 0 -513px; }
+
+#monitor .ball-k3.ball-1 { background-position: 0 0; }
+#monitor .ball-k3.ball-2 { background-position: 0 -27px; }
+#monitor .ball-k3.ball-3 { background-position: 0 -54px; }
+#monitor .ball-k3.ball-4 { background-position: 0 -81px; }
+#monitor .ball-k3.ball-5 { background-position: 0 -108px; }
+#monitor .ball-k3.ball-6 { background-position: 0 -135px; }
