@@ -52,9 +52,9 @@
 
 ### RIZ-1313 本机发布路由复核
 
-- `127.0.0.1:18081` 仅识别九个数字游戏 Host。只放行 H5 首页读取和 DoBet 路由探测；未知 Host 返回 421，其余未放行路径返回 501，不回落到 sim。
+- `127.0.0.1:18081` 仅识别九个数字游戏 Host 及代理、管理端的三个 Host。数字域只放行 H5 首页读取和 DoBet 路由探测；代理和管理端只放行两个报表认证探测，不转发 Cookie、Authorization 或管理令牌。未知 Host 返回 421，其余未放行路径返回 501，不回落到 sim。
 - DoBet 探测不向 Go 转发 Cookie 或 Authorization，只验证直连、cookieless 前缀和末尾斜杠能到达 Go 登录守卫。复跑：`python3 tools/verify_release_routes.py`。
-- 这不是生产路由配置。sim Cookie 和 URL SID 的撤销测试通过，不代表 Go 桥接 Cookie 已撤销：Go 当前仅校验签名和有效期。上线前需补齐 Go 桥接撤销，并复核代理、管理端未迁移的资金和配置路径。
+- 这不是生产路由配置。sim Cookie 和 URL SID 的撤销测试通过，不代表 Go 桥接 Cookie 已撤销：Go 当前仅校验签名和有效期。上线前需补齐 Go 桥接撤销，并在候选发布配置复核登录后的 Host/Cookie 归属；探测入口的拒绝结果不代表共享路由也已拒绝这些路径。
 
 ## 三、Go 桥接身份解析
 

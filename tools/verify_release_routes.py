@@ -35,6 +35,18 @@ def main():
         ('prefixed_admin_report_requires_session', 80, 'gate-manage.hq888888.cc',
          prefix + '/Report/GetReportLimitDays', 'GET', 401, 0),
     ]
+    for end in ('agent', 'admin', 'manage'):
+        host = end + '.hq888888.cc'
+        cases.extend([
+            (end + '_release_report_requires_session', 18081, host, '/Report/GetReportLimitDays', 'GET', 401, 0),
+            (end + '_release_prefixed_profit_requires_session', 18081, host,
+             prefix + '/ProfitReport/GetInit', 'GET', 401, 0),
+            (end + '_release_report_is_read_only', 18081, host, '/Report/GetReportLimitDays', 'POST', 403, None),
+            (end + '_release_blocks_funds', 18081, host, '/Member/DoSaveDraw', 'POST', 501, 2),
+            (end + '_release_blocks_prefixed_config', 18081, host,
+             prefix + '/g/Monitor/UpdateOdds', 'POST', 501, 2),
+            (end + '_release_blocks_unknown_report', 18081, host, '/Report/NotImplemented', 'GET', 501, 2),
+        ])
     results = []
     for name, port, host, path, method, expected_http, expected_status in cases:
         try:
