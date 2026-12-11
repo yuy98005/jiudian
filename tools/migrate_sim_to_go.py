@@ -5,25 +5,27 @@
 幂等：按 member_id upsert；余额写 migration_opening 流水（仅首次）。
 对账：导入后对比账户数、层级计数、余额合计、别名唯一性。
 
-用法: python3 tools/migrate_sim_to_go.py [--dry-run]
+默认只预检；写入需显式指定 --apply --db daxin_rehearsal_<name>。
 """
+import argparse
 import json, subprocess, sys
+import re
 from pathlib import Path
 
 ROOT = Path('/opt/workspaces/other-project')
 STATE = ROOT / 'shared/state.json'
-DRY = '--dry-run' in sys.argv
-DB = 'daxin'
-for i, a in enumerate(sys.argv):
-    if a == '--db' and i + 1 < len(sys.argv):
-        DB = sys.argv[i + 1]
 
 
-def psql(sql):
-    r = subprocess.run(['sudo', '-u', 'postgres', 'psql', '-d', DB, '-t', '-A', '-F', '\t', '-c', sql],
+def psql_command(db):
+    return ['sudo', '-u', 'postgres', 'psql', '-X', '-h', '/var/run/postgresql',
+            '-p', '5432', '-d', db, '-v', 'ON_ERROR_STOP=1']
+
+
+def psql(db, sql):
+    r = subprocess.run(psql_command(db) + ['-t', '-A', '-F', '\t', '-c', sql],
                        capture_output=True, text=True, timeout=30)
     if r.returncode != 0:
-        raise RuntimeError('psql: %s' % r.stderr.strip()[:300])
+        raise RuntimeError('migration reconciliation query failed')
     return r.stdout.strip()
 
 
@@ -38,7 +40,22 @@ def sql_lit(v):
 
 
 def main():
-    st = json.loads(STATE.read_text(encoding='utf-8'))
+    parser = argparse.ArgumentParser(description=__doc__)
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument('--dry-run', action='store_true', help='preview only (default)')
+    mode.add_argument('--apply', action='store_true', help='write to an existing local rehearsal database')
+    parser.add_argument('--db')
+    parser.add_argument('--state', type=Path)
+    args = parser.parse_args()
+    db = args.db
+    if args.apply and (not db or re.fullmatch(r'daxin_rehearsal_[a-z0-9_]{1,47}', db) is None):
+        parser.error('--apply requires a local database named daxin_rehearsal_<name>')
+    if args.apply and args.state is None:
+        parser.error('--apply requires an explicit --state snapshot')
+    if args.apply and psql(db, 'SELECT current_database();') != db:
+        parser.error('connected database does not match the requested rehearsal database')
+
+    st = json.loads((args.state or STATE).read_text(encoding='utf-8'))
     rows = st.get('agent_accounts') or []
     if not rows:
         print('no agent_accounts in state.json')
@@ -81,18 +98,16 @@ def main():
                 bool(r.get('IsCustomAccount')),
             ))
 
-    if DRY:
+    if not args.apply:
         print('dry-run: %d upsert statements prepared' % len(stmts))
-        for s in stmts[:2]:
-            print(' ', s[:160])
         return 0
 
     # 2. 执行 upsert（单事务）
     script = 'BEGIN;\n' + '\n'.join(stmts) + '\nCOMMIT;\n'
-    r = subprocess.run(['sudo', '-u', 'postgres', 'psql', '-d', DB, '-v', 'ON_ERROR_STOP=1'],
+    r = subprocess.run(psql_command(db),
                        input=script, capture_output=True, text=True, timeout=60)
     if r.returncode != 0:
-        print('upsert failed:', r.stderr.strip()[:400])
+        print('account upsert failed')
         return 1
     print('upserted:', len(stmts))
 
@@ -103,38 +118,38 @@ def main():
         bal = float(r.get('Balance') or 0)
         if mid <= 0:
             continue
-        exists = psql("SELECT count(*) FROM balance_logs WHERE member_id=%d AND change_type='migration_opening';" % mid)
+        exists = psql(db, "SELECT count(*) FROM balance_logs WHERE member_id=%d AND change_type='migration_opening';" % mid)
         if exists.strip() == '0':
             log_stmts.append(
                 "INSERT INTO balance_logs (member_id, change_type, amount, balance_after, ref_id, remark) VALUES "
                 "(%d, 'migration_opening', %s, %s, 'sim_migration', 'sim 迁移期初余额');" % (mid, bal, bal))
     if log_stmts:
         script = 'BEGIN;\n' + '\n'.join(log_stmts) + '\nCOMMIT;\n'
-        r = subprocess.run(['sudo', '-u', 'postgres', 'psql', '-d', DB, '-v', 'ON_ERROR_STOP=1'],
+        r = subprocess.run(psql_command(db),
                            input=script, capture_output=True, text=True, timeout=60)
         if r.returncode != 0:
-            print('opening logs failed:', r.stderr.strip()[:400])
+            print('opening logs failed')
             return 1
     print('opening logs written:', len(log_stmts))
 
     # 4. 对账
     src_count = len(rows)
-    dst_count = int(psql("SELECT count(*) FROM accounts WHERE migrated_from='sim_migration';") or 0)
+    dst_count = int(psql(db, "SELECT count(*) FROM accounts WHERE migrated_from='sim_migration';") or 0)
     src_bal = round(sum(float(r.get('Balance') or 0) for r in rows), 2)
-    dst_bal = round(float(psql("SELECT coalesce(sum(balance),0) FROM accounts WHERE migrated_from='sim_migration';") or 0), 2)
+    dst_bal = round(float(psql(db, "SELECT coalesce(sum(balance),0) FROM accounts WHERE migrated_from='sim_migration';") or 0), 2)
     # 层级计数
     src_levels = {}
     for r in rows:
         lv = int(r.get('MemberLevel') or 0)
         src_levels[lv] = src_levels.get(lv, 0) + 1
-    dst_levels_raw = psql("SELECT member_level || '=' || count(*) FROM accounts WHERE migrated_from='sim_migration' GROUP BY member_level;")
+    dst_levels_raw = psql(db, "SELECT member_level || '=' || count(*) FROM accounts WHERE migrated_from='sim_migration' GROUP BY member_level;")
     dst_levels = {}
     for line in dst_levels_raw.splitlines():
         if '=' in line:
             k, v = line.split('=', 1)
             dst_levels[int(k)] = int(v)
     # 别名唯一性
-    alias_dup = psql("SELECT count(*) FROM (SELECT custom_account FROM accounts WHERE custom_account<>'' GROUP BY custom_account HAVING count(*)>1) t;")
+    alias_dup = psql(db, "SELECT count(*) FROM (SELECT custom_account FROM accounts WHERE custom_account<>'' GROUP BY custom_account HAVING count(*)>1) t;")
 
     report = {
         'source_count': src_count,

@@ -166,6 +166,6 @@ settlement（会员派彩/退水、各级分账）、主报表与下钻、监控
 | Go 停押拒单端到端 9/9 | `go-ui-stopbet-e2e/result.json`、`go-deploy-stopbet/result.json` |
 | 三分流测试门禁（sim/Go/浏览器） | `capture-evidence/local-verification/test-gate/gate-result.json` 与各 lane 子目录 |
 | QA 隔离 Go 写穿阻断 | `capture-evidence/local-verification/qa-go-sync-isolation/result.json` |
-| 迁移演练（隔离库） | `tools/migrate_sim_to_go.py` 输出 |
+| 迁移演练（隔离库） | `python3 tools/migrate_sim_to_go.py --state <脱敏快照>` 默认只预检；实际导入必须同时指定 `--state` 和 `--apply --db daxin_rehearsal_<name>`，不得用共享库 |
 
 真实站下注证据只有：2001 直接下注、2002 跨期方式投。**其余 7 游戏真实站下注未验**。
