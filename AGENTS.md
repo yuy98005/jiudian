@@ -73,6 +73,8 @@ python3 tools/verify_qa_accounts_login.py
 python3 tools/verify_qa_account_handoff.py
 # QA 隔离环境运维复核（不踢在用会话；group9 canary 测登录/隔离/reset）
 python3 tools/verify_qa_env_acceptance.py
+# QA 隔离环境 Go 写穿阻断复核（group9 canary；验 FastClose/调赔本地生效但 Go 不变）
+python3 tools/verify_qa_go_sync_isolation.py
 
 # 三分流测试门禁：sim、Go+PostgreSQL、浏览器混合路由分别落证据
 # 浏览器 lane 自动 reset/stop QA canary group9；需要 nginx 精确 gate-* 入口
@@ -161,6 +163,7 @@ settlement（会员派彩/退水、各级分账）、主报表与下钻、监控
 | 资源加载 PC127/H5 84 全200 | `resource-load/result.json` |
 | Go 停押拒单端到端 9/9 | `go-ui-stopbet-e2e/result.json`、`go-deploy-stopbet/result.json` |
 | 三分流测试门禁（sim/Go/浏览器） | `capture-evidence/local-verification/test-gate/gate-result.json` 与各 lane 子目录 |
+| QA 隔离 Go 写穿阻断 | `capture-evidence/local-verification/qa-go-sync-isolation/result.json` |
 | 迁移演练（隔离库） | `tools/migrate_sim_to_go.py` 输出 |
 
 真实站下注证据只有：2001 直接下注、2002 跨期方式投。**其余 7 游戏真实站下注未验**。
