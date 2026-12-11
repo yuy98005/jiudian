@@ -307,6 +307,12 @@ class Handler(SimpleHTTPRequestHandler):
         # 静态文件：游戏 iframe（Referer 带 /g/）的根路径资源请求改去 /g/ 下查找
         if method == 'GET':
             ref = self.headers.get('Referer', '')
+            if (path in ('/Htmls/DrawResult/result.html', '/g/Htmls/DrawResult/result.html')
+                    and urllib.parse.urlsplit(ref).path == '/g/App/Index'):
+                gid = self.request_game_id(query)
+                if gid in (2102, 2103, 2202, 2203, 2300, 2301):
+                    self.send_html('g/Htmls/DrawResult/family.html')
+                    return
             if '/g/' in ref and re.match(r'^/(Scripts|Htmls|Styles|Images)/', path):
                 gpath = '/g' + path
                 if os.path.exists(os.path.join(ROOT, gpath.lstrip('/'))):

@@ -1,0 +1,44 @@
+#result .ball-ssc, #result .ball-klsf, #result .ball-k3, #result .ball-sb {
+    display: inline-block;
+    vertical-align: middle;
+    width: 26px;
+    height: 26px;
+    background-repeat: no-repeat;
+}
+
+#result .ball-ssc { background-image: url(/g/Images/Default/ball-ssc.png); }
+#result .ball-klsf { background-image: url(/g/Images/Default/ball-klsf.png); }
+#result .ball-k3 { height: 27px; background-image: url(/g/Images/Default/ball-k3.png); }
+#result .ball-sb { height: 27px; background-image: url(/g/Images/Default/ball-sb.png); }
+
+#result .ball-ssc.ball-0 { background-position: 0 0; }
+#result .ball-ssc.ball-1 { background-position: 0 -27px; }
+#result .ball-ssc.ball-2 { background-position: 0 -54px; }
+#result .ball-ssc.ball-3 { background-position: 0 -81px; }
+#result .ball-ssc.ball-4 { background-position: 0 -108px; }
+#result .ball-ssc.ball-5 { background-position: -27px 0; }
+#result .ball-ssc.ball-6 { background-position: -27px -27px; }
+#result .ball-ssc.ball-7 { background-position: -27px -54px; }
+#result .ball-ssc.ball-8 { background-position: -27px -81px; }
+#result .ball-ssc.ball-9 { background-position: -27px -108px; }
+
+#result .ball-klsf.ball-1, #result .ball-k3.ball-1, #result .ball-sb.ball-1 { background-position: 0 0; }
+#result .ball-klsf.ball-2, #result .ball-k3.ball-2, #result .ball-sb.ball-2 { background-position: 0 -27px; }
+#result .ball-klsf.ball-3, #result .ball-k3.ball-3, #result .ball-sb.ball-3 { background-position: 0 -54px; }
+#result .ball-klsf.ball-4, #result .ball-k3.ball-4, #result .ball-sb.ball-4 { background-position: 0 -81px; }
+#result .ball-klsf.ball-5, #result .ball-k3.ball-5, #result .ball-sb.ball-5 { background-position: 0 -108px; }
+#result .ball-klsf.ball-6, #result .ball-k3.ball-6, #result .ball-sb.ball-6 { background-position: 0 -135px; }
+#result .ball-klsf.ball-7 { background-position: 0 -162px; }
+#result .ball-klsf.ball-8 { background-position: 0 -189px; }
+#result .ball-klsf.ball-9 { background-position: 0 -216px; }
+#result .ball-klsf.ball-10 { background-position: 0 -243px; }
+#result .ball-klsf.ball-11 { background-position: 0 -270px; }
+#result .ball-klsf.ball-12 { background-position: 0 -297px; }
+#result .ball-klsf.ball-13 { background-position: 0 -324px; }
+#result .ball-klsf.ball-14 { background-position: 0 -351px; }
+#result .ball-klsf.ball-15 { background-position: 0 -378px; }
+#result .ball-klsf.ball-16 { background-position: 0 -405px; }
+#result .ball-klsf.ball-17 { background-position: 0 -432px; }
+#result .ball-klsf.ball-18 { background-position: 0 -459px; }
+#result .ball-klsf.ball-19 { background-position: 0 -486px; }
+#result .ball-klsf.ball-20 { background-position: 0 -513px; }
