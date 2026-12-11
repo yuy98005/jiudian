@@ -10,6 +10,7 @@
 import argparse
 import json, subprocess, sys
 import re
+from decimal import Decimal
 from pathlib import Path
 
 ROOT = Path('/opt/workspaces/other-project')
@@ -34,7 +35,7 @@ def sql_lit(v):
         return 'NULL'
     if isinstance(v, bool):
         return 'true' if v else 'false'
-    if isinstance(v, (int, float)):
+    if isinstance(v, (int, Decimal)):
         return str(v)
     return "'" + str(v).replace("'", "''") + "'"
 
@@ -55,7 +56,7 @@ def main():
     if args.apply and psql(db, 'SELECT current_database();') != db:
         parser.error('connected database does not match the requested rehearsal database')
 
-    st = json.loads((args.state or STATE).read_text(encoding='utf-8'))
+    st = json.loads((args.state or STATE).read_text(encoding='utf-8'), parse_float=Decimal)
     rows = st.get('agent_accounts') or []
     if not rows:
         print('no agent_accounts in state.json')
@@ -64,17 +65,30 @@ def main():
 
     # 1. upsert accounts
     stmts = []
+    opening_stmts = []
+    seen_ids = set()
     for r in rows:
         mid = int(r.get('MemberId') or 0)
-        if mid <= 0:
-            continue
+        if mid <= 0 or mid in seen_ids:
+            print('source contains an invalid or duplicate member ID')
+            return 1
+        seen_ids.add(mid)
+        balance = Decimal(str(r.get('Balance') or 0))
+        credit = r.get('Credit')
+        if credit is None:
+            credit = r.get('Amount') or 0
+        credit = Decimal(str(credit))
+        hold_rate = Decimal(str(r.get('TotalHoldRate') or 0))
+        if not all(value.is_finite() for value in (balance, credit, hold_rate)):
+            print('source contains a non-finite numeric value')
+            return 1
         stmts.append(
             "INSERT INTO accounts (member_id, account, password_hash, safe_code_hash, nickname, "
             "parent_id, parent_level, member_level, money_type, balance, credit, total_hold_rate, "
             "is_disabled, is_locked, is_paused, custom_account, is_custom_account, migrated_from) VALUES ("
-            "%d, %s, %s, '', %s, %d, %d, %d, %d, %s, %s, %s, %s, %s, %s, %s, %s, 'sim_migration') "
+            "%d, %s, '', '', %s, %d, %d, %d, %d, %s, %s, %s, %s, %s, %s, %s, %s, 'sim_migration') "
             "ON CONFLICT (member_id) DO UPDATE SET "
-            "account=EXCLUDED.account, password_hash=EXCLUDED.password_hash, nickname=EXCLUDED.nickname, "
+            "account=EXCLUDED.account, nickname=EXCLUDED.nickname, "
             "parent_id=EXCLUDED.parent_id, parent_level=EXCLUDED.parent_level, member_level=EXCLUDED.member_level, "
             "money_type=EXCLUDED.money_type, credit=EXCLUDED.credit, total_hold_rate=EXCLUDED.total_hold_rate, "
             "is_disabled=EXCLUDED.is_disabled, is_locked=EXCLUDED.is_locked, is_paused=EXCLUDED.is_paused, "
@@ -82,61 +96,47 @@ def main():
             "migrated_from='sim_migration', updated_at=now();" % (
                 mid,
                 sql_lit(r.get('Account') or ('m%d' % mid)),
-                sql_lit(r.get('PasswordHash') or ''),
                 sql_lit(r.get('Nickname') or ''),
                 int(r.get('ParentId') or 0),
                 int(r.get('ParentLevel') or 0),
                 int(r.get('MemberLevel') or 0),
                 int(r.get('MoneyType') or 1),
-                float(r.get('Balance') or 0),
-                float(r.get('Credit') or r.get('Amount') or 0),
-                float(r.get('TotalHoldRate') or 0),
+                balance,
+                credit,
+                hold_rate,
                 bool(r.get('IsDisabled')),
                 bool(r.get('IsLocked')),
                 bool(r.get('IsPaused')),
                 sql_lit(r.get('CustomAccount') or ''),
                 bool(r.get('IsCustomAccount')),
             ))
+        opening_stmts.append(
+            "INSERT INTO balance_logs (member_id, change_type, amount, balance_after, ref_id, remark) "
+            "SELECT %d, 'migration_opening', %s, %s, 'sim_migration', 'sim 迁移期初余额' "
+            "WHERE NOT EXISTS (SELECT 1 FROM balance_logs "
+            "WHERE member_id=%d AND change_type='migration_opening');" % (mid, balance, balance, mid))
 
     if not args.apply:
         print('dry-run: %d upsert statements prepared' % len(stmts))
         return 0
 
-    # 2. 执行 upsert（单事务）
-    script = 'BEGIN;\n' + '\n'.join(stmts) + '\nCOMMIT;\n'
+    # Keep account and opening-ledger writes atomic, including concurrent reruns.
+    script = ('BEGIN;\nLOCK TABLE accounts, balance_logs IN SHARE ROW EXCLUSIVE MODE;\n'
+              + '\n'.join(stmts + opening_stmts) + '\nCOMMIT;\n')
     r = subprocess.run(psql_command(db),
                        input=script, capture_output=True, text=True, timeout=60)
     if r.returncode != 0:
-        print('account upsert failed')
+        print('account and opening-ledger transaction failed')
         return 1
     print('upserted:', len(stmts))
 
-    # 3. 期初余额流水（仅首次：该账户无 migration_opening 时写一条）
-    log_stmts = []
-    for r in rows:
-        mid = int(r.get('MemberId') or 0)
-        bal = float(r.get('Balance') or 0)
-        if mid <= 0:
-            continue
-        exists = psql(db, "SELECT count(*) FROM balance_logs WHERE member_id=%d AND change_type='migration_opening';" % mid)
-        if exists.strip() == '0':
-            log_stmts.append(
-                "INSERT INTO balance_logs (member_id, change_type, amount, balance_after, ref_id, remark) VALUES "
-                "(%d, 'migration_opening', %s, %s, 'sim_migration', 'sim 迁移期初余额');" % (mid, bal, bal))
-    if log_stmts:
-        script = 'BEGIN;\n' + '\n'.join(log_stmts) + '\nCOMMIT;\n'
-        r = subprocess.run(psql_command(db),
-                           input=script, capture_output=True, text=True, timeout=60)
-        if r.returncode != 0:
-            print('opening logs failed')
-            return 1
-    print('opening logs written:', len(log_stmts))
+    print('opening logs written:', sum(line == 'INSERT 0 1' for line in r.stdout.splitlines()[-len(rows)-1:]))
 
     # 4. 对账
     src_count = len(rows)
     dst_count = int(psql(db, "SELECT count(*) FROM accounts WHERE migrated_from='sim_migration';") or 0)
-    src_bal = round(sum(float(r.get('Balance') or 0) for r in rows), 2)
-    dst_bal = round(float(psql(db, "SELECT coalesce(sum(balance),0) FROM accounts WHERE migrated_from='sim_migration';") or 0), 2)
+    src_bal = sum(Decimal(str(r.get('Balance') or 0)) for r in rows)
+    dst_bal = Decimal(psql(db, "SELECT coalesce(sum(balance),0) FROM accounts WHERE migrated_from='sim_migration';") or '0')
     # 层级计数
     src_levels = {}
     for r in rows:
@@ -155,9 +155,9 @@ def main():
         'source_count': src_count,
         'imported_count': dst_count,
         'count_match': src_count == dst_count,
-        'source_balance_sum': src_bal,
-        'imported_balance_sum': dst_bal,
-        'balance_match': abs(src_bal - dst_bal) < 0.01,
+        'source_balance_sum': str(src_bal),
+        'imported_balance_sum': str(dst_bal),
+        'balance_match': src_bal == dst_bal,
         'level_counts_match': src_levels == dst_levels,
         'source_levels': src_levels,
         'imported_levels': dst_levels,
