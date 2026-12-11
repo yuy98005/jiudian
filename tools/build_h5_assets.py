@@ -79,6 +79,11 @@ def main():
         txt = fp.read_text(encoding='utf-8', errors='ignore')
         txt = txt.replace('/Areas/H5/Scripts/bundle.js', '/_h5_assets/common/Scripts/bundle.js')
         txt = txt.replace('/Areas/H5/Styles/default.css', '/_h5_assets/common/Styles/default.css')
+        if name == 'agreement.html':
+            txt = re.sub(r'(?m)^[ \t]*var NAVIGATION_URL = "[^"]*";\n', '', txt)
+            txt = re.sub(r'(do_disagree\(\) \{\n).*?(\n            \},)',
+                         r'\g<1>                location.href = "/";\g<2>', txt,
+                         count=1, flags=re.S)
         fp.write_text(txt, encoding='utf-8')
     for gid in game_specs:
         fp = PAGES/('game%d.html' % gid)

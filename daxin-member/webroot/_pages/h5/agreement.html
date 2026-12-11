@@ -34,7 +34,6 @@
         var VERSION = "261019135650w2t";
         var STOP_POLLING = false;
         var PATH = "/Areas/H5";
-        var NAVIGATION_URL = "hhg5589.net";
         var Global = {};
         Global.TOKEN = "";
     </script>
@@ -259,9 +258,7 @@
                 });
             },
             do_disagree() {
-                var protocol = location.protocol;
-                var redirectUrl = NAVIGATION_URL !== "" ? protocol + "//" + NAVIGATION_URL : "/" + window.SID + "/H5/Member/Login";
-                location.href = redirectUrl;
+                location.href = "/";
             },
             log2apple(value) {
                 if (!value) { return; }
@@ -326,6 +323,5 @@
 
 </body>
 </html>
-
 
 
