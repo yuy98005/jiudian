@@ -823,6 +823,34 @@ def find_api_body(module, needle, predicate=None):
     return {}
 
 
+def assess_comparison_login(login_context):
+    first = login_context.get('unmodified_login') or {}
+    shimmed = login_context.get('shimmed_login') or {}
+
+    def reached_shell(attempt):
+        return norm_path(attempt.get('url') or '').rstrip('/') == '/App/Index'
+
+    if login_context.get('fallback_direct_shell'):
+        return False, '本轮使用直跳 shell，未验证正常登录；不能据此判定 RSA 根因。', []
+    if (login_context.get('authentication_status') == 'dologin-reached-shell'
+            and reached_shell(first) and not login_context.get('test_only_rsa_key_shim')):
+        return True, '本轮用原页面登录进入 shell，未使用 RSA 测试垫片或直跳；未复现 RIZ-1282。', []
+    if (login_context.get('test_only_rsa_key_shim') and reached_shell(shimmed)
+            and not reached_shell(first) and '加密参数错误' in (first.get('feedback_text') or '')):
+        return False, '本轮复现 RIZ-1282 对应的加密差异；垫片成功不等于原页面登录通过。', [{
+            'item': '管理端登录加密差异（RIZ-1282）',
+            'reproduction': '先提交原页面登录，再用测试公钥垫片复试',
+            'expected': '原页面能正常登录进入 shell',
+            'actual': '原页面提示加密参数错误；替换为本地测试公钥后进入 shell',
+            'first_deviation': '登录加密参数，替换公钥前后结果不同',
+            'evidence': ['admin-2001-master-result.json login.unmodified_login/shimmed_login'],
+            'owner': 'RIZ-1282 前端技术1',
+        }]
+    if login_context.get('test_only_rsa_key_shim'):
+        return False, '本轮尝试了测试公钥垫片，但证据不足以确认原页面 RSA 根因。', []
+    return False, '本轮缺少原页面登录进入 shell 的证据，登录与 RSA 状态均不下结论。', []
+
+
 def write_comparison():
     module = 'comparison'
     writer = EvidenceWriter(module)
@@ -994,33 +1022,37 @@ def write_comparison():
         ],
     }
 
-    all_steps = []
-    for m in ('account', 'monitor', 'report'):
-        all_steps.extend((x.get('pageerrors') or []) for x in (local_results.get(m) or {}).get('steps', []))
-    flat_errors = [e for arr in all_steps for e in arr]
     master_result = load_json(OUTROOT / 'admin-2001-master-result.json')
+    login_context = master_result.get('login') or {}
+    login_ok, login_assessment, deviations = assess_comparison_login(login_context)
+    module_steps = [data.get('steps') or [] for data in local_results.values()]
+    total = sum(len(steps) for steps in module_steps)
+    passed = sum(bool(step.get('passed')) for steps in module_steps for step in steps)
+    complete = all(module_steps) and all(data.get('partial') is False for data in local_results.values())
+    flat_errors = [error for steps in module_steps for step in steps for error in step.get('pageerrors') or []]
+    if flat_errors:
+        pageerror_assessment = '本轮捕获 pageerror，见 observed_pageerrors'
+    elif complete:
+        pageerror_assessment = '账户/即时注单/报表本轮点击未捕获 pageerror'
+    else:
+        pageerror_assessment = '本地点击证据不完整，不能下结论'
     comparison['cross_cutting'] = {
-        'login_context': master_result.get('login'),
+        'login_context': login_context,
+        'login_assessment': login_assessment,
         'known_pageerror_probe': {
             'target': "Cannot read properties of undefined (reading '0')",
             'observed_pageerrors': flat_errors,
-            'conclusion': '账户/即时注单/报表本轮真实点击未复现该 pageerror' if not flat_errors else '本轮捕获 pageerror，见 observed_pageerrors',
+            'conclusion': pageerror_assessment,
         },
-        'confirmed_frontend_deviations': [
-            {
-                'item': '管理端登录 RSA 公钥未本地化',
-                'reproduction': 'group1 管理端登录页输入 zzkk688888/x，未改页面直接点击登录',
-                'expected': '本地 sim 能解密 Info 并进入 /App/Index；agent/member 端 webroot 已完成同类本地公钥替换',
-                'actual': 'DoLogin 返回后 UI 留在 /Member/Login 并弹“加密参数错误”；仅在浏览器内存把 callSecret 换成 shared/local_rsa_public.hex 后可进入 shell',
-                'first_deviation': 'daxin-frontend/webroot/Scripts/app.js 与 daxin-frontend/webroot/g/Scripts/app.js 的 callSecret 仍使用真实站 FD3B… modulus；本地应使用 shared/local_rsa_public.hex（C8D8…）',
-                'evidence': ['admin-2001-master-result.json login.unmodified_login/shimmed_login', 'tools/verify_admin_2001_interactions.py 登录垫片注释'],
-                'owner': 'RIZ-1282 前端技术1',
-            }
-        ],
-        'frontend_deviation_assessment': '本地 47/47 步交互执行成功。已确认 1 个前端/构建侧入口偏差：管理端登录 RSA 公钥未本地化；这不靠改业务数据掩盖，应交 RIZ-1282 修。账户/即时注单/报表模块内部暂未确认纯前端模板或点击链 bug；其余用户可见偏差集中在 sim/接口/环境：登录成功身份只是 zzkk688888/Level2 一级代理而非公司/操作员、账户裸列表默认 MemberLevel=3 与一级代理选中态错位、Monitor GetPageInit 用 Level=2/IsUseQuickOdds=false/空 ProxyList 导致公司视角入口缺失、报表 LimitDays/字段/层级/占成单位/逐注分账公式与公司口径不符。真实开收盘同状态快照仍缺，因此本单不能按“同状态完整配对”提前判 Done。',
+        'confirmed_frontend_deviations': deviations,
+        'frontend_deviation_assessment': (
+            '本地记录通过 %d/%d 步%s。身份/权限与账户初始层级、监控公司视角、报表契约仍按模块证据对照。'
+            '真实开收盘同状态快照仍缺；本地结果不能替代完整配对验收。'
+        ) % (passed, total, '' if complete else '（模块证据不完整）'),
     }
 
-    writer.write_result({'passed': True, 'comparison': comparison, 'partial': False})
+    writer.write_result({'passed': complete and login_ok and passed == total,
+                         'comparison': comparison, 'partial': not complete})
     md = render_comparison_md(comparison)
     writer.write_text('comparison.md', md)
     return writer
@@ -1044,19 +1076,18 @@ def render_comparison_md(c):
             lines.append('- **%s**：真实=%s；本地=%s；结论=%s' % (row['item'], row['real'], row['local'], row['result']))
         lines.append('')
     login_ctx = c['cross_cutting'].get('login_context') or {}
-    if login_ctx.get('fallback_direct_shell'):
-        login_note = '使用了 direct-shell fallback，不能冒充真实登录验证。'
-    else:
-        login_note = '未使用 direct-shell fallback；若用了 RSA 测试垫片，以上 authentication_status 已显式标注。'
     lines += [
         '## 登录/权限上下文',
         '',
-        '本地登录状态：%s；post-login=%s；最终=%s。%s' % (login_ctx.get('authentication_status'), login_ctx.get('post_login_url'), login_ctx.get('final_url'), login_note),
+        '本地登录状态：%s。%s' % (login_ctx.get('authentication_status') or '未记录', c['cross_cutting']['login_assessment']),
         '',
         '## 已确认前端/构建偏差',
         '',
     ]
-    for dev in c['cross_cutting'].get('confirmed_frontend_deviations') or []:
+    deviations = c['cross_cutting']['confirmed_frontend_deviations']
+    if not deviations:
+        lines.append('本轮证据未确认新的前端/构建偏差。')
+    for dev in deviations:
         lines.append('- **%s**：复现=%s；期望=%s；实际=%s；第一处=%s；归属=%s' % (dev.get('item'), dev.get('reproduction'), dev.get('expected'), dev.get('actual'), dev.get('first_deviation'), dev.get('owner')))
     lines += [
         '',
