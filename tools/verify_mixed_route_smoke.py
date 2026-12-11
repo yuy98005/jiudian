@@ -152,6 +152,23 @@ def cookie_names(context, host):
     return sorted({c.get('name') for c in context.cookies('http://' + host)})
 
 
+def verify_bridge_cookie_scope(context, host, end, rows):
+    cookie_name = 'daxin_go_session'
+    candidates = [
+        urllib.parse.urlsplit(mixed_base(name + '.hq888888.cc')).hostname
+        for name in ('member', 'agent', 'admin', 'manage')
+    ] + ['hq888888.cc', '2001.hq888888.cc', '2103.hq888888.cc']
+    checked_hosts = sorted(set(candidates) - {host})
+    unexpected_hosts = [name for name in checked_hosts if cookie_name in cookie_names(context, name)]
+    # Chromium stores domain cookies with a leading dot. Playwright's URL
+    # filter also matches child hosts for host-only cookies, so inspect the scope directly.
+    domains = sorted({c['domain'] for c in context.cookies() if c['name'] == cookie_name})
+    step(rows, end + '_go_bridge_cookie_host_only',
+         domains == [host] and cookie_name in cookie_names(context, host) and not unexpected_hosts,
+         {'issued_host': host, 'cookie_domains': domains, 'checked_hosts': checked_hosts,
+          'unexpected_hosts': unexpected_hosts})
+
+
 def business_open_now():
     hour = time.localtime().tm_hour
     return hour >= 9 or hour < 4
@@ -240,6 +257,10 @@ def bridge_login_request(context, base, account, password):
         first = header.split(';', 1)[0]
         name, sep, value = first.partition('=')
         if sep and name == 'daxin_go_session':
+            # Do not normalize a domain-scoped upstream cookie into a host-only one.
+            attributes = [part.strip().split('=', 1)[0].lower() for part in header.split(';')[1:]]
+            if 'domain' in attributes:
+                return status, {'Status': 0}
             context.add_cookies([{
                 'name': name, 'value': value, 'domain': host, 'path': '/',
                 'httpOnly': True, 'sameSite': 'Lax',
@@ -283,6 +304,7 @@ def run_end(browser, end, base, account, password, rows, evidence):
             pass
         names = cookie_names(context, host)
         step(rows, end + '_go_bridge_cookie_present', 'daxin_go_session' in names, {'cookie_names': names})
+        verify_bridge_cookie_scope(context, host, end, rows)
         return page, context, page_errors
     except Exception as exc:
         step(rows, end + '_ui_login_shell', False, {'error': repr(exc)[:240]})
