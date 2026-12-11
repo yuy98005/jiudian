@@ -1,0 +1,45 @@
+{
+  "version": 1,
+  "lanes": {
+    "sim": {
+      "title": "Python sim 全量回归",
+      "command": ["python3", "tools/run_full_regression.py", "--jobs", "1", "--output", "{lane_output}"],
+      "cwd": ".",
+      "timeout": 180,
+      "required_python_tests": [
+        {"id": "cross_game_isolation", "file": "test_multigame_isolation.py", "why": "跨游戏期号/开奖球型/盘口蓝图不得串游戏"}
+      ]
+    },
+    "go": {
+      "title": "Go + PostgreSQL 集成回归",
+      "command": ["/usr/local/go/bin/go", "test", "./internal/...", "-count=1", "-json"],
+      "cwd": "daxin-server",
+      "timeout": 240,
+      "env_file": "/opt/ops/secrets/daxin-go-runtime.env",
+      "env": {
+        "DAXIN_RUN_DB_TESTS": "1",
+        "DB_HOST": "127.0.0.1",
+        "DB_USER": "daxin",
+        "DB_NAME": "daxin"
+      },
+      "required_go_tests": [
+        {"id": "concurrent_deduction", "package": "daxin-server/internal/bet", "test": "TestPlaceConcurrentDeductionDoesNotOverdraw", "why": "并发扣款不得透支/重复记账"},
+        {"id": "repeat_operation_settlement", "package": "daxin-server/internal/bet", "test": "TestSettlementPaysWinAndWaterIdempotently", "why": "重复结算/重复操作必须幂等"}
+      ]
+    },
+    "browser": {
+      "title": "三端浏览器混合路由冒烟",
+      "timeout": 240,
+      "scripts": [
+        {
+          "id": "mixed_route_smoke",
+          "command": ["python3", "tools/verify_mixed_route_smoke.py"],
+          "cwd": ".",
+          "timeout": 180,
+          "result": "capture-evidence/local-verification/mixed-route-smoke/result.json",
+          "why": "同一浏览器会话验证 sim 页面/API 与 Go 报表、draw、DoBet 写桥"
+        }
+      ]
+    }
+  }
+}

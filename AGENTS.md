@@ -73,6 +73,9 @@ python3 tools/verify_qa_accounts_login.py
 python3 tools/verify_qa_account_handoff.py
 # QA 隔离环境运维复核（不踢在用会话；group9 canary 测登录/隔离/reset）
 python3 tools/verify_qa_env_acceptance.py
+
+# 三分流测试门禁：sim、Go+PostgreSQL、浏览器混合路由分别落证据
+python3 tools/run_test_gate.py --lanes sim,go,browser
 ```
 
 ## 四、架构真相（nginx 路由矩阵，2026-12-10 现状）
@@ -142,6 +145,7 @@ settlement（会员派彩/退水、各级分账）、主报表与下钻、监控
 - **sim 启动必须带桥接密钥**：`/opt/ops/daxin-start.sh` 已 source 两个 secrets 文件；手工重启 sim 若不带 `DAXIN_SESSION_BRIDGE_SECRET`，登录签不出 `daxin_go_session`，切到 Go 的报表/下注接口全部 401。该脚本已改为 foreground `exec`，必须在持久 shell 会话运行，禁止再加 nohup
 - **Python 函数不能定义在 `serve_forever()` 之后**：模块执行会阻塞在 main 块，后面的 def 永远不生效（本轮踩过：桥接 cookie 一直不签发）
 - **sim 经 nginx 访问是"代理模式"**：带 `X-Forwarded-For` 时登录走严格校验，开发短密码（如 `x`）只在直连 1808x 生效；用浏览器/真实密码不受影响
+- **Playwright `context.request` 不继承 Chromium `--host-resolver-rules`**：会按系统 DNS 走公网。混合路由脚本里浏览器页面可用 resolver；带 Host 语义的非页面请求必须 `urllib` 固定 `127.0.0.1 + Host` 后再把 cookie 注入 context（2026-12-11 踩过）
 
 ## 九、验收证据索引（本地仿真+Go部署，非真实站）
 
@@ -153,6 +157,7 @@ settlement（会员派彩/退水、各级分账）、主报表与下钻、监控
 | 取消/错误/重开 9/9 | `cancel-error-reopen/result.json` |
 | 资源加载 PC127/H5 84 全200 | `resource-load/result.json` |
 | Go 停押拒单端到端 9/9 | `go-ui-stopbet-e2e/result.json`、`go-deploy-stopbet/result.json` |
+| 三分流测试门禁（sim/Go/浏览器） | `capture-evidence/local-verification/test-gate/gate-result.json` 与各 lane 子目录 |
 | 迁移演练（隔离库） | `tools/migrate_sim_to_go.py` 输出 |
 
 真实站下注证据只有：2001 直接下注、2002 跨期方式投。**其余 7 游戏真实站下注未验**。
