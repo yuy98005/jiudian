@@ -32,6 +32,8 @@ THIRD_BALL_TAB = '\u7b2c\u4e09\u7403'
 THIRD_BALL_MARKETS = (4031, 4032, 4033, 4036, 4037, 4038, 4039, 4034)
 FOURTH_BALL_TAB = '\u7b2c\u56db\u7403'
 FOURTH_BALL_MARKETS = (4041, 4042, 4043, 4046, 4047, 4048, 4049, 4044)
+FIFTH_BALL_TAB = '\u7b2c\u4e94\u7403'
+FIFTH_BALL_MARKETS = (4051, 4052, 4053, 4056, 4057, 4058, 4059)
 POSITION_OPTIONS = '\u5927 \u5c0f \u5355 \u53cc \u5c3e\u5927 \u5c3e\u5c0f \u5408\u5355 \u5408\u53cc'.split()
 
 
@@ -66,8 +68,8 @@ def check_two_sided(page, panel, tabs, out, game):
                       body.querySelectorAll('tr[name="betno"]').length])''')
     assert groups == [[f'\u7b2c{i}\u7403', 8] for i in '\u4e00\u4e09\u4e94\u4e03\u4e8c\u56db\u516d\u516b'] + [
         ['\u603b\u6570', 14]]
-    expect(tabs.locator('a.item')).to_have_count(6)
-    expect(tabs.locator('span.item')).to_have_count(5)
+    expect(tabs.locator('a.item')).to_have_count(7)
+    expect(tabs.locator('span.item')).to_have_count(4)
     expect(panel.locator('#bd_totalcountdata a')).to_have_count(0)
     refreshed = monitor_response(page, 'GetPageRefresh', panel.locator('.fn-refresh'),
                                  game, 'liangm', TWO_SIDED_MARKETS)
@@ -84,11 +86,14 @@ def check_ball(page, panel, tabs, out, game, link, tab, markets):
     odds = monitor_response(page, 'GetPageInit', tabs.get_by_role('link', name=tab),
                             game, link, markets)
     rows = panel.locator('tr[name="betno"]')
-    market_counts = (20, 2, 2, 2, 2, 4, 3, 2)
-    expected_betnos = [market * 100 + option for market, count in zip(markets, market_counts)
-                       for option in range(1, count + 1)]
+    market_counts = (20, 2, 2, 2, 2, 4, 3)
     labels = ([str(i) for i in range(1, 21)] + POSITION_OPTIONS
-              + list('\u4e1c\u5357\u897f\u5317\u4e2d\u53d1\u767d\u9f99\u864e'))
+              + list('\u4e1c\u5357\u897f\u5317\u4e2d\u53d1\u767d'))
+    if len(markets) == 8:
+        market_counts += (2,)
+        labels.extend('\u9f99\u864e')
+    expected_betnos = [market * 100 + option for market, count in zip(markets, market_counts, strict=True)
+                       for option in range(1, count + 1)]
 
     def check_rows():
         expect(tabs.locator('a.item.on')).to_contain_text(tab)
@@ -132,8 +137,8 @@ def check(page, resources, out, game, family):
         assert counts == [20, 2, 2, 2]
         first_labels = [str(i) for i in range(1, 21)] + list(TOTAL_NAMES)
         expect(displayed.locator('td.t')).to_have_text(first_labels)
-        expect(tabs.locator('a.item')).to_have_count(6)
-        expect(tabs.locator('span.item')).to_have_count(5)
+        expect(tabs.locator('a.item')).to_have_count(7)
+        expect(tabs.locator('span.item')).to_have_count(4)
         expect(panel.locator('#bd_totalcountdata a')).to_have_count(0)
         refreshed = monitor_response(page, 'GetPageRefresh', panel.locator('.fn-refresh'), game, link, markets)
         assert sorted(row['BetNo'] for row in refreshed) == sorted(row['BetNo'] for row in odds)
@@ -145,6 +150,7 @@ def check(page, resources, out, game, family):
                                            SECOND_BALL_MARKETS)
         result['third_ball'] = check_ball(page, panel, tabs, out, game, 'third', THIRD_BALL_TAB, THIRD_BALL_MARKETS)
         result['fourth_ball'] = check_ball(page, panel, tabs, out, game, 'fourth', FOURTH_BALL_TAB, FOURTH_BALL_MARKETS)
+        result['fifth_ball'] = check_ball(page, panel, tabs, out, game, 'fifth', FIFTH_BALL_TAB, FIFTH_BALL_MARKETS)
         returned = monitor_response(page, 'GetPageInit', tabs.get_by_role('link', name=tab), game, link, markets)
         expect(tabs.locator('a.item.on')).to_contain_text(tab)
         expect(displayed.locator('td.t')).to_have_text(first_labels)
