@@ -1,13 +1,80 @@
 package draw
 
 import (
+	"bytes"
 	"context"
+	"log"
 	"net/http"
 	"net/http/httptest"
+	"strings"
 	"sync/atomic"
 	"testing"
 	"time"
 )
+
+type delayedDrawSource struct {
+	*LocalDrawSource
+	missing string
+}
+
+func (s *delayedDrawSource) FetchResult(ctx context.Context, gameID int, periodNo string) (*Result, error) {
+	if gameID == 2001 && periodNo == s.missing {
+		return nil, &OfficialNotReadyError{PeriodNo: periodNo, Latest: "fixture"}
+	}
+	return s.LocalDrawSource.FetchResult(ctx, gameID, periodNo)
+}
+
+func TestSchedulerRecoversMissingDrawWithoutBets(t *testing.T) {
+	const missing, next = "20261209001", "20261209002"
+	drawTS, err := PeriodDrawUnix(2001, missing)
+	if err != nil {
+		t.Fatal(err)
+	}
+	nextTS, err := PeriodDrawUnix(2001, next)
+	if err != nil {
+		t.Fatal(err)
+	}
+	now := time.Unix(drawTS, 0)
+	local := NewLocal()
+	local.now = func() time.Time { return now }
+	source := &delayedDrawSource{LocalDrawSource: local, missing: missing}
+	store := newMemoryResultStore()
+	service := NewService(source, store)
+	service.now = local.now
+	scheduler := NewScheduler(service, nil, time.Second)
+	var logs bytes.Buffer
+	original := log.Writer()
+	log.SetOutput(&logs)
+	t.Cleanup(func() { log.SetOutput(original) })
+	ctx := context.Background()
+
+	scheduler.Tick(ctx)
+	if strings.Contains(logs.String(), "draw_missing game_id=2001 period_no="+missing) {
+		t.Fatal("first failure alerted before the grace period")
+	}
+	now = now.Add(45 * time.Second)
+	scheduler.Tick(ctx)
+	now = now.Add(45 * time.Second)
+	scheduler.Tick(ctx)
+	now = time.Unix(nextTS, 0)
+	scheduler.Tick(ctx)
+	if r, _ := store.FindResult(ctx, 2001, next); r == nil {
+		t.Fatal("later period must be persisted while the earlier period is missing")
+	}
+	source.missing = ""
+	now = now.Add(30 * time.Second)
+	scheduler.Tick(ctx)
+	scheduler.Tick(ctx)
+	if r, _ := store.FindResult(ctx, 2001, missing); r == nil {
+		t.Fatal("missing period was not recovered by scheduler")
+	}
+	for _, event := range []string{"draw_missing", "draw_recovered"} {
+		if count := strings.Count(logs.String(), event+" game_id=2001 period_no="+missing); count != 1 {
+			t.Errorf("%s count=%d, logs: %s", event, count, logs.String())
+		}
+	}
+	t.Log(logs.String())
+}
 
 func TestSchedulerUsesLatestFromSharedOfficialThrottleWindow(t *testing.T) {
 	const newer = "20261209002"

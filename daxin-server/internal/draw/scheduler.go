@@ -3,12 +3,26 @@ package draw
 import (
 	"context"
 	"errors"
+	"log"
 	"time"
 )
 
 // Broadcaster 由 internal/ws Hub 实现；draw 包不依赖具体 WebSocket 库。
 type Broadcaster interface {
 	Broadcast(gameID int, eventType string, data any)
+}
+
+const (
+	drawLatestRetry  = 2 * time.Second
+	drawHistoryRetry = 30 * time.Second
+	drawAlertGrace   = 30 * time.Second
+	drawRetryHorizon = 24 * time.Hour
+)
+
+type pendingDraw struct {
+	firstFailure time.Time
+	nextRetry    time.Time
+	alerted      bool
 }
 
 // Scheduler 是 M2 的轻量期号调度器：逐游戏跟踪期号翻转，封盘/倒计时做周期 tick，
@@ -18,6 +32,7 @@ type Scheduler struct {
 	broadcaster  Broadcaster
 	interval     time.Duration
 	lastPeriod   map[int]string
+	pending      map[int]map[string]pendingDraw
 	controlStore ControlStore
 	commands     chan ControlCommand
 }
@@ -31,6 +46,7 @@ func NewScheduler(service *Service, broadcaster Broadcaster, interval time.Durat
 		broadcaster: broadcaster,
 		interval:    interval,
 		lastPeriod:  make(map[int]string),
+		pending:     make(map[int]map[string]pendingDraw),
 		commands:    make(chan ControlCommand, 32),
 	}
 }
@@ -98,27 +114,81 @@ func (s *Scheduler) Tick(ctx context.Context) {
 		}
 
 		last, seen := s.lastPeriod[gameID]
-		if !seen {
+		if !seen || last != period.PeriodNo {
 			s.lastPeriod[gameID] = period.PeriodNo
-			// 服务启动时先物化最近已到期结果，补齐停机/重启造成的第一期缺口。
-			_, _ = s.service.Result(ctx, gameID, period.PrevNo)
+			now := s.service.now()
+			s.checkScheduledDraw(ctx, gameID, period.PrevNo, now, true, seen)
+			if seen && last != period.PrevNo {
+				// Queue the last observed period without spending the latest period's fetch slot.
+				s.queueScheduledDraw(gameID, last, now)
+			}
 			continue
 		}
-		if last == period.PeriodNo {
-			continue
-		}
-
-		// 期号已翻转：当前期上一期就是最近开奖。若中途停机跨多期，也顺手物化最后观测期。
-		if last != period.PrevNo {
-			_, _ = s.service.Result(ctx, gameID, last)
-		}
-		result, err := s.service.Result(ctx, gameID, period.PrevNo)
-		if err == nil && s.broadcaster != nil {
-			s.broadcaster.Broadcast(gameID, "period_drawn", result)
-		} else if err != nil && !errors.Is(err, ErrPeriodNotDrawn) {
-			// 调度器暂无错误事件契约；错误保留在下一次 tick 重试，不静默修改状态。
-			continue
-		}
-		s.lastPeriod[gameID] = period.PeriodNo
+		s.retryScheduledDraw(ctx, gameID, period.PrevNo, s.service.now())
 	}
+}
+
+func (s *Scheduler) queueScheduledDraw(gameID int, periodNo string, now time.Time) {
+	if s.pending[gameID] == nil {
+		s.pending[gameID] = make(map[string]pendingDraw)
+	}
+	if _, exists := s.pending[gameID][periodNo]; !exists {
+		s.pending[gameID][periodNo] = pendingDraw{nextRetry: now}
+	}
+}
+
+func (s *Scheduler) retryScheduledDraw(ctx context.Context, gameID int, latest string, now time.Time) {
+	var selected string
+	var due time.Time
+	for periodNo, item := range s.pending[gameID] {
+		if !item.firstFailure.IsZero() && now.Sub(item.firstFailure) >= drawRetryHorizon {
+			log.Printf("draw_retry_expired game_id=%d period_no=%s", gameID, periodNo)
+			delete(s.pending[gameID], periodNo)
+			continue
+		}
+		if item.nextRetry.After(now) {
+			continue
+		}
+		if selected == "" || item.nextRetry.Before(due) || (item.nextRetry.Equal(due) && periodNo < selected) {
+			selected, due = periodNo, item.nextRetry
+		}
+	}
+	if selected != "" {
+		isLatest := selected == latest
+		s.checkScheduledDraw(ctx, gameID, selected, now, isLatest, isLatest)
+	}
+}
+
+func (s *Scheduler) checkScheduledDraw(ctx context.Context, gameID int, periodNo string, now time.Time, latest, broadcast bool) {
+	result, err := s.service.Result(ctx, gameID, periodNo)
+	item := s.pending[gameID][periodNo]
+	if err == nil {
+		delete(s.pending[gameID], periodNo)
+		if item.alerted {
+			log.Printf("draw_recovered game_id=%d period_no=%s source=%s", gameID, periodNo, result.Source)
+		}
+		if broadcast && s.broadcaster != nil {
+			s.broadcaster.Broadcast(gameID, "period_drawn", result)
+		}
+		return
+	}
+	if ctx.Err() != nil {
+		return
+	}
+	s.queueScheduledDraw(gameID, periodNo, now)
+	delay := drawHistoryRetry
+	if latest {
+		delay = drawLatestRetry
+	}
+	item.nextRetry = now.Add(delay)
+	var notReady *OfficialNotReadyError
+	if !errors.Is(err, ErrPeriodNotDrawn) && !(errors.As(err, &notReady) && notReady.Latest == "rate-limited") {
+		if item.firstFailure.IsZero() {
+			item.firstFailure = now
+		} else if !item.alerted && now.Sub(item.firstFailure) >= drawAlertGrace {
+			log.Printf("draw_missing game_id=%d period_no=%s", gameID, periodNo)
+			item.alerted = true
+		}
+	}
+	s.pending[gameID][periodNo] = item
 }
