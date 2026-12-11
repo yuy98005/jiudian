@@ -113,6 +113,12 @@
 
 复跑：`python3 tools/verify_admin_klsf_monitor_rows.py --other-tab`。证据：`capture-evidence/local-verification/riz-1327-klsf-native-other-tab-20261211T204913991965Z/result.json`，浏览器实载脚本哈希与运行基线 `7e38380` 一致。首次脚本按精确可访问名称定位超时，改用页签路由定位后复跑通过；未修改应用或替换响应。本轮未覆盖从「其他」切到赛车再返回的场景。
 
+### 即时注单：快乐彩与赛车切换隔离
+
+在隔离 group1 的同一个浏览器会话，分别从 2202、2203「其他」切到 2001，再返回原游戏打开即时注单。2001 两次都只显示「冠亚和、两面盘、1-5、6-10」，首屏 `Link=guanyh`、赛车玩法 `2001,2002,2003`、21 行，没有快乐彩的「其他」或「第八球」页签。回到原游戏后默认选中「正码」，「其他」重新可见；首屏和手动刷新均使用 `Link=zhengm`、快乐彩正码玩法并渲染 26 行。所有监控 GET 的 Referer 匹配当前游戏，无页面异常或业务写请求。
+
+复跑：`python3 tools/verify_admin_klsf_monitor_rows.py --cross-family`。证据：`capture-evidence/local-verification/riz-1327-klsf-native-cross-family-20261211T205056940854Z/result.json`。浏览器实载脚本哈希与运行基线 `52c7b23` 一致；结论仅限本地验证的游戏与切换路径。
+
 ## 四族操盘日志：入口、筛选调用与空态
 
 group1 管理端用 2001 / 2102 / 2202 / 2300 同条件点击：切游戏 → 盈亏统计 → 操盘记录 → 打开日期选择器点 `2026-12-10` → 从期号下拉选首项 → 分类切到「一级代理赔率变化」。16/16 个预期 GET 返回 HTTP 200、`Status=1`，均无显式 GameId，Referer 中的游戏 ID 正确；分类结果的四张表均显示「暂无数据」。玩法下拉项数（含不限）分别为 39 / 22 / 71 / 9，未逐项验词或点击玩法过滤。

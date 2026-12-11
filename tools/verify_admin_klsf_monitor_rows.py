@@ -137,6 +137,12 @@ def native_check(page, resources, out, evidence, mode):
 
     check_rows(label, initial)
     evidence.update(rendered_rows=rows.count(), active_tab=label, rendered_matches_response=True)
+    other_tab = tabs.locator('a.item[href$="?link=other"]')
+    if mode == 'cross-family':
+        expect(other_tab).to_have_count(1 if klsf else 0)
+        expect(tabs.locator('a.item[href$="?link=eighth"]')).to_have_count(1 if klsf else 0)
+        evidence['tab_labels'] = tabs.locator('a.item').evaluate_all(
+            '(tabs) => tabs.map(tab => tab.firstChild.textContent.trim())')
     if klsf:
         expect(rows.locator('td.t')).to_have_text([str(i) for i in range(1, 21)] + [
             '\u603b\u6570\u5927', '\u603b\u6570\u5c0f', '\u603b\u6570\u5355',
@@ -190,7 +196,7 @@ def native_check(page, resources, out, evidence, mode):
             other_label = '\u5176\u4ed6'
             expected = Counter((market * 100, market) for market in OTHER_MARKETS)
             for control, endpoint in (
-                (tabs.locator('a.item[href$="?link=other"]'), ENDPOINT),
+                (other_tab, ENDPOINT),
                 (panel.locator('.fn-refresh'), '/Monitor/GetPageRefresh'),
             ):
                 observed = receive(control, endpoint, 'other', OTHER_MARKETS, len(expected))
@@ -219,6 +225,8 @@ def main():
                          help='verify two-sided tab and return')
     options.add_argument('--other-tab', dest='mode', action='store_const', const='other-tab',
                          help='verify other tab and refresh')
+    options.add_argument('--cross-family', dest='mode', action='store_const', const='cross-family',
+                         help='switch from KLSF other to racing and back in the same session')
     for ball in BALL_TABS:
         options.add_argument(f'--{ball}', dest='mode', action='store_const', const=ball,
                              help=f'verify {ball} tab and refresh')
@@ -231,7 +239,10 @@ def main():
     source = 'isolated group1; native requests' if native else 'isolated group1; request-only control'
     result = {'checkout': git('rev-parse', 'HEAD'), 'source': source,
               'games': []}
-    games = (*GAMES, 2001) if mode == 'retest' else GAMES
+    steps = [(game, mode) for game in ((*GAMES, 2001) if mode == 'retest' else GAMES)]
+    if mode == 'cross-family':
+        steps = [step for game in GAMES for step in (
+            (game, 'other-tab'), (2001, mode), (game, mode))]
     with slot_lease(1), sync_playwright() as p:
         out.mkdir()
         with p.chromium.launch(headless=True, args=['--no-sandbox']) as browser:
@@ -249,18 +260,23 @@ def main():
             try:
                 result['authentication'] = login(page, ORIGIN, allow_fallback=False)['authentication_status']
                 assert result['authentication'] == 'dologin-reached-shell'
-                for game in games:
+                for index, (game, check_mode) in enumerate(steps, start=1):
                     evidence = {'game': game}
                     result['games'].append(evidence)
+                    step_out = out
+                    if mode == 'cross-family':
+                        step_out = out / f'{index}-{game}'
+                        step_out.mkdir()
+                        evidence['step'] = step_out.name
                     if native:
-                        native_check(page, resources, out, evidence, mode)
+                        native_check(page, resources, step_out, evidence, check_mode)
                     else:
                         check(page, resources, out, evidence)
             except Exception as exc:
                 result['error'] = type(exc).__name__
             result.update(blocked_writes=resources.blocked, page_errors=dict(resources.page_errors))
     verdict = 'passed' if native else 'reproduced'
-    result['passed'] = (len(result['games']) == len(games)
+    result['passed'] = (len(result['games']) == len(steps)
                         and all(row.get(verdict) for row in result['games'])
                         and not result['blocked_writes'] and not result['page_errors'])
     (out / 'result.json').write_text(json.dumps(result, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
