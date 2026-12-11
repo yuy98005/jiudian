@@ -7,11 +7,19 @@
     <div class="bd mt5">
         <div class="subnav">
             {{each Data.SumMoneyData as item i}}
+            {{if Param.Link == "zhengm" && !item.link}}
+            <span class="item">
+                {{item.name}}
+                <br>
+                <span class="summoney">{{item.sum | format_mathround}}</span>
+            </span>
+            {{else}}
             <a class="item {{if !Param.link && i == 0 || Param.link == item.module}}on{{/if}}" href="{{item.link}}">
                 {{item.name}}
                 <br>
                 <span class="summoney">{{item.sum | format_mathround}}</span>
             </a>
+            {{/if}}
             {{/each}}
             <div class="item fn-download">注单列表</div>
         </div>
