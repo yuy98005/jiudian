@@ -27,17 +27,55 @@ func NewHandler(service *Service, auth TokenParser, bridgeSecret ...string) *Han
 	return &Handler{service: service, auth: auth, bridgeSecret: secret}
 }
 
+func (h *Handler) accountExists(c *gin.Context, memberID int64) bool {
+	var acc accountMoneyRow
+	err := h.service.db.WithContext(c.Request.Context()).
+		Select("member_id").Where("member_id = ?", memberID).First(&acc).Error
+	return err == nil && acc.MemberID == memberID
+}
+
+func (h *Handler) accountIDByName(c *gin.Context, name string) (int64, bool) {
+	var acc accountMoneyRow
+	err := h.service.db.WithContext(c.Request.Context()).
+		Select("member_id").Where("account = ? OR custom_account = ?", name, name).First(&acc).Error
+	if err != nil || acc.MemberID == 0 {
+		return 0, false
+	}
+	return acc.MemberID, true
+}
+
 func (h *Handler) memberID(c *gin.Context) (int64, bool) {
 	header := c.GetHeader("Authorization")
 	if strings.HasPrefix(header, "Bearer ") {
 		return h.auth.ParseToken(strings.TrimPrefix(header, "Bearer "))
 	}
 	// 前端零改造桥接：Python 仿真登录成功后签发 HMAC cookie，Go 校验签名而不是裸 member_id。
+	// cookie 的 id 是 sim/真实站口径，可能与本地库 member_id 不同；与报表/监控一样按账号名兜底。
 	if cookie, err := c.Cookie("daxin_go_session"); err == nil {
+		if parser, ok := h.auth.(interface {
+			ParseBridgeSessionValue(string, string) (int64, string, bool)
+		}); ok {
+			memberID, name, valid := parser.ParseBridgeSessionValue(cookie, h.bridgeSecret)
+			if !valid || memberID <= 0 {
+				return 0, false
+			}
+			if h.accountExists(c, memberID) {
+				return memberID, true
+			}
+			if name != "" {
+				if mapped, found := h.accountIDByName(c, name); found {
+					return mapped, true
+				}
+			}
+			return 0, false
+		}
 		if parser, ok := h.auth.(interface {
 			ParseBridgeSessionCookie(string, string) (int64, bool)
 		}); ok {
-			return parser.ParseBridgeSessionCookie(cookie, h.bridgeSecret)
+			memberID, valid := parser.ParseBridgeSessionCookie(cookie, h.bridgeSecret)
+			if valid && memberID > 0 && h.accountExists(c, memberID) {
+				return memberID, true
+			}
 		}
 	}
 	return 0, false

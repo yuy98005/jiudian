@@ -61,12 +61,22 @@ PAGE_PATHS = set(PAGE_ROUTES) | {'/App/TestSpeed', '/Member/Login', '/App/Index'
 
 
 def bridge_session_cookie(member_id):
-    """签发给 Go 后端的短期 HMAC 会话桥；签名密钥只在服务端 env，不进前端 JS。"""
+    """签发给 Go 后端的短期 HMAC 会话桥：id.账号名.expiry.sig。
+
+    sim 账号 id 与 Go 本地库 member_id 可能不同；账号名让 Go 资金写路径
+    与报表/监控一样能按名字兜底映射。签名密钥只在服务端 env，不进前端 JS。
+    """
     secret = os.environ.get('DAXIN_SESSION_BRIDGE_SECRET', '')
     if not secret or not member_id:
         return ''
+    name = ''
+    try:
+        row = sim._agent_account_find(int(member_id)) if sim else None
+        name = (row or {}).get('Account') or ''
+    except Exception:
+        name = ''
     expiry = int(time.time()) + 12 * 3600
-    payload = '%s.%s' % (member_id, expiry)
+    payload = '%s.%s.%s' % (member_id, urllib.parse.quote(str(name)), expiry)
     sig = hmac.new(secret.encode(), payload.encode(), hashlib.sha256).hexdigest()
     return '%s.%s' % (payload, sig)
 
