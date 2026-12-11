@@ -10,6 +10,7 @@ FRONTEND = Path(__file__).resolve().parent
 ARCHIVE = FRONTEND.parent / 'daxin-admin/capture/grab3'
 WEBROOT = FRONTEND / 'webroot'
 MIRROR_GAME = FRONTEND.parent / 'daxin-static/site/assets/2001c2.gs2566762andapple.com'
+MIRROR_SHELL = MIRROR_GAME.with_name('c2.gs2566762andapple.com')
 SUITES = {
     'settings': ('RIZ-1286', 'templatesgame/Htmls', 'g/Htmls', (
         'Setting/basic.html', 'Setting/odds.html', 'Setting/oddsreduce.html',
@@ -30,6 +31,12 @@ DRAW_ASSETS = (
     'Scripts/App/Plugins/Calendar/jquery.calendar.css',
     'Scripts/App/Plugins/Calendar/jquery.calendar.js',
     'Images/Default/ball-pk10.png',
+)
+PERSONAL_TEMPLATES = (
+    (ARCHIVE, 'templatesshell', '', 'Htmls/password.html'),
+    (ARCHIVE, 'templatesgame', 'g', 'Htmls/SecurityInfo/securityinfo.html'),
+    (MIRROR_SHELL, '', '', 'Htmls/BindOTP/bindOTP.html'),
+    (MIRROR_SHELL, '', '', 'Htmls/SetUserSafePassword/SetUserSafePassword.html'),
 )
 BOM = b'\xef\xbb\xbf'
 
@@ -53,13 +60,23 @@ def compare(filename, archive, local_root, *, kind='template'):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--suite', choices=(*SUITES, 'draw-assets'), default='settings')
+    parser.add_argument('--suite', choices=(*SUITES, 'personal', 'draw-assets'), default='settings')
     parser.add_argument('--output', type=Path, help='Write JSON evidence to this file')
     args = parser.parse_args()
     if args.suite == 'draw-assets':
         rows = [compare(name, MIRROR_GAME, WEBROOT / 'g', kind='asset') for name in DRAW_ASSETS]
         passed = all(row['result'] == 'identical' for row in rows)
         result = {'scope': 'RIZ-1307 archived draw asset parity', 'passed': passed, 'assets': rows}
+    elif args.suite == 'personal':
+        rows = []
+        for archive, captured_dir, local_dir, name in PERSONAL_TEMPLATES:
+            row = compare(name, archive / captured_dir, WEBROOT / local_dir)
+            row['archive_path'] = str((archive / captured_dir / name).relative_to(FRONTEND.parent))
+            row['local_path'] = str((Path(local_dir) / name))
+            rows.append(row)
+        passed = all(row['result'] in ('identical', 'bom_only') for row in rows)
+        result = {'scope': 'RIZ-1286 archived personal and security template parity',
+                  'passed': passed, 'templates': rows}
     else:
         issue, archive, local, templates = SUITES[args.suite]
         rows = [compare(name, ARCHIVE / archive, WEBROOT / local) for name in templates]
