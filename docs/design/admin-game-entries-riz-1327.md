@@ -65,6 +65,12 @@
 
 复跑：`python3 tools/verify_admin_klsf_monitor_rows.py --first-ball`。证据：`capture-evidence/local-verification/riz-1327-klsf-native-first-ball-20261211T203332288773Z/`。运行开始时 HEAD 为 `55c0b45`，浏览器实际加载的脚本 SHA-256 与复验期间提交的 `78bc191` 一致。无页面异常或业务写请求；本轮未点第二球。
 
+### 快乐彩：第二球与手动刷新
+
+核对 `78bc191` 的交付和前端本地基线后，在隔离 group1 对 2202、2203 原生实点「正码 → 第二球 → 刷新」。两款均从 26 行正码切换到 37 行第二球；初始化和刷新请求的 Referer 均匹配当前游戏，`Link=second`，玩法 ID 为 `4021,4022,4023,4026,4027,4028,4029,4024`，响应均为 HTTP 200、`Status=1`。页面保持「第二球」选中，刷新前后号码、玩法和选项名称逐行一致。
+
+复跑：`python3 tools/verify_admin_klsf_monitor_rows.py --second-ball`。证据：`capture-evidence/local-verification/riz-1327-klsf-native-second-ball-20261211T203706940802Z/result.json`。运行基线及浏览器实际加载脚本均对应 `c6d415f`。无页面异常或业务写请求，不代表其他标签或真实站通过。
+
 ## 四族操盘日志：入口、筛选调用与空态
 
 group1 管理端用 2001 / 2102 / 2202 / 2300 同条件点击：切游戏 → 盈亏统计 → 操盘记录 → 打开日期选择器点 `2026-12-10` → 从期号下拉选首项 → 分类切到「一级代理赔率变化」。16/16 个预期 GET 返回 HTTP 200、`Status=1`，均无显式 GameId，Referer 中的游戏 ID 正确；分类结果的四张表均显示「暂无数据」。玩法下拉项数（含不限）分别为 39 / 22 / 71 / 9，未逐项验词或点击玩法过滤。

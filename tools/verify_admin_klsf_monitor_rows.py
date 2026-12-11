@@ -18,8 +18,11 @@ from verify_visual_resources_2001 import PC, ROOT, Resources, git, path
 ENDPOINT = '/Monitor/GetPageInit'
 GAMES = (2202, 2203)
 KLSF_MARKETS = (4201, 4002, 4003, 4006)
-FIRST_BALL_MARKETS = (4011, 4012, 4013, 4016, 4017, 4018, 4019, 4014)
-FIRST_BALL_COUNTS = (20, 2, 2, 2, 2, 4, 3, 2)
+BALL_TABS = {
+    'first-ball': ('first', 4010, '\u7b2c\u4e00\u7403'),
+    'second-ball': ('second', 4020, '\u7b2c\u4e8c\u7403'),
+}
+BALL_COUNTS = (20, 2, 2, 2, 2, 4, 3, 2)
 TWO_SIDED_POSITIONS = (1, 3, 5, 7, 2, 4, 6, 8)
 TWO_SIDED_MARKETS = tuple(4000 + pos * 10 + kind for pos in TWO_SIDED_POSITIONS
                           for kind in (2, 3, 6, 7)) + (4002, 4003, 4006, 4014, 4024, 4034, 4044)
@@ -89,7 +92,8 @@ def native_check(page, resources, out, evidence, mode):
 
     def receive(control, endpoint, expected_link=link, expected_markets=markets,
                 count=expected_count):
-        with page.expect_response(lambda r: path(r.url) == endpoint and r.request.method == 'GET'
+        with page.expect_response(lambda r: urlsplit(r.url).netloc == urlsplit(ORIGIN).netloc
+                                  and path(r.url) == endpoint and r.request.method == 'GET'
                                   and url_game(r.request.headers.get('referer', '')) == str(game)) as pending:
             control.click()
         response = pending.value
@@ -98,7 +102,9 @@ def native_check(page, resources, out, evidence, mode):
         odds = body['Data']['MainData']['OddsData']
         counts = Counter(int(row['MarketTypeId']) for row in odds)
         evidence['requests'].append({
-            'path': endpoint, 'http': response.status, 'status': body['Status'],
+            'path': endpoint, 'method': response.request.method,
+            'referer_game': url_game(response.request.headers.get('referer', '')),
+            'http': response.status, 'status': body['Status'],
             'link': params.get('Link'), 'markets': json.loads(params['MarketTypeIds'][0]),
             'rows': len(odds), 'rows_per_market': dict(counts),
         })
@@ -144,25 +150,28 @@ def native_check(page, resources, out, evidence, mode):
             assert returned == initial
             check_rows(label, returned)
             evidence['return_to_first'] = {'rendered_rows': rows.count(), 'same_rows_as_initial': True}
-        elif mode == 'first-ball':
-            first_label = '\u7b2c\u4e00\u7403'
+        elif mode in BALL_TABS:
+            ball_link, base_market, ball_label = BALL_TABS[mode]
+            ball_markets = tuple(base_market + kind for kind in (1, 2, 3, 6, 7, 8, 9, 4))
             expected = Counter((market * 100 + option, market)
-                               for market, count in zip(FIRST_BALL_MARKETS, FIRST_BALL_COUNTS)
+                               for market, count in zip(ball_markets, BALL_COUNTS)
                                for option in range(1, count + 1))
             labels = [str(i) for i in range(1, 21)] + list(
                 '\u5927 \u5c0f \u5355 \u53cc \u5c3e\u5927 \u5c3e\u5c0f '
                 '\u5408\u5355 \u5408\u53cc \u4e1c \u5357 \u897f \u5317 '
                 '\u4e2d \u53d1 \u767d \u9f99 \u864e'.split())
             for control, endpoint in (
-                (tabs.get_by_role('link', name=first_label), ENDPOINT),
+                (tabs.get_by_role('link', name=ball_label), ENDPOINT),
                 (panel.locator('.fn-refresh'), '/Monitor/GetPageRefresh'),
             ):
-                observed = receive(control, endpoint, 'first', FIRST_BALL_MARKETS, sum(FIRST_BALL_COUNTS))
+                observed = receive(control, endpoint, ball_link, ball_markets, sum(BALL_COUNTS))
                 assert observed == expected
-                check_rows(first_label, observed)
+                check_rows(ball_label, observed)
                 expect(rows.locator('td.t')).to_have_text(labels)
-            evidence['first_ball'] = {'active_tab': first_label, 'rendered_rows': rows.count(),
-                                      'labels': labels, 'refresh_matches_initial': True}
+            evidence[mode.replace('-', '_')] = {
+                'active_tab': ball_label, 'rendered_rows': rows.count(), 'labels': labels,
+                'rendered_matches_response': True, 'refresh_matches_initial': True,
+            }
         else:
             refreshed = receive(panel.locator('.fn-refresh'), '/Monitor/GetPageRefresh')
             assert refreshed == initial
@@ -181,6 +190,8 @@ def main():
                          help='verify two-sided tab and return')
     options.add_argument('--first-ball', dest='mode', action='store_const', const='first-ball',
                          help='verify first-ball tab and refresh')
+    options.add_argument('--second-ball', dest='mode', action='store_const', const='second-ball',
+                         help='verify second-ball tab and refresh')
     parser.set_defaults(mode='render')
     args = parser.parse_args()
     mode = args.mode
