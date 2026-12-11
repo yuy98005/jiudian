@@ -645,7 +645,7 @@
                 success: function (x) {
                     STOP_POLLING = true;
                     var protocol = location.protocol;
-                    var redirectUrl = NAVIGATION_URL !== "" ? protocol + "//" + NAVIGATION_URL : "/" + window.SID + "/Member/Login";
+                    var redirectUrl = NAVIGATION_URL !== "" ? protocol + "//" + NAVIGATION_URL : "/";
                     if (x.Data) {
                         redirectUrl = "/" + window.SID + "/Member/Login?Token=" + x.Data;
                     }
@@ -848,10 +848,13 @@
                 }
             });
 
+            var privileges = Global.Privileges || {};
             var menu_item = {
                 "操盘记录": false,
                 "注单数据": false,
                 "跟投": false,
+                "管理员": !!privileges.OperatorView,
+                "管理员组": !!privileges.OperatorGroupView,
                 "期数管理": false,
                 "包牌实盘": false,
                 "总报表": false,
@@ -905,7 +908,7 @@
 
             //高頻彩 顯示跟投
             if (gameIdHeadNum === "20" || gameIdHeadNum === "21" || gameIdHeadNum === "22" || gameIdHeadNum === "23" || gameId === "2402") {
-                menu_item["跟投"] = true;
+                menu_item["跟投"] = !!privileges.FollowBetView;
             }
 
             //[六合24 且不是賓果六合彩2402] 或 [對戰26 總控] 或  排列五(2501)、七星彩(2502)總控、公司 顯示期数管理
