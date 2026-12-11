@@ -7,6 +7,7 @@ import os
 import re
 import secrets
 import tempfile
+import time
 import urllib.parse
 from pathlib import Path
 
@@ -48,7 +49,14 @@ def login(page, base, account='dxqa02', password=None):
     prompt = page.locator('.layui-layer:visible .layui-layer-btn0').first
     if prompt.is_visible():
         prompt.click()
-    page.locator('iframe[name=ifr_main]').wait_for(state='attached')
+    # Shell startup can still replace the initial iframe after the navigation bar appears.
+    page.wait_for_function("""() => {
+      const frame = document.querySelector('#ifr_main');
+      const win = frame?.contentWindow;
+      return !!document.querySelector('#lottery_list .item.active[SessionID]')
+        && win?.location.pathname === '/g/App/Index' && !!win.G?.hashFn?.oddslog
+        && !!window.G?.instance?.header;
+    }""", timeout=10000)
 
 
 def response_after(page, path, action, *, method='GET', query=None):
@@ -156,6 +164,7 @@ def run(page, base, state_file, bets_file, result, shot):
 
     # Market-level buttons are distinct from the period-status iframe controls.
     market_close = fr.locator('.fn-status[name="1"]')
+    checks['market_control_readback'] = False
     if market_close.is_visible():
         selection = fr.locator('#closeMarketType').input_value()
         market_ids = {int(x) for x in selection.split(',') if x.strip()}
@@ -173,7 +182,10 @@ def run(page, base, state_file, bets_file, result, shot):
         r = response_after(page, MARKET_WRITE, fr.locator('.fn-status[name="0"]').click, method='POST')
         reopened = market_readback(market_ids)
         result['market_control'].update(open_status=r.json()['Status'], reopened_paused=sum(reopened.values()))
-        checks['market_control_readback'] = bool(market_after) and all(market_after.values()) and not any(reopened.values())
+        checks['market_control_readback'] = (
+            bool(market_before) and market_before.keys() == market_after.keys() == reopened.keys()
+            and not any(market_before.values()) and all(market_after.values()) and not any(reopened.values())
+            and result['market_control']['close_status'] == r.json()['Status'] == 1)
 
     # The seeded ledger uses the current period seen by the control page; no member bet is placed.
     period = fr.locator('#PeriodId').inner_text().strip()
@@ -221,10 +233,18 @@ def verify_level2(page, base, state_file, result, shot):
     login(page, base, 'zzkk688888')
     fr = page.frame(name='ifr_main')
 
-    page.locator('#nav a[name=oddslog]').click()
     log = result['odds']['log']
+    try:
+        response_after(page, '/SystemLog/GetDataPeriods', page.locator('#nav a[name=oddslog]').click)
+    except Exception:
+        result['oddslog_navigation'] = {
+            'frame_path': urllib.parse.urlsplit(fr.url).path,
+            'frame_hash': urllib.parse.urlsplit(fr.url).fragment,
+            'modules': fr.locator('[name=module]').evaluate_all('els => els.map(el => el.id)'),
+            'menu_target': page.evaluate('window.__daxinNavModule || null'),
+        }
+        raise
     periods = fr.locator('#oddslog select#PeriodId')
-    expect(periods.locator('option[value="0"]')).to_be_attached()
     periods.select_option('0')
     fr.locator('#SearchForm input[type=submit]').click()
     log_row = fr.locator('#LogContainer tbody tr').filter(has_text=str(log['PeriodNo'])).filter(
@@ -325,6 +345,15 @@ def main():
             result['screenshots'].append(path.name)
 
         try:
+            import sim
+
+            # A natural period close also sets IsPaused; freeze only this copy in an open period.
+            current = sim.period_info(ts=time.time(), game_id=2001)
+            fixture = json.loads(state_file.read_bytes())
+            frozen = current['period_start'] + 5
+            fixture.setdefault('time_freeze_by_game', {})['2001'] = frozen
+            state_file.write_text(json.dumps(fixture))
+            result['fixture_frozen_open_period'] = current['period_no']
             base = harness.base_url('agent')
             result['base'] = base
             with sync_playwright() as p:
