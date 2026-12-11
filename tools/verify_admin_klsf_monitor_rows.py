@@ -18,6 +18,9 @@ from verify_visual_resources_2001 import PC, ROOT, Resources, git, path
 ENDPOINT = '/Monitor/GetPageInit'
 GAMES = (2202, 2203)
 KLSF_MARKETS = (4201, 4002, 4003, 4006)
+TWO_SIDED_POSITIONS = (1, 3, 5, 7, 2, 4, 6, 8)
+TWO_SIDED_MARKETS = tuple(4000 + pos * 10 + kind for pos in TWO_SIDED_POSITIONS
+                          for kind in (2, 3, 6, 7)) + (4002, 4003, 4006, 4014, 4024, 4034, 4044)
 
 
 def check(page, resources, out, evidence):
@@ -71,7 +74,7 @@ def check(page, resources, out, evidence):
     evidence['reproduced'] = evidence['ui']['odds_rows'] == 0
 
 
-def native_check(page, resources, out, evidence):
+def native_check(page, resources, out, evidence, two_sided=False):
     game = evidence['game']
     klsf = game in GAMES
     family = 3 if klsf else 1
@@ -82,7 +85,8 @@ def native_check(page, resources, out, evidence):
     expected_count = 26 if klsf else 21
     evidence['requests'] = []
 
-    def receive(control, endpoint):
+    def receive(control, endpoint, expected_link=link, expected_markets=markets,
+                count=expected_count):
         with page.expect_response(lambda r: path(r.url) == endpoint and r.request.method == 'GET'
                                   and url_game(r.request.headers.get('referer', '')) == str(game)) as pending:
             control.click()
@@ -97,8 +101,9 @@ def native_check(page, resources, out, evidence):
             'rows': len(odds), 'rows_per_market': dict(counts),
         })
         assert response.status == 200 and body['Status'] == 1
-        assert params['Link'] == [link] and tuple(map(int, json.loads(params['MarketTypeIds'][0]))) == markets
-        assert len(odds) == expected_count and set(counts) == set(markets)
+        assert params['Link'] == [expected_link]
+        assert tuple(map(int, json.loads(params['MarketTypeIds'][0]))) == expected_markets
+        assert len(odds) == count and set(counts) == set(expected_markets)
         return Counter((int(row['BetNo']), int(row['MarketTypeId'])) for row in odds)
 
     initial = receive(page.locator('#nav a[name="monitor"]').first, ENDPOINT)
@@ -106,45 +111,67 @@ def native_check(page, resources, out, evidence):
     rows = panel.locator('tr[name="betno"]')
     tabs = panel.locator('.subnav')
     label = '\u6b63\u7801' if klsf else '\u51a0\u4e9a\u548c'
-    expect(tabs.locator('a.item.on')).to_contain_text(label)
-    expect(rows).to_have_count(expected_count)
-    on_page = Counter(map(tuple, rows.evaluate_all(
-        '(rows) => rows.map(row => [Number(row.id), Number(row.getAttribute("marketType"))])')))
-    assert on_page == initial
+    def check_rows(active, expected):
+        expect(tabs.locator('a.item.on')).to_contain_text(active)
+        expect(rows).to_have_count(sum(expected.values()))
+        on_page = Counter(map(tuple, rows.evaluate_all(
+            '(rows) => rows.map(row => [Number(row.id), Number(row.getAttribute("marketType"))])')))
+        assert on_page == expected
+
+    check_rows(label, initial)
     evidence.update(rendered_rows=rows.count(), active_tab=label, rendered_matches_response=True)
     if klsf:
         expect(rows.locator('td.t')).to_have_text([str(i) for i in range(1, 21)] + [
             '\u603b\u6570\u5927', '\u603b\u6570\u5c0f', '\u603b\u6570\u5355',
             '\u603b\u6570\u53cc', '\u603b\u6570\u5c3e\u5927', '\u603b\u6570\u5c3e\u5c0f'])
-        refreshed = receive(panel.locator('.fn-refresh'), '/Monitor/GetPageRefresh')
-        assert refreshed == initial
-        expect(rows).to_have_count(expected_count)
-        expect(tabs.locator('a.item.on')).to_contain_text(label)
-        evidence['refresh_matches_initial'] = True
         evidence['two_sided_visible'] = tabs.locator('a.item[href*="liangm"]').is_visible()
+        if two_sided:
+            two_label = '\u4e24\u9762\u76d8'
+            selected = receive(tabs.locator('a.item[href*="liangm"]'), ENDPOINT,
+                               'liangm', TWO_SIDED_MARKETS, 78)
+            check_rows(two_label, selected)
+            groups = rows.evaluate_all('''rows => [...new Set(rows.map(row => row.parentElement))]
+                .map(body => [body.previousElementSibling.rows[0].textContent.trim(),
+                              body.querySelectorAll('tr[name="betno"]').length])''')
+            assert groups == [[f'\u7b2c{n}\u7403', 8] for n in '\u4e00\u4e09\u4e94\u4e03\u4e8c\u56db\u516d\u516b'] + [
+                ['\u603b\u6570', 14]]
+            evidence['two_sided'] = {'rendered_rows': rows.count(), 'groups': groups,
+                                     'rendered_matches_response': True}
+            tabs.screenshot(path=str(out / f'two-sided-tabs-{game}.png'), mask=[tabs.locator('.summoney')])
+            returned = receive(tabs.get_by_role('link', name=label), ENDPOINT)
+            assert returned == initial
+            check_rows(label, returned)
+            evidence['return_to_first'] = {'rendered_rows': rows.count(), 'same_rows_as_initial': True}
+        else:
+            refreshed = receive(panel.locator('.fn-refresh'), '/Monitor/GetPageRefresh')
+            assert refreshed == initial
+            check_rows(label, refreshed)
+            evidence['refresh_matches_initial'] = True
     tabs.screenshot(path=str(out / f'tabs-{game}.png'), mask=[tabs.locator('.summoney')])
     evidence['passed'] = True
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--native', action='store_true', help='acceptance without altering requests')
+    options = parser.add_mutually_exclusive_group()
+    options.add_argument('--native', action='store_true', help='acceptance without altering requests')
+    options.add_argument('--two-sided', action='store_true', help='verify two-sided tab and return')
     args = parser.parse_args()
+    native = args.native or args.two_sided
     stamp = datetime.now(timezone.utc).strftime('%Y%m%dT%H%M%S%fZ')
-    mode = 'retest' if args.native else 'render'
+    mode = 'two-sided' if args.two_sided else ('retest' if native else 'render')
     out = ROOT / 'capture-evidence/local-verification' / f'riz-1327-klsf-native-{mode}-{stamp}'
-    source = 'isolated group1; native requests' if args.native else 'isolated group1; request-only control'
+    source = 'isolated group1; native requests' if native else 'isolated group1; request-only control'
     result = {'checkout': git('rev-parse', 'HEAD'), 'source': source,
               'games': []}
     games = (*GAMES, 2001) if args.native else GAMES
-    checker = native_check if args.native else check
     with slot_lease(1), sync_playwright() as p:
         out.mkdir()
         with p.chromium.launch(headless=True, args=['--no-sandbox']) as browser:
             page = browser.new_page(viewport=PC, service_workers='block')
             page.set_default_timeout(8000)
             resources = Resources(page, ORIGIN, 'daxin-frontend')
-            if args.native:
+            if native:
                 hashes = result['loaded_script_sha256'] = []
 
                 def record_script(response):
@@ -158,11 +185,14 @@ def main():
                 for game in games:
                     evidence = {'game': game}
                     result['games'].append(evidence)
-                    checker(page, resources, out, evidence)
+                    if native:
+                        native_check(page, resources, out, evidence, two_sided=args.two_sided)
+                    else:
+                        check(page, resources, out, evidence)
             except Exception as exc:
                 result['error'] = type(exc).__name__
             result.update(blocked_writes=resources.blocked, page_errors=dict(resources.page_errors))
-    verdict = 'passed' if args.native else 'reproduced'
+    verdict = 'passed' if native else 'reproduced'
     result['passed'] = (len(result['games']) == len(games)
                         and all(row.get(verdict) for row in result['games'])
                         and not result['blocked_writes'] and not result['page_errors'])
