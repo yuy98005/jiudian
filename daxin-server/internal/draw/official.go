@@ -43,6 +43,7 @@ type OfficialDrawSource struct {
 	client      *http.Client
 	mu          sync.Mutex
 	lastAttempt map[int]time.Time
+	latest      map[int]Result
 	minInterval time.Duration
 	now         func() time.Time
 }
@@ -63,6 +64,7 @@ func NewOfficial(baseURL string, local *LocalDrawSource, proxyURLs ...string) *O
 		local:       local,
 		client:      &http.Client{Timeout: 5 * time.Second, Transport: transport},
 		lastAttempt: make(map[int]time.Time),
+		latest:      make(map[int]Result),
 		minInterval: 1500 * time.Millisecond,
 		now:         time.Now,
 	}
@@ -148,14 +150,21 @@ func (s *OfficialDrawSource) FetchResult(ctx context.Context, gameID int, period
 		return nil, err
 	}
 
-	// 最新接口每秒每游戏至多取一次，避免九游戏 scheduler 对第三方造成突发压力。
+	// Preserve the per-game request interval even when an older period consumed the slot.
 	s.mu.Lock()
 	last := s.lastAttempt[gameID]
-	if s.now().Sub(last) < s.minInterval {
+	attempt := s.now()
+	if attempt.Sub(last) < s.minInterval {
+		cached, ok := s.latest[gameID]
 		s.mu.Unlock()
+		if ok && cached.PeriodNo == periodNo {
+			cached.Numbers = append([]int(nil), cached.Numbers...)
+			return &cached, nil
+		}
 		return nil, &OfficialNotReadyError{PeriodNo: periodNo, Latest: "rate-limited"}
 	}
-	s.lastAttempt[gameID] = s.now()
+	s.lastAttempt[gameID] = attempt
+	delete(s.latest, gameID)
 	s.mu.Unlock()
 
 	endpoint, err := url.Parse(s.baseURL + "/kaijiang/" + code + ".json")
@@ -186,12 +195,30 @@ func (s *OfficialDrawSource) FetchResult(ctx context.Context, gameID int, period
 	if err := json.NewDecoder(io.LimitReader(resp.Body, 1<<20)).Decode(&payload); err != nil {
 		return nil, fmt.Errorf("official decode: %w", err)
 	}
+	latest, latestErr := officialLatestResult(gameID, payload)
+	if latestErr == nil {
+		s.mu.Lock()
+		if s.lastAttempt[gameID].Equal(attempt) {
+			cached := *latest
+			cached.Numbers = append([]int(nil), latest.Numbers...)
+			s.latest[gameID] = cached
+		}
+		s.mu.Unlock()
+	}
 	if payload.Issue != periodNo {
 		// 最新期不匹配：尝试历史接口补取旧期（旧期漏拿时可补，不本地生成）。
 		if hist, herr := s.fetchHistoryResult(ctx, gameID, periodNo); herr == nil {
 			return hist, nil
 		}
 		return nil, &OfficialNotReadyError{PeriodNo: periodNo, Latest: payload.Issue}
+	}
+	return latest, latestErr
+}
+
+func officialLatestResult(gameID int, payload officialPayload) (*Result, error) {
+	drawTS, err := PeriodDrawUnix(gameID, payload.Issue)
+	if err != nil {
+		return nil, err
 	}
 	nums, err := parseOfficialNumbers(payload)
 	if err != nil {
@@ -200,10 +227,9 @@ func (s *OfficialDrawSource) FetchResult(ctx context.Context, gameID int, period
 	if err := validateOfficialNumbers(gameID, nums); err != nil {
 		return nil, err
 	}
-	drawTS, _ := PeriodDrawUnix(gameID, periodNo)
 	return &Result{
 		GameID:   gameID,
-		PeriodNo: periodNo,
+		PeriodNo: payload.Issue,
 		Codes:    formatCodes(nums),
 		Numbers:  nums,
 		DrawTime: time.Unix(drawTS, 0),

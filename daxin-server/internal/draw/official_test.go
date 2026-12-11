@@ -136,3 +136,45 @@ func TestOfficialHistoryMissStillNotReady(t *testing.T) {
 		t.Fatalf("err=%T %v, want OfficialNotReadyError", err, err)
 	}
 }
+
+func TestOfficialHistoryMissOnlyCachesValidLatestForExactPeriod(t *testing.T) {
+	for _, tc := range []struct {
+		name  string
+		codes string
+		valid bool
+	}{
+		{"valid", "10,1,2,4,9,3,6,8,7,5", true},
+		{"duplicate ball", "10,1,2,4,9,3,6,8,7,7", false},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			server := testOfficialServer(t, `{"issue":"20261209410","draw_code":"`+tc.codes+`"}`, http.StatusOK)
+			defer server.Close()
+			source := NewOfficial(server.URL, NewLocal())
+			fixed := time.Now()
+			source.now = func() time.Time { return fixed }
+			ctx := context.Background()
+			for _, period := range []string{"20261209409", "20261209408"} {
+				r, err := source.FetchResult(ctx, 2001, period)
+				var notReady *OfficialNotReadyError
+				if r != nil || !errors.As(err, &notReady) {
+					t.Fatalf("unexpected result for %s: %+v %v", period, r, err)
+				}
+			}
+			r, err := source.FetchResult(ctx, 2001, "20261209410")
+			if !tc.valid {
+				if r != nil || err == nil {
+					t.Fatalf("cached invalid result: %+v %v", r, err)
+				}
+				return
+			}
+			if err != nil || r == nil || r.PeriodNo != "20261209410" || r.Numbers[0] != 10 {
+				t.Fatalf("latest lookup inside throttle: %+v %v", r, err)
+			}
+			r.Numbers[0] = 99
+			r, err = source.FetchResult(ctx, 2001, "20261209410")
+			if err != nil || r == nil || r.Numbers[0] != 10 {
+				t.Fatalf("caller altered cached numbers: %+v %v", r, err)
+			}
+		})
+	}
+}

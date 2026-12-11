@@ -114,34 +114,21 @@ func runOfficialDrawDrill(t *testing.T, cold bool) {
 		}
 	}
 	if cold {
-		// The older bet gets the first upstream slot. The newer result is in
-		// the latest response but is not persisted by the older lookup.
-		for i := 1; i <= 2; i++ {
-			settle(0)
-			assertMoney("980", 0)
-			assertBet(0, 0, "0")
-			assertBet(1, 0, "0")
-			if requests.Load() != int32(2*i) {
-				t.Fatalf("round %d upstream requests=%d; expected one latest and one history lookup per round",
-					i, requests.Load())
-			}
-			if r, err := store.FindResult(ctx, 2001, newer); r != nil || err != nil {
-				t.Fatalf("newer period unexpectedly stored: result=%+v err=%v", r, err)
-			}
-			time.Sleep(1600 * time.Millisecond)
+		settle(1)
+		if requests.Load() != 2 {
+			t.Fatalf("upstream requests=%d; expected one latest and one history lookup", requests.Load())
 		}
-		t.Logf("two settlement-only passes left both bets pending even though latest=%s", newer)
+		if r, err := store.FindResult(ctx, 2001, newer); r == nil || err != nil || r.Source != "official" {
+			t.Fatalf("newer draw not persisted by settlement: result=%+v err=%v", r, err)
+		}
+		t.Logf("settled newer=%s with one latest and one history request, without prefetch", newer)
+	} else {
+		materializer := draw.NewService(draw.NewOfficial(server.URL, draw.NewLocal()), store)
+		if r, err := materializer.Result(ctx, 2001, newer); err != nil || r == nil || r.Source != "official" {
+			t.Fatalf("materialize newer: result=%+v err=%v", r, err)
+		}
+		settle(1)
 	}
-	// A separate result lookup, like the scheduler's, can obtain the newer draw.
-	// Keep the real per-game throttle shared with settlement in the cold case.
-	materializer := draws
-	if !cold {
-		materializer = draw.NewService(draw.NewOfficial(server.URL, draw.NewLocal()), store)
-	}
-	if r, err := materializer.Result(ctx, 2001, newer); err != nil || r == nil || r.Source != "official" {
-		t.Fatalf("materialize newer: result=%+v err=%v", r, err)
-	}
-	settle(1)
 	assertMoney("999.9135", 1)
 	assertBet(0, 0, "0")
 	assertBet(1, 1, "19.827")

@@ -2,9 +2,47 @@ package draw
 
 import (
 	"context"
+	"net/http"
+	"net/http/httptest"
+	"sync/atomic"
 	"testing"
 	"time"
 )
+
+func TestSchedulerUsesLatestFromSharedOfficialThrottleWindow(t *testing.T) {
+	const newer = "20261209002"
+	drawTS, err := PeriodDrawUnix(2001, newer)
+	if err != nil {
+		t.Fatal(err)
+	}
+	now := time.Unix(drawTS, 0)
+	var latestRequests atomic.Int32
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Path != "/kaijiang/ygsc.json" {
+			http.NotFound(w, r)
+			return
+		}
+		latestRequests.Add(1)
+		_, _ = w.Write([]byte(`{"issue":"20261209002","draw_code":"1,2,3,4,5,6,7,8,9,10"}`))
+	}))
+	defer server.Close()
+	local := NewLocal()
+	local.now = func() time.Time { return now }
+	source := NewOfficial(server.URL, local)
+	source.now = local.now
+	store := newMemoryResultStore()
+	service := NewService(source, store)
+	service.now = local.now
+	ctx := context.Background()
+	// A settlement lookup consumes the slot just before the scheduler's tick.
+	if r, err := service.Result(ctx, 2001, "20261209001"); r != nil || err == nil {
+		t.Fatalf("missing draw unexpectedly found: %+v %v", r, err)
+	}
+	NewScheduler(service, nil, time.Second).Tick(ctx)
+	if r, err := store.FindResult(ctx, 2001, newer); r == nil || err != nil || latestRequests.Load() != 1 {
+		t.Fatalf("scheduler result=%+v err=%v latest requests=%d", r, err, latestRequests.Load())
+	}
+}
 
 type capturedEvent struct {
 	gameID    int
