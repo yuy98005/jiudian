@@ -17,8 +17,6 @@ try:
 except Exception:
     sim = None
 import urllib.parse
-import hashlib
-import hmac
 import os as _os
 import time as _time
 import time
@@ -70,23 +68,6 @@ def is_api(path):
         p = '/' + p
     pl = p.lower()
     return any(pl.startswith(x.lower()) for x in API_PREFIXES)
-
-
-def _bridge_session_cookie(member_id):
-    """给 Go 后端签短期 HMAC 会话桥：id.账号名.expiry.sig（Go 按名字兜底解析本地库账号）。"""
-    secret = _os.environ.get('DAXIN_SESSION_BRIDGE_SECRET', '')
-    if not secret or not member_id:
-        return ''
-    name = ''
-    try:
-        row = sim._agent_account_find(int(member_id)) if sim else None
-        name = (row or {}).get('Account') or ''
-    except Exception:
-        name = ''
-    expiry = int(_time.time()) + 12 * 3600
-    payload = '%s.%s.%s' % (member_id, urllib.parse.quote(str(name)), expiry)
-    sig = hmac.new(secret.encode(), payload.encode(), hashlib.sha256).hexdigest()
-    return '%s.%s' % (payload, sig)
 
 
 class Handler(SimpleHTTPRequestHandler):
@@ -305,11 +286,13 @@ class Handler(SimpleHTTPRequestHandler):
         self.send_header('Cache-Control', 'no-store')
         if clear_session:
             self.send_header('Set-Cookie', 'daxin_agent_memberid=; Path=/; Expires=Thu, 01 Jan 1970 00:00:00 GMT; HttpOnly')
+            self.send_header('Set-Cookie', entry_security.CLEAR_BRIDGE_COOKIE)
         elif member_cookie:
-            sid = sim.session_create(member_cookie) if sim else ''
+            sid = sim.session_create(member_cookie, 'agent')
             signed_member = entry_security.issue_member_session(member_cookie, sid)
             self.send_header('Set-Cookie', 'daxin_agent_memberid=%s; Path=/; SameSite=Lax; HttpOnly' % signed_member)
-            bridge = _bridge_session_cookie(member_cookie)
+            row = sim.session_account_row(member_cookie, 'agent', snapshot=sim.state_snapshot())
+            bridge = entry_security.issue_bridge_session(member_cookie, sid, 'agent', row.get('Account') or '') if row else ''
             if bridge:
                 self.send_header('Set-Cookie', 'daxin_go_session=%s; Path=/; SameSite=Lax; HttpOnly' % bridge)
         self.end_headers()
@@ -368,6 +351,10 @@ class Handler(SimpleHTTPRequestHandler):
                 if mid_cookie:
                     sim_query['_local_memberid'] = [str(mid_cookie)]
                 sid_cookie = self.current_session_id()
+                if path.rstrip('/') in ('/Member/Logout', '/g/Member/Logout'):
+                    bridge_sid = entry_security.bridge_session_id(self.headers.get('Cookie', ''), 'agent')
+                    if bridge_sid and bridge_sid != sid_cookie:
+                        sim.session_revoke(bridge_sid)
                 if sid_cookie:
                     sim_query['_local_sessionid'] = [sid_cookie]
                 if self.headers.get('X-Forwarded-For') or self.headers.get('X-Real-IP'):
@@ -375,6 +362,8 @@ class Handler(SimpleHTTPRequestHandler):
                 r = sim.handle(path, sim_query, parsed, raw, game_id=gid, end='agent')
                 if r is not None:
                     member_cookie = None
+                    if isinstance(r, dict):
+                        r.pop('_local_operator', None)
                     if isinstance(r, dict) and '_local_memberid' in r:
                         member_cookie = str(r.pop('_local_memberid') or '')
                     is_logout = path.rstrip('/').lower().endswith('/member/logout')

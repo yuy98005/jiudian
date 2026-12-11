@@ -3,6 +3,7 @@ package main
 import (
 	"context"
 	"net/http"
+	"os"
 	"time"
 
 	"daxin-server/internal/admin"
@@ -54,6 +55,7 @@ func main() {
 	})
 
 	authHandler := auth.NewHandler(st, cfg.JWTSecret, cfg.AuthAllowEmptyPassword)
+	authHandler.SetBridgeStateFile(os.Getenv("DAXIN_BRIDGE_STATE_FILE"))
 	authHandler.RegisterRoutes(r)
 
 	localDraw := draw.NewLocal()

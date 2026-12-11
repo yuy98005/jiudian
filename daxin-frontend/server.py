@@ -4,8 +4,6 @@
 - 页面路由：入口安全码 -> 测速 -> 登录 -> 后台 shell -> 游戏 iframe
 - API mock：优先 mock/data/<路径>.json，没有则返回通用空成功结构
 """
-import hashlib
-import hmac
 import json
 import os
 import posixpath
@@ -14,6 +12,7 @@ import time
 import sys as _sys
 _sys.path.insert(0, '/opt/workspaces/other-project/shared')
 try:
+    import entry_security
     import sim
 except Exception:
     sim = None
@@ -64,17 +63,6 @@ def is_api(path):
     return any(pl.startswith(x.lower()) for x in API_PREFIXES)
 
 
-def _bridge_company_cookie():
-    """管理端登录后给 Go 签"公司/总控"身份（member_id=0）的短期会话桥。"""
-    secret = os.environ.get('DAXIN_SESSION_BRIDGE_SECRET', '')
-    if not secret:
-        return ''
-    expiry = int(time.time()) + 12 * 3600
-    payload = '0.%s' % expiry
-    sig = hmac.new(secret.encode(), payload.encode(), hashlib.sha256).hexdigest()
-    return '%s.%s' % (payload, sig)
-
-
 class Handler(SimpleHTTPRequestHandler):
     # 禁死一切外发：连接/图片/iframe 仅限同源，内联脚本与 eval 放行（前端框架需要）
     CSP = "default-src 'self' 'unsafe-inline' 'unsafe-eval' data: blob:; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://ajax.aspnetcdn.com https://www.hinet.net https://www.baidu.com; connect-src 'self' data: blob:; img-src 'self' data: blob: https://www.baidu.com https://www.hinet.net; frame-src 'self'; child-src 'self'; frame-ancestors 'self'"
@@ -108,16 +96,16 @@ class Handler(SimpleHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(data)
 
-    def send_json(self, obj, bridge=False):
+    def send_json(self, obj, bridge='', clear_bridge=False):
         data = json.dumps(obj, ensure_ascii=False).encode('utf-8')
         self.send_response(200)
         self.send_header('Content-Type', 'application/json; charset=utf-8')
         self.send_header('Content-Length', str(len(data)))
         self.send_header('Cache-Control', 'no-store')
-        if bridge:
-            cookie = _bridge_company_cookie()
-            if cookie:
-                self.send_header('Set-Cookie', 'daxin_go_session=%s; Path=/; SameSite=Lax; HttpOnly' % cookie)
+        if clear_bridge:
+            self.send_header('Set-Cookie', entry_security.CLEAR_BRIDGE_COOKIE)
+        elif bridge:
+            self.send_header('Set-Cookie', 'daxin_go_session=%s; Path=/; SameSite=Lax; HttpOnly' % bridge)
         self.end_headers()
         self.wfile.write(data)
 
@@ -127,6 +115,12 @@ class Handler(SimpleHTTPRequestHandler):
                 import urllib.parse as _up
                 raw = body.decode('utf-8', 'ignore') if isinstance(body, bytes) else (body or '')
                 parsed = _up.parse_qs(raw) if raw else {}
+                if path.rstrip('/') in ('/Member/Logout', '/g/Member/Logout'):
+                    sid = entry_security.bridge_session_id(self.headers.get('Cookie', ''), 'admin')
+                    if sid:
+                        sim.session_revoke(sid)
+                    self.send_json({'Status': 1, 'Data': ''}, clear_bridge=True)
+                    return
                 ref_path = urllib.parse.urlsplit(self.headers.get('Referer', '')).path
                 # The iframe's loader does not put GameId on every API request.
                 gid = self.request_game_id(query) if ref_path in ('/g/App/Index', '/g/App/Status') else None
@@ -134,7 +128,11 @@ class Handler(SimpleHTTPRequestHandler):
                 if r is not None:
                     # 管理端登录成功 → 签发公司/总控身份的 Go 会话桥（id=0）
                     login_ok = path.rstrip('/').endswith('/Member/DoLogin') and isinstance(r, dict) and r.get('Status') == 1
-                    self.send_json(r, bridge=login_ok)
+                    bridge = ''
+                    is_operator = r.pop('_local_operator', False) if isinstance(r, dict) else False
+                    if login_ok and is_operator and os.environ.get('DAXIN_SESSION_BRIDGE_SECRET'):
+                        bridge = entry_security.issue_bridge_session(0, sim.session_create(0, 'admin'), 'admin')
+                    self.send_json(r, bridge=bridge)
                     return
             except Exception:
                 pass

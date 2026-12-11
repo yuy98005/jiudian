@@ -56,19 +56,27 @@ func (h *Handler) viewer(c *gin.Context) (Account, bool, bool) {
 		}
 	}
 	if cookie, err := c.Cookie("daxin_go_session"); err == nil {
+		var id int64
+		var name string
+		var valid bool
 		if parser, ok := h.auth.(interface {
+			ParseBridgeFor(string, string, ...string) (int64, string, bool)
+		}); ok {
+			id, name, valid = parser.ParseBridgeFor(cookie, h.bridgeSecret, "admin", "agent")
+		} else if parser, ok := h.auth.(interface {
 			ParseBridgeSessionValue(string, string) (int64, string, bool)
 		}); ok {
-			if id, name, ok := parser.ParseBridgeSessionValue(cookie, h.bridgeSecret); ok {
-				if id == 0 {
-					return Account{Level: 0}, true, true
-				}
-				if acc, err := h.svc.Account(c.Request.Context(), id); err == nil {
-					return acc, false, true
-				} else if name != "" {
-					if byName, err2 := h.svc.AccountByName(c.Request.Context(), name); err2 == nil {
-						return byName, false, true
-					}
+			id, name, valid = parser.ParseBridgeSessionValue(cookie, h.bridgeSecret)
+		}
+		if valid {
+			if id == 0 {
+				return Account{Level: 0}, true, true
+			}
+			if acc, err := h.svc.Account(c.Request.Context(), id); err == nil {
+				return acc, false, true
+			} else if name != "" {
+				if byName, err2 := h.svc.AccountByName(c.Request.Context(), name); err2 == nil {
+					return byName, false, true
 				}
 			}
 		}

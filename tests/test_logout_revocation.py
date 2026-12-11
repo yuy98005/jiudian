@@ -7,6 +7,8 @@ sys.path.insert(0, os.path.join(ROOT, 'tests'))
 sys.path.insert(0, os.path.join(ROOT, 'shared'))
 import daxin_test_isolation  # noqa: F401
 import entry_security, sim
+from secrets import token_hex
+from unittest.mock import patch
 
 
 def free_port():
@@ -22,10 +24,12 @@ class NoRedirect(urllib.request.HTTPRedirectHandler):
 class LogoutRevocationTest(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
+        cls.bridge_secret = (os.environ['DAXIN_SESSION_BRIDGE_SECRET']
+                             if os.environ.get('DAXIN_TEST_BRIDGE_GO_PORT') else token_hex())
         cls.port = free_port()
         cls.proc = subprocess.Popen(['python3', os.path.join(ROOT, 'daxin-member', 'server.py')],
                                     stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
-                                    env=dict(os.environ, PORT=str(cls.port)))
+                                    env=dict(os.environ, PORT=str(cls.port), DAXIN_SESSION_BRIDGE_SECRET=cls.bridge_secret))
         cls.base = 'http://127.0.0.1:%d' % cls.port
         for _ in range(50):
             try:
@@ -61,7 +65,12 @@ class LogoutRevocationTest(unittest.TestCase):
             return '', '', 0
         cookies = {c.name: c.value for c in cj}
         raw = cookies.get('daxin_agent_memberid', '')
-        mid, sid = entry_security.parse_member_session(raw)
+        with patch.dict(os.environ, DAXIN_SESSION_BRIDGE_SECRET=self.bridge_secret):
+            mid, sid = entry_security.parse_member_session(raw)
+        bridge = cookies.get('daxin_go_session', '')
+        self.assertTrue(bridge.split('.')[3:5] == ['member', sid], 'bridge must bind the same session')
+        self.assertEqual(sim.state_snapshot()['member_sessions'][sid]['Issuer'], 'member')
+        self.bridge = bridge
         return raw, sid, mid
 
     def probe_index(self, cookie):
@@ -85,11 +94,46 @@ class LogoutRevocationTest(unittest.TestCase):
                                      data=b'', headers={'Cookie': 'daxin_agent_memberid=' + raw})
         r = op.open(req, timeout=3)
         self.assertIn('daxin_agent_memberid=;', r.headers.get('Set-Cookie', ''), '登出应清 cookie')
+        self.assertTrue(any(h.startswith('daxin_go_session=;') for h in r.headers.get_all('Set-Cookie')))
         # 旧 cookie 立即失效
         self.assertEqual(self.probe_index(raw), 302)
         self.assertFalse(sim.session_active(sid, mid))
         row = sim._agent_account_find(mid)
         self.assertFalse(bool(row.get('IsOnline')), '登出后 IsOnline 应回 false')
+
+    def test_logout_with_only_bridge_cookie_revokes_session(self):
+        _, sid, mid = self.login()
+        req = urllib.request.Request(self.base + '/Member/Logout',
+                                     data=b'', headers={'Cookie': 'daxin_go_session=' + self.bridge})
+        with urllib.request.urlopen(req, timeout=3) as response:
+            self.assertEqual(json.load(response)['Status'], 1)
+        self.assertFalse(sim.session_active(sid, mid))
+
+    def test_isolated_go_history_after_logout(self):
+        go = os.environ.get('DAXIN_TEST_BRIDGE_GO_PORT')
+        if not go:
+            self.skipTest('requires isolated Go sharing the test snapshot')
+
+        def history(cookie):
+            req = urllib.request.Request('http://127.0.0.1:%d/api/bet/history' % int(go),
+                                         headers={'Cookie': 'daxin_go_session=' + cookie})
+            try:
+                with urllib.request.urlopen(req, timeout=3) as response:
+                    return response.status
+            except urllib.error.HTTPError as err:
+                return err.code
+
+        raw, _, _ = self.login()
+        old = self.bridge
+        self.assertEqual(history(old), 200)
+        req = urllib.request.Request(self.base + '/Member/Logout', data=b'',
+                                     headers={'Cookie': 'daxin_agent_memberid=' + raw})
+        with urllib.request.urlopen(req, timeout=3) as response:
+            self.assertEqual(json.load(response)['Status'], 1)
+        self.assertEqual(history(old), 401)
+        self.login()
+        self.assertEqual(history(self.bridge), 200)
+        self.assertEqual(history(old), 401)
 
     def test_relogin_revokes_previous_session(self):
         raw1, sid1, mid = self.login()

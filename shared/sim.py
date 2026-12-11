@@ -6927,7 +6927,7 @@ def _session_store_rows(st):
     return rows if isinstance(rows, dict) else {}
 
 
-def session_create(member_id):
+def session_create(member_id, issuer=''):
     """登录成功建立服务端会话。单会话语义：同账号旧会话以“重复登录”撤销
     （真实证据：重复登录时前一条登录日志以该原因闭合）。"""
     import secrets as _sec
@@ -6935,16 +6935,16 @@ def session_create(member_id):
         mid = int(member_id or 0)
     except Exception:
         mid = 0
-    if not mid:
+    if mid < 0 or (mid == 0 and issuer != 'admin'):
         return ''
     st = _state()
     rows = dict(_session_store_rows(st))
     for k, v in rows.items():
-        if int(v.get('MemberId') or 0) == mid and not v.get('Revoked'):
+        if mid and int(v.get('MemberId') or 0) == mid and not v.get('Revoked'):
             v['Revoked'] = True
             v['RevokeReason'] = u'重复登录'
     sid = _sec.token_hex(16)
-    rows[sid] = {'MemberId': mid, 'Created': _audit_now(), 'Revoked': False, 'RevokeReason': '',
+    rows[sid] = {'MemberId': mid, 'Issuer': issuer, 'Created': _audit_now(), 'Revoked': False, 'RevokeReason': '',
                  'UrlSids': {'0': _sec.token_hex(12)}, 'H5Token': _sec.token_hex(112).upper()}
     st['member_sessions'] = rows
     _save_json(STATE_FILE, st)
@@ -7932,7 +7932,7 @@ def api_agent_do_login(query, body):
                 row['LastLoginTime'] = _audit_now()
                 row['IsOnline'] = True
         _operator_save_rows(rows)
-        return {'Status': 1, 'Data': None, '_local_memberid': mid}
+        return {'Status': 1, 'Data': None, '_local_memberid': mid, '_local_operator': True}
 
     row = _agent_account_by_login(account)
     if not row:

@@ -81,6 +81,11 @@ func (h *Handler) session(c *gin.Context) (int64, string, bool) {
 	}
 	if cookie, err := c.Cookie("daxin_go_session"); err == nil {
 		if parser, ok := h.auth.(interface {
+			ParseBridgeFor(string, string, ...string) (int64, string, bool)
+		}); ok {
+			return parser.ParseBridgeFor(cookie, h.bridgeSecret, "admin", "agent")
+		}
+		if parser, ok := h.auth.(interface {
 			ParseBridgeSessionValue(string, string) (int64, string, bool)
 		}); ok {
 			return parser.ParseBridgeSessionValue(cookie, h.bridgeSecret)

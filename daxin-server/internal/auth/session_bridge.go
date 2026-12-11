@@ -4,11 +4,74 @@ import (
 	"crypto/hmac"
 	"crypto/sha256"
 	"encoding/hex"
+	"encoding/json"
 	"net/url"
+	"os"
 	"strconv"
 	"strings"
 	"time"
 )
+
+func parseActiveBridgeSession(value, secret, stateFile string, now time.Time) (int64, string, string, bool) {
+	parts := strings.Split(value, ".")
+	if len(parts) != 6 || secret == "" || stateFile == "" {
+		return 0, "", "", false
+	}
+	mid, err := strconv.ParseInt(parts[0], 10, 64)
+	if err != nil || mid < 0 {
+		return 0, "", "", false
+	}
+	name, err := url.QueryUnescape(parts[1])
+	if err != nil {
+		return 0, "", "", false
+	}
+	expiry, err := strconv.ParseInt(parts[2], 10, 64)
+	if err != nil || now.Unix() >= expiry {
+		return 0, "", "", false
+	}
+	issuer, sid := parts[3], parts[4]
+	switch issuer {
+	case "admin":
+		if mid != 0 || name != "" {
+			return 0, "", "", false
+		}
+	case "agent", "member":
+		if mid == 0 {
+			return 0, "", "", false
+		}
+	default:
+		return 0, "", "", false
+	}
+	if _, err := hex.DecodeString(sid); err != nil || len(sid) != 32 {
+		return 0, "", "", false
+	}
+	mac := hmac.New(sha256.New, []byte(secret))
+	mac.Write([]byte(strings.Join(parts[:5], ".")))
+	sig, err := hex.DecodeString(parts[5])
+	if err != nil || !hmac.Equal(sig, mac.Sum(nil)) {
+		return 0, "", "", false
+	}
+	// Re-read the atomically replaced sim snapshot; do not cache a prior active session.
+	data, err := os.ReadFile(stateFile)
+	if err != nil {
+		return 0, "", "", false
+	}
+	var state struct {
+		Sessions map[string]struct {
+			MemberID *int64
+			Issuer   string
+			Revoked  *bool
+		} `json:"member_sessions"`
+	}
+	if err := json.Unmarshal(data, &state); err != nil {
+		return 0, "", "", false
+	}
+	row := state.Sessions[sid]
+	if row.MemberID == nil || *row.MemberID != mid || row.Issuer != issuer || row.Revoked == nil || *row.Revoked {
+		return 0, "", "", false
+	}
+	return mid, name, issuer, true
+}
 
 // ParseBridgeSessionCookie 校验 Python 仿真登录后签发的短期会话桥接 cookie（只要 id）。
 func ParseBridgeSessionCookie(value string, secret string, now time.Time) (int64, bool) {

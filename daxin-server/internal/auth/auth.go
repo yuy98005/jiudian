@@ -37,12 +37,17 @@ type Account struct {
 func (Account) TableName() string { return "accounts" }
 
 type Handler struct {
-	st         *store.Store
-	key        []byte
-	allowEmpty bool
-	accessTTL  time.Duration
-	refreshTTL time.Duration
-	now        func() time.Time
+	bridgeStateFile string
+	st              *store.Store
+	key             []byte
+	allowEmpty      bool
+	accessTTL       time.Duration
+	refreshTTL      time.Duration
+	now             func() time.Time
+}
+
+func (h *Handler) SetBridgeStateFile(path string) {
+	h.bridgeStateFile = path
 }
 
 func NewHandler(st *store.Store, jwtSecret string, allowEmptyPassword ...bool) *Handler {
@@ -92,12 +97,26 @@ func (h *Handler) parseTypedToken(token string, wantType string) (int64, bool) {
 
 // ParseBridgeSessionCookie 供 bet Handler 通过接口调用。
 func (h *Handler) ParseBridgeSessionCookie(value string, secret string) (int64, bool) {
-	return ParseBridgeSessionCookie(value, secret, h.now())
+	id, _, ok := h.ParseBridgeSessionValue(value, secret)
+	return id, ok
 }
 
 // ParseBridgeSessionValue 供报表/注单 Handler 调用：返回 (member_id, 账号名, ok)。
 func (h *Handler) ParseBridgeSessionValue(value string, secret string) (int64, string, bool) {
-	return ParseBridgeSession(value, secret, h.now())
+	id, name, _, ok := parseActiveBridgeSession(value, secret, h.bridgeStateFile, h.now())
+	return id, name, ok
+}
+
+func (h *Handler) ParseBridgeFor(value, secret string, issuers ...string) (int64, string, bool) {
+	id, name, issuer, ok := parseActiveBridgeSession(value, secret, h.bridgeStateFile, h.now())
+	if ok {
+		for _, allowed := range issuers {
+			if issuer == allowed {
+				return id, name, true
+			}
+		}
+	}
+	return 0, "", false
 }
 
 // ParseToken 校验标准 JWT access token（供 bet 等内部模块复用）。

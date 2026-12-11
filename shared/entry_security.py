@@ -9,6 +9,7 @@ import hmac
 import os
 import secrets
 import time
+from urllib.parse import quote
 
 _TOKENS = {}
 _SPEED_TOKENS = {}
@@ -106,6 +107,42 @@ def parse_member_session(value, now=None):
 
 def validate_member_session(value, now=None):
     return parse_member_session(value, now=now)[0]
+
+
+BRIDGE_COOKIE = 'daxin_go_session'
+CLEAR_BRIDGE_COOKIE = BRIDGE_COOKIE + '=; Path=/; Max-Age=0; SameSite=Lax; HttpOnly'
+
+
+def issue_bridge_session(member_id, session_id, issuer, account=''):
+    secret = os.environ.get('DAXIN_SESSION_BRIDGE_SECRET')
+    if not secret or not session_id:
+        return ''
+    name = quote(str(account), safe='').replace('.', '%2E')
+    payload = '%s.%s.%s.%s.%s' % (int(member_id), name, int(time.time()) + 12 * 3600, issuer, session_id)
+    sig = hmac.new(secret.encode(), payload.encode(), hashlib.sha256).hexdigest()
+    return payload + '.' + sig
+
+
+def bridge_session_id(cookie_header, expected_issuer):
+    secret = os.environ.get('DAXIN_SESSION_BRIDGE_SECRET')
+    if not secret:
+        return ''
+    for part in cookie_header.split(';'):
+        key, _, value = part.strip().partition('=')
+        if key != BRIDGE_COOKIE:
+            continue
+        try:
+            mid, name, expiry, issuer, sid, sig = value.split('.')
+            if issuer != expected_issuer or int(expiry) <= int(time.time()):
+                return ''
+            if (expected_issuer == 'admin' and (mid != '0' or name)) or len(bytes.fromhex(sid)) != 16:
+                return ''
+            payload = value.rsplit('.', 1)[0]
+            good = hmac.new(secret.encode(), payload.encode(), hashlib.sha256).hexdigest()
+            return sid if hmac.compare_digest(sig, good) else ''
+        except (ValueError, TypeError):
+            return ''
+    return ''
 
 
 def _split_hosts(val):

@@ -52,10 +52,23 @@ func (h *Handler) memberID(c *gin.Context) (int64, bool) {
 	// 前端零改造桥接：Python 仿真登录成功后签发 HMAC cookie，Go 校验签名而不是裸 member_id。
 	// cookie 的 id 是 sim/真实站口径，可能与本地库 member_id 不同；与报表/监控一样按账号名兜底。
 	if cookie, err := c.Cookie("daxin_go_session"); err == nil {
+		var memberID int64
+		var name string
+		var valid bool
 		if parser, ok := h.auth.(interface {
+			ParseBridgeFor(string, string, ...string) (int64, string, bool)
+		}); ok {
+			memberID, name, valid = parser.ParseBridgeFor(cookie, h.bridgeSecret, "member")
+		} else if parser, ok := h.auth.(interface {
 			ParseBridgeSessionValue(string, string) (int64, string, bool)
 		}); ok {
-			memberID, name, valid := parser.ParseBridgeSessionValue(cookie, h.bridgeSecret)
+			memberID, name, valid = parser.ParseBridgeSessionValue(cookie, h.bridgeSecret)
+		} else if parser, ok := h.auth.(interface {
+			ParseBridgeSessionCookie(string, string) (int64, bool)
+		}); ok {
+			memberID, valid = parser.ParseBridgeSessionCookie(cookie, h.bridgeSecret)
+		}
+		if valid {
 			if !valid || memberID <= 0 {
 				return 0, false
 			}
@@ -68,14 +81,6 @@ func (h *Handler) memberID(c *gin.Context) (int64, bool) {
 				}
 			}
 			return 0, false
-		}
-		if parser, ok := h.auth.(interface {
-			ParseBridgeSessionCookie(string, string) (int64, bool)
-		}); ok {
-			memberID, valid := parser.ParseBridgeSessionCookie(cookie, h.bridgeSecret)
-			if valid && memberID > 0 && h.accountExists(c, memberID) {
-				return memberID, true
-			}
 		}
 	}
 	return 0, false

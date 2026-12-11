@@ -18,8 +18,6 @@ except Exception:
 import urllib.parse
 import threading
 import time
-import hmac
-import hashlib
 import secrets
 from http.server import ThreadingHTTPServer, SimpleHTTPRequestHandler
 
@@ -59,26 +57,6 @@ API_PREFIXES = (
 PAGE_PATHS = set(PAGE_ROUTES) | {'/App/TestSpeed', '/Member/Login', '/App/Index', '/g/App/Index', '/g/App/Status', '/H5/Member/Login', '/H5/Member/GetAgreement', '/H5/App/Index'}
 
 
-
-def bridge_session_cookie(member_id):
-    """签发给 Go 后端的短期 HMAC 会话桥：id.账号名.expiry.sig。
-
-    sim 账号 id 与 Go 本地库 member_id 可能不同；账号名让 Go 资金写路径
-    与报表/监控一样能按名字兜底映射。签名密钥只在服务端 env，不进前端 JS。
-    """
-    secret = os.environ.get('DAXIN_SESSION_BRIDGE_SECRET', '')
-    if not secret or not member_id:
-        return ''
-    name = ''
-    try:
-        row = sim._agent_account_find(int(member_id)) if sim else None
-        name = (row or {}).get('Account') or ''
-    except Exception:
-        name = ''
-    expiry = int(time.time()) + 12 * 3600
-    payload = '%s.%s.%s' % (member_id, urllib.parse.quote(str(name)), expiry)
-    sig = hmac.new(secret.encode(), payload.encode(), hashlib.sha256).hexdigest()
-    return '%s.%s' % (payload, sig)
 
 GENERIC_OK = {'Status': 1, 'Data': {
     'Details': [], 'Data': [], 'MemberList': [], 'OddsData': [], 'Datas': [],
@@ -354,11 +332,13 @@ class Handler(SimpleHTTPRequestHandler):
         self.send_header('Cache-Control', 'no-store')
         if clear_session:
             self.send_header('Set-Cookie', 'daxin_agent_memberid=; Path=/; Expires=Thu, 01 Jan 1970 00:00:00 GMT; HttpOnly')
+            self.send_header('Set-Cookie', entry_security.CLEAR_BRIDGE_COOKIE)
         elif member_cookie:
-            sid = sim.session_create(member_cookie) if sim else ''
+            sid = sim.session_create(member_cookie, 'member')
             signed_member = entry_security.issue_member_session(member_cookie, sid)
             self.send_header('Set-Cookie', 'daxin_agent_memberid=%s; Path=/; SameSite=Lax; HttpOnly' % signed_member)
-            bridge = bridge_session_cookie(member_cookie)
+            row = sim.session_account_row(member_cookie, 'member', snapshot=sim.state_snapshot())
+            bridge = entry_security.issue_bridge_session(member_cookie, sid, 'member', row.get('Account') or '') if row else ''
             if bridge:
                 self.send_header('Set-Cookie', 'daxin_go_session=%s; Path=/; SameSite=Lax; HttpOnly' % bridge)
         self.end_headers()
@@ -410,6 +390,10 @@ class Handler(SimpleHTTPRequestHandler):
                 if mid_cookie:
                     sim_query['_local_memberid'] = [str(mid_cookie)]
                 sid_cookie = self.current_session_id()
+                if p0 in ('/Member/Logout', '/g/Member/Logout', '/H5/Member/Logout'):
+                    bridge_sid = entry_security.bridge_session_id(self.headers.get('Cookie', ''), 'member')
+                    if bridge_sid and bridge_sid != sid_cookie:
+                        sim.session_revoke(bridge_sid)
                 if sid_cookie:
                     sim_query['_local_sessionid'] = [sid_cookie]
                 sim_query['_client_ip'] = [self.client_address[0]]
@@ -418,6 +402,8 @@ class Handler(SimpleHTTPRequestHandler):
                 r = sim.handle(path, sim_query, parsed, raw, game_id=self.request_game_id(query), end='member')
                 if r is not None:
                     member_cookie = None
+                    if isinstance(r, dict):
+                        r.pop('_local_operator', None)
                     if isinstance(r, dict) and '_local_memberid' in r:
                         member_cookie = str(r.pop('_local_memberid') or '')
                     is_logout = path.rstrip('/').lower().endswith('/member/logout')

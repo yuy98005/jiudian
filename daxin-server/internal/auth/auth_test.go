@@ -8,6 +8,8 @@ import (
 	"encoding/json"
 	"net/http"
 	"net/http/httptest"
+	"os"
+	"path/filepath"
 	"testing"
 	"time"
 
@@ -119,4 +121,49 @@ func TestBridgeSessionCookieValidation(t *testing.T) {
 	if _, ok := ParseBridgeSessionCookie(expired, secret, now); ok {
 		t.Fatal("expired bridge cookie accepted")
 	}
+}
+
+func TestActiveBridgeSessionRequiresLiveIssuerBoundState(t *testing.T) {
+	h := NewHandler(nil, "test-jwt")
+	h.now = func() time.Time { return time.Unix(1800000000, 0) }
+	state := filepath.Join(t.TempDir(), "state.json")
+	h.SetBridgeStateFile(state)
+	const secret = "test-bridge"
+	const sid = "0123456789abcdef0123456789abcdef"
+	const otherSID = "abcdef0123456789abcdef0123456789"
+	sign := func(payload string) string {
+		mac := hmac.New(sha256.New, []byte(secret))
+		mac.Write([]byte(payload))
+		return payload + "." + hex.EncodeToString(mac.Sum(nil))
+	}
+	active := sign("123.test%2Eaccount.1800003600.member." + sid)
+	write := func(body string) {
+		t.Helper()
+		if err := os.WriteFile(state, []byte(body), 0600); err != nil {
+			t.Fatal(err)
+		}
+	}
+	check := func(value, issuer string, want bool) {
+		t.Helper()
+		id, name, ok := h.ParseBridgeFor(value, secret, issuer)
+		if ok != want || (want && (id != 123 || name != "test.account")) {
+			t.Fatal("unexpected bridge validation result")
+		}
+	}
+	check(active, "member", false)
+	write(`{"member_sessions":{"` + sid + `":{"MemberId":123,"Issuer":"member","Revoked":false}}}`)
+	check(active, "member", true)
+	check(active, "agent", false)
+	check(sign("123.test%2Eaccount.1800003600.agent."+sid), "agent", false)
+	check(sign("123.test%2Eaccount.1800000000.member."+sid), "member", false)
+	check(sign("123.1800003600"), "member", false)
+	write(`{"member_sessions":{"` + sid + `":{"MemberId":123,"Issuer":"member","Revoked":true},"` +
+		otherSID + `":{"MemberId":456,"Issuer":"agent","Revoked":false}}}`)
+	check(active, "member", false)
+	other := sign("456.other.1800003600.agent." + otherSID)
+	if id, _, ok := h.ParseBridgeFor(other, secret, "admin", "agent"); !ok || id != 456 {
+		t.Fatal("revoking one session affected an unrelated account")
+	}
+	write(`{"member_sessions":`)
+	check(active, "member", false)
 }
