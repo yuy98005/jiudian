@@ -1,7 +1,10 @@
 #!/usr/bin/env python3
-"""RIZ-1327: test KLSF monitor rendering with an unmodified native odds response."""
+"""RIZ-1327: verify native KLSF rendering or diagnose the old empty table."""
+import argparse
 import json
+from collections import Counter
 from datetime import datetime, timezone
+from hashlib import sha256
 from urllib.parse import parse_qs, parse_qsl, urlencode, urlsplit
 
 from playwright.sync_api import expect, sync_playwright
@@ -14,6 +17,7 @@ from verify_visual_resources_2001 import PC, ROOT, Resources, git, path
 
 ENDPOINT = '/Monitor/GetPageInit'
 GAMES = (2202, 2203)
+KLSF_MARKETS = (4201, 4002, 4003, 4006)
 
 
 def check(page, resources, out, evidence):
@@ -67,29 +71,100 @@ def check(page, resources, out, evidence):
     evidence['reproduced'] = evidence['ui']['odds_rows'] == 0
 
 
+def native_check(page, resources, out, evidence):
+    game = evidence['game']
+    klsf = game in GAMES
+    family = 3 if klsf else 1
+    entry = capture_entry(page, resources, out, game, family)
+    assert not entry.get('error')
+    assert (entry['runtime']['game'], entry['runtime']['type']) == (game, family)
+    link, markets = ('zhengm', KLSF_MARKETS) if klsf else ('guanyh', (2001, 2002, 2003))
+    expected_count = 26 if klsf else 21
+    evidence['requests'] = []
+
+    def receive(control, endpoint):
+        with page.expect_response(lambda r: path(r.url) == endpoint and r.request.method == 'GET'
+                                  and url_game(r.request.headers.get('referer', '')) == str(game)) as pending:
+            control.click()
+        response = pending.value
+        params = parse_qs(urlsplit(response.url).query)
+        body = response.json()
+        odds = body['Data']['MainData']['OddsData']
+        counts = Counter(int(row['MarketTypeId']) for row in odds)
+        evidence['requests'].append({
+            'path': endpoint, 'http': response.status, 'status': body['Status'],
+            'link': params.get('Link'), 'markets': json.loads(params['MarketTypeIds'][0]),
+            'rows': len(odds), 'rows_per_market': dict(counts),
+        })
+        assert response.status == 200 and body['Status'] == 1
+        assert params['Link'] == [link] and tuple(map(int, json.loads(params['MarketTypeIds'][0]))) == markets
+        assert len(odds) == expected_count and set(counts) == set(markets)
+        return Counter((int(row['BetNo']), int(row['MarketTypeId'])) for row in odds)
+
+    initial = receive(page.locator('#nav a[name="monitor"]').first, ENDPOINT)
+    panel = game_frame(page).locator('#monitor')
+    rows = panel.locator('tr[name="betno"]')
+    tabs = panel.locator('.subnav')
+    label = '\u6b63\u7801' if klsf else '\u51a0\u4e9a\u548c'
+    expect(tabs.locator('a.item.on')).to_contain_text(label)
+    expect(rows).to_have_count(expected_count)
+    on_page = Counter(map(tuple, rows.evaluate_all(
+        '(rows) => rows.map(row => [Number(row.id), Number(row.getAttribute("marketType"))])')))
+    assert on_page == initial
+    evidence.update(rendered_rows=rows.count(), active_tab=label, rendered_matches_response=True)
+    if klsf:
+        expect(rows.locator('td.t')).to_have_text([str(i) for i in range(1, 21)] + [
+            '\u603b\u6570\u5927', '\u603b\u6570\u5c0f', '\u603b\u6570\u5355',
+            '\u603b\u6570\u53cc', '\u603b\u6570\u5c3e\u5927', '\u603b\u6570\u5c3e\u5c0f'])
+        refreshed = receive(panel.locator('.fn-refresh'), '/Monitor/GetPageRefresh')
+        assert refreshed == initial
+        expect(rows).to_have_count(expected_count)
+        expect(tabs.locator('a.item.on')).to_contain_text(label)
+        evidence['refresh_matches_initial'] = True
+        evidence['two_sided_visible'] = tabs.locator('a.item[href*="liangm"]').is_visible()
+    tabs.screenshot(path=str(out / f'tabs-{game}.png'), mask=[tabs.locator('.summoney')])
+    evidence['passed'] = True
+
+
 def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--native', action='store_true', help='acceptance without altering requests')
+    args = parser.parse_args()
     stamp = datetime.now(timezone.utc).strftime('%Y%m%dT%H%M%S%fZ')
-    out = ROOT / 'capture-evidence/local-verification' / f'riz-1327-klsf-native-render-{stamp}'
-    result = {'checkout': git('rev-parse', 'HEAD'), 'source': 'isolated group1; request-only control',
+    mode = 'retest' if args.native else 'render'
+    out = ROOT / 'capture-evidence/local-verification' / f'riz-1327-klsf-native-{mode}-{stamp}'
+    source = 'isolated group1; native requests' if args.native else 'isolated group1; request-only control'
+    result = {'checkout': git('rev-parse', 'HEAD'), 'source': source,
               'games': []}
+    games = (*GAMES, 2001) if args.native else GAMES
+    checker = native_check if args.native else check
     with slot_lease(1), sync_playwright() as p:
         out.mkdir()
         with p.chromium.launch(headless=True, args=['--no-sandbox']) as browser:
             page = browser.new_page(viewport=PC, service_workers='block')
             page.set_default_timeout(8000)
             resources = Resources(page, ORIGIN, 'daxin-frontend')
+            if args.native:
+                hashes = result['loaded_script_sha256'] = []
+
+                def record_script(response):
+                    if path(response.url) == '/g/Scripts/Monitor/klsf-first-view.js' and response.ok:
+                        hashes.append(sha256(response.body()).hexdigest())
+
+                page.on('response', record_script)
             try:
                 result['authentication'] = login(page, ORIGIN, allow_fallback=False)['authentication_status']
                 assert result['authentication'] == 'dologin-reached-shell'
-                for game in GAMES:
+                for game in games:
                     evidence = {'game': game}
                     result['games'].append(evidence)
-                    check(page, resources, out, evidence)
+                    checker(page, resources, out, evidence)
             except Exception as exc:
                 result['error'] = type(exc).__name__
             result.update(blocked_writes=resources.blocked, page_errors=dict(resources.page_errors))
-    result['passed'] = (len(result['games']) == len(GAMES)
-                        and all(row.get('reproduced') for row in result['games'])
+    verdict = 'passed' if args.native else 'reproduced'
+    result['passed'] = (len(result['games']) == len(games)
+                        and all(row.get(verdict) for row in result['games'])
                         and not result['blocked_writes'] and not result['page_errors'])
     (out / 'result.json').write_text(json.dumps(result, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
     print(out)
