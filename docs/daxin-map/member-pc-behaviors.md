@@ -8,6 +8,12 @@
 - 开奖结果：`/App/GetDrawResults`
 - 个人资讯：`/App/GetPersonalInfo`
 
+## 游戏切换与刷新（RIZ-1337，仅本地观察）
+
+- 隔离仿真从默认 `2001` 切到同族 `2002`、跨族 `2102`，两组的激活项、iframe 游戏 ID 和 iframe URL 的 `GameId` 都随点击切换；外壳始终是 `/App/Index`，没有 `GameId` 参数。
+- 刷新顶层页面后，两组上述三个游戏标识都回到 `2001`。证据：`capture-evidence/local-verification/member-pc-1337-local-refresh.json`。
+- 已有原站存档只覆盖切换打开，没有随后刷新的成对观测。记录为缺少对照，不判定为缺陷，也不把 H5 的刷新保留规则套到 PC。存档审计：`capture-evidence/local-verification/member-pc-1337-archive-audit.md`。
+
 ## 弹窗/前端行为
 
 - 网络测速：shell 内动态 iframe 弹层，不是整页跳转
