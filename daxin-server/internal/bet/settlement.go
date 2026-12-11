@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"log"
 	"strconv"
+	"sync"
 	"time"
 
 	"daxin-server/internal/draw"
@@ -20,6 +21,8 @@ type SettlementService struct {
 	draw        drawProvider
 	now         func() time.Time
 	broadcaster draw.Broadcaster
+	scanMu      sync.Mutex
+	scanAfterID uint64
 }
 
 func NewSettlementService(db *gorm.DB, drawService drawProvider, broadcaster draw.Broadcaster) *SettlementService {
@@ -37,37 +40,57 @@ type balanceChangedEvent struct {
 // SettleDue 扫描已到开奖时刻的未结算注单。每笔注单独立事务；系统错误立即上抛，
 // 宁可停止worker重试，也不能在资金链路中静默跳过。
 func (s *SettlementService) SettleDue(ctx context.Context) (int, error) {
-	candidates := make([]Bet, 0, 100)
+	const batchSize = 100
+	s.scanMu.Lock()
+	defer s.scanMu.Unlock()
+
+	candidates := make([]Bet, 0, batchSize)
 	if err := s.db.WithContext(ctx).
-		Where("settle_status = 0").
-		Order("id").Limit(100).Find(&candidates).Error; err != nil {
+		Where("settle_status = 0 AND id > ?", s.scanAfterID).
+		Order("id").Limit(batchSize).Find(&candidates).Error; err != nil {
 		return 0, err
 	}
 	settled := 0
 	nowUnix := s.now().Unix()
+	type periodKey struct {
+		gameID   int
+		periodNo string
+	}
+	results := make(map[periodKey]*draw.Result)
 	for _, candidate := range candidates {
 		drawTS, err := draw.PeriodDrawUnix(candidate.GameID, candidate.PeriodNo)
 		if err != nil {
 			return settled, fmt.Errorf("bet %d invalid period %s: %w", candidate.ID, candidate.PeriodNo, err)
 		}
 		if drawTS > nowUnix {
+			s.scanAfterID = candidate.ID
 			continue
 		}
-		result, err := s.draw.Result(ctx, candidate.GameID, candidate.PeriodNo)
-		if err != nil {
-			// 官方未出号 / 待结算：跳过该笔，不阻塞后续期与后续注单。
-			// 资金链路的系统错误仍立即上抛，宁可停 worker 重试也不静默跳过。
-			var notReady *draw.OfficialNotReadyError
-			if errors.As(err, &notReady) || errors.Is(err, draw.ErrPeriodNotDrawn) {
-				log.Printf("settle skip bet %d period %s (draw not ready): %v", candidate.ID, candidate.PeriodNo, err)
-				continue
+		key := periodKey{candidate.GameID, candidate.PeriodNo}
+		result, checked := results[key]
+		if !checked {
+			result, err = s.draw.Result(ctx, candidate.GameID, candidate.PeriodNo)
+			if err != nil {
+				var notReady *draw.OfficialNotReadyError
+				if !errors.As(err, &notReady) && !errors.Is(err, draw.ErrPeriodNotDrawn) {
+					return settled, fmt.Errorf("bet %d draw result: %w", candidate.ID, err)
+				}
+				log.Printf("settle skip bet %d game %d period %s (draw not ready): %v", candidate.ID, candidate.GameID, candidate.PeriodNo, err)
+				result = nil
+			} else if result == nil {
+				return settled, fmt.Errorf("bet %d draw result is empty", candidate.ID)
 			}
-			return settled, fmt.Errorf("bet %d draw result: %w", candidate.ID, err)
+			results[key] = result
+		}
+		if result == nil {
+			s.scanAfterID = candidate.ID
+			continue
 		}
 		event, err := s.settleOne(ctx, candidate.ID, result)
 		if err != nil {
 			return settled, err
 		}
+		s.scanAfterID = candidate.ID
 		if event != nil {
 			settled++
 			if s.broadcaster != nil {
@@ -79,6 +102,10 @@ func (s *SettlementService) SettleDue(ctx context.Context) (int, error) {
 				})
 			}
 		}
+	}
+	// Rotate back to older pending bets after reaching the end of the queue.
+	if len(candidates) < batchSize {
+		s.scanAfterID = 0
 	}
 	return settled, nil
 }

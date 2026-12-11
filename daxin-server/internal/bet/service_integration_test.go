@@ -490,6 +490,7 @@ type notReadyDrawProvider struct {
 	period   *draw.Period
 	result   *draw.Result
 	notReady map[string]bool
+	calls    map[string]int
 }
 
 func (f *notReadyDrawProvider) CurrentPeriod(ctx context.Context, gameID int) (*draw.Period, error) {
@@ -497,6 +498,9 @@ func (f *notReadyDrawProvider) CurrentPeriod(ctx context.Context, gameID int) (*
 }
 
 func (f *notReadyDrawProvider) Result(ctx context.Context, gameID int, periodNo string) (*draw.Result, error) {
+	if f.calls != nil {
+		f.calls[periodNo]++
+	}
 	if f.notReady[periodNo] {
 		return nil, &draw.OfficialNotReadyError{PeriodNo: periodNo, Latest: "test-latest"}
 	}
@@ -511,7 +515,7 @@ func TestSettleSkipsNotReadyPeriodWithoutBlockingOthers(t *testing.T) {
 	tx := db.Begin()
 	defer tx.Rollback()
 	memberID := createBetTestAccount(t, tx, "1000")
-	// 两笔注单：第一笔期号官方未出号，第二笔正常。
+	// A whole page waits for a missing result; the next bet must still settle.
 	periodStuck := "20200101001"
 	periodOK := "20200101002"
 	numbers := []int{6, 1, 2, 3, 4, 5, 7, 8, 9, 10}
@@ -520,10 +524,14 @@ func TestSettleSkipsNotReadyPeriodWithoutBlockingOthers(t *testing.T) {
 		period:   &draw.Period{GameID: 2001, PeriodNo: periodOK},
 		result:   &draw.Result{GameID: 2001, PeriodNo: periodOK, Numbers: numbers, DrawTime: time.Unix(drawTS, 0)},
 		notReady: map[string]bool{periodStuck: true},
+		calls:    map[string]int{},
 	}
 	svc := newTestBetService(t, tx, provider)
-	// 直接插入两笔已扣款注单，避免 Place 的期号校验干扰结算跳过测试。
-	for i, p := range []string{periodStuck, periodOK} {
+	for i := 0; i <= 100; i++ {
+		p := periodStuck
+		if i == 100 {
+			p = periodOK
+		}
 		bet := Bet{
 			MemberID: memberID, SerialNo: int64(9000 + i), GameID: 2001, PeriodNo: p,
 			BetNo: 201201, MarketTypeID: 2012, BetNoName: "冠军 大",
@@ -537,19 +545,32 @@ func TestSettleSkipsNotReadyPeriodWithoutBlockingOthers(t *testing.T) {
 	}
 	settlement := NewSettlementService(tx, provider, nil)
 	settlement.now = svc.now
-	settled, err := settlement.SettleDue(context.Background())
-	if err != nil {
-		t.Fatalf("settle should not fail on not-ready period: %v", err)
+	settle := func(want int) {
+		t.Helper()
+		got, err := settlement.SettleDue(context.Background())
+		if err != nil || got != want {
+			t.Fatalf("settled=%d err=%v, want %d", got, err, want)
+		}
 	}
-	if settled != 1 {
-		t.Fatalf("settled=%d, want 1 (only ready period)", settled)
+	settle(0)
+	settle(1)
+	if provider.calls[periodStuck] != 1 || provider.calls[periodOK] != 1 {
+		t.Fatalf("one result lookup per period per batch: %v", provider.calls)
 	}
 	// 未出号那笔仍待结算
 	var pending int64
 	if err := tx.Model(&Bet{}).Where("period_no = ? AND settle_status = 0", periodStuck).Count(&pending).Error; err != nil {
 		t.Fatalf("count pending: %v", err)
 	}
-	if pending != 1 {
-		t.Fatalf("stuck period pending=%d, want 1", pending)
+	if pending != 100 {
+		t.Fatalf("stuck period pending=%d, want 100", pending)
+	}
+	delete(provider.notReady, periodStuck)
+	provider.result.PeriodNo = periodStuck
+	settle(100)
+	settle(0)
+	var payouts int64
+	if err := tx.Model(&balanceLog{}).Where("member_id = ? AND change_type = 'payout'", memberID).Count(&payouts).Error; err != nil || payouts != 101 {
+		t.Fatalf("payout count=%d err=%v, want 101", payouts, err)
 	}
 }
