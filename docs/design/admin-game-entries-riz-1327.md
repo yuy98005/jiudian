@@ -41,6 +41,12 @@
 
 复现 3/3，验证的是空赔率与首屏筛选参数的关系，不是修复验收，也不是注单数。证据：`capture-evidence/local-verification/riz-1327-tester1-monitor-siblings-20261211T200613530771934Z/`，基线 `2328917`。复跑：`python3 daxin-frontend/verify_monitor_initial_filter.py --siblings <新证据目录>`。无页面异常或业务写请求；未访问真实站。待前端交付各族首屏玩法与实际标签后，再验证原生点击结果。
 
+### 时时彩：「整合」首屏契约诊断
+
+以 `cf7f927` 为运行基线，在隔离 group1 独立复跑 `52c7b23` 的诊断，对 2102、2103 原生实点即时注单。两款首屏均带 `Link=guanyh` 和赛车玩法，返回 0 行。另从同一 iframe 发送独立只读 `Link=zhengh` 请求，均返回 92 行，玩法与号码键逐项匹配本地归档；用候选分组传给当前格式化器，得到 `14+14+14+14+14+22` 行，但输出页签仍为「冠亚和」，现有映射对 92 行均不能命名。首屏需要同时修正请求、分组和文案，不能把候选请求当作页面验收。
+
+复跑：`python3 daxin-frontend/verify_ssc_monitor_first_view_contract.py <新证据目录>`。证据：`capture-evidence/local-verification/riz-1327-tester1-ssc-integrated-contract-20261211T205225455597370Z/result.json`。未改写界面请求、替换响应或重绘页面；无页面异常或业务写请求，未访问真实站。
+
 ### 快乐彩：非空原生响应仍未渲染赔率
 
 独立补验前端 `dafc86c` 的格式化诊断。隔离 group1 实点 2202、2203 的「即时注单」，仅在首屏 `/Monitor/GetPageInit` GET 去掉 `MarketTypeIds`，保留 `Link=guanyh` 和原游戏上下文，不替换响应、不改渲染代码。两次原生响应均为 HTTP 200、`Status=1`，各有 26 条快乐彩赔率（玩法 4002／4003／4006／4201）；真正的明细表仍各渲染 0 行，首标签仍为「冠亚和」，各有 6 个空标签。这证明仅修请求筛选不足，前端还须匹配快乐彩的首屏分组、玩法名称和标签。
