@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""RIZ-1327: diagnose native K3 row-detail reads without seeding any orders."""
+"""RIZ-1327: verify native K3 row-detail reads and their empty state."""
 import argparse
 import hashlib
 import json
@@ -45,13 +45,17 @@ def check_row(page, frame, panel, out, game, betno):
     expect(dialog.locator('.layui-layer-title')).to_have_text('\u6ce8\u5355\u5217\u8868')
     expect(detail.locator('#bd_betdetail table')).to_be_visible()
     rows = detail.locator('tbody tr')
-    empty = detail.get_by_text(EMPTY_LABEL, exact=False).count() > 0
-    rendered_count = rows.count()
+    empty_label = rows.get_by_text(EMPTY_LABEL, exact=False)
     if count:
-        assert rendered_count == count and not empty
+        expect(rows).to_have_count(count)
+        expect(empty_label).to_have_count(0)
     else:
-        assert rendered_count == (1 if empty else 0)
+        expect(rows).to_have_count(1)
+        expect(empty_label).to_be_visible()
+        expect(empty_label).to_have_attribute('colspan', str(detail.locator('thead th').count()))
         dialog.screenshot(path=out / f'empty-detail-{game}-{betno}.png')
+    rendered_count = rows.count()
+    empty = empty_label.is_visible()
     dialog.locator('.layui-layer-close').click()
     expect(detail).not_to_be_visible()
     expect(panel.locator('tr[name="betno"]')).to_have_count(52)
@@ -101,17 +105,18 @@ def main():
                     result['games'].append(check_game(page, resources, args.out, game, markets,
                                                       contract['option_labels_by_betno']))
             except Exception as exc:
-                frame = traceback.extract_tb(exc.__traceback__)[-1]
+                frame = next(f for f in reversed(traceback.extract_tb(exc.__traceback__))
+                             if f.filename == __file__)
                 result['error'] = f'{type(exc).__name__} ({Path(frame.filename).name}:{frame.lineno})'
             result.update(blocked_writes=resources.blocked, page_errors=dict(resources.page_errors))
-    result['passed'] = len(result['games']) == 2 and not result['blocked_writes'] and not result['page_errors']
-    result['empty_message_missing'] = [
-        {'game': game['game'], 'bet_no': detail['bet_no']}
+    result['empty_cases_verified'] = sum(
+        detail['response_rows'] == 0 and detail['empty_message_visible']
         for game in result['games'] for detail in game['details']
-        if detail['response_rows'] == 0 and not detail['empty_message_visible']
-    ]
+    )
+    result['passed'] = (len(result['games']) == 2 and result['empty_cases_verified'] > 0
+                        and not result['blocked_writes'] and not result['page_errors'])
     (args.out / 'result.json').write_text(json.dumps(result, indent=2, ensure_ascii=False) + '\n', encoding='utf-8')
-    print(f"{len(result['games'])}/2 diagnosed: {args.out} (passed={result['passed']})")
+    print(f"{len(result['games'])}/2 verified: {args.out} (passed={result['passed']})")
     return 0 if result['passed'] else 1
 
 

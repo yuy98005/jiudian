@@ -35,9 +35,9 @@
             </tr>
         </thead>
         <tbody class="hover">
-            {{if !Data.BetList}}
+            {{if !Data.BetList || !Data.BetList.length}}
                 <tr>
-                    <td colspan="20" class="tc">暂无数据!</td>
+                    <td colspan="{{11 + arr.length}}" class="tc">暂无数据!</td>
                 </tr>
             {{else}}
                 {{each Data.BetList as item i}}
