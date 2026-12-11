@@ -23,6 +23,8 @@ WRITE_PAT = ('Update','Create','Delete','Save','Add','Set','DoBet','FastOpen','C
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--out', default=str(ROOT / 'capture-evidence/admin-visual-real-h1-20261209'))
+    ap.add_argument('--login-url', default=None,
+                    help='用户提供的带 Token 登录 URL（绕开入口验证码风控；无头登录已验证可行 2026-12-11）')
     args = ap.parse_args()
     out = Path(args.out)
     if out.exists():
@@ -50,39 +52,47 @@ def main():
             pg = ctx0.new_page()
             pg.on('response', lambda r: store.save_response(r, 'entry'))
             store.emit(kind='step', step='open_entry', entry=ENTRY)
-            pg.goto(ENTRY, wait_until='domcontentloaded', timeout=35000)
-            pg.wait_for_timeout(1800)
-            block = rec.detect_entry_block(pg.content())
-            if block:
-                store.emit(kind='risk_block', **block)
-                store.shot(pg, 'entry-ip-locked')
-                raise rec.EntryIpLocked(block['text'])
-            pg.locator('input[name="SafeCode"]').fill(safe)
-            pg.evaluate('() => { const f=document.querySelector("form"); if (f) f.target="_self"; }')
-            pg.wait_for_timeout(1600)
-            with pg.expect_navigation(wait_until='domcontentloaded', timeout=35000):
-                pg.locator('input[type="submit"]').click()
-            # 测速页 window.token/urls 由异步测速 JS 填充；轮询最长 18s，不就绪则保存现场放弃（不自动重来）。
-            data = {'token': None, 'urls': None}
-            for _ in range(18):
-                pg.wait_for_timeout(1000)
-                try:
-                    data = pg.evaluate('() => ({token: window.token, urls: window.urls})') or {'token': None, 'urls': None}
-                except Exception:
-                    data = {'token': None, 'urls': None}
-                if data.get('token') and data.get('urls'):
-                    break
-            if not (data.get('token') and data.get('urls')):
-                store.save_page('testspeed-timeout', pg.content())
-                store.shot(pg, 'testspeed-timeout')
-                raise RuntimeError('testspeed token/urls not ready after 18s; evidence saved, no auto retry')
-            store.save_json('testspeed-data', {k: v for k, v in data.items() if k != 'urls'} | {'url_group_count': len(data.get('urls') or {})})
-            hosts = data['urls'].get('2') or data['urls'].get('1') or data['urls'].get('0')
-            host = hosts[1] if len(hosts) > 1 else hosts[0]
-            login_url = 'https://%s/Member/Login?Token=%s&device=0' % (host, urllib.parse.quote(data['token']))
-            store.emit(kind='step', step='login_url_ready', host=host)
-            pg.close(); ctx0.close()
-            time.sleep(2.5)
+            if args.login_url:
+                # tokened URL 直入：跳过入口页与测速（入口有百度验证码风控，2026-12-11 实测）
+                login_url = args.login_url
+                store.emit(kind='step', step='login_url_provided_directly')
+                pg.close(); ctx0.close()
+                time.sleep(1.0)
+                hosts = None
+            else:
+                pg.goto(ENTRY, wait_until='domcontentloaded', timeout=35000)
+                pg.wait_for_timeout(1800)
+                block = rec.detect_entry_block(pg.content())
+                if block:
+                    store.emit(kind='risk_block', **block)
+                    store.shot(pg, 'entry-ip-locked')
+                    raise rec.EntryIpLocked(block['text'])
+                pg.locator('input[name="SafeCode"]').fill(safe)
+                pg.evaluate('() => { const f=document.querySelector("form"); if (f) f.target="_self"; }')
+                pg.wait_for_timeout(1600)
+                with pg.expect_navigation(wait_until='domcontentloaded', timeout=35000):
+                    pg.locator('input[type="submit"]').click()
+                # 测速页 window.token/urls 由异步测速 JS 填充；轮询最长 18s，不就绪则保存现场放弃（不自动重来）。
+                data = {'token': None, 'urls': None}
+                for _ in range(18):
+                    pg.wait_for_timeout(1000)
+                    try:
+                        data = pg.evaluate('() => ({token: window.token, urls: window.urls})') or {'token': None, 'urls': None}
+                    except Exception:
+                        data = {'token': None, 'urls': None}
+                    if data.get('token') and data.get('urls'):
+                        break
+                if not (data.get('token') and data.get('urls')):
+                    store.save_page('testspeed-timeout', pg.content())
+                    store.shot(pg, 'testspeed-timeout')
+                    raise RuntimeError('testspeed token/urls not ready after 18s; evidence saved, no auto retry')
+                store.save_json('testspeed-data', {k: v for k, v in data.items() if k != 'urls'} | {'url_group_count': len(data.get('urls') or {})})
+                hosts = data['urls'].get('2') or data['urls'].get('1') or data['urls'].get('0')
+                host = hosts[1] if len(hosts) > 1 else hosts[0]
+                login_url = 'https://%s/Member/Login?Token=%s&device=0' % (host, urllib.parse.quote(data['token']))
+                store.emit(kind='step', step='login_url_ready', host=host)
+                pg.close(); ctx0.close()
+                time.sleep(2.5)
 
             # 2) 桌面登录
             ctx = browser.new_context(user_agent=rec.UA_PC, viewport=h1lib.VIEWPORT, ignore_https_errors=True)

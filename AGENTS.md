@@ -125,7 +125,7 @@ settlement（会员派彩/退水、各级分账）、主报表与下钻、监控
 
 1. 管理端真实站**严格只读**；代理/会员授权树可完整操作。**真实下注自主预算（2026-12-11 用户批准）**：每周净成本 ≤ 30 元内自主决定不用逐笔请示（净成本=注额−派彩，自然周重置）；单笔只用最低注额、只在授权树 QA 会员账号；**逐笔记账 `docs/daxin-map/real-bet-ledger.md`**（下注即记，结算补盈亏）；周预算用尽或累计净成本逼近 200 元硬顶→停手请示；不追注、不连扫、非取证目的禁注。当前已用约 4 元
 2. 凭据不落盘/日志/笔记/截图；从 `/opt/ops/secrets/daxin.env` 读
-3. 真实站取证：低频单会话、抓完登出；管理端只能**有头浏览器+拦截器**（headless 被 WAF 403）
+3. 真实站取证：低频单会话、抓完登出。**管理端无头登录已验证可行（2026-12-11）**——真正的卡点是入口页 kkf2258.net 的百度验证码风控（测速 token 出不来），不是登录本身。模式：用户粘贴带 Token 的登录 URL（几秒钟的事）→ `capture_real_admin_h1.py --login-url '<url>'` 无头直入、只读抓取、自动登出。凭据已在 secrets（DAXIN_ADMIN_PASSWORD 验证有效）。验证码是平台风控，**不得自动破解**
 4. 改 sim 后重启对应 server；改 build 源必须重新 build + 跑 `test_build_idempotent`
 5. **回归通过 ≠ 验收完成**；python 95/95 是 sim 测试，Go 冒烟覆盖另算；证据必须落盘 `capture-evidence/`
 6. 测试用 `tools/local_sim_harness.py` 隔离 state（备份/恢复 shared/state.json+bets.json）
@@ -151,6 +151,8 @@ settlement（会员派彩/退水、各级分账）、主报表与下钻、监控
 - **sim 经 nginx 访问是"代理模式"**：带 `X-Forwarded-For` 时登录走严格校验，开发短密码（如 `x`）只在直连 1808x 生效；用浏览器/真实密码不受影响
 - **Playwright `context.request` 不继承 Chromium `--host-resolver-rules`**：会按系统 DNS 走公网。混合路由脚本里浏览器页面可用 resolver；带 Host 语义的非页面请求必须 `urllib` 固定 `127.0.0.1 + Host` 后再把 cookie 注入 context（2026-12-11 踩过）
 - **测试门禁不要用非标准端口域名**：原版 TestSpeedAI 生成入口链接只拼 host 不保留 `:18080`，会跳回 80 端口主共享环境；要用 port 80 的精确 `gate-member/gate-agent/gate-manage.hq888888.cc` server_name 覆盖通配 server（2026-12-11 踩过）
+
+- **管理端入口页风控**：kkf2258.net 入口提交进入码后会触发百度验证码（seccaptcha），测速 token 不出——用用户给的 tokened 登录 URL 绕过入口流程，别在入口页死磕（2026-12-11 踩过）
 
 ## 九、验收证据索引（本地仿真+Go部署，非真实站）
 
