@@ -41,6 +41,12 @@
 
 复现 3/3，验证的是空赔率与首屏筛选参数的关系，不是修复验收，也不是注单数。证据：`capture-evidence/local-verification/riz-1327-tester1-monitor-siblings-20261211T200613530771934Z/`，基线 `2328917`。复跑：`python3 daxin-frontend/verify_monitor_initial_filter.py --siblings <新证据目录>`。无页面异常或业务写请求；未访问真实站。待前端交付各族首屏玩法与实际标签后，再验证原生点击结果。
 
+### 快乐彩：非空原生响应仍未渲染赔率
+
+独立补验前端 `dafc86c` 的格式化诊断。隔离 group1 实点 2202、2203 的「即时注单」，仅在首屏 `/Monitor/GetPageInit` GET 去掉 `MarketTypeIds`，保留 `Link=guanyh` 和原游戏上下文，不替换响应、不改渲染代码。两次原生响应均为 HTTP 200、`Status=1`，各有 26 条快乐彩赔率（玩法 4002／4003／4006／4201）；真正的明细表仍各渲染 0 行，首标签仍为「冠亚和」，各有 6 个空标签。这证明仅修请求筛选不足，前端还须匹配快乐彩的首屏分组、玩法名称和标签。
+
+复跑：`python3 tools/verify_admin_klsf_monitor_rows.py`。证据：`capture-evidence/local-verification/riz-1327-klsf-native-render-20261211T201613585180Z/`，基线 `dafc86c`。无页面异常或业务写请求。此为诊断，不是修复验收。
+
 ## 四族操盘日志：入口、筛选调用与空态
 
 group1 管理端用 2001 / 2102 / 2202 / 2300 同条件点击：切游戏 → 盈亏统计 → 操盘记录 → 打开日期选择器点 `2026-12-10` → 从期号下拉选首项 → 分类切到「一级代理赔率变化」。16/16 个预期 GET 返回 HTTP 200、`Status=1`，均无显式 GameId，Referer 中的游戏 ID 正确；分类结果的四张表均显示「暂无数据」。玩法下拉项数（含不限）分别为 39 / 22 / 71 / 9，未逐项验词或点击玩法过滤。
