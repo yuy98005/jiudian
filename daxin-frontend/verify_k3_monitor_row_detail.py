@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""RIZ-1327: verify native K3 row-detail reads and their empty state."""
+"""RIZ-1327: verify monitor row-detail reads and rendering."""
 import argparse
 import hashlib
 import json
@@ -10,7 +10,8 @@ from urllib.parse import parse_qs, urlsplit
 from playwright.sync_api import expect, sync_playwright
 
 from verify_k3_monitor_first_view_contract import read_contract
-from verify_klsf_monitor_first_view import monitor_response
+from verify_klsf_monitor_first_view import TWO_SIDED_MARKETS, TWO_SIDED_TAB, monitor_response
+from verify_nine_game_monitor_first_views import load_contracts
 from verify_ssc_monitor_first_view_contract import (
     FIRST_LABEL, ORIGIN, PC, ROOT, Resources, capture_entry, game_frame,
     git, login, path, slot_lease, url_game,
@@ -18,6 +19,7 @@ from verify_ssc_monitor_first_view_contract import (
 
 ROWS = (1300104, 1302100)
 GAMES = (2300, 2301)
+CROSS_FAMILY = ((2102, 2), (2202, 3), (2001, 1))
 EMPTY_LABEL = '\u6682\u65e0\u6570\u636e'
 
 
@@ -56,7 +58,7 @@ def install_nonempty_replay(page):
     return served
 
 
-def check_row(page, frame, panel, out, game, betno, replay=False):
+def check_row(page, frame, panel, out, game, betno, replay=False, row_count=52):
     row = panel.locator(f'tr[name="betno"][id="{betno}"]')
     with page.expect_response(lambda r: path(r.url) == '/Monitor/GetBetList'
                               and r.request.method == 'GET') as pending:
@@ -64,6 +66,7 @@ def check_row(page, frame, panel, out, game, betno, replay=False):
     response = pending.value
     params = {key.lower(): values for key, values in parse_qs(urlsplit(response.url).query).items()}
     assert params.get('betno') == [str(betno)]
+    assert params.get('action') == ['monitor.detail']
     assert url_game(response.request.headers.get('referer', '')) == str(game)
     assert params.get('gameid', [str(game)]) == [str(game)]
     payload = response.json()
@@ -103,7 +106,8 @@ def check_row(page, frame, panel, out, game, betno, replay=False):
     empty = empty_label.is_visible()
     dialog.locator('.layui-layer-close').click()
     expect(detail).not_to_be_visible()
-    expect(panel.locator('tr[name="betno"]')).to_have_count(52)
+    expect(panel.locator('tr[name="betno"]')).to_have_count(row_count)
+    expect(row.locator('a.fn-view-detail')).to_be_visible()
     return {'bet_no': betno, 'request_action': params.get('action'),
             'referer_game': game, 'response_games': returned_games, 'http': response.status,
             'status': payload['Status'], 'record_count': data['RecordCount'],
@@ -128,11 +132,39 @@ def check_game(page, resources, out, game, markets, names, replay=False):
     return {'game': game, 'entry': entry['entry'], 'details': checked}
 
 
+def check_family(page, resources, out, game, family, contract):
+    entry = capture_entry(page, resources, out, game, family)
+    assert not entry.get('error') and (entry['runtime']['game'], entry['runtime']['type']) == (game, family)
+    frame = game_frame(page)
+    panel = frame.locator('#monitor')
+    tabs = panel.locator('.subnav')
+    link, tab, markets, count, _, _ = contract
+    odds = monitor_response(page, 'GetPageInit', page.locator('#nav a[name="monitor"]').first,
+                            game, link, tuple(markets))
+    if family == 3:
+        tab, markets, count = TWO_SIDED_TAB, TWO_SIDED_MARKETS, 78
+        odds = monitor_response(page, 'GetPageInit', tabs.get_by_role('link', name=tab),
+                                game, 'liangm', markets)
+    assert len(odds) == count
+    expect(tabs.locator('a.on')).to_contain_text(tab)
+    checked = []
+    for market in (markets[0], markets[-1]):
+        betno = next(item['BetNo'] for item in odds if item['MarketTypeId'] == market)
+        detail = check_row(page, frame, panel, out, game, betno, row_count=count)
+        expect(tabs.locator('a.on')).to_contain_text(tab)
+        detail['market_type_id'] = market
+        checked.append(detail)
+    return {'game': game, 'entry': entry['entry'], 'tab': tab, 'odds_rows': count, 'details': checked}
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('out', type=Path, help='New evidence directory')
-    parser.add_argument('--replay-nonempty', action='store_true',
-                        help='Replay two synthetic rows for the first option, then verify a native empty read')
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument('--replay-nonempty', action='store_true',
+                      help='Replay two synthetic rows for the first K3 option, then verify a native empty read')
+    mode.add_argument('--cross-family', action='store_true',
+                      help='Verify native details for racing, SSC and KLSF instead of K3')
     args = parser.parse_args()
     _, contract = read_contract()
     markets = tuple(int(market) for group in contract['candidate_groups'] for market in group)
@@ -141,6 +173,8 @@ def main():
              else 'native group1 row-detail requests; no fixture injection')
     result = {'checkout': git('rev-parse', 'HEAD'), 'origin': ORIGIN, 'scope': scope,
               'template_sha256': hashlib.sha256((ROOT / template).read_bytes()).hexdigest(), 'games': []}
+    cases = CROSS_FAMILY if args.cross_family else tuple((game, 4) for game in GAMES)
+    contracts = load_contracts() if args.cross_family else {}
     served = []
     with slot_lease(1), sync_playwright() as playwright:
         args.out.mkdir()
@@ -152,10 +186,14 @@ def main():
                 assert login(page, ORIGIN, allow_fallback=False)['authentication_status'] == 'dologin-reached-shell'
                 if args.replay_nonempty:
                     served = install_nonempty_replay(page)
-                for game in GAMES:
+                for game, family in cases:
                     result['step_game'] = game
-                    result['games'].append(check_game(page, resources, args.out, game, markets,
-                                                      contract['option_labels_by_betno'], args.replay_nonempty))
+                    if args.cross_family:
+                        checked = check_family(page, resources, args.out, game, family, contracts[family])
+                    else:
+                        checked = check_game(page, resources, args.out, game, markets,
+                                             contract['option_labels_by_betno'], args.replay_nonempty)
+                    result['games'].append(checked)
             except Exception as exc:
                 frame = next(f for f in reversed(traceback.extract_tb(exc.__traceback__))
                              if f.filename == __file__)
@@ -169,11 +207,11 @@ def main():
         result['replayed_requests'] = served
     expected_replays = [{'game': game, 'bet_no': ROWS[0], 'rows': 2}
                         for game in GAMES] if args.replay_nonempty else []
-    result['passed'] = (len(result['games']) == len(GAMES) and result['empty_cases_verified'] > 0
+    result['passed'] = (len(result['games']) == len(cases) and result['empty_cases_verified'] > 0
                         and served == expected_replays
                         and not result['blocked_writes'] and not result['page_errors'])
     (args.out / 'result.json').write_text(json.dumps(result, indent=2, ensure_ascii=False) + '\n', encoding='utf-8')
-    print(f"{len(result['games'])}/2 verified: {args.out} (passed={result['passed']})")
+    print(f"{len(result['games'])}/{len(cases)} verified: {args.out} (passed={result['passed']})")
     return 0 if result['passed'] else 1
 
 
