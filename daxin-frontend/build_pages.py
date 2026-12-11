@@ -78,6 +78,17 @@ def transform_game_frame(html):
     marker = '<script type="text/javascript">\n    var Global = {'
     if marker in html and 'window.parent.Global = {' not in html:
         html = html.replace(marker, fallback + marker, 1)
+    # Resolve the iframe URL against the same catalog that renders the shell menu.
+    html = html.replace(marker, '''<script type="text/javascript">
+    var requestedGameId = new URLSearchParams(location.search).get("GameId");
+    var currentGame = parent.Global.ENABLE_GAMES.find(function (game) {
+        return String(game.GameId) === requestedGameId;
+    });
+    var Global = {''', 1)
+    html = html.replace('        GameId: 2001,\n        GameType: 1,\n        BalanceGroup: 1,',
+                        '        GameId: currentGame ? currentGame.GameId : 2001,\n'
+                        '        GameType: currentGame ? currentGame.GameType : 1,\n'
+                        '        BalanceGroup: currentGame ? currentGame.BalanceGroup : 1,', 1)
     return html
 
 
@@ -114,7 +125,10 @@ document.addEventListener('click', function (e) {
         apply();
     } else {
         f.onload = apply;
-        f.src = '/g/App/Index?GameId=2001&nav=' + encodeURIComponent(name) + '#!' + name;
+        var game = document.querySelector('#lottery_list a.item.active[gameid]');
+        var gameId = game ? game.getAttribute('gameid') : '2001';
+        f.src = '/g/App/Index?GameId=' + encodeURIComponent(gameId) + '&nav=' +
+            encodeURIComponent(name) + '#!' + name;
     }
     f.classList.remove('hide');
     var main = document.getElementById('main');
@@ -150,12 +164,9 @@ def main():
     build(MIRROR / '04-after-login.html', PAGES / 'index.html')
     build(MIRROR / 'frames/frame-01.html', PAGES / 'game_status.html')
     game_src = GAME_FRAME if GAME_FRAME.exists() else MIRROR / 'frames/frame-02.html'
-    if game_src == GAME_FRAME:
-        html = transform_game_frame(game_src.read_text(encoding='utf-8', errors='replace'))
-        (PAGES / 'game_index.html').write_text(html, encoding='utf-8')
-        print('built game_index.html from grab3 frame2')
-    else:
-        build(game_src, PAGES / 'game_index.html')
+    html = transform_game_frame(game_src.read_text(encoding='utf-8', errors='replace'))
+    (PAGES / 'game_index.html').write_text(html, encoding='utf-8')
+    print('built game_index.html from', game_src.name)
 
 if __name__ == '__main__':
     main()

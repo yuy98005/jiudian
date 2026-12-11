@@ -37,10 +37,14 @@
     }
 </script>
 <script type="text/javascript">
+    var requestedGameId = new URLSearchParams(location.search).get("GameId");
+    var currentGame = parent.Global.ENABLE_GAMES.find(function (game) {
+        return String(game.GameId) === requestedGameId;
+    });
     var Global = {
-        GameId: 2001,
-        GameType: 1,
-        BalanceGroup: 1,
+        GameId: currentGame ? currentGame.GameId : 2001,
+        GameType: currentGame ? currentGame.GameType : 1,
+        BalanceGroup: currentGame ? currentGame.BalanceGroup : 1,
         Level: 1,
         Privileges: parent.Global.Privileges,
 

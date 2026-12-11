@@ -641,7 +641,10 @@ document.addEventListener('click', function (e) {
         apply();
     } else {
         f.onload = apply;
-        f.src = '/g/App/Index?GameId=2001&nav=' + encodeURIComponent(name) + '#!' + name;
+        var game = document.querySelector('#lottery_list a.item.active[gameid]');
+        var gameId = game ? game.getAttribute('gameid') : '2001';
+        f.src = '/g/App/Index?GameId=' + encodeURIComponent(gameId) + '&nav=' +
+            encodeURIComponent(name) + '#!' + name;
     }
     f.classList.remove('hide');
     var main = document.getElementById('main');

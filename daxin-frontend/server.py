@@ -127,7 +127,10 @@ class Handler(SimpleHTTPRequestHandler):
                 import urllib.parse as _up
                 raw = body.decode('utf-8', 'ignore') if isinstance(body, bytes) else (body or '')
                 parsed = _up.parse_qs(raw) if raw else {}
-                r = sim.handle(path, query, parsed, raw, end='admin')
+                ref_path = urllib.parse.urlsplit(self.headers.get('Referer', '')).path
+                # The iframe's loader does not put GameId on every API request.
+                gid = self.request_game_id(query) if ref_path in ('/g/App/Index', '/g/App/Status') else None
+                r = sim.handle(path, query, parsed, raw, game_id=gid, end='admin')
                 if r is not None:
                     # 管理端登录成功 → 签发公司/总控身份的 Go 会话桥（id=0）
                     login_ok = path.rstrip('/').endswith('/Member/DoLogin') and isinstance(r, dict) and r.get('Status') == 1
