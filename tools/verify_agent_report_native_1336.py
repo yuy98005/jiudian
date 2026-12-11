@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""RIZ-1336: capture the native 2001 baseline or verify the archived hierarchy."""
+"""Capture the RIZ-1336 baseline or verify native multi-level return for RIZ-1328."""
 import argparse
 import json
 import os
@@ -18,6 +18,7 @@ from verify_agent_u05_control_profit_settings_2001 import GROUP2, ROOT, login, r
 ARCHIVE = ROOT / 'capture-evidence/line-report-lv1-20261210-204159/maps'
 OUT = ROOT / 'capture-evidence/local-verification/agent-report-native-1336'
 GAME = 2001
+FIXTURE_BET_NUMBERS = {2001: 203401, 2102: 101101, 2202: 400202, 2300: 1300101}
 
 
 def shape(data):
@@ -28,7 +29,7 @@ def shape(data):
     }
 
 
-def verify_hierarchy(page, day, agent_id, member_id, out, result):
+def verify_hierarchy(page, day, agent_id, member_id, out, result, *, gid=GAME):
     start_day = (date.fromisoformat(day) - timedelta(days=1)).isoformat()
 
     def click(step, endpoint, action, module, parent=None, child_type=None):
@@ -38,7 +39,7 @@ def verify_hierarchy(page, day, agent_id, member_id, out, result):
         data = body['Data']
         result[step] = {'location': location(page), 'context': shape(data)}
         assert body['Status'] == 1 and data['RecordCount'] > 0, step
-        assert query.get('gameIds') == [str(GAME)], step
+        assert query.get('gameIds') == [str(gid)], step
         expected_start = day if step == 'detail' else start_day
         assert (query.get('startDate') or query.get('start')) == [expected_start], step
         assert (query.get('endDate') or query.get('end')) == [day], step
@@ -68,16 +69,16 @@ def verify_hierarchy(page, day, agent_id, member_id, out, result):
             str(target), str(child_type)), 'response points to the wrong breadcrumb target'
         return button
 
-    game = page.locator(f'#lottery_list .item[gameid="{GAME}"]')
+    game = page.locator(f'#lottery_list .item[gameid="{gid}"]')
     if not game.evaluate("el => el.classList.contains('active')"):
         game.click()
     page.wait_for_function("""gid => Number(document.querySelector(
-        '#ifr_main')?.contentWindow?.Global?.GameId) === gid""", arg=GAME)
+        '#ifr_main')?.contentWindow?.Global?.GameId) === gid""", arg=gid)
     page.locator('#nav a[href="#!report"]').click()
     report = page.locator('#report')
-    selected_game = report.locator(f'#game_lottery_type{GAME}')
+    selected_game = report.locator(f'#game_lottery_type{gid}')
     expect(selected_game).to_be_visible()
-    for box in report.locator(f'.checkbox_game:checked:not([value="{GAME}"])').all()[::-1]:
+    for box in report.locator(f'.checkbox_game:checked:not([value="{gid}"])').all()[::-1]:
         box.uncheck()
     selected_game.check()
     expect(report.locator('.checkbox_game:checked')).to_have_count(1)
@@ -101,7 +102,10 @@ def verify_hierarchy(page, day, agent_id, member_id, out, result):
     detail = click('detail', 'GetReportBetDetail', report.locator('tbody a.fn-view-report').click,
                    '#!report.detail', member_id, 5)
     detail_panel = page.locator('#report_detail')
-    expect(detail_panel).to_contain_text(str(910000 + GAME))
+    detail_rows = [[int(r['BetId']), int(r['GameId'])] for r in detail['DataList'] if r.get('BetId')]
+    result['detail']['bet_ids_and_games'] = detail_rows
+    assert detail_rows == [[910000 + gid, gid]], 'detail contains wrong or extra bets'
+    expect(detail_panel).to_contain_text(str(910000 + gid))
     page.screenshot(path=str(out / 'detail.png'))
     returned = click('detail_back', 'GetReportMemberSummary', back_button(detail_panel, detail, member_id, 6).click,
                      '#!report.member_summary', member_id, 6)
@@ -117,7 +121,10 @@ def verify_hierarchy(page, day, agent_id, member_id, out, result):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--acceptance', action='store_true', help='require the complete multi-level click path')
+    parser.add_argument('--game', type=int, choices=FIXTURE_BET_NUMBERS, default=GAME)
     args = parser.parse_args()
+    if not args.acceptance and args.game != GAME:
+        parser.error('--game other than 2001 requires --acceptance')
     if {name for _, name in socket.if_nameindex()} != {'lo'}:
         raise SystemExit("Run with: unshare --net sh -c 'ip link set lo up && python3 tools/verify_agent_report_native_1336.py'")
     files = {name: (GROUP2 / name).read_bytes() for name in ('state.json', 'bets.json')}
@@ -127,7 +134,7 @@ def main():
     assert agent['ParentId'] == root['MemberId'] and member['ParentId'] == agent['MemberId']
     day = (date.today() - timedelta(days=1)).isoformat()
     result = {'source': 'disposable group2 sim', 'mode': 'acceptance' if args.acceptance else 'baseline',
-              'game': GAME, 'day': day,
+              'game': args.game, 'day': day, 'archive_game': GAME,
               'seeded_tree_levels': [2, 3, 11], 'native_responses': {}, 'clicks': {}}
     result['archived_shapes'] = {
         name: shape(json.loads((ARCHIVE / f'{name}.json').read_text())['resp']['Data'])
@@ -139,11 +146,12 @@ def main():
         state, bets = Path(directory) / 'state.json', Path(directory) / 'bets.json'
         state.write_bytes(files['state.json'])
         bets.write_text(json.dumps([
-            {'BetId': 910000 + GAME, 'GameId': GAME, 'PeriodNo': day.replace('-', '') + '001',
-             'BetNo': 203401, 'Odds': 2, 'BetMoney': 100, 'TotalBetMoney': 100,
+            {'BetId': 910000 + gid, 'GameId': gid, 'PeriodNo': day.replace('-', '') + '001',
+             'BetNo': bet_no, 'Odds': 2, 'BetMoney': 100, 'TotalBetMoney': 100,
              'BetTime': day + ' 10:00:00', 'BetStatus': 1, 'SettleStatus': 1,
              'MemberProfitMoney': 100, 'ResultMoney': 200, 'Account': member['Account'],
              'MemberId': member['MemberId'], 'HandicapId': 1}
+            for gid, bet_no in FIXTURE_BET_NUMBERS.items() if args.acceptance or gid == GAME
         ]))
         os.environ.update(DAXIN_STATE_FILE=str(state), DAXIN_BETS_FILE=str(bets),
                           DAXIN_STATE_ISOLATION_DIR=directory, DAXIN_ISOLATE_STATE='1',
@@ -174,7 +182,7 @@ def main():
                     clicks = result['clicks']
                     try:
                         clicks['passed'] = verify_hierarchy(
-                            page, day, agent['MemberId'], member['MemberId'], out, clicks)
+                            page, day, agent['MemberId'], member['MemberId'], out, clicks, gid=args.game)
                     except (AssertionError, PlaywrightTimeout) as exc:
                         clicks.update(passed=False, error=str(exc).split('\n', 1)[0])
                         page.screenshot(path=str(out / 'acceptance-error.png'))
