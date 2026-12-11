@@ -26,11 +26,12 @@ def endpoint(url, path):
     return urllib.parse.urlsplit(url).path.lower().rstrip('/').endswith(path.lower())
 
 
-def login(page, base, account='dxqa02'):
-    password = 'x'  # Local-only sim demo login for the Level 2 fixture.
-    if account == 'dxqa02':
-        password = next(line.partition('=')[2].strip() for line in SECRETS.read_text().splitlines()
-                        if line.startswith('DAXIN_TEST_DXQA02_PASSWORD='))
+def login(page, base, account='dxqa02', password=None):
+    if password is None:
+        password = 'x'  # Local-only sim demo login for the Level 2 fixture.
+        if account == 'dxqa02':
+            password = next(line.partition('=')[2].strip() for line in SECRETS.read_text().splitlines()
+                            if line.startswith('DAXIN_TEST_DXQA02_PASSWORD='))
     page.goto(base, wait_until='domcontentloaded')
     page.fill('input[name=SafeCode]', 'x')
     page.eval_on_selector('form[action="/App/TestSpeed"]', 'f=>f.removeAttribute("target")')
