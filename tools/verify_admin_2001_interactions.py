@@ -361,7 +361,7 @@ def fill_like_user(loc, text):
     loc.type(text, delay=12)
 
 
-def login(page, base):
+def login(page, base, *, allow_fallback=True):
     info = {'attempted': True, 'account': 'zzkk688888', 'password_mode': 'local-demo-x', 'fallback_direct_shell': False}
 
     def close_visible_layers():
@@ -406,7 +406,7 @@ def login(page, base):
             page.wait_for_timeout(800)
         if page.locator('input[name=account]').count():
             first = submit_login('unmodified_login')
-            if '/App/Index' not in first.get('url', ''):
+            if allow_fallback and '/App/Index' not in first.get('url', ''):
                 # 未改产品的测试垫片：管理端静态 app.js 仍带真实站 RSA modulus，
                 # 本地 sim 只持有 local_rsa_private.pem。先保留未修页面的失败证据，
                 # 再在浏览器内存中把 callSecret 换成本地公钥，验证 DoLogin/session 链路。
@@ -434,10 +434,11 @@ def login(page, base):
     except Exception:
         info['post_login_visible_text'] = ''
     if '/App/Index' not in page.url:
-        info['fallback_direct_shell'] = True
-        info['authentication_status'] = 'not-proven: DoLogin 未进入 shell，按本地仿真既有口径直进 /App/Index'
-        page.goto(base + '/App/Index', wait_until='domcontentloaded')
-        page.wait_for_timeout(2500)
+        info['authentication_status'] = 'not-proven: DoLogin 未进入 shell'
+        if allow_fallback:
+            info['fallback_direct_shell'] = True
+            page.goto(base + '/App/Index', wait_until='domcontentloaded')
+            page.wait_for_timeout(2500)
     elif info.get('test_only_rsa_key_shim'):
         info['authentication_status'] = 'authenticated-with-test-key-shim: DoLogin 进入 shell；但原始页面 RSA 密钥与本地 sim 不匹配，且登录账号是 zzkk688888/Level2 一级代理，不是公司/操作员身份'
     else:
