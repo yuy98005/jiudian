@@ -444,7 +444,10 @@
         var params = $.extend(this.param, param || {});
         G.get({
             url: "/Monitor/GetPageInit",
-            data: $.extend({}, params, { handicapId: this.handicap.val() }),
+            data: $.extend({}, params, {
+                handicapId: this.handicap.val(),
+                statMoney: $('[name=statMoney]', this.form).val()
+            }),
             success: function (x) {
                 x = G.format.monitor(x, _this.param, G.marketTypeId[_this.param.Link]);
                 _this.doUpdatePeriodInfo(x);
