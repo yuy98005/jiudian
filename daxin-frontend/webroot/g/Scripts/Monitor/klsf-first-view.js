@@ -3,22 +3,58 @@
         return;
     }
 
-    var groups = [["4201"], ["4002", "4003", "4006"]];
-    var route = G.map.monitor.monitor;
-    G.marketTypeId.zhengm = groups;
-    route[2] = function (response, params) {
-        return G.format.monitor(response, params, groups);
-    };
-    route[3].Link = "zhengm";
-    route[3].MarketTypeIds = G.util.joinMarketTypeId(groups);
-
     var firstTab = "\u6b63\u7801";
     var labels = [firstTab, "\u4e24\u9762\u76d8", "\u7b2c\u4e00\u7403", "\u7b2c\u4e8c\u7403",
         "\u7b2c\u4e09\u7403", "\u7b2c\u56db\u7403", "\u7b2c\u4e94\u7403", "\u7b2c\u516d\u7403",
         "\u7b2c\u4e03\u7403", "\u7b2c\u516b\u7403", "\u5176\u4ed6"];
+    var tabs = [
+        {link: "#!monitor", module: "zhengm"},
+        {link: "#!monitor.liangm|liangm?link=liangm", module: "liangm"}
+    ];
+
+    var totals = ["4002", "4003", "4006"];
+    var positionOrder = [1, 3, 5, 7, 2, 4, 6, 8];
+    var positionOptions = {
+        2: ["\u5927", "\u5c0f"],
+        3: ["\u5355", "\u53cc"],
+        4: ["\u9f99", "\u864e"],
+        6: ["\u5c3e\u5927", "\u5c3e\u5c0f"],
+        7: ["\u5408\u5355", "\u5408\u53cc"]
+    };
+    var twoSided = positionOrder.map(function (position) {
+        return [2, 3, 6, 7].map(function (kind) {
+            return String(4000 + position * 10 + kind);
+        });
+    }).concat([totals.concat(["4014", "4024", "4034", "4044"])]);
+    var route = G.map.monitor.monitor;
+
+    function configure(route, link, groups) {
+        G.marketTypeId[link] = groups;
+        route[2] = function (response, params) {
+            return G.format.monitor(response, params, groups);
+        };
+        route[3].Link = link;
+        route[3].MarketTypeIds = G.util.joinMarketTypeId(groups);
+    }
+
+    configure(route, "zhengm", [["4201"], totals]);
+    // Only KLSF uses the shared monitor table for liangm; racing keeps its own template.
+    G.map.monitor.liangm[0] = route[0];
+    configure(G.map.monitor.liangm, "liangm", twoSided);
+
     // Unimplemented tabs remain totals only, not links into the racing routes.
     G.dict.monitor = labels.map(function (name, index) {
-        return {name: name, link: index === 0 ? "#!monitor" : "", module: index === 0 ? "zhengm" : ""};
+        return $.extend({name: name, link: "", module: ""}, tabs[index]);
+    });
+    positionOrder.forEach(function (position) {
+        $.each(positionOptions, function (kind, names) {
+            var betNo = (4000 + position * 10 + Number(kind)) * 100;
+            if (Number(kind) !== 4 || position <= 4) {
+                names.forEach(function (name, option) {
+                    G.betnoMapping[betNo + option + 1] = [labels[position + 1], name];
+                });
+            }
+        });
     });
     for (var number = 1; number <= 20; number++) {
         G.betnoMapping[420100 + number] = [firstTab, String(number)];

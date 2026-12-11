@@ -12,8 +12,10 @@
                             <table width="100%" cellpadding="0" cellspacing="0">
                                 <tr>
                                     {{each Data.OddsData as item i}}
-                                    <td width="50%" class="vt">
+                                    {{if Param.Link != "liangm" || i == 0 || i == 4 || i == 8}}
+                                    <td width="{{if Param.Link == 'liangm'}}33%{{else}}50%{{/if}}" class="vt">
                                         <div class="mr5">
+                                    {{/if}}
                                             <table class="t-1 mt5">
                                                 <colgroup>
                                                     <col width="16%" />
@@ -22,6 +24,13 @@
                                                     <col width="28%" />
                                                 </colgroup>
                                                 <thead>
+                                                    {{if Param.Link == "liangm"}}
+                                                    <tr class="bg1">
+                                                        <td colspan="4"><div class="inner">
+                                                            {{if i == 8}}总数{{else if item[0]}}{{item[0].BetNo | format_prename}}{{/if}}
+                                                        </div></td>
+                                                    </tr>
+                                                    {{/if}}
                                                     <tr class="bg1">
                                                         <td>
                                                             <div class="inner">
@@ -47,7 +56,11 @@
                                                 </thead>
                                                 <tbody>
                                                     {{each item as _item j}}
-
+                                                    {{if Param.Link == "liangm" && i == 8 && _item.MarketTypeId >= 4014 && _item.BetNo % 100 == 1}}
+                                                    <tr class="bg1">
+                                                        <td colspan="4"><div class="inner">{{_item.BetNo | format_prename}}龙虎</div></td>
+                                                    </tr>
+                                                    {{/if}}
                                                     <tr name="betno" id="{{_item.BetNo}}" marketType="{{_item.MarketTypeId}}" class="betno {{if _item.IsPaused == 1}}status-stop{{/if}}">
                                                         <td class="t">
                                                             {{_item.BetNo | format_sufname}}
@@ -76,8 +89,10 @@
                                                     {{/each}}
                                                 </tbody>
                                             </table>
+                                    {{if Param.Link != "liangm" || i == 3 || i == 7 || i == 8}}
                                         </div>
                                     </td>
+                                    {{/if}}
                                     {{/each}}
                                 </tr>
                                 #template tpl_hedge
@@ -98,7 +113,7 @@
                                             {{each Data.MainData.TotalStatData as item i}}
                                                 <tr>
                                                     <td class="bg-pink2 no-border-right tl">
-                                                        {{if Param.Link == "zhengm"}}
+                                                        {{if Param.Link == "zhengm" || Param.Link == "liangm"}}
                                                         {{item.MarketTypeName}}
                                                         {{else}}
                                                         <a href="#!monitor{{if i < 5}}.1to5?link=1to5{{else if i < 10}}.6to10?link=6to10{{else if i == 11 || i == 12}}.liangm?link=liangm{{/if}}">{{item.MarketTypeName}}</a>

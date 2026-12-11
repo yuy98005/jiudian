@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""RIZ-1327: verify native KLSF first-view requests and visible odds."""
+"""RIZ-1327: verify native KLSF first-view and two-sided monitor navigation."""
 import argparse
 import json
 import sys
@@ -15,8 +15,16 @@ from verify_admin_game_entries import ORIGIN, capture_entry, url_game
 from verify_visual_resources_2001 import PC, Resources, path
 
 KLSF_MARKETS = (4201, 4002, 4003, 4006)
+TWO_SIDED_MARKETS = (
+    4012, 4013, 4016, 4017, 4032, 4033, 4036, 4037, 4052, 4053, 4056, 4057,
+    4072, 4073, 4076, 4077, 4022, 4023, 4026, 4027, 4042, 4043, 4046, 4047,
+    4062, 4063, 4066, 4067, 4082, 4083, 4086, 4087, 4002, 4003, 4006,
+    4014, 4024, 4034, 4044,
+)
 TOTAL_NAMES = ('\u603b\u6570\u5927', '\u603b\u6570\u5c0f', '\u603b\u6570\u5355',
                '\u603b\u6570\u53cc', '\u603b\u6570\u5c3e\u5927', '\u603b\u6570\u5c3e\u5c0f')
+TWO_SIDED_TAB = '\u4e24\u9762\u76d8'
+POSITION_OPTIONS = '\u5927 \u5c0f \u5355 \u53cc \u5c3e\u5927 \u5c3e\u5c0f \u5408\u5355 \u5408\u53cc'.split()
 
 
 def monitor_response(page, endpoint, control, game, link, markets):
@@ -31,6 +39,37 @@ def monitor_response(page, endpoint, control, game, link, markets):
     assert params['Link'] == [link]
     assert tuple(map(int, json.loads(params['MarketTypeIds'][0]))) == markets
     return data['Data']['MainData']['OddsData']
+
+
+def check_two_sided(page, panel, tabs, out, game):
+    odds = monitor_response(page, 'GetPageInit', tabs.get_by_role('link', name=TWO_SIDED_TAB),
+                            game, 'liangm', TWO_SIDED_MARKETS)
+    expect(tabs.locator('a.item.on')).to_contain_text(TWO_SIDED_TAB)
+    rows = panel.locator('tr[name="betno"]')
+    expect(rows).to_have_count(78)
+    assert len(odds) == 78
+    expected_betnos = [market * 100 + option for market in TWO_SIDED_MARKETS for option in (1, 2)]
+    assert sorted(row['BetNo'] for row in odds) == sorted(expected_betnos)
+    assert rows.evaluate_all('(rows) => rows.map(row => Number(row.id))') == expected_betnos
+    expect(rows.locator('td.t')).to_have_text(
+        POSITION_OPTIONS * 8 + list(TOTAL_NAMES) + ['\u9f99', '\u864e'] * 4)
+    groups = rows.evaluate_all('''(rows) => [...new Set(rows.map(row => row.parentElement))]
+        .map(body => [body.previousElementSibling.rows[0].textContent.trim(),
+                      body.querySelectorAll('tr[name="betno"]').length])''')
+    assert groups == [[f'\u7b2c{i}\u7403', 8] for i in '\u4e00\u4e09\u4e94\u4e03\u4e8c\u56db\u516d\u516b'] + [
+        ['\u603b\u6570', 14]]
+    expect(tabs.locator('a.item')).to_have_count(2)
+    expect(tabs.locator('span.item')).to_have_count(9)
+    expect(panel.locator('#bd_totalcountdata a')).to_have_count(0)
+    refreshed = monitor_response(page, 'GetPageRefresh', panel.locator('.fn-refresh'),
+                                 game, 'liangm', TWO_SIDED_MARKETS)
+    assert sorted(row['BetNo'] for row in refreshed) == sorted(expected_betnos)
+    expect(rows).to_have_count(78)
+    expect(tabs.locator('a.item.on')).to_contain_text(TWO_SIDED_TAB)
+    tabs.screenshot(path=out / f'two-sided-tabs-{game}.png', mask=[tabs.locator('.summoney')])
+    return {'link': 'liangm', 'markets': TWO_SIDED_MARKETS, 'odds_rows': len(odds),
+            'refresh_odds_rows': len(refreshed), 'active_tab': TWO_SIDED_TAB,
+            'groups': groups}
 
 
 def check(page, resources, out, game, family):
@@ -55,14 +94,21 @@ def check(page, resources, out, game, family):
               'rows_per_market': counts}
     if is_klsf:
         assert counts == [20, 2, 2, 2]
-        expect(displayed.locator('td.t')).to_have_text([str(i) for i in range(1, 21)] + list(TOTAL_NAMES))
-        expect(tabs.locator('a.item')).to_have_count(1)
-        expect(tabs.locator('span.item')).to_have_count(10)
+        first_labels = [str(i) for i in range(1, 21)] + list(TOTAL_NAMES)
+        expect(displayed.locator('td.t')).to_have_text(first_labels)
+        expect(tabs.locator('a.item')).to_have_count(2)
+        expect(tabs.locator('span.item')).to_have_count(9)
         expect(panel.locator('#bd_totalcountdata a')).to_have_count(0)
         refreshed = monitor_response(page, 'GetPageRefresh', panel.locator('.fn-refresh'), game, link, markets)
         assert sorted(row['BetNo'] for row in refreshed) == sorted(row['BetNo'] for row in odds)
         result['refresh_odds_rows'] = len(refreshed)
         tabs.screenshot(path=out / f'tabs-{game}.png', mask=[tabs.locator('.summoney')])
+        result['two_sided'] = check_two_sided(page, panel, tabs, out, game)
+        returned = monitor_response(page, 'GetPageInit', tabs.get_by_role('link', name=tab), game, link, markets)
+        expect(tabs.locator('a.item.on')).to_contain_text(tab)
+        expect(displayed.locator('td.t')).to_have_text(first_labels)
+        assert sorted(row['BetNo'] for row in returned) == sorted(row['BetNo'] for row in odds)
+        result['return_odds_rows'] = len(returned)
     return result
 
 
@@ -70,7 +116,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('out', type=Path, help='New evidence directory')
     args = parser.parse_args()
-    result = {'origin': ORIGIN, 'scope': 'native read-only menu and refresh clicks', 'games': []}
+    result = {'origin': ORIGIN, 'scope': 'native sim menu, tab switches and refresh clicks', 'games': []}
     with slot_lease(1), sync_playwright() as playwright:
         args.out.mkdir()
         with playwright.chromium.launch(headless=True, args=['--no-sandbox']) as browser:

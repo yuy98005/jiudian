@@ -7,7 +7,7 @@
     <div class="bd mt5">
         <div class="subnav">
             {{each Data.SumMoneyData as item i}}
-            {{if Param.Link == "zhengm" && !item.link}}
+            {{if !item.link}}
             <span class="item">
                 {{item.name}}
                 <br>
