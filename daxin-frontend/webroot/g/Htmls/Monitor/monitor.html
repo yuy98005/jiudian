@@ -113,7 +113,7 @@
                                             {{each Data.MainData.TotalStatData as item i}}
                                                 <tr>
                                                     <td class="bg-pink2 no-border-right tl">
-                                                        {{if Param.Link == "zhengm" || Param.Link == "liangm"}}
+                                                        {{if Param.Link != "guanyh"}}
                                                         {{item.MarketTypeName}}
                                                         {{else}}
                                                         <a href="#!monitor{{if i < 5}}.1to5?link=1to5{{else if i < 10}}.6to10?link=6to10{{else if i == 11 || i == 12}}.liangm?link=liangm{{/if}}">{{item.MarketTypeName}}</a>

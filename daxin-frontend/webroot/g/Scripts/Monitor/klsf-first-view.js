@@ -9,7 +9,8 @@
         "\u7b2c\u4e03\u7403", "\u7b2c\u516b\u7403", "\u5176\u4ed6"];
     var tabs = [
         {link: "#!monitor", module: "zhengm"},
-        {link: "#!monitor.liangm|liangm?link=liangm", module: "liangm"}
+        {link: "#!monitor.liangm|liangm?link=liangm", module: "liangm"},
+        {link: "#!monitor.first|first?link=first", module: "first"}
     ];
 
     var totals = ["4002", "4003", "4006"];
@@ -42,6 +43,10 @@
     G.map.monitor.liangm[0] = route[0];
     configure(G.map.monitor.liangm, "liangm", twoSided);
 
+    var firstBall = [route[0], route[1], null, {statMoney: route[3].statMoney}];
+    configure(firstBall, "first", [["4011"], twoSided[0].concat(["4018", "4019", "4014"])]);
+    G.map.monitor.first = firstBall;
+
     // Unimplemented tabs remain totals only, not links into the racing routes.
     G.dict.monitor = labels.map(function (name, index) {
         return $.extend({name: name, link: "", module: ""}, tabs[index]);
@@ -58,7 +63,12 @@
     });
     for (var number = 1; number <= 20; number++) {
         G.betnoMapping[420100 + number] = [firstTab, String(number)];
+        G.betnoMapping[401100 + number] = [labels[2], String(number)];
     }
+    ["\u4e1c", "\u5357", "\u897f", "\u5317", "\u4e2d", "\u53d1", "\u767d"].forEach(function (name, i) {
+        var betNo = i < 4 ? 401801 + i : 401901 + (i - 4);
+        G.betnoMapping[betNo] = [labels[2], name];
+    });
     $.extend(G.betnoMapping, {
         400201: ["\u603b\u6570\u5927\u5c0f", "\u603b\u6570\u5927"],
         400202: ["\u603b\u6570\u5927\u5c0f", "\u603b\u6570\u5c0f"],

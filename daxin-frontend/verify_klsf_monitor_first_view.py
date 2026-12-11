@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""RIZ-1327: verify native KLSF first-view and two-sided monitor navigation."""
+"""RIZ-1327: verify native KLSF monitor navigation and refresh."""
 import argparse
 import json
 import sys
@@ -24,6 +24,8 @@ TWO_SIDED_MARKETS = (
 TOTAL_NAMES = ('\u603b\u6570\u5927', '\u603b\u6570\u5c0f', '\u603b\u6570\u5355',
                '\u603b\u6570\u53cc', '\u603b\u6570\u5c3e\u5927', '\u603b\u6570\u5c3e\u5c0f')
 TWO_SIDED_TAB = '\u4e24\u9762\u76d8'
+FIRST_BALL_TAB = '\u7b2c\u4e00\u7403'
+FIRST_BALL_MARKETS = (4011, 4012, 4013, 4016, 4017, 4018, 4019, 4014)
 POSITION_OPTIONS = '\u5927 \u5c0f \u5355 \u53cc \u5c3e\u5927 \u5c3e\u5c0f \u5408\u5355 \u5408\u53cc'.split()
 
 
@@ -58,8 +60,8 @@ def check_two_sided(page, panel, tabs, out, game):
                       body.querySelectorAll('tr[name="betno"]').length])''')
     assert groups == [[f'\u7b2c{i}\u7403', 8] for i in '\u4e00\u4e09\u4e94\u4e03\u4e8c\u56db\u516d\u516b'] + [
         ['\u603b\u6570', 14]]
-    expect(tabs.locator('a.item')).to_have_count(2)
-    expect(tabs.locator('span.item')).to_have_count(9)
+    expect(tabs.locator('a.item')).to_have_count(3)
+    expect(tabs.locator('span.item')).to_have_count(8)
     expect(panel.locator('#bd_totalcountdata a')).to_have_count(0)
     refreshed = monitor_response(page, 'GetPageRefresh', panel.locator('.fn-refresh'),
                                  game, 'liangm', TWO_SIDED_MARKETS)
@@ -70,6 +72,34 @@ def check_two_sided(page, panel, tabs, out, game):
     return {'link': 'liangm', 'markets': TWO_SIDED_MARKETS, 'odds_rows': len(odds),
             'refresh_odds_rows': len(refreshed), 'active_tab': TWO_SIDED_TAB,
             'groups': groups}
+
+
+def check_first_ball(page, panel, tabs, out, game):
+    odds = monitor_response(page, 'GetPageInit', tabs.get_by_role('link', name=FIRST_BALL_TAB),
+                            game, 'first', FIRST_BALL_MARKETS)
+    rows = panel.locator('tr[name="betno"]')
+    market_counts = (20, 2, 2, 2, 2, 4, 3, 2)
+    expected_betnos = [market * 100 + option for market, count in zip(FIRST_BALL_MARKETS, market_counts)
+                       for option in range(1, count + 1)]
+    labels = ([str(i) for i in range(1, 21)] + POSITION_OPTIONS
+              + list('\u4e1c\u5357\u897f\u5317\u4e2d\u53d1\u767d\u9f99\u864e'))
+
+    def check_rows():
+        expect(tabs.locator('a.item.on')).to_contain_text(FIRST_BALL_TAB)
+        expect(rows.locator('td.t')).to_have_text(labels)
+        assert rows.evaluate_all('(rows) => rows.map(row => Number(row.id))') == expected_betnos
+
+    assert sorted(row['BetNo'] for row in odds) == sorted(expected_betnos)
+    check_rows()
+    expect(panel.locator('#bd_totalcountdata a')).to_have_count(0)
+    refreshed = monitor_response(page, 'GetPageRefresh', panel.locator('.fn-refresh'),
+                                 game, 'first', FIRST_BALL_MARKETS)
+    assert sorted(row['BetNo'] for row in refreshed) == sorted(expected_betnos)
+    check_rows()
+    tabs.screenshot(path=out / f'first-ball-tabs-{game}.png', mask=[tabs.locator('.summoney')])
+    return {'link': 'first', 'markets': FIRST_BALL_MARKETS, 'odds_rows': len(odds),
+            'refresh_odds_rows': len(refreshed), 'active_tab': FIRST_BALL_TAB,
+            'rows_per_market': market_counts}
 
 
 def check(page, resources, out, game, family):
@@ -96,14 +126,15 @@ def check(page, resources, out, game, family):
         assert counts == [20, 2, 2, 2]
         first_labels = [str(i) for i in range(1, 21)] + list(TOTAL_NAMES)
         expect(displayed.locator('td.t')).to_have_text(first_labels)
-        expect(tabs.locator('a.item')).to_have_count(2)
-        expect(tabs.locator('span.item')).to_have_count(9)
+        expect(tabs.locator('a.item')).to_have_count(3)
+        expect(tabs.locator('span.item')).to_have_count(8)
         expect(panel.locator('#bd_totalcountdata a')).to_have_count(0)
         refreshed = monitor_response(page, 'GetPageRefresh', panel.locator('.fn-refresh'), game, link, markets)
         assert sorted(row['BetNo'] for row in refreshed) == sorted(row['BetNo'] for row in odds)
         result['refresh_odds_rows'] = len(refreshed)
         tabs.screenshot(path=out / f'tabs-{game}.png', mask=[tabs.locator('.summoney')])
         result['two_sided'] = check_two_sided(page, panel, tabs, out, game)
+        result['first_ball'] = check_first_ball(page, panel, tabs, out, game)
         returned = monitor_response(page, 'GetPageInit', tabs.get_by_role('link', name=tab), game, link, markets)
         expect(tabs.locator('a.item.on')).to_contain_text(tab)
         expect(displayed.locator('td.t')).to_have_text(first_labels)
