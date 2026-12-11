@@ -10,6 +10,7 @@ ROOT = Path(__file__).resolve().parents[1]
 contract = json.load(open(ROOT / 'docs/daxin-map/api-contract.json', encoding='utf-8'))
 api_doc = json.load(open(ROOT / 'docs/data/api-endpoints.json', encoding='utf-8'))
 contract_eps = set(e['endpoint'] for e in contract['endpoints'])
+contract_meta = {e['endpoint']: e for e in contract['endpoints']}
 api_eps = set(e['endpoint'] for e in api_doc['endpoints'])
 api_meta = {e['endpoint']: e for e in api_doc['endpoints']}
 endpoint_by_lower = {ep.lower(): ep for ep in sorted(contract_eps | api_eps)}
@@ -183,6 +184,7 @@ for ep, rows in sorted(rows_by_ep.items()):
         'content_types': [x for x, _ in content_types.most_common(4)],
         'in_contract': ep in contract_eps,
         'in_api_list': ep in api_eps,
+        'declared_ends': sorted((contract_meta.get(ep) or api_meta.get(ep) or {}).get('ends') or []),
         'evidence_dir_count': len(evidence_dirs),
         'evidence_dirs': evidence_dirs,
         'samples': samples,
@@ -194,6 +196,19 @@ contract_have = contract_eps & have
 api_candidates = {ep for ep in api_have if idx[ep]['has_body_200_candidate']}
 contract_candidates = {ep for ep in contract_have if idx[ep]['has_body_200_candidate']}
 unknown = sorted(have - api_eps)
+scope_groups = defaultdict(set)
+for ep, meta in api_meta.items():
+    scope_groups[tuple(sorted((contract_meta.get(ep) or meta).get('ends') or []))].add(ep)
+declared_scope_inventory = [
+    {
+        'declared_ends': list(ends),
+        'listed_paths': len(paths),
+        'paths_with_any_observation': len(paths & api_have),
+        'paths_with_body_200_candidate': len(paths & api_candidates),
+        'paths_with_no_observation': len(paths - api_have),
+    }
+    for ends, paths in sorted(scope_groups.items())
+]
 res = {
     'total_endpoints': len(idx),
     'total_responses': matched_resp,
@@ -208,6 +223,7 @@ res = {
     'contract_total': len(contract_eps),
     'contract_with_evidence': len(contract_have),
     'contract_with_body_200_candidate': len(contract_candidates),
+    'declared_scope_inventory': declared_scope_inventory,
     'endpoints': idx,
 }
 (ROOT / 'docs/daxin-map/api-evidence-index.json').write_text(json.dumps(res, ensure_ascii=False, indent=1), encoding='utf-8')
@@ -237,6 +253,16 @@ md = [
     f'- 契约底账 {len(contract_eps)} 个：有任何证据 {len(contract_have)} 个；有 200 正文候选 {len(contract_candidates)} 个；完全无证据 {len(contract_eps - contract_have)} 个。',
     f'- 缺失或越界的正文引用：{invalid_body_refs} 条（仅保留响应观测，不输出正文路径）。',
     f'- 证据中出现但接口总表未收：{len(unknown)} 个（可能是契约缺口、大小写变体或外壳路由，不代表可写成功契约）。', '',
+    '## 按清单声明的适用端盘点', '',
+    '每条路径只计入一个声明组合。观测和候选按路径汇总，不能归给组合里的任一端；共用路径仍需按端、角色和状态补证。未声明不表示不适用。', '',
+    '| 声明适用端 | 路径 | 有观测 | 有 200 正文候选 | 无观测 |',
+    '|---|---:|---:|---:|---:|',
+    *[
+        f"| {', '.join(row['declared_ends']) or '未声明'} | {row['listed_paths']} | "
+        f"{row['paths_with_any_observation']} | {row['paths_with_body_200_candidate']} | "
+        f"{row['paths_with_no_observation']} |"
+        for row in declared_scope_inventory
+    ], '',
     '## 控制器前缀覆盖', '',
     '| 前缀 | 总表接口 | 任何证据 | 200正文 | 写接口200正文/写总数 | 命中观测 | 总表外观察 |',
     '|---|---:|---:|---:|---:|---:|---:|',

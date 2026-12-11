@@ -12,6 +12,45 @@
  "contract_total": 140,
  "contract_with_evidence": 69,
  "contract_with_body_200_candidate": 67,
+ "declared_scope_inventory": [
+  {
+   "declared_ends": [],
+   "listed_paths": 100,
+   "paths_with_any_observation": 42,
+   "paths_with_body_200_candidate": 40,
+   "paths_with_no_observation": 58
+  },
+  {
+   "declared_ends": [
+    "admin",
+    "agent"
+   ],
+   "listed_paths": 96,
+   "paths_with_any_observation": 39,
+   "paths_with_body_200_candidate": 38,
+   "paths_with_no_observation": 57
+  },
+  {
+   "declared_ends": [
+    "admin",
+    "agent",
+    "member"
+   ],
+   "listed_paths": 21,
+   "paths_with_any_observation": 12,
+   "paths_with_body_200_candidate": 11,
+   "paths_with_no_observation": 9
+  },
+  {
+   "declared_ends": [
+    "member"
+   ],
+   "listed_paths": 23,
+   "paths_with_any_observation": 18,
+   "paths_with_body_200_candidate": 18,
+   "paths_with_no_observation": 5
+  }
+ ],
  "endpoints": {
   "/App/GetBetDetails": {
    "count": 36,
@@ -31,6 +70,9 @@
    ],
    "in_contract": true,
    "in_api_list": true,
+   "declared_ends": [
+    "member"
+   ],
    "evidence_dir_count": 4,
    "evidence_dirs": [
     "member-pc",
@@ -147,6 +189,9 @@
    ],
    "in_contract": true,
    "in_api_list": true,
+   "declared_ends": [
+    "member"
+   ],
    "evidence_dir_count": 6,
    "evidence_dirs": [
     "a4-period-parameters",
@@ -265,6 +310,9 @@
    ],
    "in_contract": true,
    "in_api_list": true,
+   "declared_ends": [
+    "member"
+   ],
    "evidence_dir_count": 8,
    "evidence_dirs": [
     "h5-visual-real-e5-20261209",
@@ -385,6 +433,9 @@
    ],
    "in_contract": true,
    "in_api_list": true,
+   "declared_ends": [
+    "member"
+   ],
    "evidence_dir_count": 19,
    "evidence_dirs": [
     "a4-period-parameters",
@@ -516,6 +567,11 @@
    ],
    "in_contract": true,
    "in_api_list": true,
+   "declared_ends": [
+    "admin",
+    "agent",
+    "member"
+   ],
    "evidence_dir_count": 7,
    "evidence_dirs": [
     "agent-2300-normal-batch-b3",
@@ -635,6 +691,9 @@
    ],
    "in_contract": true,
    "in_api_list": true,
+   "declared_ends": [
+    "member"
+   ],
    "evidence_dir_count": 7,
    "evidence_dirs": [
     "h5-visual-real-e5-20261209",
@@ -754,6 +813,9 @@
    ],
    "in_contract": true,
    "in_api_list": true,
+   "declared_ends": [
+    "member"
+   ],
    "evidence_dir_count": 5,
    "evidence_dirs": [
     "h5-visual-real-e5-20261209",
@@ -872,6 +934,10 @@
    ],
    "in_contract": true,
    "in_api_list": true,
+   "declared_ends": [
+    "admin",
+    "agent"
+   ],
    "evidence_dir_count": 93,
    "evidence_dirs": [
     "admin-visual-real-h1-20261211",
@@ -1079,6 +1145,11 @@
    ],
    "in_contract": true,
    "in_api_list": true,
+   "declared_ends": [
+    "admin",
+    "agent",
+    "member"
+   ],
    "evidence_dir_count": 128,
    "evidence_dirs": [
     "a4-period-parameters",
@@ -1318,6 +1389,10 @@
    ],
    "in_contract": true,
    "in_api_list": true,
+   "declared_ends": [
+    "admin",
+    "agent"
+   ],
    "evidence_dir_count": 6,
    "evidence_dirs": [
     "agent-2300-normal-batch-b3",
@@ -1415,6 +1490,7 @@
    ],
    "in_contract": false,
    "in_api_list": true,
+   "declared_ends": [],
    "evidence_dir_count": 93,
    "evidence_dirs": [
     "admin-visual-real-h1-20261211",
@@ -1620,6 +1696,11 @@
    ],
    "in_contract": true,
    "in_api_list": true,
+   "declared_ends": [
+    "admin",
+    "agent",
+    "member"
+   ],
    "evidence_dir_count": 145,
    "evidence_dirs": [
     "a4-period-parameters",
@@ -1876,6 +1957,9 @@
    ],
    "in_contract": true,
    "in_api_list": true,
+   "declared_ends": [
+    "member"
+   ],
    "evidence_dir_count": 2,
    "evidence_dirs": [
     "line-member-bet-20261210-203641",
@@ -1924,6 +2008,9 @@
    ],
    "in_contract": true,
    "in_api_list": true,
+   "declared_ends": [
+    "member"
+   ],
    "evidence_dir_count": 27,
    "evidence_dirs": [
     "a4-period-parameters",
@@ -2062,6 +2149,7 @@
    ],
    "in_contract": false,
    "in_api_list": true,
+   "declared_ends": [],
    "evidence_dir_count": 120,
    "evidence_dirs": [
     "a4-period-parameters",
@@ -2285,6 +2373,7 @@
    ],
    "in_contract": false,
    "in_api_list": true,
+   "declared_ends": [],
    "evidence_dir_count": 6,
    "evidence_dirs": [
     "agent-2300-normal-batch-b3",
@@ -2393,6 +2482,7 @@
    ],
    "in_contract": false,
    "in_api_list": true,
+   "declared_ends": [],
    "evidence_dir_count": 8,
    "evidence_dirs": [
     "admin-visual-real-h1-20261211",
@@ -2499,6 +2589,10 @@
    ],
    "in_contract": true,
    "in_api_list": true,
+   "declared_ends": [
+    "admin",
+    "agent"
+   ],
    "evidence_dir_count": 98,
    "evidence_dirs": [
     "admin-visual-real-h1-20261211",
@@ -2711,6 +2805,7 @@
    ],
    "in_contract": false,
    "in_api_list": true,
+   "declared_ends": [],
    "evidence_dir_count": 98,
    "evidence_dirs": [
     "admin-visual-real-h1-20261211",
@@ -2921,6 +3016,7 @@
    ],
    "in_contract": false,
    "in_api_list": false,
+   "declared_ends": [],
    "evidence_dir_count": 8,
    "evidence_dirs": [
     "h5-login-init-e1-20261209",
@@ -3040,6 +3136,7 @@
    ],
    "in_contract": false,
    "in_api_list": false,
+   "declared_ends": [],
    "evidence_dir_count": 8,
    "evidence_dirs": [
     "h5-login-init-e1-20261209",
@@ -3151,6 +3248,7 @@
    ],
    "in_contract": false,
    "in_api_list": false,
+   "declared_ends": [],
    "evidence_dir_count": 8,
    "evidence_dirs": [
     "h5-login-init-e1-20261209",
@@ -3270,6 +3368,7 @@
    ],
    "in_contract": false,
    "in_api_list": false,
+   "declared_ends": [],
    "evidence_dir_count": 8,
    "evidence_dirs": [
     "h5-login-init-e1-20261209",
@@ -3390,6 +3489,7 @@
    ],
    "in_contract": false,
    "in_api_list": false,
+   "declared_ends": [],
    "evidence_dir_count": 8,
    "evidence_dirs": [
     "h5-login-init-e1-20261209",
@@ -3509,6 +3609,9 @@
    ],
    "in_contract": true,
    "in_api_list": true,
+   "declared_ends": [
+    "member"
+   ],
    "evidence_dir_count": 28,
    "evidence_dirs": [
     "a4-period-parameters",
@@ -3648,6 +3751,7 @@
    ],
    "in_contract": false,
    "in_api_list": true,
+   "declared_ends": [],
    "evidence_dir_count": 6,
    "evidence_dirs": [
     "agent2-first-init-20261208",
@@ -3743,6 +3847,7 @@
    ],
    "in_contract": false,
    "in_api_list": true,
+   "declared_ends": [],
    "evidence_dir_count": 10,
    "evidence_dirs": [
     "agent-custom-account-20261208",
@@ -3864,6 +3969,10 @@
    ],
    "in_contract": true,
    "in_api_list": true,
+   "declared_ends": [
+    "admin",
+    "agent"
+   ],
    "evidence_dir_count": 8,
    "evidence_dirs": [
     "agent-create-test-20261208",
@@ -3983,6 +4092,10 @@
    ],
    "in_contract": true,
    "in_api_list": true,
+   "declared_ends": [
+    "admin",
+    "agent"
+   ],
    "evidence_dir_count": 2,
    "evidence_dirs": [
     "member11-delete-restore-20261209",
@@ -4030,6 +4143,10 @@
    ],
    "in_contract": true,
    "in_api_list": true,
+   "declared_ends": [
+    "admin",
+    "agent"
+   ],
    "evidence_dir_count": 1,
    "evidence_dirs": [
     "agent2-disable-ops-20261208"
@@ -4077,6 +4194,11 @@
    ],
    "in_contract": true,
    "in_api_list": true,
+   "declared_ends": [
+    "admin",
+    "agent",
+    "member"
+   ],
    "evidence_dir_count": 137,
    "evidence_dirs": [
     "a4-period-parameters",
@@ -4325,6 +4447,10 @@
    ],
    "in_contract": true,
    "in_api_list": true,
+   "declared_ends": [
+    "admin",
+    "agent"
+   ],
    "evidence_dir_count": 1,
    "evidence_dirs": [
     "f6-permission-probe-20261209-122246"
@@ -4361,6 +4487,9 @@
    ],
    "in_contract": true,
    "in_api_list": true,
+   "declared_ends": [
+    "member"
+   ],
    "evidence_dir_count": 21,
    "evidence_dirs": [
     "a4-period-parameters",
@@ -4494,6 +4623,9 @@
    ],
    "in_contract": true,
    "in_api_list": true,
+   "declared_ends": [
+    "member"
+   ],
    "evidence_dir_count": 8,
    "evidence_dirs": [
     "h5-visual-real-e5-20261209",
@@ -4614,6 +4746,9 @@
    ],
    "in_contract": true,
    "in_api_list": true,
+   "declared_ends": [
+    "member"
+   ],
    "evidence_dir_count": 7,
    "evidence_dirs": [
     "h5-visual-real-e5-20261209",
@@ -4733,6 +4868,9 @@
    ],
    "in_contract": true,
    "in_api_list": true,
+   "declared_ends": [
+    "member"
+   ],
    "evidence_dir_count": 2,
    "evidence_dirs": [
     "member-pc",
@@ -4801,6 +4939,11 @@
    ],
    "in_contract": true,
    "in_api_list": true,
+   "declared_ends": [
+    "admin",
+    "agent",
+    "member"
+   ],
    "evidence_dir_count": 6,
    "evidence_dirs": [
     "agent2-first-init-20261208",
@@ -4896,6 +5039,10 @@
    ],
    "in_contract": true,
    "in_api_list": true,
+   "declared_ends": [
+    "admin",
+    "agent"
+   ],
    "evidence_dir_count": 1,
    "evidence_dirs": [
     "agent-system-logs-real-c6-20261209"
@@ -4934,6 +5081,11 @@
    ],
    "in_contract": true,
    "in_api_list": true,
+   "declared_ends": [
+    "admin",
+    "agent",
+    "member"
+   ],
    "evidence_dir_count": 143,
    "evidence_dirs": [
     "a4-period-parameters",
@@ -5188,6 +5340,10 @@
    ],
    "in_contract": true,
    "in_api_list": true,
+   "declared_ends": [
+    "admin",
+    "agent"
+   ],
    "evidence_dir_count": 4,
    "evidence_dirs": [
     "member11-create-rw-20261209",
@@ -5303,6 +5459,10 @@
    ],
    "in_contract": true,
    "in_api_list": true,
+   "declared_ends": [
+    "admin",
+    "agent"
+   ],
    "evidence_dir_count": 20,
    "evidence_dirs": [
     "agent-account-form-probe-20261208",
@@ -5435,6 +5595,10 @@
    ],
    "in_contract": true,
    "in_api_list": true,
+   "declared_ends": [
+    "admin",
+    "agent"
+   ],
    "evidence_dir_count": 2,
    "evidence_dirs": [
     "agent-membermanage-log-pages-c6-20261209",
@@ -5550,6 +5714,10 @@
    ],
    "in_contract": true,
    "in_api_list": true,
+   "declared_ends": [
+    "admin",
+    "agent"
+   ],
    "evidence_dir_count": 27,
    "evidence_dirs": [
     "agent-2300-normal-b6",
@@ -5688,6 +5856,10 @@
    ],
    "in_contract": true,
    "in_api_list": true,
+   "declared_ends": [
+    "admin",
+    "agent"
+   ],
    "evidence_dir_count": 19,
    "evidence_dirs": [
     "agent-2300-normal-b6",
@@ -5818,6 +5990,10 @@
    ],
    "in_contract": true,
    "in_api_list": true,
+   "declared_ends": [
+    "admin",
+    "agent"
+   ],
    "evidence_dir_count": 7,
    "evidence_dirs": [
     "agent-2300-securityInfo-line3",
@@ -5925,6 +6101,10 @@
    ],
    "in_contract": true,
    "in_api_list": true,
+   "declared_ends": [
+    "admin",
+    "agent"
+   ],
    "evidence_dir_count": 23,
    "evidence_dirs": [
     "agent-2300-normal-b6",
@@ -6059,6 +6239,10 @@
    ],
    "in_contract": true,
    "in_api_list": true,
+   "declared_ends": [
+    "admin",
+    "agent"
+   ],
    "evidence_dir_count": 9,
    "evidence_dirs": [
     "agent-2300-normal-batch-b3",
@@ -6179,6 +6363,10 @@
    ],
    "in_contract": true,
    "in_api_list": true,
+   "declared_ends": [
+    "admin",
+    "agent"
+   ],
    "evidence_dir_count": 7,
    "evidence_dirs": [
     "agent-reset-custom-20261208",
@@ -6286,6 +6474,10 @@
    ],
    "in_contract": true,
    "in_api_list": true,
+   "declared_ends": [
+    "admin",
+    "agent"
+   ],
    "evidence_dir_count": 1,
    "evidence_dirs": [
     "f6-permission-probe-20261209-122246"
@@ -6321,6 +6513,10 @@
    ],
    "in_contract": true,
    "in_api_list": true,
+   "declared_ends": [
+    "admin",
+    "agent"
+   ],
    "evidence_dir_count": 1,
    "evidence_dirs": [
     "admin-visual-real-h1-20261211"
@@ -6356,6 +6552,10 @@
    ],
    "in_contract": true,
    "in_api_list": true,
+   "declared_ends": [
+    "admin",
+    "agent"
+   ],
    "evidence_dir_count": 2,
    "evidence_dirs": [
     "agent2-lock-ops-20261208",
@@ -6428,6 +6628,11 @@
    ],
    "in_contract": true,
    "in_api_list": true,
+   "declared_ends": [
+    "admin",
+    "agent",
+    "member"
+   ],
    "evidence_dir_count": 143,
    "evidence_dirs": [
     "a4-period-parameters",
@@ -6686,6 +6891,11 @@
    ],
    "in_contract": true,
    "in_api_list": true,
+   "declared_ends": [
+    "admin",
+    "agent",
+    "member"
+   ],
    "evidence_dir_count": 117,
    "evidence_dirs": [
     "a4-period-parameters",
@@ -6915,6 +7125,9 @@
    ],
    "in_contract": true,
    "in_api_list": true,
+   "declared_ends": [
+    "member"
+   ],
    "evidence_dir_count": 27,
    "evidence_dirs": [
     "a4-period-parameters",
@@ -7053,6 +7266,10 @@
    ],
    "in_contract": true,
    "in_api_list": true,
+   "declared_ends": [
+    "admin",
+    "agent"
+   ],
    "evidence_dir_count": 1,
    "evidence_dirs": [
     "agent2-pause-ops-20261208"
@@ -7099,6 +7316,10 @@
    ],
    "in_contract": true,
    "in_api_list": true,
+   "declared_ends": [
+    "admin",
+    "agent"
+   ],
    "evidence_dir_count": 1,
    "evidence_dirs": [
     "f6-permission-probe-20261209-122246"
@@ -7134,6 +7355,10 @@
    ],
    "in_contract": true,
    "in_api_list": true,
+   "declared_ends": [
+    "admin",
+    "agent"
+   ],
    "evidence_dir_count": 1,
    "evidence_dirs": [
     "agent2-disable-ops-20261208"
@@ -7169,6 +7394,10 @@
    ],
    "in_contract": true,
    "in_api_list": true,
+   "declared_ends": [
+    "admin",
+    "agent"
+   ],
    "evidence_dir_count": 1,
    "evidence_dirs": [
     "agent2-unlock-restore-20261208"
@@ -7215,6 +7444,10 @@
    ],
    "in_contract": true,
    "in_api_list": true,
+   "declared_ends": [
+    "admin",
+    "agent"
+   ],
    "evidence_dir_count": 1,
    "evidence_dirs": [
     "agent2-pause-ops-20261208"
@@ -7250,6 +7483,11 @@
    ],
    "in_contract": true,
    "in_api_list": true,
+   "declared_ends": [
+    "admin",
+    "agent",
+    "member"
+   ],
    "evidence_dir_count": 9,
    "evidence_dirs": [
     "agent-custom-account-20261208",
@@ -7359,6 +7597,11 @@
    ],
    "in_contract": true,
    "in_api_list": true,
+   "declared_ends": [
+    "admin",
+    "agent",
+    "member"
+   ],
    "evidence_dir_count": 6,
    "evidence_dirs": [
     "agent2-first-init-20261208",
@@ -7464,6 +7707,10 @@
    ],
    "in_contract": true,
    "in_api_list": true,
+   "declared_ends": [
+    "admin",
+    "agent"
+   ],
    "evidence_dir_count": 1,
    "evidence_dirs": [
     "agent-reset-custom-20261208"
@@ -7510,6 +7757,10 @@
    ],
    "in_contract": true,
    "in_api_list": true,
+   "declared_ends": [
+    "admin",
+    "agent"
+   ],
    "evidence_dir_count": 9,
    "evidence_dirs": [
     "agent-returnwater-finish-20261208",
@@ -7630,6 +7881,10 @@
    ],
    "in_contract": true,
    "in_api_list": true,
+   "declared_ends": [
+    "admin",
+    "agent"
+   ],
    "evidence_dir_count": 3,
    "evidence_dirs": [
     "agent-reset-password-20261208",
@@ -7722,6 +7977,7 @@
    ],
    "in_contract": false,
    "in_api_list": true,
+   "declared_ends": [],
    "evidence_dir_count": 7,
    "evidence_dirs": [
     "agent-2300-normal-batch-b3",
@@ -7829,6 +8085,10 @@
    ],
    "in_contract": true,
    "in_api_list": true,
+   "declared_ends": [
+    "admin",
+    "agent"
+   ],
    "evidence_dir_count": 9,
    "evidence_dirs": [
     "agent-2300-normal-batch-b3",
@@ -7949,6 +8209,10 @@
    ],
    "in_contract": true,
    "in_api_list": true,
+   "declared_ends": [
+    "admin",
+    "agent"
+   ],
    "evidence_dir_count": 4,
    "evidence_dirs": [
     "agent-exp-monitor5",
@@ -8064,6 +8328,7 @@
    ],
    "in_contract": false,
    "in_api_list": true,
+   "declared_ends": [],
    "evidence_dir_count": 6,
    "evidence_dirs": [
     "agent-2300-normal-batch-b3",
@@ -8159,6 +8424,7 @@
    ],
    "in_contract": false,
    "in_api_list": true,
+   "declared_ends": [],
    "evidence_dir_count": 6,
    "evidence_dirs": [
     "agent-2300-normal-batch-b3",
@@ -8276,6 +8542,7 @@
    ],
    "in_contract": false,
    "in_api_list": true,
+   "declared_ends": [],
    "evidence_dir_count": 6,
    "evidence_dirs": [
     "agent-2300-normal-batch-b3",
@@ -8374,6 +8641,11 @@
    ],
    "in_contract": true,
    "in_api_list": true,
+   "declared_ends": [
+    "admin",
+    "agent",
+    "member"
+   ],
    "evidence_dir_count": 113,
    "evidence_dirs": [
     "a4-period-parameters",
@@ -8598,6 +8870,7 @@
    ],
    "in_contract": false,
    "in_api_list": true,
+   "declared_ends": [],
    "evidence_dir_count": 2,
    "evidence_dirs": [
     "admin-visual-real-h1-20261211",
@@ -8648,6 +8921,11 @@
    ],
    "in_contract": true,
    "in_api_list": true,
+   "declared_ends": [
+    "admin",
+    "agent",
+    "member"
+   ],
    "evidence_dir_count": 113,
    "evidence_dirs": [
     "a4-period-parameters",
@@ -8872,6 +9150,7 @@
    ],
    "in_contract": false,
    "in_api_list": true,
+   "declared_ends": [],
    "evidence_dir_count": 2,
    "evidence_dirs": [
     "agent-operator-readonly-c4c",
@@ -8919,6 +9198,7 @@
    ],
    "in_contract": false,
    "in_api_list": true,
+   "declared_ends": [],
    "evidence_dir_count": 2,
    "evidence_dirs": [
     "agent-operator-readonly-c4b",
@@ -8966,6 +9246,7 @@
    ],
    "in_contract": false,
    "in_api_list": true,
+   "declared_ends": [],
    "evidence_dir_count": 1,
    "evidence_dirs": [
     "agent-operator-group-readonly-c4"
@@ -9001,6 +9282,7 @@
    ],
    "in_contract": false,
    "in_api_list": true,
+   "declared_ends": [],
    "evidence_dir_count": 3,
    "evidence_dirs": [
     "agent-operator-group-readonly-c4",
@@ -9061,6 +9343,7 @@
    ],
    "in_contract": false,
    "in_api_list": true,
+   "declared_ends": [],
    "evidence_dir_count": 5,
    "evidence_dirs": [
     "agent-operator-readonly-c4",
@@ -9154,6 +9437,10 @@
    ],
    "in_contract": true,
    "in_api_list": true,
+   "declared_ends": [
+    "admin",
+    "agent"
+   ],
    "evidence_dir_count": 1,
    "evidence_dirs": [
     "agent-operator-group-readonly-c4"
@@ -9200,6 +9487,7 @@
    ],
    "in_contract": false,
    "in_api_list": true,
+   "declared_ends": [],
    "evidence_dir_count": 2,
    "evidence_dirs": [
     "admin-visual-real-h1-20261211",
@@ -9248,6 +9536,7 @@
    ],
    "in_contract": false,
    "in_api_list": true,
+   "declared_ends": [],
    "evidence_dir_count": 1,
    "evidence_dirs": [
     "agent-profit-report-c1-20261209"
@@ -9294,6 +9583,7 @@
    ],
    "in_contract": false,
    "in_api_list": true,
+   "declared_ends": [],
    "evidence_dir_count": 1,
    "evidence_dirs": [
     "agent-profit-report-c1-20261209"
@@ -9352,6 +9642,10 @@
    ],
    "in_contract": true,
    "in_api_list": true,
+   "declared_ends": [
+    "admin",
+    "agent"
+   ],
    "evidence_dir_count": 9,
    "evidence_dirs": [
     "admin-visual-real-h1-20261211",
@@ -9457,6 +9751,10 @@
    ],
    "in_contract": true,
    "in_api_list": true,
+   "declared_ends": [
+    "admin",
+    "agent"
+   ],
    "evidence_dir_count": 1,
    "evidence_dirs": [
     "agent-profit-report-c1-20261209"
@@ -9502,6 +9800,10 @@
    ],
    "in_contract": true,
    "in_api_list": true,
+   "declared_ends": [
+    "admin",
+    "agent"
+   ],
    "evidence_dir_count": 1,
    "evidence_dirs": [
     "admin-visual-real-h1-20261211"
@@ -9537,6 +9839,10 @@
    ],
    "in_contract": true,
    "in_api_list": true,
+   "declared_ends": [
+    "admin",
+    "agent"
+   ],
    "evidence_dir_count": 2,
    "evidence_dirs": [
     "line-report-agent2-20261210-204320",
@@ -9586,6 +9892,10 @@
    ],
    "in_contract": true,
    "in_api_list": true,
+   "declared_ends": [
+    "admin",
+    "agent"
+   ],
    "evidence_dir_count": 9,
    "evidence_dirs": [
     "admin-visual-real-h1-20261211",
@@ -9690,6 +10000,10 @@
    ],
    "in_contract": true,
    "in_api_list": true,
+   "declared_ends": [
+    "admin",
+    "agent"
+   ],
    "evidence_dir_count": 2,
    "evidence_dirs": [
     "line-report-agent2-20261210-204320",
@@ -9739,6 +10053,10 @@
    ],
    "in_contract": true,
    "in_api_list": true,
+   "declared_ends": [
+    "admin",
+    "agent"
+   ],
    "evidence_dir_count": 5,
    "evidence_dirs": [
     "agent-profit-b6-20261210",
@@ -9847,6 +10165,7 @@
    ],
    "in_contract": false,
    "in_api_list": true,
+   "declared_ends": [],
    "evidence_dir_count": 8,
    "evidence_dirs": [
     "agent-2300-setting_basic-line4",
@@ -9966,6 +10285,7 @@
    ],
    "in_contract": false,
    "in_api_list": true,
+   "declared_ends": [],
    "evidence_dir_count": 8,
    "evidence_dirs": [
     "agent-2300-betlimit-headless-b1",
@@ -10083,6 +10403,7 @@
    ],
    "in_contract": false,
    "in_api_list": true,
+   "declared_ends": [],
    "evidence_dir_count": 5,
    "evidence_dirs": [
     "agent-2202-other-b1",
@@ -10166,6 +10487,7 @@
    ],
    "in_contract": false,
    "in_api_list": true,
+   "declared_ends": [],
    "evidence_dir_count": 5,
    "evidence_dirs": [
     "agent-2202-oddsdrop-b4",
@@ -10249,6 +10571,7 @@
    ],
    "in_contract": false,
    "in_api_list": true,
+   "declared_ends": [],
    "evidence_dir_count": 5,
    "evidence_dirs": [
     "agent-2202-oddsreduce-b5",
@@ -10332,6 +10655,7 @@
    ],
    "in_contract": false,
    "in_api_list": true,
+   "declared_ends": [],
    "evidence_dir_count": 5,
    "evidence_dirs": [
     "agent-2300-sensitive-headless-b1",
@@ -10415,6 +10739,7 @@
    ],
    "in_contract": false,
    "in_api_list": true,
+   "declared_ends": [],
    "evidence_dir_count": 6,
    "evidence_dirs": [
     "agent-2202-sell-b3",
@@ -10532,6 +10857,7 @@
    ],
    "in_contract": false,
    "in_api_list": true,
+   "declared_ends": [],
    "evidence_dir_count": 9,
    "evidence_dirs": [
     "agent-2202-oddsreduce2-b6",
@@ -10654,6 +10980,10 @@
    ],
    "in_contract": true,
    "in_api_list": true,
+   "declared_ends": [
+    "admin",
+    "agent"
+   ],
    "evidence_dir_count": 8,
    "evidence_dirs": [
     "agent-2001-stat-b10-b4",
@@ -10773,6 +11103,7 @@
    ],
    "in_contract": false,
    "in_api_list": true,
+   "declared_ends": [],
    "evidence_dir_count": 6,
    "evidence_dirs": [
     "agent-2001-stat-b10-b4",
@@ -10868,6 +11199,7 @@
    ],
    "in_contract": false,
    "in_api_list": true,
+   "declared_ends": [],
    "evidence_dir_count": 4,
    "evidence_dirs": [
     "agent-game-2202-human2",
@@ -10939,6 +11271,7 @@
    ],
    "in_contract": false,
    "in_api_list": true,
+   "declared_ends": [],
    "evidence_dir_count": 2,
    "evidence_dirs": [
     "admin-visual-real-h1-20261211",
@@ -10986,6 +11319,7 @@
    ],
    "in_contract": false,
    "in_api_list": true,
+   "declared_ends": [],
    "evidence_dir_count": 6,
    "evidence_dirs": [
     "agent-2300-normal-batch-b3",
@@ -11081,6 +11415,7 @@
    ],
    "in_contract": false,
    "in_api_list": true,
+   "declared_ends": [],
    "evidence_dir_count": 4,
    "evidence_dirs": [
     "agent-game-2202-human2",
@@ -11152,6 +11487,7 @@
    ],
    "in_contract": false,
    "in_api_list": false,
+   "declared_ends": [],
    "evidence_dir_count": 4,
    "evidence_dirs": [
     "agent-game-2202-human2",
@@ -11223,6 +11559,7 @@
    ],
    "in_contract": false,
    "in_api_list": true,
+   "declared_ends": [],
    "evidence_dir_count": 4,
    "evidence_dirs": [
     "agent-game-2202-human2",
@@ -11294,6 +11631,7 @@
    ],
    "in_contract": false,
    "in_api_list": true,
+   "declared_ends": [],
    "evidence_dir_count": 1,
    "evidence_dirs": [
     "admin-visual-real-h1-20261211"
@@ -11329,6 +11667,7 @@
    ],
    "in_contract": false,
    "in_api_list": true,
+   "declared_ends": [],
    "evidence_dir_count": 1,
    "evidence_dirs": [
     "member-pc"
@@ -11365,6 +11704,9 @@
    ],
    "in_contract": true,
    "in_api_list": true,
+   "declared_ends": [
+    "member"
+   ],
    "evidence_dir_count": 6,
    "evidence_dirs": [
     "h5-visual-real-e5-20261209",
@@ -11482,6 +11824,7 @@
    ],
    "in_contract": false,
    "in_api_list": true,
+   "declared_ends": [],
    "evidence_dir_count": 2,
    "evidence_dirs": [
     "real-member-waybet-2001-20261209",
@@ -11529,6 +11872,9 @@
    ],
    "in_contract": true,
    "in_api_list": true,
+   "declared_ends": [
+    "member"
+   ],
    "evidence_dir_count": 2,
    "evidence_dirs": [
     "real-member-waybet-2001-20261209",
@@ -11577,6 +11923,7 @@
    ],
    "in_contract": false,
    "in_api_list": true,
+   "declared_ends": [],
    "evidence_dir_count": 1,
    "evidence_dirs": [
     "member-pc"
@@ -11634,6 +11981,7 @@
    ],
    "in_contract": false,
    "in_api_list": true,
+   "declared_ends": [],
    "evidence_dir_count": 1,
    "evidence_dirs": [
     "member-pc"
@@ -11690,6 +12038,7 @@
    ],
    "in_contract": false,
    "in_api_list": true,
+   "declared_ends": [],
    "evidence_dir_count": 1,
    "evidence_dirs": [
     "member-pc"
@@ -11726,6 +12075,7 @@
    ],
    "in_contract": false,
    "in_api_list": true,
+   "declared_ends": [],
    "evidence_dir_count": 1,
    "evidence_dirs": [
     "member-pc"
@@ -11782,6 +12132,7 @@
    ],
    "in_contract": false,
    "in_api_list": true,
+   "declared_ends": [],
    "evidence_dir_count": 1,
    "evidence_dirs": [
     "member-pc"
@@ -11818,6 +12169,9 @@
    ],
    "in_contract": true,
    "in_api_list": true,
+   "declared_ends": [
+    "member"
+   ],
    "evidence_dir_count": 7,
    "evidence_dirs": [
     "h5-visual-real-e5-20261209",
@@ -11936,6 +12290,9 @@
    ],
    "in_contract": true,
    "in_api_list": true,
+   "declared_ends": [
+    "member"
+   ],
    "evidence_dir_count": 2,
    "evidence_dirs": [
     "real-member-waybet-2001-20261209",
