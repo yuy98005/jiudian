@@ -57,6 +57,12 @@
           "package": "daxin-server/internal/bet",
           "test": "TestOddsOverrideDoesNotLeakAcrossGames",
           "why": "跨游戏赔率/盘口覆盖不得互相串用"
+        },
+        {
+          "id": "startup_config_guard",
+          "package": "daxin-server/internal/config",
+          "test": "TestValidateProdRejectsUnsafeOrMissingConfig",
+          "why": "生产缺密钥/弱密钥/开发空密码/错误开奖模式必须拒绝启动"
         }
       ]
     },

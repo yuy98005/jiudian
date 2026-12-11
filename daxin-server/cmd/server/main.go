@@ -20,6 +20,9 @@ import (
 
 func main() {
 	cfg := config.Load()
+	if err := cfg.Validate(); err != nil {
+		panic("config validation failed: " + err.Error())
+	}
 	if cfg.Env == "prod" {
 		gin.SetMode(gin.ReleaseMode)
 	}
