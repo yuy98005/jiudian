@@ -17,4 +17,16 @@
 
 **不同渲染资源。** PC 四族的 `module.js`、H5 四族的游戏 `bundle.js` 都各不相同，玩法模板和布局验收按族代表深测。H5 的 `WeekStat`、`WeekStatDate`、`WeekStatDetail` 都位于各族包；这里只核对组件存在和整包字节，不证明组件彼此相同，也不证明在两套布局都显示。
 
-**可复用证据、未验范围。** PC 复用 `verify_member_pc_shell_games.py`（九款外壳）和 `verify_member_pc_history_families.py`（四族合成历史记录）；H5 复用 RIZ-1308 深链证据、`verify_h5_e2e4.py` 的路由样本及 `verify_member_h5_rule_touch.py` 的 2001 触控基线。RIZ-1330 的其余族代表两布局窄屏交互仍需按单验收；真机软键盘、原站逐款成对交互及快选保存（RIZ-1322）未由本清单验证。
+## 可复用的浏览器证据
+
+下列证据路径相对于 `capture-evidence/local-verification/`。这些是独立于资源哈希的交互结果；复用时保留各自的环境和范围。
+
+| 范围 | 已有结果与证据 | 仍需单验 |
+|---|---|---|
+| PC 外壳、变体（RIZ-1329） | `verify_member_pc_shell_games.py` 九款切换；`member-pc-1329-qa/sibling-period-markets.json` 五款变体的期号与代表玩法 5/5 | 切换后刷新缺原站同输入对照（RIZ-1337）；不从 H5 推断 PC 行为 |
+| PC 历史（RIZ-1329） | `verify_member_pc_history_families.py` 一次性仿真四族非空下钻 4/4；`member-pc-1329-qa/group3-history/empty-date-checks.json` 为 group3 四族空日期与返回 4/4 | group3 同一测试会员的四族固定已结样本，以及对应的期号、明细和逐级返回 |
+| H5 入口与切换（RIZ-1308、RIZ-1330） | 复用 RIZ-1308 九款入口及深链证据；`member-h5-1330-qa/game-switch.json` 在 390×844 双布局逐款切换 18/18 | 切换结果不代表每款所有玩法或四档视口均已逐款深验 |
+| H5 选择器、规则触控与返回（RIZ-1330） | `member-h5-1330-qa/family-narrow.json` 与 `family-narrow-430.json` 按游戏、布局、视口合并去重，32/32；前端侧可复跑 `verify_member_h5_rule_touch.py` | 首轮 430×932 有初始化超时；后续定向复验 `member-h5-1330-qa/entry-timing.json` 未复现，原因仍未知 |
+| H5 草稿关闭、重开及清空（RIZ-1330） | `member-h5-1330-qa/order-cancel.json`（360×640）与 `order-cancel-{375,390,430}.json`：四族 × 双布局 × 四视口 32/32，0 次 `/Bet/DoBet` 请求尝试 | 仅验证普通选注的取消闭环；不替代快乐彩连码选择/组合校验、提交路径或真机软键盘 |
+
+快选保存仍跟踪 RIZ-1322，PC 排序回读跟踪 RIZ-1321。以上结果均不替代原站逐款成对交互。
