@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""RIZ-1327: diagnose handicap retention when monitor refresh observes a new period."""
+"""RIZ-1327: diagnose filter retention when monitor refresh observes a new period."""
 import argparse
 import json
 import traceback
@@ -29,6 +29,7 @@ def request_context(request, game, link, markets):
     assert referer_game == str(game) and query.get('gameid', [str(game)]) == [str(game)]
     assert query['link'] == [link] and list(map(int, json.loads(query['markettypeids'][0]))) == markets
     return {'endpoint': path(request.url), 'handicap_id': query.get('handicapid', []),
+            'stat_money': query.get('statmoney', []),
             'referer_game': int(referer_game), 'link': link, 'markets': markets}
 
 
@@ -39,12 +40,13 @@ def read_payload(response, count):
     return payload
 
 
-def verify_game(page, resources, out, game, family, contract):
+def verify_game(page, resources, out, game, family, contract, virtual=False):
     entry = capture_entry(page, resources, out, game, family)
     assert not entry.get('error') and (entry['runtime']['game'], entry['runtime']['type']) == (game, family)
     frame = game_frame(page)
     panel = frame.locator('#monitor')
     selector = panel.locator('select[name="handicapId"]')
+    stat_money = panel.locator('select[name="statMoney"]')
     period_label = panel.locator('#PeriodId')
     link, tab, markets, count, _, _ = contract
     with wait_for_read(page, INIT) as initial:
@@ -58,8 +60,17 @@ def verify_game(page, resources, out, game, family, contract):
     panel.locator('#sel_timespan').select_option('50')
     with wait_for_read(page, REFRESH) as native:
         selector.select_option('2')
+    if virtual:
+        assert request_context(native.value.request, game, link, markets)['handicap_id'] == ['2']
+        expect(stat_money).to_have_value('1')
+        with wait_for_read(page, REFRESH) as native:
+            stat_money.select_option('0')
     before = request_context(native.value.request, game, link, markets)
     assert before['handicap_id'] == ['2']
+    if virtual:
+        assert before['stat_money'] == ['0']
+        expect(stat_money).to_have_value('0')
+        stat_money.screenshot(path=out / f'before-rollover-stat-money-{game}.png')
     refresh_payload = read_payload(native.value, count)
     period = int(refresh_payload['Data']['MainData']['CurrentPeriod']['PeriodNo'])
     next_period = period + 1
@@ -96,26 +107,37 @@ def verify_game(page, resources, out, game, family, contract):
         rollover_req = request_context(rollover.value.request, game, link, markets)
         init_req = request_context(reinit.value.request, game, link, markets)
         assert rollover_req['handicap_id'] == ['2']
+        if virtual:
+            assert rollover_req['stat_money'] == ['0']
         selected = selector.input_value()
+        stat_selected = stat_money.input_value()
         selector.screenshot(path=out / f'after-rollover-{game}.png')
+        if virtual:
+            stat_money.screenshot(path=out / f'after-rollover-stat-money-{game}.png')
         with wait_for_read(page, REFRESH) as after:
             refresh.click()
         after_req = request_context(after.value.request, game, link, markets)
         assert after_req['handicap_id'] == [selected]
     finally:
         page.unroute(matches, replay)
-    return {'game': game, 'tab': tab, 'odds_rows': count, 'period_before': period,
-            'period_after': next_period, 'before': before, 'rollover': rollover_req, 'reinit': init_req,
-            'selected_after': selected, 'after': after_req,
-            'retained': selected == '2' and init_req['handicap_id'] == ['2']}
+    result = {'game': game, 'tab': tab, 'odds_rows': count, 'period_before': period,
+              'period_after': next_period, 'before': before, 'rollover': rollover_req, 'reinit': init_req,
+              'selected_after': selected, 'after': after_req,
+              'retained': selected == '2' and init_req['handicap_id'] == ['2']}
+    if virtual:
+        result['stat_money_selected_after'] = stat_selected
+        result['stat_money_retained'] = (stat_selected == '0'
+                                         and init_req['stat_money'] == after_req['stat_money'] == ['0'])
+    return result
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('out', type=Path, help='New evidence directory')
+    parser.add_argument('--virtual', action='store_true', help='Also require virtual goods across rollover')
     args = parser.parse_args()
     contracts = load_contracts()
-    result = {'checkout': git('rev-parse', 'HEAD'), 'origin': ORIGIN, 'games': [],
+    result = {'checkout': git('rev-parse', 'HEAD'), 'origin': ORIGIN, 'games': [], 'virtual': args.virtual,
               'scope': 'native group1 setup; browser-only GET response replay for the next period'}
     with slot_lease(1), sync_playwright() as playwright:
         args.out.mkdir()
@@ -127,14 +149,16 @@ def main():
                 assert login(page, ORIGIN, allow_fallback=False)['authentication_status'] == 'dologin-reached-shell'
                 for game, family in CASES:
                     result['step_game'] = game
-                    result['games'].append(verify_game(page, resources, args.out, game, family, contracts[family]))
+                    result['games'].append(verify_game(page, resources, args.out, game, family,
+                                                      contracts[family], virtual=args.virtual))
             except Exception as exc:
                 frame = next(f for f in reversed(traceback.extract_tb(exc.__traceback__)) if f.filename == __file__)
                 result['error'] = f'{type(exc).__name__} ({frame.name}:{frame.lineno})'
             result.update(blocked_writes=resources.blocked, page_errors=dict(resources.page_errors))
     result['completed'] = (len(result['games']) == len(CASES)
                            and not result['blocked_writes'] and not result['page_errors'])
-    result['passed'] = result['completed'] and all(game['retained'] for game in result['games'])
+    result['passed'] = result['completed'] and all(
+        game['retained'] and (not args.virtual or game['stat_money_retained']) for game in result['games'])
     (args.out / 'result.json').write_text(json.dumps(result, indent=2, ensure_ascii=False) + '\n', encoding='utf-8')
     print(f"{len(result['games'])}/{len(CASES)} observed: {args.out} "
           f"(completed={result['completed']}, passed={result['passed']})")
