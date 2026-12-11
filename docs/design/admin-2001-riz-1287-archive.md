@@ -26,3 +26,9 @@
 两条分支均符合预期，无页面异常或业务写请求。结论仅证明前端能区分两种响应，并确认原生身份/权限差异仍存在；回放不等于后端授权修复，也不能补足非空、受限角色或真实站同状态证据。
 
 复跑：`python3 tools/verify_admin_notice_log_states.py <新证据目录>`。本轮证据：`capture-evidence/local-verification/riz-1287-notice-states-20261211T172609Z/` 中的 `result.json` 及三张仅截表格或提示框的截图。未访问真实站、共享服务或写入 Linear。
+
+## 公告日志：从有数据的第二页切换到空日期
+
+复用前端 `3b2a666` 的 31 条合成日志，只在浏览器中按所选日期回放，不写入 sim。点击进入空表后，从日历选择 `2026-12-11` 并查询；第 1 页请求返回 30 行，点击下一页得到第 2 页唯一的 `qa-log-31`。停留在第 2 页时切换到 `2026-12-10` 再查询：请求携带新日期和 `pageindex=1`，成功返回 0 条，界面只显示「暂无数据」，旧日志行和第 2 页指示均消失。四个日志请求均为 GET、HTTP 200、`Status=1`；无业务写请求或页面异常。
+
+复跑：`python3 tools/verify_admin_notice_log_states.py --populated-to-empty <新证据目录>`。证据：`capture-evidence/local-verification/riz-1287-notice-transition-20261211T173211Z/` 下的 `result.json` 和两张表格截图。结论只覆盖浏览器换日期、分页重置与清除旧内容；不外推原生权限、真实日志或服务端筛选。
