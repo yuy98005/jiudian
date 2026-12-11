@@ -361,8 +361,8 @@ def fill_like_user(loc, text):
     loc.type(text, delay=12)
 
 
-def login(page, base, *, allow_fallback=True):
-    info = {'attempted': True, 'account': 'zzkk688888', 'password_mode': 'local-demo-x', 'fallback_direct_shell': False}
+def login(page, base, *, allow_fallback=True, account='zzkk688888'):
+    info = {'attempted': True, 'account': account, 'password_mode': 'local-demo-x', 'fallback_direct_shell': False}
 
     def close_visible_layers():
         for _ in range(4):
@@ -374,7 +374,7 @@ def login(page, base, *, allow_fallback=True):
             page.wait_for_timeout(280)
 
     def submit_login(tag):
-        page.fill('input[name=account]', 'zzkk688888')
+        page.fill('input[name=account]', account)
         page.fill('input[name=password]', 'x')
         page.click('#btn_submit')
         page.wait_for_timeout(2800)
