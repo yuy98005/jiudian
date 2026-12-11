@@ -24,7 +24,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--out', default=str(ROOT / 'capture-evidence/admin-visual-real-h1-20261209'))
     ap.add_argument('--login-url', default=None,
-                    help='用户提供的带 Token 登录 URL（绕开入口验证码风控；无头登录已验证可行 2026-12-11）')
+                    help='带 Token 登录 URL（绕开入口验证码风控）。缺省读 secrets DAXIN_ADMIN_LOGIN_URL；都没有才走入口+测速')
     args = ap.parse_args()
     out = Path(args.out)
     if out.exists():
@@ -52,9 +52,10 @@ def main():
             pg = ctx0.new_page()
             pg.on('response', lambda r: store.save_response(r, 'entry'))
             store.emit(kind='step', step='open_entry', entry=ENTRY)
-            if args.login_url:
+            tokened = args.login_url or sec.get('DAXIN_ADMIN_LOGIN_URL')
+            if tokened:
                 # tokened URL 直入：跳过入口页与测速（入口有百度验证码风控，2026-12-11 实测）
-                login_url = args.login_url
+                login_url = tokened
                 store.emit(kind='step', step='login_url_provided_directly')
                 pg.close(); ctx0.close()
                 time.sleep(1.0)
