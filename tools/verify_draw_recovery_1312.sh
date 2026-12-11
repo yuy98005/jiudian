@@ -13,22 +13,87 @@ if [[ "$(id -u)" == 0 ]]; then
     as_owner=(runuser -u postgres --)
 fi
 cleanup() {
+    for pid in "${go_pid:-}" "${redis_pid:-}"; do
+        if [[ -n "$pid" ]]; then
+            kill "$pid" 2>/dev/null || true
+            wait "$pid" 2>/dev/null || true
+        fi
+    done
     "${as_owner[@]}" "$pg/pg_ctl" -D "$work/data" -m fast stop >/dev/null 2>&1 || true
     # This path is created by mktemp above and holds only this rehearsal's cluster.
     rm -r -- "$work"
 }
 trap cleanup EXIT
+trap 'exit 130' INT
+trap 'exit 143' TERM
+source_root="$root"
+if [[ "${1:-}" == isolated-ready ]]; then
+    revision="$(git -C "$root" rev-parse --verify "${2:-HEAD}^{commit}")"
+    source_root="$work/source"
+    mkdir "$source_root"
+    git -C "$root" archive "$revision" daxin-server | tar -x -C "$source_root"
+fi
 "${as_owner[@]}" "$pg/initdb" -D "$work/data" -A trust --no-locale -E UTF8 >/dev/null
 "${as_owner[@]}" "$pg/pg_ctl" -D "$work/data" -l "$work/postgres.log" \
     -o "-c listen_addresses='' -c unix_socket_directories='$work' -p 55432" -w start >/dev/null
 "${as_owner[@]}" "$pg/createdb" -h "$work" -p 55432 riz1312
-for migration in "$root"/daxin-server/migrations/*.sql; do
+for migration in "$source_root"/daxin-server/migrations/*.sql; do
     "${as_owner[@]}" "$pg/psql" -X -q -v ON_ERROR_STOP=1 -h "$work" -p 55432 \
         -d riz1312 -f "$migration"
 done
 cd "$root/daxin-server"
 export DAXIN_RUN_DB_TESTS=1
 export DAXIN_DATABASE_URL="host=$work port=55432 user=$owner dbname=riz1312 sslmode=disable"
+if [[ "${1:-}" == isolated-ready ]]; then
+    cd "$source_root/daxin-server"
+    "$go" build -o "$work/server" ./cmd/server
+    read -r http_port redis_port < <(python3 -c '
+import socket
+with socket.socket() as http, socket.socket() as redis:
+    for sock in (http, redis):
+        sock.bind(("127.0.0.1", 0))
+    print(http.getsockname()[1], redis.getsockname()[1])
+')
+    redis-server --bind 127.0.0.1 --port "$redis_port" --save '' \
+        --appendonly no --dir "$work" >"$work/redis.log" 2>&1 &
+    redis_pid=$!
+    for _ in {1..50}; do
+        kill -0 "$redis_pid"
+        if grep -q 'Ready to accept connections' "$work/redis.log"; then
+            break
+        fi
+        sleep 0.1
+    done
+    grep -q 'Ready to accept connections' "$work/redis.log"
+    env -i PATH="$PATH" HOME="$work" \
+        DAXIN_ENV=dev DAXIN_DRAW_SOURCE=local DAXIN_AUTH_ALLOW_EMPTY_PASSWORD=false \
+        DAXIN_DATABASE_URL="$DAXIN_DATABASE_URL" DAXIN_REDIS_ADDR="127.0.0.1:$redis_port" \
+        DAXIN_PORT="$http_port" "$work/server" >"$work/server.log" 2>&1 &
+    go_pid=$!
+    for _ in {1..100}; do
+        if ! kill -0 "$go_pid" 2>/dev/null; then
+            echo 'isolated Go process exited before readiness' >&2
+            exit 1
+        fi
+        if curl --noproxy '*' -fsS --max-time 2 "http://127.0.0.1:$http_port/readyz" >"$work/ready.json" 2>/dev/null; then
+            python3 - "$revision" "$work/ready.json" <<'PY'
+import json
+import sys
+from pathlib import Path
+
+ready = json.loads(Path(sys.argv[2]).read_text())
+if ready.get("postgres") is not True or ready.get("redis") is not True:
+    raise SystemExit("isolated Go readiness response did not confirm both dependencies")
+print(json.dumps({"passed": True, "revision": sys.argv[1], "ready": ready,
+                  "scope": "loopback Go, private PostgreSQL and Redis, local draw only"}))
+PY
+            exit
+        fi
+        sleep 0.1
+    done
+    echo 'isolated Go readiness timed out' >&2
+    exit 1
+fi
 if [[ "${1:-}" == credit ]]; then
     "$go" test -v -count=1 ./internal/store -run '^TestCreditDailyResetInitializesThenResetsWithLedger$' \
         | tee "$work/test.log"

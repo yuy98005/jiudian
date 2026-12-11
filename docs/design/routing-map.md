@@ -60,6 +60,8 @@
 
 ### RIZ-1313 本机发布路由复核
 
+- RIZ-1339/1340 的 Go 环境预检：`bash tools/verify_draw_recovery_1312.sh isolated-ready <commit>`。从指定已提交版本构建 Go 并应用同版本 schema；使用临时 PostgreSQL Unix socket、临时回环 Redis、回环 Go 和本地模拟开奖。检查 `/readyz` 后退出并清理。该命令不加载现网配置，不会启动 sim 或 nginx，也不验证登录、会话撤销或正式发布配置。
+
 - `127.0.0.1:18081` 仅识别九个数字游戏 Host 及代理、管理端的三个 Host。数字域只放行 H5 首页读取和 DoBet 路由探测；代理和管理端只放行两个报表认证探测，不转发 Cookie、Authorization 或管理令牌。未知 Host 返回 421，其余未放行路径返回 501，不回落到 sim。
 - DoBet 探测不向 Go 转发 Cookie 或 Authorization，只验证直连、cookieless 前缀和末尾斜杠能到达 Go 登录守卫。复跑：`python3 tools/verify_release_routes.py`。
 - group9 浏览器门禁校验桥接 Cookie 只匹配签发 Host，不匹配其他端、根域、抽样数字域或签发 Host 的下级域。管理端兜底登录不会把带 `Domain` 的响应 Cookie 改写成 host-only 来通过测试。
