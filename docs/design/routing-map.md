@@ -53,6 +53,11 @@
 - 同组 `start/reset/stop` 与浏览器门禁共用 `/opt/ops/qa-env/groupN.lock`。门禁从 setup 持有到 teardown；冲突会报 `QA groupN is busy`，不会执行竞争方的 setup/teardown。不同组使用不同锁；独立门禁请用不同 `--outdir`。
 - 排查占用：用 `lslocks` 查上述锁文件，再用 `python3 tools/qa_env.py status N` 查看进程。等待持有方退出后重试；不要删除锁文件。若进程被强制终止，先确认锁已释放，再对一次性槽位执行 `stop N`。复验命令：`python3 tools/verify_qa_slot_lock.py`（仅使用 group91/92）。
 
+### RIZ-1334 固定时钟样本
+
+- 参数表：`tools/qa_fixed_clock_samples.json`。日期和时间均为 `Asia/Shanghai`；`open/preclose/closed/next` 分别是本期开盘、封盘前一秒、封盘边界、下一期开盘。
+- 复跑：`python3 tools/verify_qa_fixed_clock.py`。脚本持有 group93 槽位锁，两次分别用独立临时 state/bets，调用 sim 时钟接口并比较期号、封盘状态和倒计时；不启动 HTTP 服务，不连 Go，不改组目录。会员端复用样本时也只向自己的隔离 state 注入 `time_freeze_by_game`，不改宿主机时钟。
+
 ### RIZ-1313 本机发布路由复核
 
 - `127.0.0.1:18081` 仅识别九个数字游戏 Host 及代理、管理端的三个 Host。数字域只放行 H5 首页读取和 DoBet 路由探测；代理和管理端只放行两个报表认证探测，不转发 Cookie、Authorization 或管理令牌。未知 Host 返回 421，其余未放行路径返回 501，不回落到 sim。
