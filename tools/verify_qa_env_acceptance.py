@@ -233,7 +233,9 @@ def main():
     checks = {}
     details = {'started': started, 'script': 'tools/verify_qa_env_acceptance.py'}
     canary_dir = ENV_ROOT / ('group%d' % CANARY_GROUP)
-    canary_preexisting = canary_dir.exists() or any(port_open(p) for p in ports_for(CANARY_GROUP).values())
+    canary_dir_preexisting = canary_dir.exists()
+    canary_processes = {end: pid_env(CANARY_GROUP, end) for end in ENDS}
+    canary_active = any(port_open(p) for p in ports_for(CANARY_GROUP).values()) or any(x.get('running') for x in canary_processes.values())
     canary_created = False
 
     baseline = summarize_baseline()
@@ -269,13 +271,20 @@ def main():
     details['main_group_hashes_before_canary'] = before_main_hashes
 
     creds = load_creds()
-    details['canary'] = {'group': CANARY_GROUP, 'preexisting': canary_preexisting}
-    checks['canary_slot_free'] = not canary_preexisting
+    details['canary'] = {
+        'group': CANARY_GROUP,
+        'dir_preexisting': canary_dir_preexisting,
+        'active': canary_active,
+        'processes_before': canary_processes,
+    }
+    checks['canary_slot_free'] = not canary_active
 
-    if not canary_preexisting:
+    if not canary_active:
         try:
-            start = run_cmd([sys.executable, 'tools/qa_env.py', 'start', str(CANARY_GROUP)], timeout=30)
+            start_action = 'reset' if canary_dir_preexisting else 'start'
+            start = run_cmd([sys.executable, 'tools/qa_env.py', start_action, str(CANARY_GROUP)], timeout=35)
             canary_created = start['returncode'] == 0
+            details['canary']['start_action'] = start_action
             details['canary']['start'] = start
             surface = wait_group_http(CANARY_GROUP, timeout=12)
             details['canary']['surface_after_start'] = surface
