@@ -27,3 +27,5 @@ bash tools/verify_draw_recovery_1312.sh credit
 原始输出：`capture-evidence/local-verification/riz1315-sim.log`、`capture-evidence/local-verification/riz1315-go.log`。Go 使用一次性私有 socket 数据库；sim 使用测试隔离文件。
 
 修复后输出：`capture-evidence/local-verification/riz1325-sim-credit-reset.log`。显式修改旧账号额度会同步 `Credit` 和 `Amount`；未修改的旧账号保持原有优先级，与迁移工具对数值字段（包括 `0`）的优先级一致，不改迁移脚本。
+
+测试员2独立复跑 `80d91b9`：跨日业务链 2/2、重置边界 5/5。首次接管只记日期、同日不重置、旧账户显式 `Credit` 优先、零额度有效，现金不受影响。复验日志：`capture-evidence/local-verification/riz1325-tester2-sim.log`、`capture-evidence/local-verification/riz1325-tester2-boundaries.log`。

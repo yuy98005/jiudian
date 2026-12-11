@@ -31,4 +31,6 @@ RIZ-1323 扩展演练：前 100 笔同一缺期、后续 1 笔已有开奖号码
 
 ## 无注单漏期
 
+测试员2独立复跑 `bf06de7` 与 `5d33962`：临时 PG 双期未落库场景首轮结算后续期，只发一次最新、一次历史请求；官方历史补回旧期后仅派彩一次。开奖包 `go test -race` 通过，含共享限频窗口和无注单漏期事件配对；未验证外部通知。复验日志：`capture-evidence/local-verification/riz1323-tester2-pg.log`、`capture-evidence/local-verification/riz1323-tester2-draw-race.log`。
+
 调度器优先处理刚到开奖时刻的期号，其余 tick 每游戏最多重试一个到期任务。首次实际取号失败后至少等 30 秒，再次失败才记一次 `draw_missing`；本地限频与尚未到开奖时刻不单独触发告警。补回时记一次 `draw_recovered`。最新期重试间隔至少 2 秒，历史期间隔至少 30 秒，官方源限频不变。重试状态只在当前进程保存；实际失败满 24 小时后记 `draw_retry_expired` 并停止追踪，不发恢复事件。启动检查最近到期的一期，不等同于全量历史缺口扫描。证据见 `capture-evidence/local-verification/riz1323-no-bet-draw-alert.log`。
