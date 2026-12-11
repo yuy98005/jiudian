@@ -51,3 +51,17 @@
 从 `20261211T091748625505Z/result.json` 的管理端开奖点击记录取出 `ifr_main` 实际请求的四条路径。对照 `python3 daxin-frontend/verify_settings_templates.py --suite draw-assets` 的文件与归档哈希，再从 group1 对同一路径分别做只读 GET。`require.css.js`、日历 CSS、日历 JS 走 `/Scripts/`，号码球 PNG 走 `/g/Images/`；四项均 HTTP 200、MIME 与原点击记录相同，响应 SHA-256 均与本地文件、原站归档一致。
 
 证据：`capture-evidence/local-verification/riz-1307-http-assets-hOuipWpH/` 下的 `file-parity.json` 与 `http-parity.json`。这是当前 group1 响应的复核，不是新浏览器点击或现网资源取证；仍不能替代四端真实站同状态截图。
+
+## RIZ-1338：管理端非赛车图块语义复验
+
+测试员1在 group1 独立复跑前端交付的 `daxin-frontend/verify_draw_family_sprites.py`：默认代表组和 `--siblings` 各用一个新浏览器会话及证据目录。1650×950、DPR 1，正常登录，通过游戏菜单（2301 先悬停「更多游戏」）→「盈亏统计」→「开奖结果」→日历选择前一天 `2026-12-10`→「查询」。checkout 为 `02173d1`，复用脚本版本 `ebc4f4a`，未核验运行中服务的构建哈希。
+
+| 游戏族 | 实点游戏 | 首行号码/图块 | 关键样本 |
+| --- | --- | --- | --- |
+| 时时彩 | 2102、2103 | 5 / 5 | 2103 的 `0,3,0,4,4` 保留零和重复号码，且顺序不变 |
+| 快乐彩 | 2202、2203 | 8 / 8 | 两款都有大于 10 的号码，未套用赛车图块范围 |
+| 快三 | 2300、2301 | 3 / 6 | 每行 3 个骰子和 3 个鱼虾蟹图块，分别按同一组号码校验 |
+
+六款均通过：HTTP 200、可解码、可见，DOM 号码顺序和 CSS 图块偏移符合接口号码及各族规则。每款在当前浏览器把第一球背景偏移临时改成 `1px 1px`，图片仍能解码但偏移校验判失败；再用不存在的期号查询，界面显示「暂无数据」，校验标记 `no_visible_balls`，不算图块通过。未发出业务写请求，无页面异常，未访问真实站或共享服务。
+
+证据：`capture-evidence/local-verification/riz-1338-tester1-20261211T170227Z/` 下 `representatives/` 与 `siblings/` 的 `result.json` 及共 12 张入口/结果行截图。本轮仅覆盖管理端本地三族，不外推代理 PC、会员 PC 或 H5，也不替代 RIZ-1307 四端真实同状态配对或 RIZ-1327 即时注单验收。
