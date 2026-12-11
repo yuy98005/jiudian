@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""RIZ-1287: replay the empty notice log and verify its date filter in group1."""
+"""RIZ-1287: verify notice log empty, date filter, and pagination states in group1."""
 import argparse
 import json
 import sys
@@ -22,6 +22,7 @@ HEADERS = ('\u65e5\u671f/\u65f6\u95f4', '\u64cd\u4f5c\u8005\u540d\u79f0', '\u64c
            '\u4fee\u6539\u9879', '\u53d8\u52a8\u524d\u503c', '\u53d8\u52a8\u540e\u503c')
 EMPTY_TEXT = '\u6682\u65e0\u6570\u636e'
 DATE_FIELD = '#main #notice[use="SystemLog/log"] input[name="Date"]'
+PAGE_SIZE = 30
 
 
 def is_log_response(response):
@@ -56,7 +57,57 @@ def check_date_filter(page, module, empty, out, result):
             and response.status == 200 and result['date_filter']['fixture_status'] == 1)
 
 
-def check(browser, out):
+def paged_fixture(query):
+    date_value = query.get('Date', [''])[0]
+    index = 2 if query.get('pageindex') == ['2'] else 1
+    start = (index - 1) * PAGE_SIZE + 1
+    total = PAGE_SIZE + 1
+    details = [
+        {'CreatedTime': f'{date_value} 10:00:00', 'CreatedAccount': f'qa-log-{i:02d}',
+         'Operation': 'QA sample', 'UpdateItem': 'Example', 'BeforeValue': 'A', 'AfterValue': 'B'}
+        for i in range(start, min(start + PAGE_SIZE, total + 1))
+    ]
+    return {'Status': 1, 'Data': {'Details': details, 'PageIndex': index, 'PageSize': PAGE_SIZE,
+                                  'RecordCount': total, 'PageCount': 2}}
+
+
+def check_pagination(page, module, out, result):
+    field = page.locator(DATE_FIELD)
+    target = (date.fromisoformat(field.input_value()) - timedelta(days=1)).isoformat()
+    select_date(page, DATE_FIELD, target)
+    pager = module.locator('#pager')
+    rows = module.locator('#tbody tr')
+    result['pagination'] = {'source': 'synthetic 31-record browser fixture', 'selected_date': target, 'steps': []}
+    for action, control, index in (
+        ('search', module.locator('input[type="submit"]'), 1),
+        ('next', pager.locator('.btn-next'), 2),
+        ('previous', pager.locator('.btn-prev'), 1),
+    ):
+        ids = range(1, PAGE_SIZE + 1) if index == 1 else (PAGE_SIZE + 1,)
+        actors = [f'qa-log-{i:02d}' for i in ids]
+        with page.expect_response(is_log_response) as loaded:
+            control.click()
+        response = loaded.value
+        query = parse_qs(urlsplit(response.url).query)
+        step = {'action': action, 'request_date': query.get('Date', []), 'page_index': query.get('pageindex', []),
+                'page_size': query.get('pagesize', []), 'http_status': response.status}
+        result['pagination']['steps'].append(step)
+        if (step['request_date'] != [target] or step['page_index'] != [str(index)]
+                or (action != 'search' and step['page_size'] != [str(PAGE_SIZE)])
+                or response.status != 200 or response.json()['Status'] != 1):
+            return False
+        expect(field).to_have_value(target)
+        expect(pager.locator('.pageindex')).to_have_text(str(index))
+        expect(pager.locator('.pagecount')).to_have_text('2')
+        expect(rows.locator('td:nth-child(2)')).to_have_text(actors)
+        expect(page.locator('.layui-layer:visible')).to_have_count(0)
+        step.update(visible_page=index, row_count=len(actors), first_actor=actors[0], passed=True)
+        if action == 'next':
+            module.locator('table').nth(1).screenshot(path=out / 'notice-log-page-2.png')
+    return True
+
+
+def check(browser, out, *, pagination=False):
     fixture = json.loads(FIXTURE.read_bytes())
     if fixture['Status'] != 1 or fixture['Data']['RecordCount'] != 0 or fixture['Data']['Details'] != []:
         raise ValueError('Expected a successful empty notice log fixture')
@@ -65,6 +116,7 @@ def check(browser, out):
               'fixture_gets': 0, 'blocked_non_read_requests': 0, 'page_errors': 0}
     context = browser.new_context(viewport=VIEWPORT, service_workers='block')
     login_allowed = True
+    pagination_active = False
 
     def route_request(route):
         request = route.request
@@ -78,13 +130,14 @@ def check(browser, out):
             route.abort()
         elif method == 'GET' and path == LOG_PATH:
             result['fixture_gets'] += 1
-            route.fulfill(json=fixture)
+            query = parse_qs(urlsplit(request.url).query)
+            route.fulfill(json=paged_fixture(query) if pagination_active else fixture)
         else:
             route.continue_()
 
     context.route('**/*', route_request)
     page = context.new_page()
-    filter_passed = False
+    interaction_passed = False
 
     def record_page_error(_):
         result['page_errors'] += 1
@@ -109,12 +162,16 @@ def check(browser, out):
             expect(page.locator('.layui-layer:visible')).to_have_count(0)
             result['empty_table_visible'] = True
             module.locator('table').nth(1).screenshot(path=out / 'empty-table.png')
-            filter_passed = check_date_filter(page, module, empty, out, result)
+            if pagination:
+                pagination_active = True
+                interaction_passed = check_pagination(page, module, out, result)
+            else:
+                interaction_passed = check_date_filter(page, module, empty, out, result)
     except (Error, AssertionError, ValueError) as exc:
         result['check_error'] = type(exc).__name__
     finally:
         context.close()
-    result['passed'] = (filter_passed and result.get('empty_table_visible') is True and result['fixture_gets'] == 2
+    result['passed'] = (interaction_passed and result['fixture_gets'] == (4 if pagination else 2)
                         and result['fixture_http_status'] == 200 and result['fixture_status'] == 1
                         and not result['blocked_non_read_requests'] and not result['page_errors']
                         and 'check_error' not in result)
@@ -124,12 +181,13 @@ def check(browser, out):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('outdir', type=Path, help='New evidence directory under an existing parent')
+    parser.add_argument('--pagination', action='store_true', help='Replay two pages after selecting a filter date')
     args = parser.parse_args()
     with slot_lease(1), sync_playwright() as playwright:
         args.outdir.mkdir()
         browser = playwright.chromium.launch(headless=True, args=['--no-sandbox'])
         try:
-            result = check(browser, args.outdir)
+            result = check(browser, args.outdir, pagination=args.pagination)
         finally:
             browser.close()
     print(json.dumps(result, indent=2))
