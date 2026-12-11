@@ -2,6 +2,7 @@ package monitor
 
 import (
 	"context"
+	"encoding/json"
 	"fmt"
 	"os"
 	"slices"
@@ -271,7 +272,9 @@ func TestMonitorKenoDrawAndMissDataIntegration(t *testing.T) {
 		(2202, '20261210003', '20,01,02,03,04,05,06,07', 1),
 		(2202, '20261210002', '08,09,10,11,12,13,14,15', 1),
 		(2202, '20261210001', '16,17,18,19,01,02,03,04', 1),
-		(2203, '20261210001', '01,02,03,04,05,06,07,08', 1)`).Error; err != nil {
+		(2202, '20261209480', '16,17,18,19,01,02,03,04', 1),
+		(2202, '20261209478', '16,17,18,19,01,02,03,04', 1),
+		(2203, '202612100001', '01,02,03,04,05,06,07,08', 1)`).Error; err != nil {
 		t.Fatal(err)
 	}
 
@@ -286,7 +289,7 @@ func TestMonitorKenoDrawAndMissDataIntegration(t *testing.T) {
 	}{
 		{2202, 20261210003, []int{20, 1, 2, 3, 4, 5, 6, 7},
 			[]int{0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 2, 2, 2, 2, 0}},
-		{2203, 20261210001, []int{1, 2, 3, 4, 5, 6, 7, 8},
+		{2203, 202612100001, []int{1, 2, 3, 4, 5, 6, 7, 8},
 			[]int{0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1}},
 	} {
 		t.Run(fmt.Sprint(tc.gameID), func(t *testing.T) {
@@ -304,7 +307,57 @@ func TestMonitorKenoDrawAndMissDataIntegration(t *testing.T) {
 			if len(init.RecentDrawResultData) != 0 {
 				t.Error("快乐彩不应返回 RecentDrawResultData")
 			}
+			var got struct {
+				DoubleDragonData []struct {
+					BetNo   int
+					Name    string
+					CountNo int
+				}
+			}
+			body, err := json.Marshal(init)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if err := json.Unmarshal(body, &got); err != nil {
+				t.Fatal(err)
+			}
+			rows := got.DoubleDragonData
+			if tc.gameID == 2203 {
+				if rows == nil || len(rows) != 0 {
+					t.Fatalf("one draw should yield an empty array, got %#v", rows)
+				}
+				return
+			}
+			found := false
+			for _, row := range rows {
+				if row.BetNo == 401302 && row.Name == "第一球 双" && row.CountNo == 4 {
+					found = true
+				}
+			}
+			if !found {
+				t.Errorf("want four consecutive even first balls across midnight, stopping at missing period: %#v", rows)
+			}
 		})
+	}
+}
+
+func TestKenoDragonRunsBreakOnTie(t *testing.T) {
+	runs := kenoDragonRuns(2202, [][]int{
+		{1, 2, 3, 4, 5, 6, 7, 8},
+		{1, 2, 3, 4, 17, 18, 19, 20}, // Total 84: tie for size, even for parity.
+		{1, 2, 3, 4, 5, 6, 7, 8},
+	})
+	hasEven := false
+	for _, run := range runs {
+		switch run.BetNo {
+		case 400201, 400202:
+			t.Errorf("total size should not bridge a tie: %+v", run)
+		case 400302:
+			hasEven = run.CountNo == 3
+		}
+	}
+	if !hasEven {
+		t.Error("total parity should count all three even draws")
 	}
 }
 

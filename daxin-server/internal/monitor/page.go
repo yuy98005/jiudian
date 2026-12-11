@@ -83,7 +83,7 @@ type PageData struct {
 	PrevPeriod           *PeriodInfo  `json:"PrevPeriod"`
 	ProxyList            any          `json:"ProxyList"`
 	RecentDrawResultData []RecentDraw `json:"RecentDrawResultData,omitempty"`
-	DoubleDragonData     any          `json:"DoubleDragonData,omitempty"`
+	DoubleDragonData     *[]DragonRun `json:"DoubleDragonData,omitempty"`
 	MissData             []int        `json:"MissData,omitempty"`
 	MainData             MainData     `json:"MainData"`
 }

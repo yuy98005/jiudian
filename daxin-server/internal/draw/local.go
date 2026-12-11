@@ -129,6 +129,20 @@ func PeriodDrawUnix(gameID int, periodNo string) (int64, error) {
 	return day.Unix() + int64(cfg.OpenPhase) + idx*int64(cfg.PeriodSeconds), nil
 }
 
+// PreviousPeriodNo returns the previous scheduled period, including across midnight.
+func PreviousPeriodNo(gameID int, periodNo string) (string, error) {
+	if err := validatePeriodNo(gameID, periodNo); err != nil {
+		return "", err
+	}
+	cfg := gameCfgs[gameID]
+	idx, _ := strconv.Atoi(periodNo[8:])
+	if idx > 1 {
+		return fmt.Sprintf("%s%0*d", periodNo[:8], cfg.PeriodDigits, idx-1), nil
+	}
+	day, _ := time.Parse("20060102", periodNo[:8])
+	return fmt.Sprintf("%s%0*d", day.AddDate(0, 0, -1).Format("20060102"), cfg.PeriodDigits, cfg.PeriodsPerDay), nil
+}
+
 // GameType 返回游戏类型（1赛车/2时时彩/3快乐彩/4快三）。
 func GameType(gameID int) (int, bool) {
 	cfg, ok := gameCfgs[gameID]
