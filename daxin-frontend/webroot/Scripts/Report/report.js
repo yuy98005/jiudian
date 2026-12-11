@@ -57,7 +57,7 @@
     }
 
     this.game_list = $("#game_list").on("click", ".item", function () {
-      if (this.getAttribute("id") == "0") {
+      if (this.id === "0" && $(this).hasClass("active")) {
         return;
       }
       $(this).addClass("active").siblings().removeClass("active");
