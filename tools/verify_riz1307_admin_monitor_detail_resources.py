@@ -154,17 +154,52 @@ class Resources:
     def __init__(self, page, origin, report):
         self.origin = origin
         self.events = report['iframe_resources'] = []
+        self.timeline = report['iframe_timeline'] = []
         self.blocked = report['blocked'] = []
         self.errors = report['page_errors'] = []
         self.assets = {}
         self.pending = set()
+        self.frames = {}
+        self.requests = {}
+        self.started = time.monotonic_ns()
         self.phase = 'shell'
         page.context.route('**/*', self.guard)
         page.on('request', self.request)
         page.on('response', self.response)
         page.on('requestfinished', self.done)
         page.on('requestfailed', self.failed)
+        page.on('framenavigated', self.navigated)
+        page.on('framedetached', self.detached)
         page.on('pageerror', lambda error: self.errors.append(type(error).__name__))
+
+    def frame_state(self, frame):
+        if frame not in self.frames:
+            self.frames[frame] = {'frame_id': len(self.frames) + 1, 'commits_seen': 0,
+                                  'latest_document_request_id': None}
+        return self.frames[frame]
+
+    def trace(self, event, frame, **fields):
+        self.timeline.append({'event': event, 'phase': self.phase,
+                              'elapsed_us': (time.monotonic_ns() - self.started) // 1000,
+                              **(self.frame_state(frame) if frame is not None else {}), **fields})
+
+    def local_target(self, url):
+        if not url.startswith(self.origin + '/'):
+            return {}
+        target = {'path': path(url)}
+        game = params(url).get('gameid', [''])[0]
+        if re.fullmatch(r'[0-9]{4}', game):
+            target['game_id'] = int(game)
+        return target
+
+    def navigated(self, frame):
+        if frame.name == 'ifr_main' or frame in self.frames:
+            self.frame_state(frame)['commits_seen'] += 1
+            self.trace('frame_navigated', frame, **self.local_target(frame.url))
+
+    def detached(self, frame):
+        if frame in self.frames:
+            self.trace('frame_detached', frame)
 
     def guard(self, route):
         request = route.request
@@ -180,10 +215,29 @@ class Resources:
             route.continue_()
 
     def request(self, request):
-        if (request.url.startswith(self.origin + '/') and request.frame.name == 'ifr_main'
-                and (request.resource_type in {'document', 'image', 'font', 'stylesheet', 'script'}
-                     or path(request.url).startswith(('/Htmls/', '/g/Htmls/')))):
-            self.pending.add(request)
+        target = self.local_target(request.url)
+        if not target or not (
+                request.resource_type in {'document', 'image', 'font', 'stylesheet', 'script'}
+                or target['path'].startswith(('/Htmls/', '/g/Htmls/'))):
+            return
+        try:
+            frame = request.frame
+        except Error:
+            # Playwright may emit the navigation request before its Frame exists.
+            previous = self.requests.get(request.redirected_from)
+            self.trace('resource_frame_unavailable', None, **target, kind=request.resource_type,
+                       redirected_from_id=previous[0] if previous else None)
+            return
+        if frame.name != 'ifr_main':
+            return
+        self.pending.add(request)
+        request_id = len(self.requests) + 1
+        self.requests[request] = (request_id, frame)
+        previous = self.requests.get(request.redirected_from)
+        if request.resource_type == 'document':
+            self.frame_state(frame)['latest_document_request_id'] = request_id
+        self.trace('request', frame, **target, request_id=request_id, kind=request.resource_type,
+                   redirected_from_id=previous[0] if previous else None)
 
     def response(self, response):
         request = response.request
@@ -200,20 +254,33 @@ class Resources:
         result = 'local_missing' if status == 404 else 'local_http_error' if status >= 400 else (
             'local_mime_mismatch' if mime_pattern and status < 300 and not re.search(mime_pattern, mime)
             else 'local_ok')
-        self.events.append({'phase': self.phase, 'path': target, 'kind': kind,
+        request_id, frame = self.requests[request]
+        self.trace('response', frame, request_id=request_id, http=status, mime=mime)
+        self.events.append({'phase': self.phase, 'path': target, 'kind': kind, 'request_id': request_id,
                             'http': status, 'mime': mime, 'classification': result})
         if (target in ASSETS and result == 'local_ok' and self.phase != 'decode'
-                and params(request.frame.url).get('gameid') == [str(GAME)]):
+                and params(frame.url).get('gameid') == [str(GAME)]):
             self.assets.setdefault(target, response)
 
     def done(self, request):
-        self.pending.discard(request)
+        if request in self.pending:
+            request_id, frame = self.requests[request]
+            self.trace('request_finished', frame, request_id=request_id)
+            self.pending.remove(request)
 
     def failed(self, request):
         if request in self.pending:
+            request_id, frame = self.requests[request]
+            raw = request.failure
+            code = raw if raw and re.fullmatch(r'net::ERR_[A-Z0-9_]+', raw) else None
+            reason = ('browser_abort' if code == 'net::ERR_ABORTED' else
+                      'network_error' if code else 'unclassified')
+            fields = {'request_id': request_id, 'failure_code': code, 'failure_kind': reason}
+            self.trace('request_failed', frame, **fields)
             self.events.append({'phase': self.phase, 'path': path(request.url),
-                                'classification': 'local_request_failed'})
-        self.done(request)
+                                'kind': request.resource_type,
+                                'classification': 'local_request_failed', **fields})
+            self.pending.remove(request)
 
 
 def capture(origin, login, webroot, out, report):
