@@ -21,6 +21,14 @@
 - 退出：先确认，再 `/Member/Logout`
 - 在线客服：`window.open` 外部客服链接
 
+## 登录协议分支（RIZ-1293，仅隔离仿真）
+
+- 修复 `9c658b4` 移除了 PC 协议页的站外导航配置，构建时也不会重新生成该配置。
+- 「不同意」返回同源 `/member/login`，不请求 `/Member/AcceptAgreement`，不进入游戏外壳。
+- 「同意」恰好请求一次 `/Member/AcceptAgreement`（HTTP 200），随后进入同源 `/app/index`，游戏 iframe 加载 `2001`。
+- 测试员 3 与前端 3 的独立 Chromium 点击复验结果一致，两条路径均未尝试站外导航或下注。证据在 `capture-evidence/local-verification/member-pc-1293/`：测试员 3 的 `agreement-decline-9c658b4-qa.json`、`agreement-accept-9c658b4-browser-qa.json`，以及前端 3 的 `agreement-{decline,accept}-9c658b4-frontend3-retest.json`（均有同名截图）。
+- 本节只覆盖协议分支；游戏排序与显示偏好的回读仍待 RIZ-1321。
+
 ## 写操作（本地仿真要谨慎复刻；真实站未主动测试提交）
 
 - `/Games/SetMemberGameSort`
