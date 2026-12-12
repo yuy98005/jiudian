@@ -69,3 +69,13 @@ unshare --net sh -c 'ip link set lo up && python3 tools/verify_admin_company_not
 | 公告、公告日志受限反馈 | 两条原生读均为 `Status=2`，显示可关闭的权限提示，不当作成功空态。 | 同实例角色授权、菜单显隐以及旧 `group1` 的账号身份差异。 |
 
 公司 9/9、受限 2/2；无页面异常、无业务写请求，夹具业务数据未变。此次不改前端运行时。一级代理和管理员沿用前述本地证据，真实同状态样本仍缺；跟投仍只用既有配对证据，不因公告通过扩大结论。RIZ-1287 不作整单通过。
+
+### 同实例菜单与会话权限夹具
+
+```bash
+unshare --net sh -c 'ip link set lo up && python3 tools/verify_admin_company_notice_fixture.py --same-instance "capture-evidence/local-verification/riz1287-same-instance-$(date +%Y%m%dT%H%M%S)"'
+```
+
+一次只启动一个临时管理端 sim，两个合成操作员同时用独立浏览器上下文登录。夹具根据服务端会话输出外壳：公司账号可见「公告设定」「系统日志」并走原生列表与日志处理；受限账号不渲染两条菜单入口，直接读取仍返回 `Status=2`。两侧保留一级代理和管理员入口；公司视角也不启用公告写操作。匿名读被拒，受限侧在公司侧查询并分页之后刷新仍无入口、仍被拒。
+
+证据：`capture-evidence/local-verification/riz1287-same-instance-verify-run1/result.json` 及同目录菜单、分页和空态截图。不替换浏览器响应；角色开关、会话判断和外壳显隐只在夹具包装层，未改变产品鉴权或共享 sim。该合成权限矩阵不能替代真实角色采样或实际菜单规则。原有不带 `--same-instance` 的双实例命令仍用于复验原生权限提示。

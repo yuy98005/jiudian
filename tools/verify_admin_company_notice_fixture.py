@@ -25,22 +25,85 @@ NOTICE = '/Notice/GetNoticeList'
 LOG = '/SystemLog/GetNoticeLogs'
 LOGIN_POSTS = ('/App/TestSpeed', '/Member/DoLogin', '/Member/GetLoginNonce')
 CHILD = r"""
+from http.cookies import CookieError, SimpleCookie
 import json
 from pathlib import Path
-from urllib.parse import urlsplit
+from urllib.parse import parse_qs, urlsplit
 import re
+import secrets
 import server
 
 sim = server.sim
 state_path = Path(sim.STATE_FILE)
 st = sim.state_snapshot()
-account = st['fixture_account']
+roles = st.get('fixture_roles')
+accounts = list(roles) if roles else [st['fixture_account']]
+by_id = {9101287 + i: account for i, account in enumerate(accounts)}
+sessions = {}
 st['operator_seed_version'] = sim._OPERATOR_SEED_VERSION
-st['operators'] = [{'MemberId': 9101287, 'Account': account,
-                    'PasswordHash': sim._hash_local_password('x')}]
+st['operators'] = [{'MemberId': mid, 'Account': account,
+                    'PasswordHash': sim._hash_local_password('x')} for mid, account in by_id.items()]
 sim._save_json(str(state_path), st)
 
 class ReadOnlyFixture(server.Handler):
+    def fixture_account(self):
+        try:
+            cookie = SimpleCookie(self.headers.get('Cookie', '')).get('riz1287_session')
+        except CookieError:
+            return None
+        return sessions.get(cookie.value) if cookie else None
+
+    def mock_api(self, path, query, body):
+        if roles and path == '/Member/DoLogin':
+            raw = body.decode('utf-8')
+            reply = sim.handle(path, query, parse_qs(raw), raw, end='admin')
+            account = by_id.get(int(reply.pop('_local_memberid', 0)))
+            if reply.pop('_local_operator', False) and account and reply.get('Status') == 1:
+                token = secrets.token_urlsafe(32)
+                sessions[token] = account
+                self.fixture_cookie = f'riz1287_session={token}; Path=/; HttpOnly; SameSite=Strict'
+            self.send_json(reply)
+            return
+        if roles and path in ('/Notice/GetNoticeList', '/Notice/GetNoticeData',
+                              '/Notice/GetCompanies', '/SystemLog/GetNoticeLogs'):
+            if roles.get(self.fixture_account()) != 'company':
+                self.send_json({'Status': 2, 'Data': '\u5bf9\u4e0d\u8d77\uff0c\u60a8\u6ca1\u6709\u64cd\u4f5c\u6743\u9650\u3002'})
+                return
+        super().mock_api(path, query, body)
+
+    def end_headers(self):
+        cookie = getattr(self, 'fixture_cookie', None)
+        if cookie:
+            self.send_header('Set-Cookie', cookie)
+            self.fixture_cookie = None
+        super().end_headers()
+
+    def send_html(self, rel):
+        if not roles or rel != '_pages/index.html':
+            return super().send_html(rel)
+        account = self.fixture_account()
+        if account not in roles:
+            self.send_response(302)
+            self.send_header('Location', '/Member/Login')
+            self.end_headers()
+            return
+        company = roles[account] == 'company'
+        html = (Path(server.ROOT) / rel).read_text(encoding='utf-8')
+        html = re.sub(r'(?m)^(\s*Account:\s*)"[^"]*"', lambda m: m[1] + json.dumps(account), html, count=1)
+        html = html.replace('NotifyUpdate: true', 'NotifyUpdate: false', 1)
+        if not company:
+            html = html.replace('NotifyView: true', 'NotifyView: false', 1)
+            html = re.sub(r'<a href="#!notice">[^<]*</a>', '', html, count=1)
+            html = re.sub(r'<span class="item" name="[^"]*">\s*<a href="#!log">[^<]*</a>\s*</span>',
+                          '', html, count=1)
+        data = html.encode('utf-8')
+        self.send_response(200)
+        self.send_header('Content-Type', 'text/html; charset=utf-8')
+        self.send_header('Content-Length', str(len(data)))
+        self.send_header('Cache-Control', 'no-store')
+        self.end_headers()
+        self.wfile.write(data)
+
     def route(self, method):
         path = re.sub(r'^/\(S\([^)]*\)\)', '', urlsplit(self.path).path).rstrip('/')
         api_path = path.removeprefix('/g') if path.startswith('/g/') else path
@@ -186,11 +249,9 @@ def check_restricted(page, out, steps):
         expect(alert).to_have_count(0)
 
 
-def run_profile(browser, profile, out, dates):
-    state = fixture_state(profile, *dates[:2])
-    result = {'profile': profile, 'reads': [], 'blocked_business_posts': [], 'page_errors': 0}
-    with server_for(state) as (base, state_file), browser.new_context(
-            viewport=VIEWPORT, service_workers='block') as context:
+@contextmanager
+def fixture_page(browser, base, result):
+    with browser.new_context(viewport=VIEWPORT, service_workers='block') as context:
         def guard(route):
             request = route.request
             if urlsplit(request.url).netloc != urlsplit(base).netloc:
@@ -206,6 +267,30 @@ def run_profile(browser, profile, out, dates):
         page = context.new_page()
         page.set_default_timeout(10000)
         page.on('pageerror', lambda _: result.update(page_errors=result['page_errors'] + 1))
+        yield page
+
+
+def profile_result(profile):
+    return {'profile': profile, 'reads': [], 'blocked_business_posts': [], 'page_errors': 0}
+
+
+def record_error(result, exc):
+    result['error'] = type(exc).__name__
+    result['failed_at'] = [f'{frame.name}:{frame.lineno}' for frame in extract_tb(exc.__traceback__)
+                           if frame.filename == __file__]
+
+
+def fixture_unchanged(state_file, state):
+    after = json.loads(state_file.read_text(encoding='utf-8'))
+    return all(after[k] == state[k] for k in ('agent_notices', 'system_notice_logs',
+               'agent_notice_write_enabled', 'agent_system_notice_log_view_enabled', 'fixture_roles')
+               if k in state)
+
+
+def run_profile(browser, profile, out, dates):
+    state = fixture_state(profile, *dates[:2])
+    result = profile_result(profile)
+    with server_for(state) as (base, state_file), fixture_page(browser, base, result) as page:
         try:
             result['native_login'] = login(page, base, allow_fallback=False,
                                           account=state['fixture_account'])['authentication_status']
@@ -215,33 +300,90 @@ def run_profile(browser, profile, out, dates):
             else:
                 check_restricted(page, out, result['reads'])
         except Exception as exc:
-            result['error'] = type(exc).__name__
-            result['failed_at'] = [f'{frame.name}:{frame.lineno}' for frame in extract_tb(exc.__traceback__)
-                                   if frame.filename == __file__]
-        after = json.loads(state_file.read_text(encoding='utf-8'))
-        result['fixture_business_data_unchanged'] = all(after[k] == state[k] for k in (
-            'agent_notices', 'system_notice_logs', 'agent_notice_write_enabled',
-            'agent_system_notice_log_view_enabled'))
+            record_error(result, exc)
+        result['fixture_business_data_unchanged'] = fixture_unchanged(state_file, state)
     result['passed'] = (not result['blocked_business_posts'] and not result['page_errors']
                         and result['fixture_business_data_unchanged'] and 'error' not in result)
+    return result
+
+
+def check_denied(request, base):
+    reads = []
+    for endpoint in (NOTICE, LOG):
+        response = request.get(base + endpoint)
+        payload = response.json()
+        assert response.ok and payload['Status'] == 2 and isinstance(payload['Data'], str)
+        reads.append({'endpoint': endpoint, 'http': response.status, 'status': payload['Status']})
+    return reads
+
+
+def run_same_instance(browser, out, dates):
+    state = fixture_state('company', *dates[:2])
+    state['fixture_roles'] = {'qa1287-company': 'company', 'qa1287-restricted': 'restricted'}
+    company = profile_result('company')
+    restricted = profile_result('restricted')
+    result = {'profiles': [company, restricted], 'one_instance': True}
+    with server_for(state) as (base, state_file), fixture_page(browser, base, company) as cp, \
+            fixture_page(browser, base, restricted) as rp:
+        try:
+            result['anonymous_reads'] = check_denied(rp.request, base)
+            for page, role in ((cp, company), (rp, restricted)):
+                profile = role['profile']
+                account = f'qa1287-{profile}'
+                role['native_login'] = login(page, base, allow_fallback=False,
+                                              account=account)['authentication_status']
+                assert role['native_login'] == 'dologin-reached-shell'
+                assert page.evaluate('Global.Account') == account
+                assert page.evaluate('Global.Privileges.NotifyView') == (profile == 'company')
+                for route in ('notice', 'log'):
+                    control = page.locator(f'#nav a[href="#!{route}"]')
+                    if profile == 'company':
+                        expect(menu_link(page, route)).to_be_visible()
+                    else:
+                        expect(control).to_have_count(0)
+                expect(page.locator('#nav a[href="#!subcompany"]')).to_have_count(1)
+                expect(page.locator('#nav a[href="#!operator"]')).to_be_visible()
+                role['menu_visibility_passed'] = True
+                page.locator('#nav').screenshot(path=out / f'{profile}-menu.png')
+
+            restricted['reads'] = check_denied(rp.request, base)
+            check_company(cp, out, dates, company['reads'])
+            expect(cp.locator('#nav a[href="#!log"]')).to_be_visible()
+            rp.reload(wait_until='domcontentloaded')
+            expect(rp.locator('#nav a[href="#!operator"]')).to_be_visible()
+            expect(rp.locator('#nav a[href="#!notice"], #nav a[href="#!log"]')).to_have_count(0)
+            restricted['after_company_reads'] = check_denied(rp.request, base)
+            result['fixture_business_data_unchanged'] = fixture_unchanged(state_file, state)
+        except Exception as exc:
+            record_error(result, exc)
+    result['passed'] = ('error' not in result and result['fixture_business_data_unchanged']
+                        and all(not p['blocked_business_posts'] and not p['page_errors']
+                                for p in result['profiles']))
     return result
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('output', type=Path, help='New evidence directory')
+    parser.add_argument('--same-instance', action='store_true',
+                        help='Check session-scoped menu visibility and read access on one instance')
     args = parser.parse_args()
     if {name for _, name in socket.if_nameindex()} != {'lo'}:
         parser.error("run under unshare --net with loopback brought up")
     args.output.mkdir()
     dates = tuple((date.today() - timedelta(days=i)).isoformat() for i in (1, 2, 3))
     with sync_playwright() as p, p.chromium.launch() as browser:
-        profiles = [run_profile(browser, profile, args.output, dates)
-                    for profile in ('company', 'restricted')]
-    passed = all(profile['passed'] for profile in profiles)
-    result = {'ticket': 'RIZ-1287', 'source': 'native isolated sim; synthetic instance-scoped profiles',
-              'response_replay': False, 'dates': dict(zip(('populated', 'other', 'empty'), dates)),
-              'profiles': profiles, 'passed': passed}
+        if args.same_instance:
+            result = run_same_instance(browser, args.output, dates)
+            source = 'native isolated sim; synthetic session-scoped fixture'
+        else:
+            profiles = [run_profile(browser, profile, args.output, dates)
+                        for profile in ('company', 'restricted')]
+            result = {'profiles': profiles, 'passed': all(profile['passed'] for profile in profiles)}
+            source = 'native isolated sim; synthetic instance-scoped profiles'
+    passed = result['passed']
+    result.update(ticket='RIZ-1287', source=source, response_replay=False,
+                  dates=dict(zip(('populated', 'other', 'empty'), dates)))
     (args.output / 'result.json').write_text(json.dumps(result, indent=2) + '\n', encoding='utf-8')
     print(json.dumps({'passed': passed, 'output': str(args.output)}))
     return 0 if passed else 1
