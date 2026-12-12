@@ -227,6 +227,12 @@ group1，1650×950、DPR 1。按 2102 → 2202 → 2300 → 2001 从游戏菜单
 
 复跑 `python3 tools/verify_admin_report_2300_drilldown.py --verify-mixed-filter`：`2026-12-09` 的「全部」仍有 3 条；切 2001 后接口与页面均只剩两条 2001，切 2103 后均只剩一条 2103；`RecordCount` 对应为 2 和 1。请求保留 `gameIds=2001,2103`、起止日期和第一页，两个标签过滤 2/2 通过。证据：`capture-evidence/local-verification/riz-1327-mixed-report-mixed-filter-20261212T084135277640Z/`（`result.json`、`environment.txt` 及两张截图）。无响应替换、业务写请求或页面异常。结论只适用于新启的仿真进程；本轮未验证过滤后再次切回「全部」、Go 或真实站。
 
+### 混合游戏明细：实际过滤后切回「全部」
+
+核对 `3a5dbeb`、`a483244` 和上轮的过滤证据后，继续用 group1 QA 临时副本及仅回环的独立管理端（`95b062b`）。实点「全部 → 2103 → 全部」：初始是 2001 两条、2103 一条；选择 2103 后，原生响应及页面均收窄为一条；切回时原生 `GetReportBetDetail` 发送 `gameId=0`、`pageindex=1`，保留 `gameIds=2001,2103` 和 `2026-12-09` 起止日期，HTTP 200、`Status=1`。页面重绘，原三条记录的 ID、游戏及响应顺序完整恢复。
+
+复跑在上述隔离环境执行 `python3 daxin-frontend/verify_report_mixed_tab_reset.py <新证据目录>`，并核对输出的 `selected_game_counts` 实际为 `{"2103": 1}`（旧脚本单独不要求过滤通过）。证据：`capture-evidence/local-verification/riz-1327-tester1-mixed-report-all-after-filter-20261212T084244430196Z/`，包含 `result.json`、`isolated-verification.json` 和回切截图。无响应替换、业务写请求或页面异常；不外推 Go、原有 group1 进程或真实站。
+
 ## 四族操盘记录：公司赔率变化的玩法筛选
 
 group1，1650×950，checkout `ceb8e45`。实点游戏菜单切 2102 → 2202 → 2300 → 2001，经「盈亏统计 → 操盘记录」进入默认「赔率变化」。用日历选 `2026-12-10`，等当日下拉与默认首期查询都返回后，选 `20261210255`，再选玩法及清回「全部」。
