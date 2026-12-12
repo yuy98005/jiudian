@@ -48,6 +48,29 @@ def ready(url, process):
     raise RuntimeError('isolated process did not become ready')
 
 
+def fixture_server(work):
+    # A fresh checkout has no development key. Build a disposable, matching
+    # client/server fixture without touching the checkout or shared secrets.
+    shared = work / 'shared'
+    shared.mkdir(mode=0o700)
+    for module in (ROOT / 'shared').glob('*.py'):
+        shutil.copyfile(module, shared / module.name)
+    tools = work / 'tools'
+    tools.mkdir()
+    generator = tools / 'ensure_local_rsa_key.py'
+    shutil.copyfile(ROOT / 'tools' / generator.name, generator)
+    subprocess.run([sys.executable, str(generator)], check=True, stdout=subprocess.DEVNULL)
+    agent = work / 'daxin-agent'
+    shutil.copytree(ROOT / 'daxin-agent', agent, ignore=shutil.ignore_patterns('__pycache__'))
+    script = agent / 'webroot/Scripts/app.js'
+    modulus = (shared / 'local_rsa_public.hex').read_bytes().strip()
+    body, count = re.subn(rb'(RSAKeyPair\([^)]*?)[0-9a-fA-F]{512}', lambda m: m[1] + modulus, script.read_bytes())
+    if count != 1:
+        raise ValueError('unexpected fixture public key count')
+    script.write_bytes(body)
+    return agent / 'server.py'
+
+
 def boot(work, password, result, stack):
     pg = Path(subprocess.check_output(['pg_config', '--bindir'], text=True).strip())
     db = work / 'pg'
@@ -131,7 +154,7 @@ VALUES ({910000 + GAME}, {member_id}, {GAME}, '{day.replace('-', '')}001',
                DAXIN_SESSION_BRIDGE_SECRET=bridge, DAXIN_BRIDGE_STATE_FILE=str(state))
     result['go_ready'] = json.loads(ready('http://127.0.0.1:19551/readyz', go))
     assert result['go_ready']['postgres'] and result['go_ready']['redis']
-    sim = start([sys.executable, str(ROOT / 'daxin-agent/server.py')], PORT='19553',
+    sim = start([sys.executable, str(fixture_server(work))], PORT='19553',
                 DAXIN_STATE_FILE=str(state), DAXIN_BETS_FILE=str(bets),
                 DAXIN_STATE_ISOLATION_DIR=str(work), DAXIN_ISOLATE_STATE='1',
                 DAXIN_GO_CONTROL_SYNC='0', DAXIN_GO_ODDS_SYNC='0', DAXIN_SESSION_BRIDGE_SECRET=bridge)
@@ -289,6 +312,7 @@ def main():
     day = date.today() - timedelta(days=1)
     start = (day - timedelta(days=1)).isoformat()
     result = {'source': 'Go empty detail + private PostgreSQL through loopback proxy',
+              'login_fixture': 'ephemeral RSA pair in temporary sim + shell, not a bundled-key test',
               'revision': subprocess.check_output(['git', 'rev-parse', 'HEAD'], cwd=ROOT, text=True).strip(),
               'day': day.isoformat(), 'start': start, 'steps': [], 'report_http': [],
               'blocked_write_requests': 0, 'passed': False}
