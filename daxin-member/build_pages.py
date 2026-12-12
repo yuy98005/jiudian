@@ -191,6 +191,10 @@ def build(src, dst, extra=None):
     dst.write_text(html, encoding='utf-8')
     print('built', dst.name, len(html))
 
+def agreement_extra(html):
+    # The PC agreement module uses its same-origin login fallback when this is empty.
+    return re.sub(r'var NAVIGATION_URL\s*=\s*"[^"]*";', 'var NAVIGATION_URL = "";', html, count=1)
+
 def main():
     ensure_history_assets()
     build(CAP / 'frame0-dom.html', PAGES / 'index.html', shell_extra)
@@ -214,7 +218,7 @@ def main():
     build(rawbase / 'login.html', PAGES / 'login.html')
     agree_src = rawbase / 'agreement.html'
     if agree_src.exists():
-        build(agree_src, PAGES / 'agreement.html')
+        build(agree_src, PAGES / 'agreement.html', agreement_extra)
 
 if __name__ == '__main__':
     main()
