@@ -45,6 +45,8 @@ func (n Num) MarshalJSON() ([]byte, error) {
 
 func num(d decimal.Decimal) Num { return Num(d) }
 
+func (n Num) add(other Num) Num { return num(decimal.Decimal(n).Add(decimal.Decimal(other))) }
+
 // SummaryRow 一行报表。字段名与真实站 /Report/GetReportSummary 完全一致；
 // 补货/跨盘/工资等后期功能的列首版恒为 0。
 type SummaryRow struct {
@@ -773,14 +775,33 @@ func (s *Service) MemberSummary(ctx context.Context, viewer Account, q Query) (*
 			ChildType:         ChildTypeMemberBet,
 		})
 	}
+	page, pageIndex, pageSize, pageCount := reportPage(rows, q)
+	if len(page) > 0 {
+		subtotal := memberSummaryTotal(page, "小计")
+		total := memberSummaryTotal(rows, "总计")
+		page = append(slices.Clip(page), subtotal, total)
+	}
 	return &MemberSummaryData{
-		DataList:    rows,
+		DataList:    page,
 		PathInfo:    s.reportPath(ctx, viewer, target, q, false),
-		PageIndex:   maxInt(q.PageIndex, 1),
-		PageSize:    pageSizeOf(q),
-		PageCount:   1,
+		PageIndex:   pageIndex,
+		PageSize:    pageSize,
+		PageCount:   pageCount,
 		RecordCount: len(rows),
 	}, nil
+}
+
+func memberSummaryTotal(rows []MemberSummaryRow, label string) MemberSummaryRow {
+	total := MemberSummaryRow{ReportDay: label}
+	for _, row := range rows {
+		total.BetCount += row.BetCount
+		total.BetMoney = total.BetMoney.add(row.BetMoney)
+		total.MemberResultMoney = total.MemberResultMoney.add(row.MemberResultMoney)
+		total.MemberWaterMoney = total.MemberWaterMoney.add(row.MemberWaterMoney)
+		total.MemberProfitMoney = total.MemberProfitMoney.add(row.MemberProfitMoney)
+		total.MemberDiffOddsAward = total.MemberDiffOddsAward.add(row.MemberDiffOddsAward)
+	}
+	return total
 }
 
 func (s *Service) resolveTarget(ctx context.Context, viewer Account, q Query) (Account, error) {
@@ -844,11 +865,20 @@ func maxInt(v, def int) int {
 }
 
 func pageSizeOf(q Query) int {
-	size := maxInt(q.PageSize, DefaultPageSize)
-	if size > MaxPageSize {
-		size = MaxPageSize
+	if q.PageSize <= 0 {
+		return DefaultPageSize
 	}
-	return size
+	return min(q.PageSize, MaxPageSize)
+}
+
+func reportPage[T any](rows []T, q Query) (page []T, index, size, count int) {
+	index, size = maxInt(q.PageIndex, 1), pageSizeOf(q)
+	count = (len(rows) + size - 1) / size
+	if index > count {
+		return rows[:0], index, size, count
+	}
+	start := (index - 1) * size
+	return rows[start:min(start+size, len(rows))], index, size, count
 }
 
 func oneNum() Num { return num(decimal.NewFromInt(1)) }
@@ -1070,21 +1100,41 @@ func (s *Service) BetDetail(ctx context.Context, viewer Account, q Query) (*BetD
 	} else if len(games) == 2 {
 		currentGame = games[1].GameId
 	}
-	pageSize := pageSizeOf(q)
+	page, pageIndex, pageSize, pageCount := reportPage(rows, q)
+	if len(page) > 0 {
+		subtotal := betDetailTotal(page)
+		total := betDetailTotal(rows)
+		page = append(slices.Clip(page), subtotal, total)
+	}
 	path := s.reportPath(ctx, viewer, target, q, true)
 	path.ReportName = "报表 注单报表"
 	return &BetDetailData{
-		PageIndex:     maxInt(q.PageIndex, 1),
-		PageCount:     (len(rows) + pageSize - 1) / pageSize,
+		PageIndex:     pageIndex,
+		PageCount:     pageCount,
 		PageSize:      pageSize,
 		RecordCount:   len(rows),
 		LevelLow:      10,
 		LevelHigh:     2,
-		DataList:      rows,
+		DataList:      page,
 		PathInfo:      path,
 		GameList:      games,
 		CurrentGameId: currentGame,
 	}, nil
+}
+
+func betDetailTotal(rows []BetDetailRow) BetDetailRow {
+	total := BetDetailRow{Parents: make([]ParentNode, len(rows[0].Parents)), SettleStatus: rows[0].SettleStatus}
+	for _, row := range rows {
+		total.BetMoney = total.BetMoney.add(row.BetMoney)
+		total.MemberResultMoney = total.MemberResultMoney.add(row.MemberResultMoney)
+		total.MemberWaterMoney = total.MemberWaterMoney.add(row.MemberWaterMoney)
+		total.MemberProfitMoney = total.MemberProfitMoney.add(row.MemberProfitMoney)
+		total.MemberDiffOddsAward = total.MemberDiffOddsAward.add(row.MemberDiffOddsAward)
+		total.YourResultResultMoney = total.YourResultResultMoney.add(row.YourResultResultMoney)
+		total.YourResultProfitMoney = total.YourResultProfitMoney.add(row.YourResultProfitMoney)
+		total.YourResultWaterMoney = total.YourResultWaterMoney.add(row.YourResultWaterMoney)
+	}
+	return total
 }
 
 type shareRow struct {

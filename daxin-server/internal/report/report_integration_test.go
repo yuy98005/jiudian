@@ -357,8 +357,14 @@ func TestReportBetDetailIntegration(t *testing.T) {
 	if err != nil {
 		t.Fatalf("BetDetail: %v", err)
 	}
-	if len(data.DataList) != 1 {
-		t.Fatalf("明细行数 = %d, want 1", len(data.DataList))
+	if data.RecordCount != 1 || len(data.DataList) != 3 {
+		t.Fatalf("明细 RecordCount=%d, 行数=%d，预期一注及小计和总计", data.RecordCount, len(data.DataList))
+	}
+	for _, footer := range data.DataList[1:] {
+		if footer.BetId != 0 || !decimal.Decimal(footer.BetMoney).Equal(decimal.NewFromInt(2)) ||
+			!decimal.Decimal(footer.MemberWaterMoney).Equal(decimal.RequireFromString("0.04")) {
+			t.Fatalf("明细合计错误: %+v", footer)
+		}
 	}
 	row := data.DataList[0]
 	if row.MemberId != tr.memberB || row.GameId != 2001 || row.GameName == "" {
@@ -384,11 +390,18 @@ func TestReportBetDetailIntegration(t *testing.T) {
 	if err != nil {
 		t.Fatalf("MemberSummary: %v", err)
 	}
-	if len(sum.DataList) != 1 || sum.DataList[0].BetCount != 1 {
+	if sum.RecordCount != 1 || len(sum.DataList) != 3 || sum.DataList[0].BetCount != 1 {
 		t.Fatalf("会员汇总 = %+v", sum.DataList)
 	}
 	if sum.DataList[0].ChildType != ChildTypeMemberBet {
 		t.Errorf("会员汇总 ChildType = %d, want %d", sum.DataList[0].ChildType, ChildTypeMemberBet)
+	}
+	for i, label := range []string{"小计", "总计"} {
+		footer := sum.DataList[i+1]
+		if footer.ReportDay != label || footer.ChildType != 0 || footer.BetCount != 1 ||
+			!decimal.Decimal(footer.MemberProfitMoney).Equal(decimal.RequireFromString("-1.96")) {
+			t.Fatalf("日报合计错误: %+v", footer)
+		}
 	}
 }
 
@@ -440,6 +453,9 @@ func TestAgentReportDetailGameTabIntegration(t *testing.T) {
 				want[game] = true
 			}
 			for _, row := range data.DataList {
+				if row.BetId == 0 {
+					continue
+				}
 				if !want[row.GameId] {
 					t.Errorf("unexpected bet for game %d", row.GameId)
 				}
@@ -447,6 +463,20 @@ func TestAgentReportDetailGameTabIntegration(t *testing.T) {
 			}
 			if len(want) != 0 {
 				t.Errorf("missing bets for games %v", want)
+			}
+			if tc.tab == 0 {
+				q := parseQuery(c)
+				q.PageIndex, q.PageSize = 2, 1
+				page, err := svc.BetDetail(ctx, viewer, q)
+				if err != nil {
+					t.Fatal(err)
+				}
+				if page.RecordCount != 2 || page.PageCount != 2 || len(page.DataList) != 3 ||
+					page.DataList[0].GameId != 2001 || page.DataList[1].BetId != 0 || page.DataList[2].BetId != 0 ||
+					!decimal.Decimal(page.DataList[1].BetMoney).Equal(decimal.NewFromInt(2)) ||
+					!decimal.Decimal(page.DataList[2].BetMoney).Equal(decimal.NewFromInt(4)) {
+					t.Fatalf("page 2 should contain one bet, its subtotal, and a total for both bets: %+v", page)
+				}
 			}
 			var tabs []int
 			for _, tab := range data.GameList {
