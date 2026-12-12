@@ -35,7 +35,7 @@ DETAIL = '/Monitor/GetBetList'
 LAYER = '/Scripts/App/Plugins/Layer/theme/default/'
 ASSETS = {
     '/Htmls/Monitor/betdetail.html': ('/g/Htmls/Monitor/betdetail.html', r'^text/html$'),
-    LAYER + 'layer.css': (LAYER + 'layer.css', r'^text/css$'),
+    LAYER + 'layer.css': ('/g' + LAYER + 'layer.css', r'^text/css$'),
     '/g/Scripts/module.js': ('/g/Scripts/module.js', r'^(text|application)/(x-)?javascript$'),
     '/g' + LAYER + 'icon.png': ('/g' + LAYER + 'icon.png', r'^image/png$'),
 }
@@ -202,7 +202,8 @@ class Resources:
             else 'local_ok')
         self.events.append({'phase': self.phase, 'path': target, 'kind': kind,
                             'http': status, 'mime': mime, 'classification': result})
-        if target in ASSETS and result == 'local_ok' and self.phase != 'decode':
+        if (target in ASSETS and result == 'local_ok' and self.phase != 'decode'
+                and params(request.frame.url).get('gameid') == [str(GAME)]):
             self.assets.setdefault(target, response)
 
     def done(self, request):
