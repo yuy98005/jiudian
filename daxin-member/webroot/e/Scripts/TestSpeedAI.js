@@ -49,7 +49,7 @@ function NetSpeed() {
         3: "会员手机端",
         4: "总控"
     };
-    this.refer = ["https://www.baidu.com", "https://www.hinet.net"];
+    this.refer = [];
 }
 
 NetSpeed.prototype = {
@@ -196,7 +196,7 @@ NetSpeed.prototype = {
                 setCookie("dns_expire", "1");
                 this.begin();
             } else {
-                var len = this.storage.length - 2;
+                var len = this.storage.length - this.refer.length;
                 this.storage = $.grep(this.storage, function (item) { if (item.index < len) { return item } });
 
                 this.storage.sort(function (a, b) {

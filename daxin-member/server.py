@@ -4,6 +4,7 @@
 - 页面路由：入口安全码 -> 测速 -> 登录 -> 后台 shell -> 游戏 iframe
 - API mock：优先 mock/data/<路径>.json，没有则返回通用空成功结构
 """
+import html as html_lib
 import json
 import os
 import posixpath
@@ -66,6 +67,7 @@ GENERIC_OK = {'Status': 1, 'Data': {
     'SumMoney': 0, 'TotalCount': 0, 'PageCount': 0,
 }}
 
+PC_GAME_SORT_PATHS = frozenset(('/Games/SetMemberGameSort', '/Games/UnMemberGameSort'))
 
 def is_api(path):
     if path in PAGE_PATHS:
@@ -75,6 +77,38 @@ def is_api(path):
         p = '/' + p
     pl = p.lower()
     return any(pl.startswith(x.lower()) for x in API_PREFIXES)
+
+
+def render_pc_game_sort(html, preferences):
+    match = re.search(r'Global\.ENABLE_GAMES\s*=\s*(\[[^\n]*\]);', html)
+    if not match:
+        return html
+    catalog = {row['GameId']: row for row in json.loads(match.group(1))}
+    games = [dict(catalog.pop(row['GameId']), **row) for row in preferences if row['GameId'] in catalog]
+    games.extend(catalog.values())
+    visible = [row for row in games if row['IsDisplay']]
+    if not visible:
+        return html
+    active = visible[0]['GameId']
+
+    def link(row, overflow=False):
+        gid = row['GameId']
+        name = html_lib.escape(row['GameName'])
+        active_class = ' active' if gid == active else ''
+        attrs = ' name="%s"' % name if overflow else ''
+        return (f'<a href="javascript:///" class="item{active_class}" id="{gid}"{attrs}'
+                f' domain="/(S(mock))/Company/RedirectToGame/?GameId={gid}">{name}</a>')
+
+    links = '\n'.join(link(row) for row in visible[:8])
+    if len(visible) > 8:
+        overflow = '\n'.join(link(row, overflow=True) for row in visible[8:])
+        links += ('\n<div class="item link-more"><span id="more_game_name">更多游戏</span> ▼'
+                  f'<div class="more"><div class="wrap">{overflow}</div></div></div>')
+    html = html[:match.start(1)] + json.dumps(games, ensure_ascii=False) + html[match.end(1):]
+    html = re.sub(r'(<div class="bd" id="lottery_list">).*?(?=<span class="fn-game-sort)',
+                  lambda m: m[1] + '\n' + links + '\n', html, count=1, flags=re.S)
+    return html.replace('src="/Company/RedirectToGame/?GameId=2001&p=2"',
+                        f'src="/Company/RedirectToGame/?GameId={active}&p=2"', 1)
 
 
 class Handler(SimpleHTTPRequestHandler):
@@ -138,6 +172,10 @@ class Handler(SimpleHTTPRequestHandler):
             self.send_error(404); return
         data = open(fp, 'rb').read()
         data = self.render_entry_dynamic_html(rel, data)
+        if rel == '_pages/index.html' and sim:
+            preferences = sim.member_game_sort(self.current_auth_member())
+            if preferences:
+                data = render_pc_game_sort(data.decode('utf-8'), preferences).encode('utf-8')
         if rel in ('_pages/agreement.html', '_pages/h5/agreement.html') and sim:
             try:
                 html = data.decode('utf-8')
@@ -411,6 +449,9 @@ class Handler(SimpleHTTPRequestHandler):
                     return
             except Exception:
                 pass
+        if p0.removeprefix('/g') in PC_GAME_SORT_PATHS:
+            self.send_json({'Status': 2, 'Data': '操作失败'})
+            return
         # 游戏端 /g/ 前缀去掉后按同一套 mock 数据查找（找不到再试带前缀）
         rel = path.strip('/')
         cands = [os.path.join(MOCK, 'data', rel + '.json')]
@@ -633,6 +674,10 @@ class Handler(SimpleHTTPRequestHandler):
                 self.send_html(PAGE_ROUTES['/'])
                 return
             self.send_html(PAGE_ROUTES['/App/TestSpeed'])
+            return
+
+        if path.removeprefix('/g') in PC_GAME_SORT_PATHS and method != 'POST':
+            self.send_error(405)
             return
 
         if is_api(path):

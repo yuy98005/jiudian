@@ -77,7 +77,7 @@ class Recorder(object):
         return None
 
 
-def login(page):
+def login(page, account='huiyuan1111'):
     page.goto(BASE + '/', wait_until='domcontentloaded', timeout=10000)
     page.fill('input[name=SafeCode]', 'x')
     page.eval_on_selector('form[action="/App/TestSpeed"]','f=>f.removeAttribute("target")');page.click('input[type=submit]')
@@ -89,7 +89,7 @@ def login(page):
         page.wait_for_timeout(350)
     page.locator('a.url').first.click()
     page.wait_for_timeout(700)
-    page.fill('input[name=account]', 'huiyuan1111')
+    page.fill('input[name=account]', account)
     page.fill('input[name=password]', 'x')
     page.click('#btn_submit')
     page.wait_for_timeout(2800)

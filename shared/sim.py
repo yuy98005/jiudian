@@ -6253,7 +6253,16 @@ def api_operator_group_delete(body, query=None):
     return {'Status': 1, 'Data': '删除成功'}
 
 
-def api_set_member_game_sort(body):
+_MEMBER_GAME_SORT_LOCK = threading.Lock()
+
+
+def member_game_sort(member_id):
+    return (state_snapshot().get('member_game_sort_by_member') or {}).get(str(member_id), [])
+
+
+def api_set_member_game_sort(body, member_id):
+    if not str(member_id).isdigit() or int(member_id) <= 0:
+        return {'Status': 2, 'Data': '请先登录'}
     raw = _case_value(body or {}, 'GameSort', 'gamesort')
     if isinstance(raw, list): raw = raw[0] if raw else ''
     try: arr = json.loads(raw)
@@ -6266,14 +6275,24 @@ def api_set_member_game_sort(body):
         except Exception: return {'Status': 2, 'Data': '参数错误'}
         if gid not in GAME_CONFIGS: return {'Status': 2, 'Data': '游戏不存在'}
         if sort < 1 or gid in seen: return {'Status': 2, 'Data': '排序参数错误'}
-        seen.add(gid); out.append({'GameId':gid,'Sort':sort,'IsDisplay':bool(item.get('IsDisplay'))})
+        display = item.get('IsDisplay', 0)
+        if display not in (0, 1, '0', '1'): return {'Status': 2, 'Data': '参数错误'}
+        seen.add(gid); out.append({'GameId':gid,'Sort':sort,'IsDisplay':display in (1, '1')})
     if not any(x['IsDisplay'] for x in out): return {'Status': 2, 'Data': '至少选择一个游戏'}
-    st=_state(); st['member_game_sort']=sorted(out,key=lambda x:x['Sort']); _save_json(STATE_FILE,st)
+    with _MEMBER_GAME_SORT_LOCK:
+        st = state_snapshot()
+        st.setdefault('member_game_sort_by_member', {})[str(member_id)] = sorted(out, key=lambda x: x['Sort'])
+        _save_json(STATE_FILE, st)
     return {'Status': 1, 'Data': '保存成功'}
 
 
-def api_unset_member_game_sort():
-    st=_state(); st.pop('member_game_sort',None); _save_json(STATE_FILE,st)
+def api_unset_member_game_sort(member_id):
+    if not str(member_id).isdigit() or int(member_id) <= 0:
+        return {'Status': 2, 'Data': '请先登录'}
+    with _MEMBER_GAME_SORT_LOCK:
+        st = state_snapshot()
+        if (st.get('member_game_sort_by_member') or {}).pop(str(member_id), None) is not None:
+            _save_json(STATE_FILE, st)
     return {'Status': 1, 'Data': '重置成功'}
 
 
@@ -9264,10 +9283,11 @@ def handle(path, query, body, raw_body='', game_id=None, end='member'):
         return api_operator_group_save(body or {}, create=False, query=query)
     if p == '/Operator/DeleteOperatorGroup':
         return api_operator_group_delete(body or {}, query)
-    if p == '/Games/SetMemberGameSort':
-        return api_set_member_game_sort(body or {})
-    if p == '/Games/UnMemberGameSort':
-        return api_unset_member_game_sort()
+    if p in ('/Games/SetMemberGameSort', '/Games/UnMemberGameSort'):
+        mid = _query_value(query or {}, '_local_memberid', '') if end == 'member' else ''
+        if p == '/Games/SetMemberGameSort':
+            return api_set_member_game_sort(body or {}, mid)
+        return api_unset_member_game_sort(mid)
     if p == '/App/GetStatus':
         # 真实 schema（agent 证据）：{MemberCount, IsGameFastClosed}，无 IsOpen/IsPaused。
         member_count = sum(1 for x in _agent_account_rows()

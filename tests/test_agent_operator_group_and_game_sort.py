@@ -45,15 +45,10 @@ class AgentOperatorGroupAndGameSortTest(unittest.TestCase):
 
     def test_game_sort_set_reset_and_invalid(self):
         valid={'GameSort':json.dumps([{'GameId':2002,'Sort':1,'IsDisplay':True},{'GameId':2001,'Sort':2,'IsDisplay':True}])}
-        ok=sim.api_set_member_game_sort(valid)
-        self.assertEqual(ok,{'Status':1,'Data':'保存成功'})
-        self.assertEqual(sim._state()['member_game_sort'][0]['GameId'],2002)
-        self.assertEqual(sim.api_set_member_game_sort({'GameSort':'[]'})['Status'],2)
-        badgame={'GameSort':json.dumps([{'GameId':9999,'Sort':1,'IsDisplay':True}])}
-        self.assertEqual(sim.api_set_member_game_sort(badgame)['Status'],2)
-        nodisplay={'GameSort':json.dumps([{'GameId':2001,'Sort':1,'IsDisplay':False}])}
-        self.assertEqual(sim.api_set_member_game_sort(nodisplay)['Status'],2)
-        self.assertEqual(sim.api_unset_member_game_sort(),{'Status':1,'Data':'重置成功'})
-        self.assertNotIn('member_game_sort',sim._state())
+        identity = {'_local_memberid': ['10001']}
+        for path, body in (('/Games/SetMemberGameSort', valid), ('/Games/UnMemberGameSort', {})):
+            self.assertEqual(sim.handle(path, identity, body, end='agent')['Status'], 2)
+            self.assertEqual(sim.handle(path, {}, body, end='member')['Status'], 2)
+        self.assertEqual(sim.member_game_sort(10001), [])
 
 if __name__=='__main__': unittest.main()

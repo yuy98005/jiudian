@@ -111,11 +111,12 @@ def main():
     with open(state_fp, 'rb') as fh:
         original_state = fh.read()
     # 从干净安全状态开始，避免既有排序/OTP/IP 影响表单可见性。
+    demo_member_id = sim._agent_account_by_login('huiyuan1111')['MemberId']
     st = sim._state()
     st['binding_ips'] = []
     st.pop('member_otp_bound', None)
     st.pop('member_otp_key', None)
-    st.pop('member_game_sort', None)
+    (st.get('member_game_sort_by_member') or {}).pop(str(demo_member_id), None)
     st.pop('member_pc_password_hash', None)
     sim._save_json(state_fp, st)
 
@@ -214,7 +215,7 @@ def main():
                 api = click_capture(page, '/Games/SetMemberGameSort', lambda: submit_container_form(sort_root))
                 step['api'] = api
                 step['screenshot'] = shot(page, 'game-sort.png')
-                saved = sim._state().get('member_game_sort') or []
+                saved = sim.member_game_sort(demo_member_id)
                 step['saved_sort'] = saved
                 json_status = (api.get('json') or {}).get('Status')
                 assert_step(step, api.get('status') == 200 and (json_status == 1 or 'No resource with given identifier' in api.get('json_error', '')), 'SetMemberGameSort 非成功响应')

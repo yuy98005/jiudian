@@ -27,7 +27,14 @@
 - 「不同意」返回同源 `/member/login`，不请求 `/Member/AcceptAgreement`，不进入游戏外壳。
 - 「同意」恰好请求一次 `/Member/AcceptAgreement`（HTTP 200），随后进入同源 `/app/index`，游戏 iframe 加载 `2001`。
 - 测试员 3 与前端 3 的独立 Chromium 点击复验结果一致，两条路径均未尝试站外导航或下注。证据在 `capture-evidence/local-verification/member-pc-1293/`：测试员 3 的 `agreement-decline-9c658b4-qa.json`、`agreement-accept-9c658b4-browser-qa.json`，以及前端 3 的 `agreement-{decline,accept}-9c658b4-frontend3-retest.json`（均有同名截图）。
-- 本节只覆盖协议分支；游戏排序与显示偏好的回读仍待 RIZ-1321。
+- 本节只覆盖协议分支。
+
+## 游戏排序与显示偏好（RIZ-1321，仅隔离仿真）
+
+- `/Games/SetMemberGameSort` 和 `/Games/UnMemberGameSort` 按当前已登录会员保存或重置。旧的全局排序无法确认所有者，不用于回读；无偏好时保留默认外壳。
+- `/App/Index` 用同一份偏好渲染导航和排序弹层；隐藏游戏仍出现在设置页，超出前八个的可见游戏进入「更多游戏」。设置偏好后，外壳初始载入第一个可见游戏。
+- 两个独立会员在同一隔离 sim 中分别保存不同排序，刷新后互不影响；重置一个会员不改变另一个会员。新浏览器上下文重新登录后，两人仍分别回读默认和已保存的偏好。
+- 本地登录测速只检测服务端发行的线路，不探测第三方参考站点。复验：`tools/verify_member_pc_game_sort_readback.py --output-dir <new-evidence-dir>`。最终证据：`capture-evidence/local-verification/member-pc-1293/riz1321-finalize-backend/pc-sort-readback.json`。
 
 ## 写操作（本地仿真要谨慎复刻；真实站未主动测试提交）
 

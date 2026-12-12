@@ -16,7 +16,7 @@ def enc(text):
 class MemberSecurityWriteFlowD10Test(daxin_test_isolation.IsolatedSimTestCase):
     def setUp(self):
         with open(sim.STATE_FILE,'rb') as f: self._state=f.read()
-        st=sim._state(); st.pop('member_pc_password_hash',None); st.pop('member_otp_bound',None); st.pop('member_otp_key',None); st['binding_ips']=[]; st.pop('member_game_sort',None); sim._save_json(sim.STATE_FILE,st)
+        st=sim._state(); st.pop('member_pc_password_hash',None); st.pop('member_otp_bound',None); st.pop('member_otp_key',None); st['binding_ips']=[]; st.pop('member_game_sort_by_member',None); sim._save_json(sim.STATE_FILE,st)
     def tearDown(self):
         tmp=sim.STATE_FILE+'.restoretmp'
         with open(tmp,'wb') as f: f.write(self._state)
@@ -49,15 +49,24 @@ class MemberSecurityWriteFlowD10Test(daxin_test_isolation.IsolatedSimTestCase):
         self.assertEqual(sim.api_delete_member_binding_ip({'BindingIp':['1.1.1.1']}),{'Status':1,'Data':'保存成功'})
         self.assertEqual(sim.api_member_binding_ip()['Data']['BindIp'],['2.2.2.2'])
     def test_game_sort_success_reset_and_invalid_branches(self):
-        valid=json.dumps([{'GameId':2300,'Sort':1,'IsDisplay':1},{'GameId':2001,'Sort':2,'IsDisplay':0}])
-        self.assertEqual(sim.api_set_member_game_sort({'GameSort':[valid]}),{'Status':1,'Data':'保存成功'})
-        self.assertEqual(sim._state()['member_game_sort'][0]['GameId'],2300)
+        st = sim.state_snapshot()
+        st['member_game_sort'] = [{'GameId': 2002, 'Sort': 1, 'IsDisplay': True}]
+        sim._save_json(sim.STATE_FILE, st)
+        self.assertEqual(sim.member_game_sort(10001), [])
+        valid=json.dumps([{'GameId':2300,'Sort':1,'IsDisplay':1},{'GameId':2001,'Sort':2,'IsDisplay':'0'}])
+        self.assertEqual(sim.api_set_member_game_sort({'GameSort':[valid]}, 10001),{'Status':1,'Data':'保存成功'})
+        self.assertEqual([(row['GameId'], row['IsDisplay']) for row in sim.member_game_sort(10001)],
+                         [(2300, True), (2001, False)])
+        self.assertEqual(sim.member_game_sort(10002), [])
         for raw in ('not-json',json.dumps([]),json.dumps([{'GameId':9999,'Sort':1,'IsDisplay':1}]),json.dumps([{'GameId':2001,'Sort':1,'IsDisplay':0}])):
-            before=list(sim._state().get('member_game_sort') or [])
-            r=sim.api_set_member_game_sort({'GameSort':[raw]})
+            before=sim.state_snapshot()
+            r=sim.api_set_member_game_sort({'GameSort':[raw]}, 10001)
             self.assertEqual(r['Status'],2,raw)
-            self.assertEqual(sim._state().get('member_game_sort'),before)
-        self.assertEqual(sim.api_unset_member_game_sort(),{'Status':1,'Data':'重置成功'})
-        self.assertNotIn('member_game_sort',sim._state())
+            self.assertEqual(sim.state_snapshot(),before)
+        other = json.dumps([{'GameId':2003,'Sort':1,'IsDisplay':True}])
+        self.assertEqual(sim.api_set_member_game_sort({'GameSort': other}, 10002)['Status'], 1)
+        self.assertEqual(sim.api_unset_member_game_sort(10001),{'Status':1,'Data':'重置成功'})
+        self.assertEqual(sim.member_game_sort(10001), [])
+        self.assertEqual(sim.member_game_sort(10002), json.loads(other))
 
 if __name__=='__main__': unittest.main(verbosity=2)

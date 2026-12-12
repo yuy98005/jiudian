@@ -162,6 +162,12 @@ def entry_extra(html):
     return html
 
 
+def local_testspeed_js(data):
+    # The disposable sim measures only the lines it issued, not third-party hosts.
+    data = re.sub(rb'this\.refer = \[[^\r\n]*\];', b'this.refer = [];', data, count=1)
+    return data.replace(b'this.storage.length - 2', b'this.storage.length - this.refer.length')
+
+
 def sync_entry_assets():
     """同步入口公开静态资源；它们是会员端独立前端资源，不借代理端。"""
     import shutil
@@ -172,10 +178,13 @@ def sync_entry_assets():
         if src.exists():
             dst = dstbase / rel
             dst.parent.mkdir(parents=True, exist_ok=True)
-            shutil.copy2(src, dst)
-            if rel.endswith('.js') and dst.read_bytes().startswith(b'\xef\xbb\xbf'):
-                # grab3 落盘带 BOM；真实网络响应字节无 BOM（sha256 aa36eafd...），以网络字节为准。
-                dst.write_bytes(dst.read_bytes()[3:])
+            if rel.endswith('.js'):
+                data = src.read_bytes().removeprefix(b'\xef\xbb\xbf')
+                if rel == 'Scripts/TestSpeedAI.js':
+                    data = local_testspeed_js(data)
+                dst.write_bytes(data)
+            else:
+                shutil.copy2(src, dst)
             print('synced entry asset', rel, dst.stat().st_size)
     shell_css = CAP / 'grab3/static/shell/Styles/ai.css'
     if shell_css.exists():
