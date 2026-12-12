@@ -3474,6 +3474,23 @@ def api_quickselect(query, game_id=None):
     ]})
 
 
+def _personal_info_mock():
+    fp = os.path.normpath(os.path.join(BASE, '..', 'daxin-member', 'mock', 'data', 'App', 'GetPersonalInfo.json'))
+    return _load_json(fp, None) or {'Status': 1, 'Data': {}}
+
+
+def _quickselect_settings_catalog(st, gid, personal_data=None):
+    injected = (st.get('personal_info_quickselect_list') or {}).get(str(gid))
+    if isinstance(injected, list):
+        return [dict(row) for row in injected]
+    if gid == 2001:
+        if personal_data is None:
+            personal_data = _personal_info_mock().get('Data') or {}
+        return [dict(row) for row in (personal_data.get('MemberQuickSelectList') or [])]
+    blueprint = game_blueprint(gid, 'GetBetData') or {}
+    return (blueprint.get('Data') or {}).get('QuickSelects') or []
+
+
 def api_update_member_quickselect(body, game_id=None):
     """保存会员启用的快选方案，并按当前游戏校验可用 QuickSelectId。"""
     gid = game_id_from_sources(body, {'GameId': game_id} if game_id else None)
@@ -3489,11 +3506,10 @@ def api_update_member_quickselect(body, game_id=None):
                 ids.append(n)
         except Exception:
             return {'Status': 2, 'Data': '参数错误'}
-    data = api_bet_data({}, {}, gid).get('Data') or {}
-    valid = {int(x.get('QuickSelectId') or 0) for x in (data.get('QuickSelects') or [])}
-    if valid and any(x not in valid for x in ids):
-        return {'Status': 2, 'Data': '参数错误'}
-    if not valid and ids:
+    # Validate without triggering the daily reset or any other write on rejection.
+    snapshot = _load_json(STATE_FILE, {}) or {}
+    valid = {int(row['QuickSelectId']) for row in _quickselect_settings_catalog(snapshot, gid)}
+    if any(x not in valid for x in ids):
         return {'Status': 2, 'Data': '参数错误'}
     st = _state()
     q = st.setdefault('quickselect_enabled', {})
@@ -3504,8 +3520,7 @@ def api_update_member_quickselect(body, game_id=None):
 
 def api_personal_info(game_id=None, query=None):
     """会员个人资讯：以真实 grab3 响应为蓝本，补当前安全模板需要的 BindIp。"""
-    fp = os.path.normpath(os.path.join(BASE, '..', 'daxin-member', 'mock', 'data', 'App', 'GetPersonalInfo.json'))
-    obj = _load_json(fp, None) or {'Status': 1, 'Data': {}}
+    obj = _personal_info_mock()
     data = obj.setdefault('Data', {})
     st = _state()
     cfg = game_config(game_id)
@@ -3524,14 +3539,11 @@ def api_personal_info(game_id=None, query=None):
     lw = (st.get('personal_info_limit_waters') or {}).get(str(cfg['GameId']))
     if isinstance(lw, list) and lw:
         data['LimitWaters'] = lw
-    injected = (st.get('personal_info_quickselect_list') or {}).get(str(cfg['GameId']))
-    if isinstance(injected, list) and injected:
-        data['MemberQuickSelectList'] = [dict(x) for x in injected]
+    catalog = _quickselect_settings_catalog(st, cfg['GameId'], data)
     enabled = set((st.get('quickselect_enabled') or {}).get(str(cfg['GameId']), []))
-    if isinstance(data.get('MemberQuickSelectList'), list):
-        for row in data['MemberQuickSelectList']:
-            if isinstance(row, dict) and 'QuickSelectId' in row:
-                row['IsSelected'] = str(int(row.get('QuickSelectId') or 0)) in enabled
+    for row in catalog:
+        row['IsSelected'] = str(int(row['QuickSelectId'])) in enabled
+    data['MemberQuickSelectList'] = catalog
     return obj
 
 

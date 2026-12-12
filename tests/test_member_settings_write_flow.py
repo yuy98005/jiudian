@@ -4,6 +4,7 @@
 import os
 import sys
 import unittest
+from pathlib import Path
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, 'shared'))
@@ -14,7 +15,7 @@ import sim  # noqa: E402
 
 class MemberSettingsWriteFlowTest(unittest.TestCase):
     def setUp(self):
-        self._state_bytes = open(sim.STATE_FILE, 'rb').read()
+        self._state_bytes = Path(sim.STATE_FILE).read_bytes()
         st = sim._state()
         st['quickselect_enabled'] = {}
         st['binding_ips'] = []
@@ -53,6 +54,38 @@ class MemberSettingsWriteFlowTest(unittest.TestCase):
             r = sim.api_update_member_quickselect({'QuickSelectIds': [value]}, gid)
             self.assertEqual(r, {'Status': 2, 'Data': '参数错误'}, (gid, value))
         self.assertEqual((sim._state().get('quickselect_enabled') or {}), before)
+
+    def test_quickselect_settings_only_id_saves_without_changing_bet_catalog(self):
+        def bet_ids():
+            return [row['QuickSelectId'] for row in sim.api_bet_data({}, {}, 2001)['Data']['QuickSelects']]
+
+        before = bet_ids()
+        self.assertEqual(len(before), 16)
+        self.assertNotIn(75, before)
+        result = sim.api_update_member_quickselect({'QuickSelectIds': '1,75'}, 2001)
+        self.assertEqual(result['Status'], 1)
+        catalog = sim.api_personal_info(2001)['Data']['MemberQuickSelectList']
+        self.assertEqual(len(catalog), 88)
+        self.assertEqual({row['QuickSelectId'] for row in catalog if row['IsSelected']}, {1, 75})
+        self.assertEqual(bet_ids(), before)
+
+        st = sim._state()
+        st['credit_reset_day'] = '2000-01-01'
+        sim._save_json(sim.STATE_FILE, st)
+        state = Path(sim.STATE_FILE)
+        snapshot = state.read_bytes()
+        for gid, ids in ((2001, '75,2147483647'), (2102, '75')):
+            self.assertEqual(sim.api_update_member_quickselect({'QuickSelectIds': ids}, gid)['Status'], 2)
+            self.assertEqual(state.read_bytes(), snapshot)
+
+    def test_quickselect_uses_game_specific_settings_override(self):
+        st = sim._state()
+        st['personal_info_quickselect_list'] = {'2102': [{'QuickSelectId': 991, 'Name': 'QA option'}]}
+        sim._save_json(sim.STATE_FILE, st)
+        self.assertEqual(sim.api_update_member_quickselect({'QuickSelectIds': '991'}, 2102)['Status'], 1)
+        self.assertEqual(sim.api_update_member_quickselect({'QuickSelectIds': '1'}, 2102)['Status'], 2)
+        self.assertEqual(sim.api_personal_info(2102)['Data']['MemberQuickSelectList'],
+                         [{'QuickSelectId': 991, 'Name': 'QA option', 'IsSelected': True}])
 
     def test_binding_ip_add_delete_and_failure_cases(self):
         r = sim.api_add_member_binding_ips({'BindingIps': ['1.1.1.1,2.2.2.2']})
