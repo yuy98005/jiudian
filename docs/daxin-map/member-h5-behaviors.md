@@ -22,11 +22,12 @@
 - 投注页 playtype 点击只切换玩法并拉取赔率，不提交订单
 - 快选配置、方式投、报表、规则、结果都是独立路由
 
-## 快选保存的联调基线（RIZ-1322，仅隔离仿真）
+## 快选保存的联调复验（RIZ-1322，仅隔离仿真）
 
-- 正向待修：2001 的设置列表提供 ID `75`，两套布局均原样提交，仿真返回「参数错误」。交付后复验启用、取消和重进回读，不改变盘口快捷栏列表。
-- 负向基线：先成功保存 ID `1`，再尝试以未知 ID 替换；两套布局均显示「参数错误」，重进后接口和页面仍保留 ID `1`。修复时应保留此行为。
-- 证据位于 `capture-evidence/local-verification/member-h5-1295/`：`quickselect-readback.json`、`quickselect-reject-unknown-atomicity-qa.json` 和对应截图。结果不推断原站写入语义。
+- 修复前：2001 的目录提供 ID `75`，两套布局均正确提交，但被仿真拒绝。有效 ID `1` 可保存，混入未知 ID 时拒绝且不改变原选择。
+- 后端 `4bdf051` 改为按当前游戏的设置目录校验。`320×620` 隔离 Chromium 中，两套布局各完成启用、拒绝未知 ID、停用，前端独立复验 **6/6**。每次离开后重进，接口与界面选中态一致；混入未知 ID 时提示「参数错误」，整组选中项不变，仍保留 ID `75`。
+- 六组进入 2001 时读取的盘口快捷栏始终为同一组 16 个 ID，不包含 `75`；下注、改密请求均为 0。结果不推断原站写入语义。
+- 证据位于 `capture-evidence/local-verification/member-h5-1295/`：修复前 `quickselect-readback.json`、`quickselect-reject-unknown-atomicity-qa.json`；修复后 `riz1322-save-readback-rejection-4bdf051-qa.json`（测试员 3）、`riz1322-4bdf051-frontend3-retest.json`（前端 3），均附截图。
 
 ## 写操作接口（只记录，不主动提交）
 
