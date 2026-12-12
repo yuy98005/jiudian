@@ -110,8 +110,8 @@ def verify_hierarchy(page, day, agent_id, member_id, out, result, *, gid=GAME, m
     assert sorted(detail_rows) == [[910000 + g, g] for g in gids], 'detail contains wrong or extra bets'
     expect(detail_panel).to_contain_text(str(910000 + gid))
     page.screenshot(path=str(out / 'detail.png'))
-    if mixed_tabs:
-        return verify_mixed_tabs(page, detail_panel, day, member_id, gids, detail_rows, out, result)
+    if mixed_tabs and not verify_mixed_tabs(page, detail_panel, day, member_id, gids, detail_rows, out, result):
+        return False
     returned = click('detail_back', 'GetReportMemberSummary', back_button(detail_panel, detail, member_id, 6).click,
                      '#!report.member_summary', member_id, 6)
     expect(report.locator('tbody a.fn-view-report')).to_contain_text(day)
@@ -126,12 +126,16 @@ def verify_hierarchy(page, day, agent_id, member_id, out, result, *, gid=GAME, m
 def verify_mixed_tabs(page, panel, day, member_id, gids, original, out, result):
     endpoint = '/Report/GetReportBetDetail'
     tabs = panel.locator('#game_list')
+    rendered = panel.locator('#tbody tr[gameid]:not([gameid=""])')
     expect(tabs.locator('.item.active')).to_have_attribute('id', '0')
 
     def select(game_id):
+        old_row = rendered.first.element_handle()
         response = response_after(page, endpoint, tabs.locator(f'.item[id="{game_id}"]').click)
         query = parse_qs(urlsplit(response.url).query)
-        data = response.json()['Data']
+        body = response.json()
+        assert body['Status'] == 1
+        data = body['Data']
         rows = [[int(r['BetId']), int(r['GameId'])] for r in data['DataList'] if r.get('BetId')]
         assert query.get('gameId') == [str(game_id)]
         assert query.get('gameIds') == [','.join(map(str, gids))]
@@ -139,7 +143,12 @@ def verify_mixed_tabs(page, panel, day, member_id, gids, original, out, result):
         assert (query.get('startDate') or query.get('start')) == [day]
         assert (query.get('endDate') or query.get('end')) == [day]
         expect(tabs.locator('.item.active')).to_have_attribute('id', str(game_id))
-        return {'gameId': game_id, 'bet_ids_and_games': rows}
+        page.wait_for_function('(row) => !row.isConnected', arg=old_row)
+        expect(rendered).to_have_count(len(rows))
+        dom_rows = rendered.evaluate_all('rows => rows.map(r => [Number(r.cells[0].textContent), Number(r.getAttribute("gameid"))])')
+        assert dom_rows == rows
+        return {'gameId': game_id, 'current_game_id': data['CurrentGameId'],
+                'bet_ids_and_games': rows, 'rendered_bet_ids_and_games': dom_rows}
 
     result['single_tab'] = select(gids[-1])
     all_requests = []
@@ -153,7 +162,7 @@ def verify_mixed_tabs(page, panel, day, member_id, gids, original, out, result):
         page.screenshot(path=str(out / 'all-tab-blocked.png'))
         return False
     page.screenshot(path=str(out / 'all-tab-restored.png'))
-    return result['all_tab']['bet_ids_and_games'] == original
+    return result['all_tab']['current_game_id'] == 0 and result['all_tab']['bet_ids_and_games'] == original
 
 
 def main():
