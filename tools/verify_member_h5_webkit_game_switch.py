@@ -4,16 +4,14 @@ import argparse
 from collections import Counter
 from hashlib import sha256
 import json
-import os
 from pathlib import Path
 import re
-import secrets
-import socket
 from urllib.parse import parse_qs, urlsplit
 
 from playwright.sync_api import Error, expect, sync_playwright
 
 from h5_e5_visual_lib import GAME_NAMES
+from riz1330_member_fixture import member_sim, require_isolation
 
 ROOT = Path(__file__).resolve().parents[1]
 STATIC = re.compile(r'^/(?:Scripts|Styles|Images|Areas|_h5_assets)/'
@@ -34,8 +32,11 @@ SOURCE_FILES = [
     'daxin-member/webroot/_h5_assets/type3/Scripts/bundle.js',
     'daxin-member/webroot/_h5_assets/type4/Scripts/bundle.js',
     'shared/sim.py',
-    'shared/state.seed.json',
-    'shared/bets.seed.json',
+    'daxin-member/server.py',
+    'shared/entry_security.py',
+    'shared/sim_isolation.py',
+    'tools/riz1330_member_fixture.py',
+    'tools/run_loopback.py',
 ]
 
 
@@ -277,39 +278,12 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--output', type=Path, required=True)
     args = parser.parse_args()
-    if ({name for _, name in socket.if_nameindex()} != {'lo'}
-            or os.readlink('/proc/self/ns/net') == os.readlink('/proc/1/ns/net')):
-        parser.error('Run in a private loopback-only network namespace')
-    overrides = ('DAXIN_MEMBER_LOCAL', 'DAXIN_STATE_FILE', 'DAXIN_BETS_FILE',
-                 'DAXIN_STATE_ISOLATION_DIR', 'DAXIN_USE_SHARED_STATE')
-    if any(os.environ.get(key) for key in overrides):
-        parser.error('Run without endpoint or state overrides')
-    if not all((ROOT / 'shared' / f'{name}.seed.json').is_file() for name in ('state', 'bets')):
-        parser.error('Disposable seed files are required')
+    require_isolation(parser)
 
     before = source_hashes()
 
-    import local_sim_harness as harness
-    import entry_security
-    import sim
-
-    if (not harness.ISOLATION_DIR or not Path(sim.STATE_FILE).is_relative_to(harness.ISOLATION_DIR)
-            or not harness.BETS_PATH.is_relative_to(harness.ISOLATION_DIR)):
-        raise RuntimeError('Expected a disposable member fixture')
-    os.environ['DAXIN_SESSION_BRIDGE_SECRET'] = secrets.token_hex(32)
-    fixture = next((row for row in sim._agent_account_rows()
-                    if row.get('MemberId')
-                    and sim.session_account_row(row['MemberId'], 'member')
-                    and not sim.h5_initial_redirect(row['MemberId'])), None)
-    if not fixture:
-        raise RuntimeError('No initialized member in the disposable seed')
-    mid = fixture['MemberId']
-    cookie = entry_security.issue_member_session(mid, sim.session_create(mid, 'member'))
-    origin = harness.base_url('member')
-    assert urlsplit(origin).hostname == '127.0.0.1'
-
     args.output.mkdir()
-    with sync_playwright() as pw, pw.webkit.launch() as browser:
+    with member_sim(ROOT) as (origin, cookie, audit), sync_playwright() as pw, pw.webkit.launch() as browser:
         result = {
             'ticket': 'RIZ-1330',
             'engine': 'webkit',
@@ -317,6 +291,7 @@ def main():
             'viewport': [390, 844],
             'probe_sha256': sha256(Path(__file__).read_bytes()).hexdigest(),
             'source_hashes_before': before,
+            'fixture_audit': audit,
             'layouts': [check_layout(browser, origin, cookie, args.output, layout)
                         for layout in ('Layout_1', 'Layout_2')],
         }
@@ -326,6 +301,7 @@ def main():
     result['switches_passed'] = sum(row['switches_passed'] for row in result['layouts'])
     result['passed'] = (all(row['passed'] for row in result['layouts'])
                         and result['switches_passed'] == len(ORDER) * 2
+                        and audit['fixture_bets_unchanged'] and not audit['server_denials']
                         and result['source_stable'])
     (args.output / 'result.json').write_text(
         json.dumps(result, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')

@@ -4,16 +4,13 @@ import argparse
 from collections import Counter
 from hashlib import sha256
 import json
-import os
 from pathlib import Path
 import re
-import secrets
-import socket
-import time
 from urllib.parse import urlsplit
 
 from playwright.sync_api import Error, expect, sync_playwright
 
+from riz1330_member_fixture import member_sim, require_isolation
 from verify_member_h5_webkit_game_switch import (
     READS, STATIC, choose_drawer, choose_picker, observed_matches, path_only,
     read_game_snapshot, source_hashes, wait_odds_action,
@@ -28,18 +25,6 @@ OPEN_TIMES = {
     2202: '2026-12-11 12:00:10',
     2300: '2026-12-11 12:00:10',
 }
-
-
-def freeze_open_periods(state_path):
-    state = json.loads(state_path.read_text(encoding='utf-8'))
-    state['time_freeze_by_game'] = {
-        str(gid): time.mktime(time.strptime(text, '%Y-%m-%d %H:%M:%S'))
-        for gid, text in OPEN_TIMES.items()
-    }
-    state['time_freeze_ts'] = state['time_freeze_by_game']['2001']
-    state.pop('time_offset_seconds', None)
-    state['fast_closed'] = {str(gid): False for gid in FAMILIES}
-    state_path.write_text(json.dumps(state, ensure_ascii=False), encoding='utf-8')
 
 
 def check_draft(page, layout, gid, row, out, stem):
@@ -215,41 +200,14 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--output', type=Path, required=True)
     args = parser.parse_args()
-    if ({name for _, name in socket.if_nameindex()} != {'lo'}
-            or os.readlink('/proc/self/ns/net') == os.readlink('/proc/1/ns/net')):
-        parser.error('Run in a private loopback-only network namespace')
-    overrides = ('DAXIN_MEMBER_LOCAL', 'DAXIN_STATE_FILE', 'DAXIN_BETS_FILE',
-                 'DAXIN_STATE_ISOLATION_DIR', 'DAXIN_USE_SHARED_STATE')
-    if any(os.environ.get(key) for key in overrides):
-        parser.error('Run without endpoint or state overrides')
-    if not all((ROOT / 'shared' / f'{name}.seed.json').is_file() for name in ('state', 'bets')):
-        parser.error('Disposable seed files are required')
+    require_isolation(parser)
 
     before = source_hashes()
 
-    import local_sim_harness as harness
-    import entry_security
-    import sim
-
-    if (not harness.ISOLATION_DIR or not Path(sim.STATE_FILE).is_relative_to(harness.ISOLATION_DIR)
-            or not harness.BETS_PATH.is_relative_to(harness.ISOLATION_DIR)):
-        raise RuntimeError('Expected a disposable member fixture')
-    freeze_open_periods(harness.STATE_PATH)
-    os.environ['DAXIN_SESSION_BRIDGE_SECRET'] = secrets.token_hex(32)
-    fixture = next((row for row in sim._agent_account_rows()
-                    if row.get('MemberId')
-                    and sim.session_account_row(row['MemberId'], 'member')
-                    and not sim.h5_initial_redirect(row['MemberId'])), None)
-    if not fixture:
-        raise RuntimeError('No initialized member in the disposable seed')
-    mid = fixture['MemberId']
-    cookie = entry_security.issue_member_session(mid, sim.session_create(mid, 'member'))
-    origin = harness.base_url('member')
-    assert urlsplit(origin).hostname == '127.0.0.1'
-
     args.output.mkdir()
     cases = []
-    with sync_playwright() as pw, pw.webkit.launch() as browser:
+    with (member_sim(ROOT, OPEN_TIMES) as (origin, cookie, audit),
+          sync_playwright() as pw, pw.webkit.launch() as browser):
         for width, height in VIEWPORTS:
             for layout in ('Layout_1', 'Layout_2'):
                 cases.append(check_case(browser, origin, cookie, args.output,
@@ -263,6 +221,7 @@ def main():
                 (ROOT / 'tools/verify_member_h5_webkit_game_switch.py').read_bytes()).hexdigest(),
             'source_hashes_before': before,
             'fixed_open_times': {str(k): v for k, v in OPEN_TIMES.items()},
+            'fixture_audit': audit,
             'cases': cases,
         }
     after = source_hashes()
@@ -274,6 +233,8 @@ def main():
     result['passed'] = (all(case['passed'] for case in cases)
                         and result['games_passed'] == result['expected_games']
                         and result['submit_attempts'] == 0
+                        and audit['fixture_bets_unchanged'] and not audit['server_denials']
+                        and set(audit['clocked_odds_requests']) == set(map(str, FAMILIES))
                         and result['source_stable'])
     (args.output / 'result.json').write_text(
         json.dumps(result, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
