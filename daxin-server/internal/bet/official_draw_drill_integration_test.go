@@ -184,33 +184,42 @@ func runOfficialDrawDrill(t *testing.T, cold bool) {
 	if len(originalShares) != 2 || originalShares[0].Level != 0 || originalShares[1].Level != 2 {
 		t.Fatalf("expected two settled share levels, got %+v", originalShares)
 	}
-	revised, err := calculateSettlement(settledBet, corrected)
-	if err != nil {
-		t.Fatal(err)
-	}
-	assertDelta := func(label string, old, revised decimal.Decimal, want string) {
-		t.Helper()
-		if got := revised.Sub(old).String(); got != want {
-			t.Fatalf("%s delta=%s want=%s", label, got, want)
-		}
-	}
-	assertDelta("member payout", settledBet.ResultMoney, revised.payout, "-19.827")
-	assertDelta("member water", settledBet.WaterMoney, revised.water, "0")
-	assertDelta("member net", settledBet.NetProfitMoney, revised.netProfit, "-19.827")
 	var storedSnapshot []BetShare
 	if err := tx.Where("bet_id = ?", settledBet.ID).Find(&storedSnapshot).Error; err != nil {
 		t.Fatal(err)
 	}
-	revisedShares := ComputeShareResults(settledBet.ID, storedSnapshot, settledBet.TotalMoney, revised.profit, settledBet.WaterRate, revised.status == "赢")
-	assertDelta("house share result", originalShares[0].ResultMoney, revisedShares[0].ResultMoney, "9.9135")
-	assertDelta("house odds difference", originalShares[0].OddsDiff, revisedShares[0].OddsDiff, "-0.0865")
-	assertDelta("house total profit", originalShares[0].TotalProfit, revisedShares[0].TotalProfit, "9.827")
-	assertDelta("agent total profit", originalShares[1].TotalProfit, revisedShares[1].TotalProfit, "9.9135")
-	assertDelta("agent profit turnover", originalShares[1].ProfitTurnover, revisedShares[1].ProfitTurnover, "-19.827")
-	for i, revised := range revisedShares {
-		assertDelta("share water", originalShares[i].WaterMoney, revised.WaterMoney, "0")
-		assertDelta("share commission", originalShares[i].CommissionDiff, revised.CommissionDiff, "0")
-		assertDelta("hold turnover", originalShares[i].HoldTurnover, revised.HoldTurnover, "0")
+	audit, err := newCorrectionAudit(settledBet, *saved, *corrected, originalShares, storedSnapshot)
+	if err != nil {
+		t.Fatal(err)
+	}
+	delta := audit.delta()
+	assertDelta := func(label string, got decimal.Decimal, want string) {
+		t.Helper()
+		if got.String() != want {
+			t.Fatalf("%s delta=%s want=%s", label, got, want)
+		}
+	}
+	if delta.member.statusFrom != "赢" || delta.member.statusTo != "输" {
+		t.Fatalf("member status delta %q -> %q", delta.member.statusFrom, delta.member.statusTo)
+	}
+	assertDelta("member payout", delta.member.payout, "-19.827")
+	assertDelta("member profit", delta.member.profit, "-19.827")
+	assertDelta("member water", delta.member.water, "0")
+	assertDelta("member net", delta.member.net, "-19.827")
+	if len(delta.shares) != 2 || delta.shares[0].level != 0 || delta.shares[1].level != 2 {
+		t.Fatalf("unexpected correction share deltas: %+v", delta.shares)
+	}
+	house, agent := delta.shares[0], delta.shares[1]
+	assertDelta("house share result", house.resultMoney, "9.9135")
+	assertDelta("house odds difference", house.oddsDiff, "-0.0865")
+	assertDelta("house total profit", house.totalProfit, "9.827")
+	assertDelta("house profit turnover", house.profitTurnover, "-9.9135")
+	assertDelta("agent total profit", agent.totalProfit, "9.9135")
+	assertDelta("agent profit turnover", agent.profitTurnover, "-19.827")
+	for _, share := range delta.shares {
+		assertDelta("share water", share.waterMoney, "0")
+		assertDelta("share commission", share.commissionDiff, "0")
+		assertDelta("hold turnover", share.holdTurnover, "0")
 	}
 	t.Log("read-only correction: member payout -19.827, water 0; total-profit deltas house +9.827, agent +9.9135")
 	if err := store.SaveResult(ctx, corrected); err != nil {
