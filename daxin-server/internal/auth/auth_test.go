@@ -167,3 +167,19 @@ func TestActiveBridgeSessionRequiresLiveIssuerBoundState(t *testing.T) {
 	write(`{"member_sessions":`)
 	check(active, "member", false)
 }
+
+func TestBridgeStateUnavailableDoesNotAffectJWT(t *testing.T) {
+	h := NewHandler(nil, "test-jwt")
+	h.now = func() time.Time { return time.Unix(1800000000, 0) }
+	h.SetBridgeStateFile(filepath.Join(t.TempDir(), "missing-state.json"))
+	token, err := h.signToken(123, "access", time.Hour)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if id, ok := h.ParseToken(token); !ok || id != 123 {
+		t.Fatalf("JWT rejected while bridge state unavailable: id=%d ok=%v", id, ok)
+	}
+	if _, _, ok := h.ParseBridgeFor("malformed", "test-bridge", "member"); ok {
+		t.Fatal("bridge accepted while its state file is unavailable")
+	}
+}

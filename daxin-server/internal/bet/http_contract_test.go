@@ -2,7 +2,11 @@ package bet
 
 import (
 	"encoding/json"
+	"net/http"
+	"net/http/httptest"
 	"testing"
+
+	"github.com/gin-gonic/gin"
 )
 
 func TestPlaceRequestAcceptsOriginalNumericPeriodAndStringMoney(t *testing.T) {
@@ -27,5 +31,57 @@ func TestPlaceRequestAcceptsStringPeriodAndNumericMoney(t *testing.T) {
 	}
 	if req.PeriodNo != "202612091082" || len(req.BetItems) != 1 {
 		t.Fatalf("req=%+v", req)
+	}
+}
+
+type bridgeIssuerRoutingStub struct {
+	issuers []string
+}
+
+func (s *bridgeIssuerRoutingStub) ParseToken(token string) (int64, bool) { return 0, false }
+
+func (s *bridgeIssuerRoutingStub) ParseBridgeFor(value, secret string, issuers ...string) (int64, string, bool) {
+	s.issuers = append([]string(nil), issuers...)
+	allowsMember := false
+	for _, issuer := range issuers {
+		if issuer == "member" {
+			allowsMember = true
+		}
+	}
+	if value == "member-cookie" && allowsMember {
+		return 123, "member", true
+	}
+	if value == "agent-cookie" {
+		for _, issuer := range issuers {
+			if issuer == "agent" {
+				return 456, "agent", true
+			}
+		}
+	}
+	if value == "admin-cookie" {
+		for _, issuer := range issuers {
+			if issuer == "admin" {
+				return 0, "", true
+			}
+		}
+	}
+	return 0, "", false
+}
+
+func TestBetBridgeRouteAcceptsOnlyMemberIssuer(t *testing.T) {
+	gin.SetMode(gin.TestMode)
+	parser := &bridgeIssuerRoutingStub{}
+	handler := NewHandler(&Service{}, parser, "bridge-secret")
+	for _, value := range []string{"admin-cookie", "agent-cookie"} {
+		ctx, _ := gin.CreateTestContext(httptest.NewRecorder())
+		req := httptest.NewRequest(http.MethodGet, "/api/bet/history", nil)
+		req.AddCookie(&http.Cookie{Name: "daxin_go_session", Value: value})
+		ctx.Request = req
+		if _, ok := handler.memberID(ctx); ok {
+			t.Fatalf("%s accepted by member bet route", value)
+		}
+	}
+	if len(parser.issuers) != 1 || parser.issuers[0] != "member" {
+		t.Fatalf("bet route requested wrong bridge issuers: %v", parser.issuers)
 	}
 }

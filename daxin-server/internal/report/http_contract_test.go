@@ -1,0 +1,78 @@
+package report
+
+import (
+	"net/http"
+	"net/http/httptest"
+	"testing"
+
+	"github.com/gin-gonic/gin"
+)
+
+type bridgeIssuerRoutingStub struct {
+	issuers []string
+}
+
+func (s *bridgeIssuerRoutingStub) ParseToken(token string) (int64, bool) { return 0, false }
+
+func (s *bridgeIssuerRoutingStub) ParseBridgeFor(value, secret string, issuers ...string) (int64, string, bool) {
+	s.issuers = append([]string(nil), issuers...)
+	allows := func(want string) bool {
+		for _, issuer := range issuers {
+			if issuer == want {
+				return true
+			}
+		}
+		return false
+	}
+	switch value {
+	case "member-cookie":
+		if allows("member") {
+			return 123, "member", true
+		}
+	case "agent-cookie":
+		if allows("agent") {
+			return 456, "agent", true
+		}
+	case "admin-cookie":
+		if allows("admin") {
+			return 0, "", true
+		}
+	}
+	return 0, "", false
+}
+
+func bridgeCookieContext(value string) *gin.Context {
+	ctx, _ := gin.CreateTestContext(httptest.NewRecorder())
+	req := httptest.NewRequest(http.MethodGet, "/Report/GetReportLimitDays", nil)
+	req.AddCookie(&http.Cookie{Name: "daxin_go_session", Value: value})
+	ctx.Request = req
+	return ctx
+}
+
+func hasIssuer(issuers []string, want string) bool {
+	for _, issuer := range issuers {
+		if issuer == want {
+			return true
+		}
+	}
+	return false
+}
+
+func TestReportBridgeRoutesOnlyAdminAndAgentIssuers(t *testing.T) {
+	gin.SetMode(gin.TestMode)
+	parser := &bridgeIssuerRoutingStub{}
+	handler := NewHandler(nil, parser, "", "bridge-secret")
+
+	if id, _, ok := handler.session(bridgeCookieContext("admin-cookie")); !ok || id != 0 {
+		t.Fatalf("admin bridge cookie rejected: id=%d ok=%v", id, ok)
+	}
+	if id, _, ok := handler.session(bridgeCookieContext("agent-cookie")); !ok || id != 456 {
+		t.Fatalf("agent bridge cookie rejected: id=%d ok=%v", id, ok)
+	}
+	if _, _, ok := handler.session(bridgeCookieContext("member-cookie")); ok {
+		t.Fatal("member bridge cookie accepted by report route")
+	}
+	if !hasIssuer(parser.issuers, "admin") || !hasIssuer(parser.issuers, "agent") || hasIssuer(parser.issuers, "member") {
+		t.Fatalf("report route requested wrong bridge issuers: %v", parser.issuers)
+	}
+}
