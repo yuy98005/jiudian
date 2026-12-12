@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"net/http/httptest"
 	"os"
 	"testing"
 	"time"
@@ -11,6 +12,7 @@ import (
 	"daxin-server/internal/bet"
 	"daxin-server/internal/config"
 
+	"github.com/gin-gonic/gin"
 	"github.com/shopspring/decimal"
 	"gorm.io/driver/postgres"
 	"gorm.io/gorm"
@@ -387,6 +389,73 @@ func TestReportBetDetailIntegration(t *testing.T) {
 	}
 	if sum.DataList[0].ChildType != ChildTypeMemberBet {
 		t.Errorf("会员汇总 ChildType = %d, want %d", sum.DataList[0].ChildType, ChildTypeMemberBet)
+	}
+}
+
+func TestAgentReportDetailGameTabIntegration(t *testing.T) {
+	db := reportDB(t)
+	tx := db.Begin()
+	defer tx.Rollback()
+	tr := setupTree(t, tx)
+	svc := NewService(tx)
+	ctx := context.Background()
+	today := time.Now()
+	now := time.Date(today.Year(), today.Month(), today.Day(), 12, 0, 0, 0, today.Location())
+	day := now.Format("2006-01-02")
+	for _, game := range []int{2001, 2300, 2102} {
+		id := placeBet(t, tx, tr.memberB, tr.agentB, 3, tr.lv1, decimal.NewFromInt(2),
+			decimal.NewFromInt(-2), decimal.NewFromInt(2), false, now)
+		if err := tx.Exec("UPDATE bets SET game_id = ? WHERE id = ?", game, id).Error; err != nil {
+			t.Fatal(err)
+		}
+	}
+	viewer, err := svc.Account(ctx, tr.lv1)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, tc := range []struct {
+		tab   int
+		games []int
+	}{
+		{0, []int{2001, 2300}},
+		{2300, []int{2300}},
+		{2102, nil},
+	} {
+		t.Run(fmt.Sprint(tc.tab), func(t *testing.T) {
+			c, _ := gin.CreateTestContext(httptest.NewRecorder())
+			c.Request = httptest.NewRequest("GET", fmt.Sprintf(
+				"/Report/GetReportBetDetail?parentid=%d&startDate=%s&endDate=%s&gameIds=2001,2300&gameId=%d",
+				tr.memberB, day, day, tc.tab), nil)
+			data, err := svc.BetDetail(ctx, viewer, parseQuery(c))
+			if err != nil {
+				t.Fatal(err)
+			}
+			pages := min(len(tc.games), 1)
+			if data.CurrentGameId != tc.tab || data.RecordCount != len(tc.games) || data.PageCount != pages {
+				t.Errorf("active/count/pages = %d/%d/%d, want %d/%d/%d",
+					data.CurrentGameId, data.RecordCount, data.PageCount, tc.tab, len(tc.games), pages)
+			}
+			want := map[int]bool{}
+			for _, game := range tc.games {
+				want[game] = true
+			}
+			for _, row := range data.DataList {
+				if !want[row.GameId] {
+					t.Errorf("unexpected bet for game %d", row.GameId)
+				}
+				delete(want, row.GameId)
+			}
+			if len(want) != 0 {
+				t.Errorf("missing bets for games %v", want)
+			}
+			var tabs []int
+			for _, tab := range data.GameList {
+				tabs = append(tabs, tab.GameId)
+			}
+			if fmt.Sprint(tabs) != "[0 2001 2300]" {
+				t.Errorf("tabs = %v, want [0 2001 2300]", tabs)
+			}
+		})
 	}
 }
 

@@ -37,3 +37,11 @@
 - Go 使用私有 PostgreSQL 的 `TestAgentReportReturnPathIntegration` 验证
   非空日汇总和注单明细各自的末级可点击节点。它不是 Go 浏览器验收；
   共享 nginx 的代理 `/Report/*` 仍走 Go，直连隔离代理端仍走 sim。
+
+## 混选报表的明细标签
+
+`gameIds` 是上层报表的游戏范围；明细的正数 `gameId` 只从该范围内筛选一个游戏，
+不会扩大范围。`gameId=0` 恢复上层报表范围，返回日汇总时仍保留原 `gameIds` 和日期。
+用 `verify_agent_report_native_1336.py --acceptance --mixed-tabs` 在仅回环网络中验证
+2001 和 2300 的「全部 → 2300 → 全部 → 两级返回」，同时核对接口和渲染的注单，
+不注入响应。Go 的过滤单独用私有 PostgreSQL 的 `TestAgentReportDetailGameTabIntegration` 验证。

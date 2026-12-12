@@ -278,7 +278,9 @@ def detail(query, discount=False):
     chain, scoped = report_scope(query)
     if not chain:
         return {'Status': 0, 'Message': '无权查看该账号的报表'}
-    rows = [detail_row(bet) for _, bet in scoped]
+    cur = max(0, qi(query, ('gameId', 'GameId'), 0))
+    rows = [detail_row(bet) for _, bet in scoped
+            if not cur or int(bet.get('GameId') or sim.GAME_ID) == cur]
     page = max(1, qi(query, ('pageindex', 'pageIndex'), 1)); size = max(1, qi(query, ('pagesize', 'pageSize'), 100))
     start = (page - 1) * size; page_rows = rows[start:start + size]
     keys = ('BetMoney','MemberResultMoney','MemberWaterMoney','MemberProfitMoney','YourResultResultMoney','YourResultWaterMoney','MemberDiscountMoney','YourDiscountMoney','EarnHoldMoney')
@@ -288,7 +290,7 @@ def detail(query, discount=False):
             x.update({'BetId': 0, 'BetTime': '', 'PeriodNo': '', 'GameName': '', 'BetNoName': '', 'HandicapId': None,
                       'Parents': [], 'IsCancel': 0, 'ResultStatus': '', 'MemberWaterRate': 0, 'MemberDiscountRate': 0})
         page_rows += tail_rows
-    sel = selected_games(query); cur = qi(query, ('gameId', 'GameId'), 0)
+    sel = selected_games(query)
     gl = [{'GameId': 0, 'GameName': '全部'}] + [{'GameId': g, 'GameName': sim.GAME_CONFIGS[g]['GameName']} for g in sel]
     return resp({'PathInfo': path_info(query, '退水明细' if discount else '报表明细', chain, 'detail'), 'GameList': gl, 'CurrentGameId': cur,
                  'DataList': page_rows, 'Details': page_rows, 'ChildLevel': 11, 'NodeLevel': 11,

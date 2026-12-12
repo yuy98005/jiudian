@@ -80,6 +80,24 @@ class AgentReportC2Test(unittest.TestCase):
         self.assertEqual(detail['Details'][0]['BetId'], 910002)
         self.assertEqual([node['NodeId'] for node in detail['PathInfo']['NodeList']], [4329962, 6000001])
 
+    def test_detail_game_tab_narrows_selected_games(self):
+        first = sim._bets()[0]
+        sim._save_json(sim.BETS_FILE, [first,
+                                      dict(first, BetId=910002, GameId=2300, BetMoney=25, TotalBetMoney=25),
+                                      dict(first, BetId=910003, GameId=2102)])
+        query = dict(self.q(), gameIds=['2001,2300'], pagesize=['1'])
+        for game, bet_ids, count, total in ((2300, [910002], 1, 25), (0, [910002], 2, 125),
+                                             (2102, [], 0, None)):
+            with self.subTest(game=game):
+                data = reporting.detail(dict(query, gameId=[str(game)]))['Data']
+                rows = data['Details']
+                self.assertEqual([row['BetId'] for row in rows if row['BetId']], bet_ids)
+                self.assertEqual((data['RecordCount'], data['PageCount'], data['CurrentGameId']),
+                                 (count, count, game))
+                self.assertEqual([tab['GameId'] for tab in data['GameList']], [0, 2001, 2300])
+                if total is not None:
+                    self.assertEqual(rows[-1]['BetMoney'], total)
+
     def test_sim_handle_routes_and_empty_real_schema_shape(self):
         p=sim.handle('/Report/GetReportBetDetail',self.q(),{},game_id=2001)
         self.assertEqual(p['Status'],1)

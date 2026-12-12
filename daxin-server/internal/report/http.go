@@ -210,6 +210,9 @@ func parseQuery(c *gin.Context) Query {
 	q.ParentID, _ = strconv.ParseInt(firstNonEmpty(c.Query("parentid"), c.Query("parentId")), 10, 64)
 	q.ChildType = atoiOr(c.Query("childtype"), 0)
 	q.ChildLevel = atoiOr(c.Query("childlevel"), 0)
+	if id, err := strconv.Atoi(c.Query("gameId")); err == nil && id >= 0 {
+		q.DetailGameID = &id
+	}
 	for _, part := range strings.Split(c.Query("gameIds"), ",") {
 		part = strings.TrimSpace(part)
 		if part == "" {

@@ -162,6 +162,8 @@ def verify_mixed_tabs(page, panel, day, member_id, gids, original, out, result):
         page.screenshot(path=str(out / 'all-tab-blocked.png'))
         return False
     page.screenshot(path=str(out / 'all-tab-restored.png'))
+    assert result['single_tab']['current_game_id'] == gids[-1], 'selected tab not reflected by backend'
+    assert result['single_tab']['bet_ids_and_games'] == [[910000 + gids[-1], gids[-1]]], 'single tab leaks other games'
     return result['all_tab']['current_game_id'] == 0 and result['all_tab']['bet_ids_and_games'] == original
 
 

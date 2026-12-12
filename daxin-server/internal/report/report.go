@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"slices"
 	"strings"
 	"time"
 
@@ -166,6 +167,7 @@ type Query struct {
 	ReportType   int
 	SettleStatus int
 	GameIDs      []int
+	DetailGameID *int // 明细标签；nil 未指定，0 表示当前报表所选的全部游戏。
 	PageIndex    int
 	PageSize     int
 	ParentID     int64 // 下钻目标；0 = 当前查看者
@@ -964,6 +966,10 @@ func (s *Service) BetDetail(ctx context.Context, viewer Account, q Query) (*BetD
 		sql += " AND b.game_id IN ?"
 		args = append(args, q.GameIDs)
 	}
+	if q.DetailGameID != nil && *q.DetailGameID > 0 {
+		sql += " AND b.game_id = ?"
+		args = append(args, *q.DetailGameID)
+	}
 	sql += " ORDER BY b.created_at DESC, b.id DESC"
 	var raw []struct {
 		ID           int64           `gorm:"column:id"`
@@ -1052,12 +1058,17 @@ func (s *Service) BetDetail(ctx context.Context, viewer Account, q Query) (*BetD
 		rows = append(rows, row)
 	}
 
-	games := s.gameList(ctx)
+	games := []GameListItem{{GameId: 0, GameName: "全部"}}
+	for _, game := range s.gameList(ctx) {
+		if len(q.GameIDs) == 0 || slices.Contains(q.GameIDs, game.GameId) {
+			games = append(games, game)
+		}
+	}
 	currentGame := 0
-	if len(q.GameIDs) > 0 {
-		currentGame = q.GameIDs[0]
-	} else if len(games) > 0 {
-		currentGame = games[0].GameId
+	if q.DetailGameID != nil {
+		currentGame = *q.DetailGameID
+	} else if len(games) == 2 {
+		currentGame = games[1].GameId
 	}
 	pageSize := pageSizeOf(q)
 	path := s.reportPath(ctx, viewer, target, q, true)
