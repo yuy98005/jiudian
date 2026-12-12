@@ -29,8 +29,9 @@ def shape(data):
     }
 
 
-def verify_hierarchy(page, day, agent_id, member_id, out, result, *, gid=GAME):
+def verify_hierarchy(page, day, agent_id, member_id, out, result, *, gid=GAME, mixed_tabs=False):
     start_day = (date.fromisoformat(day) - timedelta(days=1)).isoformat()
+    gids = (GAME, 2300) if mixed_tabs else (gid,)
 
     def click(step, endpoint, action, module, parent=None, child_type=None):
         response = response_after(page, '/Report/' + endpoint, action)
@@ -39,7 +40,7 @@ def verify_hierarchy(page, day, agent_id, member_id, out, result, *, gid=GAME):
         data = body['Data']
         result[step] = {'location': location(page), 'context': shape(data)}
         assert body['Status'] == 1 and data['RecordCount'] > 0, step
-        assert query.get('gameIds') == [str(gid)], step
+        assert query.get('gameIds', [''])[0].split(',') == list(map(str, gids)), step
         expected_start = day if step == 'detail' else start_day
         assert (query.get('startDate') or query.get('start')) == [expected_start], step
         assert (query.get('endDate') or query.get('end')) == [day], step
@@ -78,10 +79,12 @@ def verify_hierarchy(page, day, agent_id, member_id, out, result, *, gid=GAME):
     report = page.locator('#report')
     selected_game = report.locator(f'#game_lottery_type{gid}')
     expect(selected_game).to_be_visible()
-    for box in report.locator(f'.checkbox_game:checked:not([value="{gid}"])').all()[::-1]:
+    others = ''.join(f':not([value="{game_id}"])' for game_id in gids)
+    for box in report.locator(f'.checkbox_game:checked{others}').all()[::-1]:
         box.uncheck()
-    selected_game.check()
-    expect(report.locator('.checkbox_game:checked')).to_have_count(1)
+    for game_id in gids:
+        report.locator(f'#game_lottery_type{game_id}').check()
+    expect(report.locator('.checkbox_game:checked')).to_have_count(len(gids))
     report.locator('input[name=startDate]').fill(start_day)
     report.locator('input[name=endDate]').fill(day)
     report.locator('input[name=endDate]').press('Tab')
@@ -104,9 +107,11 @@ def verify_hierarchy(page, day, agent_id, member_id, out, result, *, gid=GAME):
     detail_panel = page.locator('#report_detail')
     detail_rows = [[int(r['BetId']), int(r['GameId'])] for r in detail['DataList'] if r.get('BetId')]
     result['detail']['bet_ids_and_games'] = detail_rows
-    assert detail_rows == [[910000 + gid, gid]], 'detail contains wrong or extra bets'
+    assert sorted(detail_rows) == [[910000 + g, g] for g in gids], 'detail contains wrong or extra bets'
     expect(detail_panel).to_contain_text(str(910000 + gid))
     page.screenshot(path=str(out / 'detail.png'))
+    if mixed_tabs:
+        return verify_mixed_tabs(page, detail_panel, day, member_id, gids, detail_rows, out, result)
     returned = click('detail_back', 'GetReportMemberSummary', back_button(detail_panel, detail, member_id, 6).click,
                      '#!report.member_summary', member_id, 6)
     expect(report.locator('tbody a.fn-view-report')).to_contain_text(day)
@@ -118,11 +123,47 @@ def verify_hierarchy(page, day, agent_id, member_id, out, result, *, gid=GAME):
     return True
 
 
+def verify_mixed_tabs(page, panel, day, member_id, gids, original, out, result):
+    endpoint = '/Report/GetReportBetDetail'
+    tabs = panel.locator('#game_list')
+    expect(tabs.locator('.item.active')).to_have_attribute('id', '0')
+
+    def select(game_id):
+        response = response_after(page, endpoint, tabs.locator(f'.item[id="{game_id}"]').click)
+        query = parse_qs(urlsplit(response.url).query)
+        data = response.json()['Data']
+        rows = [[int(r['BetId']), int(r['GameId'])] for r in data['DataList'] if r.get('BetId')]
+        assert query.get('gameId') == [str(game_id)]
+        assert query.get('gameIds') == [','.join(map(str, gids))]
+        assert query.get('parentid') == [str(member_id)] and query.get('pageindex') == ['1']
+        assert (query.get('startDate') or query.get('start')) == [day]
+        assert (query.get('endDate') or query.get('end')) == [day]
+        expect(tabs.locator('.item.active')).to_have_attribute('id', str(game_id))
+        return {'gameId': game_id, 'bet_ids_and_games': rows}
+
+    result['single_tab'] = select(gids[-1])
+    all_requests = []
+    page.on('request', lambda req: all_requests.append(
+        parse_qs(urlsplit(req.url).query).get('gameId'))
+        if urlsplit(req.url).path.endswith(endpoint) else None)
+    try:
+        result['all_tab'] = select(0)
+    except PlaywrightTimeout:
+        result['all_tab'] = {'requests': all_requests, 'active_tab': tabs.locator('.item.active').get_attribute('id')}
+        page.screenshot(path=str(out / 'all-tab-blocked.png'))
+        return False
+    page.screenshot(path=str(out / 'all-tab-restored.png'))
+    return result['all_tab']['bet_ids_and_games'] == original
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--acceptance', action='store_true', help='require the complete multi-level click path')
     parser.add_argument('--game', type=int, choices=FIXTURE_BET_NUMBERS, default=GAME)
+    parser.add_argument('--mixed-tabs', action='store_true', help='check 2001/2300 mixed detail, then reset to All')
     args = parser.parse_args()
+    if args.mixed_tabs and (not args.acceptance or args.game != GAME):
+        parser.error('--mixed-tabs requires --acceptance with the default shell game')
     if not args.acceptance and args.game != GAME:
         parser.error('--game other than 2001 requires --acceptance')
     if {name for _, name in socket.if_nameindex()} != {'lo'}:
@@ -133,7 +174,8 @@ def main():
     assert [a['MemberLevel'] for a in (root, agent, member)] == [2, 3, 11]
     assert agent['ParentId'] == root['MemberId'] and member['ParentId'] == agent['MemberId']
     day = (date.today() - timedelta(days=1)).isoformat()
-    result = {'source': 'disposable group2 sim', 'mode': 'acceptance' if args.acceptance else 'baseline',
+    result = {'source': 'disposable group2 sim',
+              'mode': 'mixed-tabs' if args.mixed_tabs else 'acceptance' if args.acceptance else 'baseline',
               'game': args.game, 'day': day, 'archive_game': GAME,
               'seeded_tree_levels': [2, 3, 11], 'native_responses': {}, 'clicks': {}}
     result['archived_shapes'] = {
@@ -182,7 +224,8 @@ def main():
                     clicks = result['clicks']
                     try:
                         clicks['passed'] = verify_hierarchy(
-                            page, day, agent['MemberId'], member['MemberId'], out, clicks, gid=args.game)
+                            page, day, agent['MemberId'], member['MemberId'], out, clicks,
+                            gid=args.game, mixed_tabs=args.mixed_tabs)
                     except (AssertionError, PlaywrightTimeout) as exc:
                         clicks.update(passed=False, error=str(exc).split('\n', 1)[0])
                         page.screenshot(path=str(out / 'acceptance-error.png'))
