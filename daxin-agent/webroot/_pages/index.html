@@ -632,7 +632,7 @@ document.addEventListener('click', function (e) {
     if (ready) {
         apply();
     } else {
-        f.onload = apply;
+        // The new frame reads the hash on startup; a load handler would also run on later game switches.
         f.src = '/g/App/Index?GameId=2001&nav=' + encodeURIComponent(name) + '#!' + name;
     }
     f.classList.remove('hide');
