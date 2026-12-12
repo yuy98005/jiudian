@@ -27,7 +27,7 @@ def endpoint(url, path):
     return urllib.parse.urlsplit(url).path.lower().rstrip('/').endswith(path.lower())
 
 
-def login(page, base, account='dxqa02', password=None):
+def login(page, base, account='dxqa02', password=None, *, wait_for_game=True):
     if password is None:
         password = 'x'  # Local-only sim demo login for the Level 2 fixture.
         if account == 'dxqa02':
@@ -49,6 +49,8 @@ def login(page, base, account='dxqa02', password=None):
     prompt = page.locator('.layui-layer:visible .layui-layer-btn0').first
     if prompt.is_visible():
         prompt.click()
+    if not wait_for_game:
+        return
     # Shell startup can still replace the initial iframe after the navigation bar appears.
     page.wait_for_function("""() => {
       const frame = document.querySelector('#ifr_main');
