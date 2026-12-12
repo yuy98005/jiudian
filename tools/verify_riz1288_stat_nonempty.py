@@ -58,6 +58,95 @@ def fixture():
     return bets
 
 
+def sanitized_failure(text):
+    if not isinstance(text, str) or not text:
+        return {'code': None, 'kind': 'unclassified'}
+    match = re.fullmatch(r'net::ERR_[A-Z0-9_]+', text)
+    code = match.group(0) if match else None
+    return {'code': code, 'kind': ('browser_abort' if code == 'net::ERR_ABORTED'
+                                   else 'network_error' if code else 'unclassified')}
+
+
+class RequestObservatory:
+    def __init__(self, origin, result):
+        self.origin = origin
+        self.result = result
+        self.frames = {}
+        self.requests = {}
+        self.started = time.monotonic_ns()
+        result['diagnostic_timeline'] = []
+
+    def frame_state(self, frame):
+        if frame not in self.frames:
+            self.frames[frame] = {'frame_index': len(self.frames) + 1, 'commits_seen': 0,
+                                  'latest_document_request_id': None}
+        return self.frames[frame]
+
+    def event(self, name, frame, **fields):
+        self.result['diagnostic_timeline'].append({'event': name,
+            'elapsed_us': (time.monotonic_ns() - self.started) // 1000,
+            **(self.frame_state(frame) if frame is not None else {}), **fields})
+
+    def attach(self, page):
+        page.on('request', self.request)
+        page.on('response', self.response)
+        page.on('requestfinished', self.finished)
+        page.on('requestfailed', self.failed)
+        page.on('framenavigated', self.navigated)
+        page.on('framedetached', self.detached)
+
+    def resource(self, request):
+        if not request.url.startswith(self.origin + '/'):
+            return None
+        return {'path': endpoint(request.url), 'kind': request.resource_type}
+
+    def request(self, request):
+        try:
+            frame = request.frame
+        except Exception:
+            frame = None
+        resource = self.resource(request)
+        if frame is None or resource is None:
+            return
+        request_id = len(self.requests) + 1
+        self.requests[request] = (request_id, frame)
+        state = self.frame_state(frame)
+        if request.resource_type == 'document':
+            state['latest_document_request_id'] = request_id
+        previous = self.requests.get(request.redirected_from)
+        self.event('request', frame, request_id=request_id, frame_name=frame.name,
+                   redirected_from_id=previous[0] if previous else None, **resource)
+
+    def response(self, response):
+        request = response.request
+        if request not in self.requests:
+            return
+        request_id, frame = self.requests[request]
+        self.event('response', frame, request_id=request_id, http=response.status,
+                   mime=response.headers.get('content-type', '').split(';', 1)[0])
+
+    def finished(self, request):
+        if request in self.requests:
+            request_id, frame = self.requests[request]
+            self.event('request_finished', frame, request_id=request_id)
+
+    def failed(self, request):
+        if request not in self.requests:
+            return
+        request_id, frame = self.requests[request]
+        self.event('request_failed', frame, request_id=request_id,
+                   **sanitized_failure(request.failure))
+
+    def navigated(self, frame):
+        state = self.frame_state(frame)
+        state['commits_seen'] += 1
+        self.event('frame_navigated', frame, frame_name=frame.name, path=endpoint(frame.url))
+
+    def detached(self, frame):
+        if frame in self.frames:
+            self.event('frame_detached', frame)
+
+
 def endpoint(url):
     path = unquote(urlsplit(url).path)
     path = re.sub(r'^/\(S\([^/]*\)\)', '', path)
@@ -158,9 +247,12 @@ def verify(page, origin, out, result):
             expect(row.locator('td').nth(2)).to_have_text(str(count))
             expect(row.locator('td').nth(3)).to_have_text(str(stake))
 
+    result['outcome'] = 'incomplete'
     page.goto(origin + '/App/Index', wait_until='domcontentloaded')
     frame = page.frame_locator('#ifr_main')
     stat('default', DEFAULT, lambda: page.locator('#nav a[name="stat"]').click(), {})
+    result['outcome'] = 'steps_reached_after_default_dom'
+    result['completed_after_default_dom'] = True
     stat('combined', COMBINED, lambda: frame.locator('#liability .subnav .item').nth(2).click(),
          {'marketTypeIds': '2001,2002,2003'})
     page.screenshot(path=out / 'stat-combined.png')
@@ -179,6 +271,7 @@ def verify(page, origin, out, result):
     result['steps']['detail_closed'] = True
     stat('refresh', COMBINED, lambda: frame.locator('#liability .fn-refresh:visible').first.click(),
          {'refresh': '1'})
+    result['outcome'] = 'steps_complete'
 
 
 def main():
@@ -233,6 +326,7 @@ def main():
                         ctx.route('**/*', guard)
                         ctx.route_web_socket('**/*', deny_socket)
                         page = ctx.new_page()
+                        RequestObservatory(origin, result).attach(page)
                         page.set_default_timeout(8000)
                         page.on('pageerror', lambda _: result.update(page_errors=result['page_errors'] + 1))
                         result['chromium'] = browser.version
