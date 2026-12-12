@@ -86,7 +86,7 @@ def boot(work, password, result, stack):
     state, bets = work / 'state.json', work / 'bets.json'
     root_id, agent_id, member_id = 880001, 880002, 880003
     state.write_text(json.dumps({'agent_accounts': [
-        dict(MemberId=root_id, MemberLevel=2, ParentId=0, Account='zzk688', CustomAccount='qa_report_parent',
+        dict(MemberId=root_id, MemberLevel=2, ParentId=0, ParentLevel=1, Account='qa_report', CustomAccount='qa_report',
              MoneyType=1, ReturnWaterDone=True, OtpDone=True, CustomDone=True, AgreementDone=True,
              PasswordHash=hashlib.sha256(('daxin-local:' + password).encode()).hexdigest()),
         dict(MemberId=agent_id, MemberLevel=3, ParentId=root_id, ParentLevel=2, Account='dxqa02', MoneyType=1),
@@ -111,7 +111,7 @@ def boot(work, password, result, stack):
     sql(input=catalog.read_bytes())
     sql(input=f"""
 INSERT INTO accounts (member_id, account, member_level, parent_id)
-VALUES ({root_id}, 'zzk688', 2, 0), ({agent_id}, 'dxqa02', 3, {root_id}),
+VALUES ({root_id}, 'qa_report', 2, 0), ({agent_id}, 'dxqa02', 3, {root_id}),
        ({member_id}, 'hyqa02', 11, {agent_id});
 -- One synthetic settled row in game 2001 only; game 2300 stays empty.
 INSERT INTO bets (id, member_id, game_id, period_no, bet_no, market_type_id,
@@ -187,7 +187,7 @@ def verify(page, base, agent_id, member_id, start, day, out, result, password):
 
     page.route('**/*', local_only)
     page.on('response', record)
-    login(page, base, 'qa_report_parent', password)
+    login(page, base, 'qa_report', password)
     result['bridge_cookie_present'] = any(c['name'] == 'daxin_go_session' for c in page.context.cookies())
     assert result['bridge_cookie_present']
     page.locator('#nav a[href="#!report"]').click()
@@ -283,7 +283,7 @@ def main():
         raise SystemExit('loopback-only network namespace required')
     paths = ('daxin-server', 'daxin-agent', 'shared')
     subprocess.run(['git', 'diff', '--quiet', 'HEAD', '--', *paths], cwd=ROOT, check=True)
-    password = secrets.token_hex(16)
+    password = secrets.token_hex(8)
     OUT.mkdir(parents=True, exist_ok=True)
     out = Path(tempfile.mkdtemp(prefix='run-', dir=OUT))
     day = date.today() - timedelta(days=1)
