@@ -34,7 +34,8 @@
 - `/Games/SetMemberGameSort` 和 `/Games/UnMemberGameSort` 按当前已登录会员保存或重置。旧的全局排序无法确认所有者，不用于回读；无偏好时保留默认外壳。
 - `/App/Index` 用同一份偏好渲染导航和排序弹层；隐藏游戏仍出现在设置页，超出前八个的可见游戏进入「更多游戏」。设置偏好后，外壳初始载入第一个可见游戏。
 - 两个独立会员在同一隔离 sim 中分别保存不同排序，刷新后互不影响；重置一个会员不改变另一个会员。新浏览器上下文重新登录后，两人仍分别回读默认和已保存的偏好。
-- 本地登录测速只检测服务端发行的线路，不探测第三方参考站点。复验：`tools/verify_member_pc_game_sort_readback.py --output-dir <new-evidence-dir>`。最终证据：`capture-evidence/local-verification/member-pc-1293/riz1321-finalize-backend/pc-sort-readback.json`。
+- 本地登录测速只检测服务端发行的线路，不探测第三方参考站点。前端 3 针对正式交付 `a66a331` 在一次性回环仿真复跑，排序及账号隔离 **10/10**，8 次同源测速探测，站外、下注和改密请求均为 0。修复前网络基线记录了 16 次已拦截的站外请求，不计为排序功能失败。
+- 复跑入口：`python3 tools/verify_member_pc_game_sort_readback.py --output-dir <new-evidence-dir>`。证据位于 `capture-evidence/local-verification/member-pc-1293/`：`riz1321-finalize-network-baseline/pc-sort-readback.json`、`riz1321-finalize-backend/pc-sort-readback.json`、`riz1321-a66a331-frontend3-retest/result.json`。RIZ-1298 可计入「本地通过」，不计为原站对照。
 
 ## 写操作（本地仿真要谨慎复刻；真实站未主动测试提交）
 
