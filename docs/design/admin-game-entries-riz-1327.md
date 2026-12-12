@@ -221,6 +221,12 @@ group1，1650×950、DPR 1。按 2102 → 2202 → 2300 → 2001 从游戏菜单
 
 证据：`capture-evidence/local-verification/riz-1327-tester1-report-all-tab-20261211T185544397141385Z/`。复跑：`python3 daxin-frontend/verify_report_mixed_tab_reset.py <新证据目录>`。无页面异常或业务写请求。
 
+### 混合游戏明细：单游戏响应过滤修复复验
+
+核对 `a483244` 的仿真报表过滤后，先对已有 group1 进程原生复测：该进程早于修复启动，两个标签依旧各返回混合 3 条，结果 0/2（`capture-evidence/local-verification/riz-1327-mixed-report-mixed-filter-20261212T084054858756Z/result.json`）。未重启该进程。随后以 group1 QA 数据的临时副本，在只有回环网络的独立命名空间启动当前代码 `f196bc6` 的管理端，执行相同浏览器点击。
+
+复跑 `python3 tools/verify_admin_report_2300_drilldown.py --verify-mixed-filter`：`2026-12-09` 的「全部」仍有 3 条；切 2001 后接口与页面均只剩两条 2001，切 2103 后均只剩一条 2103；`RecordCount` 对应为 2 和 1。请求保留 `gameIds=2001,2103`、起止日期和第一页，两个标签过滤 2/2 通过。证据：`capture-evidence/local-verification/riz-1327-mixed-report-mixed-filter-20261212T084135277640Z/`（`result.json`、`environment.txt` 及两张截图）。无响应替换、业务写请求或页面异常。结论只适用于新启的仿真进程；本轮未验证过滤后再次切回「全部」、Go 或真实站。
+
 ## 四族操盘记录：公司赔率变化的玩法筛选
 
 group1，1650×950，checkout `ceb8e45`。实点游戏菜单切 2102 → 2202 → 2300 → 2001，经「盈亏统计 → 操盘记录」进入默认「赔率变化」。用日历选 `2026-12-10`，等当日下拉与默认首期查询都返回后，选 `20261210255`，再选玩法及清回「全部」。
