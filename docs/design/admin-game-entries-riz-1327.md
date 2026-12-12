@@ -161,6 +161,12 @@
 
 复跑：`python3 daxin-frontend/verify_k3_monitor_row_detail.py <新证据目录>`（不带回放参数）。证据：`capture-evidence/local-verification/riz-1327-tester1-k3-native-monitor-detail-20261212T083845918513485Z/result.json`（同目录四张弹窗截图），基线 `82a18db`，详情模板 SHA-256 与前端基线一致。本轮不验证非空详情，无响应替换、页面异常或业务写请求。
 
+### 即时注单：快三非空详情回放后切回原生空态
+
+核对前端回放交付 `745f708` 和本地基线后，在隔离 group1 对 2300、2301 各打开两条「整合」赔率行。只在浏览器内为 `1300104` 的 `GET /Monitor/GetBetList` 返回两条合成数据：两款均正确显示注单编号、选项名称、合成账号、金额 12 和 25、表尾合计 37，未显示空态。关闭后打开 `1302100`，两款均由原生接口返回 0 条，弹窗只显示一行「暂无数据」，没有沿用合成行；关闭后监控表仍有 52 行。
+
+复跑：`python3 daxin-frontend/verify_k3_monitor_row_detail.py --replay-nonempty <新证据目录>`。证据：`capture-evidence/local-verification/riz-1327-tester1-k3-monitor-detail-replay-20261212T083948886684236Z/result.json`（同目录四张弹窗截图），基线 `d724bfb`。两次回放和两次原生空态均通过；无下注、业务写请求或页面异常。不验证后端非空查询或真实站行为。
+
 ## 四族操盘日志：入口、筛选调用与空态
 
 group1 管理端用 2001 / 2102 / 2202 / 2300 同条件点击：切游戏 → 盈亏统计 → 操盘记录 → 打开日期选择器点 `2026-12-10` → 从期号下拉选首项 → 分类切到「一级代理赔率变化」。16/16 个预期 GET 返回 HTTP 200、`Status=1`，均无显式 GameId，Referer 中的游戏 ID 正确；分类结果的四张表均显示「暂无数据」。玩法下拉项数（含不限）分别为 39 / 22 / 71 / 9，未逐项验词或点击玩法过滤。
