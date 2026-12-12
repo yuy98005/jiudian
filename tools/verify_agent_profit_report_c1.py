@@ -5,7 +5,7 @@ import json, re, sys, time, urllib.parse
 from pathlib import Path
 from playwright.sync_api import sync_playwright
 import local_sim_harness  # noqa: F401
-ROOT=Path('/opt/workspaces/other-project'); sys.path.insert(0,str(ROOT/'shared'))
+ROOT = local_sim_harness.ROOT; sys.path.insert(0,str(ROOT/'shared'))
 import sim
 BASE=local_sim_harness.base_url('agent')
 OUT=ROOT/'capture-evidence/local-verification/agent-profit-report-c1'; OUT.mkdir(parents=True,exist_ok=True)

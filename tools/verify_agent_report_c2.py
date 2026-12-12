@@ -22,7 +22,7 @@ if args.back:
 import local_sim_harness
 import verify_game_pages_runtime as V
 
-ROOT=Path('/opt/workspaces/other-project'); OUT=ROOT/'capture-evidence/local-verification/agent-report-c2'
+ROOT = local_sim_harness.ROOT; OUT=ROOT/'capture-evidence/local-verification/agent-report-c2'
 if args.back:
  OUT=OUT/(f'back-{args.back}' if args.game==2001 else f'back-{args.back}-{args.game}')
 OUT.mkdir(parents=True,exist_ok=True)

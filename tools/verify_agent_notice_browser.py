@@ -5,7 +5,7 @@ from cryptography.hazmat.primitives import serialization
 from cryptography.hazmat.primitives.asymmetric import padding
 
 import local_sim_harness  # noqa: F401
-ROOT=Path('/opt/workspaces/other-project'); OUT=ROOT/'capture-evidence/local-verification/agent-notice-browser.json'
+ROOT = local_sim_harness.ROOT; OUT=ROOT/'capture-evidence/local-verification/agent-notice-browser.json'
 BASE=local_sim_harness.base_url('agent')
 STATE=local_sim_harness.STATE_PATH
 

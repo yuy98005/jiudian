@@ -2,7 +2,7 @@ import json, shutil, urllib.request
 from pathlib import Path
 from playwright.sync_api import sync_playwright
 import local_sim_harness  # noqa: F401
-ROOT=Path('/opt/workspaces/other-project'); OUT=ROOT/'capture-evidence/local-verification/member-dobet-browser.json'
+ROOT = local_sim_harness.ROOT; OUT=ROOT/'capture-evidence/local-verification/member-dobet-browser.json'
 BASE=local_sim_harness.base_url('member')
 STATE=local_sim_harness.STATE_PATH; BETS=local_sim_harness.BETS_PATH
 state0=STATE.read_bytes() if STATE.exists() else None; bets0=BETS.read_bytes() if BETS.exists() else b'[]'

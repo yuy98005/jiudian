@@ -12,7 +12,7 @@ from cryptography.hazmat.primitives import serialization
 from cryptography.hazmat.primitives.asymmetric import padding
 
 import local_sim_harness  # noqa: F401
-ROOT = Path('/opt/workspaces/other-project')
+ROOT = local_sim_harness.ROOT
 sys.path.insert(0, str(ROOT/'shared'))
 import sim
 

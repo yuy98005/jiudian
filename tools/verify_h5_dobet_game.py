@@ -18,7 +18,7 @@ import verify_game_pages_runtime as V
 import verify_h5_e2e4 as E4
 import sim
 
-ROOT = Path('/opt/workspaces/other-project')
+ROOT = local_sim_harness.ROOT
 GAME_ID = int(sys.argv[1]) if len(sys.argv) > 1 else 2001
 OUTDIR = ROOT / ('capture-evidence/local-verification/h5-dobet-game-%d' % GAME_ID)
 OUTDIR.mkdir(parents=True, exist_ok=True)

@@ -10,7 +10,7 @@ import urllib.request
 from pathlib import Path
 
 import local_sim_harness  # noqa: F401
-ROOT = Path('/opt/workspaces/other-project')
+ROOT = local_sim_harness.ROOT
 sys.path.insert(0, str(ROOT / 'shared'))
 import sim  # noqa: E402
 from cryptography.hazmat.primitives import serialization  # noqa: E402

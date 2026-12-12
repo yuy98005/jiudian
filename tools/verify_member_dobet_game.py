@@ -12,7 +12,7 @@ from pathlib import Path
 from playwright.sync_api import sync_playwright
 import local_sim_harness  # noqa: F401
 
-ROOT = Path('/opt/workspaces/other-project')
+ROOT = local_sim_harness.ROOT
 GAME_ID = int(sys.argv[1]) if len(sys.argv) > 1 else 2001
 OUT = ROOT / ('capture-evidence/local-verification/member-dobet-game-%d.json' % GAME_ID)
 BASE = local_sim_harness.base_url('member')

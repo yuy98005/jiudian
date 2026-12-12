@@ -9,7 +9,7 @@ import verify_member_dobet_crossend_browser as pc
 import local_sim_harness
 import verify_game_pages_runtime as V
 import sim
-ROOT=Path('/opt/workspaces/other-project'); OUTDIR=ROOT/'capture-evidence/local-verification/h5-dobet-e3'; OUTDIR.mkdir(parents=True,exist_ok=True)
+ROOT = local_sim_harness.ROOT; OUTDIR=ROOT/'capture-evidence/local-verification/h5-dobet-e3'; OUTDIR.mkdir(parents=True,exist_ok=True)
 MEMBER=local_sim_harness.base_url('member'); AGENT=local_sim_harness.base_url('agent')
 
 def h5_login(page):

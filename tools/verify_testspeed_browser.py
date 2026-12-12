@@ -4,7 +4,7 @@ import json
 from pathlib import Path
 from playwright.sync_api import sync_playwright
 import local_sim_harness  # noqa: F401
-ROOT=Path('/opt/workspaces/other-project'); OUT=ROOT/'capture-evidence/local-verification/testspeed-browser.json'
+ROOT = local_sim_harness.ROOT; OUT=ROOT/'capture-evidence/local-verification/testspeed-browser.json'
 MEMBER_BASE=local_sim_harness.base_url('member')
 AGENT_BASE=local_sim_harness.base_url('agent')
 

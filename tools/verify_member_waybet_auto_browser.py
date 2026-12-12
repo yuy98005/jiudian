@@ -12,7 +12,7 @@ from playwright.sync_api import sync_playwright
 
 import local_sim_harness  # noqa: F401
 
-ROOT = Path('/opt/workspaces/other-project')
+ROOT = local_sim_harness.ROOT
 OUTDIR = ROOT / 'capture-evidence' / 'local-verification' / 'member-waybet-auto-d9-browser'
 OUTDIR.mkdir(parents=True, exist_ok=True)
 OUT = OUTDIR / 'summary.json'

@@ -12,7 +12,7 @@ sys.path.insert(0, str(Path(__file__).parent))
 import verify_game_pages_runtime as V
 
 import local_sim_harness  # noqa: F401
-ROOT = Path('/opt/workspaces/other-project')
+ROOT = local_sim_harness.ROOT
 OUT = ROOT / 'capture-evidence/local-verification/shell-audit'
 BASE = local_sim_harness.base_url('agent')
 

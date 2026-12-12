@@ -5,7 +5,7 @@ import json, re
 from pathlib import Path
 from playwright.sync_api import sync_playwright
 import local_sim_harness  # noqa: F401
-ROOT=Path('/opt/workspaces/other-project')
+ROOT = local_sim_harness.ROOT
 LOCAL=json.load(open(ROOT/'docs/daxin-map/local-entry-tree.json'))
 OUT=ROOT/'docs/daxin-map/entry-verification.json'
 SHOTS=ROOT/'capture-evidence/local-verification/entry'

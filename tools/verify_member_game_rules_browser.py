@@ -5,7 +5,7 @@ import json,hashlib,time
 from pathlib import Path
 from playwright.sync_api import sync_playwright
 import local_sim_harness  # noqa: F401
-ROOT=Path('/opt/workspaces/other-project'); BASE=local_sim_harness.base_url('member')
+ROOT = local_sim_harness.ROOT; BASE=local_sim_harness.base_url('member')
 OUT=ROOT/'capture-evidence/local-verification/member-game-rules-browser.json'
 GAMES=[2001,2002,2003,2102,2103,2202,2203,2300,2301]
 MARKERS={
