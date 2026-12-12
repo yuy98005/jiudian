@@ -32,3 +32,15 @@
 复用前端 `3b2a666` 的 31 条合成日志，只在浏览器中按所选日期回放，不写入 sim。点击进入空表后，从日历选择 `2026-12-11` 并查询；第 1 页请求返回 30 行，点击下一页得到第 2 页唯一的 `qa-log-31`。停留在第 2 页时切换到 `2026-12-10` 再查询：请求携带新日期和 `pageindex=1`，成功返回 0 条，界面只显示「暂无数据」，旧日志行和第 2 页指示均消失。四个日志请求均为 GET、HTTP 200、`Status=1`；无业务写请求或页面异常。
 
 复跑：`python3 tools/verify_admin_notice_log_states.py --populated-to-empty <新证据目录>`。证据：`capture-evidence/local-verification/riz-1287-notice-transition-20261211T173211Z/` 下的 `result.json` 和两张表格截图。结论只覆盖浏览器换日期、分页重置与清除旧内容；不外推原生权限、真实日志或服务端筛选。
+
+## 公司视角与受限视角：原生隔离 sim 夹具
+
+以下命令用临时 state/bets 文件分别启动两个仅回环的管理端 sim。公司夹具开放公告和公告日志查询；受限夹具用相同的合成记录验证权限拒绝。两者使用各自的合成登录账号，不复用真实账号或共享服务。访问权由**夹具实例**的现有仿真开关决定，不代表同一服务内的真实公司/管理员角色权限，也不验证菜单隐藏。
+
+```bash
+unshare --net sh -c 'ip link set lo up && python3 tools/verify_admin_company_notice_fixture.py "capture-evidence/local-verification/riz1287-company-$(date +%Y%m%dT%H%M%S)"'
+```
+
+从菜单进入公告与系统日志，核对 31 条公告跨页、31 条同日合成日志跨页、另一天仅一条、从第二页切空日期归到第一页，以及受限视角的权限提示。响应来自原生 sim，不替换浏览器响应。只允许登录所需的请求与读取，结束时核对夹具公告、日志及开关未变，并回收临时实例。不要用 group1 或真实站替代此命令。
+
+本地交付证据：`capture-evidence/local-verification/riz1287-native-company-fixture-run5/result.json` 及同目录五张截图。公司视角九个 GET 返回成功；受限视角两个 GET 均返回 `Status=2`，原生页面显示权限提示。这不补足真实站对照或实际角色可见性的证据。
