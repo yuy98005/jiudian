@@ -79,6 +79,15 @@ def main():
         txt = fp.read_text(encoding='utf-8', errors='ignore')
         txt = txt.replace('/Areas/H5/Scripts/bundle.js', '/_h5_assets/common/Scripts/bundle.js')
         txt = txt.replace('/Areas/H5/Styles/default.css', '/_h5_assets/common/Styles/default.css')
+        if name == 'index.html':
+            entry = '<script src="/_h5_assets/common/Scripts/game-entry.js"></script>'
+            bundle = '<script src="/_h5_assets/common/Scripts/bundle.js'
+            if entry not in txt:
+                txt = txt.replace(bundle, entry + '\n    ' + bundle, 1)
+            txt = txt.rstrip() + '\n'
+            # A literal src triggers a browser request before Vue evaluates v-if.
+            txt = re.sub(r'(<iframe v-if="show_netspeed") src="/Htmls/net-test\.html[^"]*"',
+                         r'''\1 :src="'/Htmls/net-test.html'"''', txt)
         if name == 'agreement.html':
             txt = re.sub(r'(?m)^[ \t]*var NAVIGATION_URL = "[^"]*";\n', '', txt)
             txt = re.sub(r'(do_disagree\(\) \{\n).*?(\n            \},)',

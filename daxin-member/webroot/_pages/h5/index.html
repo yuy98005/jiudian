@@ -97,7 +97,7 @@
     </van-popup>
 
     <van-popup v-model="show_netspeed" closeable close-on-click-overlay="false" bind:close="do_close_netspeed">
-        <iframe v-if="show_netspeed" src="/Htmls/net-test.html?token=(S(rvt0dpjrtknrwtlrjimd3n4z))" frameborder="0"
+        <iframe v-if="show_netspeed" :src="'/Htmls/net-test.html'" frameborder="0"
                 style="min-width:350px;height: 500px;margin-top:18px;"></iframe>
     </van-popup>
 
@@ -241,5 +241,3 @@
 
 </body>
 </html>
-
-

@@ -174,7 +174,7 @@
             <thead>
                 <tr>
                     <td colspan="3">
-                        参考站点测试
+                        本地环境不测试外部参考站点
                     </td>
                 </tr>
                 <tr>
@@ -186,7 +186,7 @@
             <tbody id="tbody_refer"></tbody>
         </table>
     </div>
-    <script type="text/javascript" src="https://ajax.aspnetcdn.com/ajax/jQuery/jquery-1.12.4.min.js"></script>
+    <script type="text/javascript" src="/Scripts/App/Libs/jquery.js"></script>
     <script type="text/javascript">
         function getQueryString(name) {
             var reg = new RegExp('(^|&)' + name + '=([^&]*)(&|$)', 'i');
@@ -200,8 +200,8 @@
         var arr_line = [], href = location.host.split(".");
         var CONFIG = {
             Max_Line: 0, //线路条数
-            Refer_Line: ["https://www.hinet.net", "https://www.baidu.com"],
-            Display_Line: ["www.hinet.net", "www.baidu.com"]
+            Refer_Line: [],
+            Display_Line: []
         }
 
         this.$tbody = $("#tbody");
@@ -222,6 +222,7 @@
 
         this.urlLinesArray = [];
         this.token = getQueryString("token");
+        this.urlPrefix = this.token ? "/" + this.token : "";
 
         if (this.$tbody.is(":visible")) {
             startSpeedTesting();
@@ -235,7 +236,7 @@
                 ref_render();
             } else {
                 $.ajax({
-                    url: "/" + this.token + "/Url/GetUrlList",
+                    url: this.urlPrefix + "/Url/GetUrlList",
                     type: "POST",
                     cache: false,
                     data: {},
@@ -454,7 +455,7 @@
             }, 60000);
 
             $.ajax({
-                url: "/" + this.token + "/Url/NetTestGet",
+                url: this.urlPrefix + "/Url/NetTestGet",
                 cache: false,
                 success: function (x) {
                     var r = JSON.parse(x);
