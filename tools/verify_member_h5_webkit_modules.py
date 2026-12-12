@@ -14,6 +14,8 @@ from urllib.parse import parse_qs, urlsplit
 
 from playwright.sync_api import Error, expect, sync_playwright
 
+from riz1295_member_fixture import ACCOUNT, EXPECTED_NOTICES, member_sim
+
 ROOT = Path(__file__).resolve().parents[1]
 CASES = ('Layout_1', 'Layout_2', 'agreement_decline', 'agreement_accept')
 ROUTES = (
@@ -40,8 +42,11 @@ SOURCE_FILES = [
     'daxin-member/webroot/Areas/H5/Styles/app.css',
     'daxin-member/webroot/Areas/H5/Images/Default/ball-pk10.png',
     'shared/sim.py',
-    'shared/state.seed.json',
-    'shared/bets.seed.json',
+    'daxin-member/server.py',
+    'daxin-member/webroot/Areas/H5/Scripts/Secret/Secret.js',
+    'shared/entry_security.py',
+    'shared/sim_isolation.py',
+    'tools/riz1295_member_fixture.py',
 ]
 
 
@@ -115,7 +120,7 @@ def decode_ball(frame):
 
 
 def finish_credentials(page):
-    page.locator('input[name=account]').fill('huiyuan1111')
+    page.locator('input[name=account]').fill(ACCOUNT)
     page.locator('input[name=password]').fill('x')
     page.locator('#btn_submit').tap()
 
@@ -175,12 +180,14 @@ def check_agreement(page, base, out, accept):
         time: item.CreatedTime,
         content: item.NoticeContent,
     }))""")
-    notice_valid = count == 3 and len(embedded_rows) == 3 and notice_rows == embedded_rows
+    fixture_matches = embedded_rows == EXPECTED_NOTICES
+    notice_valid = count == len(EXPECTED_NOTICES) and notice_rows == embedded_rows and fixture_matches
     notice.locator('.btn_close').tap()
     expect(notice).to_have_count(0)
     expect(page.get_by_text('游戏协议', exact=True)).to_be_visible()
     row = {'notice_items': count, 'embedded_notice_items': len(embedded_rows),
            'notice_matches_embedded': notice_rows == embedded_rows,
+           'notice_matches_fixture': fixture_matches,
            'notice_valid': notice_valid, 'accept_methods': accepts,
            'external_main_navigation': external_nav}
     if accept:
@@ -341,12 +348,7 @@ def run_layout(page, layout, steps, out, row):
                               'screenshot': screenshot}
 
 
-def run_case(case, out):
-    import local_sim_harness as harness
-
-    origin = harness.base_url('member')
-    if urlsplit(origin).hostname != '127.0.0.1' or not harness.ISOLATION_DIR:
-        raise RuntimeError('Expected a disposable loopback member instance')
+def run_case(case, out, origin):
     row = {'case': case, 'passed': False, 'blocked': [], 'page_errors': 0,
            'not_covered': ['rule_touch_scroll: Playwright WebKit lacks a native touch-move channel']}
     with sync_playwright() as playwright, playwright.webkit.launch() as browser:
@@ -398,11 +400,10 @@ def require_clean_private_net(parser):
             or os.readlink('/proc/self/ns/net') == os.readlink('/proc/1/ns/net')):
         parser.error('Run in a private loopback-only network namespace')
     overrides = ('DAXIN_MEMBER_LOCAL', 'DAXIN_STATE_FILE', 'DAXIN_BETS_FILE',
-                 'DAXIN_STATE_ISOLATION_DIR', 'DAXIN_USE_SHARED_STATE')
+                 'DAXIN_STATE_ISOLATION_DIR', 'DAXIN_USE_SHARED_STATE',
+                 'DAXIN_SESSION_BRIDGE_SECRET', 'DAXIN_ENTRY_SAFE_CODE', 'DAXIN_ADMIN_TOKEN')
     if any(os.environ.get(key) for key in overrides):
         parser.error('Run without endpoint or state overrides')
-    if not all((ROOT / 'shared' / f'{name}.seed.json').is_file() for name in ('state', 'bets')):
-        parser.error('Disposable seed files are required')
 
 
 def main():
@@ -413,7 +414,8 @@ def main():
     require_clean_private_net(parser)
     out = args.output.resolve()
     if args.case:
-        run_case(args.case, out)
+        with member_sim(ROOT) as origin:
+            run_case(args.case, out, origin)
         return 0
 
     before = source_hashes()
