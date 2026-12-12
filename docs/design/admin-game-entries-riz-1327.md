@@ -143,6 +143,12 @@
 
 复跑：`python3 daxin-frontend/verify_monitor_handicap_period_rollover.py --virtual <新证据目录>`。证据：`capture-evidence/local-verification/riz-1327-tester1-four-family-rollover-20261212T070205321973378Z/result.json`，运行基线 `a8f651a`。无页面异常或业务写请求；只验前端换期重载和请求参数，不证明服务端自然换期或非空虚货数据。
 
+### 即时注单：换期修复后九款原生首屏和刷新
+
+核对 `9f70c75`、`b0b5eea` 和 `6baf340` 索引的前端基线后，在隔离 group1 同一浏览器会话交错进入四族九款，从「更多游戏」进入 2301，最后回到 2001。9/9 通过：iframe、运行时游戏 ID/类型、18 次原生 GET 的 Referer、`Link` 和有序 `MarketTypeIds` 均匹配；均为 HTTP 200、`Status=1`。首屏和手动刷新均保持各族默认页签，页面赔率行数及玩法／号码与响应一致：赛车 2001/2002/2003「冠亚和」`guanyh` 各 21 行，时时彩 2102/2103「整合」`zhengh` 各 92 行，快乐彩 2202/2203「正码」`zhengm` 各 26 行，快三 2300/2301「整合」`zhengh` 各 52 行。
+
+复跑：`python3 daxin-frontend/verify_nine_game_monitor_first_views.py <新证据目录>`。证据：`capture-evidence/local-verification/riz-1327-tester1-nine-game-post-rollover-20261212T083623392459337Z/result.json`（同目录有九张入口截图），运行基线 `ac400cc`，记录的五项本地资产 SHA-256 与前端基线一致。没有页面异常、业务写请求或响应替换；只验证换期修复后的本地原生首屏和刷新，不等同于自然换期、行详情或整单验收。
+
 ## 四族操盘日志：入口、筛选调用与空态
 
 group1 管理端用 2001 / 2102 / 2202 / 2300 同条件点击：切游戏 → 盈亏统计 → 操盘记录 → 打开日期选择器点 `2026-12-10` → 从期号下拉选首项 → 分类切到「一级代理赔率变化」。16/16 个预期 GET 返回 HTTP 200、`Status=1`，均无显式 GameId，Referer 中的游戏 ID 正确；分类结果的四张表均显示「暂无数据」。玩法下拉项数（含不限）分别为 39 / 22 / 71 / 9，未逐项验词或点击玩法过滤。
