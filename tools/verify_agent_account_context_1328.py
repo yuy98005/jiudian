@@ -1,14 +1,14 @@
 #!/usr/bin/env python3
-"""Verify the nine-game agent account context on a disposable group2 snapshot."""
+"""Verify the nine-game agent account context on a private synthetic sim fixture."""
+import hashlib
 import json
-import os
 import tempfile
 from pathlib import Path
 from urllib.parse import parse_qs, urlsplit
 
 from playwright.sync_api import expect, sync_playwright
 
-from verify_agent_u05_control_profit_settings_2001 import GROUP2, ROOT, login, response_after
+from riz1328_fixture import ROOT, activate, login, private_tempdir, response_after
 
 GAMES = (2001, 2002, 2003, 2102, 2103, 2202, 2203, 2300, 2301)
 REPRESENTATIVES = (2001, 2102, 2202, 2300)
@@ -16,7 +16,7 @@ OUT = ROOT / 'capture-evidence/local-verification/agent-account-context-1328'
 
 
 def verify(page, base, out, result):
-    login(page, base)
+    login(page, base, 'dxqa02')
     account_menu = page.locator('#nav a[name="account.list"]')
     game_frame = page.frame_locator('#ifr_main')
     account = game_frame.locator('#account')
@@ -95,20 +95,17 @@ def verify(page, base, out, result):
 def main():
     OUT.mkdir(parents=True, exist_ok=True)
     out = Path(tempfile.mkdtemp(prefix='run-', dir=OUT))
-    source = {name: (GROUP2 / name).read_bytes() for name in ('state.json', 'bets.json')}
-    result = {'games': {}, 'mode': 'disposable-group2-copy'}
-    with tempfile.TemporaryDirectory(prefix='daxin-riz1328-') as tmp:
-        for name, blob in source.items():
-            (Path(tmp) / name).write_bytes(blob)
-        os.environ.update(DAXIN_STATE_FILE=str(Path(tmp) / 'state.json'),
-                          DAXIN_BETS_FILE=str(Path(tmp) / 'bets.json'),
-                          DAXIN_STATE_ISOLATION_DIR=tmp, DAXIN_ISOLATE_STATE='1',
-                          DAXIN_GO_CONTROL_SYNC='0', DAXIN_GO_ODDS_SYNC='0')
-        os.environ.pop('DAXIN_AGENT_LOCAL', None)
+    result = {'games': {}, 'mode': 'private-synthetic-fixture',
+              'shared_snapshot_used': False, 'persistent_credentials_used': False}
+    with private_tempdir('riz1328-account-') as tmp:
+        fixture = activate(tmp, 'account-context')
+        fixture['initial_state_sha256'] = hashlib.sha256(Path(fixture['state_file']).read_bytes()).hexdigest()
+        result['fixture'] = fixture
         import local_sim_harness as harness
 
         try:
             base = harness.base_url('agent')
+            result['harness'] = harness.isolation_info()
             with sync_playwright() as playwright:
                 browser = playwright.chromium.launch(args=['--no-sandbox'])
                 page = browser.new_page(viewport={'width': 1560, 'height': 950})
@@ -121,9 +118,7 @@ def main():
             result['error'] = str(exc)
         finally:
             harness.cleanup()
-    result['group2_source_unchanged'] = all((GROUP2 / name).read_bytes() == blob
-                                            for name, blob in source.items())
-    result['passed'] = result['group2_source_unchanged'] and 'error' not in result and all(
+    result['passed'] = 'error' not in result and all(
         (row := result['games'].get(gid, {})).get('game') == gid
         and row.get('level') == 3 and 'error' not in row
         and (gid not in REPRESENTATIVES or
