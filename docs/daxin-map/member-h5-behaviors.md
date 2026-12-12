@@ -22,6 +22,12 @@
 - 投注页 playtype 点击只切换玩法并拉取赔率，不提交订单
 - 快选配置、方式投、报表、规则、结果都是独立路由
 
+## 快选保存的联调基线（RIZ-1322，仅隔离仿真）
+
+- 正向待修：2001 的设置列表提供 ID `75`，两套布局均原样提交，仿真返回「参数错误」。交付后复验启用、取消和重进回读，不改变盘口快捷栏列表。
+- 负向基线：先成功保存 ID `1`，再尝试以未知 ID 替换；两套布局均显示「参数错误」，重进后接口和页面仍保留 ID `1`。修复时应保留此行为。
+- 证据位于 `capture-evidence/local-verification/member-h5-1295/`：`quickselect-readback.json`、`quickselect-reject-unknown-atomicity-qa.json` 和对应截图。结果不推断原站写入语义。
+
 ## 写操作接口（只记录，不主动提交）
 
 - `/Bet/DoBet`
