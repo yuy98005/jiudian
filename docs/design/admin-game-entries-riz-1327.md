@@ -149,6 +149,12 @@
 
 复跑：`python3 daxin-frontend/verify_nine_game_monitor_first_views.py <新证据目录>`。证据：`capture-evidence/local-verification/riz-1327-tester1-nine-game-post-rollover-20261212T083623392459337Z/result.json`（同目录有九张入口截图），运行基线 `ac400cc`，记录的五项本地资产 SHA-256 与前端基线一致。没有页面异常、业务写请求或响应替换；只验证换期修复后的本地原生首屏和刷新，不等同于自然换期、行详情或整单验收。
 
+### 即时注单：赛车、时时彩、快乐彩行详情空态
+
+核对空态修复 `68a6662` 和三族前端基线 `9b7b886` 后，在隔离 group1 实点 2102「整合」、2202「两面盘」、2001「冠亚和」各两条不同玩法的赔率行详情。6/6 原生 `GET /Monitor/GetBetList` 均返回 HTTP 200、`Status=1`；`Action=monitor.detail`、`BetNo` 和 Referer 匹配点击，响应 `GameList` 仅含当前游戏，记录数和列表长度均为 0。六个「注单列表」弹窗都显示单行空态，关闭后仍在原页签，分别保留 92、78、21 行赔率。
+
+复跑：`python3 daxin-frontend/verify_k3_monitor_row_detail.py --cross-family <新证据目录>`。证据：`capture-evidence/local-verification/riz-1327-tester1-cross-family-monitor-detail-20261212T083735634703695Z/result.json`（同目录六张弹窗截图），运行基线 `b3cbbc3`，详情模板 SHA-256 与前端基线一致。无页面异常、业务写请求或响应替换；不覆盖快三或非空注单详情。
+
 ## 四族操盘日志：入口、筛选调用与空态
 
 group1 管理端用 2001 / 2102 / 2202 / 2300 同条件点击：切游戏 → 盈亏统计 → 操盘记录 → 打开日期选择器点 `2026-12-10` → 从期号下拉选首项 → 分类切到「一级代理赔率变化」。16/16 个预期 GET 返回 HTTP 200、`Status=1`，均无显式 GameId，Referer 中的游戏 ID 正确；分类结果的四张表均显示「暂无数据」。玩法下拉项数（含不限）分别为 39 / 22 / 71 / 9，未逐项验词或点击玩法过滤。
