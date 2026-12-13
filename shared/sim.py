@@ -1312,6 +1312,23 @@ def betno_result(bet_no, numbers, game_id=None):
     return 'win' if betno_win(bet_no, numbers) else 'lose'
 
 
+def _keno_pick_two_wins(bet, numbers):
+    if str(bet.get('GameId')) not in ('2202', '2203') or str(bet.get('MarketTypeId')) != '4310':
+        return None
+    if len(numbers) < 8:
+        return 0
+    drawn = set(numbers[:8])
+    wins = 0
+    for group in _bet_sub_items(bet):
+        try:
+            pair = {int(part) for part in group.split(',')}
+        except ValueError:
+            continue
+        if group.count(',') == 1 and len(pair) == 2 and pair <= drawn:
+            wins += 1
+    return wins
+
+
 def settle_due_bets(ts=None):
     """结算所有已到开奖时刻的未结算注单；幂等，可重复调用。
 
@@ -1376,8 +1393,14 @@ def settle_due_bets(ts=None):
                 odds = float(bet.get('Odds') or 0)
             except Exception:
                 odds = 0.0
-            result = betno_result(bet.get('BetNo'), draw_numbers(period_no, bet_game_id), bet_game_id)
-            if result == 'win':
+            numbers = draw_numbers(period_no, bet_game_id)
+            wins = _keno_pick_two_wins(bet, numbers)
+            if wins is not None:
+                unit_stake = _to_float(bet.get('BetMoney'), 0)
+                payout = round(unit_stake * odds * wins, 2)
+                profit = round(payout - money, 2)
+                status_text = '赢' if wins else '输'
+            elif (result := betno_result(bet.get('BetNo'), numbers, bet_game_id)) == 'win':
                 profit = round(money * (odds - 1), 2)
                 payout = round(money * odds, 2)
                 status_text = '赢'
