@@ -102,6 +102,13 @@ class BranchReconciliationTest(unittest.TestCase):
                 self.assertEqual(line['DataList'][0]['BetMoney'], members['DataList'][-1]['BetMoney'])
                 self.assertEqual({r['ChildId'] for r in members['DataList'][:-2]}, {51, 52})
                 self.assertEqual(members['DataList'][-1]['BetCount'], 4)
+                for page, mid, count, amount in [(1, 51, 3, 70), (2, 52, 1, 30)]:
+                    result = self.read(prefix + 'Summary', parentid=30, childtype=2, childlevel=11,
+                                       pageindex=page, pagesize=1, **query)
+                    member, subtotal, total = result['DataList']
+                    self.assertEqual((member['ChildId'], member['ChildType']), (mid, 6))
+                    self.assertEqual((subtotal['BetCount'], subtotal['BetMoney']), (count, amount))
+                    self.assertEqual((total['BetCount'], total['BetMoney']), (4, 100))
                 detail = self.read(prefix + 'BetDetail', parentid=52, **query)
                 self.assertEqual([n['NodeId'] for n in detail['PathInfo']['NodeList']], [20, 30, 40, 52])
                 self.assertEqual([r['BetId'] for r in detail['Details'][:-2]], [4])

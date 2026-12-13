@@ -159,6 +159,113 @@ func TestAgentReportReturnPathIntegration(t *testing.T) {
 	check("detail", detail.PathInfo, tr.memberB, ChildTypeMember)
 }
 
+func TestNestedBranchReconciliation(t *testing.T) {
+	tx := reportDB(t).Begin()
+	defer tx.Rollback()
+	tr := setupTree(t, tx)
+	ctx := context.Background()
+	svc := NewService(tx)
+	viewer, err := svc.Account(ctx, tr.lv1)
+	if err != nil {
+		t.Fatal(err)
+	}
+	insert := func(parent int64, level int) int64 {
+		var id int64
+		name := fmt.Sprintf("branch%d_%d", level, time.Now().UnixNano())
+		if err := tx.Raw(`INSERT INTO accounts (account,nickname,member_level,parent_id,balance,handicap_id)
+			VALUES (?,?,?,?,0,1) RETURNING member_id`, name, name, level, parent).Scan(&id).Error; err != nil {
+			t.Fatal(err)
+		}
+		return id
+	}
+	sub := insert(tr.agentB, 4)
+	nested := insert(sub, LevelMember)
+	now := time.Now()
+	noon := time.Date(now.Year(), now.Month(), now.Day(), 12, 0, 0, 0, now.Location())
+	day := noon.Format("2006-01-02")
+	q := Query{StartDate: day, EndDate: day, SettleStatus: 1, GameIDs: []int{2001}}
+	// Test membership independently of the settlement share fixtures.
+	for _, row := range []struct{ member, amount int64 }{
+		{tr.memberB, 10}, {tr.memberB, 20}, {tr.memberB, 40}, {nested, 30}, {tr.memberC, 100},
+	} {
+		if err := tx.Exec(`INSERT INTO bets (member_id,game_id,period_no,bet_no,market_type_id,odds,
+			bet_money,total_money,water_rate,settle_status,result_status,result_money,water_money,profit_money,created_at)
+			VALUES (?,2001,'20261210001',201302,21002,1.9,?,?,0,1,'输',0,0,0,?)`,
+			row.member, row.amount, row.amount, noon).Error; err != nil {
+			t.Fatal(err)
+		}
+	}
+	read := func(q Query) *SummaryData {
+		t.Helper()
+		d, err := svc.Summary(ctx, viewer, q)
+		if err != nil {
+			t.Fatal(err)
+		}
+		return d
+	}
+	check := func(label string, r SummaryRow, id int64, kind, count int, amount int64) {
+		t.Helper()
+		t.Logf("%s id=%d type=%d bets=%d amount=%s", label, r.ChildId, r.ChildType, r.BetCount, decimal.Decimal(r.BetMoney))
+		if r.ChildId != id || r.ChildType != kind || r.BetCount != count ||
+			!decimal.Decimal(r.BetMoney).Equal(decimal.NewFromInt(amount)) {
+			t.Errorf("%s: want id=%d type=%d bets=%d amount=%d", label, id, kind, count, amount)
+		}
+	}
+	root := read(q)
+	check("A", root.DataList[0], tr.agentB, ChildTypeLine, 4, 100)
+	check("B", root.DataList[1], tr.agentC, ChildTypeLine, 1, 100)
+	q.ParentID, q.ChildType = tr.agentB, ChildTypeLine
+	line := read(q)
+	check("line", line.DataList[0], tr.agentB, ChildTypeMemberAgg, 4, 100)
+	q.ChildType, q.ChildLevel, q.PageSize = ChildTypeMemberAgg, line.ChildLevel, 1
+	for page := 1; page <= 2; page++ {
+		q.PageIndex = page
+		data := read(q)
+		if data.RecordCount != 2 || data.PageCount != 2 || len(data.DataList) != 3 {
+			t.Fatalf("page %d: records=%d pages=%d rows=%d", page, data.RecordCount, data.PageCount, len(data.DataList))
+		}
+		id, count, money := tr.memberB, 3, int64(70)
+		if page == 2 {
+			id, count, money = nested, 1, 30
+		}
+		check("member", data.DataList[0], id, ChildTypeMember, count, money)
+		check("subtotal", data.DataList[1], 0, 0, count, money)
+		check("total", data.DataList[2], 0, 0, 4, 100)
+	}
+	q.PageIndex = 3
+	if empty := read(q); len(empty.DataList) != 0 || empty.RecordCount != 2 {
+		t.Fatal("out-of-range page should have no footer")
+	}
+	q.PageIndex, q.GameIDs = 1, []int{2300}
+	if empty := read(q); len(empty.DataList) != 0 || empty.RecordCount != 0 {
+		t.Fatal("member rows from a different game")
+	}
+	q.GameIDs, q.ParentID, q.ChildType = []int{2001}, nested, ChildTypeMemberBet
+	detail, err := svc.BetDetail(ctx, viewer, q)
+	if err != nil || detail.RecordCount != 1 || detail.DataList[0].MemberId != nested ||
+		!decimal.Decimal(detail.DataList[0].BetMoney).Equal(decimal.NewFromInt(30)) {
+		t.Fatalf("nested member detail missing or incorrect: %v", err)
+	}
+	if len(detail.PathInfo.NodeList) != 4 {
+		t.Fatalf("incorrect path length: %d", len(detail.PathInfo.NodeList))
+	}
+	for i, id := range []int64{tr.lv1, tr.agentB, sub, nested} {
+		if detail.PathInfo.NodeList[i].NodeId != id {
+			t.Fatalf("incorrect path at %d", i)
+		}
+	}
+	q.ParentID, q.ChildType, q.ChildLevel = tr.agentB, 0, 0
+	q.PageSize = 10
+	mixed := read(q)
+	check("mixed direct subtotal", mixed.DataList[1], tr.agentB, ChildTypeMemberAgg, 3, 70)
+	q.ChildType, q.ChildLevel = ChildTypeMemberAgg, mixed.ChildLevel
+	direct := read(q)
+	if direct.RecordCount != 1 {
+		t.Fatalf("direct subtotal expanded to %d members", direct.RecordCount)
+	}
+	check("direct", direct.DataList[0], tr.memberB, ChildTypeMember, 3, 70)
+}
+
 func TestReportSummaryIntegration(t *testing.T) {
 	db := reportDB(t)
 	tx := db.Begin()

@@ -316,7 +316,9 @@ func (s *Service) checkRange(ctx context.Context, level int, from, to time.Time)
 
 // aggRow 子树聚合的中间结果。
 type aggRow struct {
-	RootID            int64           `gorm:"column:root_id"`
+	RootID            int64 `gorm:"column:root_id"`
+	Account           string
+	Nickname          string
 	BetCount          int64           `gorm:"column:bet_count"`
 	BetMoney          decimal.Decimal `gorm:"column:bet_money"`
 	MemberResult      decimal.Decimal `gorm:"column:member_result"`
@@ -352,13 +354,21 @@ func (s *Service) aggSubtrees(ctx context.Context, parentID int64, parentLevel, 
 		settleFilter = " AND b.settle_status = ?"
 	}
 
+	// A line's member drill-down groups by the actual bettor, not the first
+	// agent on the path. Keep the recursive scope and all bet filters identical.
+	groupID, memberFields, memberJoin := "s.root_id", "", ""
+	if q.lineMembers() {
+		groupID = "s.acc_id"
+		memberFields = "MAX(m.account) AS account, MAX(m.nickname) AS nickname,"
+		memberJoin = "JOIN accounts m ON m.member_id = s.acc_id AND m.member_level = 11"
+	}
 	sql := fmt.Sprintf(`
 WITH RECURSIVE sub AS (
     SELECT a.member_id AS root_id, a.member_id AS acc_id FROM accounts a WHERE a.parent_id = ?
     UNION ALL
     SELECT s.root_id, a.member_id FROM accounts a JOIN sub s ON a.parent_id = s.acc_id
 )
-SELECT s.root_id,
+SELECT %s AS root_id, %s
        COUNT(b.id) AS bet_count,
        COALESCE(SUM(b.total_money), 0)   AS bet_money,
        COALESCE(SUM(b.result_money), 0)  AS member_result,
@@ -373,12 +383,13 @@ SELECT s.root_id,
        %s
 FROM sub s
 JOIN bets b ON b.member_id = s.acc_id
+%s
 LEFT JOIN bet_share_results rp ON rp.bet_id = b.id AND rp.level = ?
 %s
 LEFT JOIN bet_shares sp ON sp.bet_id = b.id AND sp.level = ?
 WHERE b.created_at >= ? AND b.created_at < ?%s%s
-GROUP BY s.root_id`,
-		childAggSelect(childLevel), childJoin, gameFilter, settleFilter)
+GROUP BY 1`,
+		groupID, memberFields, childAggSelect(childLevel), memberJoin, childJoin, gameFilter, settleFilter)
 
 	if len(q.GameIDs) > 0 {
 		args = append(args, q.GameIDs)
@@ -404,6 +415,12 @@ func childAggSelect(childLevel int) string {
 		return "COALESCE(SUM(b.total_money), 0) AS child_hold_to, COALESCE(SUM(b.result_money + b.water_money), 0) AS child_profit_to"
 	}
 	return "COALESCE(SUM(rc.hold_turnover), 0) AS child_hold_to, COALESCE(SUM(rc.profit_turnover), 0) AS child_profit_to"
+}
+
+func (q Query) lineMembers() bool {
+	// The UI sends the source table's ChildLevel. A mixed table's member
+	// subtotal covers direct members only, unlike the whole-line table.
+	return q.ChildType == ChildTypeMemberAgg && (q.ChildLevel == LevelMember || q.ChildLevel == 0)
 }
 
 // Summary GET /Report/GetReportSummary
@@ -432,29 +449,19 @@ func (s *Service) Summary(ctx context.Context, viewer Account, q Query) (*Summar
 	if err := s.checkRange(ctx, target.Level, from, to); err != nil {
 		return nil, err
 	}
-	children, err := s.children(ctx, target.MemberID)
-	if err != nil {
-		return nil, err
-	}
 	var agents, members []Account
-	for _, ch := range children {
-		if ch.Level == LevelMember {
-			members = append(members, ch)
-		} else {
-			agents = append(agents, ch)
+	if !q.lineMembers() && q.ChildType != ChildTypeLine {
+		children, err := s.children(ctx, target.MemberID)
+		if err != nil {
+			return nil, err
 		}
-	}
-
-	pageIndex := q.PageIndex
-	if pageIndex <= 0 {
-		pageIndex = 1
-	}
-	pageSize := q.PageSize
-	if pageSize <= 0 {
-		pageSize = DefaultPageSize
-	}
-	if pageSize > MaxPageSize {
-		pageSize = MaxPageSize
+		for _, ch := range children {
+			if ch.Level == LevelMember {
+				members = append(members, ch)
+			} else if q.ChildType != ChildTypeMemberAgg {
+				agents = append(agents, ch)
+			}
+		}
 	}
 
 	childLevel := LevelMember
@@ -466,13 +473,12 @@ func (s *Service) Summary(ctx context.Context, viewer Account, q Query) (*Summar
 		PathInfo:    s.reportPath(ctx, viewer, target, q, false),
 		ParentLevel: target.Level,
 		ChildLevel:  childLevel,
-		PageIndex:   pageIndex,
-		PageSize:    pageSize,
 		ViewDetail:  1,
 		IsOddsDiff:  boolInt(childLevel < LevelMember),
 	}
 
 	// childtype=1：整条线聚合成一行（"账号[会员]"），与真实站下钻一致
+	rows := make([]SummaryRow, 0, len(agents)+len(members))
 	if q.ChildType == ChildTypeLine {
 		agg, err := s.aggSubtrees(ctx, target.MemberID, target.Level, LevelMember, q, from, to)
 		if err != nil {
@@ -480,18 +486,11 @@ func (s *Service) Summary(ctx context.Context, viewer Account, q Query) (*Summar
 		}
 		sum := sumAggs(agg)
 		row := s.buildRow(target, target, ChildTypeMemberAgg, LevelMember, sum, target.Account+"[会员]", target.Nickname, target.Level)
-		rows := []SummaryRow{row}
+		rows = []SummaryRow{row}
 		rows[0].ChildHoldMoneyTurnOverRate = oneNum()
-		data.ChildLevel = LevelMember
-		data.IsOddsDiff = 0
-		data.DataList = appendFooter(rows)
-		data.RecordCount = 1
-		data.PageCount = 1
-		return data, nil
 	}
 
 	// 每个直属下级一行：代理线 ChildType=1，会员 ChildType=6
-	var rows []SummaryRow
 	if len(agents) > 0 {
 		agg, err := s.aggSubtrees(ctx, target.MemberID, target.Level, childLevel, q, from, to)
 		if err != nil {
@@ -502,13 +501,23 @@ func (s *Service) Summary(ctx context.Context, viewer Account, q Query) (*Summar
 			rows = append(rows, row)
 		}
 	}
-	if len(members) > 0 {
+	if len(members) > 0 || q.lineMembers() {
+		agg, err := s.aggSubtrees(ctx, target.MemberID, target.Level, LevelMember, q, from, to)
+		if err != nil {
+			return nil, err
+		}
+		if q.lineMembers() {
+			ids := make([]int64, 0, len(agg))
+			for id := range agg {
+				ids = append(ids, id)
+			}
+			slices.Sort(ids)
+			for _, id := range ids {
+				members = append(members, Account{MemberID: id, Account: agg[id].Account, Nickname: agg[id].Nickname, Level: LevelMember})
+			}
+		}
 		if len(agents) > 0 {
 			// 直属会员单独汇总一行，避免与代理线行重复计算
-			agg, err := s.aggSubtrees(ctx, target.MemberID, target.Level, LevelMember, q, from, to)
-			if err != nil {
-				return nil, err
-			}
 			sum := aggRow{}
 			for _, m := range members {
 				r := agg[m.MemberID]
@@ -517,37 +526,26 @@ func (s *Service) Summary(ctx context.Context, viewer Account, q Query) (*Summar
 			row := s.buildRow(target, target, ChildTypeMemberAgg, LevelMember, sum, target.Account+"[会员]", target.Nickname, target.Level)
 			rows = append(rows, row)
 		} else {
-			agg, err := s.aggSubtrees(ctx, target.MemberID, target.Level, LevelMember, q, from, to)
-			if err != nil {
-				return nil, err
-			}
 			for _, m := range members {
 				row := s.buildRow(target, m, ChildTypeMember, LevelMember, agg[m.MemberID], m.Account, m.Nickname, target.Level)
 				rows = append(rows, row)
 			}
 		}
 	}
-	fillTurnOverRates(rows)
-	// 分页（页脚行不计入）
-	total := len(rows)
+	if q.ChildType != ChildTypeLine {
+		fillTurnOverRates(rows)
+	}
+	page, pageIndex, pageSize, pageCount := reportPage(rows, q)
 	start := (pageIndex - 1) * pageSize
-	if start > total {
-		start = total
-	}
-	end := start + pageSize
-	if end > total {
-		end = total
-	}
-	page := rows[start:end]
 	for i := range page {
 		page[i].OrderNo = start + i + 1
 	}
-	data.DataList = appendFooter(page)
-	data.RecordCount = total
-	data.PageCount = (total + pageSize - 1) / pageSize
-	if data.PageCount == 0 {
-		data.PageCount = 1
+	data.DataList = page
+	if len(page) > 0 {
+		data.DataList = appendFooter(page, rows)
 	}
+	data.PageIndex, data.PageSize = pageIndex, pageSize
+	data.RecordCount, data.PageCount = len(rows), pageCount
 	return data, nil
 }
 
@@ -601,8 +599,7 @@ func fillTurnOverRates(rows []SummaryRow) {
 	}
 }
 
-// appendFooter 追加小计、总计两行（真实站响应结构：小计 TotalResult=合计，总计 TotalResult=0）。
-func appendFooter(rows []SummaryRow) []SummaryRow {
+func summaryTotal(rows []SummaryRow) SummaryRow {
 	subtotal := SummaryRow{}
 	for _, r := range rows {
 		subtotal.BetCount += r.BetCount
@@ -622,9 +619,14 @@ func appendFooter(rows []SummaryRow) []SummaryRow {
 		subtotal.ParentOddsDiffMoney = num(decimal.Decimal(subtotal.ParentOddsDiffMoney).Add(decimal.Decimal(r.ParentOddsDiffMoney)))
 		subtotal.TotalResult = num(decimal.Decimal(subtotal.TotalResult).Add(decimal.Decimal(r.TotalResult)))
 	}
-	total := subtotal
+	return subtotal
+}
+
+func appendFooter(page, rows []SummaryRow) []SummaryRow {
+	subtotal := summaryTotal(page)
+	total := summaryTotal(rows)
 	total.TotalResult = num(decimal.Zero)
-	return append(rows, subtotal, total)
+	return append(slices.Clip(page), subtotal, total)
 }
 
 func (s *Service) pathInfo(ctx context.Context, target Account) PathInfo {
