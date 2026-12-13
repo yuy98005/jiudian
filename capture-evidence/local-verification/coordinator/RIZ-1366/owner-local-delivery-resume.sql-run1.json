@@ -1,0 +1,557 @@
+{
+  "accounts": [
+    {
+      "balance_diff": false,
+      "credit_diff": false,
+      "current_balance": 100,
+      "log_delta_after_opening": 0,
+      "member_key": "S01_MATCHED",
+      "member_level": 1,
+      "money_type": 1,
+      "opening_balance": 100,
+      "reset_diff": false,
+      "result": "matched",
+      "same_time": false,
+      "zero_credit": false
+    },
+    {
+      "balance_diff": true,
+      "credit_diff": false,
+      "current_balance": 74,
+      "log_delta_after_opening": -26,
+      "member_key": "S02_EXPLAINED",
+      "member_level": 2,
+      "money_type": 1,
+      "opening_balance": 100,
+      "reset_diff": true,
+      "result": "explained_by_logs",
+      "same_time": false,
+      "zero_credit": false
+    },
+    {
+      "balance_diff": false,
+      "credit_diff": false,
+      "current_balance": 100000,
+      "log_delta_after_opening": 0,
+      "member_key": "S03_NEW_SEED",
+      "member_level": 11,
+      "money_type": 1,
+      "opening_balance": null,
+      "reset_diff": false,
+      "result": "missing_group_1",
+      "same_time": false,
+      "zero_credit": false
+    },
+    {
+      "balance_diff": false,
+      "credit_diff": false,
+      "current_balance": 55,
+      "log_delta_after_opening": 0,
+      "member_key": "S04_NEW_MIGRATION",
+      "member_level": 11,
+      "money_type": 1,
+      "opening_balance": null,
+      "reset_diff": false,
+      "result": "missing_group_1",
+      "same_time": false,
+      "zero_credit": false
+    },
+    {
+      "balance_diff": false,
+      "credit_diff": false,
+      "current_balance": 0,
+      "log_delta_after_opening": 0,
+      "member_key": "S05_ZERO_CREDIT",
+      "member_level": 11,
+      "money_type": 1,
+      "opening_balance": 0,
+      "reset_diff": false,
+      "result": "matched",
+      "same_time": false,
+      "zero_credit": true
+    },
+    {
+      "balance_diff": false,
+      "credit_diff": false,
+      "current_balance": 100,
+      "log_delta_after_opening": 0,
+      "member_key": "S06_RESET_DAY_ONLY",
+      "member_level": 3,
+      "money_type": 1,
+      "opening_balance": 100,
+      "reset_diff": true,
+      "result": "matched",
+      "same_time": false,
+      "zero_credit": false
+    },
+    {
+      "balance_diff": true,
+      "credit_diff": false,
+      "current_balance": 90,
+      "log_delta_after_opening": 0,
+      "member_key": "S07_UNEXPLAINED_DOWN",
+      "member_level": 11,
+      "money_type": 1,
+      "opening_balance": 100,
+      "reset_diff": false,
+      "result": "unexplained",
+      "same_time": false,
+      "zero_credit": false
+    },
+    {
+      "balance_diff": true,
+      "credit_diff": false,
+      "current_balance": 110,
+      "log_delta_after_opening": 0,
+      "member_key": "S08_UNEXPLAINED_UP",
+      "member_level": 11,
+      "money_type": 1,
+      "opening_balance": 100,
+      "reset_diff": false,
+      "result": "unexplained",
+      "same_time": false,
+      "zero_credit": false
+    },
+    {
+      "balance_diff": true,
+      "credit_diff": false,
+      "current_balance": 90,
+      "log_delta_after_opening": 0,
+      "member_key": "S09_AMBIGUOUS_TS",
+      "member_level": 11,
+      "money_type": 1,
+      "opening_balance": 100,
+      "reset_diff": false,
+      "result": "ambiguous_timestamp",
+      "same_time": true,
+      "zero_credit": false
+    },
+    {
+      "balance_diff": true,
+      "credit_diff": true,
+      "current_balance": 100,
+      "log_delta_after_opening": 0,
+      "member_key": "S10_MULTIPLE_GROUPS",
+      "member_level": 11,
+      "money_type": 1,
+      "opening_balance": 60,
+      "reset_diff": false,
+      "result": "multiple_groups",
+      "same_time": false,
+      "zero_credit": false
+    },
+    {
+      "balance_diff": false,
+      "credit_diff": false,
+      "current_balance": 100,
+      "log_delta_after_opening": 0,
+      "member_key": "S11_MODIFIED_SNAPSHOT",
+      "member_level": 11,
+      "money_type": 1,
+      "opening_balance": 100,
+      "reset_diff": false,
+      "result": "modified_snapshot",
+      "same_time": false,
+      "zero_credit": false
+    },
+    {
+      "balance_diff": true,
+      "credit_diff": false,
+      "current_balance": 100,
+      "log_delta_after_opening": 20,
+      "member_key": "S12_RESET_LOG_EXPLAINED",
+      "member_level": 11,
+      "money_type": 1,
+      "opening_balance": 80,
+      "reset_diff": true,
+      "result": "explained_by_logs",
+      "same_time": false,
+      "zero_credit": false
+    },
+    {
+      "balance_diff": true,
+      "credit_diff": false,
+      "current_balance": 90,
+      "log_delta_after_opening": 0,
+      "member_key": "S13_BEFORE_LOG_UNEXPLAINED",
+      "member_level": 11,
+      "money_type": 1,
+      "opening_balance": 100,
+      "reset_diff": false,
+      "result": "unexplained",
+      "same_time": false,
+      "zero_credit": false
+    },
+    {
+      "balance_diff": false,
+      "credit_diff": false,
+      "current_balance": 100,
+      "log_delta_after_opening": 0,
+      "member_key": "S14_NULL_RESET_DISTINCT",
+      "member_level": 11,
+      "money_type": 1,
+      "opening_balance": 100,
+      "reset_diff": true,
+      "result": "matched",
+      "same_time": false,
+      "zero_credit": false
+    }
+  ],
+  "audit_case_order": [
+    "missing_group_1",
+    "multiple_groups",
+    "modified_snapshot",
+    "ambiguous_timestamp",
+    "unexplained",
+    "explained_by_logs",
+    "matched"
+  ],
+  "classification_counts": {
+    "ambiguous_timestamp": 1,
+    "explained_by_logs": 2,
+    "matched": 4,
+    "missing_group_1": 2,
+    "modified_snapshot": 1,
+    "multiple_groups": 1,
+    "unexplained": 3
+  },
+  "count_matrix": [
+    {
+      "accounts": 1,
+      "balance_diffs": 0,
+      "credit_diffs": 0,
+      "member_level": 1,
+      "money_type": 1,
+      "reset_diffs": 0,
+      "result": "matched",
+      "zero_credit": 0
+    },
+    {
+      "accounts": 1,
+      "balance_diffs": 1,
+      "credit_diffs": 0,
+      "member_level": 2,
+      "money_type": 1,
+      "reset_diffs": 1,
+      "result": "explained_by_logs",
+      "zero_credit": 0
+    },
+    {
+      "accounts": 1,
+      "balance_diffs": 0,
+      "credit_diffs": 0,
+      "member_level": 3,
+      "money_type": 1,
+      "reset_diffs": 1,
+      "result": "matched",
+      "zero_credit": 0
+    },
+    {
+      "accounts": 1,
+      "balance_diffs": 1,
+      "credit_diffs": 0,
+      "member_level": 11,
+      "money_type": 1,
+      "reset_diffs": 0,
+      "result": "ambiguous_timestamp",
+      "zero_credit": 0
+    },
+    {
+      "accounts": 1,
+      "balance_diffs": 1,
+      "credit_diffs": 0,
+      "member_level": 11,
+      "money_type": 1,
+      "reset_diffs": 1,
+      "result": "explained_by_logs",
+      "zero_credit": 0
+    },
+    {
+      "accounts": 2,
+      "balance_diffs": 0,
+      "credit_diffs": 0,
+      "member_level": 11,
+      "money_type": 1,
+      "reset_diffs": 1,
+      "result": "matched",
+      "zero_credit": 1
+    },
+    {
+      "accounts": 2,
+      "balance_diffs": 0,
+      "credit_diffs": 0,
+      "member_level": 11,
+      "money_type": 1,
+      "reset_diffs": 0,
+      "result": "missing_group_1",
+      "zero_credit": 0
+    },
+    {
+      "accounts": 1,
+      "balance_diffs": 0,
+      "credit_diffs": 0,
+      "member_level": 11,
+      "money_type": 1,
+      "reset_diffs": 0,
+      "result": "modified_snapshot",
+      "zero_credit": 0
+    },
+    {
+      "accounts": 1,
+      "balance_diffs": 1,
+      "credit_diffs": 1,
+      "member_level": 11,
+      "money_type": 1,
+      "reset_diffs": 0,
+      "result": "multiple_groups",
+      "zero_credit": 0
+    },
+    {
+      "accounts": 3,
+      "balance_diffs": 3,
+      "credit_diffs": 0,
+      "member_level": 11,
+      "money_type": 1,
+      "reset_diffs": 0,
+      "result": "unexplained",
+      "zero_credit": 0
+    }
+  ],
+  "crosscheck": {
+    "aggregate_matches_rows": true,
+    "mismatches": [],
+    "python_repeat_consistent": true,
+    "python_rows": 14,
+    "sqlite_repeat_consistent": true,
+    "sqlite_rows": 14,
+    "sqlite_version": "3.37.2"
+  },
+  "field_matrix": [
+    {
+      "field": "accounts.credit",
+      "group_snapshot_relation": "0012 一次性复制为 account_credit.amount",
+      "source_of_current_value": "accounts 当前行",
+      "update_responsibility": "开户/迁移写入；迁移重跑可更新；日重置只读作目标；账本只读"
+    },
+    {
+      "field": "accounts.balance",
+      "group_snapshot_relation": "0012 一次性复制为 account_credit.balance",
+      "source_of_current_value": "accounts 当前行",
+      "update_responsibility": "开户/迁移首次写入；迁移重跑不覆盖；日重置跨日写 credit 并记流水；账本只读"
+    },
+    {
+      "field": "accounts.credit_reset_day",
+      "group_snapshot_relation": "0012 一次性复制为 account_credit.credit_reset_day",
+      "source_of_current_value": "accounts 当前行",
+      "update_responsibility": "开户/迁移不写；日重置 NULL 建锚、跨日推进；账本不返回"
+    },
+    {
+      "field": "account_credit.amount/balance/credit_reset_day",
+      "group_snapshot_relation": "不得直接覆盖 accounts 当前值",
+      "source_of_current_value": "组级迁移时点快照",
+      "update_responsibility": "被对照的开户、迁移导入、日重置、账本读取均不写"
+    },
+    {
+      "field": "balance_logs.amount/balance_after",
+      "group_snapshot_relation": "只在严格前提下解释快照后差异",
+      "source_of_current_value": "账户级流水",
+      "update_responsibility": "迁移期初仅补一次；日重置仅非零差额写入；账本不用它重算余额"
+    }
+  ],
+  "inputs": [
+    {
+      "name": "audit_sql",
+      "path": "tools/audit_credit_snapshot.sql",
+      "sha256": "79ac8f94f603c1d7d18edb637b2571e3c85586d027a1a27dc2616e6a5f22a331"
+    },
+    {
+      "name": "migration_0012",
+      "path": "daxin-server/migrations/0012_w1_data_model.sql",
+      "sha256": "65467fc446849a8f2572163091acf415d9d29df4e6de6f1a4b6b90306536d172"
+    },
+    {
+      "name": "seed_accounts",
+      "path": "tools/seed_test_accounts.py",
+      "sha256": "f001d7afcb6944ac5388bbbb40b0ab16bf9c8b79ad3c57bbd1f484819027db2d"
+    },
+    {
+      "name": "migrate_import",
+      "path": "tools/migrate_sim_to_go.py",
+      "sha256": "9fb66e4263aca26858c986eb7c299ef6cab4b4a348bd83701274446de2cebd35"
+    },
+    {
+      "name": "daily_reset",
+      "path": "daxin-server/internal/store/credit_reset.go",
+      "sha256": "7eb465d3a132a86082939e7a9f8a02dcc30acfdfb6eb7716f1f2b6834d0ebf45"
+    },
+    {
+      "name": "ledger_http",
+      "path": "daxin-server/internal/bet/ledger_http.go",
+      "sha256": "194eb7e114753b8ef859bc18409387725a1bda3ba3f772b233f8ba2b06bc9303"
+    },
+    {
+      "name": "ledger_model",
+      "path": "daxin-server/internal/bet/model.go",
+      "sha256": "bd5b2e8245ddd9a1806c34d073d886d3fb4b3b534e0b239280b3bdffc7561bb9"
+    },
+    {
+      "name": "verifier_tool",
+      "path": "tools/verify_riz1366_snapshot_sql.py",
+      "sha256": "ca59572eb48e9eba09cf79c818936fce792828cf9b06cac20c5baa19c25fcfc5"
+    }
+  ],
+  "overall": {
+    "failed_checks": [],
+    "status": "pass"
+  },
+  "repeat": {
+    "consistent": true,
+    "runs": 2,
+    "sha256": "796c81c76fb3d480d185fd328418b8820f2427ccc4525e366a47a2910e4c8755"
+  },
+  "schema": "riz1366-audit-sql-crosscheck-v1",
+  "scope": "native dc59052 source static ownership plus synthetic row-level SQL cross-check; no real account data",
+  "semantic_mapping": [
+    "PostgreSQL bool_or(b.created_at = c.created_at) → SQLite count(*)<>0 with the same equality predicate",
+    "PostgreSQL sum FILTER (WHERE b.created_at > c.created_at) → SQLite scalar sum with the same strict inequality",
+    "the lateral outer >= predicate is covered by the union of equality (ambiguity) and strict-after (replay) predicates",
+    "PostgreSQL IS DISTINCT FROM → SQLite IS NOT for NULL-aware reset-date comparison in synthetic text dates"
+  ],
+  "static_checks": [
+    {
+      "detail": "预检只包含只读 WITH/SELECT，无 DDL/DML 关键字",
+      "id": "audit_is_read_only_select",
+      "line": 1,
+      "path": "tools/audit_credit_snapshot.sql",
+      "status": "pass"
+    },
+    {
+      "detail": "CASE 顺序：缺组行→多组→快照已改→同时间戳→不可解释→流水解释→相符",
+      "id": "audit_case_precedence_matches_expected",
+      "line": 10,
+      "path": "tools/audit_credit_snapshot.sql",
+      "status": "pass"
+    },
+    {
+      "detail": "等于快照时间只触发歧义；流水解释只统计严格晚于快照的变动",
+      "id": "audit_timestamp_boundaries_explicit",
+      "line": 21,
+      "path": "tools/audit_credit_snapshot.sql",
+      "status": "pass"
+    },
+    {
+      "detail": "重置日使用含 NULL 语义的 IS DISTINCT FROM，不把 NULL 当普通相等",
+      "id": "audit_reset_diff_uses_distinct_semantics",
+      "line": 9,
+      "path": "tools/audit_credit_snapshot.sql",
+      "status": "pass"
+    },
+    {
+      "detail": "最终输出仅层级/类型/结果计数及差异计数，不输出账户身份或原始金额",
+      "id": "audit_final_output_is_aggregate_only",
+      "line": 28,
+      "path": "tools/audit_credit_snapshot.sql",
+      "status": "pass"
+    },
+    {
+      "detail": "0012 仅把迁移当时 accounts 三列复制到组 1",
+      "id": "0012_one_time_group_snapshot_copy",
+      "line": 331,
+      "path": "daxin-server/migrations/0012_w1_data_model.sql",
+      "status": "pass"
+    },
+    {
+      "detail": "0012 内没有后续更新组快照行的路径",
+      "id": "0012_has_no_later_group_row_update",
+      "line": 331,
+      "path": "daxin-server/migrations/0012_w1_data_model.sql",
+      "status": "pass"
+    },
+    {
+      "detail": "开户只插入 accounts 当前额度/余额，不建组快照、不写重置日",
+      "id": "seed_insert_writes_accounts_not_group_snapshot",
+      "line": 140,
+      "path": "tools/seed_test_accounts.py",
+      "status": "pass"
+    },
+    {
+      "detail": "迁移导入保留显式 Credit=0；只有缺失 Credit 才回退 Amount",
+      "id": "migration_credit_zero_is_explicit_not_missing",
+      "line": 77,
+      "path": "tools/migrate_sim_to_go.py",
+      "status": "pass"
+    },
+    {
+      "detail": "迁移同 ID 重跑更新 credit，但不写回 balance 当前值",
+      "id": "migration_rerun_preserves_current_balance",
+      "line": 90,
+      "path": "tools/migrate_sim_to_go.py",
+      "status": "pass"
+    },
+    {
+      "detail": "迁移期初流水只补一次，不建组快照也不写重置日",
+      "id": "migration_opening_log_is_not_group_snapshot",
+      "line": 115,
+      "path": "tools/migrate_sim_to_go.py",
+      "status": "pass"
+    },
+    {
+      "detail": "日重置锁定并读取 accounts 当前行",
+      "id": "reset_uses_accounts_current_row",
+      "line": 33,
+      "path": "daxin-server/internal/store/credit_reset.go",
+      "status": "pass"
+    },
+    {
+      "detail": "首次 NULL 只建立账户级日期锚点，不清改既有余额",
+      "id": "reset_null_day_only_sets_anchor",
+      "line": 84,
+      "path": "daxin-server/internal/store/credit_reset.go",
+      "status": "pass"
+    },
+    {
+      "detail": "跨日重置写 accounts.balance/credit_reset_day，并按非零差额记流水；不写组快照",
+      "id": "reset_crossday_writes_account_not_group",
+      "line": 93,
+      "path": "daxin-server/internal/store/credit_reset.go",
+      "status": "pass"
+    },
+    {
+      "detail": "账本 money row 映射 accounts 表",
+      "id": "ledger_model_maps_money_row_to_accounts",
+      "line": 63,
+      "path": "daxin-server/internal/bet/model.go",
+      "status": "pass"
+    },
+    {
+      "detail": "账本按原始账号/别名查 accounts 当前行并返回当前 Balance/Credit/MoneyType",
+      "id": "ledger_returns_current_account_money_fields",
+      "line": 108,
+      "path": "daxin-server/internal/bet/ledger_http.go",
+      "status": "pass"
+    },
+    {
+      "detail": "账本读取不查 account_credit，也不回写账户金额",
+      "id": "ledger_does_not_read_or_write_group_snapshot",
+      "line": 108,
+      "path": "daxin-server/internal/bet/ledger_http.go",
+      "status": "pass"
+    }
+  ],
+  "synthetic_population": {
+    "account_count": 14,
+    "balance_log_count": 6,
+    "incremental_boundary_cases": [
+      "S13_BEFORE_LOG_UNEXPLAINED",
+      "S14_NULL_RESET_DISTINCT"
+    ],
+    "kind": "fully synthetic labels in memory",
+    "snapshot_row_count": 13
+  },
+  "uncovered": [
+    "未连接 PostgreSQL；SQLite 交叉核对不验证 PostgreSQL 执行计划、类型精度、索引、时区或并发",
+    "未核对真实账户身份、现金户或迁移全量；DATA-02/RIZ-1314 与 1315 仍独立",
+    "流水重放吻合只适用于单组且未修改快照，不证明历史交易完整性",
+    "本轮不重复上一轮写路径内存模型；只补原生账本与 audit SQL 口径核对"
+  ]
+}
