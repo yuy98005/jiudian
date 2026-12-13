@@ -111,7 +111,7 @@ func (s *GormBackfillStore) DueTasks(ctx context.Context, now time.Time, limit i
 	var rows []backfillTaskRow
 	err := s.db.WithContext(ctx).
 		Where("state = 'pending' AND next_retry_at <= ?", now).
-		Order("next_retry_at ASC, game_id ASC, period_no ASC").
+		Order("period_no DESC, game_id ASC, next_retry_at ASC").
 		Limit(limit).
 		Find(&rows).Error
 	if err != nil {
