@@ -1784,6 +1784,17 @@ def _sum_money(rows, key):
     return round(sum(float(r.get(key) or 0) for r in rows), 2)
 
 
+def _history_bet_money(row):
+    """用已存整单额展示，不为旧注单重新推算金额。"""
+    try:
+        total = float(row.get('TotalBetMoney') or 0)
+    except (TypeError, ValueError, OverflowError):
+        total = 0
+    if total > 0 and math.isfinite(total):
+        return total
+    return float(row.get('BetMoney') or 0)
+
+
 def _actual_profit(row):
     if int(row.get('SettleStatus') or 0) != 1:
         return 0.0
@@ -1818,7 +1829,7 @@ def api_history(query=None):
             item = {
                 'Date': ds, 'WeekDayName': week_names[i],
                 'BetCount': len(day_rows),
-                'BetMoney': _sum_money(day_rows, 'BetMoney'),
+                'BetMoney': round(sum(_history_bet_money(r) for r in day_rows), 2),
                 'WaterMoney': _sum_money(day_rows, 'MemberWaterMoney'),
                 'ProfitMoney': round(sum(_actual_profit(r) for r in day_rows), 2),
             }
@@ -1873,7 +1884,7 @@ def api_bet_date_summary(query):
     for (settle_status, game_id), items in sorted(grouped.items(), key=lambda x: (x[0][0], x[0][1])):
         data.append({
             'SettleStatus': settle_status, 'GameId': game_id,
-            'BetCount': len(items), 'BetMoney': _sum_money(items, 'BetMoney'),
+            'BetCount': len(items), 'BetMoney': round(sum(_history_bet_money(r) for r in items), 2),
             'ResultMoney': _sum_money(items, 'ResultMoney'), 'WaterMoney': _sum_money(items, 'MemberWaterMoney'),
             'ProfitMoney': round(sum(_actual_profit(r) for r in items), 2),
         })
@@ -1902,7 +1913,7 @@ def api_bet_period_summary(query):
     for period_no, items in grouped.items():
         grouped_rows.append({
             'PeriodNo': period_no, 'BetCount': len(items),
-            'BetMoney': _sum_money(items, 'BetMoney'),
+            'BetMoney': round(sum(_history_bet_money(r) for r in items), 2),
             'ProfitMoney': round(sum(_actual_profit(r) for r in items), 2),
         })
     grouped_rows.sort(key=lambda x: x['PeriodNo'], reverse=True)
@@ -1943,12 +1954,14 @@ def api_bet_date_detail(query):
     page_size = _query_int(query, 'pagesize', 30)
     record_count = len(rows)
     start = (page_index - 1) * page_size
-    page_rows = [dict(r) for r in rows[start:start + page_size]]
+    page_items = rows[start:start + page_size]
+    page_rows = [dict(r, BetMoney=_history_bet_money(r)) for r in page_items]
 
     def aggregate(items):
         return {
             'GameId': 0, 'BetId': 0, 'BetTime': '', 'PeriodNo': '', 'BetNoName': '',
-            'Odds': 0, 'HandicapId': 0, 'BetMoney': _sum_money(items, 'BetMoney'),
+            'Odds': 0, 'HandicapId': 0,
+            'BetMoney': round(sum(_history_bet_money(r) for r in items), 2),
             'MemberWaterRate': 0, 'ResultStatus': '-',
             'MemberProfitMoney': round(sum(_actual_profit(r) for r in items), 2),
             'MemberResultMoneyPossible': 0, 'SettleStatus': settle_status,
@@ -1956,7 +1969,7 @@ def api_bet_date_detail(query):
         }
 
     if page_rows:
-        page_rows.append(aggregate(page_rows))
+        page_rows.append(aggregate(page_items))
         page_rows.append(aggregate(rows))
     return resp({
         'PageIndex': page_index,
