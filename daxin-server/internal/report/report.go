@@ -394,7 +394,7 @@ WITH RECURSIVE sub AS (
 SELECT %s AS root_id, %s
        COUNT(b.id) AS bet_count,
        COALESCE(SUM(b.total_money), 0)   AS bet_money,
-       COALESCE(SUM(b.result_money), 0)  AS member_result,
+       COALESCE(SUM(b.profit_money), 0)  AS member_result,
        COALESCE(SUM(b.water_money), 0)   AS member_water,
        COALESCE(SUM(rp.hold_turnover), 0)    AS parent_hold_to,
        COALESCE(SUM(rp.profit_turnover), 0)  AS parent_profit_to,
@@ -438,7 +438,7 @@ GROUP BY 1`,
 func childAggSelect(childLevel int) string {
 	if childLevel == LevelMember {
 		// 会员作为下级：占成上缴基数 U=100%，盈亏上缴 = 会员盈亏（结果+退水）
-		return "COALESCE(SUM(b.total_money), 0) AS child_hold_to, COALESCE(SUM(b.result_money + b.water_money), 0) AS child_profit_to"
+		return "COALESCE(SUM(b.total_money), 0) AS child_hold_to, COALESCE(SUM(b.profit_money + b.water_money), 0) AS child_profit_to"
 	}
 	return "COALESCE(SUM(rc.hold_turnover), 0) AS child_hold_to, COALESCE(SUM(rc.profit_turnover), 0) AS child_profit_to"
 }
@@ -748,7 +748,7 @@ type MemberSummaryData struct {
 	RecordCount int                `json:"RecordCount"`
 }
 
-// MemberSummary GET /Report/GetReportMemberSummary：按日期+期号汇总单个会员。
+// MemberSummary GET /Report/GetReportMemberSummary：按日期汇总单个会员；periodNo 只过滤，不再拆分日期行。
 func (s *Service) MemberSummary(ctx context.Context, viewer Account, q Query) (*MemberSummaryData, error) {
 	target, err := s.resolveTarget(ctx, viewer, q)
 	if err != nil {
@@ -765,7 +765,7 @@ func (s *Service) MemberSummary(ctx context.Context, viewer Account, q Query) (*
 	               MIN(COALESCE(NULLIF(b.period_no, '')::bigint, 0)) AS period_no,
 	               COUNT(*) AS bet_count,
 	               COALESCE(SUM(b.total_money), 0) AS bet_money,
-	               COALESCE(SUM(b.result_money), 0) AS member_result,
+	               COALESCE(SUM(b.profit_money), 0) AS member_result,
 	               COALESCE(SUM(b.water_money), 0) AS member_water
 	        FROM bets b
 	        WHERE b.member_id = ? AND b.created_at >= ? AND b.created_at < ?`
@@ -1012,7 +1012,7 @@ func (s *Service) BetDetail(ctx context.Context, viewer Account, q Query) (*BetD
 	}
 	sql := `SELECT b.id, b.member_id, b.game_id, b.period_no, b.bet_no, b.bet_no_name, b.serial_no,
 	               b.odds, b.total_money, b.water_rate, b.handicap_id, b.result_status, b.settle_status,
-	               b.result_money, b.water_money, b.profit_money, b.market_type_id,
+	               b.water_money, b.profit_money, b.market_type_id,
 	               to_char(b.created_at AT TIME ZONE 'Asia/Shanghai', 'YYYY-MM-DD HH24:MI:SS') AS bet_time,
 	               COALESCE(g.name, '') AS game_name, COALESCE(a.member_level, 0) AS member_level
 	        FROM bets b
@@ -1051,7 +1051,6 @@ func (s *Service) BetDetail(ctx context.Context, viewer Account, q Query) (*BetD
 		HandicapID   int             `gorm:"column:handicap_id"`
 		ResultStatus string          `gorm:"column:result_status"`
 		SettleStatus int             `gorm:"column:settle_status"`
-		ResultMoney  decimal.Decimal `gorm:"column:result_money"`
 		WaterMoney   decimal.Decimal `gorm:"column:water_money"`
 		ProfitMoney  decimal.Decimal `gorm:"column:profit_money"`
 		MarketTypeID int             `gorm:"column:market_type_id"`
@@ -1107,10 +1106,10 @@ func (s *Service) BetDetail(ctx context.Context, viewer Account, q Query) (*BetD
 			HandicapId:                fmt.Sprint(r.HandicapID),
 			BetMoney:                  num(r.TotalMoney),
 			MemberWaterRate:           num(r.WaterRate.Div(decimal.NewFromInt(100))),
-			MemberResultMoney:         num(r.ResultMoney),
+			MemberResultMoney:         num(r.ProfitMoney),
 			MemberWaterMoney:          num(r.WaterMoney),
-			MemberProfitMoney:         num(r.ResultMoney.Add(r.WaterMoney)),
-			MemberResultMoneyPossible: num(r.ResultMoney),
+			MemberProfitMoney:         num(r.ProfitMoney.Add(r.WaterMoney)),
+			MemberResultMoneyPossible: num(r.TotalMoney.Mul(r.Odds.Sub(decimal.NewFromInt(1)))),
 			ResultStatus:              r.ResultStatus,
 			SettleStatus:              r.SettleStatus,
 			MarketTypeId:              r.MarketTypeID,

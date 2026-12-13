@@ -78,11 +78,12 @@ func placeBet(t *testing.T, tx *gorm.DB, memberID, parentID int64, parentLevel i
 	// 修正：lv1 行应指向真实 lv1 账户，这里由调用方保证 parentID 层级行可用
 	var betID int64
 	waterMoney := stake.Mul(memberWater).Div(decimal.NewFromInt(100))
+	payout := stake.Add(result) // result 是会员净输赢；result_money 才是含本金派彩/退款
 	err = tx.Raw(`INSERT INTO bets (member_id, game_id, period_no, bet_no, market_type_id, odds, bet_money,
-			total_money, water_rate, settle_status, result_status, result_money, water_money, profit_money, created_at)
-		VALUES (?, 2001, '20261210001', 201302, 21002, 1.9, ?, ?, ?, 1, ?, ?, ?, ?, ?)
+			total_money, water_rate, settle_status, result_status, result_money, water_money, profit_money, net_profit_money, created_at)
+		VALUES (?, 2001, '20261210001', 201302, 21002, 1.9, ?, ?, ?, 1, ?, ?, ?, ?, ?, ?)
 		RETURNING id`,
-		memberID, stake, stake, memberWater, resultStatus(win), result, waterMoney, result.Add(waterMoney), createdAt).Scan(&betID).Error
+		memberID, stake, stake, memberWater, resultStatus(win), payout, waterMoney, result, result.Add(waterMoney), createdAt).Scan(&betID).Error
 	if err != nil {
 		t.Fatalf("insert bet: %v", err)
 	}
@@ -418,6 +419,11 @@ func TestReportSummaryIntegration(t *testing.T) {
 	if rowB.ChildType != ChildTypeLine || rowB.ChildLevel != 3 {
 		t.Errorf("B 行类型 %d 层级 %d", rowB.ChildType, rowB.ChildLevel)
 	}
+	if !decimal.Decimal(rowB.MemberResultMoney).Equal(decimal.RequireFromString("-1.8")) ||
+		!decimal.Decimal(rowB.MemberWaterMoney).Equal(decimal.RequireFromString("0.08")) ||
+		!decimal.Decimal(rowB.MemberProfitMoney).Equal(decimal.RequireFromString("-1.72")) {
+		t.Errorf("B 行会员净输赢/退水口径错误: %+v", rowB)
+	}
 
 	// 与黄金验证过的纯函数聚合逐列比对
 	wantB := expectedRow(t, tx, tr.lv1, 2, 3, []int64{tr.memberB})
@@ -499,10 +505,10 @@ func expectedRow(t *testing.T, tx *gorm.DB, parentID int64, parentLevel, childLe
 		var bets []struct {
 			ID          int64           `gorm:"column:id"`
 			TotalMoney  decimal.Decimal `gorm:"column:total_money"`
-			ResultMoney decimal.Decimal `gorm:"column:result_money"`
+			ProfitMoney decimal.Decimal `gorm:"column:profit_money"`
 			WaterMoney  decimal.Decimal `gorm:"column:water_money"`
 		}
-		if err := tx.Raw(`SELECT id, total_money, result_money, water_money FROM bets WHERE member_id = ? AND settle_status = 1`, mid).
+		if err := tx.Raw(`SELECT id, total_money, profit_money, water_money FROM bets WHERE member_id = ? AND settle_status = 1`, mid).
 			Scan(&bets).Error; err != nil {
 			t.Fatal(err)
 		}
@@ -519,7 +525,7 @@ func expectedRow(t *testing.T, tx *gorm.DB, parentID int64, parentLevel, childLe
 				t.Fatal(err)
 			}
 			inputs = append(inputs, bet.ReportBetInput{
-				Stake: b.TotalMoney, MemberResult: b.ResultMoney, MemberWater: b.WaterMoney,
+				Stake: b.TotalMoney, MemberResult: b.ProfitMoney, MemberWater: b.WaterMoney,
 				Shares: shares, Results: results,
 			})
 		}
@@ -588,6 +594,12 @@ func TestReportBetDetailIntegration(t *testing.T) {
 	if row.MemberId != tr.memberB || row.GameId != 2001 || row.GameName == "" {
 		t.Errorf("明细基础字段错误: %+v", row)
 	}
+	if !decimal.Decimal(row.MemberResultMoney).Equal(decimal.NewFromInt(-2)) ||
+		!decimal.Decimal(row.MemberProfitMoney).Equal(decimal.RequireFromString("-1.96")) ||
+		!decimal.Decimal(row.MemberResultMoneyPossible).Equal(decimal.RequireFromString("1.8")) {
+		t.Errorf("会员明细金额口径错误: result=%s profit=%s possible=%s",
+			decimal.Decimal(row.MemberResultMoney), decimal.Decimal(row.MemberProfitMoney), decimal.Decimal(row.MemberResultMoneyPossible))
+	}
 	if len(row.Parents) != 9 {
 		t.Fatalf("Parents 长度 = %d, want 9（10→2）", len(row.Parents))
 	}
@@ -613,6 +625,10 @@ func TestReportBetDetailIntegration(t *testing.T) {
 	}
 	if sum.DataList[0].ChildType != ChildTypeMemberBet {
 		t.Errorf("会员汇总 ChildType = %d, want %d", sum.DataList[0].ChildType, ChildTypeMemberBet)
+	}
+	if !decimal.Decimal(sum.DataList[0].MemberResultMoney).Equal(decimal.NewFromInt(-2)) ||
+		!decimal.Decimal(sum.DataList[0].MemberProfitMoney).Equal(decimal.RequireFromString("-1.96")) {
+		t.Errorf("会员汇总金额口径错误: %+v", sum.DataList[0])
 	}
 	for i, label := range []string{"小计", "总计"} {
 		footer := sum.DataList[i+1]
