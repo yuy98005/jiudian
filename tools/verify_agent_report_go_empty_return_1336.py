@@ -348,10 +348,10 @@ def verify(page, base, agent_id, member_id, start, day, out, result, password):
     assert str(link['NodeId']) == str(member_id) and empty['last_link'] == {'level': 11, 'child_type': 6}
 
     _, back = click('return-to-member-daily', 'GetReportMemberSummary', detail.locator('.fn-path-back'),
-                    date_start=display_day, date_end=display_day,
                     parent=str(member_id), child_type='6')
     expect(report.locator('tbody a.fn-view-report').get_by_text(display_day, exact=True)).to_be_visible()
-    expect(report.locator('.mb10').first).to_contain_text(display_day)
+    expect(report.locator('.mb10').first).to_contain_text(start)
+    expect(report.locator('.mb10').first).to_contain_text(day)
     page.screenshot(path=str(out / 'back-to-member-daily.png'))
     expect(detail).to_have_count(0)
     route, _, query = unquote(page.evaluate('location.hash')).partition('?')
