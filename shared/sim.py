@@ -1054,6 +1054,39 @@ def history_stats(game_id=None):
 _GO_QUOTE_CACHE = {}
 
 
+_GO_READ_SOURCE_CACHE = {}
+
+
+def _go_read_source(account, gid):
+    """查询数据库读源策略：返回 'go'/'sim'；未启用 DB 模式返回 None。"""
+    import urllib.request
+    if os.environ.get('DAXIN_GO_READ_SOURCE') != '1':
+        return None
+    base = (os.environ.get('DAXIN_GO_LEDGER_BASE') or os.environ.get('DAXIN_GO_QUOTE_BASE') or '').rstrip('/')
+    if not base or not account:
+        return 'sim'
+    key = (base, str(account).lower(), int(gid or 0))
+    now = time.time()
+    cached = _GO_READ_SOURCE_CACHE.get(key)
+    if cached and now - cached[0] < 2:
+        return cached[1]
+    try:
+        url = '%s/api/internal/member/read-source?account=%s&game_id=%d' % (
+            base, urllib.parse.quote(str(account)), int(gid or 0))
+        request = urllib.request.Request(url, headers={'X-Admin-Token': os.environ.get('DAXIN_ADMIN_TOKEN', '')})
+        with urllib.request.urlopen(request, timeout=2) as response:
+            payload = json.loads(response.read().decode('utf-8'))
+        if not isinstance(payload, dict) or payload.get('Status') != 1:
+            raise ValueError('read-source status not ok')
+        source = str((payload.get('Data') or {}).get('Source') or 'sim')
+        _GO_READ_SOURCE_CACHE[key] = (now, source)
+        return source
+    except Exception:
+        if os.environ.get('DAXIN_GO_READ_STRICT') == '1':
+            raise
+        return 'sim'
+
+
 def _go_quote_overlay(gid, data, sim_ts, account=None):
     """隔离环境把下注页的期号/赔率/停押叠加为 Go 权威报价。
 
@@ -1064,7 +1097,10 @@ def _go_quote_overlay(gid, data, sim_ts, account=None):
     base = os.environ.get('DAXIN_GO_QUOTE_BASE', '').rstrip('/')
     if not base:
         return data
-    accounts = os.environ.get('DAXIN_GO_QUOTE_ACCOUNTS', '').strip()
+    decision = _go_read_source(account, gid)
+    if decision is not None and decision != 'go':
+        return data
+    accounts = os.environ.get('DAXIN_GO_QUOTE_ACCOUNTS', '').strip() if decision is None else '' 
     if accounts:
         names = {x.strip().lower() for x in accounts.split(',') if x.strip()}
         if str(account or '').lower() not in names:
@@ -1610,7 +1646,10 @@ def _go_ledger(account):
     base = os.environ.get('DAXIN_GO_LEDGER_BASE', '').rstrip('/')
     if not base or not account:
         return None
-    allowed = os.environ.get('DAXIN_GO_LEDGER_ACCOUNTS', '').strip()
+    decision = _go_read_source(account, 0)
+    if decision is not None and decision != 'go':
+        return None
+    allowed = os.environ.get('DAXIN_GO_LEDGER_ACCOUNTS', '').strip() if decision is None else ''
     if allowed:
         names = {x.strip().lower() for x in allowed.split(',') if x.strip()}
         if str(account).lower() not in names:
@@ -2022,6 +2061,9 @@ def _go_ledger_query(path, params, account):
     import urllib.request
     base = os.environ.get('DAXIN_GO_LEDGER_BASE', '').rstrip('/')
     if not base or not account:
+        return None
+    decision = _go_read_source(account, 0)
+    if decision is not None and decision != 'go':
         return None
     query = {'account': account}
     query.update({k: v for k, v in params.items() if v not in (None, '')})
