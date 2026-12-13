@@ -47,7 +47,8 @@ func TestQuoteMatchesPlaceDecisions(t *testing.T) {
 		}
 		return out.Data
 	}
-	place := func(member int64, odds string) PlaceItemResult {
+	// 接单被整单拒绝时 Place 只返回 Status/Message，逐项拒绝才在 BetItems 里给原因。
+	place := func(member int64, odds string) (int, string) {
 		t.Helper()
 		out, err := svc.Place(ctx, member, PlaceRequest{GameID: game, PeriodNo: periodNo,
 			BetItems: []PlaceItem{{
@@ -55,22 +56,28 @@ func TestQuoteMatchesPlaceDecisions(t *testing.T) {
 				ChildItem:  json.RawMessage(`"01,02,03"`),
 				ChildItems: json.RawMessage(`["01,02","01,03","02,03"]`),
 			}}})
-		if err != nil || out == nil || out.Data == nil || len(out.Data.BetItems) != 1 {
+		if err != nil || out == nil {
 			t.Fatalf("place outcome=%+v err=%v", out, err)
 		}
-		return out.Data.BetItems[0]
+		if out.Status != 1 {
+			return out.Status, out.Message
+		}
+		if out.Data == nil || len(out.Data.BetItems) != 1 {
+			t.Fatalf("accepted place without item: %+v", out)
+		}
+		return out.Data.BetItems[0].Status, out.Data.BetItems[0].FailReason
 	}
 	expectAgree := func(name string, wantAcceptable bool) {
 		t.Helper()
 		member := createBetTestAccount(t, tx, "100")
 		q := quote()
-		item := place(member, q.Odds.String())
-		if q.Acceptable != (item.Status == 1) {
+		status, reason := place(member, q.Odds.String())
+		if q.Acceptable != (status == 1) {
 			t.Fatalf("%s: quote acceptable=%v but place status=%d reason=%s",
-				name, q.Acceptable, item.Status, item.FailReason)
+				name, q.Acceptable, status, reason)
 		}
-		if !q.Acceptable && q.Reason != item.FailReason {
-			t.Fatalf("%s: quote reason=%q place reason=%q", name, q.Reason, item.FailReason)
+		if !q.Acceptable && q.Reason != reason {
+			t.Fatalf("%s: quote reason=%q place reason=%q", name, q.Reason, reason)
 		}
 		if q.Acceptable != wantAcceptable {
 			t.Fatalf("%s: acceptable=%v want %v (reason=%q)", name, q.Acceptable, wantAcceptable, q.Reason)
@@ -88,11 +95,11 @@ func TestQuoteMatchesPlaceDecisions(t *testing.T) {
 	if !q.Acceptable || q.Odds.String() != "6.8" {
 		t.Fatalf("quote did not follow override: %+v", q)
 	}
-	if stale := place(member, "5.8"); stale.Status == 1 || stale.FailReason != "赔率已变动，请确认后重新投注" {
-		t.Fatalf("stale odds accepted: %+v", stale)
+	if status, reason := place(member, "5.8"); status == 1 || reason != "赔率已变动，请确认后重新投注" {
+		t.Fatalf("stale odds accepted: status=%d reason=%q", status, reason)
 	}
-	if accepted := place(member, q.Odds.String()); accepted.Status != 1 {
-		t.Fatalf("quote odds rejected by place: %+v", accepted)
+	if status, reason := place(member, q.Odds.String()); status != 1 {
+		t.Fatalf("quote odds rejected by place: status=%d reason=%q", status, reason)
 	}
 	t.Logf("stale: quote odds=6.8 old odds rejected; quoted odds accepted")
 
