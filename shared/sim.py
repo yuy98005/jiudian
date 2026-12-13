@@ -2233,6 +2233,23 @@ def _monitor_category_sets():
     return guanyh, liangm, first5, last5
 
 
+def _current_monitor_rows(period_no, gid):
+    """Use the same current-period records for monitor totals and their drill-down."""
+    period = str(period_no)
+    for bet in _bets():
+        if str(bet.get('PeriodNo')) != period or bet.get('IsCancel'):
+            continue
+        try:
+            if int(bet.get('GameId') or GAME_ID) != gid:
+                continue
+            number = int(bet.get('BetNo'))
+            money = float(bet.get('BetMoney') or 0)
+        except (TypeError, ValueError, OverflowError):
+            continue
+        if money > 0 and math.isfinite(money):
+            yield bet, number, money
+
+
 def _current_period_bet_stats(period_no, game_id=None):
     """当前期注单聚合：注额按 BetNo/MarketTypeId 汇总，并按游戏隔离。"""
     gid = game_id_from_sources({'GameId': game_id} if game_id else None)
@@ -2240,17 +2257,8 @@ def _current_period_bet_stats(period_no, game_id=None):
     stake_by_betno = {}
     stake_by_market = {}
     total_stake = 0.0
-    for bet in _bets():
-        if str(bet.get('PeriodNo')) != str(period_no) or bet.get('IsCancel'):
-            continue
-        if int(bet.get('GameId') or GAME_ID) != gid:
-            continue
-        try:
-            bet_no = int(bet.get('BetNo'))
-            money = float(bet.get('BetMoney') or 0)
-        except Exception:
-            continue
-        if money <= 0 or bet_no not in bet_meta:
+    for _, bet_no, money in _current_monitor_rows(period_no, gid):
+        if bet_no not in bet_meta:
             continue
         market_type = int(bet_meta[bet_no].get('MarketTypeId', 2001))
         stake_by_betno[bet_no] = round(stake_by_betno.get(bet_no, 0.0) + money, 2)
@@ -2907,14 +2915,9 @@ def _monitor_detail_rows(gid, period, bet_no, action):
             if number == bet_no:
                 yield bet, money
         return
-    for bet in _bets():
-        try:
-            if int(bet.get('GameId')) != int(gid) or int(bet.get('BetNo')) != bet_no:
-                continue
-        except (TypeError, ValueError):
-            continue
-        if str(bet.get('PeriodNo') or '') == period:
-            yield bet, float(bet.get('BetMoney') or 0)
+    for bet, number, money in _current_monitor_rows(period, gid):
+        if number == bet_no:
+            yield bet, money
 
 
 def api_monitor_bet_list(query, game_id=None, viewer_level=None):

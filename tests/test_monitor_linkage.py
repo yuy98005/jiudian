@@ -120,6 +120,27 @@ class MonitorLinkageTest(unittest.TestCase):
         self.assertEqual(stat[2001], 10)
         self.assertEqual(stat[2002], 0)
 
+    def test_monitor_detail_matches_current_rows_before_paging(self):
+        current = dict(GameId=2001, PeriodNo=self.fake_info['period_no'], BetNo=200103)
+        sim._save_json(sim.BETS_FILE, [
+            dict(current, BetId=1, BetMoney=90, IsCancel=True),
+            dict(current, BetId=2, BetMoney=13),
+            dict(current, BetId=3, BetMoney=30, GameId=2002),
+            dict(current, BetId=4, BetMoney=40, PeriodNo=self.fake_info['prev_no']),
+            dict(current, BetId=5, BetMoney=0),
+            dict(current, BetId=6, BetMoney=37),
+        ])
+        main = sim.api_monitor_init({}, 2001)['Data']['MainData']
+        total = next(row['TotalMoney'] for row in main['OddsData'] if row['BetNo'] == 200103)
+        self.assertEqual(total, 50)
+        for page, expected_id in [(1, 2), (2, 6)]:
+            query = {'betNo': ['200103'], 'action': ['monitor.detail'],
+                     'pageSize': ['1'], 'pageIndex': [str(page)]}
+            detail = sim.api_monitor_bet_list(query, 2001)['Data']
+            self.assertEqual(detail['TotalBetMoney'], total)
+            self.assertEqual((detail['RecordCount'], detail['PageCount']), (2, 2))
+            self.assertEqual([row['BetId'] for row in detail['BetList']], [expected_id])
+
     def test_cancelled_and_previous_period_bets_are_excluded(self):
         sim._save_json(sim.BETS_FILE, [
             {'PeriodNo': self.fake_info['period_no'], 'BetNo': 201201, 'BetMoney': 100, 'IsCancel': True},
