@@ -22,7 +22,7 @@ from playwright.sync_api import expect, sync_playwright
 
 
 ROOT = Path(__file__).resolve().parents[1]
-BASE = '5d38d9b6562b5c42da91b3e45f4113a5ba51bba6'
+BASE = '090384e694788e43d540ccbfda1d835a4ed6cb8f'
 CLOCK = datetime(2026, 12, 13, 12, 2, tzinfo=timezone.utc)
 VIEWPORT = {'width': 1650, 'height': 980}
 GAME = 2001
@@ -112,6 +112,25 @@ def capture(origin, out, report):
                 selector.screenshot(path=out / f'handicap-{board}.png')
             report['same_native_amount_on_both_selections'] = (
                 report['steps'][1]['row_total'] == report['steps'][2]['row_total'])
+            with page.expect_response(lambda reply: read_matches(reply, {'/Monitor/GetBetList'})) as pending:
+                row.locator('a.fn-view-detail').click()
+            reply = pending.value
+            assert parse_qs(urlsplit(reply.url).query)['action'] == ['monitor.detail']
+            payload = reply.json()
+            assert reply.ok and payload['Status'] == 1
+            detail = payload['Data']
+            report['detail'] = {'count': detail['RecordCount'], 'total': detail['TotalBetMoney'],
+                                'level': detail['CurrentMemberLevel']}
+            assert report['detail'] == {'count': 2, 'total': 50, 'level': 1}
+            assert detail['TotalBetMoney'] == report['steps'][-1]['row_total']
+            assert sorted(item['BetId'] for item in detail['BetList']) == [1, 2]
+            dialog = frame.locator('.layui-layer').filter(has=frame.locator('#betdetail'))
+            expect(dialog.locator('#bd_betdetail table')).to_be_visible()
+            dialog.locator('.layui-layer-close').click()
+            expect(dialog).not_to_be_visible()
+            expect(selector).to_have_value('1')
+            expect(row.locator('.TotalMoney')).to_have_text('50')
+            report['detail_returned'] = True
         finally:
             context.close()
 
@@ -140,9 +159,14 @@ def run_snapshot(out, report):
         assert not period['is_closed'] and period['close_cd'] > 60
         report.update(period=period['period_no'], close_countdown=period['close_cd'],
                       synthetic_stakes={'A': 13, 'B': 37})
-        seed = json.dumps([{'GameId': GAME, 'PeriodNo': period['period_no'], 'BetNo': BET_NO,
-                            'HandicapId': board, 'HandicapName': name, 'BetMoney': amount}
-                           for board, (name, amount) in enumerate(report['synthetic_stakes'].items(), 1)])
+        rows = [{'GameId': GAME, 'PeriodNo': period['period_no'], 'BetNo': BET_NO,
+                 'BetId': board, 'HandicapId': board, 'HandicapName': name, 'BetMoney': amount,
+                 'BetTime': '2026-12-13 12:01:50', 'Account': 'synthetic', 'Odds': 2}
+                for board, (name, amount) in enumerate(report['synthetic_stakes'].items(), 1)]
+        rows.extend([dict(rows[0], BetId=3, BetMoney=90, IsCancel=True),
+                     dict(rows[0], BetId=4, GameId=2002),
+                     dict(rows[0], BetId=5, PeriodNo=period['prev_no'])])
+        seed = json.dumps(rows)
         bets.write_text(seed)
 
         class ReadOnly(server.Handler):
