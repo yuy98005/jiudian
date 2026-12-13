@@ -1,9 +1,11 @@
 package config
 
 import (
+	"encoding/json"
 	"errors"
 	"fmt"
 	"os"
+	"path/filepath"
 	"strconv"
 	"strings"
 )
@@ -22,6 +24,7 @@ type Config struct {
 	AuthAllowEmptyPassword  bool
 	AdminToken              string
 	SessionBridgeSecret     string
+	BridgeStateFile         string
 
 	databaseURLConfigured     bool
 	dbPasswordConfigured      bool
@@ -72,6 +75,7 @@ func Load() *Config {
 		AuthAllowEmptyPassword:    allowLegacyEmptyPassword,
 		AdminToken:                getenv("DAXIN_ADMIN_TOKEN", ""),
 		SessionBridgeSecret:       getenv("DAXIN_SESSION_BRIDGE_SECRET", ""),
+		BridgeStateFile:           getenv("DAXIN_BRIDGE_STATE_FILE", ""),
 		databaseURLConfigured:     os.Getenv("DAXIN_DATABASE_URL") != "",
 		dbPasswordConfigured:      dbPass != "",
 		jwtSecretConfigured:       os.Getenv("DAXIN_JWT_SECRET") != "",
@@ -90,6 +94,28 @@ func secretProblem(name, value string, configured bool, forbidden ...string) str
 	}
 	if len(value) < 32 {
 		return name + " too short"
+	}
+	return ""
+}
+
+func bridgeStateProblem(path string) string {
+	const key = "DAXIN_BRIDGE_STATE_FILE"
+	if path == "" {
+		return key + " missing"
+	}
+	if !filepath.IsAbs(path) {
+		return key + " must be an absolute path"
+	}
+	if info, err := os.Stat(path); err != nil || !info.Mode().IsRegular() {
+		return key + " must be a readable regular file"
+	}
+	data, err := os.ReadFile(path)
+	if err != nil {
+		return key + " must be a readable regular file"
+	}
+	var state map[string]json.RawMessage
+	if json.Unmarshal(data, &state) != nil || state == nil {
+		return key + " must contain a JSON object"
 	}
 	return ""
 }
@@ -127,6 +153,9 @@ func (c *Config) Validate() error {
 	}
 	if !c.databaseURLConfigured && !c.dbPasswordConfigured {
 		problems = append(problems, "DAXIN_DATABASE_URL or DAXIN_DB_PASSWORD missing")
+	}
+	if problem := bridgeStateProblem(c.BridgeStateFile); problem != "" {
+		problems = append(problems, problem)
 	}
 	for _, problem := range []string{
 		secretProblem("DAXIN_JWT_SECRET", c.JWTSecret, c.jwtSecretConfigured, "dev-secret-change-in-prod"),

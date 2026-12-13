@@ -1,6 +1,8 @@
 package config
 
 import (
+	"os"
+	"path/filepath"
 	"strings"
 	"testing"
 )
@@ -10,6 +12,7 @@ var configKeys = []string{
 	"DAXIN_JWT_SECRET", "DAXIN_ENV", "DAXIN_DRAW_SOURCE", "DAXIN_DRAW_OFFICIAL_BASE_URL",
 	"DAXIN_DRAW_OFFICIAL_FALLBACK_SEC", "DAXIN_DRAW_OFFICIAL_PROXY",
 	"DAXIN_AUTH_ALLOW_EMPTY_PASSWORD", "DAXIN_ADMIN_TOKEN", "DAXIN_SESSION_BRIDGE_SECRET",
+	"DAXIN_BRIDGE_STATE_FILE",
 }
 
 func cleanConfigEnv(t *testing.T) {
@@ -19,7 +22,12 @@ func cleanConfigEnv(t *testing.T) {
 	}
 }
 
-func validProdEnv() map[string]string {
+func validProdEnv(t *testing.T) map[string]string {
+	t.Helper()
+	path := filepath.Join(t.TempDir(), "state.json")
+	if err := os.WriteFile(path, []byte(`{"member_sessions":{}}`), 0600); err != nil {
+		t.Fatal(err)
+	}
 	return map[string]string{
 		"DAXIN_ENV":                       "prod",
 		"DAXIN_DRAW_SOURCE":               "official",
@@ -28,6 +36,7 @@ func validProdEnv() map[string]string {
 		"DAXIN_JWT_SECRET":                strings.Repeat("j", 48),
 		"DAXIN_ADMIN_TOKEN":               strings.Repeat("a", 48),
 		"DAXIN_SESSION_BRIDGE_SECRET":     strings.Repeat("b", 64),
+		"DAXIN_BRIDGE_STATE_FILE":         path,
 	}
 }
 
@@ -41,7 +50,7 @@ func loadWithEnv(t *testing.T, overrides map[string]string) *Config {
 }
 
 func TestValidateProdValidConfig(t *testing.T) {
-	cfg := loadWithEnv(t, validProdEnv())
+	cfg := loadWithEnv(t, validProdEnv(t))
 	if err := cfg.Validate(); err != nil {
 		t.Fatalf("valid prod config rejected: %v", err)
 	}
@@ -66,10 +75,14 @@ func TestValidateProdRejectsUnsafeOrMissingConfig(t *testing.T) {
 		{name: "missing jwt", drop: "DAXIN_JWT_SECRET", wantErr: "DAXIN_JWT_SECRET missing"},
 		{name: "missing admin token", drop: "DAXIN_ADMIN_TOKEN", wantErr: "DAXIN_ADMIN_TOKEN missing"},
 		{name: "missing bridge secret", drop: "DAXIN_SESSION_BRIDGE_SECRET", wantErr: "DAXIN_SESSION_BRIDGE_SECRET missing"},
+		{name: "missing bridge state", drop: "DAXIN_BRIDGE_STATE_FILE", wantErr: "DAXIN_BRIDGE_STATE_FILE missing"},
+		{name: "relative bridge state", mutate: map[string]string{"DAXIN_BRIDGE_STATE_FILE": "state.json"}, wantErr: "absolute path"},
+		{name: "directory bridge state", mutate: map[string]string{"DAXIN_BRIDGE_STATE_FILE": t.TempDir()}, wantErr: "readable regular file"},
+		{name: "nonexistent bridge state", mutate: map[string]string{"DAXIN_BRIDGE_STATE_FILE": filepath.Join(t.TempDir(), "missing.json")}, wantErr: "readable regular file"},
 	}
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
-			env := validProdEnv()
+			env := validProdEnv(t)
 			for key, value := range tc.mutate {
 				env[key] = value
 			}
@@ -82,6 +95,16 @@ func TestValidateProdRejectsUnsafeOrMissingConfig(t *testing.T) {
 				t.Fatalf("Validate err=%v want substring %q", err, tc.wantErr)
 			}
 		})
+	}
+}
+
+func TestValidateProdRejectsInvalidBridgeStateContent(t *testing.T) {
+	env := validProdEnv(t)
+	if err := os.WriteFile(env["DAXIN_BRIDGE_STATE_FILE"], []byte(`[]`), 0600); err != nil {
+		t.Fatal(err)
+	}
+	if err := loadWithEnv(t, env).Validate(); err == nil || !strings.Contains(err.Error(), "must contain a JSON object") {
+		t.Fatalf("invalid bridge state err=%v", err)
 	}
 }
 
