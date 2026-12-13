@@ -1,0 +1,21 @@
+[Unit]
+Description=Daxin shared sim %i (pinned release directory)
+After=network.target daxin-go.service
+StartLimitIntervalSec=300
+StartLimitBurst=10
+
+[Service]
+Type=simple
+Environment=HOME=/root
+Environment=PYTHONDONTWRITEBYTECODE=1
+# Optional per-end non-secret overrides, e.g. member read-source canary allowlists.
+EnvironmentFile=-/opt/ops/daxin-release/%i.env
+ExecStart=/opt/ops/daxin-release/bin/run-sim.sh %i
+Restart=on-failure
+RestartSec=3s
+UMask=0077
+NoNewPrivileges=yes
+ProtectSystem=full
+
+[Install]
+WantedBy=multi-user.target
