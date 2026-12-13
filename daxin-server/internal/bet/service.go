@@ -38,6 +38,12 @@ func NewService(db *gorm.DB, odds *OddsCatalog, drawService drawProvider) *Servi
 	return &Service{db: db, odds: odds, draw: drawService, now: time.Now}
 }
 
+func (s *Service) SetClock(now func() time.Time) {
+	if now != nil {
+		s.now = now
+	}
+}
+
 type PlaceRequest struct {
 	GameID   int         `json:"gameId"`
 	PeriodNo string      `json:"periodNo"`
@@ -132,7 +138,7 @@ type PlaceOutcome struct {
 }
 
 func businessOpen(now time.Time) bool {
-	hour := now.Local().Hour()
+	hour := now.In(platformLocation).Hour()
 	return hour >= 9 || hour < 4
 }
 
@@ -315,17 +321,20 @@ func (s *Service) Place(ctx context.Context, memberID int64, req PlaceRequest) (
 				settingMarketID = deal.Group.SettingMarketID
 			}
 			waterRate := decimal.RequireFromString(defaultWaterRate)
-			var shareRows []BetShare
-			if deal.Group != nil && deal.Matrix != nil {
-				chain, companyLeft, chainErr := loadShareChain(tx, account, req.GameID, settingMarketID, handicapID, deal.Odds, s.now())
-				if chainErr != nil {
-					return chainErr
-				}
-				waterRate = chain[0].WaterRate
-				shareRows, chainErr = ComputeShares(chain, companyLeft, companyTotalHoldDefault)
-				if chainErr != nil {
-					return chainErr
-				}
+			if deal.Group == nil {
+				return fmt.Errorf("bet_item_setting_map 缺投注项 game=%d bet=%d", req.GameID, item.BetNo)
+			}
+			if deal.Matrix == nil {
+				return fmt.Errorf("odds_matrix 缺格 game=%d group=%d handicap=%d", req.GameID, settingMarketID, handicapID)
+			}
+			chain, companyLeft, chainErr := loadShareChain(tx, account, req.GameID, settingMarketID, handicapID, deal.Odds, s.now())
+			if chainErr != nil {
+				return chainErr
+			}
+			waterRate = chain[0].WaterRate
+			shareRows, chainErr := ComputeShares(chain, companyLeft, companyTotalHoldDefault)
+			if chainErr != nil {
+				return chainErr
 			}
 			row := &Bet{
 				MemberID:         memberID,
@@ -346,6 +355,8 @@ func (s *Service) Place(ctx context.Context, memberID int64, req PlaceRequest) (
 				SettleStatus:     0,
 				SettingMarketID:  settingMarketID,
 				ItemKey:          strconv.Itoa(item.BetNo),
+				CreatedAt:        s.now(),
+				UpdatedAt:        s.now(),
 			}
 			validRows = append(validRows, row)
 			validShares = append(validShares, shareRows)

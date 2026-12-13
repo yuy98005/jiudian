@@ -18,7 +18,7 @@ import tempfile
 import time
 import traceback
 from contextlib import ExitStack
-from datetime import date, timedelta
+from datetime import date
 from http.client import HTTPConnection
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -58,6 +58,15 @@ def local_ports():
         for listener in listeners:
             listener.bind(('127.0.0.1', 0))
         return [listener.getsockname()[1] for listener in listeners]
+
+
+def recent_period_day(today):
+    if today.day > 9:
+        return date(today.year, today.month, 9)
+    year, month = today.year, today.month - 1
+    if month == 0:
+        year, month = year - 1, 12
+    return date(year, month, 9)
 
 
 def report_proxy(stack, go_port, sim_port):
@@ -201,11 +210,15 @@ def boot(work, password, result, stack):
 INSERT INTO accounts (member_id, account, member_level, parent_id)
 VALUES ({root_id}, 'qa_report', 2, 0), ({agent_id}, 'dxqa02', 3, {root_id}),
        ({member_id}, 'hyqa02', 11, {agent_id});
--- One synthetic settled row in game 2001 only; game 2300 stays empty.
+-- Three synthetic settled rows in distinct periods of one day; game 2300 stays empty.
 INSERT INTO bets (id, member_id, game_id, period_no, bet_no, market_type_id,
                   odds, bet_money, total_money, settle_status, created_at)
-VALUES ({910000 + GAME}, {member_id}, {GAME}, '{day.replace('-', '')}001',
-        {BET_NO}, {BET_NO // 100}, 2, 0, 0, 1, '{day} 10:00:00+08');
+VALUES ({910000 + GAME}, {member_id}, {GAME}, '{day.replace('-', '')}0685',
+        {BET_NO}, {BET_NO // 100}, 2, 2, 2, 1, '{day} 10:00:00+08'),
+       ({910001 + GAME}, {member_id}, {GAME}, '{day.replace('-', '')}0686',
+        {BET_NO}, {BET_NO // 100}, 2, 2, 2, 1, '{day} 10:01:00+08'),
+       ({910002 + GAME}, {member_id}, {GAME}, '{day.replace('-', '')}0687',
+        {BET_NO}, {BET_NO // 100}, 2, 2, 2, 1, '{day} 10:02:00+08');
 """.encode('ascii'))
     binary = work / 'daxin-go'
     subprocess.run(['/usr/local/go/bin/go', 'build', '-o', str(binary), './cmd/server'],
@@ -267,7 +280,10 @@ def verify(page, base, agent_id, member_id, start, day, out, result, password):
     report.locator('input[name=endDate]').fill(day)
     report.locator('input[name=endDate]').press('Tab')
 
-    def click(name, path, control, *, date_start=start, parent=None, child_type=None):
+    display_day = '-'.join(str(int(part)) for part in day.split('-'))
+    min_period = int(day.replace('-', '') + '0685')
+
+    def click(name, path, control, *, date_start=start, date_end=day, parent=None, child_type=None):
         path = '/Report/' + path
         row = {'step': name, 'endpoint': path}
         result['steps'].append(row)
@@ -287,7 +303,7 @@ def verify(page, base, agent_id, member_id, start, day, out, result, password):
                    parent=query.get('parentid'), child_type=query.get('childtype'),
                    game_tab=query.get('gameId'), record_count=data.get('RecordCount'))
         assert row['http'] == 200 and row['status'] == 1
-        assert filters == FILTERS and row['dates'] == [date_start, day]
+        assert filters == FILTERS and row['dates'] == [date_start, date_end]
         if parent is not None:
             assert row['parent'] == parent and row['child_type'] == child_type
         return data, row
@@ -299,18 +315,27 @@ def verify(page, base, agent_id, member_id, start, day, out, result, password):
     click('open-summary', 'GetReportSummary', report.locator('input[type=submit]'))
     click('open-agent', 'GetReportSummary', row_link(agent_id, 1).first, parent=str(agent_id), child_type='1')
     click('open-members', 'GetReportSummary', row_link(agent_id, 2).first, parent=str(agent_id), child_type='2')
-    _, before = click('open-member-daily', 'GetReportMemberSummary', row_link(member_id, 6).first,
-                      parent=str(member_id), child_type='6')
-    day_link = report.locator('tbody a.fn-view-report').get_by_text(day, exact=True)
-    click('open-day-detail', 'GetReportBetDetail', day_link, date_start=day,
-          parent=str(member_id), child_type='5')
+    daily, before = click('open-member-daily', 'GetReportMemberSummary', row_link(member_id, 6).first,
+                          parent=str(member_id), child_type='6')
+    day_rows = [row for row in daily['DataList'] if row.get('ChildType') == 5]
+    assert len(day_rows) == 1 and daily['RecordCount'] == 1
+    assert (day_rows[0]['ReportDay'], day_rows[0]['PeriodNo'], day_rows[0]['BetCount'], day_rows[0]['BetMoney']) == (
+        display_day, min_period, 3, 6)
+    day_link = report.locator('tbody a.fn-view-report').get_by_text(display_day, exact=True)
+    detail_data, _ = click('open-day-detail', 'GetReportBetDetail', day_link,
+                           date_start=display_day, date_end=display_day,
+                           parent=str(member_id), child_type='5')
     detail = page.locator('#report_detail')
     expect(detail.locator('#tbody')).to_contain_text(str(910000 + GAME))
+    detail_ids = [row['BetId'] for row in detail_data['DataList'] if row.get('BetId')]
+    assert len(detail_ids) == detail_data['RecordCount'] == 3
+    assert detail_ids == [910002 + GAME, 910001 + GAME, 910000 + GAME]
     page.screenshot(path=str(out / 'detail-nonempty.png'))
 
     data, empty = click('select-empty-game', 'GetReportBetDetail',
                         detail.locator(f'#game_list .item[id="{EMPTY_GAME}"]'),
-                        date_start=day, parent=str(member_id), child_type='5')
+                        date_start=display_day, date_end=display_day,
+                        parent=str(member_id), child_type='5')
     expect(detail.locator('#tbody').get_by_text('暂无数据', exact=True)).to_be_visible()
     expect(detail.locator('#game_list .item.active')).to_have_attribute('id', str(EMPTY_GAME))
     page.screenshot(path=str(out / 'detail-empty.png'))
@@ -324,7 +349,7 @@ def verify(page, base, agent_id, member_id, start, day, out, result, password):
 
     _, back = click('return-to-member-daily', 'GetReportMemberSummary', detail.locator('.fn-path-back'),
                     parent=str(member_id), child_type='6')
-    expect(report.locator('tbody a.fn-view-report').get_by_text(day, exact=True)).to_be_visible()
+    expect(report.locator('tbody a.fn-view-report').get_by_text(display_day, exact=True)).to_be_visible()
     expect(report.locator('.mb10').first).to_contain_text(start)
     expect(report.locator('.mb10').first).to_contain_text(day)
     page.screenshot(path=str(out / 'back-to-member-daily.png'))
@@ -335,7 +360,13 @@ def verify(page, base, agent_id, member_id, start, day, out, result, password):
     back['view_filters'] = {key: params.get(key) for key in FILTERS}
     back['view_dates'] = [params.get('startDate'), params.get('endDate')]
     assert route == '#!report.member_summary' and params.get('parentid') == str(member_id)
-    assert back['view_filters'] == before['filters'] and back['view_dates'] == before['dates']
+
+    def normalize_day(value):
+        return '-'.join(str(int(part)) for part in str(value or '').split('-'))
+
+    assert back['view_filters'] == before['filters']
+    assert [normalize_day(value) for value in back['view_dates']] == [
+        normalize_day(value) for value in before['dates']]
     assert not back['game_tab'] and not params.get('gameId')
     assert back['record_count'] == before['record_count'] == 1
     assert not result['blocked_write_requests']
@@ -351,8 +382,8 @@ def main():
     password = secrets.token_hex(8)
     OUT.mkdir(parents=True, exist_ok=True)
     out = Path(tempfile.mkdtemp(prefix='run-', dir=OUT))
-    day = date.today() - timedelta(days=1)
-    start = (day - timedelta(days=1)).isoformat()
+    day = recent_period_day(date.today())
+    start = day.isoformat()
     result = {'source': 'Go empty detail + private PostgreSQL through loopback proxy',
               'login_fixture': 'ephemeral RSA pair in temporary sim + shell, not a bundled-key test',
               'revision': subprocess.check_output(['git', 'rev-parse', 'HEAD'], cwd=ROOT, text=True).strip(),

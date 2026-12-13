@@ -200,9 +200,7 @@ func (s *Service) pageData(ctx context.Context, viewer Account, admin bool, game
 	if gameID == 0 {
 		gameID = 2001
 	}
-	now := time.Now()
-	from := time.Date(now.Year(), now.Month(), now.Day(), 0, 0, 0, 0, now.Location())
-	to := from.AddDate(0, 0, 1)
+	from, to := monitorDayRange(time.Now())
 
 	cur, err := draw.NewLocal().CurrentPeriod(ctx, gameID)
 	if err != nil {

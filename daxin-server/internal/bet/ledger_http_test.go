@@ -8,7 +8,56 @@ import (
 	"time"
 
 	"github.com/gin-gonic/gin"
+	"github.com/shopspring/decimal"
 )
+
+func TestBusinessOpenUsesShanghaiHours(t *testing.T) {
+	for _, tc := range []struct {
+		at   time.Time
+		want bool
+	}{
+		{time.Date(2026, 1, 5, 19, 59, 0, 0, time.UTC), true}, // 上海次日 03:59
+		{time.Date(2026, 1, 5, 20, 0, 0, 0, time.UTC), false}, // 上海次日 04:00
+		{time.Date(2026, 1, 6, 0, 59, 0, 0, time.UTC), false}, // 上海 08:59
+		{time.Date(2026, 1, 6, 1, 0, 0, 0, time.UTC), true},   // 上海 09:00
+		{time.Date(2026, 1, 6, 15, 59, 0, 0, time.UTC), true}, // 上海 23:59
+		{time.Date(2026, 1, 6, 16, 0, 0, 0, time.UTC), true},  // 上海次日 00:00
+	} {
+		if got := businessOpen(tc.at); got != tc.want {
+			t.Errorf("businessOpen(%s)=%v want %v", tc.at, got, tc.want)
+		}
+	}
+}
+
+func TestBusinessDateUsesShanghaiBoundary(t *testing.T) {
+	for _, tc := range []struct {
+		at   time.Time
+		want string
+	}{
+		{time.Date(2026, 1, 1, 19, 59, 0, 0, time.UTC), "2026-01-01"}, // 上海 1 月 2 日 03:59
+		{time.Date(2026, 1, 1, 20, 0, 0, 0, time.UTC), "2026-01-02"},  // 上海 1 月 2 日 04:00
+		{time.Date(2026, 1, 1, 21, 0, 0, 0, time.UTC), "2026-01-02"},
+		{time.Date(2026, 1, 2, 3, 59, 0, 0, time.FixedZone("CST", 8*3600)), "2026-01-01"},
+		{time.Date(2026, 1, 2, 4, 0, 0, 0, time.FixedZone("CST", 8*3600)), "2026-01-02"},
+	} {
+		if got := businessDate(tc.at); got != tc.want {
+			t.Errorf("businessDate(%s)=%s want %s", tc.at, got, tc.want)
+		}
+	}
+}
+
+func TestLedgerTimeNameIncludesChineseWeekday(t *testing.T) {
+	if got := ledgerTimeName("2026-12-09"); got != "2026-12-09 星期三" {
+		t.Fatalf("ledgerTimeName=%q", got)
+	}
+}
+
+func TestLedgerRowBetTimeUsesShanghai(t *testing.T) {
+	row := ledgerRow(Bet{CreatedAt: time.Date(2026, 1, 1, 16, 30, 0, 0, time.UTC)})
+	if row.BetTime != "2026-01-02 00:30:00" {
+		t.Fatalf("BetTime=%s want Shanghai wall time", row.BetTime)
+	}
+}
 
 func TestMemberLedgerAggregatesByBusinessDay(t *testing.T) {
 	db := betIntegrationDB(t)
@@ -23,11 +72,20 @@ func TestMemberLedgerAggregatesByBusinessDay(t *testing.T) {
 	yesterday := today.AddDate(0, 0, -1)
 	insert := func(created time.Time, total, water, profit string, settled int) {
 		t.Helper()
+		netProfit := decimal.RequireFromString(profit).Add(decimal.RequireFromString(water))
+		resultMoney := decimal.Zero
+		if settled == 1 {
+			if decimal.RequireFromString(profit).IsPositive() {
+				resultMoney = decimal.RequireFromString(total).Add(decimal.RequireFromString(profit))
+			} else if decimal.RequireFromString(profit).IsZero() {
+				resultMoney = decimal.RequireFromString(total)
+			}
+		}
 		if err := tx.Exec(`INSERT INTO bets (member_id, game_id, period_no, bet_no, market_type_id,
 			odds, bet_money, unit_count, total_money, water_rate, settle_status, result_status,
 			result_money, profit_money, water_money, net_profit_money, created_at, updated_at)
-			VALUES (?,2202,'qa-ledger',431000,4310,5.8,2,3,?,0.865,?,'赢',0,?,?,?,?,?)`,
-			member, total, settled, profit, water, profit, created, created).Error; err != nil {
+			VALUES (?,2202,'qa-ledger',431000,4310,5.8,2,3,?,0.865,?,'赢',?,?,?,?,?,?)`,
+			member, total, settled, resultMoney, profit, water, netProfit, created, created).Error; err != nil {
 			t.Fatal(err)
 		}
 	}
@@ -73,12 +131,12 @@ func TestMemberLedgerAggregatesByBusinessDay(t *testing.T) {
 	}
 	day := body.Data.Days[1]
 	if day.Date != businessDate(today) || day.BetCount != 2 || day.BetMoney.String() != "8" ||
-		day.WaterMoney.String() != "0.05" || day.ProfitMoney.String() != "5.6" {
+		day.WaterMoney.String() != "0.05" || day.ProfitMoney.String() != "5.65" {
 		t.Fatalf("today aggregate=%+v", day)
 	}
 	prev := body.Data.Days[0]
 	if prev.Date != businessDate(yesterday) || prev.BetCount != 1 || prev.BetMoney.String() != "4" ||
-		prev.ProfitMoney.String() != "-4" {
+		prev.ProfitMoney.String() != "-3.97" {
 		t.Fatalf("yesterday aggregate=%+v", prev)
 	}
 	t.Logf("ledger days=%+v balance=%s", body.Data.Days, body.Data.Balance)
@@ -105,13 +163,14 @@ func TestMemberLedgerAggregatesByBusinessDay(t *testing.T) {
 	}
 	settled := summary[0].(map[string]any)
 	if settled["SettleStatus"].(float64) != 1 || settled["BetMoney"].(float64) != 6 ||
-		settled["ProfitMoney"].(float64) != 5.6 || settled["WaterMoney"].(float64) != 0.05 {
+		settled["ResultMoney"].(float64) != 5.6 || settled["ProfitMoney"].(float64) != 5.65 ||
+		settled["WaterMoney"].(float64) != 0.05 {
 		t.Fatalf("settled group=%+v", settled)
 	}
 	period := callPath("/api/internal/member/ledger/period?account=" + account.Account +
 		"&date=" + todayText + "&settle_status=1")["Data"].(map[string]any)
 	if period["RecordCount"].(float64) != 1 || period["TotalBetMoney"].(float64) != 6 ||
-		period["TotalMemberProfitMoney"].(float64) != 5.6 {
+		period["TotalMemberProfitMoney"].(float64) != 5.65 {
 		t.Fatalf("period summary=%+v", period)
 	}
 	detail := callPath("/api/internal/member/ledger/detail?account=" + account.Account +
@@ -121,7 +180,9 @@ func TestMemberLedgerAggregatesByBusinessDay(t *testing.T) {
 		t.Fatalf("detail record=%v list=%d want 1 record and row+subtotal+total", detail["RecordCount"], len(list))
 	}
 	row := list[0].(map[string]any)
-	if row["BetMoney"].(float64) != 6 || row["MemberProfitMoney"].(float64) != 5.6 || row["GameId"].(float64) != 2202 {
+	if row["BetMoney"].(float64) != 6 || row["MemberProfitMoney"].(float64) != 5.65 ||
+		row["MemberResultMoney"].(float64) != 5.6 || row["MemberWaterMoney"].(float64) != 0.05 ||
+		row["GameId"].(float64) != 2202 || row["MemberWaterRate"].(float64) != 0.00865 {
 		t.Fatalf("detail row=%+v", row)
 	}
 	t.Logf("drill summary=%v period=%v detail=%v", summary, period["RecordCount"], list[0])

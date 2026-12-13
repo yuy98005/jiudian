@@ -5,6 +5,7 @@ import argparse
 from collections import Counter
 from hashlib import sha256
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
+import importlib.util
 import json
 import os
 from pathlib import Path
@@ -12,11 +13,9 @@ import posixpath
 import re
 import socket
 import subprocess
-import sys
 import tempfile
 import threading
 import time
-import types
 from urllib.parse import parse_qs, unquote, urlsplit
 
 from playwright.sync_api import expect, sync_playwright
@@ -182,16 +181,10 @@ def local_handler(tmp, rejected):
     os.environ.update(DAXIN_STATE_FILE=str(tmp / 'state.json'),
                       DAXIN_BETS_FILE=str(tmp / 'bets.json'),
                       DAXIN_STATE_ISOLATION_DIR=str(tmp))
-    sys.path.insert(0, str(ROOT / 'shared'))
     source = ROOT / 'daxin-frontend/server.py'
-    code = source.read_text(encoding='utf-8')
-    legacy_import = "_sys.path.insert(0, '/opt/workspaces/other-project/shared')"
-    if code.count(legacy_import) != 1:
-        raise RuntimeError('Admin server import layout changed; review the isolation loader')
-    # Load the handler definitions with worktree imports; do not start the legacy entry point.
-    module = types.ModuleType('riz1288_local_admin')
-    module.__file__ = str(source)
-    exec(compile(code.replace(legacy_import, '', 1), str(source), 'exec'), module.__dict__)
+    spec = importlib.util.spec_from_file_location('riz1288_local_admin', source)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
     sim = module.sim
     if sim is None or Path(sim.__file__).resolve() != ROOT / 'shared/sim.py' or not sim.STATE_ISOLATED:
         raise RuntimeError('Expected the worktree simulator with private fixture files')
@@ -234,7 +227,9 @@ def verify(page, origin, out, result):
     def stat(name, expected, action, params):
         data = capture(name, STAT, action, params)
         rows = {row['BetNo']: [row[key] for key in FIELDS] for row in data['Datas']}
-        result['steps'][name] = {'period': data['CurrentPeriodNo'], 'rows': rows, 'tab_totals': data['SumMoney']}
+        result['steps'][name] = {'period': data['CurrentPeriodNo'], 'rows': rows,
+                                 'tab_totals': data['SumMoney'], 'level': data['Level']}
+        assert data['Level'] == 1
         assert str(data['CurrentPeriodNo']) == PERIOD
         assert rows == expected
         assert data['SumMoney'] == [100, 0, 200]
@@ -259,9 +254,14 @@ def verify(page, origin, out, result):
     data = capture('detail', DETAIL, lambda: frame.locator('tr[id="200201"] .fn-view').click(),
                    {'action': 'stat.detail', 'betNo': '200201'})
     ids = [row['BetId'] for row in data['BetList']]
-    result['steps']['detail'] = {'ids': ids, 'record_count': data['RecordCount']}
-    # The local list retains cancelled/sell controls; this asserts no real-site contract.
-    assert ids == [951001, 951002, 951003, 960003, 960004] and data['RecordCount'] == 5
+    result['steps']['detail'] = {'ids': ids, 'record_count': data['RecordCount'],
+                                 'level': data['CurrentMemberLevel']}
+    assert data['CurrentMemberLevel'] == 1
+    count, stake = result['steps']['combined']['rows'][200201][:2]
+    result['steps']['detail']['total'] = data['TotalBetMoney']
+    assert ids == [951001, 951002, 951003]
+    assert data['RecordCount'] == len(ids) == count
+    assert data['TotalBetMoney'] == sum(row['BetMoney'] for row in data['BetList']) == stake
     close = frame.locator('.layui-layer:visible .layui-layer-close')
     expect(close).to_be_visible()
     page.screenshot(path=out / 'stat-detail.png')

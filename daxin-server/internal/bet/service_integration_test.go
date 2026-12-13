@@ -8,6 +8,8 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"os"
+	"sort"
+	"strings"
 	"testing"
 	"time"
 
@@ -59,6 +61,38 @@ func createBetTestAccount(t *testing.T, tx *gorm.DB, balance string) int64 {
 		t.Fatalf("create account: %v", err)
 	}
 	return memberID
+}
+
+func createBetChainAccount(t *testing.T, tx *gorm.DB, level int, parentID int64, parentLevel int,
+	balance, totalHold string) int64 {
+	t.Helper()
+	accountName := fmt.Sprintf("m3chain_%d_%d", level, time.Now().UnixNano())
+	var memberID int64
+	err := tx.Raw(`INSERT INTO accounts (account, nickname, member_level, parent_id, parent_level, balance, total_hold_rate, handicap_id)
+		VALUES (?, ?, ?, ?, ?, ?, ?, 1) RETURNING member_id`,
+		accountName, accountName, level, parentID, parentLevel, balance, totalHold).Scan(&memberID).Error
+	if err != nil {
+		t.Fatalf("create chain account level %d: %v", level, err)
+	}
+	return memberID
+}
+
+func insertDirectCompanyShares(t *testing.T, tx *gorm.DB, rows ...Bet) {
+	t.Helper()
+	for _, row := range rows {
+		shares, err := ComputeShares([]ShareNode{{
+			MemberID: row.MemberID, Level: LevelMember, WaterRate: row.WaterRate, Odds: row.Odds,
+		}}, false, companyTotalHoldDefault)
+		if err != nil {
+			t.Fatalf("direct shares bet %d: %v", row.ID, err)
+		}
+		for i := range shares {
+			shares[i].BetID = row.ID
+			if err := tx.Create(&shares[i]).Error; err != nil {
+				t.Fatalf("insert direct share bet %d: %v", row.ID, err)
+			}
+		}
+	}
 }
 
 func newTestBetService(t *testing.T, tx *gorm.DB, provider drawProvider) *Service {
@@ -261,6 +295,376 @@ func TestSettlementPaysWinAndWaterIdempotently(t *testing.T) {
 	}
 	if !account.Balance.Equal(decimal.RequireFromString("1009.9135")) {
 		t.Fatalf("balance after idempotency=%s want 1009.9135", account.Balance)
+	}
+}
+
+func TestCatalogCoversSupportedBetShareConfig(t *testing.T) {
+	db := betIntegrationDB(t)
+	tx := db.Begin()
+	defer tx.Rollback()
+	catalog, err := LoadOddsCatalog()
+	if err != nil {
+		t.Fatal(err)
+	}
+	var gameIDs []int
+	if err := tx.Table("game_settings").Order("game_id").Pluck("game_id", &gameIDs).Error; err != nil {
+		t.Fatal(err)
+	}
+	if len(gameIDs) == 0 {
+		t.Fatal("game_settings is empty; catalog import did not run")
+	}
+	var missing []string
+	for _, gameID := range gameIDs {
+		gameType, ok := draw.GameType(gameID)
+		if !ok {
+			continue
+		}
+		for betNo := range catalog.byGameType[gameType] {
+			if !IsSupportedBet(gameID, betNo) {
+				continue
+			}
+			group, err := lookupSettingGroup(tx, gameID, betNo)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if group == nil {
+				missing = append(missing, fmt.Sprintf("game=%d bet=%d missing setting map", gameID, betNo))
+				continue
+			}
+			for handicapID := 1; handicapID <= 9; handicapID++ {
+				matrix, err := loadMatrixRow(tx, gameID, group.SettingMarketID, handicapID)
+				if err != nil {
+					t.Fatal(err)
+				}
+				if matrix == nil {
+					missing = append(missing, fmt.Sprintf("game=%d bet=%d group=%d missing matrix handicap=%d", gameID, betNo, group.SettingMarketID, handicapID))
+				}
+			}
+		}
+	}
+	if len(missing) > 0 {
+		sort.Strings(missing)
+		if len(missing) > 20 {
+			missing = append(missing[:20], fmt.Sprintf("... and %d more", len(missing)-20))
+		}
+		t.Fatalf("supported bets lack share config:\n%s", strings.Join(missing, "\n"))
+	}
+}
+
+func TestPlaceRejectsWhenShareConfigMissing(t *testing.T) {
+	db := betIntegrationDB(t)
+	tx := db.Begin()
+	defer tx.Rollback()
+	memberID := createBetTestAccount(t, tx, "100")
+	if err := tx.Exec(`DELETE FROM odds_matrix WHERE game_id = 2001 AND setting_market_id = 21002 AND handicap_id = 1`).Error; err != nil {
+		t.Fatal(err)
+	}
+	periodNo := "20200101001"
+	provider := &fakeDrawProvider{period: &draw.Period{GameID: 2001, PeriodNo: periodNo}}
+	svc := newTestBetService(t, tx, provider)
+	outcome, err := svc.Place(context.Background(), memberID, PlaceRequest{
+		GameID: 2001, PeriodNo: periodNo,
+		BetItems: []PlaceItem{
+			{BetNo: 201201, Odds: decimal.RequireFromString("1.9827"), BetMoney: decimal.RequireFromString("2")},
+		},
+	})
+	if err == nil && outcome != nil && outcome.Data != nil && len(outcome.Data.BetItems) == 1 && outcome.Data.BetItems[0].Status == 1 {
+		t.Fatalf("missing share config accepted bet: %+v", outcome.Data.BetItems[0])
+	}
+	var betCount, logCount int64
+	if err := tx.Model(&Bet{}).Where("member_id = ?", memberID).Count(&betCount).Error; err != nil {
+		t.Fatal(err)
+	}
+	if err := tx.Model(&balanceLog{}).Where("member_id = ?", memberID).Count(&logCount).Error; err != nil {
+		t.Fatal(err)
+	}
+	var account accountMoneyRow
+	if err := tx.Where("member_id = ?", memberID).First(&account).Error; err != nil {
+		t.Fatal(err)
+	}
+	if betCount != 0 || logCount != 0 || !account.Balance.Equal(decimal.RequireFromString("100")) {
+		t.Fatalf("missing config changed money state: bets=%d logs=%d balance=%s", betCount, logCount, account.Balance)
+	}
+}
+
+func TestSettlementRejectsBetWithoutShares(t *testing.T) {
+	db := betIntegrationDB(t)
+	tx := db.Begin()
+	defer tx.Rollback()
+	memberID := createBetTestAccount(t, tx, "100")
+	periodNo := "20200101001"
+	numbers := []int{6, 1, 2, 3, 4, 5, 7, 8, 9, 10}
+	drawTS, _ := draw.PeriodDrawUnix(2001, periodNo)
+	provider := &fakeDrawProvider{
+		period: &draw.Period{GameID: 2001, PeriodNo: periodNo},
+		result: &draw.Result{GameID: 2001, PeriodNo: periodNo, Numbers: numbers, DrawTime: time.Unix(drawTS, 0)},
+	}
+	svc := newTestBetService(t, tx, provider)
+	outcome, err := svc.Place(context.Background(), memberID, PlaceRequest{
+		GameID: 2001, PeriodNo: periodNo,
+		BetItems: []PlaceItem{{BetNo: 201201, Odds: decimal.RequireFromString("1.9827"), BetMoney: decimal.RequireFromString("2")}},
+	})
+	if err != nil || outcome == nil || outcome.Data == nil || len(outcome.Data.BetItems) != 1 || outcome.Data.BetItems[0].Status != 1 {
+		t.Fatalf("place outcome=%+v err=%v", outcome, err)
+	}
+	betID := outcome.Data.BetItems[0].BetID
+	if err := tx.Exec(`DELETE FROM bet_shares WHERE bet_id = ?`, betID).Error; err != nil {
+		t.Fatal(err)
+	}
+	settlement := NewSettlementService(tx, provider, nil)
+	settlement.now = svc.now
+	settled, err := settlement.SettleDue(context.Background())
+	if err == nil {
+		t.Fatalf("settlement without shares succeeded: settled=%d", settled)
+	}
+	var row Bet
+	if err := tx.Where("id = ?", betID).First(&row).Error; err != nil {
+		t.Fatal(err)
+	}
+	var payoutLogs, waterLogs int64
+	if err := tx.Model(&balanceLog{}).Where("member_id = ? AND change_type = 'payout'", memberID).Count(&payoutLogs).Error; err != nil {
+		t.Fatal(err)
+	}
+	if err := tx.Model(&balanceLog{}).Where("member_id = ? AND change_type = 'water'", memberID).Count(&waterLogs).Error; err != nil {
+		t.Fatal(err)
+	}
+	if row.SettleStatus != 0 || payoutLogs != 0 || waterLogs != 0 {
+		t.Fatalf("missing-share bet changed settlement state: row=%+v payoutLogs=%d waterLogs=%d", row, payoutLogs, waterLogs)
+	}
+}
+
+func TestSettlementReconcilesSharesResultsAndLedgerIntegration(t *testing.T) {
+	db := betIntegrationDB(t)
+	tx := db.Begin()
+	defer tx.Rollback()
+
+	lv1ID := createBetChainAccount(t, tx, 2, 0, 1, "200", "90")
+	agentID := createBetChainAccount(t, tx, 3, lv1ID, 2, "80", "50")
+	memberID := createBetChainAccount(t, tx, 11, agentID, 3, "100", "0")
+	effective := time.Date(2020, 1, 1, 0, 0, 0, 0, time.UTC)
+	for _, row := range [][3]any{
+		{memberID, 2001, "50"}, // 二级代理在会员线上占 50
+		{agentID, 2001, "20"},  // 一级代理在二级线上占 20，剩余占余归一级
+	} {
+		if err := tx.Exec(`INSERT INTO account_parent_hold (child_member_id,game_id,parent_hold_rate,effective_from)
+			VALUES (?,?,?,?)`, row[0], row[1], row[2], effective).Error; err != nil {
+			t.Fatal(err)
+		}
+	}
+	for _, row := range [][2]any{
+		{memberID, "3"},
+		{agentID, "3.865"},
+		{lv1ID, "3.865"},
+	} {
+		if err := tx.Exec(`INSERT INTO account_water (member_id,game_id,setting_market_id,handicap_id,water_rate)
+			VALUES (?,2001,21002,1,?)`, row[0], row[1]).Error; err != nil {
+			t.Fatal(err)
+		}
+	}
+
+	periodNo := "20200101001"
+	numbers := []int{6, 1, 2, 3, 4, 5, 7, 8, 9, 10} // 冠军 6：大胜、小输
+	drawTS, _ := draw.PeriodDrawUnix(2001, periodNo)
+	provider := &fakeDrawProvider{
+		period: &draw.Period{GameID: 2001, PeriodNo: periodNo},
+		result: &draw.Result{GameID: 2001, PeriodNo: periodNo, Numbers: numbers, DrawTime: time.Unix(drawTS, 0)},
+	}
+	svc := newTestBetService(t, tx, provider)
+	outcome, err := svc.Place(context.Background(), memberID, PlaceRequest{
+		GameID: 2001, PeriodNo: periodNo,
+		BetItems: []PlaceItem{
+			{BetNo: 201201, Odds: decimal.RequireFromString("1.9827"), BetMoney: decimal.RequireFromString("2")},
+			{BetNo: 201202, Odds: decimal.RequireFromString("1.9827"), BetMoney: decimal.RequireFromString("3")},
+		},
+	})
+	if err != nil || outcome == nil || outcome.Data == nil || len(outcome.Data.BetItems) != 2 {
+		t.Fatalf("place outcome=%+v err=%v", outcome, err)
+	}
+	for _, item := range outcome.Data.BetItems {
+		if item.Status != 1 {
+			t.Fatalf("bet rejected: %+v", item)
+		}
+	}
+
+	settlement := NewSettlementService(tx, provider, nil)
+	settlement.now = svc.now
+	settled, err := settlement.SettleDue(context.Background())
+	if err != nil || settled != 2 {
+		t.Fatalf("settle count=%d err=%v, want 2", settled, err)
+	}
+
+	var bets []Bet
+	if err := tx.Where("member_id = ?", memberID).Order("id").Find(&bets).Error; err != nil || len(bets) != 2 {
+		t.Fatalf("bets len=%d err=%v", len(bets), err)
+	}
+	expectedMoney := map[int][4]string{
+		201201: {"3.9654", "1.9654", "0.06", "2.0254"}, // 派彩、净赢、退水、净赢+退水
+		201202: {"0", "-3", "0.09", "-2.91"},           // 输注无派彩，但退水仍入账
+	}
+	wantAgentCommission := map[int]string{201201: "0.00865", 201202: "0.012975"}
+	wantAgentWater := map[int]string{201201: "-0.02135", 201202: "-0.032025"}
+	wantHolds := map[int]string{0: "5", 1: "5", 2: "40", 3: "50"}
+	wantUpper := map[int]string{0: "0", 1: "5", 2: "10", 3: "50"}
+	for _, row := range bets {
+		exp := expectedMoney[row.BetNo]
+		if !row.ResultMoney.Equal(decimal.RequireFromString(exp[0])) ||
+			!row.ProfitMoney.Equal(decimal.RequireFromString(exp[1])) ||
+			!row.WaterMoney.Equal(decimal.RequireFromString(exp[2])) ||
+			!row.NetProfitMoney.Equal(decimal.RequireFromString(exp[3])) {
+			t.Fatalf("bet %d money mismatch: %+v", row.BetNo, row)
+		}
+
+		var shares []BetShare
+		if err := tx.Where("bet_id = ?", row.ID).Order("level").Find(&shares).Error; err != nil {
+			t.Fatal(err)
+		}
+		if len(shares) != 4 {
+			t.Fatalf("bet %d shares len=%d want 4", row.ID, len(shares))
+		}
+		holdSum := decimal.Zero
+		for _, share := range shares {
+			holdSum = holdSum.Add(share.HoldRate)
+			if !share.HoldRate.Equal(decimal.RequireFromString(wantHolds[share.Level])) ||
+				!share.UpperHoldSum.Equal(decimal.RequireFromString(wantUpper[share.Level])) {
+				t.Fatalf("bet %d share mismatch: %+v", row.ID, share)
+			}
+			if share.Level == 2 && share.MemberID != lv1ID || share.Level == 3 && share.MemberID != agentID {
+				t.Fatalf("bet %d share owner mismatch: %+v", row.ID, share)
+			}
+		}
+		if !holdSum.Equal(decimal.NewFromInt(100)) {
+			t.Fatalf("bet %d hold sum=%s want 100", row.ID, holdSum)
+		}
+
+		var results []BetShareResult
+		if err := tx.Where("bet_id = ?", row.ID).Order("level").Find(&results).Error; err != nil {
+			t.Fatal(err)
+		}
+		if len(results) != len(shares) {
+			t.Fatalf("bet %d results len=%d want %d", row.ID, len(results), len(shares))
+		}
+		sumResult, sumWater := decimal.Zero, decimal.Zero
+		rowTolerance := decimal.RequireFromString("0.000001")
+		for _, result := range results {
+			sumResult = sumResult.Add(result.ResultMoney)
+			sumWater = sumWater.Add(result.WaterMoney)
+			profitDiff := result.Profit.Sub(result.ResultMoney.Add(result.WaterMoney)).Abs()
+			totalDiff := result.TotalProfit.Sub(result.Profit.Add(result.OddsDiff)).Abs()
+			if profitDiff.GreaterThan(rowTolerance) || totalDiff.GreaterThan(rowTolerance) {
+				t.Fatalf("bet %d result identity mismatch beyond numeric(18,6) rounding: %+v", row.ID, result)
+			}
+			if result.Level == 3 {
+				commissionDiff := result.CommissionDiff.Sub(decimal.RequireFromString(wantAgentCommission[row.BetNo])).Abs()
+				agentWaterDiff := result.WaterMoney.Sub(decimal.RequireFromString(wantAgentWater[row.BetNo])).Abs()
+				if commissionDiff.GreaterThan(rowTolerance) || agentWaterDiff.GreaterThan(rowTolerance) {
+					t.Fatalf("bet %d agent water/commission mismatch: %+v", row.ID, result)
+				}
+			}
+		}
+		sumTolerance := rowTolerance.Mul(decimal.NewFromInt(int64(len(results))))
+		if sumResult.Add(row.ProfitMoney).Abs().GreaterThan(sumTolerance) ||
+			sumWater.Add(row.WaterMoney).Abs().GreaterThan(sumTolerance) {
+			t.Fatalf("bet %d share sums result=%s/%s water=%s/%s", row.ID,
+				sumResult, row.ProfitMoney.Neg(), sumWater, row.WaterMoney.Neg())
+		}
+	}
+
+	var logs []balanceLog
+	if err := tx.Where("member_id = ?", memberID).Order("id").Find(&logs).Error; err != nil {
+		t.Fatal(err)
+	}
+	if len(logs) != 5 {
+		t.Fatalf("ledger len=%d want 5（2 下注、1 派彩、2 退水）: %+v", len(logs), logs)
+	}
+	counts := map[string]int{}
+	ledgerNet := decimal.Zero
+	running := decimal.RequireFromString("100")
+	for _, logRow := range logs {
+		counts[logRow.ChangeType]++
+		ledgerNet = ledgerNet.Add(logRow.Amount)
+		running = running.Add(logRow.Amount)
+		if !logRow.BalanceAfter.Equal(running) {
+			t.Fatalf("ledger running balance mismatch: %+v running=%s", logRow, running)
+		}
+	}
+	if counts["bet"] != 2 || counts["payout"] != 1 || counts["water"] != 2 {
+		t.Fatalf("ledger type counts=%v", counts)
+	}
+	betNet := decimal.Zero
+	for _, row := range bets {
+		betNet = betNet.Add(row.ProfitMoney).Add(row.WaterMoney)
+	}
+	if !ledgerNet.Equal(betNet) || !running.Equal(decimal.RequireFromString("99.1154")) {
+		t.Fatalf("ledger net=%s bet net=%s final=%s", ledgerNet, betNet, running)
+	}
+	var account accountMoneyRow
+	if err := tx.Where("member_id = ?", memberID).First(&account).Error; err != nil {
+		t.Fatal(err)
+	}
+	if !account.Balance.Equal(running) {
+		t.Fatalf("account balance=%s want ledger final %s", account.Balance, running)
+	}
+
+	gin.SetMode(gin.TestMode)
+	ledgerRouter := gin.New()
+	NewMemberLedgerHandler(tx, "ledger-token").RegisterRoutes(ledgerRouter)
+	ledgerReq := httptest.NewRequest(http.MethodGet, "/api/internal/member/ledger/detail?account="+account.Account+
+		"&date=2026-01-05&settle_status=1", nil)
+	ledgerReq.Header.Set("X-Admin-Token", "ledger-token")
+	ledgerRec := httptest.NewRecorder()
+	ledgerRouter.ServeHTTP(ledgerRec, ledgerReq)
+	if ledgerRec.Code != http.StatusOK {
+		t.Fatalf("member ledger status=%d body=%s", ledgerRec.Code, ledgerRec.Body.String())
+	}
+	var ledgerPayload struct {
+		Status int `json:"Status"`
+		Data   struct {
+			RecordCount int              `json:"RecordCount"`
+			DataList    []map[string]any `json:"DataList"`
+		} `json:"Data"`
+	}
+	if err := json.Unmarshal(ledgerRec.Body.Bytes(), &ledgerPayload); err != nil {
+		t.Fatal(err)
+	}
+	if ledgerPayload.Status != 1 || ledgerPayload.Data.RecordCount != 2 || len(ledgerPayload.Data.DataList) != 4 {
+		t.Fatalf("member ledger payload=%+v", ledgerPayload)
+	}
+	first, total := ledgerPayload.Data.DataList[0], ledgerPayload.Data.DataList[len(ledgerPayload.Data.DataList)-1]
+	if first["MemberProfitMoney"].(float64) != 2.0254 || first["MemberResultMoney"].(float64) != 1.9654 ||
+		first["MemberWaterMoney"].(float64) != 0.06 || first["MemberWaterRate"].(float64) != 0.03 {
+		t.Fatalf("member ledger first row=%+v", first)
+	}
+	if total["BetMoney"].(float64) != 5 || total["MemberProfitMoney"].(float64) != -0.8846 ||
+		total["MemberResultMoney"].(float64) != -1.0346 || total["MemberWaterMoney"].(float64) != 0.15 {
+		t.Fatalf("member ledger total row=%+v", total)
+	}
+
+	for _, row := range []struct {
+		memberID int64
+		want     string
+	}{
+		{agentID, "80"},
+		{lv1ID, "200"},
+	} {
+		var agent accountMoneyRow
+		if err := tx.Where("member_id = ?", row.memberID).First(&agent).Error; err != nil {
+			t.Fatal(err)
+		}
+		if !agent.Balance.Equal(decimal.RequireFromString(row.want)) {
+			t.Fatalf("agent %d balance=%s want unchanged %s", row.memberID, agent.Balance, row.want)
+		}
+	}
+
+	again, err := settlement.SettleDue(context.Background())
+	if err != nil || again != 0 {
+		t.Fatalf("second settle count=%d err=%v", again, err)
+	}
+	var resultCount int64
+	if err := tx.Model(&BetShareResult{}).Where("bet_id IN ?", []uint64{bets[0].ID, bets[1].ID}).Count(&resultCount).Error; err != nil {
+		t.Fatal(err)
+	}
+	if resultCount != 8 {
+		t.Fatalf("share result rows after second settle=%d want 8", resultCount)
 	}
 }
 
@@ -542,6 +946,7 @@ func TestSettleSkipsNotReadyPeriodWithoutBlockingOthers(t *testing.T) {
 		if err := tx.Create(&bet).Error; err != nil {
 			t.Fatalf("insert bet %s: %v", p, err)
 		}
+		insertDirectCompanyShares(t, tx, bet)
 	}
 	settlement := NewSettlementService(tx, provider, nil)
 	settlement.now = svc.now

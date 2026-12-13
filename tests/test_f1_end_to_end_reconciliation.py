@@ -124,25 +124,25 @@ class F1EndToEndReconciliationTest(unittest.TestCase):
 
         bets = {int(x['BetNo']): x for x in sim._bets()}
         win_row = bets[201202]; lose_row = bets[201201]
-        win_profit = round(win_amount * (odds - 1), 2)
-        win_payout = round(win_amount * odds, 2)
+        win_profit = round(win_amount * (odds - 1), 6)
+        win_payout = round(win_amount * odds, 6)
         lose_profit = -lose_amount
-        member_profit = round(win_profit + lose_profit, 2)
-        water_win = round(win_amount * 0.005, 2)
-        water_lose = round(lose_amount * 0.005, 2)
-        total_water = round(water_win + water_lose, 2)
+        member_profit = round(win_profit + lose_profit, 6)
+        water_win = round(win_amount * 0.005, 6)
+        water_lose = round(lose_amount * 0.005, 6)
+        total_water = round(water_win + water_lose, 6)
         self.assertEqual(win_row['ResultStatus'], '赢')
         self.assertEqual(win_row['MemberProfitMoney'], win_profit)
         self.assertEqual(win_row['ResultMoney'], win_payout)
         self.assertEqual(win_row['MemberWaterMoney'], water_win)
-        self.assertEqual(win_row['MemberNetProfitMoney'], round(win_profit + water_win, 2))
+        self.assertEqual(win_row['MemberNetProfitMoney'], round(win_profit + water_win, 6))
         self.assertEqual(lose_row['ResultStatus'], '输')
         self.assertEqual(lose_row['MemberProfitMoney'], lose_profit)
         self.assertEqual(lose_row['ResultMoney'], 0.0)
         self.assertEqual(lose_row['MemberWaterMoney'], water_lose)
 
         # 余额：下注扣 30；赢单含本金派彩 + 两单退水入账；重复幂等。
-        expected_balance = round(before_balance - total_bet + win_payout + total_water, 2)
+        expected_balance = round(before_balance - total_bet + win_payout + total_water, 6)
         self.assertEqual(sim._agent_account_find(5001011)['Balance'], expected_balance)
         sim.settle_due_bets(self.draw_ts + 1)
         self.assertEqual(sim._agent_account_find(5001011)['Balance'], expected_balance)
@@ -150,7 +150,7 @@ class F1EndToEndReconciliationTest(unittest.TestCase):
         gross = round(-member_profit, 2)  # 代理侧毛输赢：会员赢为正时上级为负。
         def money2(v):
             from decimal import Decimal, ROUND_HALF_UP
-            return float(Decimal(str(round(float(v), 8))).quantize(Decimal('0.01'), rounding=ROUND_HALF_UP))
+            return float(Decimal(str(round(float(v), 8))).quantize(Decimal('0.000001'), rounding=ROUND_HALF_UP))
         def part(rate):
             return money2(gross * rate)
         def hold(rate):
@@ -197,7 +197,7 @@ class F1EndToEndReconciliationTest(unittest.TestCase):
         detail_rows = detail['DataList'][:2]
         self.assertEqual(sorted(x['BetId'] for x in detail_rows), sorted([win_bet['BetId'], lose_bet['BetId']]))
         self.assertEqual(round(sum(float(x['BetMoney']) for x in detail_rows), 2), total_bet)
-        self.assertEqual(round(sum(float(x['MemberProfitMoney']) for x in detail_rows), 2), member_profit)
+        self.assertEqual(round(sum(float(x['MemberProfitMoney']) for x in detail_rows), 6), member_profit)
         total_row = detail['DataList'][-1]
         self.assertEqual(total_row['BetMoney'], total_bet)
         self.assertEqual(total_row['MemberProfitMoney'], member_profit)

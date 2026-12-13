@@ -37,7 +37,7 @@ Backend*/TradingBackend*/SelfSell*/ParentCross*/ActualHoldRate*/EarnOddsDiffMone
 - ✅ 黄金测试 `report_agg_golden_test.go`：测试线两视角（一级看二级线 / 二级看会员）× 17 列 + ChildType（1=代理线，6=会员）全部一致。
 - ✅ **SQL 聚合 + HTTP 接口**（`internal/report/`，2026-12-10 晚）：已注册 4 个真实路径
   - `GET /Report/GetReportSummary`：递归 CTE 按直属下级分组聚合；分页；小计/总计两行（总计行 TotalResult=0）；`parentid+childtype` 下钻
-  - `GET /Report/GetReportMemberSummary`：会员按日期+期号汇总（ChildType=5）
+  - `GET /Report/GetReportMemberSummary`：会员按日期汇总（ChildType=5；2026-12-14 真实三期样本证实，`PeriodNo` 行内返回当期首期的推断口径）
   - `GET /Report/GetReportBetDetail`：逐注明细 + Parents（10→2 各级占成）+ YourResult*（查看者自身结果/退水；Profit 恒 0，真实站如此）
   - `GET /Report/GetReportLimitDays`：真实结构（`capture-evidence/agent-reports-visual-20261210`）——`{LimitDays, Games[], Last3Months["YYYY/MM"×3], IsTradingBackendFieldsVisible, IsEnabledOddsRecudeFieldsVisible, IsAllowHoldMoneyDiscountReport, IsTradingBackendCompany, EnabledProfitReportStatus}`
   - `GET /Report/GetCompanyGames`：Data 直接是游戏数组（真实抓包）
@@ -45,7 +45,8 @@ Backend*/TradingBackend*/SelfSell*/ParentCross*/ActualHoldRate*/EarnOddsDiffMone
   - `GET /ProfitReport/GetInit`：与 GetReportLimitDays 同结构（真实抓包证实）
 - ✅ 集成测试 `report_integration_test.go`：合成两级线 3 注，SQL 聚合与黄金验证过的纯函数逐列一致；兄弟行占比、小计/总计、childtype=1 整线汇总、权限拒绝、30 天上限、日期过滤、明细 Parents/YourResult 全过。
 - ✅ 已部署（`/healthz` ok，4 个接口管理令牌冒烟通过）。
-- ⏳ 未做：前端页面切到 Go（W7）；`/Report/GetLedgerSummary`（总账，真实站为权限门槛功能——代理访问返回 `Status:2 您无权查看此报表 CP1`，无响应样本）、折扣/补货/利润报表等其余接口；`periodNo` 参数暂未参与过滤。
+- ⏳ 未做：前端页面切到 Go（W7）；`/Report/GetLedgerSummary`（总账，真实站为权限门槛功能——代理访问返回 `Status:2 您无权查看此报表 CP1`，无响应样本）、折扣/补货/利润报表等其余接口。
+- ✅ 2026-12-14 真实只读样本（`capture-evidence/agent-report-member-periods-20261214-051826`）：同一日 0685/0686/0687 三期全选时会员汇总只有 1 行 3 笔/6 元，`ReportDay=2026-12-9`；指定任一期号时会员汇总、注单明细和上级汇总均只保留该期。`periodNo` 必须参与 Summary/MemberSummary/BetDetail 过滤，日期参数需接受 `yyyy-M-d` 回传格式。
 
 ## 三点六、实现口径（推断项，前端切换前需复核）
 1. **下钻语义**：`childtype=1` → 整条线聚合成一行（"账号[会员]"，ChildType=2）；其余 → 逐个直属下级一行（代理线 ChildType=1 / 会员 ChildType=6）；同时有代理与直属会员时，会员另出一行汇总避免重复计算。

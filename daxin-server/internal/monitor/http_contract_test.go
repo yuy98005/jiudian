@@ -4,6 +4,7 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"testing"
+	"time"
 
 	"github.com/gin-gonic/gin"
 )
@@ -68,5 +69,14 @@ func TestMonitorBridgeRoutesOnlyAdminAndAgentIssuers(t *testing.T) {
 	}
 	if !hasIssuer(parser.issuers, "admin") || !hasIssuer(parser.issuers, "agent") || hasIssuer(parser.issuers, "member") {
 		t.Fatalf("monitor route requested wrong bridge issuers: %v", parser.issuers)
+	}
+}
+
+func TestMonitorDayRangeUsesShanghaiDate(t *testing.T) {
+	from, to := monitorDayRange(time.Date(2026, 1, 1, 16, 30, 0, 0, time.UTC))
+	wantFrom := time.Date(2026, 1, 1, 16, 0, 0, 0, time.UTC)
+	wantTo := time.Date(2026, 1, 2, 16, 0, 0, 0, time.UTC)
+	if !from.Equal(wantFrom) || !to.Equal(wantTo) {
+		t.Fatalf("range=%s..%s want Shanghai day %s..%s", from, to, wantFrom, wantTo)
 	}
 }

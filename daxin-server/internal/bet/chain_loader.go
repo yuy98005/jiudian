@@ -71,8 +71,9 @@ func loadLineTotal(tx *gorm.DB, memberID int64, legacy decimal.Decimal) (decimal
 // loadParentHold 上级在下级线上、本游戏吃的占成（生效时间制：取 ≤ now 的最新行）。
 func loadParentHold(tx *gorm.DB, childMemberID int64, gameID int, now time.Time) (decimal.Decimal, error) {
 	var row AccountParentHold
+	// id DESC 并列裁决：同一 effective_from 多次写入时后写入者生效（版本语义确定性）。
 	err := tx.Where("child_member_id = ? AND game_id = ? AND effective_from <= ?", childMemberID, gameID, now).
-		Order("effective_from DESC").Limit(1).First(&row).Error
+		Order("effective_from DESC, id DESC").Limit(1).First(&row).Error
 	if err == nil {
 		return row.ParentHoldRate, nil
 	}

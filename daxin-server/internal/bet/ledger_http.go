@@ -52,9 +52,17 @@ type ledgerSnapshot struct {
 	Days      []ledgerDay     `json:"Days"`
 }
 
+var platformLocation = func() *time.Location {
+	loc, err := time.LoadLocation("Asia/Shanghai")
+	if err != nil {
+		return time.FixedZone("Asia/Shanghai", 8*60*60)
+	}
+	return loc
+}()
+
 // businessDate 与真实站口径一致：04:00 前的注单归前一业务日。
 func businessDate(t time.Time) string {
-	return t.Add(-4 * time.Hour).Format("2006-01-02")
+	return t.In(platformLocation).Add(-4 * time.Hour).Format("2006-01-02")
 }
 
 // Ledger GET /api/internal/member/ledger?account=NAME[&days=21]
@@ -95,7 +103,7 @@ func (h *MemberLedgerHandler) Ledger(c *gin.Context) {
 		day.BetMoney = day.BetMoney.Add(row.TotalMoney)
 		day.WaterMoney = day.WaterMoney.Add(row.WaterMoney)
 		if row.SettleStatus == 1 {
-			day.ProfitMoney = day.ProfitMoney.Add(row.ProfitMoney)
+			day.ProfitMoney = day.ProfitMoney.Add(row.NetProfitMoney)
 		}
 	}
 	out := make([]ledgerDay, 0, len(byDate))
@@ -120,7 +128,7 @@ func (h *MemberLedgerHandler) accountAndBets(c *gin.Context, date string, gameID
 		c.JSON(http.StatusOK, gin.H{"Status": 0, "Message": "账号不存在"})
 		return nil, nil, false
 	}
-	day, err := time.ParseInLocation("2006-01-02", date, time.Local)
+	day, err := time.ParseInLocation("2006-01-02", date, platformLocation)
 	if err != nil {
 		c.JSON(http.StatusOK, gin.H{"Status": 2, "Data": "参数错误(C1)"})
 		return nil, nil, false
@@ -183,10 +191,10 @@ func (h *MemberLedgerHandler) DateSummary(c *gin.Context) {
 		}
 		item.BetCount++
 		item.BetMoney = item.BetMoney.Add(row.TotalMoney)
-		item.ResultMoney = item.ResultMoney.Add(row.ResultMoney)
 		item.WaterMoney = item.WaterMoney.Add(row.WaterMoney)
 		if row.SettleStatus == 1 {
-			item.ProfitMoney = item.ProfitMoney.Add(row.ProfitMoney)
+			item.ResultMoney = item.ResultMoney.Add(row.ProfitMoney)
+			item.ProfitMoney = item.ProfitMoney.Add(row.NetProfitMoney)
 		}
 	}
 	out := make([]dateSummaryRow, 0, len(order))
@@ -194,6 +202,15 @@ func (h *MemberLedgerHandler) DateSummary(c *gin.Context) {
 		out = append(out, *grouped[k])
 	}
 	c.JSON(http.StatusOK, gin.H{"Status": 1, "Data": out})
+}
+
+func ledgerTimeName(date string) string {
+	day, err := time.ParseInLocation("2006-01-02", date, platformLocation)
+	if err != nil {
+		return date
+	}
+	names := [...]string{"星期日", "星期一", "星期二", "星期三", "星期四", "星期五", "星期六"}
+	return date + " " + names[int(day.Weekday())]
 }
 
 type periodSummaryRow struct {
@@ -227,7 +244,7 @@ func (h *MemberLedgerHandler) PeriodSummary(c *gin.Context) {
 		item.BetCount++
 		item.BetMoney = item.BetMoney.Add(row.TotalMoney)
 		if row.SettleStatus == 1 {
-			item.ProfitMoney = item.ProfitMoney.Add(row.ProfitMoney)
+			item.ProfitMoney = item.ProfitMoney.Add(row.NetProfitMoney)
 		}
 	}
 	sort.Slice(order, func(i, j int) bool { return order[i] > order[j] })
@@ -262,7 +279,7 @@ func (h *MemberLedgerHandler) PeriodSummary(c *gin.Context) {
 	}
 	pageCount := (len(order) + pageSize - 1) / pageSize
 	c.JSON(http.StatusOK, gin.H{"Status": 1, "Data": gin.H{
-		"TimeName": date, "Data": page, "RecordCount": len(order),
+		"TimeName": ledgerTimeName(date), "Data": page, "RecordCount": len(order),
 		"PageIndex": pageIndex, "PageSize": pageSize, "PageCount": pageCount,
 		"SubTotalBetMoney": subtotal, "SubTotalMemberProfitMoney": subProfit,
 		"TotalBetMoney": total, "TotalMemberProfitMoney": totalProfit,
@@ -281,6 +298,7 @@ type ledgerBetRow struct {
 	MemberWaterRate   decimal.Decimal `json:"MemberWaterRate"`
 	ResultStatus      string          `json:"ResultStatus"`
 	MemberProfit      decimal.Decimal `json:"MemberProfitMoney"`
+	MemberWaterMoney  decimal.Decimal `json:"MemberWaterMoney"`
 	MemberPossible    decimal.Decimal `json:"MemberResultMoneyPossible"`
 	SettleStatus      int             `json:"SettleStatus"`
 	IsCancel          bool            `json:"IsCancel"`
@@ -289,16 +307,17 @@ type ledgerBetRow struct {
 	OddsStatus        int             `json:"OddsStatus"`
 	PrintTime         string          `json:"PrintTime"`
 	OddsStr           any             `json:"OddsStr"`
-	MemberResultMoney decimal.Decimal `json:"ResultMoney"`
+	MemberResultMoney decimal.Decimal `json:"MemberResultMoney"`
 }
 
 func ledgerRow(row Bet) ledgerBetRow {
 	return ledgerBetRow{
-		GameID: row.GameID, BetID: row.ID, BetTime: row.CreatedAt.Format("2006-01-02 15:04:05"),
+		GameID: row.GameID, BetID: row.ID, BetTime: row.CreatedAt.In(platformLocation).Format("2006-01-02 15:04:05"),
 		PeriodNo: row.PeriodNo, BetNoName: row.BetNoName, Odds: row.Odds, HandicapID: row.HandicapID,
-		BetMoney: row.TotalMoney, MemberWaterRate: row.WaterRate, ResultStatus: row.ResultStatus,
-		MemberProfit: row.ProfitMoney, SettleStatus: int(row.SettleStatus), SerialNo: row.SerialNo,
-		MemberResultMoney: row.ResultMoney,
+		BetMoney: row.TotalMoney, MemberWaterRate: row.WaterRate.Div(decimal.NewFromInt(100)), ResultStatus: row.ResultStatus,
+		MemberProfit: row.NetProfitMoney, MemberWaterMoney: row.WaterMoney,
+		SettleStatus: int(row.SettleStatus), SerialNo: row.SerialNo,
+		MemberResultMoney: row.ProfitMoney,
 	}
 }
 
@@ -307,7 +326,9 @@ func ledgerAggregate(rows []Bet, settleStatus int) ledgerBetRow {
 	for _, row := range rows {
 		out.BetMoney = out.BetMoney.Add(row.TotalMoney)
 		if row.SettleStatus == 1 {
-			out.MemberProfit = out.MemberProfit.Add(row.ProfitMoney)
+			out.MemberProfit = out.MemberProfit.Add(row.NetProfitMoney)
+			out.MemberResultMoney = out.MemberResultMoney.Add(row.ProfitMoney)
+			out.MemberWaterMoney = out.MemberWaterMoney.Add(row.WaterMoney)
 		}
 	}
 	return out

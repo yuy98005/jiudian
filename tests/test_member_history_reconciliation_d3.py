@@ -22,11 +22,11 @@ UPSTREAM_404_SHA256 = '80336972220ab12c30531bf3c2141dd7f03c4a39d3a342136cd735a6a
 
 
 def money(rows, key):
-    return round(sum(float(r.get(key) or 0) for r in rows), 2)
+    return round(sum(float(r.get(key) or 0) for r in rows), 6)
 
 
 def profit(rows):
-    return round(sum(float(r.get('MemberProfitMoney') or 0) for r in rows if int(r.get('SettleStatus') or 0) == 1), 2)
+    return round(sum(float(r.get('MemberNetProfitMoney') or 0) for r in rows if int(r.get('SettleStatus') or 0) == 1), 6)
 
 
 class MemberHistoryReconciliationD3Test(daxin_test_isolation.IsolatedSimTestCase):
@@ -56,7 +56,7 @@ class MemberHistoryReconciliationD3Test(daxin_test_isolation.IsolatedSimTestCase
                 'SettleStatus': settle, 'ResultStatus': '赢' if result_money else ('-' if settle == 0 else '输'),
                 'ResultMoney': result_money, 'MemberProfitMoney': profit_money,
                 'MemberReturnWaterRate': 0.865, 'MemberWaterMoney': water,
-                'MemberNetProfitMoney': round(profit_money + water, 2),
+                'MemberNetProfitMoney': round(profit_money + water, 6),
                 'TotalBetMoney': bet_money,
             }
 
@@ -95,7 +95,7 @@ class MemberHistoryReconciliationD3Test(daxin_test_isolation.IsolatedSimTestCase
     def assert_group_matches_rows(self, group, rows):
         self.assertEqual(group['BetCount'], len(rows))
         self.assertEqual(group['BetMoney'], money(rows, 'BetMoney'))
-        self.assertEqual(group.get('ResultMoney', 0), money(rows, 'ResultMoney'))
+        self.assertEqual(group.get('ResultMoney', 0), profit(rows) - money(rows, 'MemberWaterMoney'))
         self.assertEqual(group['WaterMoney'], money(rows, 'MemberWaterMoney'))
         self.assertEqual(group['ProfitMoney'], profit(rows))
 
@@ -164,7 +164,7 @@ class MemberHistoryReconciliationD3Test(daxin_test_isolation.IsolatedSimTestCase
         self.assertEqual(ddata['RecordCount'], len(expected))
         self.assertEqual(len(ddata['DataList']), len(expected) + 2)
         self.assertEqual([r['BetId'] for r in ddata['DataList'][:2]], [910101, 910102])
-        self.assertEqual(ddata['DataList'][0]['MemberWaterRate'], 0.865)
+        self.assertEqual(ddata['DataList'][0]['MemberWaterRate'], 0.00865)
         subtotal, total = ddata['DataList'][-2], ddata['DataList'][-1]
         for aggregate in (subtotal, total):
             self.assertEqual(aggregate['BetMoney'], money(expected, 'BetMoney'))
@@ -174,6 +174,36 @@ class MemberHistoryReconciliationD3Test(daxin_test_isolation.IsolatedSimTestCase
         self.assertEqual([r['BetId'] for r in win['Data']['DataList'][:-2]], [910101, 910103])
         lose = sim.api_bet_date_detail({'date': [self.date1], 'gameid': ['2001'], 'SettleStatus': ['1'], 'WinLoseStatus': ['-1']})
         self.assertEqual([r['BetId'] for r in lose['Data']['DataList'][:-2]], [910102])
+
+    def test_history_outputs_preserve_four_decimal_net_profit_precision(self):
+        period = self.date1.replace('-', '') + '282'
+        row = {
+            'BetId': 910201, 'GameId': 2001, 'GameName': '英国赛车', 'EventName': '英国赛车',
+            'Account': 'huiyuan111', 'PeriodNo': period, 'HandicapName': 'A盘', 'HandicapId': 1,
+            'BetNo': 201206, 'BetNoFullName': '冠军 06', 'BetNoName': '冠军 06', 'Odds': 1.9827,
+            'BetMoney': 2.0, 'BetTime': self.date1 + ' 10:00:00', 'BetStatus': 1,
+            'IsCancel': False, 'FailReason': '', 'ChildItem': [], 'SettleStatus': 1,
+            'ResultStatus': '赢', 'ResultMoney': 3.9654, 'MemberProfitMoney': 1.9654,
+            'MemberReturnWaterRate': 0.865, 'MemberWaterMoney': 0.0173,
+            'MemberNetProfitMoney': 1.9827, 'TotalBetMoney': 2.0,
+        }
+        sim._save_json(sim.BETS_FILE, [row])
+        detail = sim.api_bet_date_detail({'date': [self.date1], 'gameid': ['2001'], 'SettleStatus': ['1']})['Data']
+        self.assertEqual(detail['DataList'][0]['MemberProfitMoney'], 1.9827)
+        self.assertEqual(detail['DataList'][0]['MemberResultMoney'], 1.9654)
+        self.assertEqual(detail['DataList'][0]['MemberWaterMoney'], 0.0173)
+        self.assertEqual(detail['DataList'][-1]['MemberProfitMoney'], 1.9827)
+        self.assertEqual(detail['DataList'][-1]['MemberResultMoney'], 1.9654)
+        self.assertEqual(detail['DataList'][-1]['MemberWaterMoney'], 0.0173)
+        date_group = sim.api_bet_date_summary({'date': [self.date1], 'gameid': ['2001']})['Data']['Data'][0]
+        self.assertEqual(date_group['ResultMoney'], 1.9654)
+        self.assertEqual(date_group['WaterMoney'], 0.0173)
+        self.assertEqual(date_group['ProfitMoney'], 1.9827)
+        period_group = sim.api_bet_period_summary({'date': [self.date1], 'gameid': ['2001'], 'SettleStatus': ['1']})['Data']
+        self.assertEqual(period_group['Data'][0]['ProfitMoney'], 1.9827)
+        self.assertEqual(period_group['TotalMemberProfitMoney'], 1.9827)
+        history_row = next(r for r in sim.api_history({'gameid': ['2001']})['Data']['BetHistory'] if r.get('Date') == self.date1)
+        self.assertEqual(history_row['ProfitMoney'], 1.9827)
 
     def test_betprint_is_exact_upstream_404(self):
         port = daxin_test_isolation.free_port()

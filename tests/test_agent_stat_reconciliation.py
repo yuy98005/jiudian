@@ -85,6 +85,31 @@ class AgentStatReconciliationTest(unittest.TestCase):
         self.assertIn('DoubleDragon', data)
         self.assertNotIn('RecentDrawResultData', data)
 
+    def test_company_stat_level_is_stable_across_filter_and_refresh(self):
+        self.seed_rows()
+        for refresh in ('0', '1'):
+            query = {'marketTypeIds': ['2011'], 'refresh': [refresh]}
+            admin = sim.handle('/g/Stat/GetBetData', query, {}, game_id=2001, end='admin')['Data']
+            agent = sim.handle('/Stat/GetBetData', query, {}, game_id=2001, end='agent')['Data']
+            self.assertEqual(admin['Level'], 1)
+            self.assertEqual(agent['Level'], 2)
+            self.assertFalse(admin['IsAllowSell'])
+            self.assertEqual(admin['SumMoney'], agent['SumMoney'])
+            self.assertEqual(sum(row['BetMoney'] for row in admin['Datas']), 180)
+
+    def test_stat_detail_filters_before_paging_and_uses_effective_stake(self):
+        rows = self.seed_rows()
+        rows[0]['TotalBetMoney'] = 200
+        rows.extend([dict(rows[0], BetId=8, IsSell=True), dict(rows[0], BetId=9, IsCompanyOuterBet=True)])
+        sim._save_json(sim.BETS_FILE, rows)
+        query = {'betNo': ['201101'], 'action': ['stat.detail'], 'pageSize': ['1']}
+        for page, stake in [(1, 200), (2, 50)]:
+            detail = sim.api_monitor_bet_list(dict(query, pageIndex=[str(page)]), 2001)['Data']
+            self.assertEqual((detail['RecordCount'], detail['PageCount'], detail['TotalBetMoney']), (2, 2, 250))
+            self.assertEqual([r['BetMoney'] for r in detail['BetList']], [stake])
+        monitor = sim.api_monitor_bet_list(dict(query, action=['monitor.detail']), 2001)['Data']
+        self.assertEqual(monitor['BetList'][0]['BetMoney'], 100)
+
     def test_stat_rows_and_sum_money_reconcile_with_seeded_bets(self):
         self.seed_rows()
         payload = sim.api_stat_get_bet_data({'marketTypeIds': ['2011'], 'link': ['1']}, 2001)

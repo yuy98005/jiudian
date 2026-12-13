@@ -84,6 +84,7 @@ func runOfficialDrawDrill(t *testing.T, cold bool) {
 	if err := tx.Create(&shareSnapshot).Error; err != nil {
 		t.Fatal(err)
 	}
+	insertDirectCompanyShares(t, tx, bets[1])
 	settlement := NewSettlementService(tx, draws, nil)
 	assertBet := func(index int, status int16, payout string) {
 		t.Helper()

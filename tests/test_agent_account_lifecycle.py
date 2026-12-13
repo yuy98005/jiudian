@@ -2,6 +2,7 @@
 # -*- coding: utf-8 -*-
 """代理账户生命周期：开户、退水初始化、重置/设置自定义账号。"""
 import copy,json,os,sys,unittest
+import secrets
 sys.path.insert(0,os.path.join(os.path.dirname(__file__),'..','shared'))
 import daxin_test_isolation  # noqa: F401
 import sim
@@ -71,6 +72,25 @@ class AgentAccountLifecycleTest(unittest.TestCase):
         self.assertNotIn('dx78132730', [row['Account'] for row in child_data['MemberList']])
         members = sim.api_agent_account_list(dict(child_query, MemberLevel=['11']))['Data']
         self.assertEqual(members['SearchModel']['MemberLevel'], 11)
+
+    def test_default_parent_matches_signed_in_agent_after_save(self):
+        query = {'_local_memberid': ['4329962']}
+        parent = sim._agent_account_find(4329962)
+        code = secrets.token_hex(4)
+        parent.update(IsSafeCode=True, SafeCodeHash=sim._hash_local_password(code))
+        sim._agent_account_replace(parent)
+        form = sim.api_agent_member_setting(query)['Data']['BalanceGroupSetting'][0]
+        self.assertEqual(form['ParentBalance'], parent.get('Balance') or 0)
+        payload = {'Info': enc('ut72000030,' + secrets.token_hex(6)), 'ParentId': '0', 'MemberLevel': '11'}
+        body = data_payload(payload)
+        body['InfoS'] = [enc(code)]
+        result = sim.handle('/Member/CreateMember', query, body, end='agent')
+        self.assertEqual(result['Status'], 1)
+        data = sim.api_agent_account_list(dict(query, MemberLevel=['11'], account=['ut72000030']))['Data']
+        self.assertEqual(data['SearchModel']['RecordCount'], 1)
+        row = data['MemberList'][0]
+        self.assertEqual((row['MemberId'], row['ParentId'], row['ParentLevel']),
+                         (int(result['Data']), 4329962, 3))
 
     def test_create_member_initializes_lifecycle_flags_and_rejects_duplicates(self):
         before=len(sim._agent_account_rows())

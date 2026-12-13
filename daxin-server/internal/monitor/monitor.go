@@ -152,6 +152,20 @@ func (s *Service) Games(ctx context.Context, checked []int) []GameItem {
 	return out
 }
 
+var monitorLocation = func() *time.Location {
+	loc, err := time.LoadLocation("Asia/Shanghai")
+	if err != nil {
+		return time.FixedZone("Asia/Shanghai", 8*60*60)
+	}
+	return loc
+}()
+
+func monitorDayRange(now time.Time) (time.Time, time.Time) {
+	local := now.In(monitorLocation)
+	from := time.Date(local.Year(), local.Month(), local.Day(), 0, 0, 0, 0, monitorLocation)
+	return from, from.AddDate(0, 0, 1)
+}
+
 // List 通用注单查询（GetRealBetList / GetBetList 共用行结构）。
 func (s *Service) List(ctx context.Context, viewer Account, q Query) (*ListData, error) {
 	pageIndex := q.PageIndex
@@ -167,10 +181,12 @@ func (s *Service) List(ctx context.Context, viewer Account, q Query) (*ListData,
 	}
 	from, to := q.From, q.To
 	if from.IsZero() {
-		now := time.Now()
-		from = time.Date(now.Year(), now.Month(), now.Day(), 0, 0, 0, 0, now.Location())
-	}
-	if to.IsZero() {
+		var defaultTo time.Time
+		from, defaultTo = monitorDayRange(time.Now())
+		if to.IsZero() {
+			to = defaultTo
+		}
+	} else if to.IsZero() {
 		to = from.AddDate(0, 0, 1)
 	}
 
