@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Verify native return from an empty game tab against isolated Go and PostgreSQL.
 
-Loopback-only regression: private PostgreSQL/Redis/Go/nginx plus the agent sim
+Loopback-only regression: private PostgreSQL/Redis/Go plus the agent sim
 shell, never shared services. Synthetic settled rows are inserted directly into
 the private database; no betting endpoint is exercised.
 """
@@ -19,7 +19,10 @@ import time
 import traceback
 from contextlib import ExitStack
 from datetime import date, timedelta
+from http.client import HTTPConnection
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
+from threading import Thread
 from urllib.error import URLError
 from urllib.parse import parse_qs, unquote, urlsplit
 from urllib.request import urlopen
@@ -34,6 +37,65 @@ EMPTY_GAME = 2300
 BET_NO = 203401
 GAMES = '2001,2300'
 FILTERS = {'gameIds': GAMES, 'settleStatus': '1', 'reportType': '0'}
+
+SIM_LAUNCHER = """
+import sys
+from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
+
+sys.path.insert(0, sys.argv[1])
+from server import Handler
+
+# Keep HTTP error responses, but bypass the server's shared 404 log.
+Handler.send_error = SimpleHTTPRequestHandler.send_error
+with ThreadingHTTPServer(('127.0.0.1', int(sys.argv[2])), Handler) as server:
+    server.serve_forever()
+"""
+
+
+def local_ports():
+    with ExitStack() as sockets:
+        listeners = [sockets.enter_context(socket.socket()) for _ in range(3)]
+        for listener in listeners:
+            listener.bind(('127.0.0.1', 0))
+        return [listener.getsockname()[1] for listener in listeners]
+
+
+def report_proxy(stack, go_port, sim_port):
+    class Handler(BaseHTTPRequestHandler):
+        def log_message(self, *_args):
+            pass
+
+        def forward(self):
+            report_path = re.sub(r'^/\(S\([^)]+\)\)(?=/Report/)', '', self.path)
+            is_report = report_path.startswith('/Report/')
+            headers = {name: value for name, value in self.headers.items()
+                       if name.lower() != 'connection'}
+            body = self.rfile.read(int(self.headers.get('Content-Length', '0'))) or None
+            upstream = HTTPConnection('127.0.0.1', go_port if is_report else sim_port, timeout=10)
+            try:
+                upstream.request(self.command, report_path if is_report else self.path, body, headers)
+                response = upstream.getresponse()
+                payload = response.read()
+                self.send_response_only(response.status)
+                for name, value in response.getheaders():
+                    if name.lower() not in ('connection', 'transfer-encoding', 'x-qa-report-source'):
+                        self.send_header(name, value)
+                if is_report:
+                    self.send_header('X-QA-Report-Source', 'go')
+                self.end_headers()
+                if self.command != 'HEAD':
+                    self.wfile.write(payload)
+            finally:
+                upstream.close()
+
+        do_GET = do_HEAD = do_POST = forward
+
+    server = stack.enter_context(ThreadingHTTPServer(('127.0.0.1', 0), Handler))
+    thread = Thread(target=server.serve_forever, daemon=True)
+    thread.start()
+    stack.callback(thread.join)
+    stack.callback(server.shutdown)
+    return f'http://127.0.0.1:{server.server_port}'
 
 
 def ready(url, process):
@@ -68,10 +130,11 @@ def fixture_server(work):
     if count != 1:
         raise ValueError('unexpected fixture public key count')
     script.write_bytes(body)
-    return agent / 'server.py'
+    return agent
 
 
 def boot(work, password, result, stack):
+    redis_port, go_port, sim_port = local_ports()
     pg = Path(subprocess.check_output(['pg_config', '--bindir'], text=True).strip())
     db = work / 'pg'
     db.mkdir(mode=0o700)
@@ -85,7 +148,7 @@ def boot(work, password, result, stack):
     env = {'PATH': env_path, 'HOME': str(Path.home()), 'NO_PROXY': '*'}
 
     def pg_run(tool, *args, **kwargs):
-        return subprocess.run([*as_owner, str(pg / tool), *args], env=env, check=True, **kwargs)
+        return subprocess.run([*as_owner, str(pg / tool), *args], cwd=db, env=env, check=True, **kwargs)
 
     def sql(*args, **kwargs):
         pg_run('psql', '-X', '-q', '-v', 'ON_ERROR_STOP=1', '-h', str(db), '-p', '55432',
@@ -146,43 +209,20 @@ VALUES ({910000 + GAME}, {member_id}, {GAME}, '{day.replace('-', '')}001',
     subprocess.run(['/usr/local/go/bin/go', 'build', '-o', str(binary), './cmd/server'],
                    check=True, cwd=ROOT / 'daxin-server',
                    env={**env, 'GOPROXY': 'off', 'GOSUMDB': 'off', 'GOTOOLCHAIN': 'local'})
-    start(['redis-server', '--bind', '127.0.0.1', '--port', '19552',
+    start(['redis-server', '--bind', '127.0.0.1', '--port', str(redis_port),
            '--save', '', '--appendonly', 'no', '--dir', str(work)])
     go = start([str(binary)], DAXIN_ENV='dev', DAXIN_DRAW_SOURCE='local',
-               DAXIN_PORT='19551', DAXIN_REDIS_ADDR='127.0.0.1:19552',
+               DAXIN_PORT=str(go_port), DAXIN_REDIS_ADDR=f'127.0.0.1:{redis_port}',
                DAXIN_DATABASE_URL=f'host={db} port=55432 user={owner} dbname=postgres sslmode=disable',
                DAXIN_SESSION_BRIDGE_SECRET=bridge, DAXIN_BRIDGE_STATE_FILE=str(state))
-    result['go_ready'] = json.loads(ready('http://127.0.0.1:19551/readyz', go))
+    result['go_ready'] = json.loads(ready(f'http://127.0.0.1:{go_port}/readyz', go))
     assert result['go_ready']['postgres'] and result['go_ready']['redis']
-    sim = start([sys.executable, str(fixture_server(work))], PORT='19553',
+    sim = start([sys.executable, '-c', SIM_LAUNCHER, str(fixture_server(work)), str(sim_port)],
                 DAXIN_STATE_FILE=str(state), DAXIN_BETS_FILE=str(bets),
                 DAXIN_STATE_ISOLATION_DIR=str(work), DAXIN_ISOLATE_STATE='1',
                 DAXIN_GO_CONTROL_SYNC='0', DAXIN_GO_ODDS_SYNC='0', DAXIN_SESSION_BRIDGE_SECRET=bridge)
-    ready('http://127.0.0.1:19553/', sim)
-    config = work / 'nginx.conf'
-    config.write_text(r"""
-pid nginx.pid;
-error_log stderr;
-daemon off;
-events {}
-http {
-    access_log off;
-    server {
-        listen 127.0.0.1:19554;
-        proxy_set_header Host $http_host;
-        location ~ ^/(?:\(S\([^)]+\)\)/)?Report/ {
-            rewrite ^/\(S\([^)]+\)\)(/Report/.*)$ $1 break;
-            add_header X-QA-Report-Source go always;
-            proxy_pass http://127.0.0.1:19551;
-        }
-        location / { proxy_pass http://127.0.0.1:19553; }
-    }
-}
-""")
-    base = 'http://127.0.0.1:19554'
-    proxy = start(['nginx', '-p', f'{work}/', '-c', str(config)])
-    ready(base + '/', proxy)
-    return base, agent_id, member_id
+    ready(f'http://127.0.0.1:{sim_port}/', sim)
+    return report_proxy(stack, go_port, sim_port), agent_id, member_id
 
 
 def verify(page, base, agent_id, member_id, start, day, out, result, password):
