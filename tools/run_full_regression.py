@@ -15,7 +15,7 @@ import sys
 import time
 from pathlib import Path
 
-ROOT = Path('/opt/workspaces/other-project')
+ROOT = Path(__file__).resolve().parents[1]
 OUTDIR = ROOT / 'capture-evidence' / 'local-verification' / 'full-regression'
 
 
