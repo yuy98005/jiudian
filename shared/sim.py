@@ -3278,6 +3278,162 @@ def _go_odds_sync(game_id, rows):
         return False
 
 
+def _strict_config_number(value, allow_blank=False, blank_default=0.0):
+    """严格数值解析（RIZ-1370 owner-review-3）：区分合法显式零与解析失败。
+
+    返回 (ok, number)：int/float/数值字符串（含 "0"）合法；None/空串仅在 allow_blank 时取
+    blank_default，否则失败；布尔、非数值文本、NaN/Inf 均失败——调用方必须显式拒绝，
+    不得再走 _finance_float 静默转零路径。
+    """
+    import math
+    if value is None or (isinstance(value, str) and value.strip() == ''):
+        if allow_blank:
+            return True, blank_default
+        return False, 0.0
+    if isinstance(value, bool):
+        return False, 0.0
+    try:
+        number = float(value)
+    except Exception:
+        return False, 0.0
+    if not math.isfinite(number):
+        return False, 0.0
+    return True, number
+
+
+def _strict_config_int(value):
+    """严格整数解析：数值/数值字符串合法，其余失败。返回 (ok, int)。"""
+    if isinstance(value, bool) or value is None:
+        return False, 0
+    try:
+        if isinstance(value, str) and not value.strip():
+            return False, 0
+        f = float(value)
+    except Exception:
+        return False, 0
+    if f != int(f):
+        return False, 0
+    return True, int(f)
+
+
+def _go_config_base_url():
+    """显式指定的 Go 写穿目标（隔离演练用）；缺省为空表示用共享默认。"""
+    return (os.environ.get('DAXIN_GO_BASE_URL') or '').strip().rstrip('/')
+
+
+def _go_config_sync_blocked():
+    """QA 隔离默认不写穿共享 Go；显式指定 base url 视为有意指向，允许定向演练。"""
+    if os.environ.get('DAXIN_GO_CONFIG_SYNC', '1') == '0':
+        return True
+    if _isolated_state() and not _go_config_base_url():
+        return True
+    return False
+
+
+def _go_config_post(path, payload):
+    """POST 写穿到 Go 管理接口。返回 (ok, errmsg)；网络/拒绝都转为显式错误串。"""
+    tok = _go_admin_token()
+    if not tok:
+        return False, '缺少 Go 管理令牌'
+    base = _go_config_base_url() or 'http://127.0.0.1:19000'
+    try:
+        import urllib.request
+        import urllib.error
+        body = json.dumps(payload).encode('utf-8')
+        req = urllib.request.Request(base + path, data=body, method='POST', headers={
+            'Content-Type': 'application/json', 'X-Admin-Token': tok})
+        with urllib.request.urlopen(req, timeout=3) as r:
+            if r.status == 200:
+                return True, ''
+            return False, 'Go 返回 HTTP %s' % r.status
+    except urllib.error.HTTPError as e:
+        detail = ''
+        try:
+            detail = e.read().decode('utf-8')[:200]
+        except Exception:
+            pass
+        return False, 'Go 拒绝 HTTP %s %s' % (e.code, detail)
+    except Exception as e:
+        return False, '连接异常 %s' % type(e).__name__
+
+
+def _go_limit_water_sync(member_id, game_id, payload):
+    """退水/限额写穿。返回 (attempted, ok, errmsg)：attempted=False 表示按设计跳过（QA 隔离/开关关闭）。
+
+    Go-first 语义：调用方在 attempted 且失败时必须中止本地保存并返回错误，不得静默降级。
+    """
+    if _go_config_sync_blocked():
+        return False, True, ''
+    items = []
+    for item in payload.get('LimitWaterSetting') or []:
+        if not isinstance(item, dict):
+            return True, False, '退水限额项格式错误'
+        waters = item.get('WaterSetting') or item.get('WaterSettingList') or []
+        cells = []
+        for w in waters:
+            if not isinstance(w, dict):
+                return True, False, '退水格格式错误'
+            rate = w.get('WaterRate', w.get('ReturnWaterRate'))
+            rate_ok, rate_num = _strict_config_number(rate)
+            if not rate_ok:
+                return True, False, u'盘口 %s 退水率须为数值' % w.get('HandicapId')
+            hid_ok, hid = _strict_config_int(w.get('HandicapId'))
+            if not hid_ok or hid <= 0:
+                return True, False, '退水盘口号非法'
+            cells.append({'handicapId': hid, 'waterRate': rate_num})
+        mtid_ok, mtid = _strict_config_int(item.get('MarketTypeId'))
+        if not mtid_ok or mtid <= 0:
+            return True, False, '退水限额玩法号非法'
+        limits = {}
+        for field in ('OneBetMin', 'OneBetMax', 'OneItemMax'):
+            ok, num = _strict_config_number(item.get(field), allow_blank=True)
+            if not ok:
+                return True, False, u'玩法 %s 限额 %s 须为数值' % (mtid, field)
+            limits[field] = num
+        items.append({
+            'settingMarketId': mtid,
+            'oneBetMin': limits['OneBetMin'],
+            'oneBetMax': limits['OneBetMax'],
+            'oneItemMax': limits['OneItemMax'],
+            'water': cells,
+        })
+    body = {'memberId': int(member_id), 'gameId': int(game_id), 'actor': 'agent-sim', 'items': items}
+    ok, err = _go_config_post('/api/manage/member/limit-water', body)
+    return True, ok, err
+
+
+def _go_hold_sync(member_id, hold_rows):
+    """占成写穿（逐游戏）。返回约定同 _go_limit_water_sync。
+
+    严格转换：非数值/缺失占成率或非法游戏号一律写穿失败（显式错误），
+    不再 _finance_float 静默转零或静默丢弃条目。
+    """
+    if _go_config_sync_blocked():
+        return False, True, ''
+    items = []
+    for x in hold_rows or []:
+        if not isinstance(x, dict):
+            return True, False, '占成项格式错误'
+        gid_ok, gid = _strict_config_int(x.get('GameId'))
+        if not gid_ok or gid <= 0:
+            return True, False, '占成游戏号非法'
+        rate_ok, rate = _strict_config_number(x.get('HoldRate'))
+        if not rate_ok:
+            return True, False, u'游戏 %s 占成率须为数值' % gid
+        intercept_ok, intercept = _strict_config_number(x.get('InterceptHoldRate'), allow_blank=True)
+        if not intercept_ok:
+            return True, False, u'游戏 %s 拦截占成率须为数值' % gid
+        items.append({
+            'gameId': gid,
+            'parentHoldRate': rate,
+            'interceptHoldRate': intercept,
+            'isInterceptHold': bool(x.get('IsInterceptHold')),
+        })
+    body = {'memberId': int(member_id), 'actor': 'agent-sim', 'items': items}
+    ok, err = _go_config_post('/api/manage/member/hold', body)
+    return True, ok, err
+
+
 def _api_fast_openclose_impl(is_open, game_id=None):
     gid = int(game_id or 0)
     with _lock:
@@ -7733,7 +7889,23 @@ def api_agent_update_member_setting(body):
                 row['Amount'] = new_amount
         except Exception:
             pass
-    if isinstance(payload.get('HoldSetting'), list): row['HoldSetting'] = payload.get('HoldSetting')
+    if isinstance(payload.get('HoldSetting'), list):
+        for x in payload.get('HoldSetting'):
+            if not isinstance(x, dict):
+                return {'Status': 2, 'Data': u'参数错误：占成项格式错误'}
+            gid_ok, gid = _strict_config_int(x.get('GameId'))
+            if not gid_ok or gid <= 0:
+                return {'Status': 2, 'Data': u'参数错误：占成游戏号非法'}
+            rate_ok, _rate = _strict_config_number(x.get('HoldRate'))
+            if not rate_ok:
+                return {'Status': 2, 'Data': u'参数错误：游戏 %s 占成率须为数值' % gid}
+            ic_ok, _ic = _strict_config_number(x.get('InterceptHoldRate'), allow_blank=True)
+            if not ic_ok:
+                return {'Status': 2, 'Data': u'参数错误：游戏 %s 拦截占成率须为数值' % gid}
+        attempted, sync_ok, sync_err = _go_hold_sync(row.get('MemberId'), payload.get('HoldSetting'))
+        if attempted and not sync_ok:
+            return {'Status': 2, 'Data': u'占成写穿 Go 失败，本地未保存：%s' % sync_err}
+        row['HoldSetting'] = _merge_hold_setting(row.get('HoldSetting'), payload.get('HoldSetting'))
     row['UpdatedTime'] = time.strftime('%Y-%m-%d %H:%M:%S')
     _agent_account_replace(row)
     mid = int(row.get('MemberId') or 0)
@@ -7883,6 +8055,81 @@ def _append_limit_water_manage_logs(row, gid, payload, previous_payload):
                               before_water, after_water, game_id=gid)
 
 
+def _merge_limit_water_payload(previous_payload, payload):
+    """按 MarketTypeId 合并退水载荷：提交的玩法整格替换，未提交的玩法保留。
+
+    契约（与 Go 写入口一致）：玩法是合并粒度——sim 不再按游戏整体替换，
+    否则第二次只提交部分玩法时未提交玩法会在 sim 侧消失而 Go 侧保留，形成静默分歧
+    （RIZ-1370 owner-review-1）。玩法内水格须整盘（Go 端强制校验），故玩法级整格替换不产生格级分歧。
+    """
+    if not isinstance(previous_payload, dict):
+        return payload
+    prev_items = previous_payload.get('LimitWaterSetting')
+    if not isinstance(prev_items, list) or not prev_items:
+        return payload
+    merged = dict(payload)
+    new_items = payload.get('LimitWaterSetting') or []
+    def _mtid(x):
+        try:
+            return int((x or {}).get('MarketTypeId') or 0)
+        except Exception:
+            return 0
+    new_by_id = {}
+    for item in new_items:
+        if isinstance(item, dict):
+            new_by_id[_mtid(item)] = item
+    out = []
+    used = set()
+    for old in prev_items:
+        key = _mtid(old)
+        if key in new_by_id:
+            out.append(new_by_id[key])
+            used.add(key)
+        else:
+            out.append(old)
+    for item in new_items:
+        key = _mtid(item)
+        if key not in used and key not in {_mtid(x) for x in out}:
+            out.append(item)
+    merged['LimitWaterSetting'] = out
+    return merged
+
+
+def _merge_hold_setting(previous_rows, submitted_rows):
+    """按 GameId 合并占成设置：提交的游戏整项替换，未提交的游戏保留。
+
+    契约（与 Go account_parent_hold 逐游戏版本语义一致）：游戏是合并粒度——
+    sim 不再整体替换 HoldSetting，否则第二次只提交部分游戏时未提交游戏在 sim 侧
+    回退 TotalHoldRate 而 Go 侧保留显式版本，形成静默分歧（RIZ-1370 owner-review-2）。
+    """
+    if not isinstance(submitted_rows, list):
+        return previous_rows
+    if not isinstance(previous_rows, list) or not previous_rows:
+        return list(submitted_rows)
+    def _gid(x):
+        try:
+            return int((x or {}).get('GameId') or 0)
+        except Exception:
+            return 0
+    sub_by_id = {}
+    for item in submitted_rows:
+        if isinstance(item, dict):
+            sub_by_id[_gid(item)] = item
+    out = []
+    for old in previous_rows:
+        key = _gid(old)
+        if key in sub_by_id:
+            out.append(sub_by_id[key])
+        else:
+            out.append(old)
+    existing = {_gid(x) for x in out}
+    for item in submitted_rows:
+        if isinstance(item, dict) and _gid(item) not in existing:
+            out.append(item)
+            existing.add(_gid(item))
+    return out
+
+
 def api_agent_update_member_limit_water(body):
     payload, err = _agent_parse_data(body)
     if err: return {'Status': 2, 'Data': err}
@@ -7894,12 +8141,32 @@ def api_agent_update_member_limit_water(body):
     for item in settings:
         if not isinstance(item, dict) or not isinstance(item.get('WaterSetting'), list) or not item.get('WaterSetting'):
             return {'Status': 2, 'Data': '参数错误(UMLW16)'}
+        mtid_ok, mtid = _strict_config_int(item.get('MarketTypeId'))
+        if not mtid_ok or mtid <= 0:
+            return {'Status': 2, 'Data': u'参数错误：玩法号非法(UMLW16)'}
+        for field in ('OneBetMin', 'OneBetMax', 'OneItemMax'):
+            ok, _num = _strict_config_number(item.get(field), allow_blank=True)
+            if not ok:
+                return {'Status': 2, 'Data': u'参数错误：玩法 %s 限额须为数值(UMLW16)' % mtid}
+        for w in item.get('WaterSetting'):
+            if not isinstance(w, dict):
+                return {'Status': 2, 'Data': '参数错误(UMLW16)'}
+            rate = w.get('WaterRate', w.get('ReturnWaterRate'))
+            rate_ok, _rn = _strict_config_number(rate)
+            hid_ok, hid = _strict_config_int(w.get('HandicapId'))
+            if not rate_ok:
+                return {'Status': 2, 'Data': u'参数错误：盘口 %s 退水率须为数值(UMLW16)' % w.get('HandicapId')}
+            if not hid_ok or hid <= 0:
+                return {'Status': 2, 'Data': u'参数错误：退水盘口号非法(UMLW16)'}
     gid = int(payload.get('GameId') or GAME_ID)
     if gid not in GAME_CONFIGS: return {'Status': 2, 'Data': '参数错误(UMLW16)'}
     previous_payload = None
     if isinstance(row.get('LimitWaterSettings'), dict) and str(gid) in row.get('LimitWaterSettings'):
         previous_payload = row['LimitWaterSettings'][str(gid)]
-    row.setdefault('LimitWaterSettings', {})[str(gid)] = payload
+    attempted, sync_ok, sync_err = _go_limit_water_sync(payload.get('MemberId'), gid, payload)
+    if attempted and not sync_ok:
+        return {'Status': 2, 'Data': u'退水限额写穿 Go 失败，本地未保存：%s' % sync_err}
+    row.setdefault('LimitWaterSettings', {})[str(gid)] = _merge_limit_water_payload(previous_payload, payload)
     row['ReturnWaterDone'] = True
     row['UpdatedTime'] = time.strftime('%Y-%m-%d %H:%M:%S')
     _agent_account_replace(row)
