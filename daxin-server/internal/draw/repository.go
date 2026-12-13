@@ -11,6 +11,9 @@ import (
 )
 
 // ResultStore 是开奖结果持久化边界；local/official/manual 来源都必须落同一张 draws 表。
+// 已定判断读写两侧必须一致：只有 status=1 且号码非空的行才算已定结果——
+// 这正是 SaveResult 不可覆盖红线的补集。status<>1 的行即使恰好带有非空号码
+// （未开状态的脏数据/半成品写入）也不算结果，读取视同缺失，允许官方取号补正。
 type ResultStore interface {
 	FindResult(ctx context.Context, gameID int, periodNo string) (*Result, error)
 	SaveResult(ctx context.Context, result *Result) error
@@ -57,7 +60,7 @@ func parseCodes(codes string) []int {
 func (s *GormResultStore) FindResult(ctx context.Context, gameID int, periodNo string) (*Result, error) {
 	var row drawRow
 	err := s.db.WithContext(ctx).
-		Where("game_id = ? AND period_no = ?", gameID, periodNo).
+		Where("game_id = ? AND period_no = ? AND status = 1 AND draw_result <> ''", gameID, periodNo).
 		First(&row).Error
 	if errors.Is(err, gorm.ErrRecordNotFound) {
 		return nil, nil
