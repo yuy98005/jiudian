@@ -113,6 +113,35 @@ class RIZ1329HistoryFixtureTest(daxin_test_isolation.IsolatedSimTestCase):
         all_detail = sim.api_bet_date_detail(self.query(0, period=fixture.rows()[0]['PeriodNo']))['Data']
         self.assertEqual(all_detail['RecordCount'], 1)
 
+    def test_history_detail_requires_matching_date_and_period_in_each_family(self):
+        original = fixture.rows()
+        other_date = '2026-12-11'
+        other_rows = [
+            dict(row, BetTime=other_date + ' 10:00:00', BetId=row['BetId'] + 10,
+                 PeriodNo=other_date.replace('-', '') + row['PeriodNo'][8:])
+            for row in original
+        ]
+        sim._save_json(sim.BETS_FILE, original + other_rows)
+
+        # Each date and period exists for this member and game, but only in its own pair.
+        for first, second in zip(original, other_rows):
+            gid = first['GameId']
+            for date_row in (first, second):
+                date = date_row['BetTime'].split(' ', 1)[0]
+                for period_row in (first, second):
+                    period = period_row['PeriodNo']
+                    expected = [date_row['BetId']] if date_row is period_row else []
+                    with self.subTest(game_id=gid, date=date, period=period):
+                        response = sim.api_bet_date_detail(self.query(gid, date=date, period=period))
+                        self.assertEqual(response['Status'], 1)
+                        data = response['Data']
+                        self.assertEqual(data['CurrentGameId'], gid)
+                        self.assertEqual(data['RecordCount'], len(expected))
+                        self.assertEqual([row['BetId'] for row in data['DataList'] if row.get('BetId')],
+                                         expected)
+                        if not expected:
+                            self.assertEqual(data['DataList'], [])
+
 
 if __name__ == '__main__':
     unittest.main()
