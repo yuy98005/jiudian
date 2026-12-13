@@ -1054,7 +1054,7 @@ def history_stats(game_id=None):
 _GO_QUOTE_CACHE = {}
 
 
-def _go_quote_overlay(gid, data, sim_ts):
+def _go_quote_overlay(gid, data, sim_ts, account=None):
     """隔离环境把下注页的期号/赔率/停押叠加为 Go 权威报价。
 
     DAXIN_GO_QUOTE_BASE 指向 Go 后端时启用；请求失败默认保留原数据，
@@ -1064,6 +1064,11 @@ def _go_quote_overlay(gid, data, sim_ts):
     base = os.environ.get('DAXIN_GO_QUOTE_BASE', '').rstrip('/')
     if not base:
         return data
+    accounts = os.environ.get('DAXIN_GO_QUOTE_ACCOUNTS', '').strip()
+    if accounts:
+        names = {x.strip().lower() for x in accounts.split(',') if x.strip()}
+        if str(account or '').lower() not in names:
+            return data
     allowed = os.environ.get('DAXIN_GO_READ_GAMES', '').strip()
     if allowed:
         try:
@@ -1197,7 +1202,7 @@ def api_bet_data(query, body=None, game_id=None):
         if isinstance(data.get('OddsDatas'), list):
             for row in data['OddsDatas']:
                 row['IsPaused'] = int(is_closed or str(row.get('MarketTypeId')) in paused_markets)
-        return resp(_go_quote_overlay(gid, data, sim_ts))
+        return resp(_go_quote_overlay(gid, data, sim_ts, member_ctx.get('account')))
     if mt_filter:
         rows = [r for r in rows if r['MarketTypeId'] in mt_filter]
     data = {
@@ -1228,7 +1233,7 @@ def api_bet_data(query, body=None, game_id=None):
         'EnabledStatus': 0 if is_closed else 1,
         'IsPaused': 1 if (is_closed or account_paused) else 0,
     }
-    return resp(_go_quote_overlay(gid, data, sim_ts))
+    return resp(_go_quote_overlay(gid, data, sim_ts, member_ctx.get('account')))
 
 def _query_value(query, name, default=''):
     v = query.get(name) or query.get(name.lower()) or query.get(name.capitalize()) or default
