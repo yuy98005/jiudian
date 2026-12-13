@@ -2000,10 +2000,50 @@ def api_member_package_bets(query, game_id=None):
     })
 
 
+def _go_ledger_query(path, params, account):
+    """按 Go 账本下钻接口取数据；未配置或失败返回 None（严格模式抛错）。"""
+    import urllib.request
+    base = os.environ.get('DAXIN_GO_LEDGER_BASE', '').rstrip('/')
+    if not base or not account:
+        return None
+    query = {'account': account}
+    query.update({k: v for k, v in params.items() if v not in (None, '')})
+    url = '%s/api/internal/member/ledger/%s?%s' % (base, path, urllib.parse.urlencode(query))
+    try:
+        request = urllib.request.Request(url, headers={'X-Admin-Token': os.environ.get('DAXIN_ADMIN_TOKEN', '')})
+        with urllib.request.urlopen(request, timeout=2) as response:
+            payload = json.loads(response.read().decode('utf-8'))
+        if not isinstance(payload, dict) or payload.get('Status') != 1:
+            raise ValueError('ledger drill status not ok')
+        return payload.get('Data')
+    except Exception:
+        if os.environ.get('DAXIN_GO_LEDGER_STRICT') == '1':
+            raise
+        return None
+
+
+def _ledger_params(query, extra=None):
+    game = _query_value(query, 'gameid', '')
+    params = {
+        'date': str(_query_value(query, 'date', '')),
+        'game_id': '' if str(game) in ('', '0') else str(game),
+        'settle_status': int(_query_value(query, 'SettleStatus', _query_value(query, 'settlestatus', '1')) or 0),
+        'page_index': _query_int(query, 'pageindex', 1),
+        'page_size': _query_int(query, 'pagesize', 30),
+    }
+    if extra:
+        params.update(extra)
+    return params
+
+
 def api_bet_date_summary(query):
     """账户历史-当天汇总：按结算状态与游戏分组，格式由前端 G.format.history_date 二次分组。"""
     if not str(_query_value(query, 'date', '')):
         return {'Status': 2, 'Data': '参数错误(C1)'}
+    date = str(_query_value(query, 'date', time.strftime('%Y-%m-%d')))
+    rows = _go_ledger_query('date', _ledger_params(query), _member_context(query).get('account'))
+    if rows is not None:
+        return resp({'TimeName': date, 'Data': rows})
     date = str(_query_value(query, 'date', time.strftime('%Y-%m-%d')))
     rows = [r for r in _member_rows_for_game(_member_rows(query), query) if _bet_date(r) == date]
     grouped = {}
@@ -2030,6 +2070,9 @@ def api_bet_period_summary(query):
     """账户历史-按期数查看。"""
     if not str(_query_value(query, 'date', '')):
         return {'Status': 2, 'Data': '参数错误(C1)'}
+    payload = _go_ledger_query('period', _ledger_params(query), _member_context(query).get('account'))
+    if payload is not None:
+        return resp(payload)
     date = str(_query_value(query, 'date', time.strftime('%Y-%m-%d')))
     game_id = str(_query_value(query, 'gameid', ''))
     settle_status = int(_query_value(query, 'SettleStatus', _query_value(query, 'settlestatus', '1')) or 0)
@@ -2066,6 +2109,12 @@ def api_bet_period_summary(query):
 def api_bet_date_detail(query):
     """账户历史-注单明细；DataList 末尾按模板约定追加小计/总计两行。"""
     date = str(_query_value(query, 'date', time.strftime('%Y-%m-%d')))
+    payload = _go_ledger_query('detail', _ledger_params(query, {
+        'period': str(_query_value(query, 'period', '')),
+        'win_lose': str(_query_value(query, 'WinLoseStatus', _query_value(query, 'winlosestatus', ''))),
+    }), _member_context(query).get('account'))
+    if payload is not None:
+        return resp(payload)
     game_id = str(_query_value(query, 'gameid', ''))
     period_no = str(_query_value(query, 'period', ''))
     settle_status = int(_query_value(query, 'SettleStatus', _query_value(query, 'settlestatus', '1')) or 0)

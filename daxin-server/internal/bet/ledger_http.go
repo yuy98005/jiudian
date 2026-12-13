@@ -109,7 +109,281 @@ func (h *MemberLedgerHandler) Ledger(c *gin.Context) {
 	}})
 }
 
+func (h *MemberLedgerHandler) accountAndBets(c *gin.Context, date string, gameID, settleStatus int) (*accountMoneyRow, []Bet, bool) {
+	name := c.Query("account")
+	if name == "" {
+		c.JSON(http.StatusBadRequest, gin.H{"Status": 0, "Message": "缺少账号"})
+		return nil, nil, false
+	}
+	var account accountMoneyRow
+	if err := h.db.Where("account = ? OR custom_account = ?", name, name).First(&account).Error; err != nil {
+		c.JSON(http.StatusOK, gin.H{"Status": 0, "Message": "账号不存在"})
+		return nil, nil, false
+	}
+	day, err := time.ParseInLocation("2006-01-02", date, time.Local)
+	if err != nil {
+		c.JSON(http.StatusOK, gin.H{"Status": 2, "Data": "参数错误(C1)"})
+		return nil, nil, false
+	}
+	start := day.Add(4 * time.Hour)
+	end := start.AddDate(0, 0, 1)
+	query := h.db.Where("member_id = ? AND created_at >= ? AND created_at < ?", account.MemberID, start, end)
+	if gameID != 0 {
+		query = query.Where("game_id = ?", gameID)
+	}
+	if settleStatus >= 0 {
+		query = query.Where("settle_status = ?", settleStatus)
+	}
+	var rows []Bet
+	if err := query.Order("created_at, id").Find(&rows).Error; err != nil {
+		c.JSON(http.StatusInternalServerError, gin.H{"Status": 0, "Message": "账本查询错误"})
+		return nil, nil, false
+	}
+	return &account, rows, true
+}
+
+func atoiDefault(raw string, def int) int {
+	value, err := strconv.Atoi(raw)
+	if err != nil {
+		return def
+	}
+	return value
+}
+
+type dateSummaryRow struct {
+	SettleStatus int             `json:"SettleStatus"`
+	GameID       int             `json:"GameId"`
+	BetCount     int64           `json:"BetCount"`
+	BetMoney     decimal.Decimal `json:"BetMoney"`
+	ResultMoney  decimal.Decimal `json:"ResultMoney"`
+	WaterMoney   decimal.Decimal `json:"WaterMoney"`
+	ProfitMoney  decimal.Decimal `json:"ProfitMoney"`
+}
+
+// DateSummary GET /api/internal/member/ledger/date?account=&date=[&game_id=]
+func (h *MemberLedgerHandler) DateSummary(c *gin.Context) {
+	if !h.authorized(c) {
+		return
+	}
+	date := c.Query("date")
+	_, rows, ok := h.accountAndBets(c, date, atoiDefault(c.Query("game_id"), 0), -1)
+	if !ok {
+		return
+	}
+	type key struct{ status, game int }
+	grouped := map[key]*dateSummaryRow{}
+	order := make([]key, 0, len(rows))
+	for _, row := range rows {
+		k := key{int(row.SettleStatus), row.GameID}
+		item := grouped[k]
+		if item == nil {
+			item = &dateSummaryRow{SettleStatus: k.status, GameID: k.game}
+			grouped[k] = item
+			order = append(order, k)
+		}
+		item.BetCount++
+		item.BetMoney = item.BetMoney.Add(row.TotalMoney)
+		item.ResultMoney = item.ResultMoney.Add(row.ResultMoney)
+		item.WaterMoney = item.WaterMoney.Add(row.WaterMoney)
+		if row.SettleStatus == 1 {
+			item.ProfitMoney = item.ProfitMoney.Add(row.ProfitMoney)
+		}
+	}
+	out := make([]dateSummaryRow, 0, len(order))
+	for _, k := range order {
+		out = append(out, *grouped[k])
+	}
+	c.JSON(http.StatusOK, gin.H{"Status": 1, "Data": out})
+}
+
+type periodSummaryRow struct {
+	PeriodNo    string          `json:"PeriodNo"`
+	BetCount    int64           `json:"BetCount"`
+	BetMoney    decimal.Decimal `json:"BetMoney"`
+	ProfitMoney decimal.Decimal `json:"ProfitMoney"`
+}
+
+// PeriodSummary GET /api/internal/member/ledger/period?account=&date=&game_id=&settle_status=&page_index=&page_size=
+func (h *MemberLedgerHandler) PeriodSummary(c *gin.Context) {
+	if !h.authorized(c) {
+		return
+	}
+	date := c.Query("date")
+	gameID := atoiDefault(c.Query("game_id"), 0)
+	settleStatus := atoiDefault(c.Query("settle_status"), 1)
+	_, rows, ok := h.accountAndBets(c, date, gameID, settleStatus)
+	if !ok {
+		return
+	}
+	grouped := map[string]*periodSummaryRow{}
+	order := make([]string, 0, len(rows))
+	for _, row := range rows {
+		item := grouped[row.PeriodNo]
+		if item == nil {
+			item = &periodSummaryRow{PeriodNo: row.PeriodNo}
+			grouped[row.PeriodNo] = item
+			order = append(order, row.PeriodNo)
+		}
+		item.BetCount++
+		item.BetMoney = item.BetMoney.Add(row.TotalMoney)
+		if row.SettleStatus == 1 {
+			item.ProfitMoney = item.ProfitMoney.Add(row.ProfitMoney)
+		}
+	}
+	sort.Slice(order, func(i, j int) bool { return order[i] > order[j] })
+	pageIndex := atoiDefault(c.DefaultQuery("page_index", "1"), 1)
+	pageSize := atoiDefault(c.DefaultQuery("page_size", "30"), 30)
+	if pageIndex < 1 {
+		pageIndex = 1
+	}
+	if pageSize < 1 {
+		pageSize = 30
+	}
+	start := (pageIndex - 1) * pageSize
+	if start > len(order) {
+		start = len(order)
+	}
+	end := start + pageSize
+	if end > len(order) {
+		end = len(order)
+	}
+	page := make([]periodSummaryRow, 0, end-start)
+	subtotal, subProfit := decimal.Zero, decimal.Zero
+	for _, period := range order[start:end] {
+		item := *grouped[period]
+		page = append(page, item)
+		subtotal = subtotal.Add(item.BetMoney)
+		subProfit = subProfit.Add(item.ProfitMoney)
+	}
+	total, totalProfit := decimal.Zero, decimal.Zero
+	for _, item := range grouped {
+		total = total.Add(item.BetMoney)
+		totalProfit = totalProfit.Add(item.ProfitMoney)
+	}
+	pageCount := (len(order) + pageSize - 1) / pageSize
+	c.JSON(http.StatusOK, gin.H{"Status": 1, "Data": gin.H{
+		"TimeName": date, "Data": page, "RecordCount": len(order),
+		"PageIndex": pageIndex, "PageSize": pageSize, "PageCount": pageCount,
+		"SubTotalBetMoney": subtotal, "SubTotalMemberProfitMoney": subProfit,
+		"TotalBetMoney": total, "TotalMemberProfitMoney": totalProfit,
+	}})
+}
+
+type ledgerBetRow struct {
+	GameID            int             `json:"GameId"`
+	BetID             uint64          `json:"BetId"`
+	BetTime           string          `json:"BetTime"`
+	PeriodNo          string          `json:"PeriodNo"`
+	BetNoName         string          `json:"BetNoName"`
+	Odds              decimal.Decimal `json:"Odds"`
+	HandicapID        int             `json:"HandicapId"`
+	BetMoney          decimal.Decimal `json:"BetMoney"`
+	MemberWaterRate   decimal.Decimal `json:"MemberWaterRate"`
+	ResultStatus      string          `json:"ResultStatus"`
+	MemberProfit      decimal.Decimal `json:"MemberProfitMoney"`
+	MemberPossible    decimal.Decimal `json:"MemberResultMoneyPossible"`
+	SettleStatus      int             `json:"SettleStatus"`
+	IsCancel          bool            `json:"IsCancel"`
+	SerialNo          int64           `json:"SerialNo"`
+	PackageCount      int             `json:"PackageCount"`
+	OddsStatus        int             `json:"OddsStatus"`
+	PrintTime         string          `json:"PrintTime"`
+	OddsStr           any             `json:"OddsStr"`
+	MemberResultMoney decimal.Decimal `json:"ResultMoney"`
+}
+
+func ledgerRow(row Bet) ledgerBetRow {
+	return ledgerBetRow{
+		GameID: row.GameID, BetID: row.ID, BetTime: row.CreatedAt.Format("2006-01-02 15:04:05"),
+		PeriodNo: row.PeriodNo, BetNoName: row.BetNoName, Odds: row.Odds, HandicapID: row.HandicapID,
+		BetMoney: row.TotalMoney, MemberWaterRate: row.WaterRate, ResultStatus: row.ResultStatus,
+		MemberProfit: row.ProfitMoney, SettleStatus: int(row.SettleStatus), SerialNo: row.SerialNo,
+		MemberResultMoney: row.ResultMoney,
+	}
+}
+
+func ledgerAggregate(rows []Bet, settleStatus int) ledgerBetRow {
+	out := ledgerBetRow{SettleStatus: settleStatus, ResultStatus: "-"}
+	for _, row := range rows {
+		out.BetMoney = out.BetMoney.Add(row.TotalMoney)
+		if row.SettleStatus == 1 {
+			out.MemberProfit = out.MemberProfit.Add(row.ProfitMoney)
+		}
+	}
+	return out
+}
+
+// Detail GET /api/internal/member/ledger/detail?account=&date=[&game_id=&period=&settle_status=&win_lose=&page_index=&page_size=]
+func (h *MemberLedgerHandler) Detail(c *gin.Context) {
+	if !h.authorized(c) {
+		return
+	}
+	date := c.Query("date")
+	gameID := atoiDefault(c.Query("game_id"), 0)
+	settleStatus := atoiDefault(c.Query("settle_status"), 1)
+	period := c.Query("period")
+	winLose := c.Query("win_lose")
+	_, rows, ok := h.accountAndBets(c, date, gameID, settleStatus)
+	if !ok {
+		return
+	}
+	filtered := rows[:0]
+	for _, row := range rows {
+		if period != "" && row.PeriodNo != period {
+			continue
+		}
+		switch winLose {
+		case "1":
+			if !row.ProfitMoney.IsPositive() {
+				continue
+			}
+		case "-1":
+			if !row.ProfitMoney.IsNegative() {
+				continue
+			}
+		case "0":
+			if !row.ProfitMoney.IsZero() {
+				continue
+			}
+		}
+		filtered = append(filtered, row)
+	}
+	pageIndex := atoiDefault(c.DefaultQuery("page_index", "1"), 1)
+	pageSize := atoiDefault(c.DefaultQuery("page_size", "30"), 30)
+	if pageIndex < 1 {
+		pageIndex = 1
+	}
+	if pageSize < 1 {
+		pageSize = 30
+	}
+	start := (pageIndex - 1) * pageSize
+	if start > len(filtered) {
+		start = len(filtered)
+	}
+	end := start + pageSize
+	if end > len(filtered) {
+		end = len(filtered)
+	}
+	page := filtered[start:end]
+	list := make([]ledgerBetRow, 0, len(page)+2)
+	for _, row := range page {
+		list = append(list, ledgerRow(row))
+	}
+	if len(page) > 0 {
+		list = append(list, ledgerAggregate(page, settleStatus), ledgerAggregate(filtered, settleStatus))
+	}
+	pageCount := (len(filtered) + pageSize - 1) / pageSize
+	c.JSON(http.StatusOK, gin.H{"Status": 1, "Data": gin.H{
+		"PageIndex": pageIndex, "PageCount": pageCount, "PageSize": pageSize,
+		"RecordCount": len(filtered), "LevelLow": 0, "LevelHigh": 0, "DataList": list,
+		"PathInfo": nil, "WaterMode": 0, "IsEnablePackage": 0, "GameList": nil, "CurrentGameId": gameID,
+	}})
+}
+
 func (h *MemberLedgerHandler) RegisterRoutes(r *gin.Engine) {
 	g := r.Group("/api/internal/member")
 	g.GET("/ledger", h.Ledger)
+	g.GET("/ledger/date", h.DateSummary)
+	g.GET("/ledger/period", h.PeriodSummary)
+	g.GET("/ledger/detail", h.Detail)
 }

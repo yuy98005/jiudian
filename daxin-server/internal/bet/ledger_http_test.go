@@ -82,4 +82,47 @@ func TestMemberLedgerAggregatesByBusinessDay(t *testing.T) {
 		t.Fatalf("yesterday aggregate=%+v", prev)
 	}
 	t.Logf("ledger days=%+v balance=%s", body.Data.Days, body.Data.Balance)
+
+	callPath := func(path string) map[string]any {
+		t.Helper()
+		req := httptest.NewRequest(http.MethodGet, path, nil)
+		req.Header.Set("X-Admin-Token", "ledger-token")
+		rec := httptest.NewRecorder()
+		router.ServeHTTP(rec, req)
+		if rec.Code != http.StatusOK {
+			t.Fatalf("%s status=%d body=%s", path, rec.Code, rec.Body.String())
+		}
+		var payload map[string]any
+		if err := json.Unmarshal(rec.Body.Bytes(), &payload); err != nil {
+			t.Fatal(err)
+		}
+		return payload
+	}
+	todayText := businessDate(today)
+	summary := callPath("/api/internal/member/ledger/date?account=" + account.Account + "&date=" + todayText)["Data"].([]any)
+	if len(summary) != 2 {
+		t.Fatalf("date summary groups=%+v want settled and unsettled", summary)
+	}
+	settled := summary[0].(map[string]any)
+	if settled["SettleStatus"].(float64) != 1 || settled["BetMoney"].(float64) != 6 ||
+		settled["ProfitMoney"].(float64) != 5.6 || settled["WaterMoney"].(float64) != 0.05 {
+		t.Fatalf("settled group=%+v", settled)
+	}
+	period := callPath("/api/internal/member/ledger/period?account=" + account.Account +
+		"&date=" + todayText + "&settle_status=1")["Data"].(map[string]any)
+	if period["RecordCount"].(float64) != 1 || period["TotalBetMoney"].(float64) != 6 ||
+		period["TotalMemberProfitMoney"].(float64) != 5.6 {
+		t.Fatalf("period summary=%+v", period)
+	}
+	detail := callPath("/api/internal/member/ledger/detail?account=" + account.Account +
+		"&date=" + todayText + "&settle_status=1")["Data"].(map[string]any)
+	list := detail["DataList"].([]any)
+	if detail["RecordCount"].(float64) != 1 || len(list) != 3 {
+		t.Fatalf("detail record=%v list=%d want 1 record and row+subtotal+total", detail["RecordCount"], len(list))
+	}
+	row := list[0].(map[string]any)
+	if row["BetMoney"].(float64) != 6 || row["MemberProfitMoney"].(float64) != 5.6 || row["GameId"].(float64) != 2202 {
+		t.Fatalf("detail row=%+v", row)
+	}
+	t.Logf("drill summary=%v period=%v detail=%v", summary, period["RecordCount"], list[0])
 }
