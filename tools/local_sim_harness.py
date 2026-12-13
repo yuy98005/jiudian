@@ -13,6 +13,7 @@ server，server 子进程继承同一套 DAXIN_STATE_FILE/DAXIN_BETS_FILE。未�
 """
 import atexit
 import os
+import re
 import shutil
 import socket
 import subprocess
@@ -90,6 +91,66 @@ def _wait_ready(proc, port, timeout=10):
     raise RuntimeError('isolated mock server not ready on port %s' % port)
 
 
+def _copy_shared_fixture(fixture_root):
+    """Copy sim code into the private fixture and generate a one-run RSA key."""
+    shared_dst = fixture_root / 'shared'
+    if shared_dst.exists():
+        return
+    from cryptography.hazmat.primitives import serialization
+    from cryptography.hazmat.primitives.asymmetric import rsa
+
+    def ignore_shared(_directory, names):
+        blocked = {'__pycache__', 'state.json', 'bets.json',
+                   'local_rsa_private.pem', 'local_rsa_public.hex'}
+        return {name for name in names if name in blocked}
+
+    shutil.copytree(SHARED, shared_dst, ignore=ignore_shared)
+    key = rsa.generate_private_key(public_exponent=65537, key_size=2048)
+    private = shared_dst / 'local_rsa_private.pem'
+    private.write_bytes(key.private_bytes(
+        serialization.Encoding.PEM,
+        serialization.PrivateFormat.PKCS8,
+        serialization.NoEncryption(),
+    ))
+    private.chmod(0o600)
+    modulus = format(key.public_key().public_numbers().n, 'x')
+    (shared_dst / 'local_rsa_public.hex').write_text(modulus + '\n')
+
+    sim_py = shared_dst / 'sim.py'
+    body = sim_py.read_text()
+    body = body.replace('/opt/ops/secrets/daxin.env', str(fixture_root / 'no-host-secrets.env'))
+    sim_py.write_text(body)
+
+
+def _copy_server_fixture(end):
+    fixture_root = Path(STATE_FILE).resolve().parent / 'ephemeral-sim-fixture'
+    fixture_root.mkdir(parents=True, exist_ok=True)
+    _copy_shared_fixture(fixture_root)
+    source = ROOT / SERVER_DIRS[end]
+    target = fixture_root / SERVER_DIRS[end]
+    if target.exists():
+        return target
+    shutil.copytree(source, target, ignore=shutil.ignore_patterns('__pycache__'))
+
+    modulus = (fixture_root / 'shared/local_rsa_public.hex').read_bytes().strip()
+    replacements = 0
+    for script in (target / 'webroot').rglob('*.js'):
+        data = script.read_bytes()
+        body, count = re.subn(rb'(RSAKeyPair\([^)]*?)[0-9a-fA-F]{512}',
+                              lambda match: match[1] + modulus, data)
+        if count:
+            script.write_bytes(body)
+            replacements += count
+    if not replacements:
+        raise RuntimeError('ephemeral sim fixture has no RSA public key to replace')
+
+    server_py = target / 'server.py'
+    body = server_py.read_text()
+    body = body.replace('/opt/ops/tmp/mock-404.log', str(fixture_root / 'mock-404.log'))
+    server_py.write_text(body)
+    return target
+
+
 def start_server(end):
     end = str(end).lower()
     if end in PREEXISTING_URLS:
@@ -98,7 +159,10 @@ def start_server(end):
         return _started[end]['url']
     if end not in SERVER_DIRS:
         raise KeyError('unknown local sim end: %r' % end)
-    server_dir = ROOT / SERVER_DIRS[end]
+    if sim_isolation.truthy(os.environ.get('DAXIN_SIM_EPHEMERAL_FIXTURE')):
+        server_dir = _copy_server_fixture(end)
+    else:
+        server_dir = ROOT / SERVER_DIRS[end]
     if not (server_dir / 'server.py').exists():
         raise RuntimeError('missing server.py: %s' % server_dir)
     port = free_port()

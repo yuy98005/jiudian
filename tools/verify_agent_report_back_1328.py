@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Check native report drill-down and return on a disposable group2 copy."""
+"""Check native report drill-down and return on a private synthetic sim fixture."""
+import hashlib
 import json
-import os
 import tempfile
 from datetime import date, timedelta
 from pathlib import Path
@@ -9,8 +9,8 @@ from urllib.parse import parse_qs, unquote, urlsplit
 
 from playwright.sync_api import expect, sync_playwright
 
+from riz1328_fixture import ROOT, activate, login, private_tempdir, response_after
 from verify_agent_account_context_1328 import REPRESENTATIVES
-from verify_agent_u05_control_profit_settings_2001 import GROUP2, ROOT, login, response_after
 
 OUT = ROOT / 'capture-evidence/local-verification/agent-report-back-1328'
 CONTEXT_KEYS = ('parentid', 'gameIds', 'startDate', 'endDate', 'reportType', 'settleStatus')
@@ -98,17 +98,14 @@ def verify(page, gid, day, out, result):
 def main():
     OUT.mkdir(parents=True, exist_ok=True)
     out = Path(tempfile.mkdtemp(prefix='run-', dir=OUT))
-    source = {name: (GROUP2 / name).read_bytes() for name in ('state.json', 'bets.json')}
     day = (date.today() - timedelta(days=1)).isoformat()
-    result = {'day': day, 'games': {}}
-    with tempfile.TemporaryDirectory(prefix='daxin-riz1328-report-') as tmp:
-        state, bets = Path(tmp) / 'state.json', Path(tmp) / 'bets.json'
-        state.write_bytes(source['state.json'])
-        bets.write_text('[]')
-        os.environ.update(DAXIN_STATE_FILE=str(state), DAXIN_BETS_FILE=str(bets),
-                          DAXIN_STATE_ISOLATION_DIR=tmp, DAXIN_ISOLATE_STATE='1',
-                          DAXIN_GO_CONTROL_SYNC='0', DAXIN_GO_ODDS_SYNC='0')
-        os.environ.pop('DAXIN_AGENT_LOCAL', None)
+    result = {'day': day, 'games': {}, 'mode': 'private-synthetic-fixture',
+              'shared_snapshot_used': False, 'persistent_credentials_used': False}
+    with private_tempdir('riz1328-report-') as tmp:
+        fixture = activate(tmp, 'report-back')
+        fixture['initial_state_sha256'] = hashlib.sha256(Path(fixture['state_file']).read_bytes()).hexdigest()
+        result['fixture'] = fixture
+        bets = Path(fixture['bets_file'])
         import local_sim_harness as harness
         import sim
 
@@ -123,6 +120,7 @@ def main():
         ]))
         try:
             base = harness.base_url('agent')
+            result['harness'] = harness.isolation_info()
             with sync_playwright() as playwright:
                 browser = playwright.chromium.launch(args=['--no-sandbox'])
                 for gid in REPRESENTATIVES:
@@ -142,10 +140,7 @@ def main():
                 browser.close()
         finally:
             harness.cleanup()
-    result['group2_source_unchanged'] = all((GROUP2 / name).read_bytes() == blob
-                                            for name, blob in source.items())
-    result['passed'] = result['group2_source_unchanged'] and all(
-        row.get('passed') for row in result['games'].values())
+    result['passed'] = all(row.get('passed') for row in result['games'].values())
     path = out / 'result.json'
     path.write_text(json.dumps(result, indent=2, ensure_ascii=False) + '\n')
     print(path)
