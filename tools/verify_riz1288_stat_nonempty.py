@@ -257,18 +257,11 @@ def verify(page, origin, out, result):
     result['steps']['detail'] = {'ids': ids, 'record_count': data['RecordCount'],
                                  'level': data['CurrentMemberLevel']}
     assert data['CurrentMemberLevel'] == 1
-    # Keep control rows visible in diagnostics without requiring a known mismatch.
-    controls = {960003: 'cancelled', 960004: 'sell'}
-    effective = [row for row in data['BetList'] if row['BetId'] not in controls]
-    result['steps']['detail'].update(
-        extra_controls=[controls[i] for i in ids if i in controls],
-        raw_total=sum(row['BetMoney'] for row in data['BetList']),
-        effective_total=sum(row['BetMoney'] for row in effective),
-        raw_matches_summary=(len(ids) == COMBINED[200201][0] and
-                             data['TotalBetMoney'] == COMBINED[200201][1]))
-    assert data['RecordCount'] == len(ids) == len(set(ids))
-    assert [row['BetId'] for row in effective] == [951001, 951002, 951003]
-    assert result['steps']['detail']['effective_total'] == COMBINED[200201][1]
+    count, stake = result['steps']['combined']['rows'][200201][:2]
+    result['steps']['detail']['total'] = data['TotalBetMoney']
+    assert ids == [951001, 951002, 951003]
+    assert data['RecordCount'] == len(ids) == count
+    assert data['TotalBetMoney'] == sum(row['BetMoney'] for row in data['BetList']) == stake
     close = frame.locator('.layui-layer:visible .layui-layer-close')
     expect(close).to_be_visible()
     page.screenshot(path=out / 'stat-detail.png')

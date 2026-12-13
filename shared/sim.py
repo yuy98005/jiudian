@@ -2899,6 +2899,24 @@ def _monitor_viewer_level(end, query):
     return None
 
 
+def _monitor_detail_rows(gid, period, bet_no, action):
+    if action == 'stat.detail':
+        # Drill down into the same effective stakes as the selected statistics row.
+        stat_rows, _ = _current_bet_rows_for_stat(period, gid)
+        for bet, number, money, _ in stat_rows:
+            if number == bet_no:
+                yield bet, money
+        return
+    for bet in _bets():
+        try:
+            if int(bet.get('GameId')) != int(gid) or int(bet.get('BetNo')) != bet_no:
+                continue
+        except (TypeError, ValueError):
+            continue
+        if str(bet.get('PeriodNo') or '') == period:
+            yield bet, float(bet.get('BetMoney') or 0)
+
+
 def api_monitor_bet_list(query, game_id=None, viewer_level=None):
     """代理 monitor 行内注单明细 dialog。
 
@@ -2922,17 +2940,7 @@ def api_monitor_bet_list(query, game_id=None, viewer_level=None):
     # 导致“冠亚和 3”的弹窗里出现“第三名 龙”，属已确认的仿真缺陷。
     cur_period = str(period_info(game_id=gid)['period_no'])
     all_rows = []
-    for b in _bets():
-        try:
-            if int(b.get('GameId')) != int(gid):
-                continue
-            if int(b.get('BetNo')) != want_bet_no:
-                continue
-        except Exception:
-            continue
-        if str(b.get('PeriodNo') or '') != cur_period:
-            continue
-        money = float(b.get('BetMoney') or 0)
+    for b, money in _monitor_detail_rows(gid, cur_period, want_bet_no, _query_value(query, 'action', '')):
         all_rows.append({
             'BetId': b.get('BetId'), 'HandicapName': b.get('HandicapName') or 'A',
             'BetNoFullName': b.get('BetNoFullName') or b.get('BetNoName') or '',
