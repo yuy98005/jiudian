@@ -189,6 +189,8 @@ def boot(work, password, result, stack):
            stdout=subprocess.DEVNULL)
     stack.callback(pg_run, 'pg_ctl', '-D', str(db / 'data'), '-m', 'fast', 'stop',
                    stdout=subprocess.DEVNULL)
+    # Migrations may assign ownership to the daxin role (shared-database requirement).
+    sql(input=b'CREATE ROLE daxin LOGIN')
     for migration in sorted((ROOT / 'daxin-server/migrations').glob('*.sql')):
         sql(input=migration.read_bytes())
     catalog = work / 'catalog.sql'
