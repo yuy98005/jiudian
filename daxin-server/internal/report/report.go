@@ -35,6 +35,14 @@ const (
 
 var (
 	ErrForbidden = errors.New("无权查看该账号的报表")
+
+	reportLocation = func() *time.Location {
+		loc, err := time.LoadLocation("Asia/Shanghai")
+		if err != nil {
+			return time.FixedZone("Asia/Shanghai", 8*60*60)
+		}
+		return loc
+	}()
 )
 
 // Num 以 JSON 数字输出金额（decimal 默认输出带引号字符串，与真实站不符）。
@@ -282,7 +290,7 @@ func (s *Service) reportDays(ctx context.Context, level int) (int, error) {
 
 // parseRange 解析日期区间（含首尾两天），返回 [from, toExclusive)。
 func parseRange(startDate, endDate string) (time.Time, time.Time, error) {
-	loc := time.Now().Location()
+	loc := reportLocation
 	now := time.Now().In(loc)
 	if startDate == "" {
 		startDate = now.Format("2006-01-02")

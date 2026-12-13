@@ -267,6 +267,20 @@ func TestNestedBranchReconciliation(t *testing.T) {
 	check("direct", direct.DataList[0], tr.memberB, ChildTypeMember, 3, 70)
 }
 
+func TestParseRangeUsesShanghaiReportDay(t *testing.T) {
+	oldLocal := time.Local
+	time.Local = time.UTC
+	defer func() { time.Local = oldLocal }()
+	from, to, err := parseRange("2026-12-9", "2026-12-9")
+	if err != nil {
+		t.Fatal(err)
+	}
+	_, offset := from.Zone()
+	if offset != 8*60*60 || from.Hour() != 0 || !to.Equal(from.AddDate(0, 0, 1)) {
+		t.Fatalf("report date range should use Asia/Shanghai day boundaries: from=%s to=%s", from, to)
+	}
+}
+
 func TestMemberSummaryDayGroupingAndPeriodFilterIntegration(t *testing.T) {
 	tx := reportDB(t).Begin()
 	defer tx.Rollback()
