@@ -48,6 +48,37 @@ class MonitorLinkageTest(unittest.TestCase):
                 f.write(data)
             os.replace(tmp, fp)
 
+    def test_monitor_viewer_level_survives_refresh_and_detail(self):
+        state = sim.state_snapshot()
+        state['agent_accounts'] = [
+            {'MemberId': 42, 'MemberLevel': 2},
+            {'MemberId': 43, 'ParentId': 42, 'MemberLevel': 3},
+        ]
+        sim._save_json(sim.STATE_FILE, state)
+        sim._save_json(sim.BETS_FILE, [{
+            'GameId': 2001, 'PeriodNo': self.fake_info['period_no'],
+            'BetId': 101, 'BetNo': 200103, 'BetMoney': 9,
+        }])
+        for end, mid, level in [('admin', 43, 1), ('agent', 42, 2), ('agent', 43, 3)]:
+            with self.subTest(end=end, mid=mid):
+                query = {'_local_memberid': [str(mid)], 'handicapId': ['1']}
+
+                def read(action, **params):
+                    result = sim.handle('/g/Monitor/' + action, {**query, **params}, {},
+                                        game_id=2001, end=end)
+                    self.assertEqual(result['Status'], 1)
+                    return result['Data']
+
+                initial = read('GetPageInit')
+                refresh = read('GetPageRefresh')
+                self.assertEqual(initial['Level'], level)
+                self.assertEqual(refresh['Level'], 0)
+                self.assertEqual(initial['MainData']['SumMoney'], refresh['MainData']['SumMoney'])
+                for bet_no, count in [('200103', 1), ('200104', 0)]:
+                    detail = read('GetBetList', betNo=[bet_no])
+                    self.assertEqual(detail['CurrentMemberLevel'], level)
+                    self.assertEqual(detail['RecordCount'], count)
+
     def test_current_period_bets_drive_monitor_rows_and_totals(self):
         visible_rows = sim.api_bet_data({}, {}, 2001)['Data']['OddsDatas']
         odds_by_betno = {int(r['BetNo']): float(r['Odds']) for r in visible_rows}

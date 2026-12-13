@@ -2886,7 +2886,20 @@ def _monitor_proxy_list(query):
     return out or None
 
 
-def api_monitor_bet_list(query, game_id=None):
+def _monitor_viewer_level(end, query):
+    """Display context only; keep the existing fixture for callers without a viewer."""
+    if end == 'admin':
+        return 1
+    if end == 'agent':
+        mid = _query_value(query or {}, '_local_memberid', '')
+        if mid:
+            row = session_account_row(mid, 'agent', snapshot=state_snapshot(), allow_operator=False)
+            if row and row.get('MemberLevel') is not None:
+                return int(row['MemberLevel'])
+    return None
+
+
+def api_monitor_bet_list(query, game_id=None, viewer_level=None):
     """代理 monitor 行内注单明细 dialog。
 
     真实裸调证据为 Status:2 参数错误bl1；带 betNo 的成功 schema 由
@@ -2945,7 +2958,7 @@ def api_monitor_bet_list(query, game_id=None):
             'PageIndex': page_index, 'PageSize': page_size,
             'RecordCount': len(all_rows), 'PageCount': page_count,
         },
-        'CurrentMemberLevel': 2,
+        'CurrentMemberLevel': 2 if viewer_level is None else viewer_level,
         'TotalBetMoney': total_money,
         'TotalHoldMoney': total_money,
     })
@@ -3001,7 +3014,7 @@ def api_monitor_real_bet_list(query, game_id=None):
     })
 
 
-def api_monitor_init(query, game_id=None):
+def api_monitor_init(query, game_id=None, viewer_level=None):
     """管理/代理端即时注单：结构对齐真实接口，注额/盈亏/汇总由共享注单实时聚合。"""
     gid = game_id_from_sources(query, {'GameId': game_id} if game_id else None)
     st = _state()
@@ -3080,7 +3093,8 @@ def api_monitor_init(query, game_id=None):
     is_type4 = int(game_config(gid).get('GameType', 1)) == 4
     is_type3 = int(game_config(gid).get('GameType', 1)) == 3
     data = {
-        'Level': base.get('Level', 1), 'IsReadOnly': base.get('IsReadOnly', False),
+        'Level': base.get('Level', 1) if viewer_level is None else viewer_level,
+        'IsReadOnly': base.get('IsReadOnly', False),
         'IsUseQuickOdds': base.get('IsUseQuickOdds', True), 'IsAllowSell': base.get('IsAllowSell', 1),
         'HoldSellMoney': base.get('HoldSellMoney', 0), 'HandicapIds': base.get('HandicapIds', [1, 2, 3]),
         'PrevPeriod': prev_p, 'ProxyList': _monitor_proxy_list(query),
@@ -9724,9 +9738,11 @@ def handle(path, query, body, raw_body='', game_id=None, end='member'):
     if p == '/Stat/SellDetailInitial':
         return api_stat_sell_detail_initial(query, gid)
     if p in ('/Monitor/GetPageInit', '/Monitor/GetPageRefresh'):
-        return api_monitor_init(query, gid)
+        # Refresh returns a zero placeholder, not a change of viewer.
+        level = 0 if p == '/Monitor/GetPageRefresh' and end in ('admin', 'agent') else _monitor_viewer_level(end, query)
+        return api_monitor_init(query, gid, viewer_level=level)
     if p == '/Monitor/GetBetList':
-        return api_monitor_bet_list(query, gid)
+        return api_monitor_bet_list(query, gid, viewer_level=_monitor_viewer_level(end, query))
     if p == '/Monitor/GetRealBetList':
         return api_monitor_real_bet_list(query, gid)
     if p == '/Period/FastOpen':
