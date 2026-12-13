@@ -119,3 +119,7 @@ class GoLedgerOverlayTest(daxin_test_isolation.IsolatedSimTestCase):
         os.environ.pop('DAXIN_GO_LEDGER_BASE')
         info = sim.api_member_info(game_id=2202)['Data']
         self.assertNotEqual((info['Credit'], info['Balance']), (500.0, 88.5))
+
+
+if __name__ == '__main__':
+    unittest.main(verbosity=2)

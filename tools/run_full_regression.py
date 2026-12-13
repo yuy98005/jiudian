@@ -10,6 +10,7 @@ import concurrent.futures
 import glob
 import json
 import os
+import re
 import subprocess
 import sys
 import time
@@ -53,6 +54,17 @@ def run_one(test, env, timeout):
     }
 
 
+def silent_unittest_files(tests):
+    """unittest 文件没有入口时会以 0 秒/0 退出码“假通过”；运行前先拒绝。"""
+    missing = []
+    case_re = re.compile(r'^class\s+\w+\([^)]*(?:TestCase|IsolatedSimTestCase)[^)]*\):', re.M)
+    for test in tests:
+        source = test.read_text(encoding='utf-8')
+        if case_re.search(source) and 'unittest.main' not in source and 'pytest.main' not in source:
+            missing.append(test.name)
+    return missing
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--jobs', type=int, default=1, help='并行 worker 数；1 为串行')
@@ -64,6 +76,9 @@ def main():
     tests = [Path(x) for x in sorted(glob.glob(str(ROOT / 'tests' / 'test_*.py')))]
     if not tests:
         raise SystemExit('no tests found')
+    missing_entrypoints = silent_unittest_files(tests)
+    if missing_entrypoints:
+        raise SystemExit('unittest files without unittest.main: ' + ', '.join(missing_entrypoints))
     env = dict(os.environ) if args.keep_env else clean_env()
     started = time.time()
     if args.jobs <= 1:

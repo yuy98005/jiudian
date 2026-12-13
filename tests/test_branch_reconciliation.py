@@ -148,3 +148,7 @@ class BranchReconciliationTest(unittest.TestCase):
         detail = self.read('/Report/GetReportBetDetail', pageindex=2, **query)
         self.assertEqual([r['BetMoney'] for r in detail['Details']], [20, 20, 70])
         self.assertEqual(self.read('/Report/GetReportBetDetail', pageindex=4, **query)['Details'], [])
+
+
+if __name__ == '__main__':
+    unittest.main(verbosity=2)
