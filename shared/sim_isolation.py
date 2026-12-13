@@ -112,6 +112,16 @@ def default_state_paths():
     """
     explicit_file = bool(os.environ.get('DAXIN_STATE_FILE') or os.environ.get('DAXIN_BETS_FILE'))
     force_isolated = truthy(os.environ.get('DAXIN_ISOLATE_STATE'))
+    # 发布目录运行共享服务：代码在发布目录，状态仍指向唯一的共享文件。
+    # 必须同时给出两个文件，且不标记隔离，否则会关闭 Go 写穿。
+    if truthy(os.environ.get('DAXIN_SHARED_STATE_EXPLICIT')) and not force_isolated:
+        state_file = os.environ.get('DAXIN_STATE_FILE')
+        bets_file = os.environ.get('DAXIN_BETS_FILE')
+        if not state_file or not bets_file:
+            raise RuntimeError('DAXIN_SHARED_STATE_EXPLICIT requires DAXIN_STATE_FILE and DAXIN_BETS_FILE')
+        if not (os.path.isabs(state_file) and os.path.isabs(bets_file)):
+            raise RuntimeError('shared state paths must be absolute')
+        return state_file, bets_file, False
     force_shared = truthy(os.environ.get('DAXIN_USE_SHARED_STATE')) and not force_isolated and not explicit_file
     if not force_shared and (explicit_file or force_isolated or entrypoint_is_test_or_verifier()):
         info = prepare_isolated_state()
