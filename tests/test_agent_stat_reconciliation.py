@@ -85,6 +85,18 @@ class AgentStatReconciliationTest(unittest.TestCase):
         self.assertIn('DoubleDragon', data)
         self.assertNotIn('RecentDrawResultData', data)
 
+    def test_company_stat_level_is_stable_across_filter_and_refresh(self):
+        self.seed_rows()
+        for refresh in ('0', '1'):
+            query = {'marketTypeIds': ['2011'], 'refresh': [refresh]}
+            admin = sim.handle('/g/Stat/GetBetData', query, {}, game_id=2001, end='admin')['Data']
+            agent = sim.handle('/Stat/GetBetData', query, {}, game_id=2001, end='agent')['Data']
+            self.assertEqual(admin['Level'], 1)
+            self.assertEqual(agent['Level'], 2)
+            self.assertFalse(admin['IsAllowSell'])
+            self.assertEqual(admin['SumMoney'], agent['SumMoney'])
+            self.assertEqual(sum(row['BetMoney'] for row in admin['Datas']), 180)
+
     def test_stat_rows_and_sum_money_reconcile_with_seeded_bets(self):
         self.seed_rows()
         payload = sim.api_stat_get_bet_data({'marketTypeIds': ['2011'], 'link': ['1']}, 2001)

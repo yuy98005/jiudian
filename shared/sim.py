@@ -2630,8 +2630,8 @@ def _bet_display_name(bet, bet_no, game_id):
     return str(bet_no)
 
 
-def api_stat_get_bet_data(query, game_id=None):
-    """代理端 Stat/GetBetData：真实 schema + 共享注单动态货量/盈亏。
+def api_stat_get_bet_data(query, game_id=None, *, is_admin=False):
+    """管理/代理端 Stat/GetBetData：真实 schema + 共享注单动态货量/盈亏。
 
     非空行计算口径（由早期非空 schema 样本反推，F2 后续接层级资金）：
     RiskMoney=下注金额*占成率；AvgOdds=注额加权平均赔率；
@@ -2747,7 +2747,7 @@ def api_stat_get_bet_data(query, game_id=None):
         'DrawNumber': None, 'CloseCountDown': int(info['close_cd']), 'DrawCountDown': int(info['draw_cd']),
     }
     data = {
-        'Level': 2,
+        'Level': 1 if is_admin else 2,
         'TodayProfit': _round_money(today_profit),
         'IsReadOnly': False,
         'IsOpenSellCompanyFunction': False,
@@ -9734,7 +9734,7 @@ def handle(path, query, body, raw_body='', game_id=None, end='member'):
         import reporting
         return reporting.detail(query, discount=True)
     if p == '/Stat/GetBetData':
-        return api_stat_get_bet_data(query, gid)
+        return api_stat_get_bet_data(query, gid, is_admin=end == 'admin')
     if p == '/Stat/SellDetailInitial':
         return api_stat_sell_detail_initial(query, gid)
     if p in ('/Monitor/GetPageInit', '/Monitor/GetPageRefresh'):
