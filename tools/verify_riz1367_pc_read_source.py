@@ -221,23 +221,79 @@ def verify(fixture, result):
                     with webkit.new_context(viewport={'width': 375, 'height': 667}, is_mobile=True,
                                             has_touch=True, service_workers='block') as context:
                         page = start_page(context)
-                        page.goto(origin + f'/H5/App/Index?GameId={GAME_ID}')
-                        menu = page.frame_locator('#ifr_main').locator('.ico_menu:visible')
+                        frame = page.frame_locator('#ifr_main')
+                        menu = frame.locator('.ico_menu:visible')
                         popup = page.locator('.van-popup.nav:visible')
-                        if layout == 'Layout_2':
+                        report = frame.locator('.weekstat')
+                        rows = report.locator('.bdd .van-row')
+                        error = report.get_by_role('alert')
+                        shell = page.locator('#app')
+
+                        def ensure_layout():
+                            expect(menu).to_be_visible()
+                            if layout == 'Layout_2' and shell.get_attribute('class') != layout:
+                                menu.tap()
+                                popup.get_by_text('盘面切换', exact=True).tap()
+                                page.touchscreen.tap(356, 300)
+                                expect(popup).to_have_count(0)
+                            expect(shell).to_have_class(layout)
+
+                        def history_response(action):
+                            with page.expect_response(lambda r: urlsplit(r.url).path.endswith('/App/GetHistory')) as pending:
+                                action()
+                            return pending.value
+
+                        def visit_history():
                             menu.tap()
-                            popup.get_by_text('盘面切换', exact=True).tap()
-                            page.touchscreen.tap(356, 300)
-                            expect(popup).to_have_count(0)
-                        expect(page.locator('#app')).to_have_class(layout)
-                        menu.tap()
+                            return history_response(lambda: popup.get_by_text('两周报表', exact=True).tap())
+
+                        def check_error():
+                            expect(error).to_have_text('历史查询失败，请重试')
+                            expect(error).to_be_visible()
+                            expect(rows).to_have_count(0)
+
+                        page.goto(origin + f'/H5/App/Index?GameId={GAME_ID}')
+                        ensure_layout()
+                        os.environ.pop('DAXIN_GO_LEDGER_STRICT')
+                        mode = 'lenient_failure'
+                        sim._GO_LEDGER_CACHE.clear()
+                        initial = visit_history()
+                        assert initial.json()['Data']['BetHistory'][-1]['BetMoney'] == 7
+                        expect(rows.last).to_contain_text('7')
+                        expect(error).to_have_count(0)
+
                         mode = 'strict_failure'
+                        os.environ['DAXIN_GO_LEDGER_STRICT'] = '1'
                         sim._GO_LEDGER_CACHE.clear()
                         calls.clear()
-                        with page.expect_response(lambda r: urlsplit(r.url).path.endswith('/App/GetHistory')) as pending:
-                            popup.get_by_text('两周报表', exact=True).tap()
                         result['strictFailure'][layout] = {}
-                        check_unavailable(pending.value, result['strictFailure'][layout])
+                        observed = result['strictFailure'][layout]
+                        report.get_by_text('全部彩种', exact=True).tap()
+                        filtered = history_response(lambda: frame.locator('.van-dropdown-item:visible')
+                                                    .get_by_text('英国赛车', exact=True).tap())
+                        assert parse_qs(urlsplit(filtered.url).query)['gameid'] == [str(GAME_ID)]
+                        check_unavailable(filtered, observed)
+                        check_error()
+                        observed.update(failedFilter=GAME_ID, staleRows=0, filterErrorVisible=True)
+
+                        page.reload()
+                        ensure_layout()
+                        calls.clear()
+                        check_unavailable(visit_history(), observed.setdefault('failedFirstLoad', {}))
+                        check_error()
+                        observed['failedFirstLoad']['errorVisible'] = True
+
+                        mode = 'go_empty'
+                        sim._GO_LEDGER_CACHE.clear()
+                        page.reload()
+                        ensure_layout()
+                        recovered = visit_history()
+                        assert recovered.ok and all(row['BetCount'] == row['BetMoney'] == 0
+                                                    for row in recovered.json()['Data']['BetHistory'])
+                        expect(rows).to_have_count(8)
+                        expect(rows.last.locator('.van-col').nth(2)).to_have_text('0')
+                        expect(error).to_have_count(0)
+                        observed['refreshRecoveredZeroRows'] = rows.count()
 
             assert bets.read_bytes() == original and not denied
             result.update(simBetsUnchanged=True, deniedBrowserRequests=len(denied))
