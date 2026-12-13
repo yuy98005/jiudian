@@ -13,6 +13,9 @@ func TestReadSourceResolution(t *testing.T) {
 	db := betIntegrationDB(t)
 	tx := db.Begin()
 	defer tx.Rollback()
+	if err := tx.Exec(`DELETE FROM read_source_policies`).Error; err != nil {
+		t.Fatal(err)
+	}
 
 	if err := tx.Exec(`INSERT INTO read_source_policies (name, source, priority, reason, updated_by)
 		VALUES ('qa-canary', 'go', 200, 'qa', 'test')`).Error; err != nil {
