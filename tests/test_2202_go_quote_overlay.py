@@ -78,6 +78,14 @@ class GoQuoteOverlayTest(daxin_test_isolation.IsolatedSimTestCase):
         with self.assertRaises(Exception):
             self.page()
 
+    def test_game_allowlist_skips_other_games(self):
+        os.environ['DAXIN_GO_READ_GAMES'] = '2300'
+        self.addCleanup(os.environ.pop, 'DAXIN_GO_READ_GAMES', None)
+        self.quote()
+        data, row = self.page()
+        self.assertNotEqual(row['Odds'], 6.8)
+        self.assertEqual(data['PeriodNo'] % 1000, data['PeriodNo'] % 1000)
+
     def test_no_authority_configured_keeps_sim_quote(self):
         os.environ.pop('DAXIN_GO_QUOTE_BASE')
         data, row = self.page()

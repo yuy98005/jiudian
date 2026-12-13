@@ -73,6 +73,13 @@ class GoLedgerOverlayTest(daxin_test_isolation.IsolatedSimTestCase):
         self.assertEqual((this_week['BetCount'], this_week['BetMoney'], this_week['ProfitMoney']),
                          (3, 12, 1.6))
 
+    def test_account_allowlist_skips_other_members(self):
+        os.environ['DAXIN_GO_LEDGER_ACCOUNTS'] = 'someoneelse'
+        self.addCleanup(os.environ.pop, 'DAXIN_GO_LEDGER_ACCOUNTS', None)
+        self.ledger()
+        info = sim.api_member_info(game_id=2202)['Data']
+        self.assertNotEqual((info['Credit'], info['Balance']), (500.0, 88.5))
+
     def test_strict_mode_does_not_hide_a_broken_ledger(self):
         os.environ['DAXIN_GO_LEDGER_STRICT'] = '1'
         os.environ['DAXIN_GO_LEDGER_BASE'] = 'http://127.0.0.1:1'

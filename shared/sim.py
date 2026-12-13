@@ -1064,6 +1064,13 @@ def _go_quote_overlay(gid, data, sim_ts):
     base = os.environ.get('DAXIN_GO_QUOTE_BASE', '').rstrip('/')
     if not base:
         return data
+    allowed = os.environ.get('DAXIN_GO_READ_GAMES', '').strip()
+    if allowed:
+        try:
+            if int(gid) not in {int(x) for x in allowed.split(',') if x.strip()}:
+                return data
+        except ValueError:
+            return data
     key = (base, int(gid), int(sim_ts or 0))
     cached = _GO_QUOTE_CACHE.get(key)
     now = time.time()
@@ -1598,6 +1605,11 @@ def _go_ledger(account):
     base = os.environ.get('DAXIN_GO_LEDGER_BASE', '').rstrip('/')
     if not base or not account:
         return None
+    allowed = os.environ.get('DAXIN_GO_LEDGER_ACCOUNTS', '').strip()
+    if allowed:
+        names = {x.strip().lower() for x in allowed.split(',') if x.strip()}
+        if str(account).lower() not in names:
+            return None
     key = (base, str(account).lower())
     now = time.time()
     cached = _GO_LEDGER_CACHE.get(key)
