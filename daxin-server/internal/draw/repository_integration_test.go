@@ -82,3 +82,32 @@ func TestGormResultStoreCanFillPlaceholder(t *testing.T) {
 		t.Fatalf("stored=%+v, want filled placeholder %+v", stored, want)
 	}
 }
+
+func TestGormResultStoreIgnoresNonFinalRowWithCodes(t *testing.T) {
+	// RIZ-1368 owner-fix-1 回归：status<>1 的行即使带非空号码也不算已定结果，
+	// 读取视同缺失（与 SaveResult 红线互补），官方取号后允许补正为已定行。
+	db := integrationDB(t)
+	tx := db.Begin()
+	defer tx.Rollback()
+	repo := NewGormResultStore(tx)
+	if err := tx.Exec(`INSERT INTO draws (game_id, period_no, draw_result, status, draw_time, source)
+		VALUES (2001, '20200101001', '04,05,06,07,08,09,10,01,02,03', 0, now(), 'manual')`).Error; err != nil {
+		t.Fatalf("insert non-final row: %v", err)
+	}
+	stored, err := repo.FindResult(context.Background(), 2001, "20200101001")
+	if err != nil {
+		t.Fatalf("find: %v", err)
+	}
+	if stored != nil {
+		t.Fatalf("non-final row treated as result: %+v", stored)
+	}
+
+	official := integrationResult("01,02,03,04,05,06,07,08,09,10")
+	if err := repo.SaveResult(context.Background(), official); err != nil {
+		t.Fatalf("save correction: %v", err)
+	}
+	stored, err = repo.FindResult(context.Background(), 2001, "20200101001")
+	if err != nil || stored == nil || stored.Codes != official.Codes {
+		t.Fatalf("stored=%+v err=%v, want corrected official codes", stored, err)
+	}
+}

@@ -8,6 +8,8 @@ pg="$(pg_config --bindir)"
 go="${GO_BIN:-/usr/local/go/bin/go}"
 work="$(mktemp -d /tmp/daxin-riz1368-XXXXXXXX)"
 outdir="${1:-$root/capture-evidence/local-verification/coordinator/RIZ-1368}"
+# 证据文件前缀按轮次区分，避免后续轮覆盖首轮基线证据。
+prefix="${2:-owner-local-delivery}"
 owner="$(id -un)"
 as_owner=()
 if [[ "$(id -u)" == 0 ]]; then
@@ -51,19 +53,19 @@ export DAXIN_RUN_DB_TESTS=1
 export DAXIN_DATABASE_URL="host=$work port=55433 user=$owner dbname=riz1368 sslmode=disable"
 
 set +e
-GOPROXY=off "$go" test -v -count=1 ./internal/draw -run 'Backfill' 2>&1 | tee "$work/backfill-test.log"
+GOPROXY=off "$go" test -v -count=1 ./internal/draw -run 'Backfill|GormResultStore' 2>&1 | tee "$work/backfill-test.log"
 test_status=${PIPESTATUS[0]}
 set -e
-cp "$work/backfill-test.log" "$outdir/owner-local-delivery.backfill-test.log"
+cp "$work/backfill-test.log" "$outdir/$prefix.backfill-test.log"
 
-python3 - "$outdir" "$work/backfill-test.log" "$test_status" <<'PY'
+python3 - "$outdir" "$work/backfill-test.log" "$test_status" "$prefix" <<'PY'
 import hashlib
 import json
 import re
 import sys
 from pathlib import Path
 
-outdir, log_path, test_status = Path(sys.argv[1]), Path(sys.argv[2]), int(sys.argv[3])
+outdir, log_path, test_status, prefix = Path(sys.argv[1]), Path(sys.argv[2]), int(sys.argv[3]), sys.argv[4]
 text = log_path.read_text()
 passed = sorted(set(re.findall(r'^--- PASS: (Test\w+)', text, re.M)))
 failed = sorted(set(re.findall(r'^--- FAIL: (Test\w+)', text, re.M)))
@@ -80,9 +82,9 @@ summary = {
     "fail_count": len(failed),
     "evidence_lines": evidence_lines,
     "log_sha256": hashlib.sha256(text.encode()).hexdigest(),
-    "log_path": "capture-evidence/local-verification/coordinator/RIZ-1368/owner-local-delivery.backfill-test.log",
+    "log_path": "capture-evidence/local-verification/coordinator/RIZ-1368/" + prefix + ".backfill-test.log",
 }
-(outdir / "owner-local-delivery.backfill-result.json").write_text(
+(outdir / (prefix + ".backfill-result.json")).write_text(
     json.dumps(summary, ensure_ascii=False, indent=2) + "\n")
 print(json.dumps({"pass": len(passed), "fail": len(failed), "exit": test_status}))
 if failed or test_status != 0:

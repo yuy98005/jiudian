@@ -402,6 +402,47 @@ func TestBackfillRehearsalPlaceholderFilledFinalRowUntouched(t *testing.T) {
 	t.Logf("placeholder row filled with official codes; finalized realtime row untouched despite upstream divergence")
 }
 
+func TestBackfillRehearsalNonFinalRowWithCodesCorrected(t *testing.T) {
+	// RIZ-1368 owner-fix-1 回归（上游复验复现）：status=0 但带非空号码的脏行，
+	// 扫描正确识别为缺口后，处理必须真正请求官方并把行补正为已定，
+	// 不得把脏号码当缓存命中直接写 done。
+	const dirtyPeriod = "20200102050"
+	officialCodes := rotatePermutation(2) // 与下方脏行号码不同，验证行确实被官方结果补正
+	history := map[string]string{dirtyPeriod: officialCodes}
+	env := newBackfillIntegrationEnv(t, history, 12*time.Hour)
+	gaps := gapSet(dirtyPeriod)
+	setupWindowWithGaps(t, env, gaps)
+	ctx := context.Background()
+
+	dirtyCodes := "04,05,06,07,08,09,10,01,02,03"
+	if err := env.tx.Exec(`INSERT INTO draws (game_id, period_no, draw_result, status, draw_time, source)
+		VALUES (2001, ?, ?, 0, now(), 'manual')`, dirtyPeriod, dirtyCodes).Error; err != nil {
+		t.Fatal(err)
+	}
+	if err := env.backfiller.Scan(ctx); err != nil {
+		t.Fatal(err)
+	}
+	if task := env.taskRow(t, dirtyPeriod); task.State != BackfillStatePending {
+		t.Fatalf("non-final row with codes not enqueued: %+v", task)
+	}
+
+	before := env.fixture.requests.Load()
+	drainBackfill(t, env.backfiller)
+	if got := env.fixture.requests.Load() - before; got == 0 {
+		t.Fatal("backfill marked done without ever asking official (cache-hit defect)")
+	}
+	task := env.taskRow(t, dirtyPeriod)
+	if task.State != BackfillStateDone {
+		t.Fatalf("task=%+v, want done", task)
+	}
+	row := env.drawRow(t, dirtyPeriod)
+	wantCodes := formatCodes(parseCodes(officialCodes))
+	if row == nil || row.Status != 1 || row.DrawResult != wantCodes || row.Source != "official_history" {
+		t.Fatalf("row=%+v, want status=1 source=official_history codes=%q", row, wantCodes)
+	}
+	t.Logf("non-final row with stale codes corrected to official result after real fetch (requests>0)")
+}
+
 func TestBackfillRehearsalRestartContinuesPersistedRetry(t *testing.T) {
 	missing := "20200102077"
 	env := newBackfillIntegrationEnv(t, map[string]string{}, 12*time.Hour)
