@@ -1,0 +1,31 @@
+# RIZ-1367 · 会员 PC 读源复核
+
+基线：`dc5905294c6744dc00b2ce0da75161d70469311a`。本轮验证 PC 对 Go 账本/策略的消费契约，不代表整单通过；H5 两套布局另验。
+
+同一合成会员、2001 彩种：sim 信用/余额为 41/29，注单为一笔 7 元未结包注。用临时回环 Go HTTP 桩改变策略和账本响应，sim 注单保持不变。Chromium 从同一入口进入，切换场景时刷新并重新打开个人资讯、周历史。历史明细由浏览器同源 GET 验接口，不计作下钻实点。
+
+| PC 页面 / GET | 字段 | 来源 |
+| --- | --- | --- |
+| 首页 `/Member/MemberInfo` | `Credit`、`Balance` | Go `/ledger`；策略未命中或非严格失败则读 sim 钱包。接口与 DOM 已验。 |
+| 首页 `/Member/MemberInfo` | 未结 `BetMoney`、最近 `BetData`（玩法、赔率、注额、时间） | sim 同户同彩种注单，Go 钱包为零时仍返回本地注单。接口与 DOM 已验。 |
+| 个人资讯 `/App/GetPersonalInfo` | `Account`、`Credit`、`Balance` | 账号仍取 sim；钱包与首页同一读源决策。DOM 核对账号和信用；余额只验响应。 |
+| 周历史 `/App/GetHistory?gameid=2001` | `BetHistory`：笔数、金额、退水、盈亏 | Go `Days` 或 sim 日汇总；Go 返回 `Days=[]` 时日行和周合计归零。接口核对四项汇总，DOM 核对本周笔数。 |
+| 日/期/明细 `/Member/GetBetDateSummary`、`/Member/GetBetPeriodSummary`、`/Member/GetBetDateDetail` | 日/彩种、期号汇总、`DataList` | 对应 Go `/ledger/date`、`/ledger/period`、`/ledger/detail`，未接管时读 sim。日/期是静态核对；明细实测日期、彩种、未结状态和期号过滤参数及返回注单 ID。 |
+| 下注状况 `/App/GetBetDetails?fail=0&gameid=2001`；包注 `/App/GetPackageBets` | `BetDetails`、`Bets` | 仍读 sim，Go 空态下两处均有本地哨兵，均未请求 Go。下注状况另核对 DOM；包注只验响应。 |
+
+| 场景 | 信用/余额（首页与个人资讯） | 本周笔数/金额/退水/盈亏 | 历史明细注单 ID |
+| --- | --- | --- | --- |
+| Go 命中，显式零值及 `Days=[]` | 0/0 | 0/0/0/0 | 空 |
+| Go 命中，非空；刷新重开 | 23/17 | 2/19/1/3 | 91367002（Go） |
+| 策略未命中（`Source=sim`）；刷新重开 | 41/29 | 1/7/0/0 | 91367001（sim） |
+| 策略命中，账本及明细 HTTP 503，非严格；刷新重开 | 41/29 | 1/7/0/0 | 91367001（sim） |
+
+**首处差异**：严格模式下 `/ledger` 返回 HTTP 503，sim 抛错，但 `daxin-member/server.py` 的 `mock_api` 捕获异常后转读静态 `GetHistory.json`，PC 请求实际得到 HTTP 200、`Status=1`，响应与静态 mock 全等；不是隔离 sim 哨兵回退，也不是对浏览器报错。另一个已观察到的契约差异：浏览器周历史选择 2001 后带 `gameid=2001`，sim 发给 Go 的快照请求仅带 `account` 和 `days=21`，但明细请求带 `game_id=2001`。因此不能将 Go 周历史结果解释为已验证按彩种过滤。
+
+复跑（从本工作树执行，输出到私有目录）：
+
+```sh
+python3 tools/run_loopback.py python3 -B tools/verify_riz1367_pc_read_source.py --output /path/to/private/pc.json
+```
+
+本次驱动退出码为 0；记录 `complete=true`、`deniedBrowserRequests=0`、`simBetsUnchanged=true`。未连接 Go 数据库，未验证真实策略表、其它彩种、历史下钻 DOM、严格失败 UI 或 H5；未改产品。下一步由独立复验核对严格模式错误透传与周历史彩种筛选的契约，分别处理，不把下注状况并入历史。
