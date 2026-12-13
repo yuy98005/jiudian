@@ -58,18 +58,30 @@ func main() {
 	authHandler.RegisterRoutes(r)
 
 	localDraw := draw.NewLocal()
+	officialDraw := draw.NewOfficial(cfg.DrawOfficialBaseURL, localDraw, cfg.DrawOfficialProxy)
 	var drawSource draw.DrawSource
 	switch cfg.DrawSource {
 	case "official":
-		drawSource = draw.NewOfficial(cfg.DrawOfficialBaseURL, localDraw, cfg.DrawOfficialProxy)
+		drawSource = officialDraw
 	case "auto":
-		officialDraw := draw.NewOfficial(cfg.DrawOfficialBaseURL, localDraw, cfg.DrawOfficialProxy)
 		drawSource = draw.NewAutoDrawSource(officialDraw, localDraw, time.Duration(cfg.DrawOfficialFallbackSec)*time.Second)
 	default:
 		drawSource = localDraw
 	}
 	drawService := draw.NewService(drawSource, draw.NewGormResultStore(st.DB))
 	draw.NewHandler(drawService).RegisterRoutes(r)
+
+	// 追溯回补与实时摄入共用同一个 official 实例（共享限频窗口），
+	// 但回补链路绝不接 local/auto 回退源，停机缺口只能由官方已开奖数据补齐。
+	// local 蓝本模式（开发/隔离演练）不启动回补：本地期号自行物化不存在真实缺口，
+	// 且隔离环境绝不能因此访问真实第三方。official/auto 模式才需要追溯回补。
+	if cfg.DrawBackfillScanHours > 0 && cfg.DrawSource != "local" {
+		backfillService := draw.NewService(officialDraw, draw.NewGormResultStore(st.DB))
+		backfiller := draw.NewBackfiller(backfillService, draw.NewGormBackfillStore(st.DB), draw.BackfillConfig{
+			ScanWindow: time.Duration(cfg.DrawBackfillScanHours) * time.Hour,
+		})
+		go backfiller.Run(context.Background())
+	}
 
 	hub := ws.NewHub()
 	r.GET("/ws/draw", func(c *gin.Context) {

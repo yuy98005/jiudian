@@ -1,0 +1,107 @@
+=== RUN   TestBackfillRehearsalOutageAndScatteredRecovery
+2026/12/13 19:58:40 draw_backfill_scan game_id=2001 gaps=13 new=13
+
+2026/12/13 19:58:40 [31;1m/opt/workspaces/other-project/.devin/worktrees/backend/RIZ-1368/owner-local-delivery/daxin-server/internal/draw/repository.go:61 [35;1mrecord not found
+[0m[33m[0.732ms] [34;1m[rows:0][0m SELECT * FROM "draws" WHERE game_id = 2001 AND period_no = '20200102005' ORDER BY "draws"."id" LIMIT 1
+2026/12/13 19:58:40 draw_backfill_done game_id=2001 period_no=20200102005 source=official_history attempts=0
+
+2026/12/13 19:58:40 [31;1m/opt/workspaces/other-project/.devin/worktrees/backend/RIZ-1368/owner-local-delivery/daxin-server/internal/draw/repository.go:61 [35;1mrecord not found
+[0m[33m[0.362ms] [34;1m[rows:0][0m SELECT * FROM "draws" WHERE game_id = 2001 AND period_no = '20200102077' ORDER BY "draws"."id" LIMIT 1
+2026/12/13 19:58:40 draw_backfill_done game_id=2001 period_no=20200102077 source=official_history attempts=0
+
+2026/12/13 19:58:40 [31;1m/opt/workspaces/other-project/.devin/worktrees/backend/RIZ-1368/owner-local-delivery/daxin-server/internal/draw/repository.go:61 [35;1mrecord not found
+[0m[33m[0.271ms] [34;1m[rows:0][0m SELECT * FROM "draws" WHERE game_id = 2001 AND period_no = '20200102100' ORDER BY "draws"."id" LIMIT 1
+2026/12/13 19:58:40 draw_backfill_done game_id=2001 period_no=20200102100 source=official_history attempts=0
+
+2026/12/13 19:58:40 [31;1m/opt/workspaces/other-project/.devin/worktrees/backend/RIZ-1368/owner-local-delivery/daxin-server/internal/draw/repository.go:61 [35;1mrecord not found
+[0m[33m[0.302ms] [34;1m[rows:0][0m SELECT * FROM "draws" WHERE game_id = 2001 AND period_no = '20200102101' ORDER BY "draws"."id" LIMIT 1
+2026/12/13 19:58:40 draw_backfill_done game_id=2001 period_no=20200102101 source=official_history attempts=0
+
+2026/12/13 19:58:40 [31;1m/opt/workspaces/other-project/.devin/worktrees/backend/RIZ-1368/owner-local-delivery/daxin-server/internal/draw/repository.go:61 [35;1mrecord not found
+[0m[33m[0.421ms] [34;1m[rows:0][0m SELECT * FROM "draws" WHERE game_id = 2001 AND period_no = '20200102102' ORDER BY "draws"."id" LIMIT 1
+2026/12/13 19:58:40 draw_backfill_done game_id=2001 period_no=20200102102 source=official_history attempts=0
+
+2026/12/13 19:58:40 [31;1m/opt/workspaces/other-project/.devin/worktrees/backend/RIZ-1368/owner-local-delivery/daxin-server/internal/draw/repository.go:61 [35;1mrecord not found
+[0m[33m[0.310ms] [34;1m[rows:0][0m SELECT * FROM "draws" WHERE game_id = 2001 AND period_no = '20200102103' ORDER BY "draws"."id" LIMIT 1
+2026/12/13 19:58:40 draw_backfill_done game_id=2001 period_no=20200102103 source=official_history attempts=0
+
+2026/12/13 19:58:40 [31;1m/opt/workspaces/other-project/.devin/worktrees/backend/RIZ-1368/owner-local-delivery/daxin-server/internal/draw/repository.go:61 [35;1mrecord not found
+[0m[33m[0.211ms] [34;1m[rows:0][0m SELECT * FROM "draws" WHERE game_id = 2001 AND period_no = '20200102104' ORDER BY "draws"."id" LIMIT 1
+2026/12/13 19:58:40 draw_backfill_done game_id=2001 period_no=20200102104 source=official_history attempts=0
+
+2026/12/13 19:58:40 [31;1m/opt/workspaces/other-project/.devin/worktrees/backend/RIZ-1368/owner-local-delivery/daxin-server/internal/draw/repository.go:61 [35;1mrecord not found
+[0m[33m[0.180ms] [34;1m[rows:0][0m SELECT * FROM "draws" WHERE game_id = 2001 AND period_no = '20200102105' ORDER BY "draws"."id" LIMIT 1
+2026/12/13 19:58:40 draw_backfill_done game_id=2001 period_no=20200102105 source=official_history attempts=0
+
+2026/12/13 19:58:40 [31;1m/opt/workspaces/other-project/.devin/worktrees/backend/RIZ-1368/owner-local-delivery/daxin-server/internal/draw/repository.go:61 [35;1mrecord not found
+[0m[33m[0.200ms] [34;1m[rows:0][0m SELECT * FROM "draws" WHERE game_id = 2001 AND period_no = '20200102106' ORDER BY "draws"."id" LIMIT 1
+2026/12/13 19:58:40 draw_backfill_done game_id=2001 period_no=20200102106 source=official_history attempts=0
+
+2026/12/13 19:58:40 [31;1m/opt/workspaces/other-project/.devin/worktrees/backend/RIZ-1368/owner-local-delivery/daxin-server/internal/draw/repository.go:61 [35;1mrecord not found
+[0m[33m[0.201ms] [34;1m[rows:0][0m SELECT * FROM "draws" WHERE game_id = 2001 AND period_no = '20200102107' ORDER BY "draws"."id" LIMIT 1
+2026/12/13 19:58:40 draw_backfill_done game_id=2001 period_no=20200102107 source=official_history attempts=0
+
+2026/12/13 19:58:40 [31;1m/opt/workspaces/other-project/.devin/worktrees/backend/RIZ-1368/owner-local-delivery/daxin-server/internal/draw/repository.go:61 [35;1mrecord not found
+[0m[33m[0.233ms] [34;1m[rows:0][0m SELECT * FROM "draws" WHERE game_id = 2001 AND period_no = '20200102108' ORDER BY "draws"."id" LIMIT 1
+2026/12/13 19:58:40 draw_backfill_done game_id=2001 period_no=20200102108 source=official_history attempts=0
+
+2026/12/13 19:58:40 [31;1m/opt/workspaces/other-project/.devin/worktrees/backend/RIZ-1368/owner-local-delivery/daxin-server/internal/draw/repository.go:61 [35;1mrecord not found
+[0m[33m[0.293ms] [34;1m[rows:0][0m SELECT * FROM "draws" WHERE game_id = 2001 AND period_no = '20200102109' ORDER BY "draws"."id" LIMIT 1
+2026/12/13 19:58:40 draw_backfill_done game_id=2001 period_no=20200102109 source=official_history attempts=0
+
+2026/12/13 19:58:40 [31;1m/opt/workspaces/other-project/.devin/worktrees/backend/RIZ-1368/owner-local-delivery/daxin-server/internal/draw/repository.go:61 [35;1mrecord not found
+[0m[33m[0.142ms] [34;1m[rows:0][0m SELECT * FROM "draws" WHERE game_id = 2001 AND period_no = '20200102110' ORDER BY "draws"."id" LIMIT 1
+2026/12/13 19:58:40 draw_backfill_done game_id=2001 period_no=20200102110 source=official_history attempts=0
+    backfill_integration_test.go:304: outage window 11 periods + 2 scattered recovered; repeat execution zero-refetch; rows immutable
+--- PASS: TestBackfillRehearsalOutageAndScatteredRecovery (0.12s)
+=== RUN   TestBackfillRehearsalOfficialMissingExpiresWithoutFabrication
+2026/12/13 19:58:40 draw_backfill_scan game_id=2001 gaps=2 new=2
+
+2026/12/13 19:58:40 [31;1m/opt/workspaces/other-project/.devin/worktrees/backend/RIZ-1368/owner-local-delivery/daxin-server/internal/draw/repository.go:61 [35;1mrecord not found
+[0m[33m[0.729ms] [34;1m[rows:0][0m SELECT * FROM "draws" WHERE game_id = 2001 AND period_no = '20200102077' ORDER BY "draws"."id" LIMIT 1
+
+2026/12/13 19:58:40 [31;1m/opt/workspaces/other-project/.devin/worktrees/backend/RIZ-1368/owner-local-delivery/daxin-server/internal/draw/repository.go:61 [35;1mrecord not found
+[0m[33m[0.261ms] [34;1m[rows:0][0m SELECT * FROM "draws" WHERE game_id = 2001 AND period_no = '20200102078' ORDER BY "draws"."id" LIMIT 1
+2026/12/13 19:58:40 draw_backfill_done game_id=2001 period_no=20200102078 source=official_history attempts=0
+2026/12/13 19:58:40 draw_backfill_expired game_id=2001 period_no=20200102077 attempts=1
+    backfill_integration_test.go:357: official-missing period retried then expired without fabrication; neighbor backfilled
+--- PASS: TestBackfillRehearsalOfficialMissingExpiresWithoutFabrication (0.06s)
+=== RUN   TestBackfillRehearsalPlaceholderFilledFinalRowUntouched
+2026/12/13 19:58:40 draw_backfill_scan game_id=2001 gaps=1 new=1
+2026/12/13 19:58:40 draw_backfill_done game_id=2001 period_no=20200102050 source=official_history attempts=0
+    backfill_integration_test.go:402: placeholder row filled with official codes; finalized realtime row untouched despite upstream divergence
+--- PASS: TestBackfillRehearsalPlaceholderFilledFinalRowUntouched (0.06s)
+=== RUN   TestBackfillRehearsalRestartContinuesPersistedRetry
+2026/12/13 19:58:40 draw_backfill_scan game_id=2001 gaps=1 new=1
+
+2026/12/13 19:58:40 [31;1m/opt/workspaces/other-project/.devin/worktrees/backend/RIZ-1368/owner-local-delivery/daxin-server/internal/draw/repository.go:61 [35;1mrecord not found
+[0m[33m[0.648ms] [34;1m[rows:0][0m SELECT * FROM "draws" WHERE game_id = 2001 AND period_no = '20200102077' ORDER BY "draws"."id" LIMIT 1
+2026/12/13 19:58:40 draw_backfill_scan game_id=2001 gaps=1 new=0
+
+2026/12/13 19:58:40 [31;1m/opt/workspaces/other-project/.devin/worktrees/backend/RIZ-1368/owner-local-delivery/daxin-server/internal/draw/repository.go:61 [35;1mrecord not found
+[0m[33m[0.307ms] [34;1m[rows:0][0m SELECT * FROM "draws" WHERE game_id = 2001 AND period_no = '20200102077' ORDER BY "draws"."id" LIMIT 1
+    backfill_integration_test.go:447: restart preserved attempts=1→2 first_failure=2020-01-02T12:00:00+08:00
+--- PASS: TestBackfillRehearsalRestartContinuesPersistedRetry (0.07s)
+=== RUN   TestBackfillScanEnqueuesGapsOnceWithoutReset
+2026/12/13 19:58:40 draw_backfill_scan game_id=2001 gaps=2 new=2
+2026/12/13 19:58:41 draw_backfill_scan game_id=2001 gaps=2 new=0
+--- PASS: TestBackfillScanEnqueuesGapsOnceWithoutReset (0.07s)
+=== RUN   TestBackfillProcessSuccessMarksDoneAndPersists
+2026/12/13 19:58:41 draw_backfill_done game_id=2001 period_no=20200102001 source=official_history attempts=0
+--- PASS: TestBackfillProcessSuccessMarksDoneAndPersists (0.00s)
+=== RUN   TestBackfillFailureRetriesPersistentlyThenExpires
+2026/12/13 19:58:41 draw_backfill_expired game_id=2001 period_no=20200102001 attempts=2
+--- PASS: TestBackfillFailureRetriesPersistentlyThenExpires (0.00s)
+=== RUN   TestBackfillRateLimitedDeferralDoesNotCountFailure
+--- PASS: TestBackfillRateLimitedDeferralDoesNotCountFailure (0.00s)
+=== RUN   TestBackfillRoundRobinPreventsSingleGameStarvation
+2026/12/13 19:58:41 draw_backfill_done game_id=2001 period_no=20200102001 source=official_history attempts=0
+2026/12/13 19:58:41 draw_backfill_done game_id=2002 period_no=202001020001 source=official_history attempts=0
+--- PASS: TestBackfillRoundRobinPreventsSingleGameStarvation (0.00s)
+=== RUN   TestBackfillSingleFailureDoesNotBlockOtherPeriods
+2026/12/13 19:58:41 draw_backfill_done game_id=2001 period_no=20200102002 source=official_history attempts=0
+--- PASS: TestBackfillSingleFailureDoesNotBlockOtherPeriods (0.00s)
+=== RUN   TestOfficialHistoryBackfill
+--- PASS: TestOfficialHistoryBackfill (0.00s)
+PASS
+ok  	daxin-server/internal/draw	0.395s

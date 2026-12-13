@@ -1,0 +1,29 @@
+{
+  "ticket": "RIZ-1368",
+  "scope": "draw backfill rehearsal: private PostgreSQL on unix socket, httptest official fixture, no shared data",
+  "go_test_exit": 0,
+  "passed": [
+    "TestBackfillFailureRetriesPersistentlyThenExpires",
+    "TestBackfillProcessSuccessMarksDoneAndPersists",
+    "TestBackfillRateLimitedDeferralDoesNotCountFailure",
+    "TestBackfillRehearsalOfficialMissingExpiresWithoutFabrication",
+    "TestBackfillRehearsalOutageAndScatteredRecovery",
+    "TestBackfillRehearsalPlaceholderFilledFinalRowUntouched",
+    "TestBackfillRehearsalRestartContinuesPersistedRetry",
+    "TestBackfillRoundRobinPreventsSingleGameStarvation",
+    "TestBackfillScanEnqueuesGapsOnceWithoutReset",
+    "TestBackfillSingleFailureDoesNotBlockOtherPeriods",
+    "TestOfficialHistoryBackfill"
+  ],
+  "failed": [],
+  "pass_count": 11,
+  "fail_count": 0,
+  "evidence_lines": [
+    "backfill_integration_test.go:304: outage window 11 periods + 2 scattered recovered; repeat execution zero-refetch; rows immutable",
+    "backfill_integration_test.go:357: official-missing period retried then expired without fabrication; neighbor backfilled",
+    "backfill_integration_test.go:402: placeholder row filled with official codes; finalized realtime row untouched despite upstream divergence",
+    "backfill_integration_test.go:447: restart preserved attempts=1→2 first_failure=2020-01-02T12:00:00+08:00"
+  ],
+  "log_sha256": "e5ee0517e4750a14a6809fe8f39adbfe866fb87059342756ed57b97743df623b",
+  "log_path": "capture-evidence/local-verification/coordinator/RIZ-1368/owner-local-delivery.backfill-test.log"
+}

@@ -21,6 +21,7 @@ type Config struct {
 	DrawOfficialBaseURL     string
 	DrawOfficialFallbackSec int
 	DrawOfficialProxy       string
+	DrawBackfillScanHours   int
 	AuthAllowEmptyPassword  bool
 	AdminToken              string
 	SessionBridgeSecret     string
@@ -72,6 +73,7 @@ func Load() *Config {
 		DrawOfficialBaseURL:       getenv("DAXIN_DRAW_OFFICIAL_BASE_URL", "https://m01.cc138008.com"),
 		DrawOfficialFallbackSec:   getenvInt("DAXIN_DRAW_OFFICIAL_FALLBACK_SEC", 20),
 		DrawOfficialProxy:         getenv("DAXIN_DRAW_OFFICIAL_PROXY", ""),
+		DrawBackfillScanHours:     getenvInt("DAXIN_DRAW_BACKFILL_SCAN_HOURS", 72),
 		AuthAllowEmptyPassword:    allowLegacyEmptyPassword,
 		AdminToken:                getenv("DAXIN_ADMIN_TOKEN", ""),
 		SessionBridgeSecret:       getenv("DAXIN_SESSION_BRIDGE_SECRET", ""),
