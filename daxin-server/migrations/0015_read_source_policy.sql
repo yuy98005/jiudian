@@ -59,10 +59,6 @@ CREATE TABLE IF NOT EXISTS read_source_changes (
   created_at TIMESTAMPTZ NOT NULL DEFAULT now()
 );
 
-ALTER TABLE schema_migrations OWNER TO daxin;
-ALTER TABLE read_source_policies OWNER TO daxin;
-ALTER TABLE read_source_scopes OWNER TO daxin;
-ALTER TABLE read_source_changes OWNER TO daxin;
 
 INSERT INTO read_source_policies (name, source, priority, reason, updated_by)
 VALUES ('canary-nine-games', 'go', 200, '九款游戏 + 三个 QA 账号读 Go', 'migration-0015')
