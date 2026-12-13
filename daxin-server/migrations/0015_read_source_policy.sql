@@ -80,3 +80,7 @@ INSERT INTO read_source_changes (policy_id, action, actor, detail)
 SELECT id, 'create', 'migration-0015', '{"source":"go","games":9,"accounts":3}'::jsonb
 FROM read_source_policies WHERE name = 'canary-nine-games'
 ON CONFLICT DO NOTHING;
+
+INSERT INTO schema_migrations (version, note)
+VALUES ('0015_read_source_policy.sql', 'read-source policy tables and canary seed')
+ON CONFLICT (version) DO NOTHING;
