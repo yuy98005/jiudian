@@ -56,18 +56,24 @@ class KenoSettlementTest(daxin_test_isolation.IsolatedSimTestCase):
             self.assertEqual(json.loads(state.read_bytes())['balance'], round(94 + payout + .06, 2))
 
     def assert_history(self, game, day, payout, profit):
+        net_profit = round(profit + .06, 6)
         query = {'gameid': [str(game)], 'date': [day], 'period': ['synthetic']}
         weekly = sim.api_history(query)['Data']['BetHistory']
         day_row = next(row for row in weekly if row['Date'] == day)
-        self.assertEqual((day_row['BetMoney'], day_row['ProfitMoney']), (6, profit))
+        self.assertEqual((day_row['BetMoney'], day_row['ProfitMoney']), (6, net_profit))
         self.assertEqual(weekly[-1]['BetMoney'], 6)
         daily, = sim.api_bet_date_summary(query)['Data']['Data']
         self.assertEqual((daily['BetMoney'], daily['ResultMoney'], daily['ProfitMoney']),
-                         (6, payout, profit))
+                         (6, profit, net_profit))
         period = sim.api_bet_period_summary(query)['Data']
         self.assertEqual((period['Data'][0]['BetMoney'], period['SubTotalBetMoney'],
                           period['TotalBetMoney']), (6, 6, 6))
         bet, subtotal, total = sim.api_bet_date_detail(query)['Data']['DataList']
-        self.assertEqual((bet['BetMoney'], bet['ResultMoney'], bet['MemberProfitMoney']),
-                         (6, payout, profit))
+        self.assertEqual((bet['BetMoney'], bet['MemberResultMoney'], bet['MemberProfitMoney']),
+                         (6, profit, net_profit))
+        self.assertEqual(bet['MemberWaterMoney'], .06)
         self.assertEqual((subtotal['BetMoney'], total['BetMoney']), (6, 6))
+
+
+if __name__ == '__main__':
+    unittest.main(verbosity=2)

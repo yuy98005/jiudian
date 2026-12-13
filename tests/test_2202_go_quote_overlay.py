@@ -97,3 +97,7 @@ class GoQuoteOverlayTest(daxin_test_isolation.IsolatedSimTestCase):
         os.environ.pop('DAXIN_GO_QUOTE_BASE')
         data, row = self.page()
         self.assertNotEqual(row['Odds'], 6.8)
+
+
+if __name__ == '__main__':
+    unittest.main(verbosity=2)

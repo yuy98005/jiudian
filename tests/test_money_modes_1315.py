@@ -1,5 +1,6 @@
 import json
 import secrets
+import unittest
 import time
 from datetime import datetime
 from pathlib import Path
@@ -99,17 +100,17 @@ class MoneyModesDrill(IsolatedSimTestCase):
                     self.assertEqual(read('/Member/MemberInfo', query(mid), 'member')['Balance'], opening - 10)
                 clock[0] = sim.period_no_to_ts(period_no, 2001) + 1
                 for mid, opening in ((credit, 150), (cash, 100)):
-                    self.assertAlmostEqual(read('/Member/MemberInfo', query(mid), 'member')['Balance'], opening - 9.91)
+                    self.assertAlmostEqual(read('/Member/MemberInfo', query(mid), 'member')['Balance'], opening - 9.9135)
                     history = read('/App/GetHistory', query(mid), 'member')['BetHistory']
                     day = next(row for row in history if row['Date'] == '2026-01-10')
-                    self.assertEqual((day['BetCount'], day['BetMoney'], day['WaterMoney']), (1, 10, 0.09))
+                    self.assertEqual((day['BetCount'], day['BetMoney'], day['WaterMoney']), (1, 10, 0.0865))
 
                 def report(end):
                     rows = read('/Report/GetReportBetDetail', {'periodNo': [period_no]}, end)['Details']
                     return {row['BetId']: (row['BetMoney'], row['MemberResultMoney'], row['MemberWaterMoney'])
                             for row in rows if row['BetId'] in bet_ids}
 
-                expected = {bet_id: (10, -10, 0.09) for bet_id in bet_ids}
+                expected = {bet_id: (10, -10, 0.0865) for bet_id in bet_ids}
                 self.assertEqual(report('admin'), expected)
                 self.assertEqual(report('agent'), expected)
                 self.assertEqual({row['BetId']: (row['BetMoney'], row['MemberProfitMoney'], row['MemberWaterMoney'])
@@ -119,13 +120,13 @@ class MoneyModesDrill(IsolatedSimTestCase):
             clock[0] = datetime(2026, 1, 11, 0, 1).timestamp()
             credit_info = read('/App/GetPersonalInfo', query(credit), 'member')
             cash_info = read('/App/GetPersonalInfo', query(cash), 'member')
-            self.assertEqual(cash_info['Balance'], 90.09)
+            self.assertEqual(cash_info['Balance'], 90.0865)
             self.assertEqual(credit_info['Credit'], 150)
             self.assertEqual(credit_info['Balance'], 150)
             audit = read('/Member/GetManageLog', query(credit), 'agent')['Details']
             resets = [r for r in audit if r['Description'] == '信用额度日重置']
             self.assertEqual(len(resets), 1)
-            self.assertIn('140.09', resets[0]['BeforeDescription'])
+            self.assertIn('140.0865', resets[0]['BeforeDescription'])
             self.assertIn('150', resets[0]['AfterDescription'])
             cash_audit = read('/Member/GetManageLog', query(cash), 'agent')['Details']
             self.assertFalse(any(r['Description'] == '信用额度日重置' for r in cash_audit))
@@ -141,3 +142,7 @@ class MoneyModesDrill(IsolatedSimTestCase):
             clock[0] = datetime(2026, 1, 12, 0, 1).timestamp()
             credit_info = read('/App/GetPersonalInfo', query(credit), 'member')
             self.assertEqual((credit_info['Credit'], credit_info['Balance']), (0, 0))
+
+
+if __name__ == '__main__':
+    unittest.main(verbosity=2)
