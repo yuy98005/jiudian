@@ -6,6 +6,7 @@ import (
 	"errors"
 	"fmt"
 	"slices"
+	"strconv"
 	"strings"
 	"time"
 
@@ -289,11 +290,11 @@ func parseRange(startDate, endDate string) (time.Time, time.Time, error) {
 	if endDate == "" {
 		endDate = now.Format("2006-01-02")
 	}
-	from, err := time.ParseInLocation("2006-01-02", startDate, loc)
+	from, err := time.ParseInLocation("2006-1-2", startDate, loc)
 	if err != nil {
 		return time.Time{}, time.Time{}, fmt.Errorf("开始日期格式错误")
 	}
-	end, err := time.ParseInLocation("2006-01-02", endDate, loc)
+	end, err := time.ParseInLocation("2006-1-2", endDate, loc)
 	if err != nil {
 		return time.Time{}, time.Time{}, fmt.Errorf("结束日期格式错误")
 	}
@@ -301,6 +302,16 @@ func parseRange(startDate, endDate string) (time.Time, time.Time, error) {
 		return time.Time{}, time.Time{}, fmt.Errorf("结束日期早于开始日期")
 	}
 	return from, end.AddDate(0, 0, 1), nil
+}
+
+// displayReportDay matches the platform's yyyy-M-d member-summary values
+// (for example 2026-12-9). Detail timestamps remain zero-padded.
+func displayReportDay(reportDay string) string {
+	day, err := time.Parse("2006-01-02", reportDay)
+	if err != nil {
+		return reportDay
+	}
+	return fmt.Sprintf("%d-%d-%d", day.Year(), int(day.Month()), day.Day())
 }
 
 func (s *Service) checkRange(ctx context.Context, level int, from, to time.Time) error {
@@ -353,6 +364,10 @@ func (s *Service) aggSubtrees(ctx context.Context, parentID int64, parentLevel, 
 	if q.SettleStatus != 0 {
 		settleFilter = " AND b.settle_status = ?"
 	}
+	periodFilter := ""
+	if q.PeriodNo != 0 {
+		periodFilter = " AND b.period_no = ?"
+	}
 
 	// A line's member drill-down groups by the actual bettor, not the first
 	// agent on the path. Keep the recursive scope and all bet filters identical.
@@ -387,15 +402,18 @@ JOIN bets b ON b.member_id = s.acc_id
 LEFT JOIN bet_share_results rp ON rp.bet_id = b.id AND rp.level = ?
 %s
 LEFT JOIN bet_shares sp ON sp.bet_id = b.id AND sp.level = ?
-WHERE b.created_at >= ? AND b.created_at < ?%s%s
+WHERE b.created_at >= ? AND b.created_at < ?%s%s%s
 GROUP BY 1`,
-		groupID, memberFields, childAggSelect(childLevel), memberJoin, childJoin, gameFilter, settleFilter)
+		groupID, memberFields, childAggSelect(childLevel), memberJoin, childJoin, gameFilter, settleFilter, periodFilter)
 
 	if len(q.GameIDs) > 0 {
 		args = append(args, q.GameIDs)
 	}
 	if q.SettleStatus != 0 {
 		args = append(args, q.SettleStatus)
+	}
+	if q.PeriodNo != 0 {
+		args = append(args, strconv.FormatInt(q.PeriodNo, 10))
 	}
 
 	var rows []aggRow
@@ -736,7 +754,7 @@ func (s *Service) MemberSummary(ctx context.Context, viewer Account, q Query) (*
 		return nil, err
 	}
 	sql := `SELECT to_char(b.created_at AT TIME ZONE 'Asia/Shanghai', 'YYYY-MM-DD') AS report_day,
-	               COALESCE(NULLIF(b.period_no, '')::bigint, 0) AS period_no,
+	               MIN(COALESCE(NULLIF(b.period_no, '')::bigint, 0)) AS period_no,
 	               COUNT(*) AS bet_count,
 	               COALESCE(SUM(b.total_money), 0) AS bet_money,
 	               COALESCE(SUM(b.result_money), 0) AS member_result,
@@ -752,7 +770,11 @@ func (s *Service) MemberSummary(ctx context.Context, viewer Account, q Query) (*
 		sql += " AND b.game_id IN ?"
 		args = append(args, q.GameIDs)
 	}
-	sql += " GROUP BY 1, 2 ORDER BY 1 DESC, 2 DESC"
+	if q.PeriodNo != 0 {
+		sql += " AND b.period_no = ?"
+		args = append(args, strconv.FormatInt(q.PeriodNo, 10))
+	}
+	sql += " GROUP BY 1 ORDER BY 1 DESC"
 	var raw []struct {
 		ReportDay    string          `gorm:"column:report_day"`
 		PeriodNo     int64           `gorm:"column:period_no"`
@@ -767,7 +789,7 @@ func (s *Service) MemberSummary(ctx context.Context, viewer Account, q Query) (*
 	rows := make([]MemberSummaryRow, 0, len(raw))
 	for _, r := range raw {
 		rows = append(rows, MemberSummaryRow{
-			ReportDay:         r.ReportDay,
+			ReportDay:         displayReportDay(r.ReportDay),
 			PeriodNo:          r.PeriodNo,
 			BetCount:          r.BetCount,
 			BetMoney:          num(r.BetMoney),
@@ -997,6 +1019,10 @@ func (s *Service) BetDetail(ctx context.Context, viewer Account, q Query) (*BetD
 	if len(q.GameIDs) > 0 {
 		sql += " AND b.game_id IN ?"
 		args = append(args, q.GameIDs)
+	}
+	if q.PeriodNo != 0 {
+		sql += " AND b.period_no = ?"
+		args = append(args, strconv.FormatInt(q.PeriodNo, 10))
 	}
 	if q.DetailGameID != nil && *q.DetailGameID > 0 {
 		sql += " AND b.game_id = ?"

@@ -33,6 +33,21 @@ def qi(query, names, default=0):
         return default
 
 
+def report_day_key(value):
+    parts = str(value or '').strip().replace('/', '-').split('-')
+    if len(parts) == 3 and all(str(x).isdigit() for x in parts):
+        return '%04d-%02d-%02d' % (int(parts[0]), int(parts[1]), int(parts[2]))
+    return str(value or '')
+
+
+def report_day_display(value):
+    day = report_day_key(value)
+    parts = day.split('-')
+    if len(parts) == 3 and all(str(x).isdigit() for x in parts):
+        return '%d-%d-%d' % (int(parts[0]), int(parts[1]), int(parts[2]))
+    return str(value or '')
+
+
 def games():
     return [{'GameId': gid, 'GameName': cfg['GameName'], 'BalanceGroup': 1} for gid, cfg in sorted(sim.GAME_CONFIGS.items())]
 
@@ -82,15 +97,15 @@ def discount_rate(row):
 
 def bet_rows(query):
     sim.settle_due_bets()
-    start = str(qv(query, 'start', 'startDate') or '')
-    end = str(qv(query, 'end', 'endDate') or start)
+    start = report_day_key(qv(query, 'start', 'startDate') or '')
+    end = report_day_key(qv(query, 'end', 'endDate') or start)
     period = str(qv(query, 'periodNo') or '0')
     settle = qi(query, ('settleStatus',), 1)
     gids = set(selected_games(query))
     out = []
     for raw in sim._bets():
         b = sim._decorate_bet_row(raw)
-        day = str(b.get('BetTime') or '')[:10]
+        day = report_day_key(str(b.get('BetTime') or '')[:10])
         try: gid = int(b.get('GameId') or sim.GAME_ID)
         except Exception: continue
         if start and day < start: continue
@@ -264,12 +279,24 @@ def member_summary(query, discount=False):
     data = []
     for day in sorted(by, reverse=True):
         a = agg(by[day])
-        data.append({'ReportDay': day, 'ChildType': 5, 'BetCount': a['BetCount'], 'BetMoney': a['BetMoney'],
+        periods = []
+        for bet in by[day]:
+            try:
+                period = int(str(bet.get('PeriodNo') or 0))
+            except Exception:
+                period = 0
+            if period:
+                periods.append(period)
+        data.append({'ReportDay': report_day_display(day), 'PeriodNo': min(periods) if periods else 0,
+                     'ChildType': 5, 'BetCount': a['BetCount'], 'BetMoney': a['BetMoney'],
                      'MemberResultMoney': a['MemberResultMoney'], 'MemberWaterMoney': a['MemberWaterMoney'],
                      'MemberProfitMoney': a['MemberProfitMoney'], 'MemberDiscountMoney': a['MemberDiscountMoney']})
     keys = ('BetCount','BetMoney','MemberResultMoney','MemberWaterMoney','MemberProfitMoney','MemberDiscountMoney')
+    page = report_page(query, data, keys)
+    for row in page['DataList']:
+        row.setdefault('PeriodNo', 0)
     return resp({'PathInfo': path_info(query, '会员退水汇总' if discount else '会员汇总', chain, 'daily'),
-                 **report_page(query, data, keys), 'ChildLevel': 11, 'NodeLevel': 11})
+                 **page, 'ChildLevel': 11, 'NodeLevel': 11})
 
 
 def detail_row(b):

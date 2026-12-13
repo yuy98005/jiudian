@@ -113,6 +113,33 @@ class BranchReconciliationTest(unittest.TestCase):
                 self.assertEqual([n['NodeId'] for n in detail['PathInfo']['NodeList']], [20, 30, 40, 52])
                 self.assertEqual([r['BetId'] for r in detail['Details'][:-2]], [4])
 
+    def test_same_day_periods_group_by_date_and_period_filter(self):
+        bets = sim._bets()
+        for bet, period in ((bets[0], 202612080685), (bets[1], 202612080686)):
+            bet['PeriodNo'] = period
+        sim._save_json(sim.BETS_FILE, bets)
+        query = dict(parentid=51, start='2026-12-08', end='2026-12-08', gameIds=2001)
+        daily = self.read('/Report/GetReportMemberSummary', **query)
+        self.assertEqual(daily['RecordCount'], 1)
+        row = daily['DataList'][0]
+        self.assertEqual((row['ReportDay'], row['PeriodNo'], row['BetCount'], row['BetMoney']),
+                         ('2026-12-8', 202612080685, 2, 30))
+        roundtrip = self.read('/Report/GetReportMemberSummary', parentid=51, start=row['ReportDay'],
+                              end=row['ReportDay'], gameIds=2001)
+        self.assertEqual(roundtrip['RecordCount'], 1)
+        filtered = self.read('/Report/GetReportMemberSummary', periodNo=202612080686, **query)
+        self.assertEqual((filtered['RecordCount'], filtered['DataList'][0]['BetCount'],
+                          filtered['DataList'][0]['BetMoney'], filtered['DataList'][0]['PeriodNo']),
+                         (1, 1, 20, 202612080686))
+        detail = self.read('/Report/GetReportBetDetail', childtype=5, **query)
+        self.assertEqual([r['BetId'] for r in detail['Details'][:-2]], [2, 1])
+        one = self.read('/Report/GetReportBetDetail', childtype=5, periodNo=202612080685, **query)
+        self.assertEqual([r['BetId'] for r in one['Details'][:-2]], [1])
+        root = self.read('/Report/GetReportSummary', start=query['start'], end=query['end'],
+                         gameIds=2001, periodNo=202612080685)
+        branch = next(r for r in root['DataList'] if r.get('ChildId') == 30)
+        self.assertEqual((branch['BetCount'], branch['BetMoney']), (1, 10))
+
     def test_day_count_and_page_subtotals(self):
         query = dict(parentid=51, start='2026-12-08', end='2026-12-09', gameIds=2001, pagesize=1)
         daily = self.read('/Report/GetReportMemberSummary', **query)

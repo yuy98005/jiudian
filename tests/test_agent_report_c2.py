@@ -59,7 +59,7 @@ class AgentReportC2Test(unittest.TestCase):
         self.assertEqual(row['MemberProfitMoney'],100.87)
         self.assertEqual(len(s['DataList']),3)
         ms=reporting.member_summary(self.q())['Data']
-        self.assertEqual(ms['DataList'][0]['ReportDay'],'2026-12-08')
+        self.assertEqual(ms['DataList'][0]['ReportDay'],'2026-12-8')
         self.assertEqual(ms['DataList'][0]['MemberWaterMoney'],0.87)
         ds=reporting.summary(self.q(),discount=True)['Data']
         self.assertEqual(ds['DataList'][0]['MemberDiscountMoney'],95.0)

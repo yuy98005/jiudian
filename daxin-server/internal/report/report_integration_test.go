@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"net/http/httptest"
 	"os"
+	"strconv"
 	"testing"
 	"time"
 
@@ -264,6 +265,102 @@ func TestNestedBranchReconciliation(t *testing.T) {
 		t.Fatalf("direct subtotal expanded to %d members", direct.RecordCount)
 	}
 	check("direct", direct.DataList[0], tr.memberB, ChildTypeMember, 3, 70)
+}
+
+func TestMemberSummaryDayGroupingAndPeriodFilterIntegration(t *testing.T) {
+	tx := reportDB(t).Begin()
+	defer tx.Rollback()
+	tr := setupTree(t, tx)
+	svc := NewService(tx)
+	ctx := context.Background()
+	viewer, err := svc.Account(ctx, tr.lv1)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	now := time.Now()
+	noon := time.Date(now.Year(), now.Month(), now.Day(), 12, 0, 0, 0, now.Location())
+	day := noon.Format("2006-01-02")
+	basePeriod, err := strconv.ParseInt(noon.Format("20060102")+"0685", 10, 64)
+	if err != nil {
+		t.Fatal(err)
+	}
+	periods := []int64{basePeriod, basePeriod + 1, basePeriod + 2}
+	for i, period := range periods {
+		if err := tx.Exec(`INSERT INTO bets (member_id,game_id,period_no,bet_no,market_type_id,odds,
+			bet_money,total_money,water_rate,settle_status,result_status,result_money,water_money,profit_money,created_at)
+			VALUES (?,2001,?,201302,21002,1.9,2,2,0,1,'输',0,0,0,?)`,
+			tr.memberB, strconv.FormatInt(period, 10), noon.Add(time.Duration(i)*time.Minute)).Error; err != nil {
+			t.Fatal(err)
+		}
+	}
+
+	parsed, _, err := parseRange("2026-12-9", "2026-12-9")
+	if err != nil || parsed.Day() != 9 || displayReportDay("2026-12-09") != "2026-12-9" {
+		t.Fatalf("platform reportday round-trip date rejected: %v", err)
+	}
+
+	memberQuery := Query{StartDate: day, EndDate: day, SettleStatus: 1, GameIDs: []int{2001}, ParentID: tr.memberB, ChildType: ChildTypeMember}
+	daily, err := svc.MemberSummary(ctx, viewer, memberQuery)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if daily.RecordCount != 1 || len(daily.DataList) != 3 {
+		t.Fatalf("same-day periods should produce one date row plus footers: records=%d rows=%d", daily.RecordCount, len(daily.DataList))
+	}
+	row := daily.DataList[0]
+	if row.PeriodNo != periods[0] || row.BetCount != 3 || !decimal.Decimal(row.BetMoney).Equal(decimal.NewFromInt(6)) {
+		t.Fatalf("date row should aggregate all three periods from the first period: %+v", row)
+	}
+	roundtripQuery := memberQuery
+	roundtripQuery.StartDate, roundtripQuery.EndDate = row.ReportDay, row.ReportDay
+	roundtrip, err := svc.MemberSummary(ctx, viewer, roundtripQuery)
+	if err != nil || roundtrip.RecordCount != 1 {
+		t.Fatalf("returned reportday cannot drill back into the same date: %v", err)
+	}
+
+	memberQuery.PeriodNo = periods[0]
+	filtered, err := svc.MemberSummary(ctx, viewer, memberQuery)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if filtered.RecordCount != 1 || filtered.DataList[0].BetCount != 1 ||
+		!decimal.Decimal(filtered.DataList[0].BetMoney).Equal(decimal.NewFromInt(2)) {
+		t.Fatalf("member summary ignored period filter: %+v", filtered.DataList)
+	}
+
+	detailQuery := memberQuery
+	detailQuery.ChildType = ChildTypeMemberBet
+	detail, err := svc.BetDetail(ctx, viewer, detailQuery)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if detail.RecordCount != 1 || detail.DataList[0].PeriodNo != strconv.FormatInt(periods[0], 10) {
+		t.Fatalf("bet detail ignored period filter: count=%d rows=%+v", detail.RecordCount, detail.DataList)
+	}
+	detailQuery.PeriodNo = 0
+	allDetail, err := svc.BetDetail(ctx, viewer, detailQuery)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if allDetail.RecordCount != 3 {
+		t.Fatalf("all-period detail count = %d, want 3", allDetail.RecordCount)
+	}
+
+	rootQuery := Query{StartDate: day, EndDate: day, SettleStatus: 1, GameIDs: []int{2001}, PeriodNo: periods[0]}
+	root, err := svc.Summary(ctx, viewer, rootQuery)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var branch SummaryRow
+	for _, item := range root.DataList {
+		if item.ChildId == tr.agentB {
+			branch = item
+		}
+	}
+	if branch.BetCount != 1 || !decimal.Decimal(branch.BetMoney).Equal(decimal.NewFromInt(2)) {
+		t.Fatalf("root summary ignored period filter: %+v", root.DataList)
+	}
 }
 
 func TestReportSummaryIntegration(t *testing.T) {
