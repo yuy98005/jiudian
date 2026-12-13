@@ -12,6 +12,7 @@ import (
 
 	"daxin-server/internal/bet"
 	"daxin-server/internal/config"
+	"daxin-server/internal/draw"
 
 	"github.com/gin-gonic/gin"
 	"github.com/shopspring/decimal"
@@ -58,6 +59,19 @@ func setupTree(t *testing.T, tx *gorm.DB) testTree {
 	tr.memberB = insert(11, tr.agentB)
 	tr.memberC = insert(11, tr.agentC)
 	return tr
+}
+
+type reportDrawProvider struct {
+	period *draw.Period
+	result *draw.Result
+}
+
+func (p *reportDrawProvider) CurrentPeriod(context.Context, int) (*draw.Period, error) {
+	return p.period, nil
+}
+
+func (p *reportDrawProvider) Result(context.Context, int, string) (*draw.Result, error) {
+	return p.result, nil
 }
 
 // placeBet 用产品自身的占成/分账核心生成快照并落库（语义已由黄金数据验证）。
@@ -636,6 +650,189 @@ func TestReportBetDetailIntegration(t *testing.T) {
 			!decimal.Decimal(footer.MemberProfitMoney).Equal(decimal.RequireFromString("-1.96")) {
 			t.Fatalf("日报合计错误: %+v", footer)
 		}
+	}
+}
+
+func TestSettledBetReportLedgerReconciliationIntegration(t *testing.T) {
+	db := reportDB(t)
+	tx := db.Begin()
+	defer tx.Rollback()
+	tr := setupTree(t, tx)
+	ctx := context.Background()
+
+	fixedNow := time.Date(2026, 1, 5, 10, 0, 0, 0, time.UTC)
+	if err := tx.Exec(`UPDATE accounts SET balance = 100 WHERE member_id = ?`, tr.memberB).Error; err != nil {
+		t.Fatal(err)
+	}
+	if err := tx.Exec(`UPDATE accounts SET total_hold_rate = 90 WHERE member_id = ?`, tr.lv1).Error; err != nil {
+		t.Fatal(err)
+	}
+	if err := tx.Exec(`UPDATE accounts SET total_hold_rate = 50 WHERE member_id = ?`, tr.agentB).Error; err != nil {
+		t.Fatal(err)
+	}
+	effective := time.Date(2020, 1, 1, 0, 0, 0, 0, time.UTC)
+	for _, row := range [][3]any{
+		{tr.memberB, 2001, "50"},
+		{tr.agentB, 2001, "20"},
+	} {
+		if err := tx.Exec(`INSERT INTO account_parent_hold (child_member_id,game_id,parent_hold_rate,effective_from)
+			VALUES (?,?,?,?)`, row[0], row[1], row[2], effective).Error; err != nil {
+			t.Fatal(err)
+		}
+	}
+
+	periodNo := "20200101001"
+	drawTS, err := draw.PeriodDrawUnix(2001, periodNo)
+	if err != nil {
+		t.Fatal(err)
+	}
+	provider := &reportDrawProvider{
+		period: &draw.Period{GameID: 2001, PeriodNo: periodNo},
+		result: &draw.Result{GameID: 2001, PeriodNo: periodNo, Numbers: []int{6, 1, 2, 3, 4, 5, 7, 8, 9, 10}, DrawTime: time.Unix(drawTS, 0)},
+	}
+	odds, err := bet.LoadOddsCatalog()
+	if err != nil {
+		t.Fatal(err)
+	}
+	betSvc := bet.NewService(tx, odds, provider)
+	betSvc.SetClock(func() time.Time { return fixedNow })
+	outcome, err := betSvc.Place(ctx, tr.memberB, bet.PlaceRequest{
+		GameID: 2001, PeriodNo: periodNo,
+		BetItems: []bet.PlaceItem{
+			{BetNo: 201201, Odds: decimal.RequireFromString("1.9827"), BetMoney: decimal.RequireFromString("2")},
+			{BetNo: 201202, Odds: decimal.RequireFromString("1.9827"), BetMoney: decimal.RequireFromString("3")},
+		},
+	})
+	if err != nil || outcome == nil || outcome.Data == nil || len(outcome.Data.BetItems) != 2 {
+		t.Fatalf("place outcome=%+v err=%v", outcome, err)
+	}
+	for _, item := range outcome.Data.BetItems {
+		if item.Status != 1 {
+			t.Fatalf("bet rejected: %+v", item)
+		}
+	}
+	settlement := bet.NewSettlementService(tx, provider, nil)
+	settled, err := settlement.SettleDue(ctx)
+	if err != nil || settled != 2 {
+		t.Fatalf("settle count=%d err=%v, want 2", settled, err)
+	}
+
+	var betRows []bet.Bet
+	if err := tx.Where("member_id = ?", tr.memberB).Order("bet_no").Find(&betRows).Error; err != nil || len(betRows) != 2 {
+		t.Fatalf("settled bets len=%d err=%v", len(betRows), err)
+	}
+	expectedMoney := map[int][4]string{
+		201201: {"3.9654", "1.9654", "0.0173", "1.9827"},
+		201202: {"0", "-3", "0.02595", "-2.97405"},
+	}
+	for _, row := range betRows {
+		exp := expectedMoney[row.BetNo]
+		if !row.ResultMoney.Equal(decimal.RequireFromString(exp[0])) ||
+			!row.ProfitMoney.Equal(decimal.RequireFromString(exp[1])) ||
+			!row.WaterMoney.Equal(decimal.RequireFromString(exp[2])) ||
+			!row.NetProfitMoney.Equal(decimal.RequireFromString(exp[3])) {
+			t.Fatalf("settled bet %d money mismatch: %+v", row.BetNo, row)
+		}
+	}
+
+	var balance, ledgerNet decimal.Decimal
+	if err := tx.Raw(`SELECT balance FROM accounts WHERE member_id = ?`, tr.memberB).Scan(&balance).Error; err != nil {
+		t.Fatal(err)
+	}
+	if err := tx.Raw(`SELECT COALESCE(SUM(amount), 0) FROM balance_logs WHERE member_id = ?`, tr.memberB).Scan(&ledgerNet).Error; err != nil {
+		t.Fatal(err)
+	}
+	if !ledgerNet.Equal(decimal.RequireFromString("-0.99135")) ||
+		!balance.Equal(decimal.RequireFromString("99.00865")) ||
+		!balance.Sub(decimal.RequireFromString("100")).Equal(ledgerNet) {
+		t.Fatalf("ledger/account mismatch: opening=100 ledger=%s closing=%s", ledgerNet, balance)
+	}
+
+	svc := NewService(tx)
+	viewer, err := svc.Account(ctx, tr.lv1)
+	if err != nil {
+		t.Fatal(err)
+	}
+	day := fixedNow.Format("2006-01-02")
+	q := Query{StartDate: day, EndDate: day, SettleStatus: 1, PageIndex: 1, PageSize: 100}
+	summary, err := svc.Summary(ctx, viewer, q)
+	if err != nil {
+		t.Fatalf("Summary: %v", err)
+	}
+	var branch SummaryRow
+	found := false
+	for _, item := range summary.DataList {
+		if item.ChildId == tr.agentB {
+			branch, found = item, true
+		}
+	}
+	if !found {
+		t.Fatalf("agent branch missing from summary: %+v", summary.DataList)
+	}
+	if branch.BetCount != 2 || !decimal.Decimal(branch.BetMoney).Equal(decimal.NewFromInt(5)) ||
+		!decimal.Decimal(branch.MemberResultMoney).Equal(decimal.RequireFromString("-1.0346")) ||
+		!decimal.Decimal(branch.MemberWaterMoney).Equal(decimal.RequireFromString("0.04325")) ||
+		!decimal.Decimal(branch.MemberProfitMoney).Equal(decimal.RequireFromString("-0.99135")) {
+		t.Fatalf("summary member amounts mismatch: %+v", branch)
+	}
+	compareRow(t, "settled-branch", branch, expectedRow(t, tx, tr.lv1, 2, 3, []int64{tr.memberB}))
+
+	memberSummary, err := svc.MemberSummary(ctx, viewer, Query{StartDate: day, EndDate: day, SettleStatus: 1, ParentID: tr.memberB})
+	if err != nil {
+		t.Fatalf("MemberSummary: %v", err)
+	}
+	if memberSummary.RecordCount != 1 || len(memberSummary.DataList) != 3 || memberSummary.DataList[0].BetCount != 2 {
+		t.Fatalf("member summary shape mismatch: %+v", memberSummary.DataList)
+	}
+	memberRow := memberSummary.DataList[0]
+	if !decimal.Decimal(memberRow.BetMoney).Equal(decimal.NewFromInt(5)) ||
+		!decimal.Decimal(memberRow.MemberResultMoney).Equal(decimal.RequireFromString("-1.0346")) ||
+		!decimal.Decimal(memberRow.MemberWaterMoney).Equal(decimal.RequireFromString("0.04325")) ||
+		!decimal.Decimal(memberRow.MemberProfitMoney).Equal(decimal.RequireFromString("-0.99135")) {
+		t.Fatalf("member summary amounts mismatch: %+v", memberRow)
+	}
+
+	detail, err := svc.BetDetail(ctx, viewer, Query{StartDate: day, EndDate: day, SettleStatus: 1, ParentID: tr.memberB, PageSize: 100})
+	if err != nil {
+		t.Fatalf("BetDetail: %v", err)
+	}
+	if detail.RecordCount != 2 || len(detail.DataList) != 4 {
+		t.Fatalf("bet detail shape mismatch: %+v", detail.DataList)
+	}
+	type detailExpect struct {
+		memberResult, memberProfit, possible, viewerResult, viewerWater string
+	}
+	detailExpected := map[int]detailExpect{
+		201201: {"1.9654", "1.9827", "1.9654", "-0.78616", "-0.00692"},
+		201202: {"-3", "-2.97405", "2.9481", "1.2", "-0.01038"},
+	}
+	seen := map[int]bool{}
+	tolerance := decimal.RequireFromString("0.000001")
+	for _, row := range detail.DataList {
+		exp, ok := detailExpected[row.BetNo]
+		if !ok {
+			continue
+		}
+		seen[row.BetNo] = true
+		pairs := []struct {
+			name string
+			got  decimal.Decimal
+			want string
+		}{
+			{"member result", decimal.Decimal(row.MemberResultMoney), exp.memberResult},
+			{"member profit", decimal.Decimal(row.MemberProfitMoney), exp.memberProfit},
+			{"possible", decimal.Decimal(row.MemberResultMoneyPossible), exp.possible},
+			{"viewer result", decimal.Decimal(row.YourResultResultMoney), exp.viewerResult},
+			{"viewer water", decimal.Decimal(row.YourResultWaterMoney), exp.viewerWater},
+		}
+		for _, pair := range pairs {
+			if pair.got.Sub(decimal.RequireFromString(pair.want)).Abs().GreaterThan(tolerance) {
+				t.Fatalf("bet %d %s=%s want %s", row.BetNo, pair.name, pair.got, pair.want)
+			}
+		}
+	}
+	if len(seen) != 2 {
+		t.Fatalf("detail rows missing: %+v", detail.DataList)
 	}
 }
 

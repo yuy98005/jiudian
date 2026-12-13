@@ -38,6 +38,12 @@ func NewService(db *gorm.DB, odds *OddsCatalog, drawService drawProvider) *Servi
 	return &Service{db: db, odds: odds, draw: drawService, now: time.Now}
 }
 
+func (s *Service) SetClock(now func() time.Time) {
+	if now != nil {
+		s.now = now
+	}
+}
+
 type PlaceRequest struct {
 	GameID   int         `json:"gameId"`
 	PeriodNo string      `json:"periodNo"`
@@ -346,6 +352,8 @@ func (s *Service) Place(ctx context.Context, memberID int64, req PlaceRequest) (
 				SettleStatus:     0,
 				SettingMarketID:  settingMarketID,
 				ItemKey:          strconv.Itoa(item.BetNo),
+				CreatedAt:        s.now(),
+				UpdatedAt:        s.now(),
 			}
 			validRows = append(validRows, row)
 			validShares = append(validShares, shareRows)
