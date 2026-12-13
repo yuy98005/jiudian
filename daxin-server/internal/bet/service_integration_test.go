@@ -438,8 +438,8 @@ func TestSettlementReconcilesSharesResultsAndLedgerIntegration(t *testing.T) {
 	tx := db.Begin()
 	defer tx.Rollback()
 
-	lv1ID := createBetChainAccount(t, tx, 2, 0, 1, "0", "90")
-	agentID := createBetChainAccount(t, tx, 3, lv1ID, 2, "0", "50")
+	lv1ID := createBetChainAccount(t, tx, 2, 0, 1, "200", "90")
+	agentID := createBetChainAccount(t, tx, 3, lv1ID, 2, "80", "50")
 	memberID := createBetChainAccount(t, tx, 11, agentID, 3, "100", "0")
 	effective := time.Date(2020, 1, 1, 0, 0, 0, 0, time.UTC)
 	for _, row := range [][3]any{
@@ -603,6 +603,56 @@ func TestSettlementReconcilesSharesResultsAndLedgerIntegration(t *testing.T) {
 	}
 	if !account.Balance.Equal(running) {
 		t.Fatalf("account balance=%s want ledger final %s", account.Balance, running)
+	}
+
+	gin.SetMode(gin.TestMode)
+	ledgerRouter := gin.New()
+	NewMemberLedgerHandler(tx, "ledger-token").RegisterRoutes(ledgerRouter)
+	ledgerReq := httptest.NewRequest(http.MethodGet, "/api/internal/member/ledger/detail?account="+account.Account+
+		"&date=2026-01-05&settle_status=1", nil)
+	ledgerReq.Header.Set("X-Admin-Token", "ledger-token")
+	ledgerRec := httptest.NewRecorder()
+	ledgerRouter.ServeHTTP(ledgerRec, ledgerReq)
+	if ledgerRec.Code != http.StatusOK {
+		t.Fatalf("member ledger status=%d body=%s", ledgerRec.Code, ledgerRec.Body.String())
+	}
+	var ledgerPayload struct {
+		Status int `json:"Status"`
+		Data   struct {
+			RecordCount int              `json:"RecordCount"`
+			DataList    []map[string]any `json:"DataList"`
+		} `json:"Data"`
+	}
+	if err := json.Unmarshal(ledgerRec.Body.Bytes(), &ledgerPayload); err != nil {
+		t.Fatal(err)
+	}
+	if ledgerPayload.Status != 1 || ledgerPayload.Data.RecordCount != 2 || len(ledgerPayload.Data.DataList) != 4 {
+		t.Fatalf("member ledger payload=%+v", ledgerPayload)
+	}
+	first, total := ledgerPayload.Data.DataList[0], ledgerPayload.Data.DataList[len(ledgerPayload.Data.DataList)-1]
+	if first["MemberProfitMoney"].(float64) != 2.0254 || first["MemberResultMoney"].(float64) != 1.9654 ||
+		first["MemberWaterMoney"].(float64) != 0.06 || first["MemberWaterRate"].(float64) != 0.03 {
+		t.Fatalf("member ledger first row=%+v", first)
+	}
+	if total["BetMoney"].(float64) != 5 || total["MemberProfitMoney"].(float64) != -0.8846 ||
+		total["MemberResultMoney"].(float64) != -1.0346 || total["MemberWaterMoney"].(float64) != 0.15 {
+		t.Fatalf("member ledger total row=%+v", total)
+	}
+
+	for _, row := range []struct {
+		memberID int64
+		want     string
+	}{
+		{agentID, "80"},
+		{lv1ID, "200"},
+	} {
+		var agent accountMoneyRow
+		if err := tx.Where("member_id = ?", row.memberID).First(&agent).Error; err != nil {
+			t.Fatal(err)
+		}
+		if !agent.Balance.Equal(decimal.RequireFromString(row.want)) {
+			t.Fatalf("agent %d balance=%s want unchanged %s", row.memberID, agent.Balance, row.want)
+		}
 	}
 
 	again, err := settlement.SettleDue(context.Background())

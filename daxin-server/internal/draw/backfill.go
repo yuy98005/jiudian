@@ -171,7 +171,8 @@ func ExpectedDrawnPeriods(gameID int, end time.Time, window, grace time.Duration
 	if earliest >= latest {
 		return nil, nil
 	}
-	dayEnd := time.Date(end.Year(), end.Month(), end.Day(), 0, 0, 0, 0, time.Local)
+	endLocal := end.In(drawLocation)
+	dayEnd := time.Date(endLocal.Year(), endLocal.Month(), endLocal.Day(), 0, 0, 0, 0, drawLocation)
 	days := int(window/(24*time.Hour)) + 2
 	periods := make([]string, 0, days*cfg.PeriodsPerDay)
 	for d := 0; d < days; d++ {

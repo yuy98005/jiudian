@@ -62,6 +62,29 @@ func TestCurrentPeriodTimeFieldsAreConsistent(t *testing.T) {
 	}
 }
 
+func TestDrawScheduleUsesShanghaiIndependentOfServerTimezone(t *testing.T) {
+	oldLocal := time.Local
+	time.Local = time.UTC
+	defer func() { time.Local = oldLocal }()
+
+	// UTC 2026-01-01 16:05 是上海 2026-01-02 00:05；2001 第二期已开盘。
+	period, err := localSourceAt(time.Date(2026, 1, 1, 16, 5, 0, 0, time.UTC)).CurrentPeriod(context.Background(), 2001)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if period.PeriodNo != "20260102002" {
+		t.Fatalf("PeriodNo=%s want Shanghai schedule 20260102002", period.PeriodNo)
+	}
+	got, err := PeriodDrawUnix(2001, "20260102001")
+	if err != nil {
+		t.Fatal(err)
+	}
+	want := time.Date(2026, 1, 1, 16, 4, 10, 0, time.UTC).Unix()
+	if got != want {
+		t.Fatalf("PeriodDrawUnix=%d want Shanghai instant %d", got, want)
+	}
+}
+
 func TestPeriodDrawUnixAndValidation(t *testing.T) {
 	dayStart := time.Date(2026, 12, 9, 0, 0, 0, 0, time.Local)
 	got, err := PeriodDrawUnix(2001, "20261209001")

@@ -138,7 +138,7 @@ type PlaceOutcome struct {
 }
 
 func businessOpen(now time.Time) bool {
-	hour := now.Local().Hour()
+	hour := now.In(platformLocation).Hour()
 	return hour >= 9 || hour < 4
 }
 

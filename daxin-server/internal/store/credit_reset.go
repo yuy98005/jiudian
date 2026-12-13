@@ -43,8 +43,16 @@ type creditBalanceLog struct {
 
 func (creditBalanceLog) TableName() string { return "balance_logs" }
 
+var creditLocation = func() *time.Location {
+	loc, err := time.LoadLocation("Asia/Shanghai")
+	if err != nil {
+		return time.FixedZone("Asia/Shanghai", 8*60*60)
+	}
+	return loc
+}()
+
 func localDay(t time.Time) time.Time {
-	l := t.Local()
+	l := t.In(creditLocation)
 	return time.Date(l.Year(), l.Month(), l.Day(), 0, 0, 0, 0, l.Location())
 }
 

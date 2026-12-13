@@ -22,6 +22,14 @@ type gameCfg struct {
 	PeriodsPerDay   int
 }
 
+var drawLocation = func() *time.Location {
+	loc, err := time.LoadLocation("Asia/Shanghai")
+	if err != nil {
+		return time.FixedZone("Asia/Shanghai", 8*60*60)
+	}
+	return loc
+}()
+
 var gameCfgs = map[int]gameCfg{
 	2001: {"英国赛车", 1, 180, 70, 27, 3, 480},
 	2002: {"英国极速赛车", 1, 75, -15, 16, 4, 1152},
@@ -63,7 +71,7 @@ func (s *LocalDrawSource) CurrentPeriod(ctx context.Context, gameID int) (*Perio
 	if !ok {
 		return nil, fmt.Errorf("unknown game %d", gameID)
 	}
-	now := s.currentTime().Local()
+	now := s.currentTime().In(drawLocation)
 	dayStart := time.Date(now.Year(), now.Month(), now.Day(), 0, 0, 0, 0, now.Location())
 	secs := int64(cfg.PeriodSeconds)
 	perDay := int64(cfg.PeriodsPerDay)
@@ -108,7 +116,7 @@ func validatePeriodNo(gameID int, periodNo string) error {
 	if len(periodNo) != 8+cfg.PeriodDigits {
 		return fmt.Errorf("invalid period %q for game %d", periodNo, gameID)
 	}
-	if _, err := time.ParseInLocation("20060102", periodNo[:8], time.Local); err != nil {
+	if _, err := time.ParseInLocation("20060102", periodNo[:8], drawLocation); err != nil {
 		return fmt.Errorf("invalid period date %q", periodNo[:8])
 	}
 	idx, err := strconv.ParseInt(periodNo[8:], 10, 64)
@@ -124,7 +132,7 @@ func PeriodDrawUnix(gameID int, periodNo string) (int64, error) {
 		return 0, err
 	}
 	cfg := gameCfgs[gameID]
-	day, _ := time.ParseInLocation("20060102", periodNo[:8], time.Local)
+	day, _ := time.ParseInLocation("20060102", periodNo[:8], drawLocation)
 	idx, _ := strconv.ParseInt(periodNo[8:], 10, 64)
 	return day.Unix() + int64(cfg.OpenPhase) + idx*int64(cfg.PeriodSeconds), nil
 }

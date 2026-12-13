@@ -1249,7 +1249,7 @@ func (s *Service) LimitDays(ctx context.Context, viewer Account) (*InitData, err
 	if err != nil {
 		return nil, err
 	}
-	now := time.Now()
+	now := time.Now().In(reportLocation)
 	months := make([]string, 0, 3)
 	for i := 3; i >= 1; i-- {
 		months = append(months, now.AddDate(0, -i, 0).Format("2006/01"))
