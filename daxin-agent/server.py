@@ -10,7 +10,7 @@ import os
 import posixpath
 import re
 import sys as _sys
-_sys.path.insert(0, '/opt/workspaces/other-project/shared')
+_sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.realpath(__file__))), 'shared'))
 import entry_security
 try:
     import sim

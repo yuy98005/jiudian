@@ -7,7 +7,7 @@ from urllib.parse import urlparse, parse_qs
 from playwright.sync_api import sync_playwright
 import local_sim_harness  # noqa
 
-ROOT=Path('/opt/workspaces/other-project'); OUT=ROOT/'capture-evidence/local-verification/h5-e2e4'
+ROOT = local_sim_harness.ROOT; OUT=ROOT/'capture-evidence/local-verification/h5-e2e4'
 OUT.mkdir(parents=True,exist_ok=True)
 BASE=local_sim_harness.base_url('member')
 sys.path.insert(0,str(ROOT/'shared'))

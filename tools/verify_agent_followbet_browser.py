@@ -2,7 +2,7 @@ import json, time, urllib.parse, urllib.request
 from pathlib import Path
 from playwright.sync_api import sync_playwright
 import local_sim_harness  # noqa: F401
-ROOT=Path('/opt/workspaces/other-project'); OUT=ROOT/'capture-evidence/local-verification/agent-followbet-browser.json'
+ROOT = local_sim_harness.ROOT; OUT=ROOT/'capture-evidence/local-verification/agent-followbet-browser.json'
 BASE=local_sim_harness.base_url('agent')
 def login(page):
  page.goto(BASE+'/'); page.fill('input[name=SafeCode]','x'); page.eval_on_selector('form[action="/App/TestSpeed"]','f=>f.removeAttribute("target")');page.click('input[type=submit]'); page.wait_for_timeout(500)

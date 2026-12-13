@@ -5,6 +5,7 @@ Loopback-only regression: private PostgreSQL/Redis/Go/nginx plus the agent sim
 shell, never shared services. Synthetic settled rows are inserted directly into
 the private database; no betting endpoint is exercised.
 """
+import hashlib
 import json
 import os
 import re
@@ -25,7 +26,7 @@ from urllib.request import urlopen
 
 from playwright.sync_api import Error, expect, sync_playwright
 
-from verify_agent_u05_control_profit_settings_2001 import GROUP2, ROOT, endpoint, login
+from verify_agent_u05_control_profit_settings_2001 import ROOT, endpoint, login
 
 OUT = ROOT / 'capture-evidence/local-verification/agent-report-go-empty-1336'
 GAME = 2001
@@ -47,7 +48,30 @@ def ready(url, process):
     raise RuntimeError('isolated process did not become ready')
 
 
-def boot(work, source, result):
+def fixture_server(work):
+    # A fresh checkout has no development key. Build a disposable, matching
+    # client/server fixture without touching the checkout or shared secrets.
+    shared = work / 'shared'
+    shared.mkdir(mode=0o700)
+    for module in (ROOT / 'shared').glob('*.py'):
+        shutil.copyfile(module, shared / module.name)
+    tools = work / 'tools'
+    tools.mkdir()
+    generator = tools / 'ensure_local_rsa_key.py'
+    shutil.copyfile(ROOT / 'tools' / generator.name, generator)
+    subprocess.run([sys.executable, str(generator)], check=True, stdout=subprocess.DEVNULL)
+    agent = work / 'daxin-agent'
+    shutil.copytree(ROOT / 'daxin-agent', agent, ignore=shutil.ignore_patterns('__pycache__'))
+    script = agent / 'webroot/Scripts/app.js'
+    modulus = (shared / 'local_rsa_public.hex').read_bytes().strip()
+    body, count = re.subn(rb'(RSAKeyPair\([^)]*?)[0-9a-fA-F]{512}', lambda m: m[1] + modulus, script.read_bytes())
+    if count != 1:
+        raise ValueError('unexpected fixture public key count')
+    script.write_bytes(body)
+    return agent / 'server.py'
+
+
+def boot(work, password, result, stack):
     pg = Path(subprocess.check_output(['pg_config', '--bindir'], text=True).strip())
     db = work / 'pg'
     db.mkdir(mode=0o700)
@@ -67,8 +91,6 @@ def boot(work, source, result):
         pg_run('psql', '-X', '-q', '-v', 'ON_ERROR_STOP=1', '-h', str(db), '-p', '55432',
                '-d', 'postgres', *args, **kwargs)
 
-    stack = ExitStack()
-
     def start(args, **variables):
         log = stack.enter_context((work / f'{Path(args[0]).name}-{len(variables)}.log').open('wb'))
         process = subprocess.Popen(args, env={**env, **variables}, cwd=ROOT, stdout=log, stderr=log)
@@ -85,11 +107,16 @@ def boot(work, source, result):
         return process
 
     state, bets = work / 'state.json', work / 'bets.json'
-    state.write_bytes(source['state.json'])
+    root_id, agent_id, member_id = 880001, 880002, 880003
+    state.write_text(json.dumps({'agent_accounts': [
+        dict(MemberId=root_id, MemberLevel=2, ParentId=0, ParentLevel=1, Account='qa_report', CustomAccount='qa_report',
+             MoneyType=1, ReturnWaterDone=True, OtpDone=True, CustomDone=True, AgreementDone=True,
+             PasswordHash=hashlib.sha256(('daxin-local:' + password).encode()).hexdigest()),
+        dict(MemberId=agent_id, MemberLevel=3, ParentId=root_id, ParentLevel=2, Account='dxqa02', MoneyType=1),
+        dict(MemberId=member_id, MemberLevel=11, ParentId=agent_id, ParentLevel=3, Account='hyqa02', MoneyType=1),
+    ]}))
     state.chmod(0o600)
     bets.write_text('[]')
-    accounts = {a['Account']: a for a in json.loads(source['state.json'])['agent_accounts']}
-    root_id, agent_id, member_id = (int(accounts[name]['MemberId']) for name in ('zzk688', 'dxqa02', 'hyqa02'))
     day = result['day']
     bridge = secrets.token_hex(32)
     pg_run('initdb', '-D', str(db / 'data'), '-A', 'trust', '--no-locale', '-E', 'UTF8',
@@ -107,7 +134,7 @@ def boot(work, source, result):
     sql(input=catalog.read_bytes())
     sql(input=f"""
 INSERT INTO accounts (member_id, account, member_level, parent_id)
-VALUES ({root_id}, 'zzk688', 2, 0), ({agent_id}, 'dxqa02', 3, {root_id}),
+VALUES ({root_id}, 'qa_report', 2, 0), ({agent_id}, 'dxqa02', 3, {root_id}),
        ({member_id}, 'hyqa02', 11, {agent_id});
 -- One synthetic settled row in game 2001 only; game 2300 stays empty.
 INSERT INTO bets (id, member_id, game_id, period_no, bet_no, market_type_id,
@@ -127,7 +154,7 @@ VALUES ({910000 + GAME}, {member_id}, {GAME}, '{day.replace('-', '')}001',
                DAXIN_SESSION_BRIDGE_SECRET=bridge, DAXIN_BRIDGE_STATE_FILE=str(state))
     result['go_ready'] = json.loads(ready('http://127.0.0.1:19551/readyz', go))
     assert result['go_ready']['postgres'] and result['go_ready']['redis']
-    sim = start([sys.executable, str(ROOT / 'daxin-agent/server.py')], PORT='19553',
+    sim = start([sys.executable, str(fixture_server(work))], PORT='19553',
                 DAXIN_STATE_FILE=str(state), DAXIN_BETS_FILE=str(bets),
                 DAXIN_STATE_ISOLATION_DIR=str(work), DAXIN_ISOLATE_STATE='1',
                 DAXIN_GO_CONTROL_SYNC='0', DAXIN_GO_ODDS_SYNC='0', DAXIN_SESSION_BRIDGE_SECRET=bridge)
@@ -155,10 +182,10 @@ http {
     base = 'http://127.0.0.1:19554'
     proxy = start(['nginx', '-p', f'{work}/', '-c', str(config)])
     ready(base + '/', proxy)
-    return stack, base, agent_id, member_id
+    return base, agent_id, member_id
 
 
-def verify(page, base, agent_id, member_id, start, day, out, result):
+def verify(page, base, agent_id, member_id, start, day, out, result, password):
     def local_only(route):
         req = route.request
         if not req.url.startswith(base + '/'):
@@ -183,7 +210,7 @@ def verify(page, base, agent_id, member_id, start, day, out, result):
 
     page.route('**/*', local_only)
     page.on('response', record)
-    login(page, base, 'zzkk688888')
+    login(page, base, 'qa_report', password)
     result['bridge_cookie_present'] = any(c['name'] == 'daxin_go_session' for c in page.context.cookies())
     assert result['bridge_cookie_present']
     page.locator('#nav a[href="#!report"]').click()
@@ -279,25 +306,27 @@ def main():
         raise SystemExit('loopback-only network namespace required')
     paths = ('daxin-server', 'daxin-agent', 'shared')
     subprocess.run(['git', 'diff', '--quiet', 'HEAD', '--', *paths], cwd=ROOT, check=True)
-    source = {name: (GROUP2 / name).read_bytes() for name in ('state.json', 'bets.json')}
+    password = secrets.token_hex(8)
     OUT.mkdir(parents=True, exist_ok=True)
     out = Path(tempfile.mkdtemp(prefix='run-', dir=OUT))
     day = date.today() - timedelta(days=1)
     start = (day - timedelta(days=1)).isoformat()
     result = {'source': 'Go empty detail + private PostgreSQL through loopback proxy',
+              'login_fixture': 'ephemeral RSA pair in temporary sim + shell, not a bundled-key test',
               'revision': subprocess.check_output(['git', 'rev-parse', 'HEAD'], cwd=ROOT, text=True).strip(),
               'day': day.isoformat(), 'start': start, 'steps': [], 'report_http': [],
               'blocked_write_requests': 0, 'passed': False}
     try:
-        with tempfile.TemporaryDirectory(prefix='daxin-riz1336-go-empty-') as tmp:
-            stack, base, agent_id, member_id = boot(Path(tmp), source, result)
-            with stack:
+        # The private postgres user cannot traverse the owner's 0700 TMPDIR.
+        with tempfile.TemporaryDirectory(prefix='daxin-riz1336-go-empty-', dir='/tmp') as tmp:
+            with ExitStack() as stack:
+                base, agent_id, member_id = boot(Path(tmp), password, result, stack)
                 with sync_playwright() as playwright:
                     browser = playwright.chromium.launch(args=['--no-sandbox'])
                     page = browser.new_page(viewport={'width': 1560, 'height': 950}, service_workers='block')
                     page.set_default_timeout(7000)
                     try:
-                        verify(page, base, agent_id, member_id, start, day.isoformat(), out, result)
+                        verify(page, base, agent_id, member_id, start, day.isoformat(), out, result, password)
                         result['passed'] = True
                     except (AssertionError, Error, KeyError, IndexError) as exc:
                         result['error_type'] = type(exc).__name__
@@ -309,9 +338,7 @@ def main():
                             pass
                     finally:
                         browser.close()
-        unchanged = all((GROUP2 / name).read_bytes() == blob for name, blob in source.items())
-        result['group2_source_unchanged'] = unchanged
-        result['passed'] = result['passed'] and unchanged
+        result['fixture'] = 'synthetic-only'
     except Exception as exc:
         result['error_type'] = type(exc).__name__
         result['error'] = str(exc).split('\n', 1)[0]

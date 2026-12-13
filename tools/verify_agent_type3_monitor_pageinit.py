@@ -6,7 +6,7 @@ from pathlib import Path
 from playwright.sync_api import sync_playwright
 
 import local_sim_harness  # noqa: F401
-ROOT = Path('/opt/workspaces/other-project')
+ROOT = local_sim_harness.ROOT
 OUTDIR = ROOT / 'capture-evidence/local-verification/agent-type3-monitor-pageinit'
 OUTDIR.mkdir(parents=True, exist_ok=True)
 BASE = local_sim_harness.base_url('agent')

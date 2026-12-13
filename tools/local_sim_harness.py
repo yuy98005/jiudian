@@ -21,8 +21,16 @@ import time
 import urllib.request
 from pathlib import Path
 
-ROOT = Path('/opt/workspaces/other-project')
+ROOT = Path(__file__).resolve().parents[1]
 SHARED = ROOT / 'shared'
+OWNER = os.environ.get('DX_OWNER_WORKSPACE')
+if OWNER:
+    if Path(OWNER).resolve() != ROOT:
+        raise RuntimeError('owner workspace does not match the harness')
+    for key in ('DAXIN_STATE_FILE', 'DAXIN_BETS_FILE', 'DAXIN_STATE_ISOLATION_DIR'):
+        if not os.environ.get(key) or not Path(os.environ[key]).resolve().is_relative_to(ROOT / '.devin'):
+            raise RuntimeError('owner QA paths must be private: ' + key)
+    os.environ.update(DAXIN_GO_CONTROL_SYNC='0', DAXIN_GO_ODDS_SYNC='0')
 if str(SHARED) not in sys.path:
     sys.path.insert(0, str(SHARED))
 
@@ -50,7 +58,7 @@ ENV_NAMES = {
     'member': 'DAXIN_MEMBER_LOCAL',
 }
 # 只尊重 harness 导入前已经存在的显式地址；harness 自己写回的不算。
-PREEXISTING_URLS = {end: os.environ.get(name) for end, name in ENV_NAMES.items() if os.environ.get(name)}
+PREEXISTING_URLS = {end: os.environ.get(name) for end, name in ENV_NAMES.items() if os.environ.get(name) and not OWNER}
 
 _started = {}
 _procs = []
@@ -94,7 +102,8 @@ def start_server(end):
     if not (server_dir / 'server.py').exists():
         raise RuntimeError('missing server.py: %s' % server_dir)
     port = free_port()
-    log_fp = '/opt/ops/tmp/daxin-isolated-%s-%d-%d.log' % (end, os.getpid(), port)
+    log_dir = ISOLATION_DIR if OWNER else '/opt/ops/tmp'
+    log_fp = os.path.join(log_dir, 'daxin-isolated-%s-%d-%d.log' % (end, os.getpid(), port))
     logfh = open(log_fp, 'w')
     env = dict(os.environ)
     env['PORT'] = str(port)

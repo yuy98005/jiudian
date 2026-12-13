@@ -39,8 +39,9 @@ fi
     -o "-c listen_addresses='' -c unix_socket_directories='$work' -p 55432" -w start >/dev/null
 "${as_owner[@]}" "$pg/createdb" -h "$work" -p 55432 riz1312
 for migration in "$source_root"/daxin-server/migrations/*.sql; do
+    # The dispatcher uses umask 077. Keep its checkout private from the database user.
     "${as_owner[@]}" "$pg/psql" -X -q -v ON_ERROR_STOP=1 -h "$work" -p 55432 \
-        -d riz1312 -f "$migration"
+        -d riz1312 < "$migration"
 done
 cd "$root/daxin-server"
 export DAXIN_RUN_DB_TESTS=1
@@ -48,15 +49,12 @@ export DAXIN_DATABASE_URL="host=$work port=55432 user=$owner dbname=riz1312 sslm
 if [[ "${1:-}" == isolated-go-tests ]]; then
     cd "$source_root"
     python3 tools/import_catalog.py --sql-only "$work/catalog.sql" >&2
-    if [[ "$(id -u)" == 0 ]]; then
-        chown postgres "$work/catalog.sql"
-    fi
     "${as_owner[@]}" "$pg/psql" -X -q -v ON_ERROR_STOP=1 -h "$work" -p 55432 \
-        -d riz1312 -f "$work/catalog.sql"
+        -d riz1312 < "$work/catalog.sql"
     cd "$source_root/daxin-server"
     cache="$(env -u DAXIN_DATABASE_URL "$go" env GOCACHE)"
     modules="$(env -u DAXIN_DATABASE_URL "$go" env GOMODCACHE)"
-    env -i PATH="$PATH" HOME="$work" GOCACHE="$cache" GOMODCACHE="$modules" \
+    env -i PATH="$PATH" HOME="$work" GOCACHE="$cache" GOMODCACHE="$modules" GOPROXY=off GOTOOLCHAIN=local \
         DAXIN_RUN_DB_TESTS=1 DAXIN_DATABASE_URL="$DAXIN_DATABASE_URL" \
         DAXIN_DRAW_SOURCE=local timeout --kill-after=5s 200s "$go" test -p 1 -json -count=1 ./internal/...
     exit

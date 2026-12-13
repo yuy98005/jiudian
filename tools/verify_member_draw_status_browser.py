@@ -4,7 +4,7 @@ import json,time
 from pathlib import Path
 from playwright.sync_api import sync_playwright
 import local_sim_harness  # noqa: F401
-ROOT=Path('/opt/workspaces/other-project'); OUT=ROOT/'capture-evidence/local-verification/member-draw-status-browser.json'; BASE=local_sim_harness.base_url('member')
+ROOT = local_sim_harness.ROOT; OUT=ROOT/'capture-evidence/local-verification/member-draw-status-browser.json'; BASE=local_sim_harness.base_url('member')
 GAMES=[2001,2002,2003,2102,2103,2202,2203,2300,2301]
 EXPECT={1:('ball-pk10',10),2:('ball-ssc',5),3:('ball-klsf',8),4:('ball-k3',3)}
 def login(page):

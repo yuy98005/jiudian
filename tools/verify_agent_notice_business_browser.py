@@ -16,7 +16,7 @@ from playwright.sync_api import sync_playwright
 
 import local_sim_harness  # noqa: F401
 import sim
-ROOT = Path('/opt/workspaces/other-project')
+ROOT = local_sim_harness.ROOT
 OUT = ROOT / 'capture-evidence/local-verification/agent-notice-business-browser.json'
 AGENT = local_sim_harness.base_url('agent')
 MEMBER = local_sim_harness.base_url('member')

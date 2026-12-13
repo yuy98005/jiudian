@@ -7,7 +7,7 @@ from playwright.sync_api import sync_playwright
 from cryptography.hazmat.primitives import serialization
 from cryptography.hazmat.primitives.asymmetric import padding
 import local_sim_harness  # noqa: F401
-ROOT=Path('/opt/workspaces/other-project');sys.path.insert(0,str(ROOT/'shared'))
+ROOT = local_sim_harness.ROOT;sys.path.insert(0,str(ROOT/'shared'))
 import sim
 OUT=ROOT/'capture-evidence/local-verification/member11-chain-browser';OUT.mkdir(parents=True,exist_ok=True)
 MEMBER=local_sim_harness.base_url('member');AGENT=local_sim_harness.base_url('agent')

@@ -13,7 +13,7 @@ from pathlib import Path
 from urllib.parse import urlsplit
 from playwright.sync_api import sync_playwright
 import local_sim_harness  # noqa: F401
-ROOT=Path('/opt/workspaces/other-project')
+ROOT = local_sim_harness.ROOT
 
 CONTEXT_REQUIRED={
  'member':{'history.date','history.detail','history.period'},

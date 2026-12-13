@@ -5,7 +5,7 @@ import json
 from pathlib import Path
 from playwright.sync_api import sync_playwright
 import local_sim_harness  # noqa: F401
-ROOT=Path('/opt/workspaces/other-project')
+ROOT = local_sim_harness.ROOT
 OUT=ROOT/'docs/daxin-map/game-switch-verification.json'
 SHOTS=ROOT/'capture-evidence/local-verification/game-switch'
 SHOTS.mkdir(parents=True,exist_ok=True)

@@ -11,7 +11,7 @@ from cryptography.hazmat.primitives import serialization
 from cryptography.hazmat.primitives.asymmetric import padding
 
 import local_sim_harness  # noqa: F401
-ROOT = Path('/opt/workspaces/other-project')
+ROOT = local_sim_harness.ROOT
 AGENT = local_sim_harness.base_url('agent')
 MEMBER = local_sim_harness.base_url('member')
 OUT = ROOT / 'capture-evidence' / 'local-verification' / 'agent-followbet-bet-linkage.json'

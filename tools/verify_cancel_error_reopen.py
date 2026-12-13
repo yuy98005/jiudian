@@ -17,7 +17,7 @@ sys.path.insert(0, '/opt/workspaces/other-project/tools')
 import local_sim_harness  # noqa: F401
 import sim
 
-ROOT = Path('/opt/workspaces/other-project')
+ROOT = local_sim_harness.ROOT
 OUTDIR = ROOT / 'capture-evidence/local-verification/cancel-error-reopen'
 OUTDIR.mkdir(parents=True, exist_ok=True)
 MEMBER = local_sim_harness.base_url('member')
