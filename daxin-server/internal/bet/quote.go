@@ -194,6 +194,9 @@ func (s *Service) Quotes(ctx context.Context, gameID, handicapID int) (*QuotesDa
 		if paused[item.MarketTypeID] {
 			isPaused = 1
 		}
+		if !open || period.IsClosed || gameClosed {
+			isPaused = 1
+		}
 		rows = append(rows, QuoteRow{BetNo: item.BetNo, MarketTypeID: item.MarketTypeID,
 			Odds: odds, IsPaused: isPaused})
 	}
