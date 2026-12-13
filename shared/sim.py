@@ -1051,6 +1051,67 @@ def history_stats(game_id=None):
         vals.append(str(gy))
     return [{'MarketTypeId': '2001', 'StatHistoryData': vals}]
 
+_GO_QUOTE_CACHE = {}
+
+
+def _go_quote_overlay(gid, data, sim_ts):
+    """隔离环境把下注页的期号/赔率/停押叠加为 Go 权威报价。
+
+    DAXIN_GO_QUOTE_BASE 指向 Go 后端时启用；请求失败默认保留原数据，
+    设置 DAXIN_GO_QUOTE_STRICT=1 则直接抛错，避免静默回落掩盖分叉。
+    """
+    import urllib.request
+    base = os.environ.get('DAXIN_GO_QUOTE_BASE', '').rstrip('/')
+    if not base:
+        return data
+    key = (base, int(gid), int(sim_ts or 0))
+    cached = _GO_QUOTE_CACHE.get(key)
+    now = time.time()
+    if cached and now - cached[0] < 2:
+        quote = cached[1]
+    else:
+        try:
+            url = '%s/api/bet/quotes?game_id=%d&handicap_id=1' % (base, int(gid))
+            with urllib.request.urlopen(url, timeout=2) as response:
+                payload = json.loads(response.read().decode('utf-8'))
+            if not isinstance(payload, dict) or payload.get('Status') != 1:
+                raise ValueError('quote status not ok')
+            quote = payload.get('Data') or {}
+            _GO_QUOTE_CACHE[key] = (now, quote)
+        except Exception:
+            if os.environ.get('DAXIN_GO_QUOTE_STRICT') == '1':
+                raise
+            return data
+    by_bet = {}
+    for row in quote.get('Rows') or []:
+        try:
+            by_bet[int(row.get('BetNo'))] = row
+        except (TypeError, ValueError):
+            continue
+    for row in data.get('OddsDatas') or []:
+        try:
+            q = by_bet.get(int(row.get('BetNo') or 0))
+        except (TypeError, ValueError):
+            continue
+        if q:
+            row['Odds'] = float(q.get('Odds') or 0)
+            row['IsPaused'] = int(q.get('IsPaused') or 0)
+    try:
+        if quote.get('PeriodNo'):
+            data['PeriodNo'] = int(quote['PeriodNo'])
+        if quote.get('PrevNo'):
+            data['PrevPeriodNo'] = int(quote['PrevNo'])
+    except (TypeError, ValueError):
+        pass
+    if quote.get('PeriodClosed') or quote.get('GameClosed') or quote.get('BusinessOpen') is False:
+        data['Status'] = 2
+        data['EnabledStatus'] = 0
+        data['IsPaused'] = 1
+        for row in data.get('OddsDatas') or []:
+            row['IsPaused'] = 1
+    return data
+
+
 def api_bet_data(query, body=None, game_id=None):
     """会员端核心：Bet/GetBetData —— 字段对齐真实站结构；游戏上下文由本地游戏域传入。"""
     gid = game_id_from_sources(query, body, {'GameId': game_id} if game_id else None)
@@ -1129,10 +1190,10 @@ def api_bet_data(query, body=None, game_id=None):
         if isinstance(data.get('OddsDatas'), list):
             for row in data['OddsDatas']:
                 row['IsPaused'] = int(is_closed or str(row.get('MarketTypeId')) in paused_markets)
-        return resp(data)
+        return resp(_go_quote_overlay(gid, data, sim_ts))
     if mt_filter:
         rows = [r for r in rows if r['MarketTypeId'] in mt_filter]
-    return resp({
+    data = {
         'OddsDatas': [{'BetNo': r['BetNo'], 'Odds': r['Odds'], 'MarketTypeId': r['MarketTypeId'],
                       'IsPaused': int(is_closed or r['IsPaused'] or str(r['MarketTypeId']) in paused_markets)} for r in rows],
         'PeriodNo': int(info['period_no']),
@@ -1159,7 +1220,8 @@ def api_bet_data(query, body=None, game_id=None):
         'Status': 2 if is_closed else 1,
         'EnabledStatus': 0 if is_closed else 1,
         'IsPaused': 1 if (is_closed or account_paused) else 0,
-    })
+    }
+    return resp(_go_quote_overlay(gid, data, sim_ts))
 
 def _query_value(query, name, default=''):
     v = query.get(name) or query.get(name.lower()) or query.get(name.capitalize()) or default

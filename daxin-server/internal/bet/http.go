@@ -169,6 +169,18 @@ func (h *Handler) History(c *gin.Context) {
 	c.JSON(http.StatusOK, gin.H{"Status": 1, "Data": rows})
 }
 
+// Quotes 返回整局下注页的权威期号、赔率和停押状态。
+func (h *Handler) Quotes(c *gin.Context) {
+	gameID := parseGameID(c, 0)
+	handicapID, _ := strconv.Atoi(firstNonEmpty(c.Query("handicap_id"), c.Query("handicapId"), c.Query("HandicapId")))
+	data, err := h.service.Quotes(c.Request.Context(), gameID, handicapID)
+	if err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"Status": 0, "Message": "报价查询错误"})
+		return
+	}
+	c.JSON(http.StatusOK, gin.H{"Status": 1, "Data": data})
+}
+
 // Quote 返回与 Place 同一批判定得到的权威报价，供下注页只读展示。
 func (h *Handler) Quote(c *gin.Context) {
 	gameID := parseGameID(c, 0)
@@ -191,6 +203,7 @@ func (h *Handler) RegisterRoutes(r *gin.Engine) {
 	g.POST("/do", h.DoBet)
 	g.GET("/history", h.History)
 	g.GET("/quote", h.Quote)
+	g.GET("/quotes", h.Quotes)
 	// 原站 PC/H5 路径兼容；真正零改造上线还需外层游戏域注入 gameId。
 	r.POST("/Bet/DoBet/", h.DoBet)
 	r.POST("/Bet/DoBet", h.DoBet)

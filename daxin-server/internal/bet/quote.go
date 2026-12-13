@@ -99,3 +99,108 @@ func (s *Service) Quote(ctx context.Context, gameID, betNo, handicapID int) (*Qu
 		QuotedAt:     now.Format(time.DateTime),
 	}}, nil
 }
+
+// QuoteRow 批量报价中的单个投注项。
+type QuoteRow struct {
+	BetNo        int             `json:"BetNo"`
+	MarketTypeID int             `json:"MarketTypeId"`
+	Odds         decimal.Decimal `json:"Odds"`
+	IsPaused     int             `json:"IsPaused"`
+}
+
+// QuotesData 是整局下注页的一次性权威报价，避免前端逐项请求。
+type QuotesData struct {
+	GameID       int        `json:"GameId"`
+	PeriodNo     string     `json:"PeriodNo"`
+	PrevNo       string     `json:"PrevNo"`
+	CloseCD      int        `json:"CloseCd"`
+	DrawCD       int        `json:"DrawCd"`
+	HandicapID   int        `json:"HandicapId"`
+	PeriodClosed bool       `json:"PeriodClosed"`
+	GameClosed   bool       `json:"GameClosed"`
+	BusinessOpen bool       `json:"BusinessOpen"`
+	QuotedAt     string     `json:"QuotedAt"`
+	Rows         []QuoteRow `json:"Rows"`
+}
+
+// Quotes 批量返回与 Place 同源的期号、成交赔率和停押状态。
+// 用四次批量查询代替逐项解析，避免整页报价产生数百次数据库往返。
+func (s *Service) Quotes(ctx context.Context, gameID, handicapID int) (*QuotesData, error) {
+	gameType, ok := draw.GameType(gameID)
+	if !ok {
+		return nil, errors.New("未知游戏")
+	}
+	if handicapID < 1 || handicapID > 9 {
+		handicapID = 1
+	}
+	period, err := s.draw.CurrentPeriod(ctx, gameID)
+	if err != nil {
+		return nil, err
+	}
+	db := s.db.WithContext(ctx)
+	var control draw.GameControl
+	controlErr := db.Where("game_id = ?", gameID).First(&control).Error
+	if controlErr != nil && !errors.Is(controlErr, gorm.ErrRecordNotFound) {
+		return nil, controlErr
+	}
+	var pausedMarkets []int
+	if err := db.Table("game_market_controls").Where("game_id = ? AND is_paused", gameID).
+		Pluck("market_type_id", &pausedMarkets).Error; err != nil {
+		return nil, err
+	}
+	paused := make(map[int]bool, len(pausedMarkets))
+	for _, market := range pausedMarkets {
+		paused[market] = true
+	}
+	var overrides []gameOddsOverride
+	if err := db.Where("game_id = ?", gameID).Find(&overrides).Error; err != nil {
+		return nil, err
+	}
+	overrideByBet := make(map[int]gameOddsOverride, len(overrides))
+	for _, row := range overrides {
+		overrideByBet[row.BetNo] = row
+	}
+	var settingRows []BetItemSettingMap
+	if err := db.Where("game_id = ?", gameID).Find(&settingRows).Error; err != nil {
+		return nil, err
+	}
+	settingByBet := make(map[int]int, len(settingRows))
+	for _, row := range settingRows {
+		settingByBet[row.BetNo] = row.SettingMarketID
+	}
+	var matrixRows []OddsMatrix
+	if err := db.Where("game_id = ? AND handicap_id = ?", gameID, handicapID).Find(&matrixRows).Error; err != nil {
+		return nil, err
+	}
+	matrixBySetting := make(map[int]OddsMatrix, len(matrixRows))
+	for _, row := range matrixRows {
+		matrixBySetting[row.SettingMarketID] = row
+	}
+	now := s.now()
+	open := businessOpen(now)
+	gameClosed := controlErr == nil && !control.IsOpen
+	base := s.odds.Rows(gameType)
+	rows := make([]QuoteRow, 0, len(base))
+	for _, item := range base {
+		odds := item.Odds
+		if matrix, ok := matrixBySetting[settingByBet[item.BetNo]]; ok {
+			odds = matrix.AOdds.Add(matrix.Gap)
+		}
+		isPaused := item.IsPaused
+		if override, ok := overrideByBet[item.BetNo]; ok {
+			odds = override.Odds
+			isPaused = int(override.IsPaused)
+		}
+		if paused[item.MarketTypeID] {
+			isPaused = 1
+		}
+		rows = append(rows, QuoteRow{BetNo: item.BetNo, MarketTypeID: item.MarketTypeID,
+			Odds: odds, IsPaused: isPaused})
+	}
+	return &QuotesData{
+		GameID: gameID, PeriodNo: period.PeriodNo, PrevNo: period.PrevNo,
+		CloseCD: period.CloseCD, DrawCD: period.DrawCD, HandicapID: handicapID,
+		PeriodClosed: period.IsClosed, GameClosed: gameClosed, BusinessOpen: open,
+		QuotedAt: now.Format(time.DateTime), Rows: rows,
+	}, nil
+}

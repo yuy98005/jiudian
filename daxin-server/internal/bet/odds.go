@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"sort"
 
 	"daxin-server/internal/draw"
 
@@ -58,6 +59,16 @@ func (c *OddsCatalog) Lookup(gameID, betNo int) (OddsRow, bool) {
 
 func (c *OddsCatalog) Count(gameType int) int {
 	return len(c.byGameType[gameType])
+}
+
+// Rows 返回该游戏类型的全部基线投注项，按 BetNo 排序，供批量报价使用。
+func (c *OddsCatalog) Rows(gameType int) []OddsRow {
+	rows := make([]OddsRow, 0, len(c.byGameType[gameType]))
+	for _, row := range c.byGameType[gameType] {
+		rows = append(rows, row)
+	}
+	sort.Slice(rows, func(i, j int) bool { return rows[i].BetNo < rows[j].BetNo })
+	return rows
 }
 
 type gameOddsOverride struct {
