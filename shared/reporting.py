@@ -152,13 +152,20 @@ def report_scope(query):
     chain = account_chain(accounts, target_id, viewer_id)
     if not chain:
         return [], []
-    members_by_name = {row['Account']: mid for mid, row in accounts.items() if row['MemberLevel'] == 11}
+    members_by_name = {}
+    for mid, row in accounts.items():
+        if row['MemberLevel'] != 11:
+            continue
+        for name in (row.get('Account'), row.get('CustomAccount')):
+            if name and members_by_name.setdefault(name, mid) != mid:
+                members_by_name[name] = 0  # Ambiguous legacy records cannot identify an owner.
     scoped = []
     for bet in bet_rows(query):
         member_id = int(bet.get('MemberId') or 0) or members_by_name.get(bet.get('Account') or VIRTUAL_ACCOUNT, 0)
         member_chain = account_chain(accounts, member_id, target_id)
         if member_chain and member_chain[-1]['MemberLevel'] == 11:
-            scoped.append((member_chain, bet))
+            # Keep the stored ID (or absence) for legacy discount lookup.
+            scoped.append((member_chain, dict(bet, Account=member_chain[-1]['Account'])))
     return chain, scoped
 
 
@@ -178,10 +185,17 @@ def path_info(query, name, chain, view):
     return {'ReportName': name, 'NodeList': nodes}
 
 
-def total_pair(rows, keys):
-    if not rows: return []
-    tot = {k: sim._round_money(sum(float(x.get(k) or 0) for x in rows)) for k in keys}
-    return [dict(tot, **{'_total_kind': 'subtotal'}), dict(tot, **{'_total_kind': 'total'})]
+def report_page(query, rows, keys):
+    size = max(1, qi(query, ('pagesize', 'pageSize'), 100))
+    page = max(1, qi(query, ('pageindex', 'pageIndex'), 1))
+    start = (page - 1) * size
+    data = rows[start:start + size]
+    if data:
+        for kind, source in (('subtotal', data), ('total', rows)):
+            totals = {k: sim._round_money(sum(float(row.get(k) or 0) for row in source)) for k in keys}
+            data.append(dict(totals, _total_kind=kind))
+    return {'DataList': data, 'RecordCount': len(rows), 'PageSize': size,
+            'PageIndex': page if rows else 0, 'PageCount': (len(rows) + size - 1) // size}
 
 
 def summary(query, discount=False):
@@ -192,9 +206,15 @@ def summary(query, discount=False):
     child_type = qi(query, ('childtype',), 0)
     groups = {}
     for member_chain, bet in scoped:
-        if len(member_chain) < 2 or (child_type == 2 and len(member_chain) != 2):
+        if len(member_chain) < 2:
             continue
-        child = target if child_type == 1 else member_chain[1]
+        # The line aggregate includes nested branches, so its member list must too.
+        if child_type == 1:
+            child = target
+        elif child_type == 2:
+            child = member_chain[-1]
+        else:
+            child = member_chain[1]
         groups.setdefault(child['MemberId'], (child, []))[1].append(bet)
     data_rows = []
     child_level = min((child['MemberLevel'] for child, _ in groups.values()), default=11)
@@ -228,11 +248,9 @@ def summary(query, discount=False):
                         'CompanyDiscountRateTurnOver': round(a['YourDiscountMoney'] * 100.0 / a['MemberDiscountMoney'], 2) if a['MemberDiscountMoney'] else 0})
         data_rows.append(row)
     keys = ('BetMoney','MemberDiscountMoney','ChildDiscountMoneyTurnOver','ChildHoldMoney','ChildHoldMoneyTurnOver','ChildProfitMoney','ChildProfitMoneyTurnOver','ParentHoldMoney','ParentHoldMoneyTurnOver','ParentProfitMoney','ParentProfitMoneyTurnOver','ParentTotalProfitMoney','ParentDiffWaterMoney','MemberProfitMoney','MemberResultMoney','MemberWaterMoney','ActualHoldRateHoldMoney','ActualHoldRateProfitMoney','YourDiscountMoney','EarnHoldMoney')
-    count = len(data_rows)
-    data_rows += total_pair(data_rows, keys)
-    return resp({'PathInfo': path_info(query, '退水报表' if discount else '报表', chain, 'summary'), 'DataList': data_rows,
-                 'ParentLevel': target['MemberLevel'], 'ChildLevel': child_level, 'PageIndex': int(bool(count)),
-                 'PageCount': int(bool(count)), 'PageSize': 100, 'RecordCount': count,
+    return resp({'PathInfo': path_info(query, '退水报表' if discount else '报表', chain, 'summary'),
+                 **report_page(query, data_rows, ('BetCount', 'MemberCount', *keys)),
+                 'ParentLevel': target['MemberLevel'], 'ChildLevel': child_level,
                  'ViewDetail': 1, 'IsAllowOverOdds': 0, 'IsOddsDiff': 1, 'LevelPath': None})
 
 
@@ -249,10 +267,9 @@ def member_summary(query, discount=False):
         data.append({'ReportDay': day, 'ChildType': 5, 'BetCount': a['BetCount'], 'BetMoney': a['BetMoney'],
                      'MemberResultMoney': a['MemberResultMoney'], 'MemberWaterMoney': a['MemberWaterMoney'],
                      'MemberProfitMoney': a['MemberProfitMoney'], 'MemberDiscountMoney': a['MemberDiscountMoney']})
-    data += total_pair(data, ('BetMoney','MemberResultMoney','MemberWaterMoney','MemberProfitMoney','MemberDiscountMoney'))
-    return resp({'PathInfo': path_info(query, '会员退水汇总' if discount else '会员汇总', chain, 'daily'), 'DataList': data,
-                 'ChildLevel': 11, 'NodeLevel': 11, 'PageIndex': 1 if rows else 0, 'PageCount': 1 if rows else 0,
-                 'PageSize': 100, 'RecordCount': len(rows)})
+    keys = ('BetCount','BetMoney','MemberResultMoney','MemberWaterMoney','MemberProfitMoney','MemberDiscountMoney')
+    return resp({'PathInfo': path_info(query, '会员退水汇总' if discount else '会员汇总', chain, 'daily'),
+                 **report_page(query, data, keys), 'ChildLevel': 11, 'NodeLevel': 11})
 
 
 def detail_row(b):
@@ -281,21 +298,17 @@ def detail(query, discount=False):
     cur = max(0, qi(query, ('gameId', 'GameId'), 0))
     rows = [detail_row(bet) for _, bet in scoped
             if not cur or int(bet.get('GameId') or sim.GAME_ID) == cur]
-    page = max(1, qi(query, ('pageindex', 'pageIndex'), 1)); size = max(1, qi(query, ('pagesize', 'pageSize'), 100))
-    start = (page - 1) * size; page_rows = rows[start:start + size]
     keys = ('BetMoney','MemberResultMoney','MemberWaterMoney','MemberProfitMoney','YourResultResultMoney','YourResultWaterMoney','MemberDiscountMoney','YourDiscountMoney','EarnHoldMoney')
-    if rows:
-        tail_rows = total_pair(rows, keys)
-        for x in tail_rows:
+    page = report_page(query, rows, keys)
+    if page['DataList']:
+        for x in page['DataList'][-2:]:
             x.update({'BetId': 0, 'BetTime': '', 'PeriodNo': '', 'GameName': '', 'BetNoName': '', 'HandicapId': None,
                       'Parents': [], 'IsCancel': 0, 'ResultStatus': '', 'MemberWaterRate': 0, 'MemberDiscountRate': 0})
-        page_rows += tail_rows
     sel = selected_games(query)
     gl = [{'GameId': 0, 'GameName': '全部'}] + [{'GameId': g, 'GameName': sim.GAME_CONFIGS[g]['GameName']} for g in sel]
     return resp({'PathInfo': path_info(query, '退水明细' if discount else '报表明细', chain, 'detail'), 'GameList': gl, 'CurrentGameId': cur,
-                 'DataList': page_rows, 'Details': page_rows, 'ChildLevel': 11, 'NodeLevel': 11,
-                 'LevelLow': 2, 'LevelHigh': 2, 'PageIndex': page if rows else 0,
-                 'PageCount': int((len(rows) + size - 1) // size) if rows else 0, 'PageSize': size, 'RecordCount': len(rows)})
+                 **page, 'Details': page['DataList'], 'ChildLevel': 11, 'NodeLevel': 11,
+                 'LevelLow': 2, 'LevelHigh': 2})
 
 
 def limit_days():

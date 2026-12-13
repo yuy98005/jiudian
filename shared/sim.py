@@ -7546,14 +7546,60 @@ def _agent_account_by_login(account):
                  if a and a in (str(x.get('Account') or '').lower(), str(x.get('CustomAccount') or '').lower())), None)
 
 
-def _agent_member_list_row(row):
-    amount = int(row.get('Amount') or 0); balance = int(row.get('Balance') or 0)
-    proxy = [{'MemberId': int(row.get('ParentId') or 0), 'MemberLevel': int(row.get('ParentLevel') or 0),
-              'Account': 'zzk688' if int(row.get('ParentId') or 0) == 4327465 else '',
-              'HoldRate': 0.9, 'Count': 0}]
-    for lv in range(int(row.get('MemberLevel') or 3), 11):
-        proxy.append({'MemberId': 0, 'MemberLevel': lv, 'Account': '', 'HoldRate': 0, 'Count': 0})
-    proxy.append({'MemberId': 0, 'MemberLevel': 11, 'Account': None, 'HoldRate': 0, 'Count': 0})
+def _account_branch(query, admin=False, *, include_viewer=False):
+    """Resolve the viewer and optional drill-down against a single tree snapshot."""
+    accounts = {int(r['MemberId']): r for r in _agent_account_rows()}
+    try:
+        viewer_id = 0 if admin else int(_query_value(query, '_local_memberid', 0) or 0)
+        parent_id = int(_query_value(query, 'ParentId', 0) or 0)
+    except (TypeError, ValueError):
+        return accounts, [], 1 if admin else 2, 0
+    if viewer_id and viewer_id not in accounts:
+        return accounts, [], 2, parent_id
+    viewer = accounts.get(viewer_id, {})
+    level = 1 if admin else int(viewer.get('MemberLevel') or 2)
+    children = {}
+    for mid, row in accounts.items():
+        children.setdefault(int(row.get('ParentId') or 0), []).append(mid)
+
+    def descendants(mid):
+        pending = list(children.get(mid, []))
+        found = set()
+        while pending:
+            child = pending.pop()
+            if child != mid and child not in found:
+                found.add(child)
+                pending.extend(children.get(child, []))
+        return found
+
+    visible = descendants(viewer_id) if viewer_id else set(accounts)
+    if parent_id and parent_id != viewer_id:
+        visible = descendants(parent_id) & visible if parent_id in visible else set()
+    elif include_viewer and viewer_id:
+        visible.add(viewer_id)
+    minimum = level if include_viewer else level + 1
+    rows = [row for mid, row in accounts.items() if mid in visible and int(row['MemberLevel']) >= minimum]
+    return accounts, rows, level, parent_id
+
+
+def _agent_member_list_row(row, accounts, viewer_level, counts):
+    amount = float(row.get('Amount') or 0)
+    balance = float(row.get('Balance') or 0)
+    ancestors = {}
+    parent = accounts.get(int(row.get('ParentId') or 0))
+    while parent and int(parent['MemberLevel']) >= viewer_level:
+        level = int(parent['MemberLevel'])
+        if level in ancestors:
+            break
+        ancestors[level] = parent
+        parent = accounts.get(int(parent.get('ParentId') or 0))
+    proxy = []
+    for lv in range(viewer_level, 12):
+        ancestor = ancestors.get(lv, {})
+        proxy.append({'MemberId': ancestor.get('MemberId', 0), 'MemberLevel': lv,
+                      'Account': ancestor.get('Account', None if lv == 11 else ''),
+                      'HoldRate': float(ancestor.get('TotalHoldRate') or 0) / 100,
+                      'Count': counts.get(lv, 0)})
     return {
         'MemberId': row.get('MemberId'), 'ParentId': row.get('ParentId'), 'ParentLevel': row.get('ParentLevel'),
         'MoneyType': row.get('MoneyType', 1), 'Account': row.get('Account'), 'Nickname': row.get('Nickname'),
@@ -7716,11 +7762,10 @@ def api_games_hold_money(query):
     return resp({k: 0 for k in keys})
 
 
-def api_agent_lower_member_count(query):
-    # 层级树计数必须与动态账户体系一致：按 agent_accounts 实际 Level 分布统计，
-    # 不再使用静态 zzk 演示计数（249/393/...）。Level 3=二级代理 … Level 10=九级代理，11=会员。
-    rows = _agent_account_rows()
-    names = {3: '二级代理', 4: '三级代理', 5: '四级代理', 6: '五级代理', 7: '六级代理',
+def api_agent_lower_member_count(query, admin=False):
+    # Count descendants within the same branch as the account list.
+    _, rows, viewer_level, _ = _account_branch(query, admin)
+    names = {2: '一级代理', 3: '二级代理', 4: '三级代理', 5: '四级代理', 6: '五级代理', 7: '六级代理',
              8: '七级代理', 9: '八级代理', 10: '九级代理', 11: '会员'}
     counts = {}
     for x in rows:
@@ -7728,25 +7773,24 @@ def api_agent_lower_member_count(query):
         except Exception: lv = 0
         if lv in names:
             counts[lv] = counts.get(lv, 0) + 1
-    cur = _agent_row_from_session(query)
     return resp({
         # 真实 schema 含 CurrentMemberLevel（当前登录账号层级）。
-        'CurrentMemberLevel': int((cur or {}).get('MemberLevel') or 2),
-        'MemberCountList': [{'Level': lv, 'LevelName': names[lv], 'MemberCount': counts.get(lv, 0)} for lv in sorted(names)],
+        'CurrentMemberLevel': viewer_level,
+        'MemberCountList': [{'Level': lv, 'LevelName': names[lv], 'MemberCount': counts.get(lv, 0)}
+                            for lv in sorted(names) if lv > viewer_level],
         'OnlineMemberCount': 0, 'OnlineMiddlemanCount': 0,
         'OnlineMaxMemberCount': 0, 'OnlineMaxMiddlemanCount': 0,
     })
 
 
-def api_agent_account_list(query):
+def api_agent_account_list(query, admin=False):
     # 真实浏览器账户列表初始加载就是不带参数的裸调，返回当前代理的直接下级；
     # 早期“裸调回退静态 zzk 演示证据”导致列表页与动态账户体系完全脱节，已确认是错误口径。
-    rows = [x for x in _agent_account_rows() if int(x.get('MemberLevel') or 0) >= 3]
-    viewer = _agent_account_find(_query_value(query, '_local_memberid', '')) or {}
-    default_level = int(viewer.get('MemberLevel', 2)) + 1
+    accounts, branch, viewer_level, parent_id = _account_branch(query, admin)
+    default_level = viewer_level + 1
     try: level = int(_query_value(query, 'MemberLevel', _query_value(query, 'memberlevel', default_level)) or default_level)
     except (ValueError, TypeError): level = default_level
-    rows = [x for x in rows if int(x.get('MemberLevel') or 0) == level]
+    rows = [x for x in branch if int(x.get('MemberLevel') or 0) == level]
     try: status = int(_query_value(query, 'status', '1') or 1)
     except Exception: status = 1
     if status == 1:
@@ -7760,20 +7804,36 @@ def api_agent_account_list(query):
     account = str(_query_value(query, 'account', '') or '').strip().lower()
     if account:
         rows = [x for x in rows if account in str(x.get('Account') or '').lower() or account in str(x.get('Nickname') or '').lower()]
-    try: page_size = max(1, int(_query_value(query, 'pagesize', '30') or 30))
+    try: page_size = max(1, int(_query_value(query, 'pageSize', '30') or 30))
     except Exception: page_size = 30
-    try: page_index = max(1, int(_query_value(query, 'pageindex', '1') or 1))
+    try: page_index = max(1, int(_query_value(query, 'pageIndex', '1') or 1))
     except Exception: page_index = 1
     start = (page_index - 1) * page_size
-    total_balance = sum(int(x.get('Balance') or 0) for x in rows)
+    total_balance = round(sum(float(x.get('Balance') or 0) for x in rows), 6)
+    page = rows[start:start + page_size]
+    # Count every descendant once for the displayed ancestor, before paging children.
+    counts = {int(r['MemberId']): {} for r in page}
+    if level < 11 and counts:
+        for child in branch:
+            child_level = int(child['MemberLevel'])
+            parent = child
+            while int(parent['MemberLevel']) > level:
+                previous = parent
+                parent = accounts.get(int(previous.get('ParentId') or 0))
+                if not parent or int(parent['MemberLevel']) >= int(previous['MemberLevel']):
+                    break
+                bucket = counts.get(int(parent['MemberId']))
+                if bucket is not None:
+                    bucket[child_level] = bucket.get(child_level, 0) + 1
+                    break
     return resp({
-        'SearchModel': {'MemberLevel': level, 'ParentId': 0, 'Status': status, 'MoneyType': 0, 'MemberType': 0,
+        'SearchModel': {'MemberLevel': level, 'ParentId': parent_id, 'Status': status, 'MoneyType': 0, 'MemberType': 0,
                          'Account': account or None, 'RecordCount': len(rows), 'PageIndex': page_index, 'PageSize': page_size},
-        'MemberList': [_agent_member_list_row(x) for x in rows[start:start + page_size]],
+        'MemberList': [_agent_member_list_row(x, accounts, viewer_level, counts[int(x['MemberId'])]) for x in page],
         'BalanceGroupSummary': [{'BalanceGroup': 1, 'BalanceGroupName': '高频彩', 'TotalBalance': total_balance}],
         'CompetitionSummary': None, 'IsSupportMiddleSell': True, 'IsSupportFollowBet': True,
         'IsSupportWayBet': True, 'IsOnlySevenStarGame': None, 'IsEnableMaxLostLimit': True,
-        'MaxMemberLevel': max([int(x.get('MemberLevel') or 0) for x in _agent_account_rows()] + [level]),
+        'MaxMemberLevel': max([int(x['MemberLevel']) for x in branch] + [level]),
         'MemberLevelLimit': 10,
     })
 
@@ -7784,11 +7844,16 @@ def _agent_member_setting_template():
     return json.loads(json.dumps(x.get('Data') or {}, ensure_ascii=False))
 
 
-def api_agent_member_setting(query):
+def api_agent_member_setting(query, admin=False):
     data = _agent_member_setting_template()
     try: mid = int(_query_value(query, 'memberid', _query_value(query, 'MemberId', '0')) or 0)
     except Exception: mid = 0
-    row = _agent_account_find(mid) if mid else None
+    scope = {'_local_memberid': query.get('_local_memberid', '')}
+    accounts, branch, _, _ = _account_branch(scope, admin, include_viewer=True)
+    by_id = {int(x['MemberId']): x for x in branch}
+    row = by_id.get(mid) if mid else None
+    if mid and not row:
+        return {'Status': 2, 'Data': '账户不在当前分支'}
     if row:
         data['Account'] = row.get('Account')
         data['Nickname'] = row.get('Nickname')
@@ -7797,8 +7862,11 @@ def api_agent_member_setting(query):
         data['IsOverLevelSaveDraw'] = bool(row.get('IsOverLevelSaveDraw'))
         bgs = data.get('BalanceGroupSetting') or [_agent_balance_group()]
         if bgs:
-            bgs[0]['Amount'] = int(row.get('Amount') or 0)
-            bgs[0]['Balance'] = int(row.get('Balance') or 0)
+            parent = accounts.get(int(row.get('ParentId') or 0), {})
+            bgs[0]['Amount'] = float(row.get('Amount') or 0)
+            bgs[0]['Balance'] = float(row.get('Balance') or 0)
+            bgs[0]['ParentAmount'] = float(parent.get('Amount') or 0)
+            bgs[0]['ParentBalance'] = float(parent.get('Balance') or 0)
         data['BalanceGroupSetting'] = bgs
         data['HoldSetting'] = row.get('HoldSetting') or _agent_hold_setting()
     else:
@@ -7806,13 +7874,19 @@ def api_agent_member_setting(query):
         # 新增表单的上级可用额度必须按动态父级计算。type1 模板新增时直接用
         # BalanceGroupSetting[0].Balance 作为 Amount 的 max；静态 mock 是编辑态证据，
         # 若不修正会把新增额度上限锁成 0。Parent* 口径为本地按表单语义推断。
-        parent = _agent_account_find(4327465) or {}
+        parent_id = _query_value(query, 'ParentId', '') or _query_value(query, 'parent_id', '')
+        if not parent_id or str(parent_id) == '0':
+            parent_id = _query_value(query, '_local_memberid', 4327465)
+        try:
+            parent = by_id.get(int(parent_id or 0), {})
+        except (TypeError, ValueError):
+            return {'Status': 2, 'Data': '上级账户无效'}
         bgs = data.get('BalanceGroupSetting') or []
         if bgs:
             bgs[0]['Amount'] = 0
-            bgs[0]['Balance'] = int(parent.get('Balance') or 0)
-            bgs[0]['ParentAmount'] = int(parent.get('Amount') or 0)
-            bgs[0]['ParentBalance'] = int(parent.get('Balance') or 0)
+            bgs[0]['Balance'] = float(parent.get('Balance') or 0)
+            bgs[0]['ParentAmount'] = float(parent.get('Amount') or 0)
+            bgs[0]['ParentBalance'] = float(parent.get('Balance') or 0)
         data['BalanceGroupSetting'] = bgs
     return resp(data)
 
@@ -7824,7 +7898,7 @@ def _agent_parse_data(body):
     return payload, None
 
 
-def api_agent_create_member(body):
+def api_agent_create_member(body, query=None):
     payload, err = _agent_parse_data(body)
     if err: return {'Status': 2, 'Data': err}
     try: account, pwd = _split_secret_info(payload.get('Info'), 2)
@@ -7841,10 +7915,16 @@ def api_agent_create_member(body):
     except Exception: amount = 0
     mid = max([int(x.get('MemberId') or 0) for x in rows] + [4329962]) + 1
     now = time.strftime('%Y-%m-%d %H:%M:%S')
-    try: parent_id = int(payload.get('ParentId') or 4327465) or 4327465
-    except Exception: parent_id = 4327465
-    parent_row = _agent_account_find(parent_id) or _agent_account_find(4327465)
-    parent_level = int((parent_row or {}).get('MemberLevel') or (level - 1 if level < 11 else 10))
+    try:
+        viewer_id = int(_query_value(query or {}, '_local_memberid', 4327465))
+        parent_id = int(payload.get('ParentId') or 0) or viewer_id
+    except (TypeError, ValueError):
+        return {'Status': 2, 'Data': '上级账户无效'}
+    _, branch, _, _ = _account_branch({'_local_memberid': viewer_id}, include_viewer=True)
+    parent_row = next((r for r in branch if int(r['MemberId']) == parent_id), None)
+    if not parent_row or not 2 <= int(parent_row['MemberLevel']) < level:
+        return {'Status': 2, 'Data': '上级账户无效'}
+    parent_level = int(parent_row['MemberLevel'])
     try: money_type = int(payload.get('MoneyType') or 1)
     except Exception: money_type = 1
     row = {
@@ -8199,12 +8279,13 @@ def api_agent_update_member_limit_water(body):
     return {'Status': 1, 'Data': None}
 
 
-def api_agent_lower_member(query):
+def api_agent_lower_member(query, admin=False):
     """选择上级列表：Level11 开户可任取当前代理或其下级代理作为直属上级。"""
     try: level = int(_query_value(query, 'MemberLevel', _query_value(query, 'memberlevel', '10')) or 10)
     except Exception: level = 10
     rows = []
-    for x in _agent_account_rows():
+    _, branch, _, _ = _account_branch(query, admin, include_viewer=True)
+    for x in branch:
         try: lv = int(x.get('MemberLevel') or 0)
         except Exception: lv = 0
         if lv == level and 2 <= lv <= 10 and not x.get('IsDisabled'):
@@ -9595,7 +9676,7 @@ def handle(path, query, body, raw_body='', game_id=None, end='member'):
     if p == '/Member/GetGaQrCode':
         return api_ga_qrcode()
     if p == '/Member/GetMemberList':
-        return api_agent_account_list(query)
+        return api_agent_account_list(query, admin=end == 'admin')
     if p == '/SettingSubCompanyOddsReduce/GetSubCompanySettingOddsReduce' or p == '/SettingSubCompanyOddsReduce/GetSubCompanySettingOddsReduce/':
         return api_subcompany_odds_reduce(query, gid)
     if p.rstrip('/') == '/SettingSubCompanyOddsReduce/UpdateSubCompanySettingOddsReduce':
@@ -9607,13 +9688,13 @@ def handle(path, query, body, raw_body='', game_id=None, end='member'):
     if p == '/Games/GetHoldMoney' or p == '/Games/GetHoldMoney/':
         return api_games_hold_money(query)
     if p == '/Member/GetLowerMemberCount':
-        return api_agent_lower_member_count(query)
+        return api_agent_lower_member_count(query, admin=end == 'admin')
     if p == '/Member/GetLowerMember':
-        return api_agent_lower_member(query)
+        return api_agent_lower_member(query, admin=end == 'admin')
     if p == '/Member/GetMemberSetting':
-        return api_agent_member_setting(query)
+        return api_agent_member_setting(query, admin=end == 'admin')
     if p == '/Member/CreateMember' and end == 'agent':
-        return _agent_safe_wrapped(query, body or {}, lambda: api_agent_create_member(body or {}))
+        return _agent_safe_wrapped(query, body or {}, lambda: api_agent_create_member(body or {}, query))
     if p == '/Member/CreateMember':
         return api_agent_create_member(body or {})
     if p == '/Member/UpdateMemberSetting' and end == 'agent':
