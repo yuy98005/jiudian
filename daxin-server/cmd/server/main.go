@@ -88,6 +88,7 @@ func main() {
 	betService := bet.NewService(st.DB, oddsCatalog, drawService)
 	bet.NewHandler(betService, authHandler, cfg.SessionBridgeSecret).RegisterRoutes(r)
 	bet.NewAdminOddsHandler(st.DB, oddsCatalog, cfg.AdminToken).RegisterRoutes(r)
+	bet.NewMemberLedgerHandler(st.DB, cfg.AdminToken).RegisterRoutes(r)
 	admin.NewAccountHandler(st, cfg.AdminToken, authHandler).RegisterRoutes(r)
 	report.NewHandler(report.NewService(st.DB), authHandler, cfg.AdminToken, cfg.SessionBridgeSecret).RegisterRoutes(r)
 	monitor.NewHandler(monitor.NewService(st.DB), authHandler, cfg.AdminToken, cfg.SessionBridgeSecret).RegisterRoutes(r)
