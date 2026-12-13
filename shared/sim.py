@@ -1107,7 +1107,7 @@ def _go_quote_overlay(gid, data, sim_ts, account=None):
     decision = _go_read_source(account, gid)
     if decision is not None and decision != 'go':
         return data
-    accounts = os.environ.get('DAXIN_GO_QUOTE_ACCOUNTS', '').strip() if decision is None else '' 
+    accounts = os.environ.get('DAXIN_GO_QUOTE_ACCOUNTS', '').strip() if decision is None else ''
     if accounts:
         names = {x.strip().lower() for x in accounts.split(',') if x.strip()}
         if str(account or '').lower() not in names:
