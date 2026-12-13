@@ -22,7 +22,7 @@ from playwright.sync_api import expect, sync_playwright
 
 
 ROOT = Path(__file__).resolve().parents[1]
-BASE = '7d67b05b25acaceaa3681e821192e2414cf0ce3e'
+BASE = '5d38d9b6562b5c42da91b3e45f4113a5ba51bba6'
 CLOCK = datetime(2026, 12, 13, 12, 2, tzinfo=timezone.utc)
 VIEWPORT = {'width': 1650, 'height': 980}
 GAME = 2001
@@ -67,8 +67,9 @@ def capture(origin, out, report):
         assert reply.ok and payload['Status'] == 1
         data = payload['Data']
         period = data['MainData']['CurrentPeriod']
-        assert (period['PeriodNo'], period['PeriodStatus'], period['IsOpened'], period['IsClosed'],
-                data['Level']) == (int(report['period']), 1, True, False, 2)
+        assert (period['PeriodNo'], period['PeriodStatus'], period['IsOpened'], period['IsClosed']) == (
+            int(report['period']), 1, True, False)
+        assert data['Level'] == {INIT: 1, REFRESH: 0}[step['endpoint']]
         expect(selector).to_have_value(board)
         expect(selector.locator('option:checked')).to_have_text(('A' if board == '1' else 'B') + '\u76d8')
         expect(active_tab).to_contain_text('\u51a0\u4e9a\u548c')
