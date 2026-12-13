@@ -1589,6 +1589,49 @@ def _decorate_bet_row(row):
     return b
 
 
+_GO_LEDGER_CACHE = {}
+
+
+def _go_ledger(account):
+    """读取 Go 会员账本快照（余额/信用/按业务日汇总）；未配置或失败返回 None。"""
+    import urllib.request
+    base = os.environ.get('DAXIN_GO_LEDGER_BASE', '').rstrip('/')
+    if not base or not account:
+        return None
+    key = (base, str(account).lower())
+    now = time.time()
+    cached = _GO_LEDGER_CACHE.get(key)
+    if cached and now - cached[0] < 2:
+        return cached[1]
+    try:
+        url = '%s/api/internal/member/ledger?account=%s&days=21' % (
+            base, urllib.parse.quote(str(account)))
+        request = urllib.request.Request(url, headers={'X-Admin-Token': os.environ.get('DAXIN_ADMIN_TOKEN', '')})
+        with urllib.request.urlopen(request, timeout=2) as response:
+            payload = json.loads(response.read().decode('utf-8'))
+        if not isinstance(payload, dict) or payload.get('Status') != 1:
+            raise ValueError('ledger status not ok')
+        data = payload.get('Data') or {}
+        _GO_LEDGER_CACHE[key] = (now, data)
+        return data
+    except Exception:
+        if os.environ.get('DAXIN_GO_LEDGER_STRICT') == '1':
+            raise
+        return None
+
+
+def _go_ledger_days(account):
+    ledger = _go_ledger(account)
+    if not ledger:
+        return None
+    days = {}
+    for row in ledger.get('Days') or []:
+        date = str(row.get('Date') or '')
+        if date:
+            days[date] = row
+    return days
+
+
 def api_member_info(game_id=None, query=None):
     settle_due_bets()
     gid = game_id_from_sources({'GameId': game_id} if game_id else None)
@@ -1598,6 +1641,13 @@ def api_member_info(game_id=None, query=None):
     latest = all_bets[:5]
     active = [b for b in all_bets if int(b.get('SettleStatus') or 0) == 0 and not b.get('IsCancel')]
     credit, balance = _member_wallet_values(st, member_ctx)
+    ledger = _go_ledger(member_ctx.get('account'))
+    if ledger:
+        try:
+            credit = float(ledger.get('Credit'))
+            balance = float(ledger.get('Balance'))
+        except (TypeError, ValueError):
+            pass
     return resp({
         'Credit': credit, 'Balance': balance,
         'BetMoney': round(sum(float(b.get('BetMoney') or 0) for b in active), 2),
@@ -1903,6 +1953,24 @@ def api_history(query=None):
             'BetCount': total['BetCount'], 'BetMoney': round(total['BetMoney'], 2),
             'WaterMoney': round(total['WaterMoney'], 2), 'ProfitMoney': round(total['ProfitMoney'], 2),
         })
+    days = _go_ledger_days(_member_context(query).get('account'))
+    if days:
+        # Go 账本是唯一事实源：窗口内没有记录的业务日必须归零，不能混入 sim 旧数据。
+        for row in out:
+            if not row['Date']:
+                continue
+            source = days.get(row['Date']) or {}
+            row['BetCount'] = int(source.get('BetCount') or 0)
+            row['BetMoney'] = round(float(source.get('BetMoney') or 0), 2)
+            row['WaterMoney'] = round(float(source.get('WaterMoney') or 0), 2)
+            row['ProfitMoney'] = round(float(source.get('ProfitMoney') or 0), 2)
+        for index, row in enumerate(out):
+            if row['Date'] is None:
+                window = out[max(0, index - 7):index]
+                row['BetCount'] = sum(x['BetCount'] for x in window)
+                row['BetMoney'] = round(sum(x['BetMoney'] for x in window), 2)
+                row['WaterMoney'] = round(sum(x['WaterMoney'] for x in window), 2)
+                row['ProfitMoney'] = round(sum(x['ProfitMoney'] for x in window), 2)
     return resp({'BetHistory': out})
 
 
