@@ -640,6 +640,13 @@ def _member_bet_matches(bet, context):
 
 
 def _member_wallet_values(st, context):
+    ledger = _go_ledger((context or {}).get('account'))
+    if ledger is not None:
+        try:
+            return float(ledger.get('Credit')), float(ledger.get('Balance'))
+        except (TypeError, ValueError):
+            if os.environ.get('DAXIN_GO_LEDGER_STRICT') == '1':
+                raise
     row = (context or {}).get('row')
     account = str((context or {}).get('account') or '').lower()
     if row and account != 'huiyuan111':
@@ -1667,7 +1674,9 @@ def _go_ledger(account):
             payload = json.loads(response.read().decode('utf-8'))
         if not isinstance(payload, dict) or payload.get('Status') != 1:
             raise ValueError('ledger status not ok')
-        data = payload.get('Data') or {}
+        data = payload.get('Data')
+        if not isinstance(data, dict):
+            raise ValueError('invalid ledger snapshot')
         _GO_LEDGER_CACHE[key] = (now, data)
         return data
     except Exception:
@@ -1678,14 +1687,14 @@ def _go_ledger(account):
 
 def _go_ledger_days(account):
     ledger = _go_ledger(account)
-    if not ledger:
+    if ledger is None:
         return None
-    days = {}
-    for row in ledger.get('Days') or []:
-        date = str(row.get('Date') or '')
-        if date:
-            days[date] = row
-    return days
+    rows = ledger.get('Days')
+    if not isinstance(rows, list) or any(not isinstance(r, dict) or not r.get('Date') for r in rows):
+        if os.environ.get('DAXIN_GO_LEDGER_STRICT') == '1':
+            raise ValueError('invalid ledger days')
+        return None
+    return {row['Date']: row for row in rows}
 
 
 def api_member_info(game_id=None, query=None):
@@ -1697,13 +1706,6 @@ def api_member_info(game_id=None, query=None):
     latest = all_bets[:5]
     active = [b for b in all_bets if int(b.get('SettleStatus') or 0) == 0 and not b.get('IsCancel')]
     credit, balance = _member_wallet_values(st, member_ctx)
-    ledger = _go_ledger(member_ctx.get('account'))
-    if ledger:
-        try:
-            credit = float(ledger.get('Credit'))
-            balance = float(ledger.get('Balance'))
-        except (TypeError, ValueError):
-            pass
     return resp({
         'Credit': credit, 'Balance': balance,
         'BetMoney': round(sum(float(b.get('BetMoney') or 0) for b in active), 2),
@@ -1982,7 +1984,10 @@ def _member_rows_for_game(rows, query):
 
 def api_history(query=None):
     """会员账户历史首页：上周/本周按日汇总。"""
-    rows = _member_rows_for_game(_member_rows(query), query or {})
+    days = _go_ledger_days(_member_context(query).get('account'))
+    # Only None selects local history. An empty Go snapshot is authoritative.
+    if days is None:
+        rows = _member_rows_for_game(_member_rows(query), query or {})
     lt = time.localtime(_sim_now())
     today = datetime.date(lt.tm_year, lt.tm_mon, lt.tm_mday)
     current_monday = today - datetime.timedelta(days=today.weekday())
@@ -1993,14 +1998,20 @@ def api_history(query=None):
         for i in range(7):
             day = monday + datetime.timedelta(days=i)
             ds = day.isoformat()
-            day_rows = [r for r in rows if _bet_date(r) == ds]
-            item = {
-                'Date': ds, 'WeekDayName': week_names[i],
-                'BetCount': len(day_rows),
-                'BetMoney': round(sum(_history_bet_money(r) for r in day_rows), 2),
-                'WaterMoney': _sum_money(day_rows, 'MemberWaterMoney'),
-                'ProfitMoney': round(sum(_actual_profit(r) for r in day_rows), 2),
-            }
+            item = {'Date': ds, 'WeekDayName': week_names[i]}
+            if days is not None:
+                source = days.get(ds, {})
+                item['BetCount'] = int(source.get('BetCount') or 0)
+                for key in ('BetMoney', 'WaterMoney', 'ProfitMoney'):
+                    item[key] = round(float(source.get(key) or 0), 2)
+            else:
+                day_rows = [r for r in rows if _bet_date(r) == ds]
+                item.update({
+                    'BetCount': len(day_rows),
+                    'BetMoney': round(sum(_history_bet_money(r) for r in day_rows), 2),
+                    'WaterMoney': _sum_money(day_rows, 'MemberWaterMoney'),
+                    'ProfitMoney': round(sum(_actual_profit(r) for r in day_rows), 2),
+                })
             for key in total:
                 total[key] += item[key]
             out.append(item)
@@ -2009,24 +2020,6 @@ def api_history(query=None):
             'BetCount': total['BetCount'], 'BetMoney': round(total['BetMoney'], 2),
             'WaterMoney': round(total['WaterMoney'], 2), 'ProfitMoney': round(total['ProfitMoney'], 2),
         })
-    days = _go_ledger_days(_member_context(query).get('account'))
-    if days:
-        # Go 账本是唯一事实源：窗口内没有记录的业务日必须归零，不能混入 sim 旧数据。
-        for row in out:
-            if not row['Date']:
-                continue
-            source = days.get(row['Date']) or {}
-            row['BetCount'] = int(source.get('BetCount') or 0)
-            row['BetMoney'] = round(float(source.get('BetMoney') or 0), 2)
-            row['WaterMoney'] = round(float(source.get('WaterMoney') or 0), 2)
-            row['ProfitMoney'] = round(float(source.get('ProfitMoney') or 0), 2)
-        for index, row in enumerate(out):
-            if row['Date'] is None:
-                window = out[max(0, index - 7):index]
-                row['BetCount'] = sum(x['BetCount'] for x in window)
-                row['BetMoney'] = round(sum(x['BetMoney'] for x in window), 2)
-                row['WaterMoney'] = round(sum(x['WaterMoney'] for x in window), 2)
-                row['ProfitMoney'] = round(sum(x['ProfitMoney'] for x in window), 2)
     return resp({'BetHistory': out})
 
 
