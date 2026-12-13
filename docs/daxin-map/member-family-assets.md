@@ -19,6 +19,28 @@
 
 **浏览器实际加载。** 测试员 3 在一次性本地仿真登录并逐款切换，捕获 `ifr_main` 收到的核心脚本：PC `module.js` 9/9、H5 `bundle.js` 9/9。前端复核了响应路径、游戏 ID、族编号和 SHA-256，与当前文件及资源清单一致。证据为 `capture-evidence/local-verification/member-family-browser-assets-qa.json`。这只验证核心脚本，不包含登录后壳响应字节、完整请求图或历史组件交互。
 
+## 九款索引与历史脚本选择
+
+下表索引[逐款 HTTP 文件和哈希清单](../../capture-evidence/local-verification/member-family-assets-qa.json)与[实际浏览器核心脚本](../../capture-evidence/local-verification/member-family-browser-assets-qa.json)；前者的玩法、历史 HTML 和 CSS 是直接请求字节核对，不是实点加载记录。`P<N>` 是 `game-assets/type<N>/` 的 `Scripts/{app,module}.js`、`Styles/default.css`、`Htmls/Bet/` 和 `Htmls/History/`；`H<N>` 是 `_h5_assets/type<N>/` 的 `Scripts/bundle.js`、`Styles/default.css`。游戏壳各自独立：PC `_pages/games/game<ID>_index.html`，H5 `_pages/h5/game<ID>.html`。
+
+| 游戏 | PC 族资源 | H5 族资源 | 变体必须保留的断言 |
+|---|---|---|---|
+| 2001 | P1 | H1 | 赛车代表；PC 与 H5 分开验，不能把 H5 报表的默认选项当成当前游戏 |
+| 2002 | P1 | H1 | 极速赛车身份、75 秒、4 位期号尾码 |
+| 2003 | P1 | H1 | 飞艇身份、300 秒、3 位期号尾码 |
+| 2102 | P2 | H2 | 时时彩代表；分组、日期和详情游戏上下文 |
+| 2103 | P2 | H2 | 极速时时彩身份、75 秒、4 位期号尾码 |
+| 2202 | P3 | H3 | 快乐彩代表；连码与 PC 首次明细渲染单验 |
+| 2203 | P3 | H3 | 极速快乐彩身份、75 秒、4 位期号尾码；与 2202 同实现但不同输入 |
+| 2300 | P4 | H4 | 快三代表；H5 按实际入口可见性核对，不继承前三族快选/长龙 |
+| 2301 | P4 | H4 | PC「更多游戏」入口、极速快三身份、75 秒、4 位期号尾码；H5 独立选择 |
+
+**PC：同字节 HTML，不同初次加载配置。** 四族 `history/date/period/detail.html` 可复用选择器和「历史 → 日期 → 期号 → 明细 → 逐级返回」脚本。四族 `Scripts/app.js` 都将明细指到 `/Member/GetBetDateDetail`，但 P3 的初次明细路由及 `betprint` 未挂 `G.format.historydetail`，P1/P2/P4 挂了它；四族 `Scripts/module.js` 的明细重新取数逻辑仍调用该 formatter。不能从模板哈希推断首次加载与筛选/翻页渲染等价；如需进一步核对分组标记，选 P3 代表与另一个有 formatter 的族，用不同 `PrintTime` 的多行样本对照首次加载和重新取数。现有固定合成浏览器证据覆盖 4/4 的单条唯一明细、空筛和逐级返回，不覆盖该多行差异；`BetMoney` 与 `TotalBetMoney` 在此种子中相等，不裁定金额字段。
+
+**H5：分型包不同，历史走同形路由而非 PC 的期号页。** 四包均将 `/weekstat`、`/WeekStatDate`、`/WeekStatDetail` 导向对应组件；当前四包未见独立 `WeekStatPeriod` 或 `/Member/GetBetPeriodSummary`。报表默认「全部彩种」`0`；日期跳转使用显式选择值 `gameid`，明细跳转使用日期行数据的 `GameId`，并传日期、结算态，明细读取再带 `WinLoseStatus` 和 `pageindex`。可复用 H5 专用的导航/空态断言结构，但要明确选中游戏，并分别断言外壳、iframe、日期请求和明细请求的游戏上下文；不要用 PC 期号路径或仅用外壳游戏号代替。此处只确认已编译路由与取数结构相同，不认定组件字节相同、非空明细已验或双布局交互等价。
+
+**布局与待验分离。** H5 两布局共用外壳 `common` 和 `game-entry.js`，分型 bundle/CSS 按游戏族选择，不是按布局各选一套文件；`Areas/H5/Styles/app.css` 属外壳，不是分型 iframe 样式。PC 使用独立外壳和分型模块，不套用 H5 布局断言。复用下面的已有切换、窄屏和草稿证据时保持原范围：H5 历史非空、两布局返回及原站对照不得由静态签名或普通切换证据补齐；PC group3 固定非空、金额契约也仍按独立证据判断。
+
 ## 可复用的浏览器证据
 
 下列证据路径相对于 `capture-evidence/local-verification/`。这些是独立于资源哈希的交互结果；复用时保留各自的环境和范围。
