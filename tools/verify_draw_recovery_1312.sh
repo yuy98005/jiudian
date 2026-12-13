@@ -38,6 +38,10 @@ fi
 "${as_owner[@]}" "$pg/pg_ctl" -D "$work/data" -l "$work/postgres.log" \
     -o "-c listen_addresses='' -c unix_socket_directories='$work' -p 55432" -w start >/dev/null
 "${as_owner[@]}" "$pg/createdb" -h "$work" -p 55432 riz1312
+# Migrations may assign table ownership to the daxin role (shared-database
+# requirement); the rehearsal cluster must provide it before applying them.
+"${as_owner[@]}" "$pg/psql" -X -q -v ON_ERROR_STOP=1 -h "$work" -p 55432 \
+    -d riz1312 -c "CREATE ROLE daxin LOGIN" </dev/null
 for migration in "$source_root"/daxin-server/migrations/*.sql; do
     # The dispatcher uses umask 077. Keep its checkout private from the database user.
     "${as_owner[@]}" "$pg/psql" -X -q -v ON_ERROR_STOP=1 -h "$work" -p 55432 \
