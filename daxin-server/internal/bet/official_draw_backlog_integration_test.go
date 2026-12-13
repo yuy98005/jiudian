@@ -64,6 +64,7 @@ func TestOfficialDrawDrillColdBacklog(t *testing.T) {
 	if err := tx.Create(&rows).Error; err != nil {
 		t.Fatal(err)
 	}
+	insertDirectCompanyShares(t, tx, rows...)
 
 	ctx := context.Background()
 	store := draw.NewGormResultStore(tx)

@@ -174,12 +174,13 @@ func (s *SettlementService) settleOne(ctx context.Context, betID uint64, result 
 		if err := tx.Where("bet_id = ?", row.ID).Find(&shareRows).Error; err != nil {
 			return err
 		}
-		if len(shareRows) > 0 {
-			shareResults := ComputeShareResults(row.ID, shareRows, row.TotalMoney, profit, row.WaterRate, amounts.status == "赢")
-			for i := range shareResults {
-				if err := tx.Create(&shareResults[i]).Error; err != nil {
-					return err
-				}
+		if len(shareRows) == 0 {
+			return fmt.Errorf("bet %d missing bet_shares", row.ID)
+		}
+		shareResults := ComputeShareResults(row.ID, shareRows, row.TotalMoney, profit, row.WaterRate, amounts.status == "赢")
+		for i := range shareResults {
+			if err := tx.Create(&shareResults[i]).Error; err != nil {
+				return err
 			}
 		}
 

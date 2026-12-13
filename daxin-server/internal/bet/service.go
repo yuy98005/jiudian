@@ -321,17 +321,20 @@ func (s *Service) Place(ctx context.Context, memberID int64, req PlaceRequest) (
 				settingMarketID = deal.Group.SettingMarketID
 			}
 			waterRate := decimal.RequireFromString(defaultWaterRate)
-			var shareRows []BetShare
-			if deal.Group != nil && deal.Matrix != nil {
-				chain, companyLeft, chainErr := loadShareChain(tx, account, req.GameID, settingMarketID, handicapID, deal.Odds, s.now())
-				if chainErr != nil {
-					return chainErr
-				}
-				waterRate = chain[0].WaterRate
-				shareRows, chainErr = ComputeShares(chain, companyLeft, companyTotalHoldDefault)
-				if chainErr != nil {
-					return chainErr
-				}
+			if deal.Group == nil {
+				return fmt.Errorf("bet_item_setting_map 缺投注项 game=%d bet=%d", req.GameID, item.BetNo)
+			}
+			if deal.Matrix == nil {
+				return fmt.Errorf("odds_matrix 缺格 game=%d group=%d handicap=%d", req.GameID, settingMarketID, handicapID)
+			}
+			chain, companyLeft, chainErr := loadShareChain(tx, account, req.GameID, settingMarketID, handicapID, deal.Odds, s.now())
+			if chainErr != nil {
+				return chainErr
+			}
+			waterRate = chain[0].WaterRate
+			shareRows, chainErr := ComputeShares(chain, companyLeft, companyTotalHoldDefault)
+			if chainErr != nil {
+				return chainErr
 			}
 			row := &Bet{
 				MemberID:         memberID,

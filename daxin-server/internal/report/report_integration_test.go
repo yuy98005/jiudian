@@ -680,6 +680,16 @@ func TestSettledBetReportLedgerReconciliationIntegration(t *testing.T) {
 			t.Fatal(err)
 		}
 	}
+	for _, row := range [][2]any{
+		{tr.memberB, "3"},
+		{tr.agentB, "3.865"},
+		{tr.lv1, "3.865"},
+	} {
+		if err := tx.Exec(`INSERT INTO account_water (member_id,game_id,setting_market_id,handicap_id,water_rate)
+			VALUES (?,2001,21002,1,?)`, row[0], row[1]).Error; err != nil {
+			t.Fatal(err)
+		}
+	}
 
 	periodNo := "20200101001"
 	drawTS, err := draw.PeriodDrawUnix(2001, periodNo)
@@ -722,8 +732,8 @@ func TestSettledBetReportLedgerReconciliationIntegration(t *testing.T) {
 		t.Fatalf("settled bets len=%d err=%v", len(betRows), err)
 	}
 	expectedMoney := map[int][4]string{
-		201201: {"3.9654", "1.9654", "0.0173", "1.9827"},
-		201202: {"0", "-3", "0.02595", "-2.97405"},
+		201201: {"3.9654", "1.9654", "0.06", "2.0254"},
+		201202: {"0", "-3", "0.09", "-2.91"},
 	}
 	for _, row := range betRows {
 		exp := expectedMoney[row.BetNo]
@@ -742,8 +752,8 @@ func TestSettledBetReportLedgerReconciliationIntegration(t *testing.T) {
 	if err := tx.Raw(`SELECT COALESCE(SUM(amount), 0) FROM balance_logs WHERE member_id = ?`, tr.memberB).Scan(&ledgerNet).Error; err != nil {
 		t.Fatal(err)
 	}
-	if !ledgerNet.Equal(decimal.RequireFromString("-0.99135")) ||
-		!balance.Equal(decimal.RequireFromString("99.00865")) ||
+	if !ledgerNet.Equal(decimal.RequireFromString("-0.8846")) ||
+		!balance.Equal(decimal.RequireFromString("99.1154")) ||
 		!balance.Sub(decimal.RequireFromString("100")).Equal(ledgerNet) {
 		t.Fatalf("ledger/account mismatch: opening=100 ledger=%s closing=%s", ledgerNet, balance)
 	}
@@ -771,8 +781,8 @@ func TestSettledBetReportLedgerReconciliationIntegration(t *testing.T) {
 	}
 	if branch.BetCount != 2 || !decimal.Decimal(branch.BetMoney).Equal(decimal.NewFromInt(5)) ||
 		!decimal.Decimal(branch.MemberResultMoney).Equal(decimal.RequireFromString("-1.0346")) ||
-		!decimal.Decimal(branch.MemberWaterMoney).Equal(decimal.RequireFromString("0.04325")) ||
-		!decimal.Decimal(branch.MemberProfitMoney).Equal(decimal.RequireFromString("-0.99135")) {
+		!decimal.Decimal(branch.MemberWaterMoney).Equal(decimal.RequireFromString("0.15")) ||
+		!decimal.Decimal(branch.MemberProfitMoney).Equal(decimal.RequireFromString("-0.8846")) {
 		t.Fatalf("summary member amounts mismatch: %+v", branch)
 	}
 	compareRow(t, "settled-branch", branch, expectedRow(t, tx, tr.lv1, 2, 3, []int64{tr.memberB}))
@@ -787,8 +797,8 @@ func TestSettledBetReportLedgerReconciliationIntegration(t *testing.T) {
 	memberRow := memberSummary.DataList[0]
 	if !decimal.Decimal(memberRow.BetMoney).Equal(decimal.NewFromInt(5)) ||
 		!decimal.Decimal(memberRow.MemberResultMoney).Equal(decimal.RequireFromString("-1.0346")) ||
-		!decimal.Decimal(memberRow.MemberWaterMoney).Equal(decimal.RequireFromString("0.04325")) ||
-		!decimal.Decimal(memberRow.MemberProfitMoney).Equal(decimal.RequireFromString("-0.99135")) {
+		!decimal.Decimal(memberRow.MemberWaterMoney).Equal(decimal.RequireFromString("0.15")) ||
+		!decimal.Decimal(memberRow.MemberProfitMoney).Equal(decimal.RequireFromString("-0.8846")) {
 		t.Fatalf("member summary amounts mismatch: %+v", memberRow)
 	}
 
@@ -803,8 +813,8 @@ func TestSettledBetReportLedgerReconciliationIntegration(t *testing.T) {
 		memberResult, memberProfit, possible, viewerResult, viewerWater string
 	}
 	detailExpected := map[int]detailExpect{
-		201201: {"1.9654", "1.9827", "1.9654", "-0.78616", "-0.00692"},
-		201202: {"-3", "-2.97405", "2.9481", "1.2", "-0.01038"},
+		201201: {"1.9654", "2.0254", "1.9654", "-0.78616", "-0.03092"},
+		201202: {"-3", "-2.91", "2.9481", "1.2", "-0.04638"},
 	}
 	seen := map[int]bool{}
 	tolerance := decimal.RequireFromString("0.000001")
