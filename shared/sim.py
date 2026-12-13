@@ -644,9 +644,9 @@ def _member_wallet_values(st, context):
     if ledger is not None:
         try:
             return float(ledger.get('Credit')), float(ledger.get('Balance'))
-        except (TypeError, ValueError):
+        except (TypeError, ValueError) as exc:
             if os.environ.get('DAXIN_GO_LEDGER_STRICT') == '1':
-                raise
+                raise MemberLedgerUnavailable('invalid member ledger wallet') from exc
     row = (context or {}).get('row')
     account = str((context or {}).get('account') or '').lower()
     if row and account != 'huiyuan111':
@@ -1647,6 +1647,10 @@ def _decorate_bet_row(row):
 _GO_LEDGER_CACHE = {}
 
 
+class MemberLedgerUnavailable(ValueError):
+    """Strict member ledger failure; the HTTP entrypoint must not use a static fallback."""
+
+
 def _go_ledger(account):
     """读取 Go 会员账本快照（余额/信用/按业务日汇总）；未配置或失败返回 None。"""
     import urllib.request
@@ -1679,9 +1683,9 @@ def _go_ledger(account):
             raise ValueError('invalid ledger snapshot')
         _GO_LEDGER_CACHE[key] = (now, data)
         return data
-    except Exception:
+    except Exception as exc:
         if os.environ.get('DAXIN_GO_LEDGER_STRICT') == '1':
-            raise
+            raise MemberLedgerUnavailable('member ledger snapshot unavailable') from exc
         return None
 
 
@@ -1692,7 +1696,7 @@ def _go_ledger_days(account):
     rows = ledger.get('Days')
     if not isinstance(rows, list) or any(not isinstance(r, dict) or not r.get('Date') for r in rows):
         if os.environ.get('DAXIN_GO_LEDGER_STRICT') == '1':
-            raise ValueError('invalid ledger days')
+            raise MemberLedgerUnavailable('invalid ledger days')
         return None
     return {row['Date']: row for row in rows}
 
@@ -2068,9 +2072,9 @@ def _go_ledger_query(path, params, account):
         if not isinstance(payload, dict) or payload.get('Status') != 1:
             raise ValueError('ledger drill status not ok')
         return payload.get('Data')
-    except Exception:
+    except Exception as exc:
         if os.environ.get('DAXIN_GO_LEDGER_STRICT') == '1':
-            raise
+            raise MemberLedgerUnavailable('member ledger drilldown unavailable') from exc
         return None
 
 

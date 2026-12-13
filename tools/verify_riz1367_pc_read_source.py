@@ -21,6 +21,7 @@ ROOT = Path(__file__).resolve().parents[1]
 ACCOUNT, MEMBER_ID, GAME_ID = 'riz1367_synthetic', 910367, 2001
 SIM_BET_ID, GO_BET_ID = 91367001, 91367002
 API = '/api/internal/member/'
+LEDGER_ERROR = {'Status': 2, 'Data': '会员账本暂不可用'}
 
 
 @contextmanager
@@ -72,7 +73,8 @@ def verify(fixture, result):
     state, bets = fixture / 'state.json', fixture / 'bets.json'
     state.write_text(json.dumps({'credit_reset_day': time.strftime('%Y%m%d'), 'agent_accounts': [
         {'MemberId': MEMBER_ID, 'MemberLevel': 11, 'Account': ACCOUNT, 'CustomAccount': ACCOUNT,
-         'Nickname': 'RIZ1367 fixture', 'Credit': 41, 'Balance': 29},
+         'Nickname': 'RIZ1367 fixture', 'Credit': 41, 'Balance': 29, 'ReturnWaterDone': True,
+         'OtpDone': True, 'AgreementDone': True, 'CustomDone': True},
         {'MemberId': 4327489, 'MemberLevel': 2, 'Account': 'synthetic_parent'},
     ]}))
     bets.write_text('[]')
@@ -103,6 +105,10 @@ def verify(fixture, result):
             def log_message(self, *_args):
                 pass
 
+            def send_error(self, code, message=None, explain=None):
+                # Avoid the member handler's global 404 log in an isolated test.
+                BaseHTTPRequestHandler.send_error(self, code, message, explain)
+
             def handle(self):
                 try:
                     super().handle()
@@ -110,19 +116,30 @@ def verify(fixture, result):
                     pass
 
         with serve(Member) as origin, sync_playwright() as pw, pw.chromium.launch() as browser:
-            with browser.new_context(viewport={'width': 1450, 'height': 930}, service_workers='block') as context:
-                denied = []
+            denied = []
 
-                def guard(route):
-                    if route.request.url.startswith(origin + '/') and route.request.method == 'GET':
-                        return route.continue_()
-                    denied.append(route.request.method)
-                    return route.abort()
+            def guard(route):
+                if route.request.url.startswith(origin + '/') and route.request.method == 'GET':
+                    return route.continue_()
+                denied.append(route.request.method)
+                return route.abort()
 
+            def start_page(context):
                 context.route('**/*', guard)
                 context.add_cookies([{'name': 'daxin_agent_memberid', 'value': cookie, 'url': origin}])
                 page = context.new_page()
                 page.set_default_timeout(8000)
+                return page
+
+            def check_unavailable(response, observed):
+                payload = response.json()
+                observed.update(goRequests=calls[:], http=response.status, status=payload['Status'])
+                assert any(c['path'] == API + 'ledger' for c in calls)
+                assert response.status == 503 and payload == LEDGER_ERROR
+                assert response.headers['cache-control'] == 'no-store'
+
+            with browser.new_context(viewport={'width': 1450, 'height': 930}, service_workers='block') as context:
+                page = start_page(context)
                 frame = page.frame_locator('#ifr_main')
 
                 def hear(path, action):
@@ -188,23 +205,42 @@ def verify(fixture, result):
                         assert [row['BetId'] for row in package['Bets']] == [SIM_BET_ID] and not calls
                         case.update(simStatusBetIds=[SIM_BET_ID], simPackageBetIds=[SIM_BET_ID])
 
+                nav('betdetail')
+                expect(frame.locator('#dataListTbody').get_by_text(str(SIM_BET_ID), exact=True)).to_be_visible()
                 mode = 'strict_failure'
                 os.environ['DAXIN_GO_LEDGER_STRICT'] = '1'
                 sim._GO_LEDGER_CACHE.clear()
                 calls.clear()
-                response = page.evaluate("""async () => {
-                    const r = await fetch('/App/GetHistory?gameid=2001');
-                    return {http: r.status, body: await r.json()};
-                }""")
-                fallback = json.loads((ROOT / 'daxin-member/mock/data/App/GetHistory.json').read_text())
-                result['strictFailure'] = {
-                    'goRequests': calls[:], 'pcHttp': response['http'], 'pcStatus': response['body']['Status'],
-                    'matchedStaticMock': response['body'] == fallback,
-                }
-                assert any(c['path'] == API + 'ledger' for c in calls)
-                assert response['http'] == 200 and response['body'] == fallback
-                assert bets.read_bytes() == original and not denied
-                result.update(simBetsUnchanged=True, deniedBrowserRequests=len(denied))
+                response = hear('/App/GetHistory', lambda: nav('history'))
+                result['strictFailure'] = {'PC': {}}
+                check_unavailable(response, result['strictFailure']['PC'])
+
+            with pw.webkit.launch() as webkit:
+                for layout in ('Layout_1', 'Layout_2'):
+                    mode = 'go_empty'
+                    with webkit.new_context(viewport={'width': 375, 'height': 667}, is_mobile=True,
+                                            has_touch=True, service_workers='block') as context:
+                        page = start_page(context)
+                        page.goto(origin + f'/H5/App/Index?GameId={GAME_ID}')
+                        menu = page.frame_locator('#ifr_main').locator('.ico_menu:visible')
+                        popup = page.locator('.van-popup.nav:visible')
+                        if layout == 'Layout_2':
+                            menu.tap()
+                            popup.get_by_text('盘面切换', exact=True).tap()
+                            page.touchscreen.tap(356, 300)
+                            expect(popup).to_have_count(0)
+                        expect(page.locator('#app')).to_have_class(layout)
+                        menu.tap()
+                        mode = 'strict_failure'
+                        sim._GO_LEDGER_CACHE.clear()
+                        calls.clear()
+                        with page.expect_response(lambda r: urlsplit(r.url).path.endswith('/App/GetHistory')) as pending:
+                            popup.get_by_text('两周报表', exact=True).tap()
+                        result['strictFailure'][layout] = {}
+                        check_unavailable(pending.value, result['strictFailure'][layout])
+
+            assert bets.read_bytes() == original and not denied
+            result.update(simBetsUnchanged=True, deniedBrowserRequests=len(denied))
 
 
 def main():

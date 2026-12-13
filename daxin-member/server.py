@@ -362,9 +362,9 @@ class Handler(SimpleHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(data)
 
-    def send_json(self, obj, member_cookie=None, clear_session=False):
+    def send_json(self, obj, member_cookie=None, clear_session=False, *, status=200):
         data = json.dumps(obj, ensure_ascii=False).encode('utf-8')
-        self.send_response(200)
+        self.send_response(status)
         self.send_header('Content-Type', 'application/json; charset=utf-8')
         self.send_header('Content-Length', str(len(data)))
         self.send_header('Cache-Control', 'no-store')
@@ -447,6 +447,9 @@ class Handler(SimpleHTTPRequestHandler):
                     is_logout = path.rstrip('/').lower().endswith('/member/logout')
                     self.send_json(r, member_cookie=member_cookie, clear_session=is_logout)
                     return
+            except sim.MemberLedgerUnavailable:
+                self.send_json({'Status': 2, 'Data': '会员账本暂不可用'}, status=503)
+                return
             except Exception:
                 pass
         if p0.removeprefix('/g') in PC_GAME_SORT_PATHS:

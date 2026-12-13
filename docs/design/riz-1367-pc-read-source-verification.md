@@ -28,4 +28,10 @@
 python3 tools/run_loopback.py python3 -B tools/verify_riz1367_pc_read_source.py --output /path/to/private/pc.json
 ```
 
-本次驱动退出码为 0；记录 `complete=true`、`deniedBrowserRequests=0`、`simBetsUnchanged=true`。未连接 Go 数据库，未验证真实策略表、其它彩种、历史下钻 DOM、严格失败 UI 或 H5；未改产品。下一步由独立复验核对严格模式错误透传与周历史彩种筛选的契约，分别处理，不把下注状况并入历史。
+首轮驱动退出码为 0；记录 `complete=true`、`deniedBrowserRequests=0`、`simBetsUnchanged=true`。未连接 Go 数据库，未验证真实策略表、其它彩种、历史下钻 DOM、严格失败 UI 或 H5。
+
+## 返修：严格失败的 HTTP 响应
+
+在 `b08bf42` 上先用新的严格断言确认 PC 原行为为 HTTP 200、`Status=1`，断言失败。修复后，会员 HTTP 入口只拦截严格账本专用异常，返回 HTTP 503、`Status=2` 和 `Cache-Control: no-store`，不读取静态 mock，也不泄露上游错误细节。
+
+同一复跑命令在隔离环境验证 Chromium PC 与 WebKit 触控 H5 `Layout_1`、`Layout_2`：三个实际导航发出的 `/App/GetHistory` 请求均收到 HTTP 503、`Status=2`。PC 原有成功空账本、显式零值、非空、策略未命中与非严格回退断言仍通过；8 个账本单测通过。未验证错误提示文案的 DOM，也未改周历史彩种过滤或布局逻辑。
