@@ -169,10 +169,28 @@ func (h *Handler) History(c *gin.Context) {
 	c.JSON(http.StatusOK, gin.H{"Status": 1, "Data": rows})
 }
 
+// Quote 返回与 Place 同一批判定得到的权威报价，供下注页只读展示。
+func (h *Handler) Quote(c *gin.Context) {
+	gameID := parseGameID(c, 0)
+	betNo, _ := strconv.Atoi(firstNonEmpty(c.Query("bet_no"), c.Query("betNo"), c.Query("BetNo")))
+	handicapID, _ := strconv.Atoi(firstNonEmpty(c.Query("handicap_id"), c.Query("handicapId"), c.Query("HandicapId")))
+	outcome, err := h.service.Quote(c.Request.Context(), gameID, betNo, handicapID)
+	if err != nil {
+		c.JSON(http.StatusInternalServerError, gin.H{"Status": 0, "Message": "报价查询错误"})
+		return
+	}
+	if outcome.Status != 1 {
+		c.JSON(http.StatusOK, gin.H{"Status": outcome.Status, "Data": outcome.Message})
+		return
+	}
+	c.JSON(http.StatusOK, gin.H{"Status": 1, "Data": outcome.Data})
+}
+
 func (h *Handler) RegisterRoutes(r *gin.Engine) {
 	g := r.Group("/api/bet")
 	g.POST("/do", h.DoBet)
 	g.GET("/history", h.History)
+	g.GET("/quote", h.Quote)
 	// 原站 PC/H5 路径兼容；真正零改造上线还需外层游戏域注入 gameId。
 	r.POST("/Bet/DoBet/", h.DoBet)
 	r.POST("/Bet/DoBet", h.DoBet)
