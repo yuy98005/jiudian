@@ -29,16 +29,16 @@ class AgentReportC2Test(unittest.TestCase):
         self.assertAlmostEqual(row['ReturnWaterRate'],0.865)
         self.assertAlmostEqual(row['MemberWaterRate'],0.00865)
         self.assertEqual(row['MemberResultMoney'],100.0)
-        self.assertEqual(row['MemberWaterMoney'],0.87)
-        self.assertEqual(row['MemberProfitMoney'],100.87)
+        self.assertEqual(row['MemberWaterMoney'],0.865)
+        self.assertEqual(row['MemberProfitMoney'],100.865)
         self.assertEqual(row['YourResultResultMoney'],-50.0)
-        self.assertEqual(row['YourResultWaterMoney'],0.44)
+        self.assertEqual(row['YourResultWaterMoney'],0.4325)
         self.assertTrue(row['Parents'])
         for key in ('BetNoName','HandicapId','ResultStatus','SettleStatus','IsCancel'):
             self.assertIn(key,row)
         tail=d['DataList'][-1]
         self.assertIn('HandicapId',tail)
-        self.assertEqual(tail['MemberWaterMoney'],0.87)
+        self.assertEqual(tail['MemberWaterMoney'],0.865)
     def test_discount_detail_math(self):
         d=reporting.detail(self.q(),discount=True)['Data']
         row=d['DataList'][0]
@@ -55,12 +55,12 @@ class AgentReportC2Test(unittest.TestCase):
         row=s['DataList'][0]
         self.assertEqual(row['ChildType'],6)
         self.assertEqual(row['BetMoney'],100.0)
-        self.assertEqual(row['MemberWaterMoney'],0.87)
-        self.assertEqual(row['MemberProfitMoney'],100.87)
+        self.assertEqual(row['MemberWaterMoney'],0.865)
+        self.assertEqual(row['MemberProfitMoney'],100.865)
         self.assertEqual(len(s['DataList']),3)
         ms=reporting.member_summary(self.q())['Data']
         self.assertEqual(ms['DataList'][0]['ReportDay'],'2026-12-8')
-        self.assertEqual(ms['DataList'][0]['MemberWaterMoney'],0.87)
+        self.assertEqual(ms['DataList'][0]['MemberWaterMoney'],0.865)
         ds=reporting.summary(self.q(),discount=True)['Data']
         self.assertEqual(ds['DataList'][0]['MemberDiscountMoney'],95.0)
         self.assertEqual(ds['DataList'][0]['CompanyDiscountRateTurnOver'],50.0)

@@ -1452,6 +1452,7 @@ def settle_due_bets(ts=None):
     F2 口径：组合/连码按 TotalBetMoney 结算；派彩不含会员退水，退水作为独立金额
     与派彩一起入账。MemberProfitMoney 仍是输赢净额（不含退水），
     MemberNetProfitMoney=MemberProfitMoney+MemberWaterMoney，供资金链对账。
+    金额计算保留 6 位小数；真实站派彩/退水不按分位截断。
     """
     now = ts or time.time()
     with _lock:
@@ -1463,19 +1464,19 @@ def settle_due_bets(ts=None):
         wallet_credits = {}
 
         def queue_credit(bet, amount):
-            amount = round(float(amount or 0), 2)
+            amount = round(float(amount or 0), 6)
             if not amount:
                 return
             account = str(bet.get('Account') or '')
             if bet.get('IsFollowBet') and account != 'huiyuan111':
                 acc = _followbet_member_account(st, account)
-                acc['Balance'] = round(float(acc.get('Balance') or 0) + amount, 2)
+                acc['Balance'] = round(float(acc.get('Balance') or 0) + amount, 6)
                 state_changed_box[0] = True
                 return
             row = _finance_bet_member_row(bet)
             if row and account.lower() != 'huiyuan111':
                 mid = int(row.get('MemberId') or 0)
-                wallet_credits[mid] = round(wallet_credits.get(mid, 0.0) + amount, 2)
+                wallet_credits[mid] = round(wallet_credits.get(mid, 0.0) + amount, 6)
                 state_changed_box[0] = True
             else:
                 credit_box[0] += amount
@@ -1485,7 +1486,7 @@ def settle_due_bets(ts=None):
             if bet.get('IsCancel'):
                 if int(bet.get('SettleStatus') or 0) == 0:
                     # 注销单退回本金，不退水；ResultMoney 沿用“派彩/退款金额（含本金）”口径。
-                    refund = round(money, 2)
+                    refund = round(money, 6)
                     bet['SettleStatus'] = 2
                     bet['SettleTime'] = time.strftime('%Y-%m-%d %H:%M:%S', time.localtime(now))
                     bet['ResultStatus'] = '注销'
@@ -1514,36 +1515,36 @@ def settle_due_bets(ts=None):
             wins = _keno_pick_two_wins(bet, numbers)
             if wins is not None:
                 unit_stake = _to_float(bet.get('BetMoney'), 0)
-                payout = round(unit_stake * odds * wins, 2)
-                profit = round(payout - money, 2)
+                payout = round(unit_stake * odds * wins, 6)
+                profit = round(payout - money, 6)
                 status_text = '赢' if wins else '输'
             elif (result := betno_result(bet.get('BetNo'), numbers, bet_game_id)) == 'win':
-                profit = round(money * (odds - 1), 2)
-                payout = round(money * odds, 2)
+                profit = round(money * (odds - 1), 6)
+                payout = round(money * odds, 6)
                 status_text = '赢'
             elif result == 'tie':
                 profit = 0.0
-                payout = round(money, 2)
+                payout = round(money, 6)
                 status_text = '和'
             else:
-                profit = round(-money, 2)
+                profit = round(-money, 6)
                 payout = 0.0
                 status_text = '输'
             water_rate = _finance_bet_water_rate(bet)
-            water = round(money * water_rate / 100.0, 2)
+            water = round(money * water_rate / 100.0, 6)
             bet['SettleStatus'] = 1
             bet['SettleTime'] = time.strftime('%Y-%m-%d %H:%M:%S', time.localtime(now))
             bet['ResultStatus'] = status_text
             bet['MemberProfitMoney'] = profit
             bet['MemberWaterMoney'] = water
-            bet['MemberNetProfitMoney'] = round(profit + water, 2)
+            bet['MemberNetProfitMoney'] = round(profit + water, 6)
             bet['ResultMoney'] = payout
             if '_waybet_note_settled_bet' in globals() and _waybet_note_settled_bet(st, bet):
                 state_changed_box[0] = True
-            credit_amount = round(payout + water, 2)
+            credit_amount = round(payout + water, 6)
             if bet.get('IsFollowBet') and str(bet.get('Account') or '') != 'huiyuan111':
                 acc = _followbet_member_account(st, str(bet.get('Account') or ''))
-                acc['Profit'] = round(float(acc.get('Profit') or 0) + profit + water, 2)
+                acc['Profit'] = round(float(acc.get('Profit') or 0) + profit + water, 6)
                 state_changed_box[0] = True
             queue_credit(bet, credit_amount)
             changed = True
@@ -1554,11 +1555,11 @@ def settle_due_bets(ts=None):
                 for mid, amount in wallet_credits.items():
                     row = by_id.get(int(mid))
                     if row:
-                        row['Balance'] = round(float(row.get('Balance') or 0) + amount, 2)
+                        row['Balance'] = round(float(row.get('Balance') or 0) + amount, 6)
                 st['agent_accounts'] = rows
                 state_changed_box[0] = True
             if credit_box[0]:
-                st['balance'] = round(float(st.get('balance', 98500)) + credit_box[0], 2)
+                st['balance'] = round(float(st.get('balance', 98500)) + credit_box[0], 6)
             if credit_box[0] or state_changed_box[0]:
                 _save_json(STATE_FILE, st)
             _save_json(BETS_FILE, bets)
@@ -1958,6 +1959,23 @@ def _sum_money(rows, key):
     return round(sum(float(r.get(key) or 0) for r in rows), 2)
 
 
+def _history_money(value):
+    """会员历史接口保留数据库金额精度，不把四位派彩/退水压成两位。"""
+    return round(float(value or 0), 6)
+
+
+def _sum_history_money(rows, key):
+    return _history_money(sum(float(r.get(key) or 0) for r in rows))
+
+
+def _history_time_name(date):
+    try:
+        wd = datetime.datetime.strptime(date, '%Y-%m-%d').weekday()
+        return date + ' ' + ['星期一', '星期二', '星期三', '星期四', '星期五', '星期六', '星期日'][wd]
+    except Exception:
+        return date
+
+
 def _history_bet_money(row):
     """用已存整单额展示，不为旧注单重新推算金额。"""
     try:
@@ -1973,7 +1991,21 @@ def _actual_profit(row):
     if int(row.get('SettleStatus') or 0) != 1:
         return 0.0
     try:
-        return float(row.get('MemberProfitMoney') or 0)
+        if row.get('MemberNetProfitMoney') is not None:
+            return float(row.get('MemberNetProfitMoney') or 0)
+        return float(row.get('MemberProfitMoney') or 0) + float(row.get('MemberWaterMoney') or 0)
+    except Exception:
+        return 0.0
+
+
+def _history_result_profit(row):
+    """历史明细 MemberResultMoney：净输赢，不含退水，也不同于含本金的派彩。"""
+    if int(row.get('SettleStatus') or 0) != 1:
+        return 0.0
+    try:
+        if row.get('MemberProfitMoney') not in (None, ''):
+            return _history_money(row.get('MemberProfitMoney'))
+        return _history_money(float(row.get('ResultMoney') or 0) - _bet_effective_money(row))
     except Exception:
         return 0.0
 
@@ -2007,22 +2039,22 @@ def api_history(query=None):
                 source = days.get(ds, {})
                 item['BetCount'] = int(source.get('BetCount') or 0)
                 for key in ('BetMoney', 'WaterMoney', 'ProfitMoney'):
-                    item[key] = round(float(source.get(key) or 0), 2)
+                    item[key] = _history_money(source.get(key))
             else:
                 day_rows = [r for r in rows if _bet_date(r) == ds]
                 item.update({
                     'BetCount': len(day_rows),
-                    'BetMoney': round(sum(_history_bet_money(r) for r in day_rows), 2),
-                    'WaterMoney': _sum_money(day_rows, 'MemberWaterMoney'),
-                    'ProfitMoney': round(sum(_actual_profit(r) for r in day_rows), 2),
+                    'BetMoney': _history_money(sum(_history_bet_money(r) for r in day_rows)),
+                    'WaterMoney': _sum_history_money(day_rows, 'MemberWaterMoney'),
+                    'ProfitMoney': _history_money(sum(_actual_profit(r) for r in day_rows)),
                 })
             for key in total:
                 total[key] += item[key]
             out.append(item)
         out.append({
             'Date': None, 'WeekDayName': label,
-            'BetCount': total['BetCount'], 'BetMoney': round(total['BetMoney'], 2),
-            'WaterMoney': round(total['WaterMoney'], 2), 'ProfitMoney': round(total['ProfitMoney'], 2),
+            'BetCount': total['BetCount'], 'BetMoney': _history_money(total['BetMoney']),
+            'WaterMoney': _history_money(total['WaterMoney']), 'ProfitMoney': _history_money(total['ProfitMoney']),
         })
     return resp({'BetHistory': out})
 
@@ -2110,16 +2142,11 @@ def api_bet_date_summary(query):
     for (settle_status, game_id), items in sorted(grouped.items(), key=lambda x: (x[0][0], x[0][1])):
         data.append({
             'SettleStatus': settle_status, 'GameId': game_id,
-            'BetCount': len(items), 'BetMoney': round(sum(_history_bet_money(r) for r in items), 2),
-            'ResultMoney': _sum_money(items, 'ResultMoney'), 'WaterMoney': _sum_money(items, 'MemberWaterMoney'),
-            'ProfitMoney': round(sum(_actual_profit(r) for r in items), 2),
+            'BetCount': len(items), 'BetMoney': _history_money(sum(_history_bet_money(r) for r in items)),
+            'ResultMoney': _history_money(sum(_history_result_profit(r) for r in items)), 'WaterMoney': _sum_history_money(items, 'MemberWaterMoney'),
+            'ProfitMoney': _history_money(sum(_actual_profit(r) for r in items)),
         })
-    try:
-        wd = datetime.datetime.strptime(date, '%Y-%m-%d').weekday()
-        time_name = date + ' ' + ['星期一', '星期二', '星期三', '星期四', '星期五', '星期六', '星期日'][wd]
-    except Exception:
-        time_name = date
-    return resp({'TimeName': time_name, 'Data': data})
+    return resp({'TimeName': _history_time_name(date), 'Data': data})
 
 
 def api_bet_period_summary(query):
@@ -2142,8 +2169,8 @@ def api_bet_period_summary(query):
     for period_no, items in grouped.items():
         grouped_rows.append({
             'PeriodNo': period_no, 'BetCount': len(items),
-            'BetMoney': round(sum(_history_bet_money(r) for r in items), 2),
-            'ProfitMoney': round(sum(_actual_profit(r) for r in items), 2),
+            'BetMoney': _history_money(sum(_history_bet_money(r) for r in items)),
+            'ProfitMoney': _history_money(sum(_actual_profit(r) for r in items)),
         })
     grouped_rows.sort(key=lambda x: x['PeriodNo'], reverse=True)
     page_index = _query_int(query, 'pageindex', 1)
@@ -2152,13 +2179,13 @@ def api_bet_period_summary(query):
     start = (page_index - 1) * page_size
     page_rows = grouped_rows[start:start + page_size]
     return resp({
-        'TimeName': date, 'Data': page_rows,
+        'TimeName': _history_time_name(date), 'Data': page_rows,
         'RecordCount': record_count, 'PageIndex': page_index, 'PageSize': page_size,
         'PageCount': int((record_count + page_size - 1) // page_size),
-        'SubTotalBetMoney': _sum_money(page_rows, 'BetMoney'),
-        'SubTotalMemberProfitMoney': _sum_money(page_rows, 'ProfitMoney'),
-        'TotalBetMoney': _sum_money(grouped_rows, 'BetMoney'),
-        'TotalMemberProfitMoney': _sum_money(grouped_rows, 'ProfitMoney'),
+        'SubTotalBetMoney': _sum_history_money(page_rows, 'BetMoney'),
+        'SubTotalMemberProfitMoney': _sum_history_money(page_rows, 'ProfitMoney'),
+        'TotalBetMoney': _sum_history_money(grouped_rows, 'BetMoney'),
+        'TotalMemberProfitMoney': _sum_history_money(grouped_rows, 'ProfitMoney'),
     })
 
 
@@ -2190,15 +2217,17 @@ def api_bet_date_detail(query):
     record_count = len(rows)
     start = (page_index - 1) * page_size
     page_items = rows[start:start + page_size]
-    page_rows = [dict(r, BetMoney=_history_bet_money(r)) for r in page_items]
+    page_rows = [dict(r, BetMoney=_history_bet_money(r), MemberWaterRate=_display_water_rate(r.get('MemberWaterRate')), MemberProfitMoney=_actual_profit(r), MemberResultMoney=_history_result_profit(r)) for r in page_items]
 
     def aggregate(items):
         return {
             'GameId': 0, 'BetId': 0, 'BetTime': '', 'PeriodNo': '', 'BetNoName': '',
             'Odds': 0, 'HandicapId': 0,
-            'BetMoney': round(sum(_history_bet_money(r) for r in items), 2),
+            'BetMoney': _history_money(sum(_history_bet_money(r) for r in items)),
             'MemberWaterRate': 0, 'ResultStatus': '-',
-            'MemberProfitMoney': round(sum(_actual_profit(r) for r in items), 2),
+            'MemberProfitMoney': _history_money(sum(_actual_profit(r) for r in items)),
+            'MemberResultMoney': _history_money(sum(_history_result_profit(r) for r in items)),
+            'MemberWaterMoney': _sum_history_money(items, 'MemberWaterMoney'),
             'MemberResultMoneyPossible': 0, 'SettleStatus': settle_status,
             'IsCancel': False, 'PackageCount': 0,
         }
@@ -2471,10 +2500,10 @@ STAT_DEFAULT_SHARE_RATE = 0.05
 
 
 def _round_money(v):
-    # 财务报表面向分位结算：先消除二进制浮点尾差，再按商业口径半入（远离零）。
+    # 财务金额保留数据库 NUMERIC(18,6) 精度；先消除二进制浮点尾差，再半入（远离零）。
     from decimal import Decimal, ROUND_HALF_UP
     x = round(float(v or 0), 8)
-    out = float(Decimal(str(x)).quantize(Decimal('0.01'), rounding=ROUND_HALF_UP))
+    out = float(Decimal(str(x)).quantize(Decimal('0.000001'), rounding=ROUND_HALF_UP))
     return 0.0 if out == -0.0 else out
 
 
@@ -5392,7 +5421,7 @@ def _waybet_linked_stats(setting_id):
 
     2026-12-09 2002 真实跨期证据确认：未结算注单不进入 TodayProfitMoney，
     结算后该字段会随输赢变化；但样本首亏后赢的合计接近 0，尚不足以区分
-    是否包含退水或是否存在取整。精确小数聚合仍属本地结构推断；注单上的
+    是否包含退水；本地按 NUMERIC(18,6) 精确聚合。注单上的
     WayBetPkId/WayBetMoney 联结字段也未在真实响应中出现。
     """
     try:
@@ -5415,7 +5444,7 @@ def _waybet_linked_stats(setting_id):
                 profit += float(bet.get('MemberNetProfitMoney') or 0)
             else:
                 profit += float(bet.get('MemberProfitMoney') or 0) + float(bet.get('MemberWaterMoney') or 0)
-    return {'count': count, 'money': round(money, 2), 'profit': round(profit, 2)}
+    return {'count': count, 'money': round(money, 6), 'profit': round(profit, 6)}
 
 
 

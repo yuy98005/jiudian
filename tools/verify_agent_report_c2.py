@@ -102,7 +102,7 @@ try:
   step('member_day_link',links.count()>0,count=links.count())
   links.first.click(force=True); page.wait_for_timeout(3000)
   txt=page.evaluate('()=>document.querySelector("#main")?document.querySelector("#main").innerText:document.body.innerText')
-  step('detail_rendered','910001' in txt and seed_bets[0]['BetNoName'] in txt and '0.865%' in txt and '100.87' in txt,excerpt=txt[:800],hash=page.evaluate('location.hash'))
+  step('detail_rendered','910001' in txt and seed_bets[0]['BetNoName'] in txt and '0.865%' in txt and '100.86' in txt,excerpt=txt[:800],hash=page.evaluate('location.hash'))
   page.screenshot(path=str(OUT/'detail.png'),full_page=True)
   detail_hash=page.evaluate('location.hash')
   if args.back:

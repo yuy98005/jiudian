@@ -211,7 +211,7 @@ def main():
             home_step = {'name': 'history_home_2001', 'api': hist_api, 'dom_rows': home_rows, 'result': 'passed', 'failures': []}
             # The initial API deliberately returns the all-game history. The real
             # game filter updates the already-rendered table client-side.
-            expected = {'BetCount': 5, 'BetMoney': 127.0, 'WaterMoney': 0.97, 'ProfitMoney': 114.0}
+            expected = {'BetCount': 5, 'BetMoney': 127.0, 'WaterMoney': 0.97, 'ProfitMoney': 114.97}
             hrow = None
             try:
                 for r in (hist_api or {}).get('_json', {}).get('Data', {}).get('BetHistory', []):
@@ -247,10 +247,10 @@ def main():
             try:
                 groups = {(r.get('SettleStatus'), r.get('GameId')): r for r in (date_api or {}).get('_json', {}).get('Data', {}).get('Data', [])}
                 grow = groups.get((1, 2001))
-                for k, v in {'BetCount': 3, 'BetMoney': 20.0, 'ResultMoney': 34.0, 'WaterMoney': 0.17, 'ProfitMoney': 14.0}.items():
+                for k, v in {'BetCount': 3, 'BetMoney': 20.0, 'ResultMoney': 14.0, 'WaterMoney': 0.17, 'ProfitMoney': 14.17}.items():
                     assert_true(date_step, grow and abs(float(grow.get(k) or 0) - v) < 0.001, '日期汇总 %s 期望 %s 实际 %r' % (k, v, grow))
                 line2001 = next((x for x in date_rows if '英国赛车' in x), '')
-                for token in ('3', '20', '34', '0.17', '14'):
+                for token in ('3', '20', '14', '0.17', '14.17'):
                     assert_true(date_step, token in line2001, '日期页 DOM 行缺少关键数值 %s: %r' % (token, line2001))
             except Exception as exc:
                 assert_true(date_step, False, '日期汇总对账异常: %s' % exc)
@@ -273,6 +273,8 @@ def main():
                 byp = {str(r.get('PeriodNo')): r for r in pdata.get('Data', [])}
                 assert_true(period_step, byp.get(p1, {}).get('BetCount') == 2, '期号 %s 注数期望 2 实际 %r' % (p1, byp.get(p1)))
                 assert_true(period_step, any(p1 in x and '2' in x for x in period_rows), '期号页 DOM 未显示 %s 两行注单分组' % p1)
+                assert_true(period_step, abs(float(pdata.get('TotalMemberProfitMoney') or 0) - 14.17) < 0.001, '期号总盈亏期望 14.17 实际 %r' % pdata.get('TotalMemberProfitMoney'))
+                assert_true(period_step, abs(float(byp.get(p1, {}).get('ProfitMoney') or 0) - 11.12) < 0.001, '期号 %s 盈亏期望 11.12 实际 %r' % (p1, byp.get(p1)))
             except Exception as exc:
                 assert_true(period_step, False, '期号汇总对账异常: %s' % exc)
             shot = OUTDIR / '03-history-period.png'
@@ -292,7 +294,7 @@ def main():
                 ids = [r.get('BetId') for r in ddata.get('DataList', [])[:-2]]
                 assert_true(detail_step, ids == [910101, 910102], '明细 BetId 期望 [910101,910102] 实际 %r' % ids)
                 assert_true(detail_step, ddata.get('RecordCount') == 2, '明细 RecordCount 期望 2 实际 %r' % ddata.get('RecordCount'))
-                for token in ('910101', '910102', '15', '-4'):
+                for token in ('910101', '910102', '15.09', '-3.97', '11.12', '0.865%'):
                     assert_true(detail_step, any(token in x for x in detail_rows), '明细 DOM 缺少关键值 %s' % token)
             except Exception as exc:
                 assert_true(detail_step, False, '注单明细对账异常: %s' % exc)

@@ -98,18 +98,18 @@ class WaybetBetLinkageD9Test(unittest.TestCase):
         self.assertEqual(linked['SettleStatus'], 1)
         self.assertEqual(linked['ResultStatus'], '输')
         self.assertEqual(linked['MemberProfitMoney'], -20.0)
-        self.assertEqual(linked['MemberWaterMoney'], 0.17)
-        self.assertEqual(linked['MemberNetProfitMoney'], -19.83)
+        self.assertEqual(linked['MemberWaterMoney'], 0.173)
+        self.assertEqual(linked['MemberNetProfitMoney'], -19.827)
 
         listed = sim.handle('/WayBet/List/', {}, {}, game_id=2001)['Data']['Settings'][0]
         linked_count = sum(1 for x in sim._bets() if int(x.get('WayBetPkId') or 0) == waybet['SettingId'])
         self.assertEqual(linked_count, 1)
         self.assertEqual(listed['BetMoney'], '20')  # 真实非空证据：BetMoney 是配置金额字符串
-        self.assertEqual(listed['TodayProfitMoney'], -19.83)
+        self.assertEqual(listed['TodayProfitMoney'], -19.827)
 
         all_row = next(x for x in sim.handle('/WayBet/AllList/', {}, {}, game_id=2001)['Data']['Settings']
                        if x['SettingId'] == waybet['SettingId'])
-        self.assertEqual(all_row['TodayProfitMoney'], -19.83)
+        self.assertEqual(all_row['TodayProfitMoney'], -19.827)
 
     def test_disabled_or_deleted_waybet_does_not_hide_existing_bet_linkage(self):
         waybet = self.create_enabled_position_waybet()

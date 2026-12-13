@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""代理 shell 报表动态引擎（C2）。金额全部可复算；无真实非空证据的折扣字段按显式推断实现。"""
+"""代理 shell 报表动态引擎（C2）。金额按 NUMERIC(18,6) 精度复算；无真实非空证据的折扣字段按显式推断实现。"""
 import time
 import datetime
 from decimal import Decimal, ROUND_HALF_UP
@@ -10,8 +10,8 @@ VIRTUAL_MEMBER_ID = 5000001
 VIRTUAL_ACCOUNT = 'huiyuan111'
 
 
-def money2(v):
-    return float(Decimal(str(v or 0)).quantize(Decimal('0.01'), rounding=ROUND_HALF_UP))
+def money6(v):
+    return float(Decimal(str(v or 0)).quantize(Decimal('0.000001'), rounding=ROUND_HALF_UP))
 
 
 def resp(data):
@@ -124,10 +124,10 @@ def money_parts(row):
     if int(row.get('SettleStatus') or 0) == 1:
         result = float(row.get('MemberProfitMoney') or 0)
     else:
-        result = round(money * (odds - 1), 2) if odds else 0.0
+        result = round(money * (odds - 1), 6) if odds else 0.0
     water_rate = sim._bet_water_rate(row)
-    water = money2(money * water_rate / 100.0)
-    return money, odds, result, water_rate, water, round(result + water, 2)
+    water = money6(money * water_rate / 100.0)
+    return money, odds, result, water_rate, water, round(result + water, 6)
 
 
 def agg(rows):
@@ -136,7 +136,7 @@ def agg(rows):
     accounts = set()
     for b in rows:
         money, odds, result, wr, water, profit = money_parts(b)
-        dr = discount_rate(b); dm = money2(money * dr / 100.0); yd = money2(dm * share_rate())
+        dr = discount_rate(b); dm = money6(money * dr / 100.0); yd = money6(dm * share_rate())
         a['BetCount'] += 1; accounts.add(b.get('Account') or VIRTUAL_ACCOUNT)
         a['BetMoney'] += money; a['MemberResultMoney'] += result; a['MemberWaterMoney'] += water; a['MemberProfitMoney'] += profit
         a['MemberDiscountMoney'] += dm; a['YourDiscountMoney'] += yd; a['EarnHoldMoney'] += dm - yd
@@ -240,7 +240,7 @@ def summary(query, discount=False):
         level = 11 if child_type == 1 else child['MemberLevel']
         row_type = 2 if child_type == 1 else (6 if level == 11 else 1)
         account = child['Account'] + ('[会员]' if row_type == 2 else '')
-        hold = round(a['BetMoney'] * share_rate(), 2); pp = round(-a['MemberResultMoney'] * share_rate(), 2); wd = round(a['MemberWaterMoney'] * share_rate(), 2)
+        hold = round(a['BetMoney'] * share_rate(), 6); pp = round(-a['MemberResultMoney'] * share_rate(), 6); wd = round(a['MemberWaterMoney'] * share_rate(), 6)
         row = {'NodeId': child['MemberId'], 'NodeLevel': level, 'NodeName': account, 'ChildId': child['MemberId'],
                'ChildType': row_type, 'ChildLevel': level, 'ChildAccount': account,
                'ChildNickname': child.get('Nickname', ''), 'IsLink': True,
@@ -301,7 +301,7 @@ def member_summary(query, discount=False):
 
 def detail_row(b):
     money, odds, result, wr, water, profit = money_parts(b)
-    sh = share_rate(); dr = discount_rate(b); dm = money2(money * dr / 100.0); yd = money2(dm * sh)
+    sh = share_rate(); dr = discount_rate(b); dm = money6(money * dr / 100.0); yd = money6(dm * sh)
     gid = int(b.get('GameId') or sim.GAME_ID)
     return {'BetId': int(b.get('BetId') or 0), 'SerialNo': b.get('SerialNo') or b.get('BetId'), 'BetTime': b.get('BetTime'),
             'PeriodNo': int(b.get('PeriodNo') or 0) if str(b.get('PeriodNo') or '').isdigit() else b.get('PeriodNo'),
@@ -311,11 +311,11 @@ def detail_row(b):
             'CategoryName': (b.get('BetNoFullName') or '').split(' ')[0], 'HandicapId': int(b.get('HandicapId') or 1), 'HandicapName': 'A盘',
             'BetMoney': sim._round_money(money), 'Odds': odds, 'ReturnWaterRate': wr, 'MemberWaterRate': wr / 100.0,
             'MemberResultMoney': sim._round_money(result), 'MemberWaterMoney': water, 'MemberProfitMoney': profit,
-            'YourResultResultMoney': round(-result * sh, 2), 'YourResultWaterMoney': money2(water * sh),
+            'YourResultResultMoney': round(-result * sh, 6), 'YourResultWaterMoney': money6(water * sh),
             'ResultStatus': b.get('ResultStatus') or '-', 'SettleStatus': int(b.get('SettleStatus') or 0), 'IsCancel': 1 if b.get('IsCancel') else 0,
             'BetWay': int(b.get('BetWay') or 0), 'PackageCount': int(b.get('PackageCount') or 0), 'Account': b.get('Account') or VIRTUAL_ACCOUNT,
             'Parents': [{'Id': 1, 'HoldRate': sh * 100, 'WaterRate': wr, 'Odds': odds}],
-            'MemberDiscountRate': dr, 'MemberDiscountMoney': dm, 'YourDiscountMoney': yd, 'EarnHoldMoney': round(dm - yd, 2)}
+            'MemberDiscountRate': dr, 'MemberDiscountMoney': dm, 'YourDiscountMoney': yd, 'EarnHoldMoney': round(dm - yd, 6)}
 
 
 def detail(query, discount=False):
