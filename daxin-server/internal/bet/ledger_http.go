@@ -484,4 +484,5 @@ func (h *MemberLedgerHandler) RegisterRoutes(r *gin.Engine) {
 	g.GET("/ledger/period", h.PeriodSummary)
 	g.GET("/ledger/detail", h.Detail)
 	g.GET("/ledger/open", h.Open)
+	r.GET("/api/internal/agent/wallets", h.Wallets)
 }

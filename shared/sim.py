@@ -2176,6 +2176,100 @@ def api_member_package_bets(query, game_id=None):
     })
 
 
+def _go_wallet_eligible(account):
+    """与 `_go_ledger` 完全一致的管辖口径：裁决为 go 才桥接；
+    裁决未启用(None)时按白名单过滤，无白名单则全部桥接。"""
+    if not account:
+        return False
+    decision = _go_read_source(account, 0)
+    if decision is not None:
+        return decision == 'go'
+    allowed = os.environ.get('DAXIN_GO_LEDGER_ACCOUNTS', '').strip()
+    if allowed:
+        names = {x.strip().lower() for x in allowed.split(',') if x.strip()}
+        return str(account).lower() in names
+    return True
+
+
+def _go_wallet_batch(accounts):
+    """批量拉取 Go 管辖账户的权威钱包（代理端账户树金额桥接）。
+
+    返回 {account_lower: {'Credit','Balance','MoneyType'}}；无配置/无账户返回 {}，
+    查询失败返回 None（fail-soft 调用方保持 sim 值），strict 抛 MemberLedgerUnavailable。
+
+    顺序刻意为"先批量后裁决"：批量请求是单次 HTTP，Go 故障时最多 2 秒即整批
+    fail-soft；若先逐行裁决，Go 故障时每行各吃 2 秒超时，一页 30 行卡 60 秒。
+    裁决过滤在响应应用阶段逐行进行，语义与 _go_ledger 口径不变。"""
+    import urllib.request
+    base = os.environ.get('DAXIN_GO_LEDGER_BASE', '').rstrip('/')
+    if not base:
+        return {}
+    names = []
+    seen = set()
+    for account in accounts:
+        key = str(account or '').strip().lower()
+        if not key or key in seen:
+            continue
+        seen.add(key)
+        names.append(str(account).strip())
+    if not names:
+        return {}
+    raw = {}
+    for start in range(0, len(names), 200):
+        chunk = names[start:start + 200]
+        url = '%s/api/internal/agent/wallets?accounts=%s' % (
+            base, urllib.parse.quote(','.join(chunk)))
+        try:
+            request = urllib.request.Request(url, headers={'X-Admin-Token': os.environ.get('DAXIN_ADMIN_TOKEN', '')})
+            with urllib.request.urlopen(request, timeout=2) as response:
+                payload = json.loads(response.read().decode('utf-8'))
+            if not isinstance(payload, dict) or payload.get('Status') != 1:
+                raise ValueError('agent wallets status not ok')
+            rows = (payload.get('Data') or {}).get('Wallets')
+            if not isinstance(rows, list):
+                raise ValueError('agent wallets invalid')
+            for row in rows:
+                if not isinstance(row, dict) or not row.get('Account'):
+                    continue
+                try:
+                    raw[str(row['Account']).lower()] = {
+                        'Credit': float(row.get('Credit')),
+                        'Balance': float(row.get('Balance')),
+                        'MoneyType': int(row.get('MoneyType') or 1),
+                    }
+                except (TypeError, ValueError):
+                    if os.environ.get('DAXIN_GO_LEDGER_STRICT') == '1':
+                        raise MemberLedgerUnavailable('invalid agent wallet row')
+        except Exception as exc:
+            if os.environ.get('DAXIN_GO_LEDGER_STRICT') == '1':
+                if isinstance(exc, MemberLedgerUnavailable):
+                    raise
+                raise MemberLedgerUnavailable('agent wallets unavailable') from exc
+            return None
+    return {key: value for key, value in raw.items() if _go_wallet_eligible(key)}
+
+
+def _wallet_overlay_rows(rows):
+    """对 sim 账户行做 Go 钱包覆盖：返回等长同序的行副本列表，
+    Go 管辖行的 Amount(信用额度)/Balance(余额) 换为 Go 账房实时值；
+    未桥接/失败/裁决为 sim 的行原样保留。只复制命中行，不改原 state。"""
+    rows = list(rows or [])
+    overlay = _go_wallet_batch([r.get('Account') for r in rows])
+    if not overlay:
+        return rows
+    out = []
+    for row in rows:
+        hit = overlay.get(str((row or {}).get('Account') or '').lower())
+        if not hit:
+            out.append(row)
+            continue
+        clone = dict(row)
+        clone['Amount'] = hit['Credit']
+        clone['Balance'] = hit['Balance']
+        out.append(clone)
+    return out
+
+
 def _go_ledger_query(path, params, account):
     """按 Go 账本下钻接口取数据；未配置或失败返回 None（严格模式抛错）。"""
     import urllib.request
@@ -8136,6 +8230,7 @@ def api_agent_account_list(query, admin=False):
     account = str(_query_value(query, 'account', '') or '').strip().lower()
     if account:
         rows = [x for x in rows if account in str(x.get('Account') or '').lower() or account in str(x.get('Nickname') or '').lower()]
+    rows = _wallet_overlay_rows(rows)
     try: page_size = max(1, int(_query_value(query, 'pageSize', '30') or 30))
     except Exception: page_size = 30
     try: page_index = max(1, int(_query_value(query, 'pageIndex', '1') or 1))
@@ -8195,6 +8290,8 @@ def api_agent_member_setting(query, admin=False):
         bgs = data.get('BalanceGroupSetting') or [_agent_balance_group()]
         if bgs:
             parent = accounts.get(int(row.get('ParentId') or 0), {})
+            overlaid = _wallet_overlay_rows([row, parent])
+            row, parent = overlaid[0], overlaid[1] or {}
             bgs[0]['Amount'] = float(row.get('Amount') or 0)
             bgs[0]['Balance'] = float(row.get('Balance') or 0)
             bgs[0]['ParentAmount'] = float(parent.get('Amount') or 0)
@@ -8214,6 +8311,8 @@ def api_agent_member_setting(query, admin=False):
         except (TypeError, ValueError):
             return {'Status': 2, 'Data': '上级账户无效'}
         bgs = data.get('BalanceGroupSetting') or []
+        (parent,) = _wallet_overlay_rows([parent])
+        parent = parent or {}
         if bgs:
             bgs[0]['Amount'] = 0
             bgs[0]['Balance'] = float(parent.get('Balance') or 0)
