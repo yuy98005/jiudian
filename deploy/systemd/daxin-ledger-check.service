@@ -1,5 +1,6 @@
 [Unit]
 Description=Daxin read-only ledger invariant check
+OnFailure=daxin-ledger-alert@%N.service
 
 [Service]
 Type=oneshot
