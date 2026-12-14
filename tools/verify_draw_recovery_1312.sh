@@ -27,16 +27,23 @@ trap cleanup EXIT
 trap 'exit 130' INT
 trap 'exit 143' TERM
 source_root="$root"
-if [[ "${1:-}" == isolated-ready || "${1:-}" == isolated-go-tests || "${1:-}" == isolated-heartbeat ]]; then
+if [[ "${1:-}" == isolated-ready || "${1:-}" == isolated-go-tests || "${1:-}" == isolated-heartbeat || "${1:-}" == isolated-submit-chain ]]; then
     revision="$(git -C "$root" rev-parse --verify "${2:-HEAD}^{commit}")"
     source_root="$work/source"
     mkdir "$source_root"
     git -C "$root" archive "$revision" daxin-server docs/data/game-catalog.json \
         docs/data/golden tools/import_catalog.py | tar -x -C "$source_root"
 fi
-if [[ "${1:-}" == isolated-heartbeat ]]; then
+if [[ "${1:-}" == isolated-heartbeat || "${1:-}" == isolated-submit-chain ]]; then
     python3 -c 'import socket, sys; sys.exit({n for _, n in socket.if_nameindex()} != {"lo"})'
-    git -C "$root" archive "$revision" shared tools/verify_member_heartbeat_1409.py | tar -x -C "$source_root"
+    git -C "$root" archive "$revision" shared | tar -x -C "$source_root"
+fi
+if [[ "${1:-}" == isolated-heartbeat ]]; then
+    git -C "$root" archive "$revision" tools/verify_member_heartbeat_1409.py | tar -x -C "$source_root"
+fi
+if [[ "${1:-}" == isolated-submit-chain ]]; then
+    git -C "$root" archive "$revision" daxin-member \
+        tools/riz1330_member_fixture.py tools/verify_submit_key_chain.py | tar -x -C "$source_root"
 fi
 "${as_owner[@]}" "$pg/initdb" -D "$work/data" -A trust --no-locale -E UTF8 >/dev/null
 "${as_owner[@]}" "$pg/pg_ctl" -D "$work/data" -l "$work/postgres.log" \
@@ -51,6 +58,13 @@ for migration in "$source_root"/daxin-server/migrations/*.sql; do
     "${as_owner[@]}" "$pg/psql" -X -q -v ON_ERROR_STOP=1 -h "$work" -p 55432 \
         -d riz1312 < "$migration"
 done
+if [[ "${1:-}" == isolated-submit-chain ]]; then
+    cd "$source_root"
+    python3 tools/import_catalog.py --sql-only "$work/catalog.sql" >&2
+    "${as_owner[@]}" "$pg/psql" -X -q -v ON_ERROR_STOP=1 -h "$work" -p 55432 \
+        -d riz1312 < "$work/catalog.sql"
+    cd "$root"
+fi
 cd "$root/daxin-server"
 export DAXIN_RUN_DB_TESTS=1
 export DAXIN_DATABASE_URL="host=$work port=55432 user=$owner dbname=riz1312 sslmode=disable"
@@ -67,7 +81,7 @@ if [[ "${1:-}" == isolated-go-tests ]]; then
         DAXIN_DRAW_SOURCE=local timeout --kill-after=5s 200s "$go" test -p 1 -json -count=1 ./internal/...
     exit
 fi
-if [[ "${1:-}" == isolated-ready || "${1:-}" == isolated-heartbeat ]]; then
+if [[ "${1:-}" == isolated-ready || "${1:-}" == isolated-heartbeat || "${1:-}" == isolated-submit-chain ]]; then
     cd "$source_root/daxin-server"
     "$go" build -o "$work/server" ./cmd/server
     read -r http_port redis_port < <(python3 -c '
@@ -89,8 +103,22 @@ with socket.socket() as http, socket.socket() as redis:
     done
     grep -q 'Ready to accept connections' "$work/redis.log"
     heartbeat_env=()
+    bridge_secret=''
     if [[ "${1:-}" == isolated-heartbeat ]]; then
         heartbeat_env=("DAXIN_ADMIN_TOKEN=$(python3 -c 'import secrets; print(secrets.token_hex(32))')")
+    fi
+    if [[ "${1:-}" == isolated-submit-chain ]]; then
+        heartbeat_env=("DAXIN_ADMIN_TOKEN=$(python3 -c 'import secrets; print(secrets.token_hex(32))')")
+        bridge_secret="$(python3 -c 'import secrets; print(secrets.token_hex(32))')"
+        printf '%s' '{"member_sessions":{}}' >"$work/bridge-state.json"
+        heartbeat_env+=(
+            "DAXIN_SESSION_BRIDGE_SECRET=$bridge_secret"
+            "DAXIN_BRIDGE_STATE_FILE=$work/bridge-state.json"
+        )
+        "${as_owner[@]}" "$pg/psql" -X -q -v ON_ERROR_STOP=1 -h "$work" -p 55432 -d riz1312 <<'SQL'
+INSERT INTO accounts (member_id, account, nickname, member_level, balance, credit, money_type)
+VALUES (991330, 'riz1330fixture', 'riz1330fixture', 11, 100, 100, 1);
+SQL
     fi
     env -i PATH="$PATH" HOME="$work" "${heartbeat_env[@]}" \
         DAXIN_ENV=dev DAXIN_DRAW_SOURCE=local DAXIN_AUTH_ALLOW_EMPTY_PASSWORD=false \
@@ -103,6 +131,18 @@ with socket.socket() as http, socket.socket() as redis:
             exit 1
         fi
         if curl --noproxy '*' -fsS --max-time 2 "http://127.0.0.1:$http_port/readyz" >"$work/ready.json" 2>/dev/null; then
+            if [[ "${1:-}" == isolated-submit-chain ]]; then
+                env -i PATH="$PATH" HOME="$HOME" \
+                    DAXIN_E2E_GO_BASE="http://127.0.0.1:$http_port" \
+                    DAXIN_E2E_STATE_FILE="$work/bridge-state.json" \
+                    DAXIN_E2E_BRIDGE_SECRET="$bridge_secret" \
+                    DAXIN_E2E_PGHOST="$work" \
+                    python3 -B "$source_root/tools/verify_submit_key_chain.py" || {
+                        echo '--- isolated Go log tail ---' >&2
+                        tail -80 "$work/server.log" >&2 || true
+                        exit 1
+                    }
+            fi
             if [[ "${1:-}" == isolated-heartbeat ]]; then
                 "${as_owner[@]}" "$pg/psql" -X -q -v ON_ERROR_STOP=1 -h "$work" -p 55432 -d riz1312 <<'SQL'
 WITH member AS (

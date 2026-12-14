@@ -43,7 +43,7 @@ def load_member_server(root, temp):
 
 
 @contextmanager
-def member_sim(root, open_times=None):
+def member_sim(root, open_times=None, state_path=None, dobet_bridge=None):
     if any(name in sys.modules for name in ('sim', 'sim_isolation', 'entry_security')):
         raise RuntimeError('Start the fixture in a fresh probe process')
     os.environ['TZ'] = 'Asia/Shanghai'
@@ -52,7 +52,8 @@ def member_sim(root, open_times=None):
               for gid, text in (open_times or {}).items()}
     with TemporaryDirectory(prefix='riz1330-member-') as directory:
         temp = Path(directory)
-        state_path, bets_path = temp / 'state.json', temp / 'bets.json'
+        state_path = Path(state_path) if state_path else temp / 'state.json'
+        bets_path = temp / 'bets.json'
         state = {
             'open': True, 'paused': False, 'balance': 100, 'credit': 100, 'agent_notices': [],
             'agent_accounts': [{
@@ -89,12 +90,21 @@ def member_sim(root, open_times=None):
 
         class FixtureHandler(module['Handler']):
             def do_POST(self):
+                raw = self.path.split('?', 1)[0]
+                while raw.startswith('/(S('):
+                    raw = raw[raw.find(')/') + 1:]
+                if dobet_bridge and raw.rstrip('/').lower().endswith('/bet/dobet'):
+                    self.route('POST')
+                    return
                 denied.append('POST')
                 self.send_error(405)
 
             def mock_api(self, path, query, body):
                 endpoint = path.rstrip('/').lower()
                 if endpoint.endswith('/bet/dobet'):
+                    if dobet_bridge:
+                        dobet_bridge(self, path, query, body)
+                        return
                     denied.append('DoBet')
                     self.send_error(405)
                     return
