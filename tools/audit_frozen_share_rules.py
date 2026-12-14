@@ -166,7 +166,7 @@ def audit(batch_dir):
         water_status = 'PASS' if water_delta == 0 else ('PASS_TOLERANCE' if abs(water_delta) <= TOL else 'FAIL')
         add_row(rows, 'aggregate_identity', f'g{game}/water', -member_water, sum_water,
                 water_status,
-                'exact' if water_delta == 0 else 'within ±0.00001 golden/testline tolerance; exact residual contract still pending',
+                'exact' if water_delta == 0 else 'within ±0.00001 local audit contract; real rounding chain still unproven',
                 None if water_delta == 0 else TOL)
 
         share_by_level = {r['level']: r for r in order['bet_shares']}
@@ -218,7 +218,7 @@ def audit(batch_dir):
         'aggregate_identity': aggregate,
         'precision_disposition': {
             'row_cells': 'all exactly reproducible when the exact spec formula is quantized half-away-from-zero to 6 decimals',
-            'water_aggregate': 'all within ±0.00001 tolerance already used by testline golden tests; exact rounding-residual ownership remains a formal contract decision',
+            'water_aggregate': 'all within the ±0.00001 local audit contract now recorded in settlement-spec 2.4; the real station rounding chain remains unproven',
             'not_a_product_defect_by_itself': True,
         },
         'evidence_support': [
@@ -228,7 +228,7 @@ def audit(batch_dir):
             'daxin-server/internal/bet/testline_integration_test.go and report_agg_golden_test.go: existing executable golden checks',
         ],
         'remaining_formal_gaps': [
-            'rounding residual ownership/acceptance must be written as an explicit audit contract',
+            'real-station rounding residual ownership/chain remains unknown; the ±0.00001 tolerance is only the local audit contract',
             'Q7: h-vs-U commission_diff under distinct intermediate water rates still lacks real-station discriminating evidence',
             'Q2: no nonzero odds-diff sample in the frozen batch',
             'tie result, multiple sibling child denominator, same-game multi-period aggregation are not covered',
