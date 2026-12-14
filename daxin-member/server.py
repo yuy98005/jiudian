@@ -220,6 +220,11 @@ class Handler(SimpleHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(data)
 
+    @staticmethod
+    def with_submit_key(data):
+        return re.sub(br'(<script\b[^>]*src="[^"]*/jquery\.js[^"]*"></script>)',
+                      br'\1<script src="/submit-key.js"></script>', data, count=1)
+
     def send_h5_game(self, game_id):
         try:
             gid = int(game_id)
@@ -243,6 +248,7 @@ class Handler(SimpleHTTPRequestHandler):
                 data = html.encode('utf-8')
             except Exception:
                 pass
+        data = self.with_submit_key(data)
         self.send_response(200)
         self.send_header('Content-Type', 'text/html; charset=utf-8')
         self.send_header('Content-Length', str(len(data)))
@@ -270,6 +276,8 @@ class Handler(SimpleHTTPRequestHandler):
             html = re.sub(r'GameId:\s*2001', 'GameId: %s' % cfg['GameId'], html, count=1)
             html = re.sub(r'GameType:\s*1', 'GameType: %s' % cfg['GameType'], html, count=1)
         data = html.encode('utf-8')
+        if rel == '_pages/game_index.html' or rel.startswith('_pages/games/'):
+            data = self.with_submit_key(data)
         self.send_response(200)
         self.send_header('Content-Type', 'text/html; charset=utf-8')
         self.send_header('Content-Length', str(len(data)))
