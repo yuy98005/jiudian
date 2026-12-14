@@ -75,10 +75,10 @@ canary-nine-games → source=go
 
 ## 五、已确认的具体风险点（按优先级）
 
-1. **R1 双结算引擎**：sim `settle_due_bets` 对非 canary 账户独立结算。同一期官方开奖后，Go 与 sim 各自结算各自的注单副本，金额规则一旦有别即产生两套余额。
-2. **R2 双信用重置**：sim `_state()` 内嵌重置 + Go CreditResetter。sim 用服务器本地时区 `time.strftime('%Y%m%d')`；服务器若 UTC，与 Go 的 Asia/Shanghai 自然日相差最多 8 小时，边界日重置结果不同。
+1. **R1 双结算引擎（2026-12-14 已短路，f304fe1）**：sim `settle_due_bets` 对 Go 管辖账户注单跳过（含注销退款），判定置于到期检查之后零热路径开销。stray 注单在 sim 不再结算——其正确归宿是迁移时搬入 Go，而非 sim  fiction 结算。sim 账户结算行为不变。
+2. **R2 双信用重置（2026-12-14 已短路，f304fe1）**：sim `_credit_daily_reset` 跳过 Go 管辖行（下级配置额度合计仍按配置值算，不受跳过影响；跳过行不产生 sim 重置审计）。补充事实：本机时区即 Asia/Shanghai，时区差为理论风险；真问题是双引擎各重置各的。三端裁决一致性靠 agent.env/admin.env 补齐（见 R4 备注）。
 3. **R3 waybet/followbet 结构性 bypass（2026-12-14 已拆引信）**：自动投注引擎直接调 sim place_bet，不走 nginx、不走 Go。已装三道闸门（d966b68）：Go 管辖账户启用拒绝/引擎跳过/跟注复制跳过，共享环境当前零活跃方案，引信已拆；Go 原生实现排路线图（真实站功能不可下线）。
-4. **R4 代理/管理端零桥接**：agent.env/admin.env 不存在，两端连金丝雀机制都没有。即使会员余额已走 Go，代理看到的仍是 sim 余额。
+4. **R4 代理/管理端零桥接**：即使会员余额已走 Go，代理看到的仍是 sim 余额。2026-12-14 部分推进：agent.env/admin.env 落地 read-source 裁决能力（仅为 R1/R2 短路口径一致，非严格模式），代理/管理端用户侧读取仍全部 sim——账户树/监控/报表接 Go 仍是待办主线。
 5. **R5 读源裁决缓存**：`_go_read_source`/`_go_ledger` 各有 2 秒缓存，策略变更后最长 2 秒不一致窗口（可接受，但压测/对账时需知悉）。
 6. **R6 sim 余额回退路径**：`_member_wallet_values` 在 STRICT=0 时 Go 失败静默回退 sim。当前生产 member 配置 STRICT=1（正确），但 QA 隔离环境默认非 strict——QA 通过不等于生产行为。
 7. **R7 注单明细未统一（已确认，2026-12-14 已修复并部署 b6cbcb3）**：
