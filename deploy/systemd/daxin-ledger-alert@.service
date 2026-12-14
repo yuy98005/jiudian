@@ -1,0 +1,7 @@
+[Unit]
+Description=Notify failure of %i
+
+[Service]
+Type=oneshot
+EnvironmentFile=-/opt/ops/secrets/daxin-alert.env
+ExecStart=/usr/bin/python3 /opt/ops/daxin-control/notify_ledger_alert.py --unit %i
