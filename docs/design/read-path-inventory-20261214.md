@@ -71,7 +71,7 @@ canary-nine-games → source=go
 | 账户管理 | sim agent_accounts | 🔴 未统一 |
 | 监控 | sim | 🔴 未统一 |
 | 报表 /Report/* | nginx 路由到 Go | 🟢 Go |
-| 报表桥接会话 | 本地 shell 登录未签 Go 会话（混合冒烟 3 项失败遗留） | 🔴 未收口 |
+| 报表桥接会话 | **2026-12-14 已收口**：根因是 operator zzkk68888 无密码 hash 且 operator 分支无 demo 后门，管理端无账号能拿桥；已种子 QA operator 密码（secrets 文件），operator 登录→桥签发→nginx 报表 200→admin 树桥接全链路 PASS，证据 `capture-evidence/local-verification/admin-operator-bridge/`；混合冒烟 fallback 去除属测试门禁整改另计 | 🟢 已收口 |
 
 ## 五、已确认的具体风险点（按优先级）
 
