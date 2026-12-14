@@ -128,8 +128,10 @@ func resultStatus(win bool) string {
 	return "输"
 }
 
+// todayRange 返回当前业务日（04:00 边界）：与 parseRange 的业务日口径一致，
+// 避免测试在 00:00-04:00 运行时时区边界导致样本落到区间外。
 func todayRange() (string, string) {
-	today := time.Now().Format("2006-01-02")
+	today := businessReportDay(time.Now())
 	return today, today
 }
 
@@ -196,8 +198,8 @@ func TestNestedBranchReconciliation(t *testing.T) {
 	}
 	sub := insert(tr.agentB, 4)
 	nested := insert(sub, LevelMember)
-	now := time.Now()
-	noon := time.Date(now.Year(), now.Month(), now.Day(), 12, 0, 0, 0, now.Location())
+	now := time.Now().In(reportLocation)
+	noon := time.Date(now.Year(), now.Month(), now.Day(), 12, 0, 0, 0, reportLocation)
 	day := noon.Format("2006-01-02")
 	q := Query{StartDate: day, EndDate: day, SettleStatus: 1, GameIDs: []int{2001}}
 	// Test membership independently of the settlement share fixtures.
@@ -291,8 +293,9 @@ func TestParseRangeUsesShanghaiReportDay(t *testing.T) {
 		t.Fatal(err)
 	}
 	_, offset := from.Zone()
-	if offset != 8*60*60 || from.Hour() != 0 || !to.Equal(from.AddDate(0, 0, 1)) {
-		t.Fatalf("report date range should use Asia/Shanghai day boundaries: from=%s to=%s", from, to)
+	// 业务日口径：04:00 起点（真实站 03:08/03:25 注单归前一业务日）
+	if offset != 8*60*60 || from.Hour() != 4 || !to.Equal(from.AddDate(0, 0, 1)) {
+		t.Fatalf("report date range should use business day (04:00) boundaries: from=%s to=%s", from, to)
 	}
 }
 
@@ -315,11 +318,13 @@ func TestMemberSummaryDayGroupingAndPeriodFilterIntegration(t *testing.T) {
 		t.Fatal(err)
 	}
 	periods := []int64{basePeriod, basePeriod + 1, basePeriod + 2}
-	for i, period := range periods {
+	nextBoundary := time.Date(now.Year(), now.Month(), now.Day()+1, 4, 0, 0, 0, reportLocation)
+	timestamps := []time.Time{noon, noon.Add(time.Minute), nextBoundary.Add(-time.Second), nextBoundary}
+	for i, ts := range timestamps {
 		if err := tx.Exec(`INSERT INTO bets (member_id,game_id,period_no,bet_no,market_type_id,odds,
 			bet_money,total_money,water_rate,settle_status,result_status,result_money,water_money,profit_money,created_at)
 			VALUES (?,2001,?,201302,21002,1.9,2,2,0,1,'输',0,0,0,?)`,
-			tr.memberB, strconv.FormatInt(period, 10), noon.Add(time.Duration(i)*time.Minute)).Error; err != nil {
+			tr.memberB, strconv.FormatInt(basePeriod+int64(i), 10), ts).Error; err != nil {
 			t.Fatal(err)
 		}
 	}
@@ -1039,7 +1044,8 @@ func TestReportInitAndPeriodsIntegration(t *testing.T) {
 		VALUES (2001, ?, '1,2,3', 1, now())`, period).Error; err != nil {
 		t.Fatalf("insert draw: %v", err)
 	}
-	today := time.Now().Format("2006-01-02")
+	// 业务日口径：与 parseRange 一致，避免 00:00-04:00 运行时样本落区间外
+	today := businessReportDay(time.Now())
 	data, err := svc.Periods(ctx, fmt.Sprintf(`{"startDate":%q,"endDate":%q,"gameId":2001}`, today, today), 0)
 	if err != nil {
 		t.Fatalf("Periods: %v", err)

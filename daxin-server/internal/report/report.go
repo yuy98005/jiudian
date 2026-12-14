@@ -290,14 +290,16 @@ func (s *Service) reportDays(ctx context.Context, level int) (int, error) {
 }
 
 // parseRange 解析日期区间（含首尾两天），返回 [from, toExclusive)。
+// 业务日口径与会员账本一致：04:00 前的注单归前一业务日
+// （真实站证据 h5-visual-real-e5-20261209：03:08/03:25 注单归在 12-08）。
 func parseRange(startDate, endDate string) (time.Time, time.Time, error) {
 	loc := reportLocation
-	now := time.Now().In(loc)
+	now := time.Now()
 	if startDate == "" {
-		startDate = now.Format("2006-01-02")
+		startDate = businessReportDay(now)
 	}
 	if endDate == "" {
-		endDate = now.Format("2006-01-02")
+		endDate = businessReportDay(now)
 	}
 	from, err := time.ParseInLocation("2006-1-2", startDate, loc)
 	if err != nil {
@@ -310,7 +312,14 @@ func parseRange(startDate, endDate string) (time.Time, time.Time, error) {
 	if end.Before(from) {
 		return time.Time{}, time.Time{}, fmt.Errorf("结束日期早于开始日期")
 	}
-	return from, end.AddDate(0, 0, 1), nil
+	return from.Add(businessDayShift), end.AddDate(0, 0, 1).Add(businessDayShift), nil
+}
+
+// businessDayShift 业务日起点偏移：00:00-04:00 计入前一业务日。
+const businessDayShift = 4 * time.Hour
+
+func businessReportDay(t time.Time) string {
+	return t.In(reportLocation).Add(-businessDayShift).Format("2006-01-02")
 }
 
 // displayReportDay matches the platform's yyyy-M-d member-summary values
@@ -762,7 +771,7 @@ func (s *Service) MemberSummary(ctx context.Context, viewer Account, q Query) (*
 	if err := s.checkRange(ctx, target.Level, from, to); err != nil {
 		return nil, err
 	}
-	sql := `SELECT to_char(b.created_at AT TIME ZONE 'Asia/Shanghai', 'YYYY-MM-DD') AS report_day,
+	sql := `SELECT to_char((b.created_at AT TIME ZONE 'Asia/Shanghai') - interval '4 hours', 'YYYY-MM-DD') AS report_day,
 	               MIN(COALESCE(NULLIF(b.period_no, '')::bigint, 0)) AS period_no,
 	               COUNT(*) AS bet_count,
 	               COALESCE(SUM(b.total_money), 0) AS bet_money,
