@@ -5621,6 +5621,7 @@ def run_waybet_engine(game_id=None, ts=None):
                 rows_to_run.append((gid, row))
         if changed:
             _save_json(STATE_FILE, st)
+        member_account = _current_member_account()
         for gid, row in rows_to_run:
             info = period_info(ts, game_id=gid)
             if info.get('is_closed') or _game_fast_closed(st, gid):
@@ -5628,6 +5629,18 @@ def run_waybet_engine(game_id=None, ts=None):
             sid = int(row.get('SettingId') or 0)
             eval_key = '%s:%s:%s' % (sid, gid, info['period_no'])
             if eval_key in (rt.get('evaluated') or {}):
+                continue
+            # 闸门：Go 管辖账户不在 sim 出单（出单即与 Go 账房分叉）；
+            # 记入评估锁避免逐请求重试，read-source 未启用时返回 None 不拦截。
+            if _go_read_source(member_account, gid) == 'go':
+                evaluated += 1
+                rt['evaluated'][eval_key] = {
+                    'time': time.strftime('%Y-%m-%d %H:%M:%S'),
+                    'period_no': info['period_no'], 'planned': 0, 'created': 0,
+                    'skipped': 'go-managed-account',
+                }
+                st['waybet_runtime'] = rt
+                _save_json(STATE_FILE, st)
                 continue
             betnos = _waybet_target_betnos(row, ts)
             odds_rows = {int(x.get('BetNo') or 0): x for x in game_odds_rows(gid)}
@@ -5937,6 +5950,10 @@ def api_waybet_switch(body, game_id, all_games=False):
         return {'Status': 2, 'Data': '参数错误'}
     if status not in (0, 1):
         return {'Status': 2, 'Data': '参数错误'}
+    # 闸门：Go 管辖账户禁止启用方式投（引擎只在 sim 出单，启用即三端不一致）；
+    # 停止永不拦截。read-source 未启用时返回 None，旧行为不变。
+    if status == 1 and _go_read_source(_current_member_account(), game_id or 0) == 'go':
+        return {'Status': 2, 'Data': '当前账户方式投暂不可用（账务迁移中）'}
     if all_games:
         data = _json_arg(_first(body, 'Data', ''), {})
         wanted = set()
@@ -6624,6 +6641,9 @@ def followbet_copies_for_source(source, st, odds_map, max_id):
         for member in setting.get('FollowBetMembers') or []:
             member_account = _followbet_member_account_name(member)
             if not member_account:
+                continue
+            # 闸门：Go 管辖目标不在 sim 生成复制单（复制单 Go 无感即分叉）。
+            if _go_read_source(member_account, gid) == 'go':
                 continue
             acc = _followbet_member_account(st, member_account)
             # 该投注会员已被系统判定异常停止跟投（拆单超限）后不再生成 copy。

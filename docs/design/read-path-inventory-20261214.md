@@ -81,17 +81,19 @@ canary-nine-games → source=go
 4. **R4 代理/管理端零桥接**：agent.env/admin.env 不存在，两端连金丝雀机制都没有。即使会员余额已走 Go，代理看到的仍是 sim 余额。
 5. **R5 读源裁决缓存**：`_go_read_source`/`_go_ledger` 各有 2 秒缓存，策略变更后最长 2 秒不一致窗口（可接受，但压测/对账时需知悉）。
 6. **R6 sim 余额回退路径**：`_member_wallet_values` 在 STRICT=0 时 Go 失败静默回退 sim。当前生产 member 配置 STRICT=1（正确），但 QA 隔离环境默认非 strict——QA 通过不等于生产行为。
-7. **R7 注单明细未统一（已确认，非推测）**：
+7. **R7 注单明细未统一（已确认，2026-12-14 已修复并部署 b6cbcb3）**：
    - 会员历史**周汇总** `api_history` 已接 Go（`_go_ledger_days`，空快照视为权威——正确）。
-   - 会员注单**明细** `api_bet_detail` 完全没有 Go 桥，纯读 sim bets.json，且不查询 read-source 策略。
-   - Go 侧无任何回写 sim bets.json 的机制（已全量检索确认）。
-   - 后果：canary 账户周汇总显示 Go 数据有点击金额，点进明细却是 sim 数据——**同一界面汇总与明细对不上**，正是典型的"页面正常数据错误"。
+   - 会员下注状况**明细** `api_bet_details` 已接 Go：`/api/internal/member/ledger/open` 跨日期取未结仓，
+     read-source 裁决一致的账户以 Go 为权威（含空结果），strict 下失败报错不静默回退；非金丝雀账户保持 sim 原路径。
+   - 端到端验证（共享环境 b6cbcb3）：hyqa01 经 nginx→Go 下注 BetId 1277 后，下注状况实时可见；
+     周汇总同日行同时计入该注（BetCount/BetMoney 一致）——汇总与明细同源闭合。
+   - 证据 `capture-evidence/local-verification/open-bet-bridge-b6cbcb3/`；回归 7/7 + 全量 116/116 + Go 集成 193 项。
 
 ## 六、第二阶段实施清单（按依赖排序）
 
 | # | 工作项 | 验收标准 |
 |---|---|---|
-| 1 | 会员注单明细 api_bet_detail 接 Go（含未结/已结/撤单） | hyqa 三账号明细与 Go bets 逐笔一致；周汇总↔明细闭合 |
+| 1 | ~~会员注单明细 api_bet_detail 接 Go~~ ✅ 已部署（b6cbcb3，未结仓部分；已结/撤单明细页待办） | hyqa01 端到端实证：下注即见、汇总明细同源 |
 | 2 | 补明细钻取冒烟：canary 账户下注→周汇总→明细逐行核对 | 浏览器证据 |
 | 3 | waybet/followbet 引擎改造：经 Go 下注或下线 | 自动投注单出现在 Go bets 且报表可查 |
 | 4 | sim settle_due_bets 对 Go 管辖账户短路 | canary 账户 sim 不再独立结算 |
