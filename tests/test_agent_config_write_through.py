@@ -56,6 +56,7 @@ class ConfigWriteThroughTest(unittest.TestCase):
         self.state0 = copy.deepcopy(sim._state())
         _StubGoHandler.requests = []
         _StubGoHandler.response_code = 200
+        _StubGoHandler.response_body = b'{"Status":1}'
         self._env0 = {k: os.environ.get(k) for k in ('DAXIN_GO_BASE_URL', 'DAXIN_ADMIN_TOKEN', 'DAXIN_GO_CONFIG_SYNC')}
         os.environ['DAXIN_GO_BASE_URL'] = 'http://127.0.0.1:%d' % self.port
         os.environ['DAXIN_ADMIN_TOKEN'] = 'stub-token'
@@ -90,7 +91,7 @@ class ConfigWriteThroughTest(unittest.TestCase):
         req = _StubGoHandler.requests[0]
         self.assertEqual(req['path'], '/api/manage/member/limit-water')
         self.assertEqual(req['token'], 'stub-token')
-        self.assertEqual(req['body']['memberId'], self.member['MemberId'])
+        self.assertEqual(req['body']['memberId'], 0)
         self.assertEqual(req['body']['account'], self.member['Account'])
         self.assertEqual(req['body']['gameId'], 2001)
         item = req['body']['items'][0]
@@ -114,10 +115,10 @@ class ConfigWriteThroughTest(unittest.TestCase):
         payload = {'MemberId': self.member['MemberId'], 'HoldSetting': holds, 'Info': None}
         result = sim.api_agent_update_member_setting(body(payload))
         self.assertEqual(result, {'Status': 1, 'Data': None})
-        hold_reqs = [r for r in _StubGoHandler.requests if r['path'] == '/api/manage/member/hold']
+        hold_reqs = [r for r in _StubGoHandler.requests if r['path'] == '/api/manage/account/update']
         self.assertEqual(len(hold_reqs), 1)
         self.assertEqual(hold_reqs[0]['body']['account'], self.member['Account'])
-        item = hold_reqs[0]['body']['items'][0]
+        item = hold_reqs[0]['body']['holds'][0]
         self.assertEqual((item['gameId'], item['parentHoldRate']), (2001, 25.0))
 
     def test_hold_go_failure_blocks_local_save(self):
@@ -255,6 +256,7 @@ class StrictValidationTest(unittest.TestCase):
         self.state0 = copy.deepcopy(sim._state())
         _StubGoHandler.requests = []
         _StubGoHandler.response_code = 200
+        _StubGoHandler.response_body = b'{"Status":1}'
         self._env0 = {k: os.environ.get(k) for k in ('DAXIN_GO_BASE_URL', 'DAXIN_ADMIN_TOKEN', 'DAXIN_GO_CONFIG_SYNC')}
         os.environ['DAXIN_GO_BASE_URL'] = 'http://127.0.0.1:%d' % self.port
         os.environ['DAXIN_ADMIN_TOKEN'] = 'stub-token'
@@ -306,13 +308,13 @@ class StrictValidationTest(unittest.TestCase):
             _StubGoHandler.requests = []
             result = self._save([self._hold(2001, zero)])
             self.assertEqual(result, {'Status': 1, 'Data': None}, 'zero form %r must pass' % zero)
-            item = _StubGoHandler.requests[-1]['body']['items'][0]
+            item = _StubGoHandler.requests[-1]['body']['holds'][0]
             self.assertEqual(item['parentHoldRate'], 0.0)
 
     def test_numeric_string_hold_rate_accepted(self):
         result = self._save([self._hold(2001, '25')])
         self.assertEqual(result, {'Status': 1, 'Data': None})
-        item = _StubGoHandler.requests[-1]['body']['items'][0]
+        item = _StubGoHandler.requests[-1]['body']['holds'][0]
         self.assertEqual(item['parentHoldRate'], 25.0)
 
     def test_non_finite_and_missing_hold_rate_rejected(self):
