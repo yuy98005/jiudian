@@ -16,7 +16,8 @@ class LedgerStub(BaseHTTPRequestHandler):
     payload = {}
 
     def do_GET(self):
-        assert self.path.startswith('/api/internal/member/ledger?account='), self.path
+        assert self.path.startswith(('/api/internal/member/ledger?account=',
+                                     '/api/internal/member/ledger/heartbeat?account=')), self.path
         assert self.headers.get('X-Admin-Token') == 'qa-token'
         body = json.dumps(self.payload).encode()
         self.send_response(200)
@@ -48,7 +49,7 @@ class GoLedgerOverlayTest(daxin_test_isolation.IsolatedSimTestCase):
 
     def ledger(self, **overrides):
         data = dict(Account='huiyuan111', MemberId=4327489, Balance=88.5, Credit=500,
-                    MoneyType=1, Days=[
+                    MoneyType=1, BetMoney=0, BetData=[], Days=[
                         dict(Date=self.yesterday, BetCount=1, BetMoney=4, WaterMoney=0.03, ProfitMoney=-4),
                         dict(Date=self.today, BetCount=2, BetMoney=8, WaterMoney=0.05, ProfitMoney=5.6),
                     ])
@@ -60,6 +61,16 @@ class GoLedgerOverlayTest(daxin_test_isolation.IsolatedSimTestCase):
         self.ledger()
         info = sim.api_member_info(game_id=2202)['Data']
         self.assertEqual((info['Credit'], info['Balance']), (500.0, 88.5))
+
+    def test_broken_heartbeat_never_mixes_wallet_and_local_rows(self):
+        with patch.dict(os.environ, DAXIN_GO_LEDGER_BASE=''):
+            local = sim.api_member_info(2202)['Data']
+        self.ledger(BetData=[{}])
+        sim.api_personal_info(2202)
+        self.assertEqual(sim.api_member_info(2202)['Data'], local)
+        with patch.dict(os.environ, DAXIN_GO_LEDGER_STRICT='1'):
+            with self.assertRaises(sim.MemberLedgerUnavailable):
+                sim.api_member_info(2202)
 
     def test_personal_info_matches_home_including_zero(self):
         for credit, balance in [(500, 88.5), (0, 0)]:

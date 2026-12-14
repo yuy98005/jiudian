@@ -424,14 +424,53 @@ func TestAccountWriteToBetSettlementResetReportLifecycle(t *testing.T) {
 	betSvc := bet.NewService(tx, odds, provider)
 	fixedNow := time.Date(2027, 1, 5, 10, 0, 0, 0, time.UTC)
 	betSvc.SetClock(func() time.Time { return fixedNow })
+	bet.NewMemberLedgerHandler(tx, awAdminToken).RegisterRoutes(router)
+	read := func(view, extra string) map[string]any {
+		t.Helper()
+		path := fmt.Sprintf("/api/internal/member/ledger/%s?account=awm%d&game_id=2001%s", view, suffix, extra)
+		req := httptest.NewRequest(http.MethodGet, path, nil)
+		req.Header.Set("X-Admin-Token", awAdminToken)
+		rec := httptest.NewRecorder()
+		router.ServeHTTP(rec, req)
+		var response struct {
+			Status int
+			Data   map[string]any
+		}
+		if err := json.Unmarshal(rec.Body.Bytes(), &response); err != nil || response.Status != 1 {
+			t.Fatalf("%s status=%d err=%v", view, response.Status, err)
+		}
+		return response.Data
+	}
+	checkHeartbeat := func(balance, open float64, count int) {
+		t.Helper()
+		data := read("heartbeat", "")
+		recent, ok := data["BetData"].([]any)
+		if !ok || len(recent) != count || data["Balance"] != balance || data["BetMoney"] != open {
+			t.Fatalf("unexpected heartbeat: %v", data)
+		}
+		if count > 0 && recent[0].(map[string]any)["BetMoney"] != float64(2) {
+			t.Fatalf("recent amount mismatch: %v", recent)
+		}
+	}
+	checkHeartbeat(100, 0, 0)
+	quote, err := betSvc.Quote(context.Background(), 2001, 201201, 1)
+	if err != nil || quote == nil || quote.Data == nil || !quote.Data.Acceptable || quote.Data.PeriodNo != periodNo ||
+		!quote.Data.Odds.Equal(decimal.RequireFromString("1.9827")) {
+		t.Fatalf("quote mismatch: %+v err=%v", quote, err)
+	}
 	outcome, err := betSvc.Place(context.Background(), memberID, bet.PlaceRequest{
-		GameID: 2001, PeriodNo: periodNo,
-		BetItems: []bet.PlaceItem{{BetNo: 201201, Odds: decimal.RequireFromString("1.9827"), BetMoney: decimal.RequireFromString("2")}},
+		GameID: 2001, PeriodNo: quote.Data.PeriodNo,
+		BetItems: []bet.PlaceItem{{BetNo: 201201, Odds: quote.Data.Odds, BetMoney: decimal.RequireFromString("2")}},
 	})
 	if err != nil || outcome == nil || outcome.Data == nil || len(outcome.Data.BetItems) != 1 || outcome.Data.BetItems[0].Status != 1 {
 		t.Fatalf("place through account-write-created member failed: outcome=%+v err=%v", outcome, err)
 	}
 	betID := outcome.Data.BetItems[0].BetID
+	checkHeartbeat(98, 2, 1)
+	openRows := read("open", "")["Rows"].([]any)
+	if len(openRows) != 1 || openRows[0].(map[string]any)["BetId"] != float64(betID) {
+		t.Fatalf("open rows mismatch: %v", openRows)
+	}
 	if row := awReadAccount(t, tx, memberID); !row.Balance.Equal(decimal.RequireFromString("98")) {
 		t.Fatalf("post-bet member balance=%s want 98", row.Balance)
 	}
@@ -448,6 +487,14 @@ func TestAccountWriteToBetSettlementResetReportLifecycle(t *testing.T) {
 	}
 	if row := awReadAccount(t, tx, memberID); !row.Balance.Equal(decimal.RequireFromString("101.9827")) {
 		t.Fatalf("post-settle member balance=%s want 101.9827", row.Balance)
+	}
+	checkHeartbeat(101.9827, 0, 1)
+	if count := read("open", "")["RecordCount"]; count != float64(0) {
+		t.Fatalf("settled order still open: %v", count)
+	}
+	history := read("detail", "&date=2027-01-05&period="+periodNo)
+	if history["RecordCount"] != float64(1) || history["DataList"].([]any)[0].(map[string]any)["BetId"] != float64(betID) {
+		t.Fatalf("settled history mismatch: %v", history)
 	}
 
 	reportSvc := report.NewService(tx)

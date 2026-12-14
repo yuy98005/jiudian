@@ -285,4 +285,37 @@ func TestMemberLedgerOpenServesUnsettledAcrossDates(t *testing.T) {
 	if body["Status"].(float64) != 0 {
 		t.Fatalf("unknown account should Status=0: %v", body)
 	}
+
+	heartbeat := "/api/internal/member/ledger/heartbeat?account=" + account.Account
+	if status, _ := call(heartbeat); status != http.StatusBadRequest {
+		t.Fatalf("missing game status=%d", status)
+	}
+	check := func(game string, total float64, amounts ...float64) {
+		t.Helper()
+		status, response := call(heartbeat + "&game_id=" + game)
+		snapshot, ok := response["Data"].(map[string]any)
+		if status != http.StatusOK || !ok || snapshot["Balance"] != float64(100) || snapshot["BetMoney"] != total {
+			t.Fatalf("heartbeat game=%s status=%d response=%v", game, status, response)
+		}
+		recent, ok := snapshot["BetData"].([]any)
+		if !ok || len(recent) != len(amounts) {
+			t.Fatalf("recent=%v want %v", recent, amounts)
+		}
+		for i, amount := range amounts {
+			if recent[i].(map[string]any)["BetMoney"] != amount {
+				t.Fatalf("recent[%d]=%v want %v", i, recent[i], amount)
+			}
+		}
+	}
+	check("2002", 0)
+	check("2202", 4, 4)
+	check("2001", 6, 8, 6)
+	for _, amount := range []string{"1", "2", "3", "4", "5"} {
+		insert(today, 2001, amount, "0.865", 0, 1)
+	}
+	check("2001", 21, 5, 4, 3, 2, 1)
+	if err := tx.Model(&Bet{}).Where("id = ?", openToday).Update("settle_status", 1).Error; err != nil {
+		t.Fatal(err)
+	}
+	check("2001", 15, 5, 4, 3, 2, 1)
 }
