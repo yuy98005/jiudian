@@ -187,3 +187,102 @@ func TestMemberLedgerAggregatesByBusinessDay(t *testing.T) {
 	}
 	t.Logf("drill summary=%v period=%v detail=%v", summary, period["RecordCount"], list[0])
 }
+
+func TestMemberLedgerOpenServesUnsettledAcrossDates(t *testing.T) {
+	db := betIntegrationDB(t)
+	tx := db.Begin()
+	defer tx.Rollback()
+	member := createBetTestAccount(t, tx, "100")
+	var account accountMoneyRow
+	if err := tx.Where("member_id = ?", member).First(&account).Error; err != nil {
+		t.Fatal(err)
+	}
+	today := time.Now()
+	yesterday := today.AddDate(0, 0, -2)
+	insert := func(created time.Time, gameID int, total, waterRate string, settleStatus, betStatus int) uint64 {
+		t.Helper()
+		result := tx.Exec(`INSERT INTO bets (member_id, game_id, period_no, bet_no, market_type_id,
+			odds, bet_money, unit_count, total_money, water_rate, bet_status, settle_status, result_status,
+			result_money, profit_money, water_money, net_profit_money, created_at, updated_at)
+			VALUES (?,?,'qa-open',431000,4310,5.8,2,1,?,?,?,?,'',0,0,0,0,?,?) RETURNING id`,
+			member, gameID, total, waterRate, betStatus, settleStatus, created, created)
+		if result.Error != nil {
+			t.Fatal(result.Error)
+		}
+		var id uint64
+		row := tx.Raw(`SELECT id FROM bets WHERE member_id = ? ORDER BY id DESC LIMIT 1`, member)
+		if err := row.Scan(&id).Error; err != nil {
+			t.Fatal(err)
+		}
+		return id
+	}
+	openYesterday := insert(yesterday, 2202, "4", "0.865", 0, 1)
+	openToday := insert(today, 2001, "6", "0.865", 0, 1)
+	insert(today, 2001, "8", "0.865", 1, 1)  // 已结算不出现
+	insert(today, 2001, "9", "0.865", 0, 2)  // 已撤销/失败不出现在 open 视图
+
+	gin.SetMode(gin.TestMode)
+	router := gin.New()
+	NewMemberLedgerHandler(tx, "ledger-token").RegisterRoutes(router)
+	call := func(path string) (int, map[string]any) {
+		t.Helper()
+		req := httptest.NewRequest(http.MethodGet, path, nil)
+		req.Header.Set("X-Admin-Token", "ledger-token")
+		rec := httptest.NewRecorder()
+		router.ServeHTTP(rec, req)
+		var body map[string]any
+		if rec.Code == http.StatusOK {
+			if err := json.Unmarshal(rec.Body.Bytes(), &body); err != nil {
+				t.Fatal(err)
+			}
+		}
+		return rec.Code, body
+	}
+
+	code, body := call("/api/internal/member/ledger/open?account=" + account.Account)
+	if code != http.StatusOK || body["Status"].(float64) != 1 {
+		t.Fatalf("open status=%d body=%v", code, body)
+	}
+	data := body["Data"].(map[string]any)
+	rows := data["Rows"].([]any)
+	if len(rows) != 2 {
+		t.Fatalf("open rows=%v want 2 (跨日期未结算)", rows)
+	}
+	// 最新在前
+	first := rows[0].(map[string]any)
+	second := rows[1].(map[string]any)
+	if uint64(first["BetId"].(float64)) != openToday || uint64(second["BetId"].(float64)) != openYesterday {
+		t.Fatalf("order newest-first broken: %v then %v", first["BetId"], second["BetId"])
+	}
+	if first["TotalMoney"].(float64) != 6 || first["MemberReturnWaterRate"].(float64) != 0.865 {
+		t.Fatalf("row fields wrong: %+v", first)
+	}
+
+	// 游戏过滤
+	_, body = call("/api/internal/member/ledger/open?account=" + account.Account + "&game_id=2202")
+	rows = body["Data"].(map[string]any)["Rows"].([]any)
+	if len(rows) != 1 || uint64(rows[0].(map[string]any)["BetId"].(float64)) != openYesterday {
+		t.Fatalf("game filter rows=%v", rows)
+	}
+
+	// failed 视图：只有撤销/失败单
+	_, body = call("/api/internal/member/ledger/open?account=" + account.Account + "&view=failed")
+	rows = body["Data"].(map[string]any)["Rows"].([]any)
+	if len(rows) != 1 {
+		t.Fatalf("failed rows=%v want 1", rows)
+	}
+
+	// 未授权
+	req := httptest.NewRequest(http.MethodGet, "/api/internal/member/ledger/open?account="+account.Account, nil)
+	rec := httptest.NewRecorder()
+	router.ServeHTTP(rec, req)
+	if rec.Code != http.StatusUnauthorized {
+		t.Fatalf("missing token status=%d", rec.Code)
+	}
+
+	// 账号不存在
+	_, body = call("/api/internal/member/ledger/open?account=nobody")
+	if body["Status"].(float64) != 0 {
+		t.Fatalf("unknown account should Status=0: %v", body)
+	}
+}

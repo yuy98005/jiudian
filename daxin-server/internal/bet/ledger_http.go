@@ -286,6 +286,28 @@ func (h *MemberLedgerHandler) PeriodSummary(c *gin.Context) {
 	}})
 }
 
+// openBetRow 会员“下注状况”桥接行：字段命名对齐 sim/真实站 schema，sim 侧做最终装饰。
+type openBetRow struct {
+	BetID                 uint64          `json:"BetId"`
+	GameID                int             `json:"GameId"`
+	PeriodNo              string          `json:"PeriodNo"`
+	BetTime               string          `json:"BetTime"`
+	BetNo                 int             `json:"BetNo"`
+	BetNoName             string          `json:"BetNoName"`
+	MarketTypeID          int             `json:"MarketTypeId"`
+	Odds                  decimal.Decimal `json:"Odds"`
+	BetMoney              decimal.Decimal `json:"BetMoney"`
+	TotalMoney            decimal.Decimal `json:"TotalMoney"`
+	UnitCount             int             `json:"UnitCount"`
+	MemberReturnWaterRate decimal.Decimal `json:"MemberReturnWaterRate"`
+	HandicapID            int             `json:"HandicapId"`
+	SerialNo              int64           `json:"SerialNo"`
+	IsSerial              int             `json:"IsSerial"`
+	SettleStatus          int             `json:"SettleStatus"`
+	BetStatus             int             `json:"BetStatus"`
+	ResultStatus          string          `json:"ResultStatus"`
+}
+
 type ledgerBetRow struct {
 	GameID            int             `json:"GameId"`
 	BetID             uint64          `json:"BetId"`
@@ -401,10 +423,65 @@ func (h *MemberLedgerHandler) Detail(c *gin.Context) {
 	}})
 }
 
+// Open GET /api/internal/member/ledger/open?account=[&game_id=&view=open|failed]
+// 下注状况专用：跨全部业务日的未结仓（或失败/撤销）列表，最新在前。
+// 与 Detail 不同，不按业务日过滤——未结注单本质上是当前持仓。
+func (h *MemberLedgerHandler) Open(c *gin.Context) {
+	if !h.authorized(c) {
+		return
+	}
+	name := c.Query("account")
+	if name == "" {
+		c.JSON(http.StatusBadRequest, gin.H{"Status": 0, "Message": "缺少账号"})
+		return
+	}
+	var account accountMoneyRow
+	if err := h.db.Where("account = ? OR custom_account = ?", name, name).First(&account).Error; err != nil {
+		c.JSON(http.StatusOK, gin.H{"Status": 0, "Message": "账号不存在"})
+		return
+	}
+	view := c.DefaultQuery("view", "open")
+	query := h.db.Where("member_id = ?", account.MemberID)
+	if view == "failed" {
+		query = query.Where("bet_status <> 1")
+	} else {
+		query = query.Where("settle_status = 0 AND bet_status = 1")
+	}
+	if gameID := atoiDefault(c.Query("game_id"), 0); gameID != 0 {
+		query = query.Where("game_id = ?", gameID)
+	}
+	var rows []Bet
+	if err := query.Order("created_at DESC, id DESC").Find(&rows).Error; err != nil {
+		c.JSON(http.StatusInternalServerError, gin.H{"Status": 0, "Message": "账本查询错误"})
+		return
+	}
+	out := make([]openBetRow, 0, len(rows))
+	for _, row := range rows {
+		isSerial := 0
+		if row.UnitCount > 1 || len(row.CombinationItems) > 2 {
+			isSerial = 1
+		}
+		out = append(out, openBetRow{
+			BetID: row.ID, GameID: row.GameID, PeriodNo: row.PeriodNo,
+			BetTime: row.CreatedAt.In(platformLocation).Format("2006-01-02 15:04:05"),
+			BetNo: row.BetNo, BetNoName: row.BetNoName, MarketTypeID: row.MarketTypeID,
+			Odds: row.Odds, BetMoney: row.BetMoney, TotalMoney: row.TotalMoney,
+			UnitCount: row.UnitCount, MemberReturnWaterRate: row.WaterRate,
+			HandicapID: row.HandicapID, SerialNo: row.SerialNo, IsSerial: isSerial,
+			SettleStatus: int(row.SettleStatus), BetStatus: int(row.BetStatus),
+			ResultStatus: row.ResultStatus,
+		})
+	}
+	c.JSON(http.StatusOK, gin.H{"Status": 1, "Data": gin.H{
+		"Rows": out, "RecordCount": len(out),
+	}})
+}
+
 func (h *MemberLedgerHandler) RegisterRoutes(r *gin.Engine) {
 	g := r.Group("/api/internal/member")
 	g.GET("/ledger", h.Ledger)
 	g.GET("/ledger/date", h.DateSummary)
 	g.GET("/ledger/period", h.PeriodSummary)
 	g.GET("/ledger/detail", h.Detail)
+	g.GET("/ledger/open", h.Open)
 }

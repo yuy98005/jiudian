@@ -1768,6 +1768,54 @@ def _bet_detail_api_row(raw):
     }
 
 
+def _go_open_bet_rows(account, game_id, fail):
+    """下注状况的 Go 桥：view=open 未结仓 / view=failed 失败撤销；None 表示未桥接。"""
+    params = {'view': 'failed' if fail == '1' else 'open'}
+    if game_id and game_id != '0':
+        params['game_id'] = game_id
+    data = _go_ledger_query('open', params, account)
+    if data is None:
+        return None
+    rows = data.get('Rows')
+    if not isinstance(rows, list):
+        if os.environ.get('DAXIN_GO_LEDGER_STRICT') == '1':
+            raise MemberLedgerUnavailable('invalid open rows snapshot')
+        return None
+    return rows
+
+
+def _sim_bet_from_go_open(row, member_ctx):
+    """把 Go open 行适配成 sim 注单字典，后续走同一个 _bet_detail_api_row 白名单装饰。"""
+    def num(value, default=0.0):
+        try:
+            return float(value)
+        except (TypeError, ValueError):
+            return default
+    bet_status = int(num(row.get('BetStatus'), 1))
+    return {
+        'BetId': row.get('BetId'),
+        'Account': (member_ctx or {}).get('account'),
+        'GameId': int(num(row.get('GameId'))),
+        'PeriodNo': row.get('PeriodNo'),
+        'BetTime': row.get('BetTime'),
+        'BetNo': row.get('BetNo'),
+        'BetNoName': row.get('BetNoName'),
+        'BetNoFullName': row.get('BetNoName'),
+        'MarketTypeId': row.get('MarketTypeId'),
+        'Odds': num(row.get('Odds')),
+        'BetMoney': num(row.get('TotalMoney'), num(row.get('BetMoney'))),
+        'MemberReturnWaterRate': num(row.get('MemberReturnWaterRate')),
+        'IsSerial': int(num(row.get('IsSerial'))),
+        'SerialNo': row.get('SerialNo'),
+        'SettleStatus': int(num(row.get('SettleStatus'))),
+        'BetStatus': bet_status,
+        'IsCancel': 1 if bet_status not in (0, 1) else 0,
+        'UnitCount': int(num(row.get('UnitCount'), 1) or 1),
+        'HandicapId': int(num(row.get('HandicapId'), 1) or 1),
+        'ResultStatus': row.get('ResultStatus') or '',
+    }
+
+
 def api_bet_details(query):
     """会员端下注状况：按 pageindex/pagesize 返回真实分页字段。"""
     page_index = _query_int(query, 'pageindex', 1)
@@ -1775,15 +1823,24 @@ def api_bet_details(query):
     fail = str(_query_value(query, 'fail', '0'))
     game_id = str(_query_value(query, 'gameid', ''))
     member_ctx = _member_context(query)
-    bets = [dict(b) for b in _bets_after_settlement() if _member_bet_matches(b, member_ctx)]
-    if game_id and game_id != '0':
-        bets = [b for b in bets if str(b.get('GameId', '')) == game_id]
-    if fail == '1':
-        bets = [b for b in bets if b.get('IsCancel') or b.get('FailReason')]
+    go_rows = _go_open_bet_rows(member_ctx.get('account'), game_id, fail)
+    if go_rows is not None:
+        bets = [_sim_bet_from_go_open(r, member_ctx) for r in go_rows]
+        # 防御性过滤：即使 Go 行异常也不许已结算单进入未结仓视图。
+        if fail == '1':
+            bets = [b for b in bets if int(b.get('BetStatus') or 1) != 1]
+        else:
+            bets = [b for b in bets if int(b.get('BetStatus') or 1) == 1 and int(b.get('SettleStatus') or 0) == 0]
     else:
-        # 真实“下注状况”只保留未结算成功注单：2026-12-09 2002 方式投跨期证据中，
-        # 上一期注单结算后立即从列表消失，下一期新注单成为唯一可见行。
-        bets = [b for b in bets if not b.get('IsCancel') and not b.get('FailReason') and int(b.get('SettleStatus') or 0) == 0]
+        bets = [dict(b) for b in _bets_after_settlement() if _member_bet_matches(b, member_ctx)]
+        if game_id and game_id != '0':
+            bets = [b for b in bets if str(b.get('GameId', '')) == game_id]
+        if fail == '1':
+            bets = [b for b in bets if b.get('IsCancel') or b.get('FailReason')]
+        else:
+            # 真实“下注状况”只保留未结算成功注单：2026-12-09 2002 方式投跨期证据中，
+            # 上一期注单结算后立即从列表消失，下一期新注单成为唯一可见行。
+            bets = [b for b in bets if not b.get('IsCancel') and not b.get('FailReason') and int(b.get('SettleStatus') or 0) == 0]
     total_profit = 0.0
     total_possible = 0.0
     decorated = []
