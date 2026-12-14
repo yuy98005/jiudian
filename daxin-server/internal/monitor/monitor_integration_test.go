@@ -446,6 +446,12 @@ func TestMonitorSumMoneyAndQuickOddsIntegration(t *testing.T) {
 func TestMonitorMarketControlReadbackIntegration(t *testing.T) {
 	tx := monitorDB(t).Begin()
 	defer tx.Rollback()
+	// 该用例只验盘口停押回读：固定时间开盘并清掉人工关盘行，避免期号边界或
+	// 人工关盘把 IsPaused 一并置真（IsPaused 现已合并 game_controls）。
+	stubMonitorPeriod(t, false)
+	if err := tx.Exec(`DELETE FROM game_controls WHERE game_id IN (2001, 2002)`).Error; err != nil {
+		t.Fatal(err)
+	}
 	if err := tx.Exec(`INSERT INTO game_market_controls (game_id, market_type_id, is_paused)
 		VALUES (2001, 2012, true), (2002, 2012, false)
 		ON CONFLICT (game_id, market_type_id) DO UPDATE SET is_paused = EXCLUDED.is_paused`).Error; err != nil {

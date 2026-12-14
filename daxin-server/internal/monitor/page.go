@@ -196,21 +196,39 @@ func (s *Service) PageRefresh(ctx context.Context, viewer Account, admin bool, g
 	return s.pageData(ctx, viewer, admin, gameID, marketTypeIDs, handicapID)
 }
 
+// monitorCurrentPeriod 期号快照来源，测试可替换以固定时间封盘状态。
+var monitorCurrentPeriod = func(ctx context.Context, gameID int) (*draw.Period, error) {
+	return draw.NewLocal().CurrentPeriod(ctx, gameID)
+}
+
+// monitorClosed 合并时间封盘与人工关盘，口径同 sim 监控页的 closed。
+func monitorClosed(periodClosed bool, control *draw.GameControl) bool {
+	return periodClosed || (control != nil && !control.IsOpen)
+}
+
 func (s *Service) pageData(ctx context.Context, viewer Account, admin bool, gameID int, marketTypeIDs []int, handicapID int) (*PageData, error) {
 	if gameID == 0 {
 		gameID = 2001
 	}
 	from, to := monitorDayRange(time.Now())
 
-	cur, err := draw.NewLocal().CurrentPeriod(ctx, gameID)
+	cur, err := monitorCurrentPeriod(ctx, gameID)
 	if err != nil {
 		return nil, err
 	}
+	// 人工关盘（FastClose/管理端收盘）只落 game_controls.is_open，sim 监控页把
+	// 时间封盘与人工关盘并成同一个 closed；Go 读接口必须同样合并，否则关盘后
+	// 监控仍显示可下注。IsOpened/PeriodStatus 保持原时间口径（sim 恒发 IsOpened=true）。
+	control, err := draw.NewGormControlStore(s.db).Get(ctx, gameID)
+	if err != nil {
+		return nil, err
+	}
+	closed := monitorClosed(cur.IsClosed, control)
 	current := PeriodInfo{
 		PeriodNo:       atoi64(cur.PeriodNo),
 		PeriodStatus:   map[bool]int{true: 4, false: 1}[cur.IsClosed],
 		IsOpened:       !cur.IsClosed,
-		IsClosed:       cur.IsClosed,
+		IsClosed:       closed,
 		CloseCountDown: cur.CloseCD,
 		DrawCountDown:  cur.DrawCD,
 	}
@@ -305,7 +323,7 @@ func (s *Service) pageData(ctx context.Context, viewer Account, admin bool, game
 			MarketTypeId: r.MarketID,
 			BetNo:        r.BetNo,
 			Odds:         num(r.Odds),
-			IsPaused:     r.IsPaused != 0,
+			IsPaused:     r.IsPaused != 0 || closed,
 			TotalMoney:   num(r.TotalMoney),
 			HoldMoney:    num(r.HoldMoney),
 		})
