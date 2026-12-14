@@ -10,6 +10,7 @@ import (
 	"strings"
 	"time"
 
+	betpkg "daxin-server/internal/bet"
 	"github.com/shopspring/decimal"
 	"gorm.io/gorm"
 )
@@ -1089,6 +1090,12 @@ func (s *Service) BetDetail(ctx context.Context, viewer Account, q Query) (*BetD
 
 	rows := make([]BetDetailRow, 0, len(raw))
 	for _, r := range raw {
+		memberWater := r.WaterMoney
+		memberProfit := r.ProfitMoney.Add(r.WaterMoney)
+		if r.SettleStatus == 0 {
+			memberWater = r.TotalMoney.Mul(r.WaterRate).Div(decimal.NewFromInt(100))
+			memberProfit = decimal.Zero
+		}
 		row := BetDetailRow{
 			GameId:                    r.GameID,
 			GameName:                  r.GameName,
@@ -1107,8 +1114,8 @@ func (s *Service) BetDetail(ctx context.Context, viewer Account, q Query) (*BetD
 			BetMoney:                  num(r.TotalMoney),
 			MemberWaterRate:           num(r.WaterRate.Div(decimal.NewFromInt(100))),
 			MemberResultMoney:         num(r.ProfitMoney),
-			MemberWaterMoney:          num(r.WaterMoney),
-			MemberProfitMoney:         num(r.ProfitMoney.Add(r.WaterMoney)),
+			MemberWaterMoney:          num(memberWater),
+			MemberProfitMoney:         num(memberProfit),
 			MemberResultMoneyPossible: num(r.TotalMoney.Mul(r.Odds.Sub(decimal.NewFromInt(1)))),
 			ResultStatus:              r.ResultStatus,
 			SettleStatus:              r.SettleStatus,
@@ -1119,6 +1126,20 @@ func (s *Service) BetDetail(ctx context.Context, viewer Account, q Query) (*BetD
 			row.YourResultResultMoney = num(res.Result)
 			row.YourResultWaterMoney = num(res.Water)
 			row.YourResultProfitMoney = num(decimal.Zero) // 真实站该列恒为 0（补货口径）
+		} else if r.SettleStatus == 0 {
+			shares := make([]betpkg.BetShare, 0, len(sharesByBet[r.ID]))
+			for _, share := range sharesByBet[r.ID] {
+				shares = append(shares, betpkg.BetShare{
+					Level: share.Level, MemberID: share.MemberID, HoldRate: share.HoldRate,
+					UpperHoldSum: share.UpperSum, WaterRate: share.Water, Odds: share.Odds,
+				})
+			}
+			for _, projected := range betpkg.ComputeShareResults(uint64(r.ID), shares, r.TotalMoney, decimal.Zero, r.WaterRate, false) {
+				if projected.Level == viewer.Level {
+					row.YourResultWaterMoney = num(projected.WaterMoney)
+					break
+				}
+			}
 		}
 		rows = append(rows, row)
 	}
@@ -1138,6 +1159,7 @@ func (s *Service) BetDetail(ctx context.Context, viewer Account, q Query) (*BetD
 	page, pageIndex, pageSize, pageCount := reportPage(rows, q)
 	if len(page) > 0 {
 		subtotal := betDetailTotal(page)
+		subtotal.MemberResultMoneyPossible = betDetailPossibleTotal(page)
 		total := betDetailTotal(rows)
 		page = append(slices.Clip(page), subtotal, total)
 	}
@@ -1155,6 +1177,14 @@ func (s *Service) BetDetail(ctx context.Context, viewer Account, q Query) (*BetD
 		GameList:      games,
 		CurrentGameId: currentGame,
 	}, nil
+}
+
+func betDetailPossibleTotal(rows []BetDetailRow) Num {
+	total := Num{}
+	for _, row := range rows {
+		total = total.add(row.MemberResultMoneyPossible)
+	}
+	return total
 }
 
 func betDetailTotal(rows []BetDetailRow) BetDetailRow {
