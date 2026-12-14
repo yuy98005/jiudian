@@ -12,7 +12,7 @@ from pathlib import Path
 import daxin_test_isolation  # noqa: F401
 import session_cookie_helper
 SESSION = session_cookie_helper.session_cookie('agent')
-ROOT = Path('/opt/workspaces/other-project')
+ROOT = Path(__file__).resolve().parents[1]
 DATA = ROOT / 'daxin-agent/mock/data'
 PORT = daxin_test_isolation.free_port()
 GAMES = [2001, 2002, 2003, 2102, 2103, 2202, 2203, 2300, 2301]

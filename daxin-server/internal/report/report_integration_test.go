@@ -604,6 +604,12 @@ func TestReportBetDetailIntegration(t *testing.T) {
 			t.Fatalf("明细合计错误: %+v", footer)
 		}
 	}
+	// 真实代理报表契约：本页小计汇总 MemberResultMoneyPossible，最后一行总计该字段恒为 0。
+	if !decimal.Decimal(data.DataList[1].MemberResultMoneyPossible).Equal(decimal.RequireFromString("1.8")) ||
+		!decimal.Decimal(data.DataList[2].MemberResultMoneyPossible).IsZero() {
+		t.Fatalf("明细 possible 页脚错误: subtotal=%s total=%s",
+			decimal.Decimal(data.DataList[1].MemberResultMoneyPossible), decimal.Decimal(data.DataList[2].MemberResultMoneyPossible))
+	}
 	row := data.DataList[0]
 	if row.MemberId != tr.memberB || row.GameId != 2001 || row.GameName == "" {
 		t.Errorf("明细基础字段错误: %+v", row)
@@ -843,6 +849,68 @@ func TestSettledBetReportLedgerReconciliationIntegration(t *testing.T) {
 	}
 	if len(seen) != 2 {
 		t.Fatalf("detail rows missing: %+v", detail.DataList)
+	}
+}
+
+func TestReportUnsettledBetDetailProjectsWaterAndPossibleIntegration(t *testing.T) {
+	db := reportDB(t)
+	tx := db.Begin()
+	defer tx.Rollback()
+	tr := setupTree(t, tx)
+	svc := NewService(tx)
+	ctx := context.Background()
+
+	stake := decimal.NewFromInt(2)
+	memberWater := decimal.RequireFromString("0.865")
+	chain := []bet.ShareNode{
+		{MemberID: tr.memberB, Level: bet.LevelMember, WaterRate: memberWater, Odds: decimal.RequireFromString("1.9")},
+		{MemberID: tr.agentB, Level: 3, LineTotal: decimal.NewFromInt(50), HoldOnChild: decimal.NewFromInt(50), WaterRate: decimal.RequireFromString("3.865"), Odds: decimal.RequireFromString("1.9")},
+		{MemberID: tr.lv1, Level: bet.LevelLv1, LineTotal: decimal.NewFromInt(90), HoldOnChild: decimal.NewFromInt(20), WaterRate: decimal.RequireFromString("3.865"), Odds: decimal.RequireFromString("1.9")},
+	}
+	shares, err := bet.ComputeShares(chain, true, decimal.NewFromInt(95))
+	if err != nil {
+		t.Fatal(err)
+	}
+	var betID int64
+	if err := tx.Raw(`INSERT INTO bets (member_id, game_id, period_no, bet_no, market_type_id, odds, bet_money,
+		total_money, water_rate, settle_status, result_status, result_money, water_money, profit_money, net_profit_money, created_at)
+		VALUES (?, 2001, '20261210002', 201302, 21002, 1.9, ?, ?, ?, 0, '未结算', 0, 0, 0, 0, ?)
+		RETURNING id`, tr.memberB, stake, stake, memberWater, time.Now()).Scan(&betID).Error; err != nil {
+		t.Fatal(err)
+	}
+	for _, share := range shares {
+		if err := tx.Exec(`INSERT INTO bet_shares (bet_id, level, member_id, hold_rate, upper_hold_sum, water_rate, odds)
+			VALUES (?, ?, ?, ?, ?, ?, ?)`, betID, share.Level, share.MemberID, share.HoldRate, share.UpperHoldSum, share.WaterRate, share.Odds).Error; err != nil {
+			t.Fatal(err)
+		}
+	}
+
+	viewer, err := svc.Account(ctx, tr.lv1)
+	if err != nil {
+		t.Fatal(err)
+	}
+	start, end := todayRange()
+	detail, err := svc.BetDetail(ctx, viewer, Query{StartDate: start, EndDate: end, SettleStatus: 0, ParentID: tr.memberB})
+	if err != nil || detail.RecordCount != 1 || len(detail.DataList) != 3 {
+		t.Fatalf("unsettled detail shape=%+v err=%v", detail, err)
+	}
+	row := detail.DataList[0]
+	// 2026-12-14 真实代理报表（capture-evidence/real-unsettled-possible-20261214-140823）：
+	// 未结算行 possible=S×(odds−1)，会员退水按应退金额投影，MemberProfitMoney 仍为 0。
+	if !decimal.Decimal(row.MemberResultMoney).IsZero() ||
+		!decimal.Decimal(row.MemberProfitMoney).IsZero() ||
+		!decimal.Decimal(row.MemberWaterMoney).Equal(decimal.RequireFromString("0.0173")) ||
+		!decimal.Decimal(row.MemberResultMoneyPossible).Equal(decimal.RequireFromString("1.8")) ||
+		row.ResultStatus != "未结算" {
+		t.Fatalf("unsettled member projection mismatch: %+v", row)
+	}
+	if !decimal.Decimal(row.YourResultResultMoney).IsZero() ||
+		!decimal.Decimal(row.YourResultWaterMoney).Equal(decimal.RequireFromString("-0.01546")) {
+		t.Fatalf("unsettled viewer projection mismatch: %+v", row)
+	}
+	if !decimal.Decimal(detail.DataList[1].MemberResultMoneyPossible).Equal(decimal.RequireFromString("1.8")) ||
+		!decimal.Decimal(detail.DataList[2].MemberResultMoneyPossible).IsZero() {
+		t.Fatalf("unsettled footer possible mismatch: %+v", detail.DataList[1:])
 	}
 }
 

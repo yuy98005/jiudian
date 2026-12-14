@@ -126,6 +126,7 @@ def load_sources(root):
         'migration_0012': 'daxin-server/migrations/0012_w1_data_model.sql',
         'seed_accounts': 'tools/seed_test_accounts.py',
         'migrate_import': 'tools/migrate_sim_to_go.py',
+        'reconcile': 'tools/reconcile_account_tree.py',
         'daily_reset': 'daxin-server/internal/store/credit_reset.go',
         'ledger_http': 'daxin-server/internal/bet/ledger_http.go',
         'ledger_model': 'daxin-server/internal/bet/model.go',
@@ -198,23 +199,26 @@ ORDER BY member_level, money_type, result;'''
         '开户只插入 accounts 当前额度/余额，不建组快照、不写重置日')
 
     migrate = texts['migrate_import']
+    reconcile = texts['reconcile']
     add_check(
         checks, 'migration_credit_zero_is_explicit_not_missing', paths['migrate_import'],
-        "credit = r.get('Credit')" in migrate and 'if credit is None:' in migrate and
-        "credit = r.get('Amount') or 0" in migrate,
-        line_no(migrate, "credit = r.get('Credit')"),
-        '迁移导入保留显式 Credit=0；只有缺失 Credit 才回退 Amount')
+        'sim_credit(row)' in migrate and "value = row.get('Credit')" in reconcile and
+        "if value in (None, ''):" in reconcile and "value = row.get('Amount')" in reconcile,
+        line_no(migrate, 'sim_credit(row)'),
+        '迁移导入保留显式 Credit=0；只有缺失/空 Credit 才回退 Amount')
     add_check(
-        checks, 'migration_rerun_preserves_current_balance', paths['migrate_import'],
-        'ON CONFLICT (member_id) DO UPDATE SET' in migrate and
-        'credit=EXCLUDED.credit' in migrate and 'balance=EXCLUDED.balance' not in migrate,
-        line_no(migrate, 'ON CONFLICT (member_id) DO UPDATE SET'),
-        '迁移同 ID 重跑更新 credit，但不写回 balance 当前值')
+        checks, 'migration_rerun_requires_marker_and_refuses_live_ledger', paths['migrate_import'],
+        'migrated != MIGRATION_TAG and not overwrite_existing' in migrate and
+        "non_opening = [x for x in entries if str(x.get('change_type') or '') not in OPENING_TYPES]" in migrate and
+        'refusing to rewrite a live ledger' in migrate and
+        "'balance': sql_lit(balance)" in migrate and "'credit': sql_lit(credit)" in migrate,
+        line_no(migrate, 'refusing to rewrite a live ledger'),
+        '重跑仅更新带迁移标记且无经营流水的账户；余额/额度按显式源快照同事务更新')
     add_check(
         checks, 'migration_opening_log_is_not_group_snapshot', paths['migrate_import'],
-        "'migration_opening'" in migrate and 'WHERE NOT EXISTS' in migrate and
+        "'migration_opening'" in migrate and 'NOT EXISTS (' in migrate and
         'account_credit' not in migrate and 'credit_reset_day' not in migrate,
-        line_no(migrate, "SELECT %d, 'migration_opening'"),
+        line_no(migrate, "'migration_opening'"),
         '迁移期初流水只补一次，不建组快照也不写重置日')
 
     reset = texts['daily_reset']
@@ -234,10 +238,11 @@ ORDER BY member_level, money_type, result;'''
         '首次 NULL 只建立账户级日期锚点，不清改既有余额')
     add_check(
         checks, 'reset_crossday_writes_account_not_group', paths['daily_reset'],
-        '"balance": row.Credit' in reset and '"credit_reset_day": today' in reset and
-        'credit_daily_reset' in reset and 'account_credit' not in reset,
-        line_no(reset, 'diff := row.Credit.Sub(row.Balance)'),
-        '跨日重置写 accounts.balance/credit_reset_day，并按非零差额记流水；不写组快照')
+        'resetTarget := row.Credit.Sub(childCredit)' in reset and '"balance": resetTarget' in reset and
+        '"credit_reset_day": today' in reset and 'credit_daily_reset' in reset and
+        'account_credit' not in reset,
+        line_no(reset, 'resetTarget := row.Credit.Sub(childCredit)'),
+        '跨日重置写 accounts.balance/credit_reset_day（保留直属下级额度），并按非零差额记流水；不写组快照')
 
     ledger = texts['ledger_http']
     model = texts['ledger_model']

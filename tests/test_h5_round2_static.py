@@ -3,7 +3,7 @@
 """E2/E3/E4 静态回归：验证器隔离、移动尺寸、玩法数量契约。"""
 import re, unittest
 from pathlib import Path
-ROOT=Path('/opt/workspaces/other-project')
+ROOT=Path(__file__).resolve().parents[1]
 class H5Round2StaticTest(unittest.TestCase):
  def test_verifiers_use_isolation_and_mobile_viewport(self):
   for rel in ('tools/verify_h5_e2e4.py','tools/verify_h5_dobet_e3.py'):

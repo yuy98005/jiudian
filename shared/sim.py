@@ -118,10 +118,20 @@ def _credit_daily_reset(s):
     if last == today:
         return s
     audits = []
-    for row in s.get('agent_accounts') or []:
+    account_rows = s.get('agent_accounts') or []
+    for row in account_rows:
         if int(row.get('MoneyType') or 1) == 1:
             before = float(row.get('Balance') or 0)
-            after = float(_configured_credit(row, 100000.0))
+            try:
+                row_id = int(row.get('MemberId') or 0)
+            except Exception:
+                row_id = 0
+            child_credit = sum(
+                float(_configured_credit(child, 0) or 0)
+                for child in account_rows
+                if int(child.get('ParentId') or 0) == row_id and row_id
+            )
+            after = float(_configured_credit(row, 100000.0)) - child_credit
             row['Balance'] = after
             if before != after and row.get('MemberId'):
                 audits.append({
@@ -3411,6 +3421,212 @@ def _go_config_post(path, payload):
         return False, '连接异常 %s' % type(e).__name__
 
 
+def _go_config_post_json(path, payload):
+    """POST 写穿并保留响应 JSON。返回 (ok, response_json, errmsg)。"""
+    tok = _go_admin_token()
+    if not tok:
+        return False, {}, '缺少 Go 管理令牌'
+    base = _go_config_base_url() or 'http://127.0.0.1:19000'
+    try:
+        import urllib.request
+        import urllib.error
+        body = json.dumps(payload).encode('utf-8')
+        req = urllib.request.Request(base + path, data=body, method='POST', headers={
+            'Content-Type': 'application/json', 'X-Admin-Token': tok})
+        with urllib.request.urlopen(req, timeout=3) as r:
+            raw = r.read().decode('utf-8', 'replace')
+            try:
+                obj = json.loads(raw) if raw else {}
+            except ValueError:
+                obj = {}
+            if r.status == 200:
+                return True, obj, ''
+            return False, obj, 'Go 返回 HTTP %s' % r.status
+    except urllib.error.HTTPError as e:
+        detail = ''
+        obj = {}
+        try:
+            detail = e.read().decode('utf-8')[:300]
+            obj = json.loads(detail)
+        except Exception:
+            pass
+        msg = ''
+        if isinstance(obj, dict):
+            msg = str(obj.get('Data') or obj.get('Message') or '')
+        return False, obj if isinstance(obj, dict) else {}, ('Go 拒绝 HTTP %s %s' % (e.code, msg or detail)).strip()
+    except Exception as e:
+        return False, {}, '连接异常 %s' % type(e).__name__
+
+
+def _strict_hold_items(hold_rows):
+    """把真实表单 HoldSetting 严格转换为 Go 占成行。返回 (items, errmsg)。"""
+    items = []
+    for x in hold_rows or []:
+        if not isinstance(x, dict):
+            return [], '占成项格式错误'
+        gid_ok, gid = _strict_config_int(x.get('GameId'))
+        if not gid_ok or gid <= 0:
+            return [], '占成游戏号非法'
+        rate_ok, rate = _strict_config_number(x.get('HoldRate'))
+        if not rate_ok:
+            return [], u'游戏 %s 占成率须为数值' % gid
+        intercept_ok, intercept = _strict_config_number(x.get('InterceptHoldRate'), allow_blank=True)
+        if not intercept_ok:
+            return [], u'游戏 %s 拦截占成率须为数值' % gid
+        items.append({
+            'gameId': gid,
+            'parentHoldRate': rate,
+            'interceptHoldRate': intercept,
+            'isInterceptHold': bool(x.get('IsInterceptHold')),
+        })
+    return items, ''
+
+
+def _account_go_member_id(row):
+    """返回已核对的 Go 权威账户 ID；无显式映射时返回 0，强制 Go 按账号解析。"""
+    try:
+        return int((row or {}).get('GoMemberId') or 0)
+    except Exception:
+        return 0
+
+
+def _create_total_hold_rate(payload):
+    value = payload.get('TotalHoldRate')
+    if value in (None, ''):
+        value = ((payload.get('BalanceGroupSetting') or [{}])[0] or {}).get('TotalHoldRate')
+    return value
+
+
+def _go_account_create_sync(payload, parent_row, account, password, amount, money_type):
+    """开户写穿 Go。返回 (attempted, ok, errmsg, data)。"""
+    if _go_config_sync_blocked():
+        return False, True, '', {}
+    holds, hold_err = _strict_hold_items(payload.get('HoldSetting') or [])
+    if hold_err:
+        return True, False, hold_err, {}
+    total_ok, total_hold = _strict_config_number(_create_total_hold_rate(payload), allow_blank=True)
+    if not total_ok:
+        return True, False, '线总占成须为数值', {}
+    body = {
+        'account': account,
+        'password': password,
+        'nickname': str(payload.get('Nickname') or ''),
+        'memo': str(payload.get('AccountMemo') or ''),
+        'parentMemberId': _account_go_member_id(parent_row),
+        'parentAccount': str((parent_row or {}).get('Account') or ''),
+        'memberLevel': int(payload.get('MemberLevel') or 0),
+        'moneyType': int(money_type),
+        'credit': float(amount),
+        'totalHoldRate': total_hold,
+        'handicapId': 1,
+        'isMultipleBet': str(payload.get('IsMultipleBet')).lower() in ('1', 'true') or payload.get('IsMultipleBet') is True,
+        'overLevelSaveDraw': str(payload.get('IsOverLevelSaveDraw')).lower() in ('1', 'true') or payload.get('IsOverLevelSaveDraw') is True,
+        'holds': holds,
+        'actor': 'agent-sim',
+    }
+    ok, obj, err = _go_config_post_json('/api/manage/account/create', body)
+    if not ok:
+        return True, False, err, {}
+    if int(obj.get('Status') or 0) != 1:
+        return True, False, str(obj.get('Data') or obj.get('Message') or 'Go 开户失败'), obj
+    data = obj.get('Data') if isinstance(obj.get('Data'), dict) else {}
+    try:
+        if int(data.get('memberId') or 0) <= 0:
+            raise ValueError
+    except Exception:
+        return True, False, 'Go 开户响应缺少 memberId', data
+    return True, True, '', data
+
+
+def _go_account_update_sync(row, fields, hold_rows=None):
+    """账户资料/额度写穿 Go。返回 (attempted, ok, errmsg, data)。"""
+    if _go_config_sync_blocked():
+        return False, True, '', {}
+    body = {
+        'memberId': _account_go_member_id(row),
+        'account': str((row or {}).get('Account') or ''),
+        'actor': 'agent-sim',
+    }
+    body.update(fields or {})
+    if hold_rows is not None:
+        holds, hold_err = _strict_hold_items(hold_rows)
+        if hold_err:
+            return True, False, hold_err, {}
+        body['holds'] = holds
+    ok, obj, err = _go_config_post_json('/api/manage/account/update', body)
+    if not ok:
+        return True, False, err, {}
+    if int(obj.get('Status') or 0) != 1:
+        return True, False, str(obj.get('Data') or obj.get('Message') or 'Go 账户写入失败'), obj
+    data = obj.get('Data') if isinstance(obj.get('Data'), dict) else {}
+    return True, True, '', data
+
+
+def _go_account_status_sync(row, field, value):
+    """账户状态写穿 Go。返回 (attempted, ok, errmsg)。"""
+    if _go_config_sync_blocked():
+        return False, True, ''
+    key = {'IsDisabled': 'isDisabled', 'IsLocked': 'isLocked', 'IsPaused': 'isPaused'}.get(field)
+    if not key:
+        return True, False, '状态字段非法'
+    body = {
+        'memberId': _account_go_member_id(row),
+        'account': str((row or {}).get('Account') or ''),
+        key: bool(value),
+        'actor': 'agent-sim',
+    }
+    ok, obj, err = _go_config_post_json('/api/manage/account/status', body)
+    if not ok:
+        return True, False, err
+    if int(obj.get('Status') or 0) != 1:
+        return True, False, str(obj.get('Data') or obj.get('Message') or 'Go 状态写入失败')
+    return True, True, ''
+
+
+def _go_save_draw_sync(row, operator, payload, amounts, total):
+    """现金存取款写穿 Go。返回 (attempted, ok, errmsg, data)。"""
+    if _go_config_sync_blocked():
+        return False, True, '', {}
+    items = []
+    for bg, amount in amounts:
+        items.append({'balanceGroup': int(bg), 'amount': float(amount)})
+    body = {
+        'memberId': _account_go_member_id(row),
+        'account': str((row or {}).get('Account') or ''),
+        'operatorMemberId': _account_go_member_id(operator),
+        'operatorAccount': str((operator or {}).get('Account') or ''),
+        'saveToken': str(payload.get('SaveToken') or ''),
+        'saveDrawType': int(payload.get('SaveDrawType') or 0),
+        'amountList': items,
+        'actor': 'agent-sim',
+    }
+    ok, obj, err = _go_config_post_json('/api/manage/account/save-draw', body)
+    if not ok:
+        return True, False, err, {}
+    if int(obj.get('Status') or 0) != 1:
+        return True, False, str(obj.get('Data') or obj.get('Message') or 'Go 存取款失败'), obj
+    data = obj.get('Data') if isinstance(obj.get('Data'), dict) else {}
+    return True, True, '', data
+
+
+def _go_recycle_sync(row):
+    """剩余额度回收写穿 Go。返回 (attempted, ok, errmsg, data)。"""
+    if _go_config_sync_blocked():
+        return False, True, '', {}
+    body = {
+        'memberId': _account_go_member_id(row),
+        'account': str((row or {}).get('Account') or ''),
+        'actor': 'agent-sim',
+    }
+    ok, obj, err = _go_config_post_json('/api/manage/account/recycle', body)
+    if not ok:
+        return True, False, err, {}
+    if int(obj.get('Status') or 0) != 1:
+        return True, False, str(obj.get('Data') or obj.get('Message') or 'Go 剩余额度回收失败'), obj
+    data = obj.get('Data') if isinstance(obj.get('Data'), dict) else {}
+    return True, True, '', data
+
+
 def _go_limit_water_sync(member_id, game_id, payload):
     """退水/限额写穿。返回 (attempted, ok, errmsg)：attempted=False 表示按设计跳过（QA 隔离/开关关闭）。
 
@@ -3451,7 +3667,8 @@ def _go_limit_water_sync(member_id, game_id, payload):
             'oneItemMax': limits['OneItemMax'],
             'water': cells,
         })
-    body = {'memberId': int(member_id), 'gameId': int(game_id), 'actor': 'agent-sim', 'items': items}
+    account_row = _agent_account_find(member_id) or {}
+    body = {'memberId': _account_go_member_id(account_row), 'account': str(account_row.get('Account') or ''), 'gameId': int(game_id), 'actor': 'agent-sim', 'items': items}
     ok, err = _go_config_post('/api/manage/member/limit-water', body)
     return True, ok, err
 
@@ -3464,26 +3681,11 @@ def _go_hold_sync(member_id, hold_rows):
     """
     if _go_config_sync_blocked():
         return False, True, ''
-    items = []
-    for x in hold_rows or []:
-        if not isinstance(x, dict):
-            return True, False, '占成项格式错误'
-        gid_ok, gid = _strict_config_int(x.get('GameId'))
-        if not gid_ok or gid <= 0:
-            return True, False, '占成游戏号非法'
-        rate_ok, rate = _strict_config_number(x.get('HoldRate'))
-        if not rate_ok:
-            return True, False, u'游戏 %s 占成率须为数值' % gid
-        intercept_ok, intercept = _strict_config_number(x.get('InterceptHoldRate'), allow_blank=True)
-        if not intercept_ok:
-            return True, False, u'游戏 %s 拦截占成率须为数值' % gid
-        items.append({
-            'gameId': gid,
-            'parentHoldRate': rate,
-            'interceptHoldRate': intercept,
-            'isInterceptHold': bool(x.get('IsInterceptHold')),
-        })
-    body = {'memberId': int(member_id), 'actor': 'agent-sim', 'items': items}
+    items, item_err = _strict_hold_items(hold_rows)
+    if item_err:
+        return True, False, item_err
+    account_row = _agent_account_find(member_id) or {}
+    body = {'memberId': _account_go_member_id(account_row), 'account': str(account_row.get('Account') or ''), 'actor': 'agent-sim', 'items': items}
     ok, err = _go_config_post('/api/manage/member/hold', body)
     return True, ok, err
 
@@ -7940,8 +8142,9 @@ def api_agent_create_member(body, query=None):
     try: level = int(payload.get('MemberLevel') or 0)
     except Exception: level = 0
     if level < 3 or level > 11: return {'Status': 2, 'Data': '级别错误'}
-    try: amount = int((payload.get('BalanceGroupSetting') or [{}])[0].get('Amount') or payload.get('Amount') or 0)
-    except Exception: amount = 0
+    amount_ok, amount = _strict_config_int((payload.get('BalanceGroupSetting') or [{}])[0].get('Amount') if (payload.get('BalanceGroupSetting') or [{}])[0].get('Amount') not in (None, '') else payload.get('Amount') or 0)
+    if not amount_ok or amount < 0:
+        return {'Status': 2, 'Data': '额度格式错误'}
     mid = max([int(x.get('MemberId') or 0) for x in rows] + [4329962]) + 1
     now = time.strftime('%Y-%m-%d %H:%M:%S')
     try:
@@ -7956,11 +8159,17 @@ def api_agent_create_member(body, query=None):
     parent_level = int(parent_row['MemberLevel'])
     try: money_type = int(payload.get('MoneyType') or 1)
     except Exception: money_type = 1
+    total_ok, total_hold = _strict_config_number(_create_total_hold_rate(payload), allow_blank=True)
+    if not total_ok or total_hold < 0 or total_hold > 100:
+        return {'Status': 2, 'Data': '占成格式错误'}
+    attempted, sync_ok, sync_err, go_data = _go_account_create_sync(payload, parent_row, account, pwd, amount, money_type)
+    if attempted and not sync_ok:
+        return {'Status': 2, 'Data': u'开户写穿 Go 失败，本地未保存：%s' % sync_err}
     row = {
         'MemberId': mid, 'ParentId': parent_id, 'ParentLevel': parent_level, 'MoneyType': money_type,
         'Account': account, 'CustomAccount': '', 'IsCustomAccount': False,
         'Nickname': str(payload.get('Nickname') or ''), 'AccountMemo': str(payload.get('AccountMemo') or ''),
-        'MemberLevel': level, 'Amount': amount, 'Balance': amount, 'TotalHoldRate': int(payload.get('TotalHoldRate') or 0),
+        'MemberLevel': level, 'Amount': amount, 'Balance': amount, 'TotalHoldRate': total_hold,
         'HoldSetting': payload.get('HoldSetting') or _agent_hold_setting(),
         'IsMultipleBet': str(payload.get('IsMultipleBet')).lower() in ('1', 'true') or payload.get('IsMultipleBet') is True,
         'IsDisabled': False, 'IsPaused': False, 'IsLocked': False, 'IsOnline': False,
@@ -7970,7 +8179,22 @@ def api_agent_create_member(body, query=None):
         'ReturnWaterDone': False, 'OtpDone': False, 'CustomDone': False, 'AgreementDone': False,
         'PasswordHash': _hash_local_password(pwd), 'CreatedTime': now, 'UpdatedTime': now,
     }
-    rows.append(row); _agent_account_save(rows)
+    if go_data:
+        row['GoMemberId'] = int(go_data.get('memberId') or 0)
+        row['GoParentId'] = int(go_data.get('parentMemberId') or 0)
+    rows.append(row)
+    if amount:
+        # 真实树快照证明额度划拨会扣上级剩余额度：zzk688 2500-直属下线700=1800；
+        # dx84985991 200-下级100=100。sim 本地缓存也必须同步这条双记账语义。
+        for x in rows:
+            if int(x.get('MemberId') or 0) == parent_id:
+                try:
+                    x['Balance'] = round(float(x.get('Balance') or 0) - float(amount), 6)
+                    x['UpdatedTime'] = now
+                except Exception:
+                    pass
+                break
+    _agent_account_save(rows)
     desc = u'新增会员' if level == 11 else u'新增代理'
     _append_member_manage_log(mid, desc, u'--', u'新建(名称:%s)' % (row.get('Nickname') or ''))
     # 真实 2026-12-09 Level11 开户证据：开户同时按游戏写占成比例日志。
@@ -7995,6 +8219,7 @@ def api_agent_update_member_setting(body):
     if not row: return {'Status': 2, 'Data': '账号不存在'}
     before = json.loads(json.dumps(row, ensure_ascii=False))
     password_changed = False
+    plain_password = ''
     info = payload.get('Info')
     if info not in (None, ''):
         try: mid_s, pwd = _split_secret_info(info, 2)
@@ -8003,26 +8228,31 @@ def api_agent_update_member_setting(body):
         if pwd:
             row['PasswordHash'] = _hash_local_password(pwd)
             password_changed = True
+            plain_password = pwd
     row['Nickname'] = str(payload.get('Nickname') or row.get('Nickname') or '')
     row['AccountMemo'] = str(payload.get('AccountMemo') or row.get('AccountMemo') or '')
     if 'IsOverLevelSaveDraw' in payload:
         row['IsOverLevelSaveDraw'] = str(payload.get('IsOverLevelSaveDraw')).lower() in ('1', 'true') or payload.get('IsOverLevelSaveDraw') is True
+    if 'IsMultipleBet' in payload:
+        row['IsMultipleBet'] = str(payload.get('IsMultipleBet')).lower() in ('1', 'true') or payload.get('IsMultipleBet') is True
     bgs = payload.get('BalanceGroupSetting') or []
     old_amount = _configured_credit(before, 0) if int(row.get('MoneyType') or 1) == 1 else before.get('Amount') or 0
+    submitted_amount = None
+    new_amount = old_amount
     if bgs:
-        try:
-            submitted = bgs[0].get('Amount')
-            new_amount = int(old_amount if submitted in (None, '') else submitted)
-            # 信用模式：上级改“信用额度”时，剩余额度同 delta 顺延（真实表单 min=max 公式即此语义）；
-            # 现金模式：余额只能通过 DoSaveDraw 存取，不能用编辑额度直接变钱包。
-            if submitted not in (None, ''):
-                if int(row.get('MoneyType') or 1) == 1:
-                    row['Balance'] = round(float(row.get('Balance') or 0) + (new_amount - float(old_amount)), 2)
-                    if 'Credit' in row:
-                        row['Credit'] = new_amount
-                row['Amount'] = new_amount
-        except Exception:
-            pass
+        submitted_amount = bgs[0].get('Amount')
+        if submitted_amount not in (None, ''):
+            amount_ok, parsed_amount = _strict_config_int(submitted_amount)
+            if not amount_ok or parsed_amount < 0:
+                return {'Status': 2, 'Data': '额度格式错误'}
+            new_amount = parsed_amount
+            if int(row.get('MoneyType') or 1) == 1:
+                row['Balance'] = round(float(row.get('Balance') or 0) + (new_amount - float(old_amount)), 6)
+                if 'Credit' in row:
+                    row['Credit'] = new_amount
+            row['Amount'] = new_amount
+        else:
+            submitted_amount = None
     if isinstance(payload.get('HoldSetting'), list):
         for x in payload.get('HoldSetting'):
             if not isinstance(x, dict):
@@ -8036,12 +8266,47 @@ def api_agent_update_member_setting(body):
             ic_ok, _ic = _strict_config_number(x.get('InterceptHoldRate'), allow_blank=True)
             if not ic_ok:
                 return {'Status': 2, 'Data': u'参数错误：游戏 %s 拦截占成率须为数值' % gid}
-        attempted, sync_ok, sync_err = _go_hold_sync(row.get('MemberId'), payload.get('HoldSetting'))
-        if attempted and not sync_ok:
-            return {'Status': 2, 'Data': u'占成写穿 Go 失败，本地未保存：%s' % sync_err}
         row['HoldSetting'] = _merge_hold_setting(row.get('HoldSetting'), payload.get('HoldSetting'))
+    fields = {}
+    if password_changed:
+        fields['password'] = plain_password
+    if 'Nickname' in payload:
+        fields['nickname'] = row.get('Nickname') or ''
+    if 'AccountMemo' in payload:
+        fields['memo'] = row.get('AccountMemo') or ''
+    if 'IsMultipleBet' in payload:
+        fields['isMultipleBet'] = bool(row.get('IsMultipleBet'))
+    if 'IsOverLevelSaveDraw' in payload:
+        fields['overLevelSaveDraw'] = bool(row.get('IsOverLevelSaveDraw'))
+    if submitted_amount is not None:
+        fields['credit'] = float(new_amount)
+    hold_rows = payload.get('HoldSetting') if isinstance(payload.get('HoldSetting'), list) else None
+    attempted, sync_ok, sync_err, go_data = _go_account_update_sync(row, fields, hold_rows)
+    if attempted and not sync_ok:
+        return {'Status': 2, 'Data': u'账户写穿 Go 失败，本地未保存：%s' % sync_err}
+    if go_data and int(go_data.get('memberId') or 0) > 0:
+        row['GoMemberId'] = int(go_data.get('memberId') or 0)
     row['UpdatedTime'] = time.strftime('%Y-%m-%d %H:%M:%S')
-    _agent_account_replace(row)
+    rows = _agent_account_rows()
+    replaced = False
+    for i, x in enumerate(rows):
+        if int(x.get('MemberId') or 0) == int(row.get('MemberId') or 0):
+            rows[i] = row
+            replaced = True
+            break
+    if replaced and submitted_amount is not None and int(row.get('MoneyType') or 1) == 1:
+        delta = float(new_amount) - float(old_amount)
+        if delta:
+            for x in rows:
+                if int(x.get('MemberId') or 0) == int(row.get('ParentId') or 0):
+                    try:
+                        x['Balance'] = round(float(x.get('Balance') or 0) - delta, 6)
+                        x['UpdatedTime'] = row['UpdatedTime']
+                    except Exception:
+                        pass
+                    break
+    if replaced:
+        _agent_account_save(rows)
     mid = int(row.get('MemberId') or 0)
     if password_changed:
         _append_member_manage_log(mid, u'修改密码', u'原密码不展示', u'密码已重置')
@@ -8437,6 +8702,20 @@ def api_agent_do_save_draw(query, body):
     if not amounts:
         return {'Status': 2, 'Data': '金额至少有一个大于0'}
     total = round(sum(x[1] for x in amounts), 2)
+    attempted, sync_ok, sync_err, go_data = _go_save_draw_sync(row, parent, payload, amounts, total)
+    if attempted and not sync_ok:
+        return {'Status': 2, 'Data': u'存取款写穿 Go 失败，本地未保存：%s' % sync_err}
+    if attempted and go_data.get('replayed'):
+        # Go 以 saveToken 幂等重放；只校准本地余额，不重复改账或重复写本地日志。
+        try:
+            row['Balance'] = float(go_data.get('balance') or row.get('Balance') or 0)
+            parent['Balance'] = float(go_data.get('operatorBalance') or parent.get('Balance') or 0)
+        except Exception:
+            pass
+        row.pop('SaveDrawToken', None)
+        _agent_account_replace(row)
+        _agent_account_replace(parent)
+        return {'Status': 1, 'Data': None}
     if save_type == 1:
         if total > _money_balance(parent) + 0.000001:
             return {'Status': 2, 'Data': '不得大于上级金额'}
@@ -8511,6 +8790,9 @@ def api_agent_recycle_balance(query, body):
     amount = _money_balance(row)
     if amount <= 0:
         return {'Status': 2, 'Data': '参数错误(RB3)'}
+    attempted, sync_ok, sync_err, _go_data = _go_recycle_sync(row)
+    if attempted and not sync_ok:
+        return {'Status': 2, 'Data': u'剩余额度回收写穿 Go 失败，本地未保存：%s' % sync_err}
     parent = _agent_account_find(row.get('ParentId'))
     row['Amount'] = round(float(row.get('Amount') or 0) - amount, 2)
     row['Balance'] = 0
@@ -8555,6 +8837,9 @@ def api_agent_member_status_write(body, field, value):
     row = _agent_account_find(mid)
     if not row:
         return {'Status': 2, 'Data': '账号不存在'}
+    attempted, sync_ok, sync_err = _go_account_status_sync(row, field, value)
+    if attempted and not sync_ok:
+        return {'Status': 2, 'Data': u'状态写穿 Go 失败，本地未保存：%s' % sync_err}
     before_value = bool(row.get(field))
     row[field] = bool(value)
     row['UpdatedTime'] = time.strftime('%Y-%m-%d %H:%M:%S')

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """把 docs/data/game-catalog.json 的真实设置导入 Go 库（W1）。
 生成 SQL 后用 psql 执行；幂等（ON CONFLICT DO UPDATE），可重复跑。
-用法: python3 tools/import_catalog.py [--sql-only out.sql]
+用法: python3 tools/import_catalog.py [--db daxin] [--sql-only out.sql]
 """
 import json, sys, subprocess, tempfile, os
 
@@ -49,11 +49,16 @@ def gen_sql(cat):
 def main():
     cat = json.load(open(CAT))
     sql, gc, mc, sc = gen_sql(cat)
-    if len(sys.argv) > 1 and sys.argv[1] == '--sql-only':
-        open(sys.argv[2], 'w').write(sql)
+    db = 'daxin'
+    args = sys.argv[1:]
+    if '--db' in args:
+        i = args.index('--db')
+        db = args[i + 1]
+    if len(args) > 0 and args[0] == '--sql-only':
+        open(args[1], 'w').write(sql)
         print(f'sql written: games={gc} odds_rows={mc} map_rows={sc}')
         return
-    r = subprocess.run(['sudo', '-u', 'postgres', 'psql', '-d', 'daxin', '-v', 'ON_ERROR_STOP=1', '-q'],
+    r = subprocess.run(['sudo', '-u', 'postgres', 'psql', '-d', db, '-v', 'ON_ERROR_STOP=1', '-q'],
                        input=sql, capture_output=True, text=True)
     if r.returncode != 0:
         print('FAIL:', r.stderr[-2000:]); sys.exit(1)

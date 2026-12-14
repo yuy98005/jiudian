@@ -2,7 +2,7 @@
 # -*- coding: utf-8 -*-
 """测速线路表必须由服务端按环境发行：本地渲染结果不得含真实站域名（原版 JS 会直接导航过去）。"""
 import json,os,re,subprocess,sys,time,unittest,urllib.request
-ROOT='/opt/workspaces/other-project'
+ROOT=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0,os.path.join(ROOT,'shared'))
 import entry_security
 

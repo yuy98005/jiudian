@@ -8,6 +8,7 @@ import sys
 import unittest
 from pathlib import Path
 
+from capture_reference import evidence_path, reference_path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'shared'))
 import daxin_test_isolation  # noqa: F401
@@ -41,7 +42,7 @@ EXPECTED_STAT = [
     (4310, '任选二'), (4320, '任选二连组'), (4330, '任选三'), (4340, '选三前组'),
     (4350, '任选四'), (4360, '任选五'),
 ]
-EVIDENCE_DIR = ROOT / 'capture-evidence/type3-getpageinit-a2/responses'
+EVIDENCE_DIR = evidence_path('type3-getpageinit-a2', 'responses')
 
 
 def slim(rows):

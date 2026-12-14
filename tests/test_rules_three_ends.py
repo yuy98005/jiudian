@@ -3,7 +3,7 @@ from pathlib import Path
 import daxin_test_isolation  # noqa: F401
 import session_cookie_helper
 COOKIES={'daxin-member':session_cookie_helper.session_cookie('member'),'daxin-agent':session_cookie_helper.session_cookie('agent'),'daxin-frontend':''}
-ROOT=Path('/opt/workspaces/other-project')
+ROOT=Path(__file__).resolve().parents[1]
 CASES=[('daxin-member',daxin_test_isolation.free_port()),('daxin-agent',daxin_test_isolation.free_port()),('daxin-frontend',daxin_test_isolation.free_port())]
 GAMES=[2001,2102,2202,2300]
 class RulesThreeEndsTest(unittest.TestCase):

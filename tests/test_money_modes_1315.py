@@ -17,12 +17,14 @@ class MoneyModesDrill(IsolatedSimTestCase):
     def test_midnight_uses_configured_amount_for_new_credit_account(self):
         self.assert_using_isolated_sim_files(sim)
         state = {'credit_reset_day': '20260110', 'agent_accounts': [
-            {'MoneyType': 1, 'Amount': 150, 'Balance': 140.09},
+            {'MemberId': 1, 'MoneyType': 1, 'Amount': 150, 'Balance': 140.09},
+            {'MemberId': 2, 'ParentId': 1, 'MoneyType': 1, 'Amount': 40, 'Balance': 20},
         ]}
         with patch.object(time, 'strftime', return_value='20260111'), \
                 patch.object(sim, '_save_json'):
             sim._credit_daily_reset(state)
-        self.assertEqual(state['agent_accounts'][0]['Balance'], 150)
+        self.assertEqual(state['agent_accounts'][0]['Balance'], 110)
+        self.assertEqual(state['agent_accounts'][1]['Balance'], 40)
 
     def test_open_adjust_bet_settle_and_cross_midnight(self):
         self.assert_using_isolated_sim_files(sim)
@@ -78,7 +80,7 @@ class MoneyModesDrill(IsolatedSimTestCase):
                 transfer_query, {'Data': json.dumps(transfer)})['Status'], 1)
             entry = read('/Member/GetSaveDrawLog', {}, 'agent')['ListData'][0]
             self.assertEqual((entry['MemberId'], entry['Amount'], entry['AfterBalance']), (cash, 100, 100))
-            self.assertEqual(sim._agent_account_find(parent)['Balance'], 400)
+            self.assertEqual(sim._agent_account_find(parent)['Balance'], 250)
 
             period = sim.period_info(clock[0], 2001)
             clock[0] = period['period_start'] + 5

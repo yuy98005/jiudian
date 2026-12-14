@@ -1,6 +1,6 @@
 import json,os,subprocess,sys,unittest
 from pathlib import Path
-ROOT=Path('/opt/workspaces/other-project')
+ROOT=Path(__file__).resolve().parents[1]
 class AgentFunctionMatrixTest(unittest.TestCase):
  def test_matrix_covers_shell_nine_games_and_write_endpoints(self):
   subprocess.run([sys.executable,'tools/build_agent_function_matrix.py'],cwd=ROOT,check=True,stdout=subprocess.PIPE)

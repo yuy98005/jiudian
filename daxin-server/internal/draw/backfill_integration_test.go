@@ -86,6 +86,14 @@ func newBackfillIntegrationEnv(t *testing.T, history map[string]string, scanWind
 	db := integrationDB(t)
 	tx := db.Begin()
 	t.Cleanup(func() { tx.Rollback() })
+	// 共享测试库会保留历史补取任务；本用例只验证 2020-01-02 窗口，
+	// 必须在同一回滚事务内清掉该游戏旧任务和旧窗口结果，避免把历史污染当成本轮扫描。
+	if err := tx.Exec(`DELETE FROM draw_backfill_tasks`).Error; err != nil {
+		t.Fatal(err)
+	}
+	if err := tx.Exec(`DELETE FROM draws WHERE game_id = 2001 AND period_no LIKE '20200102%'`).Error; err != nil {
+		t.Fatal(err)
+	}
 
 	fixture := newOfficialFixture(t, "ygsc", history)
 	now := time.Date(2020, 1, 2, 12, 0, 0, 0, time.Local)

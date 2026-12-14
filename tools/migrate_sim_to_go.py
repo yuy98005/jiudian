@@ -2,31 +2,43 @@
 # -*- coding: utf-8 -*-
 """业务迁移演练：sim state.json 账户树 → Go PostgreSQL。
 
-幂等：按 member_id upsert；余额写 migration_opening 流水（仅首次）。
-对账：导入后对比账户数、层级计数、余额合计、别名唯一性。
+关键原则：
+1. 原始 Account（不区分大小写）是身份键；sim member_id 只进临时映射表，绝不直接当作 Go member_id。
+2. parent_id 通过 sim_member_id → go_member_id 映射重写的，数值 ID 可完全不同。
+3. 迁移是开业前一次性快照：已有非期初资金流水时拒绝覆盖，避免把既有账本改坏。
+4. 账户更新和 migration_opening 期初流水在同一事务；失败全回滚。
+5. 导入后调用 reconcile_account_tree 逐户核对身份、上下级、额度、余额、别名和账本。
 
-默认只预检；写入需显式指定 --apply --db daxin_rehearsal_<name>。
+默认只预检；写入需显式 --apply --db daxin_rehearsal_<name> --state <快照>。
 """
 import argparse
-import json, subprocess, sys
+import json
 import re
+import subprocess
+import sys
+from collections import defaultdict
 from decimal import Decimal
 from pathlib import Path
 
-ROOT = Path('/opt/workspaces/other-project')
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import reconcile_account_tree as recon  # noqa: E402
+
 STATE = ROOT / 'shared/state.json'
+MIGRATION_TAG = 'sim_migration'
+OPENING_TYPES = {'migration_opening', 'account_opening'}
 
 
 def psql_command(db):
-    return ['sudo', '-u', 'postgres', 'psql', '-X', '-h', '/var/run/postgresql',
+    return ['sudo', '-n', '-u', 'postgres', 'psql', '-X', '-q', '-h', '/var/run/postgresql',
             '-p', '5432', '-d', db, '-v', 'ON_ERROR_STOP=1']
 
 
-def psql(db, sql):
+def psql_scalar(db, sql):
     r = subprocess.run(psql_command(db) + ['-t', '-A', '-F', '\t', '-c', sql],
                        capture_output=True, text=True, timeout=30)
     if r.returncode != 0:
-        raise RuntimeError('migration reconciliation query failed')
+        raise RuntimeError('migration reconciliation query failed: ' + (r.stderr or '').strip()[:300])
     return r.stdout.strip()
 
 
@@ -36,8 +48,289 @@ def sql_lit(v):
     if isinstance(v, bool):
         return 'true' if v else 'false'
     if isinstance(v, (int, Decimal)):
-        return str(v)
+        return format(v, 'f') if isinstance(v, Decimal) else str(v)
     return "'" + str(v).replace("'", "''") + "'"
+
+
+def as_int(value, default=0):
+    try:
+        return int(value or default)
+    except Exception:
+        return default
+
+
+def norm(value):
+    return str(value or '').strip().lower()
+
+
+def sim_credit(row):
+    return recon.sim_credit(row)
+
+
+def validate_sim_rows(rows):
+    errors = []
+    if not rows:
+        return ['source contains no agent_accounts']
+    ids = defaultdict(list)
+    accounts = defaultdict(list)
+    for row in rows:
+        mid = as_int(row.get('MemberId'))
+        if mid <= 0:
+            errors.append('source contains non-positive member_id')
+        ids[mid].append(row)
+        key = norm(row.get('Account'))
+        if not key:
+            errors.append('source contains empty account')
+        accounts[key].append(row)
+    for mid, items in sorted(ids.items()):
+        if len(items) > 1:
+            errors.append('duplicate sim member_id %d' % mid)
+    for account, items in sorted(accounts.items()):
+        if account and len(items) > 1:
+            errors.append('duplicate sim account %s' % account)
+    by_id = {as_int(x.get('MemberId')): x for x in rows}
+    for row in rows:
+        mid = as_int(row.get('MemberId'))
+        parent = as_int(row.get('ParentId'))
+        if parent and parent not in by_id:
+            errors.append('account %s parent %d is missing from source' % (row.get('Account'), parent))
+        seen = set()
+        cur = mid
+        while cur and cur not in seen:
+            seen.add(cur)
+            cur = as_int((by_id.get(cur) or {}).get('ParentId'))
+        if cur:
+            errors.append('account %s has a parent cycle' % row.get('Account'))
+        for field, value in (('balance', row.get('Balance')), ('credit', sim_credit(row)),
+                             ('total_hold_rate', row.get('TotalHoldRate') or 0)):
+            if recon.dec(value) is None:
+                errors.append('account %s has non-finite %s' % (row.get('Account'), field))
+        level = as_int(row.get('MemberLevel'))
+        if level < 2 or level > 11:
+            errors.append('account %s invalid member_level %d' % (row.get('Account'), level))
+        for hold in row.get('HoldSetting') or []:
+            if not isinstance(hold, dict):
+                errors.append('account %s has non-object HoldSetting' % row.get('Account'))
+                continue
+            gid = as_int(hold.get('GameId'))
+            if gid <= 0:
+                errors.append('account %s has invalid hold game id' % row.get('Account'))
+            for field in ('HoldRate', 'InterceptHoldRate'):
+                if recon.dec(hold.get(field) or 0) is None:
+                    errors.append('account %s has non-finite %s' % (row.get('Account'), field))
+        for game_key, payload in (row.get('LimitWaterSettings') or {}).items():
+            gid = as_int(payload.get('GameId') if isinstance(payload, dict) else 0) or as_int(game_key)
+            if gid <= 0 or not isinstance(payload, dict):
+                errors.append('account %s has invalid limit/water game %s' % (row.get('Account'), game_key))
+                continue
+            for item in payload.get('LimitWaterSetting') or []:
+                if not isinstance(item, dict) or as_int(item.get('MarketTypeId') or item.get('SettingMarketId')) <= 0:
+                    errors.append('account %s game %d has invalid limit market' % (row.get('Account'), gid))
+                    continue
+                for field in ('OneBetMin', 'OneBetMax', 'OneItemMax'):
+                    if recon.dec(item.get(field) or 0) is None:
+                        errors.append('account %s game %d has non-finite %s' % (row.get('Account'), gid, field))
+                for water in item.get('WaterSetting') or []:
+                    if recon.dec(water.get('WaterRate') if isinstance(water, dict) else None) is None:
+                        errors.append('account %s game %d has invalid water rate' % (row.get('Account'), gid))
+                    elif as_int(water.get('HandicapId'), 1) < 1 or as_int(water.get('HandicapId'), 1) > 9:
+                        errors.append('account %s game %d has invalid water handicap' % (row.get('Account'), gid))
+
+    # sim 内部账号/别名也不能交叉冲突，否则迁移后 Go 的账号解析必有歧义。
+    owners = defaultdict(set)
+    for row in rows:
+        owner = as_int(row.get('MemberId'))
+        for value in (row.get('Account'), row.get('CustomAccount')):
+            if norm(value):
+                owners[norm(value)].add(owner)
+    for name, owner_ids in sorted(owners.items()):
+        if len(owner_ids) > 1:
+            errors.append('sim account/custom name collision %s owners=%s' % (name, sorted(owner_ids)))
+    return sorted(set(errors))
+
+
+def fetch_go(db):
+    accounts, logs = recon.fetch_go_rows(db)
+    return accounts, logs
+
+
+def preflight_target(sim_rows, go_rows, logs, overwrite_existing=False):
+    errors = []
+    go_accounts = defaultdict(list)
+    for row in go_rows:
+        go_accounts[norm(row.get('account'))].append(row)
+    for account, items in sorted(go_accounts.items()):
+        if len(items) > 1:
+            errors.append('target has duplicate account ignoring case: %s' % account)
+    logs_by_member = defaultdict(list)
+    for entry in logs:
+        logs_by_member[as_int(entry.get('member_id'))].append(entry)
+
+    # 身份冲突用 reconcile 的全局检测；missing/field diff 是迁移要修的对象，不算预检错误。
+    pre_report = recon.reconcile_accounts(sim_rows, go_rows, [])
+    for issue in pre_report['global_issues']:
+        if issue.get('kind') in ('account_name_collision', 'duplicate_go_account'):
+            errors.append(json.dumps(issue, ensure_ascii=False, default=str))
+
+    for s in sim_rows:
+        key = norm(s.get('Account'))
+        matches = go_accounts.get(key, [])
+        if len(matches) != 1:
+            continue
+        g = matches[0]
+        go_id = as_int(g.get('member_id'))
+        migrated = str(g.get('migrated_from') or '')
+        if migrated != MIGRATION_TAG and not overwrite_existing:
+            errors.append('account %s already exists in target without migration marker; use --overwrite-existing-accounts only after backup' % key)
+        entries = logs_by_member.get(go_id, [])
+        non_opening = [x for x in entries if str(x.get('change_type') or '') not in OPENING_TYPES]
+        if non_opening:
+            errors.append('account %s already has operational balance_logs; refusing to rewrite a live ledger' % key)
+        opening = [x for x in entries if str(x.get('change_type') or '') in OPENING_TYPES]
+        if len(opening) > 1:
+            errors.append('account %s has duplicate opening ledger rows' % key)
+        if len(opening) == 1:
+            want = recon.dec(s.get('Balance'))
+            got = recon.dec(opening[0].get('amount'))
+            if want is None or got != want:
+                errors.append('account %s opening ledger amount %s does not match source balance %s' % (key, got, want))
+    return sorted(set(errors))
+
+
+def update_set_clause(row):
+    mid = as_int(row.get('MemberId'))
+    parent = as_int(row.get('ParentId'))
+    parent_sql = '0' if parent == 0 else '(SELECT go_member_id FROM sim_account_map WHERE sim_member_id=%d)' % parent
+    credit = sim_credit(row)
+    balance = recon.dec(row.get('Balance'))
+    hold = recon.dec(row.get('TotalHoldRate'))
+    custom = str(row.get('CustomAccount') or '')
+    assignments = {
+        'account': sql_lit(row.get('Account') or ('m%d' % mid)),
+        'nickname': sql_lit(row.get('Nickname') or ''),
+        'memo': sql_lit(row.get('AccountMemo') or ''),
+        'parent_id': parent_sql,
+        'parent_level': str(as_int(row.get('ParentLevel'))),
+        'member_level': str(as_int(row.get('MemberLevel'))),
+        'money_type': str(as_int(row.get('MoneyType'), 1)),
+        'balance': sql_lit(balance),
+        'credit': sql_lit(credit),
+        'total_hold_rate': sql_lit(hold),
+        'handicap_id': str(as_int(row.get('HandicapId'), 1) or 1),
+        'is_disabled': sql_lit(bool(row.get('IsDisabled'))),
+        'is_locked': sql_lit(bool(row.get('IsLocked'))),
+        'is_paused': sql_lit(bool(row.get('IsPaused'))),
+        'custom_account': sql_lit(custom),
+        'is_custom_account': sql_lit(bool(row.get('IsCustomAccount')) or bool(custom)),
+        'is_multiple_bet': sql_lit(bool(row.get('IsMultipleBet'))),
+        'over_level_save_draw': sql_lit(bool(row.get('IsOverLevelSaveDraw'))),
+        'migrated_from': sql_lit(MIGRATION_TAG),
+        'updated_at': 'now()',
+    }
+    return ', '.join('%s=%s' % (key, value) for key, value in assignments.items())
+
+
+def member_id_sql(sim_member_id):
+    return '(SELECT go_member_id FROM sim_account_map WHERE sim_member_id=%d)' % as_int(sim_member_id)
+
+
+def config_statements(row):
+    """账户占成、退水、限额配置随账户同事务迁移。effective_from 用迁移时刻。"""
+    mid = as_int(row.get('MemberId'))
+    out = []
+    if 2 <= as_int(row.get('MemberLevel')) <= 10:
+        out.append(
+            'INSERT INTO account_hold_line(member_id,balance_group,total_hold_rate) VALUES (%s,1,%s) '
+            'ON CONFLICT (member_id,balance_group) DO UPDATE SET total_hold_rate=EXCLUDED.total_hold_rate,updated_at=now();'
+            % (member_id_sql(mid), sql_lit(recon.dec(row.get('TotalHoldRate')))))
+    seen_games = set()
+    for hold in row.get('HoldSetting') or []:
+        gid = as_int(hold.get('GameId'))
+        if gid in seen_games:
+            continue
+        seen_games.add(gid)
+        out.append(
+            'INSERT INTO account_parent_hold(child_member_id,game_id,parent_hold_rate,intercept_hold_rate,is_intercept_hold,effective_from) '
+            'VALUES (%s,%d,%s,%s,%s,now());'
+            % (member_id_sql(mid), gid, sql_lit(recon.dec(hold.get('HoldRate') or 0)),
+               sql_lit(recon.dec(hold.get('InterceptHoldRate') or 0)), sql_lit(bool(hold.get('IsInterceptHold')))))
+    for game_key, payload in (row.get('LimitWaterSettings') or {}).items():
+        gid = as_int(payload.get('GameId')) or as_int(game_key)
+        for item in payload.get('LimitWaterSetting') or []:
+            market = as_int(item.get('MarketTypeId') or item.get('SettingMarketId'))
+            out.append(
+                'INSERT INTO account_bet_limit(member_id,game_id,setting_market_id,one_bet_min,one_bet_max,one_item_max) '
+                'VALUES (%s,%d,%d,%s,%s,%s) '
+                'ON CONFLICT (member_id,game_id,setting_market_id) DO UPDATE SET '
+                'one_bet_min=EXCLUDED.one_bet_min,one_bet_max=EXCLUDED.one_bet_max,one_item_max=EXCLUDED.one_item_max,updated_at=now();'
+                % (member_id_sql(mid), gid, market, sql_lit(recon.dec(item.get('OneBetMin') or 0)),
+                   sql_lit(recon.dec(item.get('OneBetMax') or 0)), sql_lit(recon.dec(item.get('OneItemMax') or 0))))
+            for water in item.get('WaterSetting') or []:
+                handicap = as_int(water.get('HandicapId'), 1) or 1
+                out.append(
+                    'INSERT INTO account_water(member_id,game_id,setting_market_id,handicap_id,water_rate) '
+                    'VALUES (%s,%d,%d,%d,%s) '
+                    'ON CONFLICT (member_id,game_id,setting_market_id,handicap_id) DO UPDATE SET water_rate=EXCLUDED.water_rate,updated_at=now();'
+                    % (member_id_sql(mid), gid, market, handicap, sql_lit(recon.dec(water.get('WaterRate') or 0))))
+    return out
+
+
+def build_migration_sql(sim_rows, existing_go_rows):
+    go_by_account = {norm(x.get('account')): x for x in existing_go_rows}
+    statements = []
+    opening = []
+    for row in sim_rows:
+        mid = as_int(row.get('MemberId'))
+        key = norm(row.get('Account'))
+        existing = go_by_account.get(key)
+        if existing:
+            statements.append(
+                'INSERT INTO sim_account_map(sim_member_id,go_member_id,account) VALUES (%d,%d,%s);'
+                % (mid, as_int(existing.get('member_id')), sql_lit(row.get('Account'))))
+        else:
+            insert_sql = """
+WITH ins AS (
+  INSERT INTO accounts(account,password_hash,safe_code_hash,nickname,memo,parent_id,parent_level,member_level,
+    money_type,balance,credit,total_hold_rate,handicap_id,is_disabled,is_locked,is_paused,
+    custom_account,is_custom_account,is_multiple_bet,over_level_save_draw,migrated_from)
+  VALUES (%s,'','',%s,%s,0,0,%d,%d,%s,%s,%s,%d,%s,%s,%s,%s,%s,%s,%s,%s)
+  RETURNING member_id
+)
+INSERT INTO sim_account_map(sim_member_id,go_member_id,account)
+SELECT %d, member_id, %s FROM ins;""" % (
+                sql_lit(row.get('Account')), sql_lit(row.get('Nickname') or ''), sql_lit(row.get('AccountMemo') or ''),
+                as_int(row.get('MemberLevel')), as_int(row.get('MoneyType'), 1),
+                sql_lit(recon.dec(row.get('Balance'))), sql_lit(sim_credit(row)), sql_lit(recon.dec(row.get('TotalHoldRate'))),
+                as_int(row.get('HandicapId'), 1) or 1,
+                sql_lit(bool(row.get('IsDisabled'))), sql_lit(bool(row.get('IsLocked'))), sql_lit(bool(row.get('IsPaused'))),
+                sql_lit(row.get('CustomAccount') or ''), sql_lit(bool(row.get('IsCustomAccount')) or bool(row.get('CustomAccount'))),
+                sql_lit(bool(row.get('IsMultipleBet'))), sql_lit(bool(row.get('IsOverLevelSaveDraw'))), sql_lit(MIGRATION_TAG),
+                mid, sql_lit(row.get('Account')))
+            statements.append(insert_sql)
+    for row in sim_rows:
+        mid = as_int(row.get('MemberId'))
+        statements.append(
+            'UPDATE accounts SET %s WHERE member_id=(SELECT go_member_id FROM sim_account_map WHERE sim_member_id=%d);'
+            % (update_set_clause(row), mid))
+    for row in sim_rows:
+        statements.extend(config_statements(row))
+    for row in sim_rows:
+        mid = as_int(row.get('MemberId'))
+        balance = recon.dec(row.get('Balance'))
+        opening.append("""
+INSERT INTO balance_logs(member_id,change_type,amount,balance_after,ref_id,remark)
+SELECT go_member_id,'migration_opening',%s,%s,%s,'sim 迁移期初余额'
+FROM sim_account_map
+WHERE sim_member_id=%d
+  AND NOT EXISTS (
+    SELECT 1 FROM balance_logs bl
+    WHERE bl.member_id=sim_account_map.go_member_id AND bl.change_type='migration_opening'
+  );""" % (sql_lit(balance), sql_lit(balance), sql_lit('sim-migration-%d' % mid), mid))
+    script = ('BEGIN;\n'
+              'LOCK TABLE accounts, balance_logs IN SHARE ROW EXCLUSIVE MODE;\n'
+              'CREATE TEMP TABLE sim_account_map(sim_member_id BIGINT PRIMARY KEY, go_member_id BIGINT NOT NULL, account TEXT NOT NULL) ON COMMIT DROP;\n'
+              + '\n'.join(statements + opening) + '\nCOMMIT;\n')
+    return script
 
 
 def main():
@@ -47,129 +340,60 @@ def main():
     mode.add_argument('--apply', action='store_true', help='write to an existing local rehearsal database')
     parser.add_argument('--db')
     parser.add_argument('--state', type=Path)
+    parser.add_argument('--overwrite-existing-accounts', action='store_true',
+                        help='allow updating pre-existing unmarked accounts after an explicit backup')
+    parser.add_argument('--report-out', type=Path)
     args = parser.parse_args()
     db = args.db
     if args.apply and (not db or re.fullmatch(r'daxin_rehearsal_[a-z0-9_]{1,47}', db) is None):
         parser.error('--apply requires a local database named daxin_rehearsal_<name>')
     if args.apply and args.state is None:
         parser.error('--apply requires an explicit --state snapshot')
-    if args.apply and psql(db, 'SELECT current_database();') != db:
+    if args.apply and psql_scalar(db, 'SELECT current_database();') != db:
         parser.error('connected database does not match the requested rehearsal database')
 
     st = json.loads((args.state or STATE).read_text(encoding='utf-8'), parse_float=Decimal)
     rows = st.get('agent_accounts') or []
-    if not rows:
-        print('no agent_accounts in state.json')
+    errors = validate_sim_rows(rows)
+    if errors:
+        print(json.dumps({'passed': False, 'stage': 'source_validation', 'errors': errors}, ensure_ascii=False, indent=2))
         return 1
     print('source accounts:', len(rows))
 
-    # 1. upsert accounts
-    stmts = []
-    opening_stmts = []
-    seen_ids = set()
-    for r in rows:
-        mid = int(r.get('MemberId') or 0)
-        if mid <= 0 or mid in seen_ids:
-            print('source contains an invalid or duplicate member ID')
+    go_rows, logs = [], []
+    if args.apply:
+        go_rows, logs = fetch_go(db)
+        errors = preflight_target(rows, go_rows, logs, overwrite_existing=args.overwrite_existing_accounts)
+        if errors:
+            print(json.dumps({'passed': False, 'stage': 'target_preflight', 'errors': errors}, ensure_ascii=False, indent=2))
             return 1
-        seen_ids.add(mid)
-        balance = Decimal(str(r.get('Balance') or 0))
-        credit = r.get('Credit')
-        if credit is None:
-            credit = r.get('Amount') or 0
-        credit = Decimal(str(credit))
-        hold_rate = Decimal(str(r.get('TotalHoldRate') or 0))
-        if not all(value.is_finite() for value in (balance, credit, hold_rate)):
-            print('source contains a non-finite numeric value')
-            return 1
-        stmts.append(
-            "INSERT INTO accounts (member_id, account, password_hash, safe_code_hash, nickname, "
-            "parent_id, parent_level, member_level, money_type, balance, credit, total_hold_rate, "
-            "is_disabled, is_locked, is_paused, custom_account, is_custom_account, migrated_from) VALUES ("
-            "%d, %s, '', '', %s, %d, %d, %d, %d, %s, %s, %s, %s, %s, %s, %s, %s, 'sim_migration') "
-            "ON CONFLICT (member_id) DO UPDATE SET "
-            "account=EXCLUDED.account, nickname=EXCLUDED.nickname, "
-            "parent_id=EXCLUDED.parent_id, parent_level=EXCLUDED.parent_level, member_level=EXCLUDED.member_level, "
-            "money_type=EXCLUDED.money_type, credit=EXCLUDED.credit, total_hold_rate=EXCLUDED.total_hold_rate, "
-            "is_disabled=EXCLUDED.is_disabled, is_locked=EXCLUDED.is_locked, is_paused=EXCLUDED.is_paused, "
-            "custom_account=EXCLUDED.custom_account, is_custom_account=EXCLUDED.is_custom_account, "
-            "migrated_from='sim_migration', updated_at=now();" % (
-                mid,
-                sql_lit(r.get('Account') or ('m%d' % mid)),
-                sql_lit(r.get('Nickname') or ''),
-                int(r.get('ParentId') or 0),
-                int(r.get('ParentLevel') or 0),
-                int(r.get('MemberLevel') or 0),
-                int(r.get('MoneyType') or 1),
-                balance,
-                credit,
-                hold_rate,
-                bool(r.get('IsDisabled')),
-                bool(r.get('IsLocked')),
-                bool(r.get('IsPaused')),
-                sql_lit(r.get('CustomAccount') or ''),
-                bool(r.get('IsCustomAccount')),
-            ))
-        opening_stmts.append(
-            "INSERT INTO balance_logs (member_id, change_type, amount, balance_after, ref_id, remark) "
-            "SELECT %d, 'migration_opening', %s, %s, 'sim_migration', 'sim 迁移期初余额' "
-            "WHERE NOT EXISTS (SELECT 1 FROM balance_logs "
-            "WHERE member_id=%d AND change_type='migration_opening');" % (mid, balance, balance, mid))
 
+    script = build_migration_sql(rows, go_rows)
+    statement_count = script.count('\nINSERT') + script.count('\nUPDATE') + script.count('WITH ins AS')
     if not args.apply:
-        print('dry-run: %d upsert statements prepared' % len(stmts))
+        print('dry-run: %d source rows; SQL contains mapped parent_id subqueries, never raw sim parent ids' % len(rows))
+        print('dry-run statements:', statement_count)
         return 0
 
-    # Keep account and opening-ledger writes atomic, including concurrent reruns.
-    script = ('BEGIN;\nLOCK TABLE accounts, balance_logs IN SHARE ROW EXCLUSIVE MODE;\n'
-              + '\n'.join(stmts + opening_stmts) + '\nCOMMIT;\n')
-    r = subprocess.run(psql_command(db),
-                       input=script, capture_output=True, text=True, timeout=60)
-    if r.returncode != 0:
-        print('account and opening-ledger transaction failed')
+    result = subprocess.run(psql_command(db), input=script, capture_output=True, text=True, timeout=90)
+    if result.returncode != 0:
+        print(json.dumps({'passed': False, 'stage': 'apply', 'error': (result.stderr or result.stdout)[-1000:]},
+                         ensure_ascii=False, indent=2))
         return 1
-    print('upserted:', len(stmts))
 
-    print('opening logs written:', sum(line == 'INSERT 0 1' for line in r.stdout.splitlines()[-len(rows)-1:]))
-
-    # 4. 对账
-    src_count = len(rows)
-    dst_count = int(psql(db, "SELECT count(*) FROM accounts WHERE migrated_from='sim_migration';") or 0)
-    src_bal = sum(Decimal(str(r.get('Balance') or 0)) for r in rows)
-    dst_bal = Decimal(psql(db, "SELECT coalesce(sum(balance),0) FROM accounts WHERE migrated_from='sim_migration';") or '0')
-    # 层级计数
-    src_levels = {}
-    for r in rows:
-        lv = int(r.get('MemberLevel') or 0)
-        src_levels[lv] = src_levels.get(lv, 0) + 1
-    dst_levels_raw = psql(db, "SELECT member_level || '=' || count(*) FROM accounts WHERE migrated_from='sim_migration' GROUP BY member_level;")
-    dst_levels = {}
-    for line in dst_levels_raw.splitlines():
-        if '=' in line:
-            k, v = line.split('=', 1)
-            dst_levels[int(k)] = int(v)
-    # 别名唯一性
-    alias_dup = psql(db, "SELECT count(*) FROM (SELECT custom_account FROM accounts WHERE custom_account<>'' GROUP BY custom_account HAVING count(*)>1) t;")
-
-    report = {
-        'source_count': src_count,
-        'imported_count': dst_count,
-        'count_match': src_count == dst_count,
-        'source_balance_sum': str(src_bal),
-        'imported_balance_sum': str(dst_bal),
-        'balance_match': src_bal == dst_bal,
-        'level_counts_match': src_levels == dst_levels,
-        'source_levels': src_levels,
-        'imported_levels': dst_levels,
-        'alias_duplicates': int(alias_dup or 0),
+    go_rows, logs = fetch_go(db)
+    report = recon.reconcile_accounts(rows, go_rows, logs)
+    report['migration'] = {
+        'source_accounts': len(rows),
+        'marker': MIGRATION_TAG,
+        'note': 'strict report includes pre-existing Go-only accounts when the rehearsal database was not empty',
     }
-    report['passed'] = (report['count_match'] and report['balance_match']
-                        and report['level_counts_match'] and report['alias_duplicates'] == 0)
-    print(json.dumps(report, ensure_ascii=False, indent=2))
-    out = ROOT / 'capture-evidence/local-verification/sim-to-go-migration/report.json'
+    rendered = json.dumps(report, ensure_ascii=False, indent=2, default=str)
+    print(rendered)
+    out = args.report_out or (ROOT / 'capture-evidence/local-verification/sim-to-go-migration/report.json')
     out.parent.mkdir(parents=True, exist_ok=True)
-    out.write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding='utf-8')
-    return 0 if report['passed'] else 1
+    out.write_text(rendered + '\n', encoding='utf-8')
+    return 0 if report['summary']['passed'] else 1
 
 
 if __name__ == '__main__':

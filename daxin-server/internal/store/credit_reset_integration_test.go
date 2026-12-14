@@ -246,3 +246,67 @@ func TestCreditResetReconcilesSettledBetLedgerIntegration(t *testing.T) {
 	assertLedger(settledMemberID, "0", "100", "-1.9827")
 	assertLedger(openMemberID, "3.9827", "103.9827", "2")
 }
+
+func TestCreditDailyResetPreservesDirectChildAllocations(t *testing.T) {
+	db := creditIntegrationDB(t)
+	tx := db.Begin()
+	defer tx.Rollback()
+	suffix := time.Now().UnixNano()
+	insert := func(account string, level int, parentID int64, parentLevel int, balance, credit string) int64 {
+		t.Helper()
+		var id int64
+		err := tx.Raw(`INSERT INTO accounts (account,nickname,parent_id,parent_level,member_level,money_type,balance,credit)
+			VALUES (?, ?, ?, ?, ?, 1, ?, ?) RETURNING member_id`, account, account, parentID, parentLevel, level, balance, credit).Scan(&id).Error
+		if err != nil {
+			t.Fatal(err)
+		}
+		return id
+	}
+	parentID := insert(fmt.Sprintf("crp%d", suffix), 3, 0, 0, "500", "500")
+	childID := insert(fmt.Sprintf("crc%d", suffix), 4, parentID, 3, "120", "120")
+	grandchildID := insert(fmt.Sprintf("crg%d", suffix), 11, childID, 4, "30", "30")
+	anchor := time.Date(2026, 1, 5, 0, 0, 0, 0, creditLocation)
+	if err := tx.Exec(`UPDATE accounts SET credit_reset_day = ? WHERE member_id IN ?`, anchor, []int64{parentID, childID, grandchildID}).Error; err != nil {
+		t.Fatal(err)
+	}
+	resetter := NewCreditResetter(tx)
+	resetter.now = func() time.Time { return time.Date(2026, 1, 6, 0, 1, 0, 0, creditLocation) }
+	count, err := resetter.ResetDue(context.Background())
+	if err != nil {
+		t.Fatal(err)
+	}
+	if count != 3 {
+		t.Fatalf("reset count=%d want 3（会员无差额也推进日期）", count)
+	}
+	balance := func(id int64) decimal.Decimal {
+		t.Helper()
+		var row creditAccountRow
+		if err := tx.Where("member_id = ?", id).First(&row).Error; err != nil {
+			t.Fatal(err)
+		}
+		return row.Balance
+	}
+	if got := balance(parentID); !got.Equal(decimal.RequireFromString("380")) {
+		t.Fatalf("parent reset balance=%s want 500-120=380", got)
+	}
+	if got := balance(childID); !got.Equal(decimal.RequireFromString("90")) {
+		t.Fatalf("child reset balance=%s want 120-30=90", got)
+	}
+	if got := balance(grandchildID); !got.Equal(decimal.RequireFromString("30")) {
+		t.Fatalf("member reset balance=%s want 30", got)
+	}
+	var logs []creditBalanceLog
+	if err := tx.Where("member_id IN ?", []int64{parentID, childID, grandchildID}).Order("member_id,id").Find(&logs).Error; err != nil {
+		t.Fatal(err)
+	}
+	if len(logs) != 2 {
+		t.Fatalf("allocation-aware reset ledger len=%d want 2: %+v", len(logs), logs)
+	}
+	amounts := map[int64]string{}
+	for _, row := range logs {
+		amounts[row.MemberID] = row.Amount.String()
+	}
+	if amounts[parentID] != "-120" || amounts[childID] != "-30" {
+		t.Fatalf("allocation-aware reset ledger amounts=%v", amounts)
+	}
+}

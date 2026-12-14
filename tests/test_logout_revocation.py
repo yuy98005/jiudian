@@ -2,7 +2,7 @@
 # -*- coding: utf-8 -*-
 """真登出矩阵：登出撤销服务端会话、清 cookie、IsOnline 回 false；重复登录踢旧会话。"""
 import os, subprocess, time, unittest, urllib.request, urllib.error, urllib.parse, http.cookiejar, json, sys
-ROOT = '/opt/workspaces/other-project'
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, 'tests'))
 sys.path.insert(0, os.path.join(ROOT, 'shared'))
 import daxin_test_isolation  # noqa: F401

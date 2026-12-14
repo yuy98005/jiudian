@@ -3,7 +3,7 @@
 """E5 H5 视觉配对工具链静态回归。"""
 import json,sys,unittest
 from pathlib import Path
-ROOT=Path('/opt/workspaces/other-project')
+ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT/'tools'))
 import h5_e5_visual_lib as nav
 

@@ -10,7 +10,7 @@ import urllib.request
 from pathlib import Path
 
 import daxin_test_isolation  # noqa: F401
-ROOT = Path('/opt/workspaces/other-project')
+ROOT = Path(__file__).resolve().parents[1]
 PORT = daxin_test_isolation.free_port()
 
 

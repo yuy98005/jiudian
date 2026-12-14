@@ -4,8 +4,12 @@
 """
 import json, subprocess, sys
 
+DB = 'daxin'
+if '--db' in sys.argv:
+    DB = sys.argv[sys.argv.index('--db') + 1]
+
 def q(sql):
-    r = subprocess.run(['sudo','-u','postgres','psql','-d','daxin','-At','-F','\t','-c',sql],
+    r = subprocess.run(['sudo','-u','postgres','psql','-d',DB,'-At','-F','\t','-c',sql],
                        capture_output=True, text=True)
     if r.returncode != 0:
         print('query fail:', r.stderr); sys.exit(2)

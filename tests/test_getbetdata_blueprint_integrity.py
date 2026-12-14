@@ -6,6 +6,7 @@ import sys
 import unittest
 from pathlib import Path
 
+from capture_reference import evidence_path, reference_path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'shared'))
 import daxin_test_isolation  # noqa: F401
@@ -37,7 +38,7 @@ def load_bp(gid):
 
 
 def gmap_bet_params(gid):
-    gm = json.loads((ROOT / ('capture-evidence/member-pc/maps/pc-game%d-gmap.json' % gid)).read_text(encoding='utf-8'))
+    gm = json.loads((evidence_path('member-pc', 'maps', 'pc-game%d-gmap.json' % gid)).read_text(encoding='utf-8'))
     out = {}
     for key, val in gm.items():
         if isinstance(val, dict) and val.get('json') == '/Bet/GetBetData':

@@ -12,7 +12,7 @@ from pathlib import Path
 
 import daxin_test_isolation
 import session_cookie_helper  # noqa: F401
-ROOT = Path('/opt/workspaces/other-project')
+ROOT = Path(__file__).resolve().parents[1]
 
 
 class Static404PlaceholderTest(unittest.TestCase):

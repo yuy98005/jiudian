@@ -12,7 +12,7 @@ from pathlib import Path
 import daxin_test_isolation  # noqa: F401
 import session_cookie_helper
 SESSION = session_cookie_helper.session_cookie('agent')
-ROOT = Path('/opt/workspaces/other-project')
+ROOT = Path(__file__).resolve().parents[1]
 PORT = daxin_test_isolation.free_port()
 PORT2 = daxin_test_isolation.free_port()
 

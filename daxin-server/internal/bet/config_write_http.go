@@ -37,35 +37,94 @@ func (h *ConfigWriteHandler) configFail(c *gin.Context, status int, msg string) 
 	c.JSON(status, gin.H{"Status": 0, "Message": msg})
 }
 
-// authorize 判定调用方是否可写目标账户配置。返回操作者标识。
+// authorizeTarget 判定调用方是否可写目标账户配置。返回解析后的目标账户与操作者标识。
 // 管理令牌 -> "admin:<actor 参数>"；代理 JWT -> "agent:<member_id>"（须为目标的严格祖先）。
-func (h *ConfigWriteHandler) authorize(c *gin.Context, targetMemberID int64, actor string) (string, bool) {
+// 过渡期 sim/Go member_id 可能不同：member_id 优先、账号名兜底；两者同时存在但指向不同账户时拒绝。
+func (h *ConfigWriteHandler) authorizeTarget(c *gin.Context, targetMemberID int64, accountName, actor string) (*accountMoneyRow, string, bool) {
+	resolve := func() (*accountMoneyRow, bool) {
+		target, err := h.resolveTargetAccount(c, targetMemberID, accountName)
+		if err != nil {
+			status := http.StatusInternalServerError
+			if strings.Contains(err.Error(), "不一致") {
+				status = http.StatusBadRequest
+			}
+			h.configFail(c, status, "账户解析失败："+err.Error())
+			return nil, false
+		}
+		if target == nil {
+			h.configFail(c, http.StatusBadRequest, "写入失败：目标账户不存在")
+			return nil, false
+		}
+		return target, true
+	}
 	if h.adminKey != "" && subtle.ConstantTimeCompare([]byte(c.GetHeader("X-Admin-Token")), []byte(h.adminKey)) == 1 {
+		target, ok := resolve()
+		if !ok {
+			return nil, "", false
+		}
 		if actor == "" {
 			actor = "operator"
 		}
-		return "admin:" + actor, true
+		return target, "admin:" + actor, true
 	}
 	header := c.GetHeader("Authorization")
 	if strings.HasPrefix(header, "Bearer ") && h.auth != nil {
 		callerID, ok := h.auth.ParseToken(strings.TrimPrefix(header, "Bearer "))
 		if !ok || callerID <= 0 {
 			h.configFail(c, http.StatusUnauthorized, "登录态无效")
-			return "", false
+			return nil, "", false
 		}
-		ancestor, err := h.isStrictAncestor(c, callerID, targetMemberID)
+		target, ok := resolve()
+		if !ok {
+			return nil, "", false
+		}
+		ancestor, err := h.isStrictAncestor(c, callerID, target.MemberID)
 		if err != nil {
 			h.configFail(c, http.StatusInternalServerError, "账户链查询失败")
-			return "", false
+			return nil, "", false
 		}
 		if !ancestor {
 			h.configFail(c, http.StatusForbidden, "越权：只能配置直属下线子孙账户")
-			return "", false
+			return nil, "", false
 		}
-		return fmt.Sprintf("agent:%d", callerID), true
+		return target, fmt.Sprintf("agent:%d", callerID), true
 	}
 	h.configFail(c, http.StatusUnauthorized, "缺少管理令牌或代理登录态")
-	return "", false
+	return nil, "", false
+}
+
+// resolveTargetAccount 解析过渡期账户引用。member_id 命中时仍以账号名做一致性校验；
+// member_id 未命中时按原始账号或自定义账号兜底，避免 sim/Go ID 不一致导致写穿失败。
+func (h *ConfigWriteHandler) resolveTargetAccount(c *gin.Context, memberID int64, accountName string) (*accountMoneyRow, error) {
+	var byID *accountMoneyRow
+	if memberID > 0 {
+		row, err := loadTargetAccount(h.db.WithContext(c), memberID)
+		if err != nil {
+			return nil, err
+		}
+		byID = row
+	}
+	var byName *accountMoneyRow
+	name := strings.TrimSpace(accountName)
+	if name != "" {
+		var row accountMoneyRow
+		err := h.db.WithContext(c).
+			Where("lower(account) = lower(?) OR (custom_account <> '' AND lower(custom_account) = lower(?))", name, name).
+			First(&row).Error
+		if err != nil && !errors.Is(err, gorm.ErrRecordNotFound) {
+			return nil, err
+		}
+		if err == nil {
+			byName = &row
+		}
+	}
+	if byID != nil && byName != nil && byID.MemberID != byName.MemberID {
+		return nil, fmt.Errorf("member_id 与账号指向不一致")
+	}
+	if byID != nil {
+		return byID, nil
+	}
+	return byName, nil
 }
 
 // isStrictAncestor 沿 parent_id 上溯判定 ancestor 是否为 target 的严格祖先（不含自身）。环路/断链安全退出。
@@ -144,6 +203,7 @@ type limitWaterItem struct {
 func (h *ConfigWriteHandler) UpsertLimitWater(c *gin.Context) {
 	var body struct {
 		MemberID int64            `json:"memberId"`
+		Account  string           `json:"account"`
 		GameID   int              `json:"gameId"`
 		Actor    string           `json:"actor"`
 		Items    []limitWaterItem `json:"items"`
@@ -152,7 +212,7 @@ func (h *ConfigWriteHandler) UpsertLimitWater(c *gin.Context) {
 		h.configFail(c, http.StatusBadRequest, "退水限额参数错误")
 		return
 	}
-	if body.MemberID <= 0 || body.GameID <= 0 || len(body.Items) == 0 || len(body.Items) > 100 {
+	if (body.MemberID <= 0 && strings.TrimSpace(body.Account) == "") || body.GameID <= 0 || len(body.Items) == 0 || len(body.Items) > 100 {
 		h.configFail(c, http.StatusBadRequest, "退水限额参数错误")
 		return
 	}
@@ -189,12 +249,12 @@ func (h *ConfigWriteHandler) UpsertLimitWater(c *gin.Context) {
 			}
 		}
 	}
-	actor, ok := h.authorize(c, body.MemberID, body.Actor)
+	resolvedTarget, actor, ok := h.authorizeTarget(c, body.MemberID, body.Account, body.Actor)
 	if !ok {
 		return
 	}
 	err := h.db.WithContext(c).Transaction(func(tx *gorm.DB) error {
-		target, err := loadTargetAccount(tx, body.MemberID)
+		target, err := loadTargetAccount(tx, resolvedTarget.MemberID)
 		if err != nil {
 			return err
 		}
@@ -256,7 +316,7 @@ func (h *ConfigWriteHandler) UpsertLimitWater(c *gin.Context) {
 				return fmt.Errorf("玩法 %d 单项上限超过上级上限 %s", item.SettingMarketID, pItem)
 			}
 			limitRow := AccountBetLimit{
-				MemberID: body.MemberID, GameID: body.GameID, SettingMarketID: item.SettingMarketID,
+				MemberID: target.MemberID, GameID: body.GameID, SettingMarketID: item.SettingMarketID,
 				OneBetMin: item.OneBetMin, OneBetMax: item.OneBetMax, OneItemMax: item.OneItemMax,
 			}
 			if err := tx.Clauses(clause.OnConflict{
@@ -282,7 +342,7 @@ func (h *ConfigWriteHandler) UpsertLimitWater(c *gin.Context) {
 					return fmt.Errorf("玩法 %d 盘口 %d 退水率超过上级同格 %s", item.SettingMarketID, w.HandicapID, pWater)
 				}
 				waterRow := AccountWater{
-					MemberID: body.MemberID, GameID: body.GameID,
+					MemberID: target.MemberID, GameID: body.GameID,
 					SettingMarketID: item.SettingMarketID, HandicapID: w.HandicapID, WaterRate: w.WaterRate,
 				}
 				if err := tx.Clauses(clause.OnConflict{
@@ -306,7 +366,7 @@ func (h *ConfigWriteHandler) UpsertLimitWater(c *gin.Context) {
 		h.configFail(c, status, "写入失败："+msg)
 		return
 	}
-	c.JSON(http.StatusOK, gin.H{"Status": 1, "Data": gin.H{"memberId": body.MemberID, "gameId": body.GameID, "items": len(body.Items), "actor": actor}})
+	c.JSON(http.StatusOK, gin.H{"Status": 1, "Data": gin.H{"memberId": resolvedTarget.MemberID, "gameId": body.GameID, "items": len(body.Items), "actor": actor}})
 }
 
 type holdItem struct {
@@ -321,6 +381,7 @@ type holdItem struct {
 func (h *ConfigWriteHandler) UpsertParentHold(c *gin.Context) {
 	var body struct {
 		MemberID int64      `json:"memberId"`
+		Account  string     `json:"account"`
 		Actor    string     `json:"actor"`
 		Items    []holdItem `json:"items"`
 	}
@@ -328,7 +389,7 @@ func (h *ConfigWriteHandler) UpsertParentHold(c *gin.Context) {
 		h.configFail(c, http.StatusBadRequest, "占成参数错误")
 		return
 	}
-	if body.MemberID <= 0 || len(body.Items) == 0 || len(body.Items) > 20 {
+	if (body.MemberID <= 0 && strings.TrimSpace(body.Account) == "") || len(body.Items) == 0 || len(body.Items) > 20 {
 		h.configFail(c, http.StatusBadRequest, "占成参数错误")
 		return
 	}
@@ -350,13 +411,13 @@ func (h *ConfigWriteHandler) UpsertParentHold(c *gin.Context) {
 			return
 		}
 	}
-	actor, ok := h.authorize(c, body.MemberID, body.Actor)
+	resolvedTarget, actor, ok := h.authorizeTarget(c, body.MemberID, body.Account, body.Actor)
 	if !ok {
 		return
 	}
 	now := h.now()
 	err := h.db.WithContext(c).Transaction(func(tx *gorm.DB) error {
-		target, err := loadTargetAccount(tx, body.MemberID)
+		target, err := loadTargetAccount(tx, resolvedTarget.MemberID)
 		if err != nil {
 			return err
 		}
@@ -380,7 +441,7 @@ func (h *ConfigWriteHandler) UpsertParentHold(c *gin.Context) {
 				return fmt.Errorf("游戏 %d 未配置", item.GameID)
 			}
 			row := AccountParentHold{
-				ChildMemberID: body.MemberID, GameID: item.GameID,
+				ChildMemberID: target.MemberID, GameID: item.GameID,
 				ParentHoldRate: item.ParentHoldRate, InterceptHoldRate: item.InterceptHoldRate,
 				IsInterceptHold: item.IsInterceptHold, EffectiveFrom: now,
 			}
@@ -400,7 +461,7 @@ func (h *ConfigWriteHandler) UpsertParentHold(c *gin.Context) {
 		h.configFail(c, status, "写入失败："+msg)
 		return
 	}
-	c.JSON(http.StatusOK, gin.H{"Status": 1, "Data": gin.H{"memberId": body.MemberID, "items": len(body.Items), "effectiveFrom": now.UTC().Format(time.RFC3339), "actor": actor}})
+	c.JSON(http.StatusOK, gin.H{"Status": 1, "Data": gin.H{"memberId": resolvedTarget.MemberID, "items": len(body.Items), "effectiveFrom": now.UTC().Format(time.RFC3339), "actor": actor}})
 }
 
 func (h *ConfigWriteHandler) RegisterRoutes(r *gin.Engine) {

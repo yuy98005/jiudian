@@ -6,6 +6,7 @@ import os
 import sys
 import unittest
 
+from capture_reference import evidence_path, reference_path
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, 'shared'))
 import daxin_test_isolation  # noqa: F401
@@ -24,7 +25,7 @@ def norm_no(v):
 
 class MemberPlaytypeSlicesD4D7Test(daxin_test_isolation.IsolatedSimTestCase):
     def load_case(self, gid, link):
-        gm = json.load(open(os.path.join(ROOT, 'capture-evidence/member-pc/maps/pc-game%d-gmap.json' % gid), encoding='utf-8'))
+        gm = json.load(open(str(evidence_path('member-pc', 'maps', 'pc-game%d-gmap.json' % gid)), encoding='utf-8'))
         bp = json.load(open(os.path.join(ROOT, 'shared/game-blueprints/game%d_GetBetData.json' % gid), encoding='utf-8'))['Data']['OddsDatas']
         item = gm[link]
         raw = item['param']['MarketTypeIds']
@@ -35,7 +36,7 @@ class MemberPlaytypeSlicesD4D7Test(daxin_test_isolation.IsolatedSimTestCase):
     def test_success_views_rows_markettypes_and_blueprint_odds(self):
         cases = 0
         for gid in GAMES:
-            gm = json.load(open(os.path.join(ROOT, 'capture-evidence/member-pc/maps/pc-game%d-gmap.json' % gid), encoding='utf-8'))
+            gm = json.load(open(str(evidence_path('member-pc', 'maps', 'pc-game%d-gmap.json' % gid)), encoding='utf-8'))
             for link, meta in gm.items():
                 if not meta.get('json') == '/Bet/GetBetData' or not meta.get('param'):
                     continue

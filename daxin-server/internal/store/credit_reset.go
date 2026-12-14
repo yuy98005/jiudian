@@ -18,6 +18,11 @@ type CreditResetter struct {
 	now func() time.Time
 }
 
+// SetClock 注入测试时钟；生产 Run 仍使用实时时钟。
+func (r *CreditResetter) SetClock(now func() time.Time) {
+	r.now = now
+}
+
 func NewCreditResetter(db *gorm.DB) *CreditResetter {
 	return &CreditResetter{db: db, now: time.Now}
 }
@@ -98,9 +103,15 @@ func (r *CreditResetter) resetOne(ctx context.Context, memberID int64, today tim
 		if !last.Before(today) {
 			return nil
 		}
-		diff := row.Credit.Sub(row.Balance)
+		var childCredit decimal.Decimal
+		if err := tx.Table("accounts").Where("parent_id = ?", memberID).
+			Select("COALESCE(SUM(credit),0)").Scan(&childCredit).Error; err != nil {
+			return err
+		}
+		resetTarget := row.Credit.Sub(childCredit)
+		diff := resetTarget.Sub(row.Balance)
 		if err := tx.Model(&creditAccountRow{}).Where("member_id = ?", memberID).
-			Updates(map[string]any{"balance": row.Credit, "credit_reset_day": today, "updated_at": time.Now()}).Error; err != nil {
+			Updates(map[string]any{"balance": resetTarget, "credit_reset_day": today, "updated_at": time.Now()}).Error; err != nil {
 			return err
 		}
 		if !diff.IsZero() {
@@ -108,7 +119,7 @@ func (r *CreditResetter) resetOne(ctx context.Context, memberID int64, today tim
 				MemberID:     memberID,
 				ChangeType:   "credit_daily_reset",
 				Amount:       diff,
-				BalanceAfter: row.Credit,
+				BalanceAfter: resetTarget,
 				RefID:        fmt.Sprintf("credit-reset-%d-%s", memberID, today.Format("20060102")),
 				Remark:       "信用模式每日额度重置",
 			}
