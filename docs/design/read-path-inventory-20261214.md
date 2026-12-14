@@ -1,0 +1,108 @@
+# 账户资金读取路径盘点（2026-12-14 实测）
+
+> 范围：账户/信用/现金/账本/报表在 Go PostgreSQL 与 sim state.json 之间的读取口径。
+> 方法：直接读取运行中进程环境变量、systemd 配置、共享库实际策略、sim/Go 源码调用链。
+> 结论先行：**写入已大部分 Go-first，读取仅在会员端金丝雀阶段；代理/管理端读取完全没有接 Go。**
+
+## 一、运行环境实测（共享环境，非真实站）
+
+| 端 | 进程 | Go 读取桥接环境变量 | 实际读取来源 |
+|---|---|---|---|
+| 会员 sim 18084 | pid 1082076 | LEDGER_BASE/QUOTE_BASE/READ_SOURCE/STRICT 全部已配置 | 按库内策略逐账户裁决 |
+| 代理 sim 18083 | pid 1082075 | **无任何 GO 读取变量**（agent.env 不存在） | 全部 sim state.json |
+| 管理 sim 18082 | pid 1082073 | **无任何 GO 读取变量**（admin.env 不存在） | 全部 sim state.json |
+
+per-end 环境文件机制：`/opt/ops/daxin-release/<end>.env`，当前只有 member.env 存在。
+
+## 二、数据库读源策略实测
+
+`read_source_policies` 当前仅一条启用策略：
+
+```
+canary-nine-games → source=go
+范围：账户 hyqa01/hyqa02/hyqa03 × 游戏 2001/2003/2102/2202/2203
+```
+
+- 覆盖账户：3 / 12（全部 QA 会员；代理账户 0 个）
+- 覆盖游戏：5 / 9（缺 2002、2103、2300、2301）
+- 审计表 read_source_changes 仅 1 行（策略创建时）
+
+含义：**除 3 个 QA 会员在 5 个游戏外，共享环境所有账户所有游戏的资金读取仍来自 sim JSON。**
+
+## 三、sim 内部仍在独立 mutate 资金的引擎
+
+| 引擎 | 位置 | 触发方式 | 风险 |
+|---|---|---|---|
+| `settle_due_bets` | shared/sim.py | `api_bet_data`、`api_member_info` 每次读取都先结算 | 非金丝雀账户由 sim 独立结算，与 Go 结算结果可能金额/时间不一致 |
+| `_credit_daily_reset` | shared/sim.py | `_state()` 每次读 state 都执行 | 信用重置双引擎；sim 用 `time.strftime` 服务器本地时区，Go 已固定 Asia/Shanghai |
+| `place_bet`（waybet 引擎） | shared/sim.py:5597 | 自动投注引擎直接写 sim | 这些注单**永不进入 Go**：Go 报表/账本缺单，sim 余额却扣了 |
+| `_followbet_*` 跟注 | shared/sim.py | 跟注匹配走 sim 账户行 | 同上 |
+
+**这是最危险的发散结构**：同一会员，UI 下注走 Go，自动投注走 sim；两套各自结算、各自重置。
+
+## 四、读取路径统一状态清单
+
+### 会员端（18084）
+
+| 接口/功能 | 读取源 | 状态 |
+|---|---|---|
+| Bet/GetBetData 余额字段 | canary 账户走 Go ledger，其余 sim | 🟡 金丝雀 |
+| Member/GetInfo Credit/Balance | `_member_wallet_values`：Go ledger 优先，失败回退 sim（STRICT=1 时抛错） | 🟡 金丝雀 |
+| 赔率 Quote | QUOTE_BASE 已配置，按 read-source 裁决 | 🟡 金丝雀 |
+| 注单历史周汇总 | Go ledger（canary 账户） | 🟡 金丝雀 |
+| 注单明细 drill-down | sim bets.json，无 Go 桥 | 🔴 已确认缺陷 |
+| 未结注单 BetMoney 汇总 | sim bets.json | 🔴 未统一 |
+| 方式投注/跟注产生的效果 | 纯 sim | 🔴 结构性发散 |
+
+### 代理端（18083）
+
+| 接口/功能 | 读取源 | 状态 |
+|---|---|---|
+| 账户列表/账户树 | sim agent_accounts | 🔴 未统一（写已 Go-first，读未接） |
+| 即时注单监控 | sim bets.json | 🔴 未统一 |
+| 盈亏统计 | sim `_profit_filtered_bets`（生产 nginx 实际把 ProfitReport 路由到 Go，sim 版仅供 QA） | 🟡 路由分裂 |
+| 报表 /Report/* | nginx 路由到 Go | 🟢 Go |
+| 会员余额展示（代理视角） | sim | 🔴 未统一 |
+
+### 管理端（18082）
+
+| 接口/功能 | 读取源 | 状态 |
+|---|---|---|
+| 账户管理 | sim agent_accounts | 🔴 未统一 |
+| 监控 | sim | 🔴 未统一 |
+| 报表 /Report/* | nginx 路由到 Go | 🟢 Go |
+| 报表桥接会话 | 本地 shell 登录未签 Go 会话（混合冒烟 3 项失败遗留） | 🔴 未收口 |
+
+## 五、已确认的具体风险点（按优先级）
+
+1. **R1 双结算引擎**：sim `settle_due_bets` 对非 canary 账户独立结算。同一期官方开奖后，Go 与 sim 各自结算各自的注单副本，金额规则一旦有别即产生两套余额。
+2. **R2 双信用重置**：sim `_state()` 内嵌重置 + Go CreditResetter。sim 用服务器本地时区 `time.strftime('%Y%m%d')`；服务器若 UTC，与 Go 的 Asia/Shanghai 自然日相差最多 8 小时，边界日重置结果不同。
+3. **R3 waybet/followbet 结构性 bypass**：自动投注引擎直接调 sim place_bet，不走 nginx、不走 Go。这部分注单 Go 完全无感知。
+4. **R4 代理/管理端零桥接**：agent.env/admin.env 不存在，两端连金丝雀机制都没有。即使会员余额已走 Go，代理看到的仍是 sim 余额。
+5. **R5 读源裁决缓存**：`_go_read_source`/`_go_ledger` 各有 2 秒缓存，策略变更后最长 2 秒不一致窗口（可接受，但压测/对账时需知悉）。
+6. **R6 sim 余额回退路径**：`_member_wallet_values` 在 STRICT=0 时 Go 失败静默回退 sim。当前生产 member 配置 STRICT=1（正确），但 QA 隔离环境默认非 strict——QA 通过不等于生产行为。
+7. **R7 注单明细未统一（已确认，非推测）**：
+   - 会员历史**周汇总** `api_history` 已接 Go（`_go_ledger_days`，空快照视为权威——正确）。
+   - 会员注单**明细** `api_bet_detail` 完全没有 Go 桥，纯读 sim bets.json，且不查询 read-source 策略。
+   - Go 侧无任何回写 sim bets.json 的机制（已全量检索确认）。
+   - 后果：canary 账户周汇总显示 Go 数据有点击金额，点进明细却是 sim 数据——**同一界面汇总与明细对不上**，正是典型的"页面正常数据错误"。
+
+## 六、第二阶段实施清单（按依赖排序）
+
+| # | 工作项 | 验收标准 |
+|---|---|---|
+| 1 | 会员注单明细 api_bet_detail 接 Go（含未结/已结/撤单） | hyqa 三账号明细与 Go bets 逐笔一致；周汇总↔明细闭合 |
+| 2 | 补明细钻取冒烟：canary 账户下注→周汇总→明细逐行核对 | 浏览器证据 |
+| 3 | waybet/followbet 引擎改造：经 Go 下注或下线 | 自动投注单出现在 Go bets 且报表可查 |
+| 4 | sim settle_due_bets 对 Go 管辖账户短路 | canary 账户 sim 不再独立结算 |
+| 5 | sim 信用重置对 Go 管辖账户短路 + 时区统一 | 边界日双引擎结果一致或单引擎 |
+| 6 | 代理端读桥：账户树/即时注单/会员余额接 Go | agent.env 落地 + 回归 |
+| 7 | 管理端读桥 + 报表桥接会话收口 | 混合冒烟 17/17 |
+| 8 | 读源策略推广：游戏 9/9、账户分批扩量 | 每批扩量前后对账证据 |
+| 9 | QA 隔离环境 STRICT 行为与生产对齐 | QA/生产同一失败语义 |
+
+## 七、边界声明
+
+- 本盘点针对本地共享环境（release c899eaf），未访问真实站。
+- sim 侧 QA 隔离环境（181xx/182xx/183xx）有意不接 Go，用于对照测试，不属于缺陷。
+- `account_credit` 仍为历史快照，不在读取链路中。
