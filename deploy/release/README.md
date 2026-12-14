@@ -6,6 +6,7 @@
 - 本机密钥文件（`local_rsa_*`、`local_session_secret`）在发布目录中为指向主工作区的符号链接，不进仓库。
 - 服务：`daxin-go.service`、`daxin-sim@admin|agent|member.service`，日志看 `journalctl -u <unit>`。
 - 会员灰度：`/opt/ops/daxin-release/member.env` 只放非秘密的 `DAXIN_GO_*` 白名单变量。
+- 三端裁决一致：`agent.env`/`admin.env` 仅含 `DAXIN_GO_READ_SOURCE=1` 与 `DAXIN_GO_LEDGER_BASE`（不含 STRICT，fail-soft）。三端 sim 共享同一 state.json，结算/信用重置对 Go 管辖账户的短路必须在任意一端执行时口径一致；代理/管理端前端不调用会员桥接路径，行为无其他变化。
 
 ## 升级
 
