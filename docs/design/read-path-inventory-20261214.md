@@ -100,7 +100,7 @@ canary-nine-games → source=go
 | 5 | sim 信用重置对 Go 管辖账户短路 + 时区统一 | 边界日双引擎结果一致或单引擎 |
 | 6 | 代理端读桥：账户树/即时注单/会员余额接 Go | agent.env 落地 + 回归 |
 | 7 | 管理端读桥 + 报表桥接会话收口 | 混合冒烟 17/17 |
-| 8 | 读源策略推广：游戏 9/9、账户分批扩量 | 每批扩量前后对账证据 |
+| 8 | 读源策略推广：游戏 9/9、账户分批扩量——**第一批 QA 链已完成（2026-12-14）**：zzk688/dxqa01/dxqa02 进 scopes，端到端铁证 hyqa03 ParentBalance=100000(Go) vs sim 死值 500，证据 `capture-evidence/local-verification/policy-expansion-qa-chain/`；非 QA 行（huiyuan111 等）留全量迁移 | 每批扩量前后对账证据 |
 | 9 | QA 隔离环境 STRICT 行为与生产对齐 | QA/生产同一失败语义 |
 
 ## 七、边界声明
