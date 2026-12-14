@@ -121,6 +121,10 @@ def _credit_daily_reset(s):
     account_rows = s.get('agent_accounts') or []
     for row in account_rows:
         if int(row.get('MoneyType') or 1) == 1:
+            # Go 管辖账户短路：余额事实源在 PostgreSQL，sim 不重置该行
+            # （下级配置额度合计仍按配置值算，不受跳过影响）。
+            if not _sim_manages_account(row.get('Account')):
+                continue
             before = float(row.get('Balance') or 0)
             try:
                 row_id = int(row.get('MemberId') or 0)
@@ -1104,6 +1108,19 @@ def _go_read_source(account, gid):
         return 'sim'
 
 
+def _sim_manages_account(account):
+    """sim 账户级资金引擎（结算入账/信用日重置）管辖判定。
+
+    口径与 `_go_ledger` 一致（gid=0 账户级）：仅裁决明确为 go 时 sim 短路；
+    裁决关闭(None)/sim/异常一律保持 sim 管辖——不确定时维持 legacy 行为，
+    不在资金引擎里引入 strict 耦合故障。
+    """
+    try:
+        return _go_read_source(account, 0) != 'go'
+    except Exception:
+        return True
+
+
 def _go_quote_overlay(gid, data, sim_ts, account=None):
     """隔离环境把下注页的期号/赔率/停押叠加为 Go 权威报价。
 
@@ -1495,6 +1512,9 @@ def settle_due_bets(ts=None):
             money = _bet_effective_money(bet)
             if bet.get('IsCancel'):
                 if int(bet.get('SettleStatus') or 0) == 0:
+                    # Go 管辖账户短路：stray 注单不在 sim 结算/退款，避免双引擎各算。
+                    if not _sim_manages_account(bet.get('Account')):
+                        continue
                     # 注销单退回本金，不退水；ResultMoney 沿用“派彩/退款金额（含本金）”口径。
                     refund = round(money, 6)
                     bet['SettleStatus'] = 2
@@ -1516,6 +1536,10 @@ def settle_due_bets(ts=None):
             except Exception:
                 continue
             if draw_ts > now:
+                continue
+            # Go 管辖账户短路：判定放在到期检查之后，只有真正要结算的注单
+            # 才消耗 read-source 查询（2 秒缓存），轮询热路径零额外开销。
+            if not _sim_manages_account(bet.get('Account')):
                 continue
             try:
                 odds = float(bet.get('Odds') or 0)
