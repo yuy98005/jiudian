@@ -1,0 +1,7 @@
+[Unit]
+Description=Daxin read-only ledger invariant check
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/python3 /opt/ops/daxin-control/check_ledger_invariants.py --db daxin
+Nice=10
