@@ -12,7 +12,7 @@ from pathlib import Path
 import daxin_test_isolation  # noqa: F401
 from playwright.sync_api import sync_playwright
 
-ROOT = Path('/opt/workspaces/other-project')
+ROOT = Path(__file__).resolve().parents[1]
 PORT = daxin_test_isolation.free_port()
 BASE = 'http://127.0.0.1:%d' % PORT
 

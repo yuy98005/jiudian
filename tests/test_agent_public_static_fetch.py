@@ -6,7 +6,8 @@ import json
 import unittest
 from pathlib import Path
 
-ROOT = Path('/opt/workspaces/other-project')
+from capture_reference import evidence_path, reference_path
+ROOT = Path(__file__).resolve().parents[1]
 spec = importlib.util.spec_from_file_location('fetch_static', ROOT / 'tools' / 'fetch_agent_game_public_static.py')
 fetch_static = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(fetch_static)
@@ -57,7 +58,7 @@ class AgentPublicStaticFetchTest(unittest.TestCase):
             'agent-2203-static-public-b3': (48, 47, 1),
         }
         for cap, (responses, ok, not_found) in expected.items():
-            summary_fp = ROOT / 'capture-evidence' / cap / 'summary.json'
+            summary_fp = evidence_path(cap, 'summary.json')
             self.assertTrue(summary_fp.exists(), str(summary_fp))
             summary = json.loads(summary_fp.read_text(encoding='utf-8'))
             self.assertEqual(summary['responses'], responses, cap)

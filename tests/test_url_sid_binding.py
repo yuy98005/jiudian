@@ -2,7 +2,7 @@
 # -*- coding: utf-8 -*-
 """URL SID 真绑定矩阵：随机会话绑定、cookieless 认证、每游戏独立、登出失效。"""
 import os, subprocess, time, unittest, urllib.request, urllib.error, urllib.parse, json, sys
-ROOT = '/opt/workspaces/other-project'
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, 'tests'))
 sys.path.insert(0, os.path.join(ROOT, 'shared'))
 import daxin_test_isolation  # noqa: F401

@@ -3,7 +3,7 @@
 """登录守卫矩阵：无会话/跨端/伪造/禁用 不得访问受保护页面与 API。"""
 import json, os, subprocess, time, unittest, urllib.request, urllib.error, sys
 from pathlib import Path
-ROOT = '/opt/workspaces/other-project'
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, 'shared'))
 import daxin_test_isolation  # noqa: F401
 import entry_security, sim

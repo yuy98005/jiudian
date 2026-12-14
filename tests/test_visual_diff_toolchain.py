@@ -9,7 +9,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-ROOT = Path('/opt/workspaces/other-project')
+ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'tools'))
 import visual_diff  # noqa: E402
 import real_evidence_capture as rec  # noqa: E402

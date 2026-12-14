@@ -3,7 +3,7 @@
 """E5 增强回归：业务日归集、仿真时钟冻结、真实种子转换。"""
 import json,sys,unittest,tempfile,os
 from pathlib import Path
-ROOT=Path('/opt/workspaces/other-project')
+ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT/'shared')); sys.path.insert(0,str(ROOT/'tools'))
 import sim
 import seed_h5_visual_from_real as seedreal

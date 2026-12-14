@@ -2,7 +2,7 @@
 # -*- coding: utf-8 -*-
 """公网密码硬化矩阵：演示密码 x 仅本机直连有效；强密码全端可用；经代理 x 拒绝。"""
 import os, subprocess, time, unittest, urllib.request, urllib.error, urllib.parse, json, sys
-ROOT = '/opt/workspaces/other-project'
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, 'tests'))
 sys.path.insert(0, os.path.join(ROOT, 'shared'))
 import daxin_test_isolation  # noqa: F401

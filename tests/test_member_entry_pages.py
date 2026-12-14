@@ -5,7 +5,8 @@ import hashlib
 import os
 import unittest
 
-ROOT = '/opt/workspaces/other-project'
+from capture_reference import evidence_path, reference_path
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 MEMBER = os.path.join(ROOT, 'daxin-member')
 AGENT = os.path.join(ROOT, 'daxin-agent')
 
@@ -43,11 +44,16 @@ class MemberEntryPagesTest(unittest.TestCase):
 
 
     def test_nettest_html_matches_real_capture_byte_for_byte(self):
-        capture = data(os.path.join(ROOT, 'daxin-agent', 'capture', 'static', 'shell', 'Htmls', 'net-test.html'))
-        for dirname in ('daxin-member', 'daxin-agent', 'daxin-frontend'):
+        capture = data(str(reference_path('daxin-agent', 'capture', 'static', 'shell', 'Htmls', 'net-test.html')))
+        for dirname in ('daxin-agent', 'daxin-frontend'):
             fp = os.path.join(ROOT, dirname, 'webroot', 'Htmls', 'net-test.html')
             self.assertTrue(os.path.exists(fp), fp)
             self.assertEqual(hashlib.sha256(data(fp)).hexdigest(), hashlib.sha256(capture).hexdigest(), dirname)
+        member = data(os.path.join(MEMBER, 'webroot', 'Htmls', 'net-test.html')).decode('utf-8')
+        self.assertIn('本地环境不测试外部参考站点', member)
+        self.assertIn('Refer_Line: []', member)
+        self.assertIn('/Scripts/App/Libs/jquery.js', member)
+        self.assertNotIn('ajax.aspnetcdn.com', member)
 
     def test_agent_entry_pages_use_agent_capture_versions(self):
         testspeed = data(os.path.join(AGENT, 'webroot', '_pages', 'testspeed.html')).decode('utf-8')

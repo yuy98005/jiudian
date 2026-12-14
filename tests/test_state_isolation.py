@@ -29,8 +29,10 @@ class StateIsolationTest(daxin_test_isolation.IsolatedSimTestCase):
         self.assertIn('daxin-state-isolation', sim.BETS_FILE)
 
     def test_writes_stay_in_isolated_copy(self):
-        shared_state_hash = sha256(sim_isolation.SHARED_STATE_FILE)
-        shared_bets_hash = sha256(sim_isolation.SHARED_BETS_FILE)
+        shared_state = sim_isolation.SHARED_STATE_FILE if os.path.exists(sim_isolation.SHARED_STATE_FILE) else sim_isolation.SEED_STATE_FILE
+        shared_bets = sim_isolation.SHARED_BETS_FILE if os.path.exists(sim_isolation.SHARED_BETS_FILE) else sim_isolation.SEED_BETS_FILE
+        shared_state_hash = sha256(shared_state)
+        shared_bets_hash = sha256(shared_bets)
 
         st = sim._state()
         st['infra1_isolation_probe'] = 'pid-%s' % os.getpid()
@@ -42,11 +44,11 @@ class StateIsolationTest(daxin_test_isolation.IsolatedSimTestCase):
         with open(sim.STATE_FILE, encoding='utf-8') as f:
             isolated_state = json.load(f)
         self.assertEqual(isolated_state.get('infra1_isolation_probe'), 'pid-%s' % os.getpid())
-        with open(sim_isolation.SHARED_STATE_FILE, encoding='utf-8') as f:
-            shared_state = json.load(f)
-        self.assertNotIn('infra1_isolation_probe', shared_state)
-        self.assertEqual(sha256(sim_isolation.SHARED_STATE_FILE), shared_state_hash)
-        self.assertEqual(sha256(sim_isolation.SHARED_BETS_FILE), shared_bets_hash)
+        with open(shared_state, encoding='utf-8') as f:
+            shared_payload = json.load(f)
+        self.assertNotIn('infra1_isolation_probe', shared_payload)
+        self.assertEqual(sha256(shared_state), shared_state_hash)
+        self.assertEqual(sha256(shared_bets), shared_bets_hash)
 
     def test_state_only_injection_derives_companion_bets_file(self):
         self.assertEqual(

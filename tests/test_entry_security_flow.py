@@ -2,7 +2,7 @@
 # -*- coding: utf-8 -*-
 """入口安全码 + CSRF 生命周期回归。"""
 import os,re,subprocess,time,unittest,urllib.parse,urllib.request,urllib.error,http.cookiejar
-ROOT='/opt/workspaces/other-project'
+ROOT=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SAFE=os.environ.get('DAXIN_ENTRY_SAFE_CODE','x')
 
 def free_port():

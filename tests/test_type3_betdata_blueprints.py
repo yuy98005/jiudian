@@ -7,6 +7,7 @@ import sys
 import unittest
 from pathlib import Path
 
+from capture_reference import evidence_path, reference_path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'shared'))
 import daxin_test_isolation  # noqa: F401
@@ -73,8 +74,8 @@ class Type3BetDataBlueprintTest(unittest.TestCase):
         for gid in GAMES:
             for link, mts in LINK_MTS.items():
                 got = sim.api_bet_data({'MarketTypeIds': json.dumps(mts), 'Link': link}, game_id=gid)['Data']['OddsDatas']
-                evidence_path = ROOT / ('capture-evidence/type3-getbetdata-a1/responses/game%s_%s_GetBetData.real.json' % (gid, link))
-                evidence = json.loads(evidence_path.read_text(encoding='utf-8'))['Data']['OddsDatas']
+                evidence_file = evidence_path('type3-getbetdata-a1', 'responses', 'game%s_%s_GetBetData.real.json' % (gid, link))
+                evidence = json.loads(evidence_file.read_text(encoding='utf-8'))['Data']['OddsDatas']
                 self.assertEqual(len(got), EXPECTED_ROWS[link], (gid, link))
                 self.assertEqual(slim_rows(got), slim_rows(evidence), (gid, link))
                 self.assertEqual({r['MarketTypeId'] for r in got}, set(mts), (gid, link))

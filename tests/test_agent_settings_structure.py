@@ -5,7 +5,7 @@ import json
 import os
 import unittest
 
-BASE = '/opt/workspaces/other-project/daxin-agent/mock/data'
+BASE = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'daxin-agent', 'mock', 'data')
 
 class AgentSettingsStructureTest(unittest.TestCase):
     def load(self, rel):

@@ -7,7 +7,7 @@ import time
 import unittest
 import urllib.request
 
-ROOT = '/opt/workspaces/other-project'
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 
 def free_port():

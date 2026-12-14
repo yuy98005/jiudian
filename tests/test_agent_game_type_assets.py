@@ -15,7 +15,8 @@ import urllib.request
 from pathlib import Path
 
 import daxin_test_isolation  # noqa: F401
-ROOT = Path('/opt/workspaces/other-project')
+from capture_reference import evidence_path, reference_path
+ROOT = Path(__file__).resolve().parents[1]
 WEB = ROOT / 'daxin-agent' / 'webroot'
 ASSETS = WEB / 'game-assets'
 TEST_PORT = daxin_test_isolation.free_port()
@@ -70,7 +71,7 @@ class AgentGameTypeAssetsTest(unittest.TestCase):
 
     def test_fast_game_frames_have_direct_dynamic_evidence(self):
         # 2003/2103/2203/2301 已补到真实动态骨架；不能再退回同类型派生口径。
-        idx = ROOT / 'capture-evidence' / 'agent-missing-games-dynamic-b1' / 'index.jsonl'
+        idx = evidence_path('agent-missing-games-dynamic-b1', 'index.jsonl')
         self.assertTrue(idx.exists(), str(idx))
         rows = []
         for line in idx.read_text(encoding='utf-8', errors='ignore').splitlines():
@@ -196,7 +197,7 @@ class AgentGameTypeAssetsTest(unittest.TestCase):
         # 匿名链路 BOM，剥离后与 2300 登录态证据一致，不能误判为版本漂移。
         import json
         import urllib.parse
-        cap = ROOT / 'capture-evidence' / 'agent-2301-static-public-b3'
+        cap = evidence_path('agent-2301-static-public-b3')
         rows = [json.loads(x) for x in (cap / 'index.jsonl').read_text().splitlines() if x.strip()]
         checked = 0
         for row in rows:

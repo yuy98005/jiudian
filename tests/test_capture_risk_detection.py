@@ -5,7 +5,7 @@ import importlib.util
 import unittest
 from pathlib import Path
 
-ROOT = Path('/opt/workspaces/other-project')
+ROOT = Path(__file__).resolve().parents[1]
 spec = importlib.util.spec_from_file_location('real_evidence_capture', ROOT / 'tools' / 'real_evidence_capture.py')
 mod = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(mod)

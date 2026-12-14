@@ -3,7 +3,7 @@
 """H1 管理端视觉取证 harness 静态契约回归。"""
 import json, sys, unittest
 from pathlib import Path
-ROOT = Path('/opt/workspaces/other-project')
+ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'tools'))
 import h1_admin_visual_lib as h1lib
 

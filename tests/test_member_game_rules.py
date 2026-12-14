@@ -3,7 +3,7 @@ from pathlib import Path
 import daxin_test_isolation  # noqa: F401
 import session_cookie_helper
 SESSION=session_cookie_helper.session_cookie('member')
-ROOT=Path('/opt/workspaces/other-project'); WEB=ROOT/'daxin-member/webroot'
+ROOT=Path(__file__).resolve().parents[1]; WEB=ROOT/'daxin-member'/'webroot'
 GAMES=[2001,2002,2003,2102,2103,2202,2203,2300,2301]
 PORT=daxin_test_isolation.free_port()
 class MemberGameRulesTest(unittest.TestCase):

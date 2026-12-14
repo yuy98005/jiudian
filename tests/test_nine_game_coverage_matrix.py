@@ -1,6 +1,6 @@
 import json,subprocess,sys,unittest
 from pathlib import Path
-ROOT=Path('/opt/workspaces/other-project')
+ROOT=Path(__file__).resolve().parents[1]
 class NineGameCoverageMatrixTest(unittest.TestCase):
  def test_matrix_covers_nine_games_and_counts_betno_backlog(self):
   subprocess.run([sys.executable,'tools/build_nine_game_coverage_matrix.py'],cwd=ROOT,check=True,stdout=subprocess.PIPE)

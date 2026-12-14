@@ -20,7 +20,7 @@ import daxin_test_isolation  # noqa: F401
 from cryptography.hazmat.primitives import serialization
 from cryptography.hazmat.primitives.asymmetric import padding
 
-ROOT = Path('/opt/workspaces/other-project')
+ROOT = Path(__file__).resolve().parents[1]
 PORT = daxin_test_isolation.free_port()
 BASE = 'http://127.0.0.1:%d' % PORT
 MEMBER_ID = 4327489
@@ -28,7 +28,7 @@ MEMBER_ID = 4327489
 
 def rsa_info(account, password):
     key = serialization.load_pem_private_key(
-        open('/opt/workspaces/other-project/shared/local_rsa_private.pem', 'rb').read(), password=None)
+        open(os.path.join(ROOT, 'shared', 'local_rsa_private.pem'), 'rb').read(), password=None)
     plain = ('%s,%s' % (urllib.parse.quote(account), urllib.parse.quote(password))).encode('utf-8')
     return key.public_key().encrypt(plain, padding.PKCS1v15()).hex()
 

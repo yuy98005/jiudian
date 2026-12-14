@@ -8,7 +8,7 @@ import sys
 import unittest
 from pathlib import Path
 
-ROOT = Path('/opt/workspaces/other-project')
+ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'shared'))
 import daxin_test_isolation  # noqa: F401
 import sim  # noqa: E402
