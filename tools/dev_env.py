@@ -97,17 +97,7 @@ def cmd_status():
         print('库 %s：未初始化（先跑 reset）' % DB)
 
 
-def cmd_use(path):
-    tree = Path(path).resolve()
-    if not (tree / 'daxin-member/server.py').exists():
-        raise SystemExit('%s 不像代码树（缺 daxin-member/server.py）' % tree)
-    CODE_ENV.write_text('# 常驻 dev 环境代码树。dev_env.py use <path> 原子替换本文件。\nDAXIN_DEV_CODE=%s\n' % tree)
-    systemctl('restart', *UNITS[1:])
-    print('dev sim 已切到 %s' % tree)
-
-
-def cmd_redeploy(path=None):
-    tree = Path(path).resolve() if path else code_tree()
+def build_and_restart(tree):
     build = tree / 'daxin-server'
     if not build.exists():
         raise SystemExit('%s 缺 daxin-server' % tree)
@@ -116,11 +106,20 @@ def cmd_redeploy(path=None):
         print(out.strip())
     rev = [l.strip() for l in run(['/usr/local/go/bin/go', 'version', '-m', str(DEV_ROOT / 'bin/daxin-srv')]).splitlines() if 'vcs.revision' in l]
     print('dev Go 构建完成 %s' % (rev[0] if rev else ''))
-    if tree != code_tree():
-        cmd_use(tree)
-    else:
-        systemctl('restart', *UNITS)
-    print('dev 栈已重启')
+    systemctl('restart', *UNITS)
+    print('dev 栈已重启（Go+三端 sim 同代码树 %s）' % tree)
+
+
+def cmd_use(path):
+    tree = Path(path).resolve()
+    if not (tree / 'daxin-member/server.py').exists():
+        raise SystemExit('%s 不像代码树（缺 daxin-member/server.py）' % tree)
+    CODE_ENV.write_text('# 常驻 dev 环境代码树。dev_env.py use <path> 原子替换本文件。\nDAXIN_DEV_CODE=%s\n' % tree)
+    build_and_restart(tree)
+
+
+def cmd_redeploy(path=None):
+    build_and_restart(Path(path).resolve() if path else code_tree())
 
 
 def seed_accounts():
@@ -130,7 +129,8 @@ def seed_accounts():
           (10001, 'devagent', 'devagent', 1, 0, 0, 0, 0, 1, 100, 1, true, 'devagent'),
           (10002, 'devsub',   'devsub',   2, 10001, 1, 0, 0, 1, 90, 1, true, 'devsub'),
           (20001, 'devuser01','devuser01',11, 10002, 2, 1000, 1000, 1, 0, 1, true, 'devuser01'),
-          (20002, 'devuser02','devuser02',11, 10002, 2, 1000, 1000, 1, 0, 1, true, 'devuser02')
+          (20002, 'devuser02','devuser02',11, 10002, 2, 1000, 1000, 1, 0, 1, true, 'devuser02'),
+          (4327489, 'huiyuan111','本地演示会员',11, 10002, 2, 98500, 100000, 1, 0, 1, true, 'huiyuan1111')
         ON CONFLICT (member_id) DO NOTHING;
         INSERT INTO read_source_policies (name, source, enabled, priority, reason, updated_by)
         VALUES ('dev-all-go', 'go', true, 300, 'dev environment default', 'dev-env');
@@ -161,9 +161,15 @@ def seed_state():
          'IsCustomAccount': True, 'Balance': 1000, 'Credit': 1000, 'Amount': 1000, 'ParentId': 10002,
          'ParentLevel': 2, 'TotalHoldRate': 0,
          'ReturnWaterDone': True, 'OtpDone': True, 'CustomDone': True, 'AgreementDone': True},
+        # sim 内置演示会员（_agent_account_rows 缺 4327489 会自动补），dev 必须与库同步存在
+        {'MemberId': 4327489, 'MemberLevel': 11, 'Account': 'huiyuan111', 'CustomAccount': 'huiyuan1111',
+         'IsCustomAccount': True, 'Balance': 98500, 'Credit': 100000, 'Amount': 100000, 'ParentId': 10002,
+         'ParentLevel': 2, 'TotalHoldRate': 0,
+         'ReturnWaterDone': True, 'OtpDone': True, 'CustomDone': True, 'AgreementDone': True},
     ]
-    existing = {a.get('MemberId') for a in state.get('agent_accounts', [])}
-    state['agent_accounts'] = state.get('agent_accounts', []) + [a for a in dev_accounts if a['MemberId'] not in existing]
+    # 只保留 dev 账户：sim 账户表与 daxin_dev 库必须一一对应，混入共享账户会造成
+    # “sim 能登录、Go 查无此人”的分裂状态
+    state['agent_accounts'] = dev_accounts
     (DEV_ROOT / 'state.json').write_text(json.dumps(state, ensure_ascii=False, indent=1))
     (DEV_ROOT / 'bets.json').write_text('[]')
 
@@ -201,34 +207,59 @@ def cmd_reset():
 
 
 def cmd_smoke():
+    """真实登录冒烟：走会员端 DoLogin（与浏览器同链路），不是内部造会话。"""
     guard()
+    from cryptography.hazmat.primitives import serialization
+    from cryptography.hazmat.primitives.asymmetric import padding
     token = admin_token()
     headers = {'X-Admin-Token': token}
     tree = code_tree()
-    import os
-    os.environ.update(DAXIN_STATE_FILE=str(DEV_ROOT / 'state.json'),
-                      DAXIN_BETS_FILE=str(DEV_ROOT / 'bets.json'),
-                      DAXIN_SESSION_BRIDGE_SECRET=run(['sudo', '-n', 'grep', '^DAXIN_SESSION_BRIDGE_SECRET=', '/opt/ops/secrets/daxin-dev.env']).split('=', 1)[1].strip())
-    sys.path.insert(0, str(tree / 'shared'))
-    import sim  # noqa: E402
-    import entry_security  # noqa: E402
-    sid = sim.session_create(MEMBER_ID, 'member')
-    bridge = entry_security.issue_bridge_session(MEMBER_ID, sid, 'member', MEMBER_ACCOUNT)
-    cookie = 'daxin_agent_memberid=%s' % entry_security.issue_member_session(MEMBER_ID, sid)
+    member_port = SIM_PORTS['member']
+    UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/150.0 Safari/537.36'
+
+    def enc(text):
+        pem = open(tree / 'shared/local_rsa_private.pem', 'rb').read()
+        key = serialization.load_pem_private_key(pem, password=None).public_key()
+        return key.encrypt(text.encode(), padding.PKCS1v15()).hex().upper()
+
+    # ---- 1. 真实登录：POST /Member/DoLogin（演示密码 x 仅本机直连有效）----
+    body = urllib.parse.urlencode({'Info': enc(MEMBER_ACCOUNT + ',x')}).encode()
+    req = urllib.request.Request('http://127.0.0.1:%d/Member/DoLogin' % member_port, data=body,
+                                 headers={'Content-Type': 'application/x-www-form-urlencoded', 'User-Agent': UA})
+    with urllib.request.urlopen(req, timeout=10) as resp:
+        login = json.loads(resp.read() or b'{}')
+        set_cookies = resp.headers.get_all('Set-Cookie') or []
+    if login.get('Status') != 1:
+        raise SystemExit('smoke: 登录失败 %r' % login)
+    jar = {}
+    for item in set_cookies:
+        name, _, rest = item.partition('=')
+        jar[name.strip()] = rest.split(';')[0].strip()
+    member_cookie = jar.get('daxin_agent_memberid', '')
+    bridge = jar.get('daxin_go_session', '')
+    if not member_cookie or not bridge:
+        raise SystemExit('smoke: 登录未签发会员/桥接 cookie（%s）' % sorted(jar))
+    print('登录成功：会员 cookie 与 Go 桥接 cookie 均已签发')
 
     def sim_get(path):
-        req = urllib.request.Request('http://127.0.0.1:%d%s' % (SIM_PORTS['member'], path), headers={'Cookie': cookie})
+        req = urllib.request.Request('http://127.0.0.1:%d%s' % (member_port, path),
+                                     headers={'Cookie': 'daxin_agent_memberid=' + member_cookie, 'User-Agent': UA})
         with urllib.request.urlopen(req, timeout=8) as resp:
             return json.loads(resp.read() or b'{}')
 
-    # 选一个快盘（75 秒期）下注。dev 库可能有其他未结注单，用增量口径核对。
+    # 登录后会员心跳应可用（证明会话被 sim 认可）
+    info0 = sim_get('/Member/MemberInfo?gameid=2103').get('Data') or {}
+    if not info0:
+        raise SystemExit('smoke: 登录后 MemberInfo 为空')
+    print('登录后会员心跳：余额 %s' % info0.get('Balance'))
+
+    # ---- 2. 下注（快盘 2103，75 秒期）----
     game = 2103
 
     def heartbeat():
         return http_json(GO_BASE + '/api/internal/member/ledger/heartbeat?' + urllib.parse.urlencode(
             {'account': MEMBER_ACCOUNT, 'game_id': game}), headers).get('Data') or {}
 
-    unsettled_before = float(heartbeat().get('BetMoney') or 0)
     deadline = time.time() + 120
     placed = None
     while time.time() < deadline and not placed:
@@ -237,7 +268,8 @@ def cmd_smoke():
             quotes = http_json(GO_BASE + '/api/bet/quotes?game_id=%d&handicap_id=1' % game).get('Data') or {}
             row = next((r for r in quotes.get('Rows') or [] if int(r.get('BetNo') or 0) == 100201), None)
             if row and not int(row.get('IsPaused') or 0):
-                payload = json.dumps({'BetItems': [{'BetNo': int(row.get('BetNo')), 'Odds': str(row.get('Odds')), 'BetMoney': STAKE}],
+                payload = json.dumps({'BetItems': [{'BetNo': int(row.get('BetNo')), 'Odds': str(row.get('Odds')),
+                                                    'BetMoney': STAKE}],
                                       'PeriodNo': str(quotes.get('PeriodNo'))}, separators=(',', ':'))
                 body = urllib.parse.urlencode({'betParams': payload}).encode()
                 req = urllib.request.Request(GO_BASE + '/Bet/DoBet', data=body, headers={
@@ -249,15 +281,14 @@ def cmd_smoke():
                     resp_json = json.loads(resp.read() or b'{}')
                 items = ((resp_json.get('Data') or {}) if isinstance(resp_json.get('Data'), dict) else {}).get('BetItems') or []
                 if resp_json.get('Status') == 1 and items and int(items[0].get('Status') or 0) == 1:
-                    placed = {'bet_id': items[0].get('BetId'), 'period': str(quotes.get('PeriodNo')),
-                              'odds': row.get('Odds')}
+                    placed = {'bet_id': items[0].get('BetId'), 'period': str(quotes.get('PeriodNo'))}
         if not placed:
             time.sleep(2)
     if not placed:
         raise SystemExit('smoke: 下注窗口内未成交')
     print('下注成交：bet_id=%s period=%s' % (placed['bet_id'], placed['period']))
 
-    # dev 库可能有其他未结注单在核对期间结算，直接比 DB 真值而不是增量
+    # ---- 3. 扣款核对：Go 心跳 == 库内未结真值，且 sim 页面同源 ----
     ok = False
     for _ in range(5):
         hb = heartbeat()
@@ -271,6 +302,7 @@ def cmd_smoke():
     assert abs(float(info.get('BetMoney') or 0) - float(hb.get('BetMoney') or 0)) < 0.0001, 'sim 与 Go 未结不一致'
     print('扣款核对：未结=库内真值 %s，余额 %s，sim 一致' % (hb.get('BetMoney'), hb.get('Balance')))
 
+    # ---- 4. 等开奖结算，核对流水 ----
     settle_deadline = time.time() + 240
     settled = None
     while time.time() < settle_deadline:
@@ -286,6 +318,13 @@ def cmd_smoke():
     if settled in ('赢', '和'):
         assert any(x.startswith('payout|') for x in logs), '派彩流水缺失'
     assert sum(1 for x in logs if x.startswith('bet|')) == 1, '扣款流水应恰好一条'
+    # 结算后 sim 历史应能看到该注单（会员读源走 Go）
+    biz = time.strftime('%Y-%m-%d', time.localtime(time.time() - 4 * 3600))
+    hist = sim_get('/Member/GetBetDateSummary?' + urllib.parse.urlencode(
+        {'date': biz, 'gameid': game, 'SettleStatus': 1})).get('Data') or {}
+    rows = hist.get('Data') or []
+    assert rows, '结算后会员日汇总为空'
+    print('会员历史：业务日 %s 日汇总 %d 行' % (biz, len(rows)))
     print('smoke PASS')
 
 

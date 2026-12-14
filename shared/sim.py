@@ -361,7 +361,7 @@ def _go_official_draw(game_id, period_no):
         return hit[1]
     try:
         import urllib.request
-        url = 'http://127.0.0.1:19000/api/draw/result?game_id=%d&period_no=%s' % (int(game_id), period_no)
+        url = (_go_config_base_url() or 'http://127.0.0.1:19000') + '/api/draw/result?game_id=%d&period_no=%s' % (int(game_id), period_no)
         with urllib.request.urlopen(url, timeout=2) as r:
             obj = json.loads(r.read().decode('utf-8'))
         if obj.get('Status') == 1:
@@ -3487,7 +3487,7 @@ def _go_market_status_sync(game_id, market_ids, paused):
     try:
         import urllib.request
         body = json.dumps({'gameId': game_id, 'marketTypeIds': market_ids, 'isPaused': paused}).encode('utf-8')
-        req = urllib.request.Request('http://127.0.0.1:19000/api/admin/odds/market-status', data=body, method='POST',
+        req = urllib.request.Request((_go_config_base_url() or 'http://127.0.0.1:19000') + '/api/admin/odds/market-status', data=body, method='POST',
                                      headers={'Content-Type': 'application/json', 'X-Admin-Token': tok})
         with urllib.request.urlopen(req, timeout=2) as response:
             return response.status == 200 and json.load(response).get('Status') == 1
@@ -3511,7 +3511,7 @@ def _go_control_sync(game_id, is_open):
         return False
     try:
         import urllib.request
-        url = 'http://127.0.0.1:19000/api/draw/control/' + ('open' if is_open else 'close')
+        url = (_go_config_base_url() or 'http://127.0.0.1:19000') + '/api/draw/control/' + ('open' if is_open else 'close')
         body = json.dumps({'gameId': int(game_id), 'actor': 'agent-sim',
                            'reason': 'FastOpen/FastClose from agent UI'}).encode('utf-8')
         req = urllib.request.Request(url, data=body, method='POST', headers={
@@ -3545,7 +3545,7 @@ def _go_odds_sync(game_id, rows):
             'isPaused': int(row.get('IsPaused') or 0),
         } for row in rows]
         body = json.dumps({'actor': 'agent-sim', 'items': items}).encode('utf-8')
-        req = urllib.request.Request('http://127.0.0.1:19000/api/admin/odds', data=body, method='POST', headers={
+        req = urllib.request.Request((_go_config_base_url() or 'http://127.0.0.1:19000') + '/api/admin/odds', data=body, method='POST', headers={
             'Content-Type': 'application/json', 'X-Admin-Token': tok})
         with urllib.request.urlopen(req, timeout=2) as r:
             return r.status == 200
