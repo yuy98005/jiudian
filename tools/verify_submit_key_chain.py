@@ -54,7 +54,7 @@ def wait_open_game(base, gid, minimum=95):
 
 
 def psql_scalar(sql):
-    host = os.environ.pop('DAXIN_E2E_PGHOST')
+    host = os.environ['DAXIN_E2E_PGHOST']
     command = [
         'runuser', '-u', 'postgres', '--', 'psql', '-X', '-q', '-t', '-A',
         '-v', 'ON_ERROR_STOP=1', '-h', host, '-p', '55432', '-d', 'riz1312', '-c', sql,
