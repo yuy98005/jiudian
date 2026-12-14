@@ -102,6 +102,7 @@ func main() {
 	bet.NewAdminOddsHandler(st.DB, oddsCatalog, cfg.AdminToken).RegisterRoutes(r)
 	bet.NewConfigWriteHandler(st.DB, cfg.AdminToken, authHandler).RegisterRoutes(r)
 	bet.NewMemberLedgerHandler(st.DB, cfg.AdminToken).RegisterRoutes(r)
+	bet.NewMigrationHandler(st.DB, cfg.AdminToken, oddsCatalog).RegisterRoutes(r)
 	bet.NewReadSourceHandler(st.DB, cfg.AdminToken).RegisterRoutes(r)
 	admin.NewAccountHandler(st, cfg.AdminToken, authHandler).RegisterRoutes(r)
 	admin.NewAccountWriteHandler(st.DB, cfg.AdminToken, authHandler).RegisterRoutes(r)

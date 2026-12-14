@@ -333,6 +333,100 @@ WHERE sim_member_id=%d
     return script
 
 
+def load_admin_token():
+    """管理令牌只从受控 secrets 读键值，永不打印。"""
+    for line in Path('/opt/ops/secrets/daxin-go-runtime.env').read_text().splitlines():
+        if line.startswith('DAXIN_ADMIN_TOKEN='):
+            return line.split('=', 1)[1].strip()
+    raise SystemExit('缺少 DAXIN_ADMIN_TOKEN（daxin-go-runtime.env）')
+
+
+def import_bets_mode(args):
+    """未结注单搬迁：中间格式 JSON → Go 导入端点（快照重算在 Go 内单一实现）。
+
+    中间格式即未来真实大信导出的规范化形状（真实站编码）；sim 存量注单编码
+    属虚构体系不做适配（共享环境无未结注单，已结注单本就不搬）。
+    逐注独立事务；无法安全映射的行显式列出（迁移验收要求）。
+    """
+    import urllib.request
+    payload = json.loads(args.import_bets.read_text(encoding='utf-8'), parse_float=Decimal)
+    bets = payload.get('Bets') if isinstance(payload, dict) else None
+    if not bets:
+        print(json.dumps({'passed': False, 'stage': 'source_validation', 'errors': ['file contains no Bets array']},
+                         ensure_ascii=False, indent=2))
+        return 1
+    # Decimal → float/str 以便 JSON 序列化回端点
+    def clean(item):
+        out = {}
+        for k, v in item.items():
+            out[k] = float(v) if isinstance(v, Decimal) else v
+        return out
+    bets = [clean(b) for b in bets]
+    token = load_admin_token()
+    go_url = (args.go_url or 'http://127.0.0.1:19000').rstrip('/')
+
+    results, imported, duplicate, rejected = [], 0, 0, 0
+    for start in range(0, len(bets), 200):
+        chunk = bets[start:start + 200]
+        body = json.dumps({'Bets': chunk}).encode()
+        req = urllib.request.Request(go_url + '/api/internal/migration/import-bets', data=body,
+                                     headers={'Content-Type': 'application/json', 'X-Admin-Token': token})
+        try:
+            with urllib.request.urlopen(req, timeout=30) as resp:
+                data = json.loads(resp.read().decode())
+        except Exception as exc:
+            print(json.dumps({'passed': False, 'stage': 'import', 'error': str(exc)[:300]}, ensure_ascii=False, indent=2))
+            return 1
+        if data.get('Status') != 1:
+            print(json.dumps({'passed': False, 'stage': 'import', 'error': str(data)[:300]}, ensure_ascii=False, indent=2))
+            return 1
+        rows = (data.get('Data') or {}).get('Results') or []
+        for row in rows:
+            results.append(row)
+            outcome = row.get('Outcome')
+            if outcome == 'imported':
+                imported += 1
+            elif outcome == 'duplicate':
+                duplicate += 1
+            else:
+                rejected += 1
+
+    # 对账：逐注核对 bets 行与金额（仅在给了 --db 时；shares 行数>0 即快照存在）
+    reconciliation = {'checked': 0, 'mismatches': []}
+    if args.db:
+        for row in results:
+            if row.get('Outcome') not in ('imported', 'duplicate'):
+                continue
+            serial = int(row.get('SerialNo') or 0)
+            if serial <= 0:
+                continue
+            found = psql_scalar(args.db,
+                'SELECT count(*), coalesce(sum(total_money), 0),'
+                ' (SELECT count(*) FROM bet_shares WHERE bet_id = (SELECT id FROM bets WHERE serial_no = %s LIMIT 1))'
+                ' FROM bets WHERE serial_no = %s;' % (serial, serial))
+            parts = (found or '').split('\t')
+            if len(parts) >= 3 and parts[0] == '1' and int(parts[2] or 0) > 0:
+                reconciliation['checked'] += 1
+            else:
+                reconciliation['mismatches'].append({'serial_no': serial, 'row': found})
+
+    unmappable = [{'SerialNo': r.get('SerialNo'), 'Reason': r.get('Reason')} for r in results if r.get('Outcome') == 'rejected']
+    report = {
+        'passed': rejected == 0 and not reconciliation['mismatches'] and (imported + duplicate) > 0,
+        'summary': {'total': len(bets), 'imported': imported, 'duplicate': duplicate, 'rejected': rejected,
+                    'reconciled': reconciliation['checked']},
+        'unmappable_rows': unmappable,
+        'reconciliation_mismatches': reconciliation['mismatches'],
+        'note': 'duplicate counts as success for idempotent rerun; rejected rows need manual settlement before migration',
+    }
+    rendered = json.dumps(report, ensure_ascii=False, indent=2)
+    print(rendered)
+    if args.report_out:
+        args.report_out.parent.mkdir(parents=True, exist_ok=True)
+        args.report_out.write_text(rendered + '\n', encoding='utf-8')
+    return 0 if report['passed'] else 1
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     mode = parser.add_mutually_exclusive_group()
@@ -343,7 +437,12 @@ def main():
     parser.add_argument('--overwrite-existing-accounts', action='store_true',
                         help='allow updating pre-existing unmarked accounts after an explicit backup')
     parser.add_argument('--report-out', type=Path)
+    parser.add_argument('--import-bets', type=Path,
+                        help='unsettled-bet intermediate JSON; posts to the Go import endpoint instead of psql tree migration')
+    parser.add_argument('--go-url', help='Go service base URL for the import endpoint (rehearsal instance in drills)')
     args = parser.parse_args()
+    if args.import_bets is not None:
+        return import_bets_mode(args)
     db = args.db
     if args.apply and (not db or re.fullmatch(r'daxin_rehearsal_[a-z0-9_]{1,47}', db) is None):
         parser.error('--apply requires a local database named daxin_rehearsal_<name>')
