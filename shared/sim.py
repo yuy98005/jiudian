@@ -3451,7 +3451,8 @@ def _go_limit_water_sync(member_id, game_id, payload):
             'oneItemMax': limits['OneItemMax'],
             'water': cells,
         })
-    body = {'memberId': int(member_id), 'gameId': int(game_id), 'actor': 'agent-sim', 'items': items}
+    account_row = _agent_account_find(member_id) or {}
+    body = {'memberId': int(member_id), 'account': str(account_row.get('Account') or ''), 'gameId': int(game_id), 'actor': 'agent-sim', 'items': items}
     ok, err = _go_config_post('/api/manage/member/limit-water', body)
     return True, ok, err
 
@@ -3483,7 +3484,8 @@ def _go_hold_sync(member_id, hold_rows):
             'interceptHoldRate': intercept,
             'isInterceptHold': bool(x.get('IsInterceptHold')),
         })
-    body = {'memberId': int(member_id), 'actor': 'agent-sim', 'items': items}
+    account_row = _agent_account_find(member_id) or {}
+    body = {'memberId': int(member_id), 'account': str(account_row.get('Account') or ''), 'actor': 'agent-sim', 'items': items}
     ok, err = _go_config_post('/api/manage/member/hold', body)
     return True, ok, err
 

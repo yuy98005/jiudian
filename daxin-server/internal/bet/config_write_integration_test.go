@@ -395,6 +395,74 @@ func TestConfigWriteAuthorization(t *testing.T) {
 	t.Logf("authorization: no-cred/wrong-token 401, self/offline-agent 403, parent+grandparent accepted")
 }
 
+// 过渡期 sim/Go member_id 可能不同：写穿必须按账号名解析到同一 Go 账户，
+// 不能以 sim 数字 ID 直接定位；两边同时给出且冲突时必须拒绝。
+func TestConfigWriteResolvesMismatchedMemberIDByAccount(t *testing.T) {
+	db := betIntegrationDB(t)
+	tx := db.Begin()
+	defer tx.Rollback()
+	fx := seedConfigWriteFixture(t, tx)
+	router, _ := newConfigWriteRouter(t, tx)
+
+	var target struct {
+		Account string
+	}
+	if err := tx.Raw(`SELECT account FROM accounts WHERE member_id = ?`, fx.memberID).Scan(&target).Error; err != nil {
+		t.Fatal(err)
+	}
+	staleID := fx.memberID + 1000000
+
+	payload := cwLimitWaterPayload(staleID, "2", "100", "150", "1.5")
+	payload["account"] = target.Account
+	code, resp := cwPost(t, router, "/api/manage/member/limit-water", payload, cwAdminHeaders())
+	if code != http.StatusOK {
+		t.Fatalf("账号名兜底写入退水限额失败 code=%d resp=%v", code, resp)
+	}
+	var limitCount int64
+	tx.Model(&AccountBetLimit{}).Where("member_id = ?", fx.memberID).Count(&limitCount)
+	if limitCount != 1 {
+		t.Fatalf("退水限额应落到 Go member_id=%d，行数=%d", fx.memberID, limitCount)
+	}
+
+	hold := map[string]any{
+		"memberId": staleID, "account": target.Account, "actor": "cw-test",
+		"items": []map[string]any{{
+			"gameId": 2001, "parentHoldRate": decimal.RequireFromString("30"),
+			"interceptHoldRate": decimal.Zero, "isInterceptHold": false,
+		}},
+	}
+	code, resp = cwPost(t, router, "/api/manage/member/hold", hold, cwAdminHeaders())
+	if code != http.StatusOK {
+		t.Fatalf("账号名兜底写入占成失败 code=%d resp=%v", code, resp)
+	}
+
+	// 代理 JWT 鉴权也必须按解析后的 Go member_id 判断祖先，而不是按 sim 旧数字 ID。
+	agentPayload := cwLimitWaterPayload(staleID, "2", "100", "150", "1.5")
+	agentPayload["account"] = target.Account
+	bearer := map[string]string{"Authorization": "Bearer " + cwMintToken(t, fx.agent2ID)}
+	code, resp = cwPost(t, router, "/api/manage/member/limit-water", agentPayload, bearer)
+	if code != http.StatusOK {
+		t.Fatalf("代理 JWT 账号名兜底写入失败 code=%d resp=%v", code, resp)
+	}
+	var holdCount int64
+	tx.Model(&AccountParentHold{}).Where("child_member_id = ?", fx.memberID).Count(&holdCount)
+	if holdCount != 1 {
+		t.Fatalf("占成应落到 Go member_id=%d，行数=%d", fx.memberID, holdCount)
+	}
+
+	var otherAccount string
+	if err := tx.Raw(`SELECT account FROM accounts WHERE member_id = ?`, fx.otherID).Scan(&otherAccount).Error; err != nil {
+		t.Fatal(err)
+	}
+	conflict := cwLimitWaterPayload(fx.memberID, "2", "100", "150", "1.5")
+	conflict["account"] = otherAccount
+	code, resp = cwPost(t, router, "/api/manage/member/limit-water", conflict, cwAdminHeaders())
+	if code == http.StatusOK {
+		t.Fatalf("member_id 与账号指向不同账户必须拒绝: %v", resp)
+	}
+	t.Logf("stale sim member id resolved by account for limit-water and hold; conflicting refs rejected")
+}
+
 // 占成按游戏单独设 + 生效时间制：两次写入各留版本，新注吃最新生效行。
 func TestConfigWriteParentHoldVersioning(t *testing.T) {
 	db := betIntegrationDB(t)

@@ -91,6 +91,7 @@ class ConfigWriteThroughTest(unittest.TestCase):
         self.assertEqual(req['path'], '/api/manage/member/limit-water')
         self.assertEqual(req['token'], 'stub-token')
         self.assertEqual(req['body']['memberId'], self.member['MemberId'])
+        self.assertEqual(req['body']['account'], self.member['Account'])
         self.assertEqual(req['body']['gameId'], 2001)
         item = req['body']['items'][0]
         self.assertEqual(item['settingMarketId'], 21002)
@@ -115,6 +116,7 @@ class ConfigWriteThroughTest(unittest.TestCase):
         self.assertEqual(result, {'Status': 1, 'Data': None})
         hold_reqs = [r for r in _StubGoHandler.requests if r['path'] == '/api/manage/member/hold']
         self.assertEqual(len(hold_reqs), 1)
+        self.assertEqual(hold_reqs[0]['body']['account'], self.member['Account'])
         item = hold_reqs[0]['body']['items'][0]
         self.assertEqual((item['gameId'], item['parentHoldRate']), (2001, 25.0))
 
