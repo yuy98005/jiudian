@@ -1,5 +1,7 @@
 # 账户资金读取路径盘点（2026-12-14 实测）
 
+> **2026-12-15 01:09 全量扩量（以此为准）**：`read_source_policies` 新增启用策略 `all-accounts-all-games-20261215`（priority 300，无 account/game scope，所有账号 × 九款游戏读 Go）；旧 `canary-nine-games` 已停用。会员读源不再限 3/6 个 QA 账号、不再限 5 款游戏。以下“金丝雀/3 账号/5 游戏”段落是 2026-12-14 历史盘点。
+
 > 范围：账户/信用/现金/账本/报表在 Go PostgreSQL 与 sim state.json 之间的读取口径。
 > 方法：直接读取运行中进程环境变量、systemd 配置、共享库实际策略、sim/Go 源码调用链。
 > 结论先行：**写入已大部分 Go-first，读取仅在会员端金丝雀阶段；代理/管理端读取完全没有接 Go。**
@@ -8,26 +10,27 @@
 
 | 端 | 进程 | Go 读取桥接环境变量 | 实际读取来源 |
 |---|---|---|---|
-| 会员 sim 18084 | pid 1082076 | LEDGER_BASE/QUOTE_BASE/READ_SOURCE/STRICT 全部已配置 | 按库内策略逐账户裁决 |
-| 代理 sim 18083 | pid 1082075 | **无任何 GO 读取变量**（agent.env 不存在） | 全部 sim state.json |
-| 管理 sim 18082 | pid 1082073 | **无任何 GO 读取变量**（admin.env 不存在） | 全部 sim state.json |
+| 会员 sim 18084 | `daxin-sim@member` | LEDGER_BASE/QUOTE_BASE/READ_SOURCE/STRICT 全部已配置 | 按库内策略；2026-12-15 起所有账号 × 九款游戏 go |
+| 代理 sim 18083 | `daxin-sim@agent` | READ_SOURCE=1、LEDGER_BASE 已配置（不配 STRICT） | 账户树金额读桥 Go；其余 sim |
+| 管理 sim 18082 | `daxin-sim@admin` | READ_SOURCE=1、LEDGER_BASE 已配置（不配 STRICT） | 账户树金额读桥 Go；其余 sim |
 
-per-end 环境文件机制：`/opt/ops/daxin-release/<end>.env`，当前只有 member.env 存在。
+per-end 环境文件机制：`/opt/ops/daxin-release/<end>.env`，三端文件均存在。
 
 ## 二、数据库读源策略实测
 
-`read_source_policies` 当前仅一条启用策略：
+`read_source_policies` 当前启用策略：
 
 ```
-canary-nine-games → source=go
-范围：账户 hyqa01/hyqa02/hyqa03 × 游戏 2001/2003/2102/2202/2203
+all-accounts-all-games-20261215 → source=go, priority=300
+范围：无 account/game scope，即所有账号 × 九款游戏
 ```
 
-- 覆盖账户：3 / 12（全部 QA 会员；代理账户 0 个）
-- 覆盖游戏：5 / 9（缺 2002、2103、2300、2301）
-- 审计表 read_source_changes 仅 1 行（策略创建时）
+- 旧 `canary-nine-games` 已停用（`enabled=false`，`effective_to=2026-12-15 01:09`），历史 scopes 保留作审计。
+- 覆盖账户：全部共享会员（9 个 sim 账号均已在 Go accounts 表）。
+- 覆盖游戏：9 / 9。
+- 审计表 `read_source_changes` 新增“创建全量策略”“停用旧策略”两条。
 
-含义：**除 3 个 QA 会员在 5 个游戏外，共享环境所有账户所有游戏的资金读取仍来自 sim JSON。**
+含义：**会员资金读取已全量走 Go；sim 仅在 Go 失败/非 go 裁决时按 strict 语义回退或报错。**
 
 ## 三、sim 内部仍在独立 mutate 资金的引擎
 
@@ -46,10 +49,10 @@ canary-nine-games → source=go
 
 | 接口/功能 | 读取源 | 状态 |
 |---|---|---|
-| Bet/GetBetData 余额字段 | canary 账户走 Go ledger，其余 sim | 🟡 金丝雀 |
-| Member/GetInfo Credit/Balance | `_member_wallet_values`：Go ledger 优先，失败回退 sim（STRICT=1 时抛错） | 🟡 金丝雀 |
-| 赔率 Quote | QUOTE_BASE 已配置，按 read-source 裁决 | 🟡 金丝雀 |
-| 注单历史周汇总 | Go ledger（canary 账户） | 🟡 金丝雀 |
+| Bet/GetBetData 余额字段 | 全量账户走 Go ledger | 🟢 Go |
+| Member/GetInfo Credit/Balance | `_member_wallet_values`：Go ledger 优先，失败回退 sim（STRICT=1 时抛错） | 🟢 Go 全量 |
+| 赔率 Quote | QUOTE_BASE 已配置，按 read-source 裁决 | 🟢 Go 全量 |
+| 注单历史周汇总 | Go ledger（全量账户） | 🟢 Go 全量 |
 | 注单明细 drill-down | sim bets.json，无 Go 桥 | 🔴 已确认缺陷 |
 | 未结注单 BetMoney 汇总 | sim bets.json | 🔴 未统一 |
 | 方式投注/跟注产生的效果 | 纯 sim | 🔴 结构性发散 |
@@ -100,11 +103,11 @@ canary-nine-games → source=go
 | 5 | sim 信用重置对 Go 管辖账户短路 + 时区统一 | 边界日双引擎结果一致或单引擎 |
 | 6 | 代理端读桥：账户树/即时注单/会员余额接 Go | agent.env 落地 + 回归 |
 | 7 | 管理端读桥 + 报表桥接会话收口 | 混合冒烟 17/17 |
-| 8 | 读源策略推广：游戏 9/9、账户分批扩量——**第一批 QA 链已完成（2026-12-14）**：zzk688/dxqa01/dxqa02 进 scopes，端到端铁证 hyqa03 ParentBalance=100000(Go) vs sim 死值 500，证据 `capture-evidence/local-verification/policy-expansion-qa-chain/`；非 QA 行（huiyuan111 等）留全量迁移 | 每批扩量前后对账证据 |
+| 8 | 读源策略推广：**2026-12-15 已全量（所有账号 × 九款游戏）**，旧 canary 停用；此前第一批 QA 链（2026-12-14）：zzk688/dxqa01/dxqa02 进 scopes，端到端铁证 hyqa03 ParentBalance=100000(Go) vs sim 死值 500，证据 `capture-evidence/local-verification/policy-expansion-qa-chain/`；非 QA 行（huiyuan111 等）留全量迁移 | 每批扩量前后对账证据 |
 | 9 | QA 隔离环境 STRICT 行为与生产对齐 | QA/生产同一失败语义 |
 
 ## 七、边界声明
 
-- 本盘点针对本地共享环境（release c899eaf），未访问真实站。
+- 本盘点针对本地共享环境（2026-12-15 运行版 5cc6b21），未访问真实站。
 - sim 侧 QA 隔离环境（181xx/182xx/183xx）有意不接 Go，用于对照测试，不属于缺陷。
 - `account_credit` 仍为历史快照，不在读取链路中。
