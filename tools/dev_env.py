@@ -128,8 +128,10 @@ def seed_accounts():
         VALUES
           (10001, 'devagent', 'devagent', 1, 0, 0, 0, 0, 1, 100, 1, true, 'devagent'),
           (10002, 'devsub',   'devsub',   2, 10001, 1, 0, 0, 1, 90, 1, true, 'devsub'),
+          (10003, 'devsub2',  'devsub2',  2, 10001, 1, 0, 0, 1, 80, 1, true, 'devsub2'),
           (20001, 'devuser01','devuser01',11, 10002, 2, 1000, 1000, 1, 0, 1, true, 'devuser01'),
           (20002, 'devuser02','devuser02',11, 10002, 2, 1000, 1000, 1, 0, 1, true, 'devuser02'),
+          (20003, 'devuser03','devuser03',11, 10003, 2, 1000, 1000, 1, 0, 1, true, 'devuser03'),
           (4327489, 'huiyuan111','本地演示会员',11, 10002, 2, 98500, 100000, 1, 0, 1, true, 'huiyuan1111')
         ON CONFLICT (member_id) DO NOTHING;
         INSERT INTO read_source_policies (name, source, enabled, priority, reason, updated_by)
@@ -159,6 +161,14 @@ def seed_state():
          'ReturnWaterDone': True, 'OtpDone': True, 'CustomDone': True, 'AgreementDone': True},
         {'MemberId': 20002, 'MemberLevel': 11, 'Account': 'devuser02', 'CustomAccount': 'devuser02',
          'IsCustomAccount': True, 'Balance': 1000, 'Credit': 1000, 'Amount': 1000, 'ParentId': 10002,
+         'ParentLevel': 2, 'TotalHoldRate': 0,
+         'ReturnWaterDone': True, 'OtpDone': True, 'CustomDone': True, 'AgreementDone': True},
+        {'MemberId': 10003, 'MemberLevel': 2, 'Account': 'devsub2', 'CustomAccount': 'devsub2',
+         'IsCustomAccount': True, 'Balance': 0, 'Credit': 0, 'Amount': 0, 'TotalHoldRate': 80,
+         'ParentId': 10001, 'ParentLevel': 1,
+         'ReturnWaterDone': True, 'OtpDone': True, 'CustomDone': True, 'AgreementDone': True},
+        {'MemberId': 20003, 'MemberLevel': 11, 'Account': 'devuser03', 'CustomAccount': 'devuser03',
+         'IsCustomAccount': True, 'Balance': 1000, 'Credit': 1000, 'Amount': 1000, 'ParentId': 10003,
          'ParentLevel': 2, 'TotalHoldRate': 0,
          'ReturnWaterDone': True, 'OtpDone': True, 'CustomDone': True, 'AgreementDone': True},
         # sim 内置演示会员（_agent_account_rows 缺 4327489 会自动补），dev 必须与库同步存在

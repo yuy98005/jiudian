@@ -17,6 +17,8 @@ export DAXIN_GO_BASE_URL=http://127.0.0.1:19100
 export DAXIN_GO_QUOTE_BASE=http://127.0.0.1:19100
 export DAXIN_GO_LEDGER_BASE=http://127.0.0.1:19100
 export DAXIN_GO_READ_SOURCE=1
+# 即时注单注额取 Go 账房真值（与共享环境发布后一致）
+export DAXIN_GO_MONITOR_SOURCE=1
 export PYTHONDONTWRITEBYTECODE=1
 # 与共享环境一致：只有会员端开严格模式，代理/管理端 fail-soft
 case "$end" in

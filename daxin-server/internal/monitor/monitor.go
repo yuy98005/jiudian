@@ -166,6 +166,116 @@ func monitorDayRange(now time.Time) (time.Time, time.Time) {
 	return from, from.AddDate(0, 0, 1)
 }
 
+// OpenBetRow 是即时注单的账房真值行：sim 监控页在 read-source=go 时用它替代
+// 本地 bets.json 聚合（结构字段仍由 sim 提供，注额/明细来自这里）。
+type OpenBetRow struct {
+	BetID     int64             `json:"BetId"`
+	MemberID  int64             `json:"MemberId"`
+	Account   string            `json:"Account"`
+	GameID    int               `json:"GameId"`
+	PeriodNo  string            `json:"PeriodNo"`
+	BetNo     int               `json:"BetNo"`
+	BetNoName string            `json:"BetNoName"`
+	Odds      decimal.Decimal   `json:"Odds"`
+	BetMoney  decimal.Decimal   `json:"BetMoney"`
+	BetTime   string            `json:"BetTime"`
+	Hierarchy map[string]string `json:"Hierarchy"`
+}
+
+// OpenBets 返回指定游戏+期号的未结注单。代理视角必须限制在查看者分支内。
+func (s *Service) OpenBets(ctx context.Context, gameID int, periodNo string, viewer Account, admin bool) ([]OpenBetRow, error) {
+	var rows []OpenBetRow
+	// GORM Scan 不支持 map 字段，先扫平铺结构再补层级
+	var flat []struct {
+		BetID     int64           `gorm:"column:bet_id"`
+		MemberID  int64           `gorm:"column:member_id"`
+		Account   string          `gorm:"column:account"`
+		GameID    int             `gorm:"column:game_id"`
+		PeriodNo  string          `gorm:"column:period_no"`
+		BetNo     int             `gorm:"column:bet_no"`
+		BetNoName string          `gorm:"column:bet_no_name"`
+		Odds      decimal.Decimal `gorm:"column:odds"`
+		BetMoney  decimal.Decimal `gorm:"column:bet_money"`
+		BetTime   string          `gorm:"column:bet_time"`
+	}
+	where := []string{"b.game_id = ?", "b.period_no = ?", "b.settle_status = 0", "b.bet_status = 1"}
+	args := []any{gameID, periodNo}
+	if !admin && viewer.MemberID != 0 {
+		where = append(where, `b.member_id IN (
+			WITH RECURSIVE sub AS (
+				SELECT ?::bigint AS acc_id
+				UNION ALL
+				SELECT a.member_id FROM accounts a JOIN sub s ON a.parent_id = s.acc_id
+			) SELECT acc_id FROM sub)`)
+		args = append(args, viewer.MemberID)
+	}
+	if err := s.db.WithContext(ctx).Raw(`
+		SELECT b.id AS bet_id, b.member_id, a.account, b.game_id, b.period_no, b.bet_no,
+		       COALESCE(b.bet_no_name,'') AS bet_no_name, b.odds, b.total_money AS bet_money,
+		       to_char(b.created_at AT TIME ZONE 'Asia/Shanghai','YYYY-MM-DD HH24:MI:SS') AS bet_time
+		FROM bets b JOIN accounts a ON a.member_id = b.member_id
+		WHERE `+joinAnd(where)+`
+		ORDER BY b.id`, args...).Scan(&flat).Error; err != nil {
+		return nil, err
+	}
+	rows = make([]OpenBetRow, 0, len(flat))
+	for _, f := range flat {
+		rows = append(rows, OpenBetRow{
+			BetID: f.BetID, MemberID: f.MemberID, Account: f.Account, GameID: f.GameID,
+			PeriodNo: f.PeriodNo, BetNo: f.BetNo, BetNoName: f.BetNoName, Odds: f.Odds,
+			BetMoney: f.BetMoney, BetTime: f.BetTime,
+		})
+	}
+	if len(rows) == 0 {
+		return rows, nil
+	}
+	var accounts []struct {
+		MemberID    int64  `gorm:"column:member_id"`
+		Account     string `gorm:"column:account"`
+		Custom      string `gorm:"column:custom_account"`
+		MemberLevel int    `gorm:"column:member_level"`
+		ParentID    int64  `gorm:"column:parent_id"`
+	}
+	if err := s.db.WithContext(ctx).Raw(
+		`SELECT member_id, account, custom_account, member_level, parent_id FROM accounts`).Scan(&accounts).Error; err != nil {
+		return nil, err
+	}
+	byID := make(map[int64]int, len(accounts))
+	for i, a := range accounts {
+		byID[a.MemberID] = i
+	}
+	for i := range rows {
+		hier := map[string]string{}
+		cursor, seen := rows[i].MemberID, 0
+		for seen < 12 {
+			idx, ok := byID[cursor]
+			if !ok {
+				break
+			}
+			parent := accounts[idx].ParentID
+			if parent == 0 || parent == cursor {
+				break
+			}
+			pidx, ok := byID[parent]
+			if !ok {
+				break
+			}
+			level := accounts[pidx].MemberLevel
+			if level >= 2 && level <= 10 {
+				name := accounts[pidx].Custom
+				if name == "" {
+					name = accounts[pidx].Account
+				}
+				hier["Lv"+strconv.Itoa(level)+"Account"] = name
+			}
+			cursor = parent
+			seen++
+		}
+		rows[i].Hierarchy = hier
+	}
+	return rows, nil
+}
+
 // List 通用注单查询（GetRealBetList / GetBetList 共用行结构）。
 func (s *Service) List(ctx context.Context, viewer Account, q Query) (*ListData, error) {
 	pageIndex := q.PageIndex

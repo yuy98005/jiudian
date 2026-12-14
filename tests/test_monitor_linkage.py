@@ -79,6 +79,42 @@ class MonitorLinkageTest(unittest.TestCase):
                     self.assertEqual(detail['CurrentMemberLevel'], level)
                     self.assertEqual(detail['RecordCount'], count)
 
+    def test_monitor_scope_filters_member_rows_by_agent_branch(self):
+        state = sim.state_snapshot()
+        state['agent_accounts'] = [
+            {'MemberId': 42, 'MemberLevel': 2},
+            {'MemberId': 43, 'ParentId': 42, 'MemberLevel': 3},
+            {'MemberId': 44, 'ParentId': 43, 'MemberLevel': 11},
+            {'MemberId': 45, 'ParentId': 42, 'MemberLevel': 3},
+            {'MemberId': 46, 'ParentId': 45, 'MemberLevel': 11},
+        ]
+        sim._save_json(sim.STATE_FILE, state)
+        sim._save_json(sim.BETS_FILE, [
+            {'GameId': 2001, 'PeriodNo': self.fake_info['period_no'],
+             'BetId': 101, 'BetNo': 200103, 'BetMoney': 9, 'MemberId': 44},
+            {'GameId': 2001, 'PeriodNo': self.fake_info['period_no'],
+             'BetId': 102, 'BetNo': 200103, 'BetMoney': 4, 'MemberId': 46},
+        ])
+
+        def total_for(mid, admin=False):
+            query = {'_local_memberid': [str(mid)]} if mid else {}
+            result = sim.api_monitor_init(query, 2001, is_admin=admin)
+            self.assertEqual(result['Status'], 1)
+            rows = {int(r['BetNo']): r for r in result['Data']['MainData']['OddsData']}
+            return rows[200103]['TotalMoney']
+
+        self.assertEqual(total_for(43), 9)
+        self.assertEqual(total_for(45), 4)
+        self.assertEqual(total_for(42), 13)
+        self.assertEqual(total_for(None, admin=True), 13)
+
+        detail_a = sim.api_monitor_bet_list({'_local_memberid': ['43'], 'betNo': ['200103']}, 2001)
+        detail_b = sim.api_monitor_bet_list({'_local_memberid': ['45'], 'betNo': ['200103']}, 2001)
+        self.assertEqual(detail_a['Data']['RecordCount'], 1)
+        self.assertEqual(detail_a['Data']['BetList'][0]['BetId'], 101)
+        self.assertEqual(detail_b['Data']['RecordCount'], 1)
+        self.assertEqual(detail_b['Data']['BetList'][0]['BetId'], 102)
+
     def test_current_period_bets_drive_monitor_rows_and_totals(self):
         visible_rows = sim.api_bet_data({}, {}, 2001)['Data']['OddsDatas']
         odds_by_betno = {int(r['BetNo']): float(r['Odds']) for r in visible_rows}

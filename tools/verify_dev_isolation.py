@@ -76,7 +76,7 @@ def main():
     state = json.loads((DEV_ROOT / 'state.json').read_text())
     sim_accounts = sorted(a.get('Account') for a in state.get('agent_accounts') or [])
     db_accounts = sorted(sql('daxin_dev', 'SELECT account FROM accounts').splitlines())
-    report['checks']['accounts_parity'] = sim_accounts == db_accounts and len(sim_accounts) == 5
+    report['checks']['accounts_parity'] = sim_accounts == db_accounts and len(sim_accounts) == 7
     report['checks']['accounts_sim'] = sim_accounts
     report['checks']['accounts_db'] = db_accounts
 

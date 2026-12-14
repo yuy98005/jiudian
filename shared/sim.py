@@ -2484,9 +2484,99 @@ def _monitor_category_sets():
     return guanyh, liangm, first5, last5
 
 
-def _current_monitor_rows(period_no, gid):
+
+_GO_MONITOR_CACHE = {}
+
+
+def _monitor_scope(query=None, admin=False):
+    """返回 (viewer_id, visible_member_ids)；visible=None 表示不限制（管理端或测试直连）。"""
+    if admin:
+        return 0, None
+    try:
+        viewer_id = int(_query_value(query or {}, '_local_memberid', 0) or 0)
+    except Exception:
+        viewer_id = 0
+    if not viewer_id:
+        return 0, None
+    _, branch, _, _ = _account_branch({'_local_memberid': viewer_id}, include_viewer=True)
+    visible = set()
+    for row in branch:
+        try:
+            visible.add(int(row.get('MemberId') or 0))
+        except Exception:
+            pass
+    return viewer_id, visible
+
+
+def _monitor_bet_visible(bet, visible):
+    if visible is None:
+        return True
+    raw = bet.get('MemberId')
+    if raw in (None, ''):
+        return True
+    try:
+        return int(raw or 0) in visible
+    except Exception:
+        return False
+
+
+def _go_monitor_rows(period_no, gid, viewer_id=0):
+    """read-source=go 时，即时注单注额取 Go 账房真值（未结注单）。
+
+    结构字段（盘口、赔率目录、长龙）仍由 sim 提供；只替换“注单从哪来”。
+    未配置 DAXIN_GO_MONITOR_SOURCE=1 时返回 None，保持本地 bets.json 语义。
+    """
+    import urllib.request
+    base = (os.environ.get('DAXIN_GO_LEDGER_BASE') or os.environ.get('DAXIN_GO_QUOTE_BASE') or '').rstrip('/')
+    if os.environ.get('DAXIN_GO_MONITOR_SOURCE') != '1' or not base:
+        return None
+    key = (base, int(gid), str(period_no), int(viewer_id or 0))
+    now = time.time()
+    hit = _GO_MONITOR_CACHE.get(key)
+    if hit and now - hit[0] < 2:
+        return hit[1]
+    try:
+        url = '%s/api/internal/monitor/open-bets?game_id=%d&period_no=%s' % (
+            base, int(gid), urllib.parse.quote(str(period_no)))
+        if viewer_id:
+            url += '&viewer_id=%d' % int(viewer_id)
+        request = urllib.request.Request(url, headers={'X-Admin-Token': os.environ.get('DAXIN_ADMIN_TOKEN', '')})
+        with urllib.request.urlopen(request, timeout=2) as response:
+            payload = json.loads(response.read().decode('utf-8'))
+        if not isinstance(payload, dict) or payload.get('Status') != 1:
+            raise ValueError('monitor open-bets status not ok')
+        rows = []
+        for r in payload.get('Data') or []:
+            bet = {'BetId': r.get('BetId'), 'MemberId': r.get('MemberId'), 'Account': r.get('Account'),
+                   'GameId': r.get('GameId'), 'PeriodNo': str(r.get('PeriodNo') or ''),
+                   'BetNo': r.get('BetNo'), 'BetNoName': r.get('BetNoName') or '',
+                   'Odds': r.get('Odds'), 'BetMoney': r.get('BetMoney'),
+                   'BetTime': r.get('BetTime') or '', 'IsCancel': False}
+            for k, v in (r.get('Hierarchy') or {}).items():
+                bet[k] = v
+            rows.append(bet)
+        _GO_MONITOR_CACHE[key] = (now, rows)
+        return rows
+    except Exception:
+        if os.environ.get('DAXIN_GO_MONITOR_STRICT') == '1':
+            raise
+        return None
+
+
+def _current_monitor_rows(period_no, gid, viewer_id=0, visible=None):
     """Use the same current-period records for monitor totals and their drill-down."""
     period = str(period_no)
+    go_rows = _go_monitor_rows(period, gid, viewer_id=viewer_id)
+    if go_rows is not None:
+        for bet in go_rows:
+            try:
+                number = int(bet.get('BetNo'))
+                money = float(bet.get('BetMoney') or 0)
+            except (TypeError, ValueError, OverflowError):
+                continue
+            if money > 0 and math.isfinite(money) and _monitor_bet_visible(bet, visible):
+                yield bet, number, money
+        return
     for bet in _bets():
         if str(bet.get('PeriodNo')) != period or bet.get('IsCancel'):
             continue
@@ -2497,18 +2587,18 @@ def _current_monitor_rows(period_no, gid):
             money = float(bet.get('BetMoney') or 0)
         except (TypeError, ValueError, OverflowError):
             continue
-        if money > 0 and math.isfinite(money):
+        if money > 0 and math.isfinite(money) and _monitor_bet_visible(bet, visible):
             yield bet, number, money
 
 
-def _current_period_bet_stats(period_no, game_id=None):
+def _current_period_bet_stats(period_no, game_id=None, viewer_id=0, visible=None):
     """当前期注单聚合：注额按 BetNo/MarketTypeId 汇总，并按游戏隔离。"""
     gid = game_id_from_sources({'GameId': game_id} if game_id else None)
     bet_meta = {int(r['BetNo']): r for r in _monitor_game_odds(None, gid)}
     stake_by_betno = {}
     stake_by_market = {}
     total_stake = 0.0
-    for _, bet_no, money in _current_monitor_rows(period_no, gid):
+    for _, bet_no, money in _current_monitor_rows(period_no, gid, viewer_id=viewer_id, visible=visible):
         if bet_no not in bet_meta:
             continue
         market_type = int(bet_meta[bet_no].get('MarketTypeId', 2001))
@@ -2858,11 +2948,13 @@ def _bet_water_rate(row):
     return 0.0
 
 
-def _current_bet_rows_for_stat(period_no, game_id):
+def _current_bet_rows_for_stat(period_no, game_id, viewer_id=0, visible=None):
     rows = []
     meta_rows = _stat_game_odds(game_id)
     meta = {int(r['BetNo']): r for r in meta_rows}
-    for bet in _bets():
+    go_rows = _go_monitor_rows(period_no, game_id, viewer_id=viewer_id)
+    source = go_rows if go_rows is not None else _bets()
+    for bet in source:
         try:
             if int(bet.get('GameId') or GAME_ID) != int(game_id):
                 continue
@@ -2873,8 +2965,8 @@ def _current_bet_rows_for_stat(period_no, game_id):
             bet_no = int(bet.get('BetNo'))
         except Exception:
             continue
-        money = _bet_effective_money(bet)
-        if money <= 0 or bet_no not in meta:
+        money = float(bet.get('BetMoney') or 0) if go_rows is not None else _bet_effective_money(bet)
+        if money <= 0 or bet_no not in meta or not _monitor_bet_visible(bet, visible):
             continue
         rows.append((bet, bet_no, money, meta[bet_no]))
     return rows, meta_rows
@@ -2906,7 +2998,8 @@ def api_stat_get_bet_data(query, game_id=None, *, is_admin=False):
     st = _state()
     closed = bool(info['is_closed'] or _game_fast_closed(st, gid))
     mt_filter = _parse_stat_market_filter(query, gtype)
-    bet_rows, meta_rows = _current_bet_rows_for_stat(info['period_no'], gid)
+    viewer_id, visible = _monitor_scope(query, admin=is_admin)
+    bet_rows, meta_rows = _current_bet_rows_for_stat(info['period_no'], gid, viewer_id=viewer_id, visible=visible)
     meta_by_no = {int(r['BetNo']): r for r in meta_rows}
     share_rate = _stat_share_rate()
 
@@ -3158,20 +3251,20 @@ def _monitor_viewer_level(end, query):
     return None
 
 
-def _monitor_detail_rows(gid, period, bet_no, action):
+def _monitor_detail_rows(gid, period, bet_no, action, viewer_id=0, visible=None):
     if action == 'stat.detail':
         # Drill down into the same effective stakes as the selected statistics row.
-        stat_rows, _ = _current_bet_rows_for_stat(period, gid)
+        stat_rows, _ = _current_bet_rows_for_stat(period, gid, viewer_id=viewer_id, visible=visible)
         for bet, number, money, _ in stat_rows:
             if number == bet_no:
                 yield bet, money
         return
-    for bet, number, money in _current_monitor_rows(period, gid):
+    for bet, number, money in _current_monitor_rows(period, gid, viewer_id=viewer_id, visible=visible):
         if number == bet_no:
             yield bet, money
 
 
-def api_monitor_bet_list(query, game_id=None, viewer_level=None):
+def api_monitor_bet_list(query, game_id=None, viewer_level=None, is_admin=False):
     """代理 monitor 行内注单明细 dialog。
 
     真实裸调证据为 Status:2 参数错误bl1；带 betNo 的成功 schema 由
@@ -3193,8 +3286,10 @@ def api_monitor_bet_list(query, game_id=None, viewer_level=None):
     # 服务端只看当前期、且只回该投注项的注单。早期本地实现忽略 betNo 直接回全量，
     # 导致“冠亚和 3”的弹窗里出现“第三名 龙”，属已确认的仿真缺陷。
     cur_period = str(period_info(game_id=gid)['period_no'])
+    viewer_id, visible = _monitor_scope(query, admin=is_admin)
     all_rows = []
-    for b, money in _monitor_detail_rows(gid, cur_period, want_bet_no, _query_value(query, 'action', '')):
+    for b, money in _monitor_detail_rows(gid, cur_period, want_bet_no, _query_value(query, 'action', ''),
+                                         viewer_id=viewer_id, visible=visible):
         all_rows.append({
             'BetId': b.get('BetId'), 'HandicapName': b.get('HandicapName') or 'A',
             'BetNoFullName': b.get('BetNoFullName') or b.get('BetNoName') or '',
@@ -3276,7 +3371,7 @@ def api_monitor_real_bet_list(query, game_id=None):
     })
 
 
-def api_monitor_init(query, game_id=None, viewer_level=None):
+def api_monitor_init(query, game_id=None, viewer_level=None, is_admin=False):
     """管理/代理端即时注单：结构对齐真实接口，注额/盈亏/汇总由共享注单实时聚合。"""
     gid = game_id_from_sources(query, {'GameId': game_id} if game_id else None)
     st = _state()
@@ -3304,7 +3399,9 @@ def api_monitor_init(query, game_id=None, viewer_level=None):
     dd = dragon_list(gid)
     # 结构基线（照抄真实抓取结构，动态字段用引擎值覆盖）
     base = _load_json(os.path.join(os.path.dirname(__file__), 'monitor_base.json'), {})
-    bet_meta, stake_by_betno, stake_by_market, total_stake = _current_period_bet_stats(info['period_no'], gid)
+    viewer_id, visible = _monitor_scope(query, admin=is_admin)
+    bet_meta, stake_by_betno, stake_by_market, total_stake = _current_period_bet_stats(
+        info['period_no'], gid, viewer_id=viewer_id, visible=visible)
     guanyh, liangm, first5, last5 = _monitor_category_sets()
     sum_money = [
         round(sum(money for mt, money in stake_by_market.items() if mt in guanyh), 2),
@@ -10383,9 +10480,9 @@ def handle(path, query, body, raw_body='', game_id=None, end='member'):
     if p in ('/Monitor/GetPageInit', '/Monitor/GetPageRefresh'):
         # Refresh returns a zero placeholder, not a change of viewer.
         level = 0 if p == '/Monitor/GetPageRefresh' and end in ('admin', 'agent') else _monitor_viewer_level(end, query)
-        return api_monitor_init(query, gid, viewer_level=level)
+        return api_monitor_init(query, gid, viewer_level=level, is_admin=end == 'admin')
     if p == '/Monitor/GetBetList':
-        return api_monitor_bet_list(query, gid, viewer_level=_monitor_viewer_level(end, query))
+        return api_monitor_bet_list(query, gid, viewer_level=_monitor_viewer_level(end, query), is_admin=end == 'admin')
     if p == '/Monitor/GetRealBetList':
         return api_monitor_real_bet_list(query, gid)
     if p == '/Period/FastOpen':

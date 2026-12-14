@@ -542,3 +542,72 @@ func TestMonitorSumMoneyKenoCategoriesIntegration(t *testing.T) {
 	requireMarketStatMoney(t, init.MainData.TotalStatData, 4310, decimal.NewFromInt(3))
 	requireOddsTotalMoney(t, init.MainData.OddsData, 431000, decimal.NewFromInt(3))
 }
+
+func TestOpenBetsViewerScopeIntegration(t *testing.T) {
+	db := monitorDB(t)
+	tx := db.Begin()
+	defer tx.Rollback()
+	svc := NewService(tx)
+	ctx := context.Background()
+
+	suffix := time.Now().UnixNano()
+	seq := 0
+	insertAccount := func(level int, parentID int64) int64 {
+		var id int64
+		seq++
+		name := fmt.Sprintf("ob%d_%d_%d", level, suffix, seq)
+		if err := tx.Raw(`INSERT INTO accounts (account, nickname, member_level, parent_id, balance, handicap_id)
+			VALUES (?, ?, ?, ?, 0, 1) RETURNING member_id`, name, name, level, parentID).Scan(&id).Error; err != nil {
+			t.Fatalf("insert account: %v", err)
+		}
+		return id
+	}
+	root := insertAccount(1, 0)
+	agentA := insertAccount(2, root)
+	memberA := insertAccount(11, agentA)
+	agentB := insertAccount(2, root)
+	memberB := insertAccount(11, agentB)
+	period := fmt.Sprintf("3%011d", suffix%100000000000)
+	insertBet := func(memberID int64) int64 {
+		var id int64
+		if err := tx.Raw(`INSERT INTO bets (member_id, game_id, period_no, bet_no, market_type_id, bet_no_name, odds,
+				bet_money, total_money, water_rate, bet_status, settle_status, created_at)
+			VALUES (?, 2001, ?, 200201, 2002, '冠军 大', 2, 2, 2, 0.865, 1, 0, now()) RETURNING id`, memberID, period).
+			Scan(&id).Error; err != nil {
+			t.Fatalf("insert bet: %v", err)
+		}
+		return id
+	}
+	betA := insertBet(memberA)
+	betB := insertBet(memberB)
+
+	viewerA, err := svc.Account(ctx, agentA)
+	if err != nil {
+		t.Fatal(err)
+	}
+	rowsA, err := svc.OpenBets(ctx, 2001, period, viewerA, false)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(rowsA) != 1 || rowsA[0].BetID != betA {
+		t.Fatalf("agentA rows = %+v, want only bet %d", rowsA, betA)
+	}
+	viewerB, err := svc.Account(ctx, agentB)
+	if err != nil {
+		t.Fatal(err)
+	}
+	rowsB, err := svc.OpenBets(ctx, 2001, period, viewerB, false)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(rowsB) != 1 || rowsB[0].BetID != betB {
+		t.Fatalf("agentB rows = %+v, want only bet %d", rowsB, betB)
+	}
+	all, err := svc.OpenBets(ctx, 2001, period, Account{}, true)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(all) != 2 {
+		t.Fatalf("admin rows = %d, want 2", len(all))
+	}
+}

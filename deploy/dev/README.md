@@ -29,8 +29,8 @@ python3 tools/dev_env.py smoke             # 登录→下注→扣款→开奖�
 | 账号 | MemberId | 层级 | 说明 |
 |---|---|---|---|
 | devagent | 10001 | 一级代理 | 占成 100 |
-| devsub | 10002 | 二级代理 | 占成 90 |
-| devuser01 / devuser02 | 20001 / 20002 | 会员 | 信用 1000，MoneyType=1 |
+| devsub / devsub2 | 10002 / 10003 | 二级代理 | 占成 90 / 80，两条互不隶属分支 |
+| devuser01 / devuser02 / devuser03 | 20001 / 20002 / 20003 | 会员 | 信用 1000，MoneyType=1；20003 在 devsub2 分支 |
 
 读源策略 `dev-all-go`（go，priority 300）覆盖全部账号。
 

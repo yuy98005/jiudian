@@ -32,6 +32,7 @@ func (h *Handler) RegisterRoutes(r *gin.Engine) {
 	r.GET("/Monitor/GetPageInit", h.PageInit)
 	r.GET("/Monitor/GetPageRefresh", h.PageRefresh)
 	r.GET("/Monitor/GetQuickOdds", h.QuickOdds)
+	r.GET("/api/internal/monitor/open-bets", h.InternalOpenBets)
 }
 
 func (h *Handler) viewer(c *gin.Context) (Account, bool, bool) {
@@ -131,6 +132,43 @@ func (h *Handler) PageRefresh(c *gin.Context) {
 		return
 	}
 	c.JSON(http.StatusOK, gin.H{"Status": 1, "Data": data})
+}
+
+// InternalOpenBets 供本地 sim 监控页取账房真值（管理令牌鉴权，不是浏览器入口）。
+func (h *Handler) InternalOpenBets(c *gin.Context) {
+	if h.adminKey == "" ||
+		subtle.ConstantTimeCompare([]byte(c.GetHeader("X-Admin-Token")), []byte(h.adminKey)) != 1 {
+		c.JSON(http.StatusUnauthorized, gin.H{"Status": 0, "Message": "管理令牌无效"})
+		return
+	}
+	gameID := atoiOr(c.Query("game_id"), 0)
+	periodNo := strings.TrimSpace(c.Query("period_no"))
+	if gameID == 0 || periodNo == "" {
+		c.JSON(http.StatusBadRequest, gin.H{"Status": 0, "Message": "缺少 game_id 或 period_no"})
+		return
+	}
+	viewer := Account{}
+	admin := true
+	if raw := strings.TrimSpace(c.Query("viewer_id")); raw != "" {
+		id, err := strconv.ParseInt(raw, 10, 64)
+		if err != nil || id <= 0 {
+			c.JSON(http.StatusBadRequest, gin.H{"Status": 0, "Message": "viewer_id 参数错误"})
+			return
+		}
+		acc, err := h.svc.Account(c.Request.Context(), id)
+		if err != nil || acc.MemberID == 0 {
+			c.JSON(http.StatusBadRequest, gin.H{"Status": 0, "Message": "查看者不存在"})
+			return
+		}
+		viewer = acc
+		admin = false
+	}
+	rows, err := h.svc.OpenBets(c.Request.Context(), gameID, periodNo, viewer, admin)
+	if err != nil {
+		c.JSON(http.StatusInternalServerError, gin.H{"Status": 0, "Message": "查询失败"})
+		return
+	}
+	c.JSON(http.StatusOK, gin.H{"Status": 1, "Data": rows})
 }
 
 func (h *Handler) QuickOdds(c *gin.Context) {
