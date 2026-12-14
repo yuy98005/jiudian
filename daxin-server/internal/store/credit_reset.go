@@ -18,6 +18,11 @@ type CreditResetter struct {
 	now func() time.Time
 }
 
+// SetClock 注入测试时钟；生产 Run 仍使用实时时钟。
+func (r *CreditResetter) SetClock(now func() time.Time) {
+	r.now = now
+}
+
 func NewCreditResetter(db *gorm.DB) *CreditResetter {
 	return &CreditResetter{db: db, now: time.Now}
 }

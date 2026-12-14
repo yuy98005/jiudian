@@ -3583,6 +3583,50 @@ def _go_account_status_sync(row, field, value):
     return True, True, ''
 
 
+def _go_save_draw_sync(row, operator, payload, amounts, total):
+    """现金存取款写穿 Go。返回 (attempted, ok, errmsg, data)。"""
+    if _go_config_sync_blocked():
+        return False, True, '', {}
+    items = []
+    for bg, amount in amounts:
+        items.append({'balanceGroup': int(bg), 'amount': float(amount)})
+    body = {
+        'memberId': _account_go_member_id(row),
+        'account': str((row or {}).get('Account') or ''),
+        'operatorMemberId': _account_go_member_id(operator),
+        'operatorAccount': str((operator or {}).get('Account') or ''),
+        'saveToken': str(payload.get('SaveToken') or ''),
+        'saveDrawType': int(payload.get('SaveDrawType') or 0),
+        'amountList': items,
+        'actor': 'agent-sim',
+    }
+    ok, obj, err = _go_config_post_json('/api/manage/account/save-draw', body)
+    if not ok:
+        return True, False, err, {}
+    if int(obj.get('Status') or 0) != 1:
+        return True, False, str(obj.get('Data') or obj.get('Message') or 'Go 存取款失败'), obj
+    data = obj.get('Data') if isinstance(obj.get('Data'), dict) else {}
+    return True, True, '', data
+
+
+def _go_recycle_sync(row):
+    """剩余额度回收写穿 Go。返回 (attempted, ok, errmsg, data)。"""
+    if _go_config_sync_blocked():
+        return False, True, '', {}
+    body = {
+        'memberId': _account_go_member_id(row),
+        'account': str((row or {}).get('Account') or ''),
+        'actor': 'agent-sim',
+    }
+    ok, obj, err = _go_config_post_json('/api/manage/account/recycle', body)
+    if not ok:
+        return True, False, err, {}
+    if int(obj.get('Status') or 0) != 1:
+        return True, False, str(obj.get('Data') or obj.get('Message') or 'Go 剩余额度回收失败'), obj
+    data = obj.get('Data') if isinstance(obj.get('Data'), dict) else {}
+    return True, True, '', data
+
+
 def _go_limit_water_sync(member_id, game_id, payload):
     """退水/限额写穿。返回 (attempted, ok, errmsg)：attempted=False 表示按设计跳过（QA 隔离/开关关闭）。
 
@@ -8658,6 +8702,20 @@ def api_agent_do_save_draw(query, body):
     if not amounts:
         return {'Status': 2, 'Data': '金额至少有一个大于0'}
     total = round(sum(x[1] for x in amounts), 2)
+    attempted, sync_ok, sync_err, go_data = _go_save_draw_sync(row, parent, payload, amounts, total)
+    if attempted and not sync_ok:
+        return {'Status': 2, 'Data': u'存取款写穿 Go 失败，本地未保存：%s' % sync_err}
+    if attempted and go_data.get('replayed'):
+        # Go 以 saveToken 幂等重放；只校准本地余额，不重复改账或重复写本地日志。
+        try:
+            row['Balance'] = float(go_data.get('balance') or row.get('Balance') or 0)
+            parent['Balance'] = float(go_data.get('operatorBalance') or parent.get('Balance') or 0)
+        except Exception:
+            pass
+        row.pop('SaveDrawToken', None)
+        _agent_account_replace(row)
+        _agent_account_replace(parent)
+        return {'Status': 1, 'Data': None}
     if save_type == 1:
         if total > _money_balance(parent) + 0.000001:
             return {'Status': 2, 'Data': '不得大于上级金额'}
@@ -8732,6 +8790,9 @@ def api_agent_recycle_balance(query, body):
     amount = _money_balance(row)
     if amount <= 0:
         return {'Status': 2, 'Data': '参数错误(RB3)'}
+    attempted, sync_ok, sync_err, _go_data = _go_recycle_sync(row)
+    if attempted and not sync_ok:
+        return {'Status': 2, 'Data': u'剩余额度回收写穿 Go 失败，本地未保存：%s' % sync_err}
     parent = _agent_account_find(row.get('ParentId'))
     row['Amount'] = round(float(row.get('Amount') or 0) - amount, 2)
     row['Balance'] = 0

@@ -35,6 +35,8 @@ func (h *AccountWriteHandler) RegisterRoutes(r gin.IRouter) {
 	r.POST("/api/manage/account/create", h.Create)
 	r.POST("/api/manage/account/update", h.Update)
 	r.POST("/api/manage/account/status", h.Status)
+	r.POST("/api/manage/account/save-draw", h.SaveDraw)
+	r.POST("/api/manage/account/recycle", h.Recycle)
 }
 
 type accountWriteRow struct {
@@ -785,6 +787,306 @@ func (h *AccountWriteHandler) Status(c *gin.Context) {
 		return
 	}
 	accountWriteOK(c, gin.H{"updated": true})
+}
+
+type saveDrawAmountInput struct {
+	BalanceGroup int             `json:"balanceGroup"`
+	Amount       decimal.Decimal `json:"amount"`
+}
+
+type saveDrawRequest struct {
+	MemberID             int64                 `json:"memberId"`
+	MemberIDSnake        int64                 `json:"member_id"`
+	Account              string                `json:"account"`
+	OperatorMemberID     int64                 `json:"operatorMemberId"`
+	OperatorMemberSnake  int64                 `json:"operator_member_id"`
+	OperatorAccount      string                `json:"operatorAccount"`
+	OperatorAccountSnake string                `json:"operator_account"`
+	SaveToken            string                `json:"saveToken"`
+	SaveTokenSnake       string                `json:"save_token"`
+	SaveDrawType         int                   `json:"saveDrawType"`
+	SaveDrawTypeSnake    int                   `json:"save_draw_type"`
+	AmountList           []saveDrawAmountInput `json:"amountList"`
+	AmountListSnake      []saveDrawAmountInput `json:"amount_list"`
+}
+
+func (r *saveDrawRequest) normalized() {
+	r.MemberID = firstPositiveInt64(r.MemberID, r.MemberIDSnake)
+	r.OperatorMemberID = firstPositiveInt64(r.OperatorMemberID, r.OperatorMemberSnake)
+	r.Account = strings.TrimSpace(r.Account)
+	r.OperatorAccount = firstNonEmpty(r.OperatorAccount, r.OperatorAccountSnake)
+	r.SaveToken = firstNonEmpty(r.SaveToken, r.SaveTokenSnake)
+	if r.SaveDrawType == 0 {
+		r.SaveDrawType = r.SaveDrawTypeSnake
+	}
+	if len(r.AmountList) == 0 {
+		r.AmountList = r.AmountListSnake
+	}
+}
+
+func (h *AccountWriteHandler) resolveSaveDrawOperator(tx *gorm.DB, req saveDrawRequest, target *accountWriteRow) (*accountWriteRow, error) {
+	if req.OperatorMemberID != 0 || req.OperatorAccount != "" {
+		return resolveAccountRef(tx, req.OperatorMemberID, req.OperatorAccount)
+	}
+	if target.ParentID == 0 {
+		return nil, errAccountWriteTargetMissing
+	}
+	return lookupAccountByID(tx, target.ParentID)
+}
+
+func saveDrawAllowed(tx *gorm.DB, target, operator *accountWriteRow) (bool, error) {
+	if target.MemberID == operator.MemberID {
+		return false, nil
+	}
+	if target.ParentID == operator.MemberID {
+		return true, nil
+	}
+	if !target.OverLevelSaveDraw {
+		return false, nil
+	}
+	return strictAncestor(tx, target.ParentID, operator.MemberID)
+}
+
+func (h *AccountWriteHandler) SaveDraw(c *gin.Context) {
+	actor, ok := h.authenticate(c)
+	if !ok {
+		writeFail(c, http.StatusUnauthorized, "未授权")
+		return
+	}
+	var req saveDrawRequest
+	if err := c.ShouldBindJSON(&req); err != nil {
+		writeFail(c, http.StatusBadRequest, "参数错误")
+		return
+	}
+	req.normalized()
+	if req.MemberID == 0 && req.Account == "" {
+		writeFail(c, http.StatusBadRequest, "缺少目标账户")
+		return
+	}
+	if req.SaveToken == "" || len(req.SaveToken) > 128 {
+		writeFail(c, http.StatusBadRequest, "缺少有效 SaveToken")
+		return
+	}
+	if req.SaveDrawType != 1 && req.SaveDrawType != 2 {
+		writeFail(c, http.StatusBadRequest, "存取款类型错误")
+		return
+	}
+	total := decimal.Zero
+	for _, item := range req.AmountList {
+		if item.BalanceGroup != 1 || !item.Amount.IsPositive() || !validMoneyAmount(item.Amount) ||
+			!item.Amount.Equal(item.Amount.Round(2)) {
+			writeFail(c, http.StatusBadRequest, "金额参数错误")
+			return
+		}
+		total = total.Add(item.Amount)
+	}
+	if !total.IsPositive() {
+		writeFail(c, http.StatusBadRequest, "金额至少有一个大于0")
+		return
+	}
+	var targetID, operatorID int64
+	replayed := false
+	err := h.db.Transaction(func(tx *gorm.DB) error {
+		targetRef, err := resolveAccountRef(tx, req.MemberID, req.Account)
+		if err != nil {
+			return err
+		}
+		if !actor.admin {
+			if err := h.authorizeTarget(tx, actor, targetRef); err != nil {
+				return err
+			}
+		}
+		operatorRef, err := h.resolveSaveDrawOperator(tx, req, targetRef)
+		if err != nil {
+			return err
+		}
+		if operatorRef == nil || operatorRef.MemberLevel < 2 || operatorRef.MemberLevel > 10 {
+			return fmt.Errorf("操作上级无效")
+		}
+		locked, err := lockAccountsOrdered(tx, targetRef.MemberID, operatorRef.MemberID)
+		if err != nil {
+			return err
+		}
+		target := locked[targetRef.MemberID]
+		operator := locked[operatorRef.MemberID]
+		if target.MoneyType != 2 {
+			return fmt.Errorf("参数错误(DSD2)")
+		}
+		allowed, err := saveDrawAllowed(tx, target, operator)
+		if err != nil {
+			return err
+		}
+		if !allowed {
+			return errAccountWriteForbidden
+		}
+		refID := "save-draw:" + req.SaveToken
+		signed := total
+		if req.SaveDrawType == 2 {
+			signed = total.Neg()
+		}
+		var prior accountWriteLog
+		priorErr := tx.Where("member_id = ? AND ref_id = ?", target.MemberID, refID).First(&prior).Error
+		if priorErr == nil {
+			if prior.Amount.Equal(signed) {
+				replayed = true
+				targetID, operatorID = target.MemberID, operator.MemberID
+				return nil
+			}
+			return fmt.Errorf("SaveToken 已用于其他金额")
+		}
+		if !errors.Is(priorErr, gorm.ErrRecordNotFound) {
+			return priorErr
+		}
+		targetBalance := target.Balance
+		operatorBalance := operator.Balance
+		if req.SaveDrawType == 1 {
+			if total.GreaterThan(operator.Balance) {
+				return fmt.Errorf("不得大于上级金额")
+			}
+			targetBalance = targetBalance.Add(total)
+			operatorBalance = operatorBalance.Sub(total)
+			if err := insertBalanceLog(tx, target.MemberID, "cash_deposit", total, targetBalance, refID, "现金存款"); err != nil {
+				return err
+			}
+			if err := insertBalanceLog(tx, operator.MemberID, "cash_deposit_out", total.Neg(), operatorBalance, refID, "下级现金存款"); err != nil {
+				return err
+			}
+		} else {
+			if total.GreaterThan(target.Balance) {
+				return fmt.Errorf("不得大于本级金额")
+			}
+			targetBalance = targetBalance.Sub(total)
+			operatorBalance = operatorBalance.Add(total)
+			if err := insertBalanceLog(tx, target.MemberID, "cash_withdraw", total.Neg(), targetBalance, refID, "现金取款"); err != nil {
+				return err
+			}
+			if err := insertBalanceLog(tx, operator.MemberID, "cash_withdraw_in", total, operatorBalance, refID, "下级现金取款"); err != nil {
+				return err
+			}
+		}
+		if err := updateAccountBalance(tx, target.MemberID, targetBalance); err != nil {
+			return err
+		}
+		if err := updateAccountBalance(tx, operator.MemberID, operatorBalance); err != nil {
+			return err
+		}
+		targetID, operatorID = target.MemberID, operator.MemberID
+		return nil
+	})
+	if err != nil {
+		writeAccountError(c, err)
+		return
+	}
+	target, err := lookupAccountByID(h.db, targetID)
+	if err != nil || target == nil {
+		writeAccountError(c, errAccountWriteTargetMissing)
+		return
+	}
+	operator, err := lookupAccountByID(h.db, operatorID)
+	if err != nil || operator == nil {
+		writeAccountError(c, errAccountWriteTargetMissing)
+		return
+	}
+	accountWriteOK(c, gin.H{
+		"memberId": target.MemberID, "balance": target.Balance,
+		"operatorMemberId": operator.MemberID, "operatorBalance": operator.Balance,
+		"replayed": replayed,
+	})
+}
+
+type recycleRequest struct {
+	MemberID      int64  `json:"memberId"`
+	MemberIDSnake int64  `json:"member_id"`
+	Account       string `json:"account"`
+}
+
+func (r *recycleRequest) normalized() {
+	r.MemberID = firstPositiveInt64(r.MemberID, r.MemberIDSnake)
+	r.Account = strings.TrimSpace(r.Account)
+}
+
+func (h *AccountWriteHandler) Recycle(c *gin.Context) {
+	actor, ok := h.authenticate(c)
+	if !ok {
+		writeFail(c, http.StatusUnauthorized, "未授权")
+		return
+	}
+	if !actor.admin {
+		writeFail(c, http.StatusForbidden, "无权回收剩余额度")
+		return
+	}
+	var req recycleRequest
+	if err := c.ShouldBindJSON(&req); err != nil {
+		writeFail(c, http.StatusBadRequest, "参数错误")
+		return
+	}
+	req.normalized()
+	if req.MemberID == 0 && req.Account == "" {
+		writeFail(c, http.StatusBadRequest, "缺少目标账户")
+		return
+	}
+	var targetID int64
+	err := h.db.Transaction(func(tx *gorm.DB) error {
+		targetRef, err := resolveAccountRef(tx, req.MemberID, req.Account)
+		if err != nil {
+			return err
+		}
+		lockIDs := []int64{targetRef.MemberID}
+		if targetRef.ParentID != 0 {
+			lockIDs = append(lockIDs, targetRef.ParentID)
+		}
+		locked, err := lockAccountsOrdered(tx, lockIDs...)
+		if err != nil {
+			return err
+		}
+		target := locked[targetRef.MemberID]
+		if target.MoneyType != 1 {
+			return fmt.Errorf("参数错误(RB2)")
+		}
+		amount := target.Balance
+		if !amount.IsPositive() {
+			return fmt.Errorf("参数错误(RB3)")
+		}
+		var childCredit decimal.Decimal
+		if err := tx.Table("accounts").Where("parent_id = ?", target.MemberID).
+			Select("COALESCE(SUM(credit),0)").Scan(&childCredit).Error; err != nil {
+			return err
+		}
+		newCredit := target.Credit.Sub(amount)
+		if newCredit.LessThan(childCredit) {
+			return fmt.Errorf("回收额度不能低于已分配给下级的额度")
+		}
+		refID := fmt.Sprintf("recycle:%d:%d", target.MemberID, time.Now().UnixNano())
+		if err := tx.Model(&accountWriteRow{}).Where("member_id = ?", target.MemberID).
+			Updates(map[string]any{"balance": decimal.Zero, "credit": newCredit, "updated_at": time.Now()}).Error; err != nil {
+			return err
+		}
+		if err := insertBalanceLog(tx, target.MemberID, "credit_recycle", amount.Neg(), decimal.Zero, refID, "剩余额度回收"); err != nil {
+			return err
+		}
+		if target.ParentID != 0 {
+			parent := locked[target.ParentID]
+			parentBalance := parent.Balance.Add(amount)
+			if err := updateAccountBalance(tx, parent.MemberID, parentBalance); err != nil {
+				return err
+			}
+			if err := insertBalanceLog(tx, parent.MemberID, "credit_recycle_in", amount, parentBalance, refID, "下级剩余额度回收"); err != nil {
+				return err
+			}
+		}
+		targetID = target.MemberID
+		return nil
+	})
+	if err != nil {
+		writeAccountError(c, err)
+		return
+	}
+	target, err := lookupAccountByID(h.db, targetID)
+	if err != nil || target == nil {
+		writeAccountError(c, errAccountWriteTargetMissing)
+		return
+	}
+	accountWriteOK(c, gin.H{"memberId": target.MemberID, "balance": target.Balance, "credit": target.Credit})
 }
 
 func writeAccountError(c *gin.Context, err error) {

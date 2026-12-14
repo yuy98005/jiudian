@@ -25,6 +25,11 @@ type SettlementService struct {
 	scanAfterID uint64
 }
 
+// SetClock 注入测试时钟；生产 worker 仍使用实时时钟。
+func (s *SettlementService) SetClock(now func() time.Time) {
+	s.now = now
+}
+
 func NewSettlementService(db *gorm.DB, drawService drawProvider, broadcaster draw.Broadcaster) *SettlementService {
 	return &SettlementService{db: db, draw: drawService, now: time.Now, broadcaster: broadcaster}
 }

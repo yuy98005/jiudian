@@ -237,7 +237,7 @@ def fetch_go_rows(db):
     accounts_sql = """
       SELECT COALESCE(json_agg(row_to_json(t) ORDER BY t.member_id), '[]'::json) FROM (
         SELECT member_id,account,custom_account,nickname,memo,parent_id,parent_level,member_level,
-               money_type,balance,credit,total_hold_rate,is_disabled,is_locked,is_paused
+               money_type,balance,credit,total_hold_rate,is_disabled,is_locked,is_paused,migrated_from
         FROM accounts ORDER BY member_id
       ) t
     """

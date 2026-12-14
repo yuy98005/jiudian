@@ -2,6 +2,7 @@ package admin
 
 import (
 	"bytes"
+	"context"
 	"encoding/json"
 	"fmt"
 	"net/http"
@@ -11,7 +12,11 @@ import (
 	"time"
 
 	"daxin-server/internal/auth"
+	"daxin-server/internal/bet"
 	"daxin-server/internal/config"
+	"daxin-server/internal/draw"
+	"daxin-server/internal/report"
+	"daxin-server/internal/store"
 
 	"github.com/gin-gonic/gin"
 	"github.com/golang-jwt/jwt/v5"
@@ -351,4 +356,388 @@ func TestAccountWriteCreateUpdateCreditLifecycle(t *testing.T) {
 		t.Fatalf("direct parent create should pass, code=%d resp=%v", code, resp)
 	}
 	t.Logf("create/update/status lifecycle: opening ledger, credit adjustments, cash separation, duplicate and scope checks verified")
+}
+
+type awDrawProvider struct {
+	period *draw.Period
+	result *draw.Result
+}
+
+func (p *awDrawProvider) CurrentPeriod(context.Context, int) (*draw.Period, error) {
+	return p.period, nil
+}
+
+func (p *awDrawProvider) Result(context.Context, int, string) (*draw.Result, error) {
+	return p.result, nil
+}
+
+func awCreateAccount(t *testing.T, router *gin.Engine, payload map[string]any) int64 {
+	t.Helper()
+	code, resp := awPost(t, router, "/api/manage/account/create", payload, awHeaders())
+	if code != http.StatusOK || resp["Status"].(float64) != 1 {
+		t.Fatalf("account create failed code=%d resp=%v payload=%v", code, resp, payload)
+	}
+	data := resp["Data"].(map[string]any)
+	return int64(data["memberId"].(float64))
+}
+
+func TestAccountWriteToBetSettlementResetReportLifecycle(t *testing.T) {
+	db := accountWriteIntegrationDB(t)
+	tx := db.Begin()
+	defer tx.Rollback()
+	router := newAccountWriteTestRouter(t, tx)
+	suffix := time.Now().UnixNano() % 100000000
+
+	lv1ID := awCreateAccount(t, router, map[string]any{
+		"account": fmt.Sprintf("awl1%d", suffix), "password": "Aa123456", "memberLevel": 2,
+		"moneyType": 1, "credit": decimal.RequireFromString("1000"), "totalHoldRate": decimal.RequireFromString("90"),
+	})
+	agentID := awCreateAccount(t, router, map[string]any{
+		"account": fmt.Sprintf("awa%d", suffix), "password": "Aa123456", "parentMemberId": lv1ID,
+		"memberLevel": 3, "moneyType": 1, "credit": decimal.RequireFromString("500"), "totalHoldRate": decimal.RequireFromString("50"),
+		"holds": []map[string]any{{"gameId": 2001, "parentHoldRate": 20}},
+	})
+	memberID := awCreateAccount(t, router, map[string]any{
+		"account": fmt.Sprintf("awm%d", suffix), "password": "Aa123456", "parentMemberId": agentID,
+		"memberLevel": 11, "moneyType": 1, "credit": decimal.RequireFromString("100"),
+		"holds": []map[string]any{{"gameId": 2001, "parentHoldRate": 50}},
+	})
+	for id, want := range map[int64]string{lv1ID: "500", agentID: "400", memberID: "100"} {
+		if row := awReadAccount(t, tx, id); !row.Balance.Equal(decimal.RequireFromString(want)) {
+			t.Fatalf("post-create account %d balance=%s want %s", id, row.Balance, want)
+		}
+	}
+
+	periodNo := "20270105001"
+	drawTS, err := draw.PeriodDrawUnix(2001, periodNo)
+	if err != nil {
+		t.Fatal(err)
+	}
+	provider := &awDrawProvider{
+		period: &draw.Period{GameID: 2001, PeriodNo: periodNo},
+		result: &draw.Result{GameID: 2001, PeriodNo: periodNo, Numbers: []int{6, 1, 2, 3, 4, 5, 7, 8, 9, 10}, DrawTime: time.Unix(drawTS, 0)},
+	}
+	odds, err := bet.LoadOddsCatalog()
+	if err != nil {
+		t.Fatal(err)
+	}
+	betSvc := bet.NewService(tx, odds, provider)
+	fixedNow := time.Date(2027, 1, 5, 10, 0, 0, 0, time.UTC)
+	betSvc.SetClock(func() time.Time { return fixedNow })
+	outcome, err := betSvc.Place(context.Background(), memberID, bet.PlaceRequest{
+		GameID: 2001, PeriodNo: periodNo,
+		BetItems: []bet.PlaceItem{{BetNo: 201201, Odds: decimal.RequireFromString("1.9827"), BetMoney: decimal.RequireFromString("2")}},
+	})
+	if err != nil || outcome == nil || outcome.Data == nil || len(outcome.Data.BetItems) != 1 || outcome.Data.BetItems[0].Status != 1 {
+		t.Fatalf("place through account-write-created member failed: outcome=%+v err=%v", outcome, err)
+	}
+	betID := outcome.Data.BetItems[0].BetID
+	if row := awReadAccount(t, tx, memberID); !row.Balance.Equal(decimal.RequireFromString("98")) {
+		t.Fatalf("post-bet member balance=%s want 98", row.Balance)
+	}
+	var shareCount int64
+	if err := tx.Table("bet_shares").Where("bet_id = ?", betID).Count(&shareCount).Error; err != nil || shareCount != 4 {
+		t.Fatalf("bet share count=%d err=%v want 4", shareCount, err)
+	}
+
+	settlement := bet.NewSettlementService(tx, provider, nil)
+	settlement.SetClock(func() time.Time { return fixedNow })
+	settled, err := settlement.SettleDue(context.Background())
+	if err != nil || settled != 1 {
+		t.Fatalf("settled=%d err=%v want 1", settled, err)
+	}
+	if row := awReadAccount(t, tx, memberID); !row.Balance.Equal(decimal.RequireFromString("101.9827")) {
+		t.Fatalf("post-settle member balance=%s want 101.9827", row.Balance)
+	}
+
+	reportSvc := report.NewService(tx)
+	viewer, err := reportSvc.Account(context.Background(), lv1ID)
+	if err != nil {
+		t.Fatal(err)
+	}
+	detail, err := reportSvc.BetDetail(context.Background(), viewer, report.Query{
+		StartDate: "2027-01-05", EndDate: "2027-01-05", SettleStatus: 1,
+		GameIDs: []int{2001}, ParentID: memberID, ChildType: report.ChildTypeMemberBet,
+	})
+	if err != nil || detail.RecordCount != 1 || len(detail.DataList) == 0 {
+		t.Fatalf("report detail missing production bet: data=%+v err=%v", detail, err)
+	}
+	got := detail.DataList[0]
+	if got.BetId != int64(betID) || !decimal.Decimal(got.BetMoney).Equal(decimal.RequireFromString("2")) ||
+		!decimal.Decimal(got.MemberResultMoney).Equal(decimal.RequireFromString("1.9654")) ||
+		!decimal.Decimal(got.MemberWaterMoney).Equal(decimal.RequireFromString("0.0173")) ||
+		!decimal.Decimal(got.MemberProfitMoney).Equal(decimal.RequireFromString("1.9827")) {
+		t.Fatalf("report money mismatch: %+v", got)
+	}
+
+	anchor := time.Date(2027, 1, 5, 0, 0, 0, 0, time.UTC)
+	if err := tx.Exec(`UPDATE accounts SET credit_reset_day = ? WHERE member_id IN ?`, anchor, []int64{lv1ID, agentID, memberID}).Error; err != nil {
+		t.Fatal(err)
+	}
+	resetter := store.NewCreditResetter(tx)
+	resetter.SetClock(func() time.Time { return time.Date(2027, 1, 6, 0, 1, 0, 0, time.UTC) })
+	count, err := resetter.ResetDue(context.Background())
+	if err != nil || count < 3 {
+		t.Fatalf("credit reset count=%d err=%v want at least 3", count, err)
+	}
+	for id, want := range map[int64]string{lv1ID: "500", agentID: "400", memberID: "100"} {
+		if row := awReadAccount(t, tx, id); !row.Balance.Equal(decimal.RequireFromString(want)) {
+			t.Fatalf("post-reset account %d balance=%s want allocation-aware %s", id, row.Balance, want)
+		}
+	}
+	logs := awBalanceLogs(t, tx, memberID)
+	if len(logs) != 5 {
+		t.Fatalf("member ledger len=%d want opening,bet,payout,water,reset: %+v", len(logs), logs)
+	}
+	wantTypes := []string{"account_opening", "bet", "payout", "water", "credit_daily_reset"}
+	wantAmounts := []string{"100", "-2", "3.9654", "0.0173", "-1.9827"}
+	running := decimal.Zero
+	for i, entry := range logs {
+		if entry.ChangeType != wantTypes[i] || !entry.Amount.Equal(decimal.RequireFromString(wantAmounts[i])) {
+			t.Fatalf("member ledger entry %d mismatch: %+v", i, entry)
+		}
+		running = running.Add(entry.Amount)
+		if !entry.BalanceAfter.Equal(running) {
+			t.Fatalf("member ledger running balance break at %d: %+v running=%s", i, entry, running)
+		}
+	}
+	if !running.Equal(decimal.RequireFromString("100")) {
+		t.Fatalf("member ledger final running=%s want 100", running)
+	}
+	t.Logf("account-write tree member=%d bet=%d report/ledger/reset reconciled", memberID, betID)
+}
+
+func TestMigratedAccountTreeLifecycleRehearsal(t *testing.T) {
+	if os.Getenv("DAXIN_MIGRATION_REHEARSAL") != "1" {
+		t.Skip("set DAXIN_MIGRATION_REHEARSAL=1 against an isolated migration rehearsal database")
+	}
+	db := accountWriteIntegrationDB(t)
+	tx := db.Begin()
+	defer tx.Rollback()
+	idByAccount := map[string]int64{}
+	for _, account := range []string{"migroot", "migagent", "migmember"} {
+		var id int64
+		if err := tx.Table("accounts").Where("account = ?", account).Pluck("member_id", &id).Error; err != nil || id == 0 {
+			t.Fatalf("rehearsal account %s missing id=%d err=%v", account, id, err)
+		}
+		idByAccount[account] = id
+	}
+	lv1ID, agentID, memberID := idByAccount["migroot"], idByAccount["migagent"], idByAccount["migmember"]
+	if agentID == lv1ID || memberID == agentID {
+		t.Fatalf("rehearsal ids did not remap independently: %v", idByAccount)
+	}
+	for id, want := range map[int64]string{lv1ID: "500", agentID: "400", memberID: "100"} {
+		if row := awReadAccount(t, tx, id); !row.Balance.Equal(decimal.RequireFromString(want)) {
+			t.Fatalf("migrated account %d balance=%s want %s", id, row.Balance, want)
+		}
+	}
+	var holdCount, waterCount, limitCount int64
+	tx.Table("account_parent_hold").Where("child_member_id IN ?", []int64{agentID, memberID}).Count(&holdCount)
+	tx.Table("account_water").Where("member_id IN ?", []int64{lv1ID, agentID, memberID}).Count(&waterCount)
+	tx.Table("account_bet_limit").Where("member_id IN ?", []int64{lv1ID, agentID, memberID}).Count(&limitCount)
+	if holdCount != 2 || waterCount != 3 || limitCount != 3 {
+		t.Fatalf("migrated config counts hold/water/limit=%d/%d/%d", holdCount, waterCount, limitCount)
+	}
+
+	periodNo := "20270105001"
+	drawTS, err := draw.PeriodDrawUnix(2001, periodNo)
+	if err != nil {
+		t.Fatal(err)
+	}
+	provider := &awDrawProvider{
+		period: &draw.Period{GameID: 2001, PeriodNo: periodNo},
+		result: &draw.Result{GameID: 2001, PeriodNo: periodNo, Numbers: []int{6, 1, 2, 3, 4, 5, 7, 8, 9, 10}, DrawTime: time.Unix(drawTS, 0)},
+	}
+	odds, err := bet.LoadOddsCatalog()
+	if err != nil {
+		t.Fatal(err)
+	}
+	betSvc := bet.NewService(tx, odds, provider)
+	fixedNow := time.Date(2027, 1, 5, 10, 0, 0, 0, time.UTC)
+	betSvc.SetClock(func() time.Time { return fixedNow })
+	outcome, err := betSvc.Place(context.Background(), memberID, bet.PlaceRequest{
+		GameID: 2001, PeriodNo: periodNo,
+		BetItems: []bet.PlaceItem{{BetNo: 201201, Odds: decimal.RequireFromString("1.9827"), BetMoney: decimal.RequireFromString("2")}},
+	})
+	if err != nil || outcome == nil || outcome.Data == nil || len(outcome.Data.BetItems) != 1 || outcome.Data.BetItems[0].Status != 1 {
+		t.Fatalf("migrated member place failed: outcome=%+v err=%v", outcome, err)
+	}
+	betID := outcome.Data.BetItems[0].BetID
+	var shareCount int64
+	tx.Table("bet_shares").Where("bet_id = ?", betID).Count(&shareCount)
+	if shareCount != 4 {
+		t.Fatalf("migrated bet share count=%d want 4", shareCount)
+	}
+	settlement := bet.NewSettlementService(tx, provider, nil)
+	settlement.SetClock(func() time.Time { return fixedNow })
+	settled, err := settlement.SettleDue(context.Background())
+	if err != nil || settled != 1 {
+		t.Fatalf("migrated bet settled=%d err=%v want 1", settled, err)
+	}
+	if row := awReadAccount(t, tx, memberID); !row.Balance.Equal(decimal.RequireFromString("101.9827")) {
+		t.Fatalf("migrated post-settle balance=%s want 101.9827", row.Balance)
+	}
+	reportSvc := report.NewService(tx)
+	viewer, err := reportSvc.Account(context.Background(), lv1ID)
+	if err != nil {
+		t.Fatal(err)
+	}
+	detail, err := reportSvc.BetDetail(context.Background(), viewer, report.Query{
+		StartDate: "2027-01-05", EndDate: "2027-01-05", SettleStatus: 1,
+		GameIDs: []int{2001}, ParentID: memberID, ChildType: report.ChildTypeMemberBet,
+	})
+	if err != nil || detail.RecordCount != 1 || len(detail.DataList) == 0 {
+		t.Fatalf("migrated report detail missing: data=%+v err=%v", detail, err)
+	}
+	got := detail.DataList[0]
+	if got.BetId != int64(betID) || !decimal.Decimal(got.MemberResultMoney).Equal(decimal.RequireFromString("1.9654")) ||
+		!decimal.Decimal(got.MemberWaterMoney).Equal(decimal.RequireFromString("0.0173")) ||
+		!decimal.Decimal(got.MemberProfitMoney).Equal(decimal.RequireFromString("1.9827")) {
+		t.Fatalf("migrated report money mismatch: %+v", got)
+	}
+
+	anchor := time.Date(2027, 1, 5, 0, 0, 0, 0, time.UTC)
+	if err := tx.Exec(`UPDATE accounts SET credit_reset_day = ? WHERE member_id IN ?`, anchor, []int64{lv1ID, agentID, memberID}).Error; err != nil {
+		t.Fatal(err)
+	}
+	resetter := store.NewCreditResetter(tx)
+	resetter.SetClock(func() time.Time { return time.Date(2027, 1, 6, 0, 1, 0, 0, time.UTC) })
+	count, err := resetter.ResetDue(context.Background())
+	if err != nil || count != 3 {
+		t.Fatalf("migrated credit reset count=%d err=%v want 3", count, err)
+	}
+	for id, want := range map[int64]string{lv1ID: "500", agentID: "400", memberID: "100"} {
+		if row := awReadAccount(t, tx, id); !row.Balance.Equal(decimal.RequireFromString(want)) {
+			t.Fatalf("migrated post-reset account %d balance=%s want %s", id, row.Balance, want)
+		}
+	}
+	logs := awBalanceLogs(t, tx, memberID)
+	if len(logs) != 5 || logs[0].ChangeType != "migration_opening" || logs[4].ChangeType != "credit_daily_reset" {
+		t.Fatalf("migrated member ledger mismatch: %+v", logs)
+	}
+	running := decimal.Zero
+	for _, entry := range logs {
+		running = running.Add(entry.Amount)
+		if !entry.BalanceAfter.Equal(running) {
+			t.Fatalf("migrated member ledger running break: %+v running=%s", entry, running)
+		}
+	}
+	if !running.Equal(decimal.RequireFromString("100")) {
+		t.Fatalf("migrated member ledger final=%s want 100", running)
+	}
+	t.Logf("migration rehearsal tree lv1=%d agent=%d member=%d bet=%d lifecycle reconciled", lv1ID, agentID, memberID, betID)
+}
+
+func TestAccountSaveDrawCashTransferIntegration(t *testing.T) {
+	db := accountWriteIntegrationDB(t)
+	tx := db.Begin()
+	defer tx.Rollback()
+	router := newAccountWriteTestRouter(t, tx)
+	rootID := awInsertAccount(t, tx, "awcashroot", 2, 0, 1, 2, "1000", "1000", "0")
+	parentID := awInsertAccount(t, tx, "awcashparent", 3, rootID, 2, 2, "500", "500", "0")
+	childID := awInsertAccount(t, tx, "awcashmember", 11, parentID, 3, 2, "0", "0", "0")
+
+	deposit := map[string]any{
+		"memberId": childID, "operatorMemberId": parentID, "saveToken": "aw-save-draw-deposit-1",
+		"saveDrawType": 1, "amountList": []map[string]any{{"balanceGroup": 1, "amount": "200"}},
+	}
+	code, out := awPost(t, router, "/api/manage/account/save-draw", deposit, awHeaders())
+	if code != http.StatusOK || int(out["Status"].(float64)) != 1 {
+		t.Fatalf("cash deposit failed: code=%d out=%+v", code, out)
+	}
+	if got := awReadAccount(t, tx, parentID); !got.Balance.Equal(decimal.NewFromInt(300)) {
+		t.Fatalf("parent after deposit=%s want 300", got.Balance)
+	}
+	if got := awReadAccount(t, tx, childID); !got.Balance.Equal(decimal.NewFromInt(200)) {
+		t.Fatalf("child after deposit=%s want 200", got.Balance)
+	}
+	// 同一 saveToken 重放必须幂等，不得二次划转。
+	code, out = awPost(t, router, "/api/manage/account/save-draw", deposit, awHeaders())
+	if code != http.StatusOK || int(out["Status"].(float64)) != 1 {
+		t.Fatalf("cash deposit replay failed: code=%d out=%+v", code, out)
+	}
+	if got := awReadAccount(t, tx, childID); !got.Balance.Equal(decimal.NewFromInt(200)) {
+		t.Fatalf("replay changed child balance=%s", got.Balance)
+	}
+	withdraw := map[string]any{
+		"memberId": childID, "operatorMemberId": parentID, "saveToken": "aw-save-draw-withdraw-1",
+		"saveDrawType": 2, "amountList": []map[string]any{{"balanceGroup": 1, "amount": "50"}},
+	}
+	code, out = awPost(t, router, "/api/manage/account/save-draw", withdraw, awHeaders())
+	if code != http.StatusOK || int(out["Status"].(float64)) != 1 {
+		t.Fatalf("cash withdraw failed: code=%d out=%+v", code, out)
+	}
+	if got := awReadAccount(t, tx, parentID); !got.Balance.Equal(decimal.NewFromInt(350)) {
+		t.Fatalf("parent after withdraw=%s want 350", got.Balance)
+	}
+	if got := awReadAccount(t, tx, childID); !got.Balance.Equal(decimal.NewFromInt(150)) {
+		t.Fatalf("child after withdraw=%s want 150", got.Balance)
+	}
+	childLogs := awBalanceLogs(t, tx, childID)
+	if len(childLogs) != 2 || childLogs[0].ChangeType != "cash_deposit" || childLogs[1].ChangeType != "cash_withdraw" {
+		t.Fatalf("child cash logs mismatch: %+v", childLogs)
+	}
+	overdraw := map[string]any{
+		"memberId": childID, "operatorMemberId": parentID, "saveToken": "aw-save-draw-overdraw-1",
+		"saveDrawType": 1, "amountList": []map[string]any{{"balanceGroup": 1, "amount": "351"}},
+	}
+	code, _ = awPost(t, router, "/api/manage/account/save-draw", overdraw, awHeaders())
+	if code != http.StatusBadRequest {
+		t.Fatalf("overdraw code=%d want 400", code)
+	}
+	if got := awReadAccount(t, tx, childID); !got.Balance.Equal(decimal.NewFromInt(150)) {
+		t.Fatalf("failed overdraw changed child balance=%s", got.Balance)
+	}
+
+	// 跨层级必须由目标账户 over_level_save_draw 显式开启。
+	cross := map[string]any{
+		"memberId": childID, "operatorMemberId": rootID, "saveToken": "aw-save-draw-cross-1",
+		"saveDrawType": 1, "amountList": []map[string]any{{"balanceGroup": 1, "amount": "10"}},
+	}
+	code, _ = awPost(t, router, "/api/manage/account/save-draw", cross, awHeaders())
+	if code != http.StatusForbidden {
+		t.Fatalf("cross-level without flag code=%d want 403", code)
+	}
+	if err := tx.Exec(`UPDATE accounts SET over_level_save_draw=true WHERE member_id=?`, childID).Error; err != nil {
+		t.Fatal(err)
+	}
+	cross["saveToken"] = "aw-save-draw-cross-2"
+	code, out = awPost(t, router, "/api/manage/account/save-draw", cross, awHeaders())
+	if code != http.StatusOK || int(out["Status"].(float64)) != 1 {
+		t.Fatalf("cross-level with flag failed: code=%d out=%+v", code, out)
+	}
+	if got := awReadAccount(t, tx, rootID); !got.Balance.Equal(decimal.NewFromInt(990)) {
+		t.Fatalf("root after cross-level deposit=%s want 990", got.Balance)
+	}
+}
+
+func TestAccountRecycleCreditRemainderIntegration(t *testing.T) {
+	db := accountWriteIntegrationDB(t)
+	tx := db.Begin()
+	defer tx.Rollback()
+	router := newAccountWriteTestRouter(t, tx)
+	parentID := awInsertAccount(t, tx, "awrecycleparent", 3, 0, 1, 1, "500", "500", "0")
+	childID := awInsertAccount(t, tx, "awrecyclemember", 11, parentID, 3, 1, "40", "100", "0")
+	body := map[string]any{"memberId": childID}
+	code, out := awPost(t, router, "/api/manage/account/recycle", body, awHeaders())
+	if code != http.StatusOK || int(out["Status"].(float64)) != 1 {
+		t.Fatalf("recycle failed: code=%d out=%+v", code, out)
+	}
+	child := awReadAccount(t, tx, childID)
+	if !child.Balance.IsZero() || !child.Credit.Equal(decimal.NewFromInt(60)) {
+		t.Fatalf("child after recycle balance=%s credit=%s want 0/60", child.Balance, child.Credit)
+	}
+	if got := awReadAccount(t, tx, parentID); !got.Balance.Equal(decimal.NewFromInt(540)) {
+		t.Fatalf("parent after recycle=%s want 540", got.Balance)
+	}
+	logs := awBalanceLogs(t, tx, childID)
+	if len(logs) != 1 || logs[0].ChangeType != "credit_recycle" || !logs[0].Amount.Equal(decimal.NewFromInt(-40)) {
+		t.Fatalf("child recycle log mismatch: %+v", logs)
+	}
+	// 非管理员（代理 bearer）不得回收额度。
+	bearer := map[string]string{"Authorization": "Bearer " + awMintToken(t, parentID)}
+	code, _ = awPost(t, router, "/api/manage/account/recycle", map[string]any{"memberId": childID}, bearer)
+	if code != http.StatusForbidden {
+		t.Fatalf("agent recycle code=%d want 403", code)
+	}
 }
