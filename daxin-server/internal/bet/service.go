@@ -214,8 +214,12 @@ func (s *Service) Place(ctx context.Context, memberID int64, req PlaceRequest) (
 			Where("member_id = ?", memberID).First(&account).Error; err != nil {
 			return err
 		}
-		if account.IsDisabled || account.IsLocked {
-			outcome.Status, outcome.Message, outcome.Data = 2, "账号已停用或锁定", nil
+		blockReason, err := accountChainBetBlock(tx, account)
+		if err != nil {
+			return err
+		}
+		if blockReason != "" {
+			outcome.Status, outcome.Message, outcome.Data = 2, blockReason, nil
 			return nil
 		}
 		if account.MemberLevel != 11 {
@@ -229,6 +233,7 @@ func (s *Service) Place(ctx context.Context, memberID int64, req PlaceRequest) (
 		validRows := make([]*Bet, 0, len(req.BetItems))
 		validShares := make([][]BetShare, 0, len(req.BetItems))
 		validIndexes := make([]int, 0, len(req.BetItems))
+		pendingExposure := make(map[int]decimal.Decimal, len(req.BetItems))
 
 		var pausedMarkets []int
 		if err := tx.Table("game_market_controls").Where("game_id = ? AND is_paused", req.GameID).
@@ -305,7 +310,7 @@ func (s *Service) Place(ctx context.Context, memberID int64, req PlaceRequest) (
 					if expErr != nil {
 						return expErr
 					}
-					if exposure.Add(totalMoney).GreaterThan(itemMax) {
+					if exposure.Add(pendingExposure[item.BetNo]).Add(totalMoney).GreaterThan(itemMax) {
 						reason = "超过单项最高限额"
 					}
 				}
@@ -314,6 +319,7 @@ func (s *Service) Place(ctx context.Context, memberID int64, req PlaceRequest) (
 				itemResults[index] = rejectItem(item, reason, nowText)
 				continue
 			}
+			pendingExposure[item.BetNo] = pendingExposure[item.BetNo].Add(totalMoney)
 
 			// 分层快照：加载账户链，计算各级实际占成（settlement-spec 1.4-1.5）
 			settingMarketID := 0

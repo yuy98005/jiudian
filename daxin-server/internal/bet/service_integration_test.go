@@ -387,6 +387,150 @@ func TestPlaceRejectsWhenShareConfigMissing(t *testing.T) {
 	}
 }
 
+func TestPlaceRejectsPausedOrDisabledAccountChain(t *testing.T) {
+	cases := []struct {
+		name             string
+		memberPaused     bool
+		ancestorPaused   bool
+		ancestorDisabled bool
+		want             string
+	}{
+		{name: "member paused", memberPaused: true, want: "用户当前账号已被停押"},
+		{name: "ancestor paused", ancestorPaused: true, want: "用户当前账号已被停押"},
+		{name: "ancestor disabled", ancestorDisabled: true, want: "账号已停用或锁定"},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			db := betIntegrationDB(t)
+			tx := db.Begin()
+			defer tx.Rollback()
+			lv1ID := createBetChainAccount(t, tx, 2, 0, 0, "100", "95")
+			parentID := createBetChainAccount(t, tx, 10, lv1ID, 2, "100", "90")
+			memberID := createBetChainAccount(t, tx, 11, parentID, 10, "100", "0")
+			if tc.memberPaused {
+				if err := tx.Exec(`UPDATE accounts SET is_paused = true WHERE member_id = ?`, memberID).Error; err != nil {
+					t.Fatal(err)
+				}
+			}
+			if tc.ancestorPaused {
+				if err := tx.Exec(`UPDATE accounts SET is_paused = true WHERE member_id = ?`, parentID).Error; err != nil {
+					t.Fatal(err)
+				}
+			}
+			if tc.ancestorDisabled {
+				if err := tx.Exec(`UPDATE accounts SET is_disabled = true WHERE member_id = ?`, parentID).Error; err != nil {
+					t.Fatal(err)
+				}
+			}
+			periodNo := "20200101001"
+			provider := &fakeDrawProvider{period: &draw.Period{GameID: 2001, PeriodNo: periodNo}}
+			svc := newTestBetService(t, tx, provider)
+			outcome, err := svc.Place(context.Background(), memberID, PlaceRequest{
+				GameID: 2001, PeriodNo: periodNo,
+				BetItems: []PlaceItem{{BetNo: 201201, Odds: decimal.RequireFromString("1.9827"), BetMoney: decimal.RequireFromString("2")}},
+			})
+			if err != nil {
+				t.Fatalf("place error: %v", err)
+			}
+			if outcome == nil || outcome.Status != 2 || outcome.Message != tc.want {
+				t.Fatalf("outcome=%+v want status=2 message=%q", outcome, tc.want)
+			}
+			var betCount, logCount int64
+			if err := tx.Model(&Bet{}).Where("member_id = ?", memberID).Count(&betCount).Error; err != nil {
+				t.Fatal(err)
+			}
+			if err := tx.Model(&balanceLog{}).Where("member_id = ?", memberID).Count(&logCount).Error; err != nil {
+				t.Fatal(err)
+			}
+			var account accountMoneyRow
+			if err := tx.Where("member_id = ?", memberID).First(&account).Error; err != nil {
+				t.Fatal(err)
+			}
+			if betCount != 0 || logCount != 0 || !account.Balance.Equal(decimal.RequireFromString("100")) {
+				t.Fatalf("blocked chain changed money state: bets=%d logs=%d balance=%s", betCount, logCount, account.Balance)
+			}
+		})
+	}
+}
+
+func TestPlaceAllowsLockedAncestor(t *testing.T) {
+	db := betIntegrationDB(t)
+	tx := db.Begin()
+	defer tx.Rollback()
+	lv1ID := createBetChainAccount(t, tx, 2, 0, 0, "100", "95")
+	parentID := createBetChainAccount(t, tx, 10, lv1ID, 2, "100", "90")
+	memberID := createBetChainAccount(t, tx, 11, parentID, 10, "100", "0")
+	if err := tx.Exec(`UPDATE accounts SET is_locked = true WHERE member_id = ?`, parentID).Error; err != nil {
+		t.Fatal(err)
+	}
+	periodNo := "20200101001"
+	provider := &fakeDrawProvider{period: &draw.Period{GameID: 2001, PeriodNo: periodNo}}
+	svc := newTestBetService(t, tx, provider)
+	outcome, err := svc.Place(context.Background(), memberID, PlaceRequest{
+		GameID: 2001, PeriodNo: periodNo,
+		BetItems: []PlaceItem{{BetNo: 201201, Odds: decimal.RequireFromString("1.9827"), BetMoney: decimal.RequireFromString("2")}},
+	})
+	if err != nil || outcome == nil || outcome.Status != 1 || outcome.Data == nil {
+		t.Fatalf("locked ancestor blocked bet: outcome=%+v err=%v", outcome, err)
+	}
+	var betCount, logCount int64
+	if err := tx.Model(&Bet{}).Where("member_id = ?", memberID).Count(&betCount).Error; err != nil {
+		t.Fatal(err)
+	}
+	if err := tx.Model(&balanceLog{}).Where("member_id = ? AND change_type = 'bet'", memberID).Count(&logCount).Error; err != nil {
+		t.Fatal(err)
+	}
+	var account accountMoneyRow
+	if err := tx.Where("member_id = ?", memberID).First(&account).Error; err != nil {
+		t.Fatal(err)
+	}
+	if betCount != 1 || logCount != 1 || !account.Balance.Equal(decimal.RequireFromString("98")) {
+		t.Fatalf("locked ancestor changed money incorrectly: bets=%d logs=%d balance=%s", betCount, logCount, account.Balance)
+	}
+}
+
+func TestPlaceEnforcesItemLimitAcrossDuplicateItemsInOneRequest(t *testing.T) {
+	db := betIntegrationDB(t)
+	tx := db.Begin()
+	defer tx.Rollback()
+	lv1ID := createBetChainAccount(t, tx, 2, 0, 0, "100", "95")
+	parentID := createBetChainAccount(t, tx, 10, lv1ID, 2, "100", "90")
+	memberID := createBetChainAccount(t, tx, 11, parentID, 10, "100", "0")
+	if err := tx.Exec(`INSERT INTO account_bet_limit
+		(member_id, game_id, setting_market_id, one_bet_min, one_bet_max, one_item_max)
+		VALUES (?, 2001, 21002, 0, 0, 3)`, memberID).Error; err != nil {
+		t.Fatal(err)
+	}
+	periodNo := "20200101001"
+	provider := &fakeDrawProvider{period: &draw.Period{GameID: 2001, PeriodNo: periodNo}}
+	svc := newTestBetService(t, tx, provider)
+	item := PlaceItem{BetNo: 201201, Odds: decimal.RequireFromString("1.9827"), BetMoney: decimal.RequireFromString("2")}
+	outcome, err := svc.Place(context.Background(), memberID, PlaceRequest{
+		GameID: 2001, PeriodNo: periodNo, BetItems: []PlaceItem{item, item},
+	})
+	if err != nil || outcome == nil || outcome.Data == nil || len(outcome.Data.BetItems) != 2 {
+		t.Fatalf("place outcome=%+v err=%v", outcome, err)
+	}
+	if outcome.Data.BetItems[0].Status != 1 || outcome.Data.BetItems[1].Status != 3 ||
+		outcome.Data.BetItems[1].FailReason != "超过单项最高限额" {
+		t.Fatalf("duplicate items bypassed item limit: %+v", outcome.Data.BetItems)
+	}
+	var betCount, logCount int64
+	if err := tx.Model(&Bet{}).Where("member_id = ?", memberID).Count(&betCount).Error; err != nil {
+		t.Fatal(err)
+	}
+	if err := tx.Model(&balanceLog{}).Where("member_id = ? AND change_type = 'bet'", memberID).Count(&logCount).Error; err != nil {
+		t.Fatal(err)
+	}
+	var account accountMoneyRow
+	if err := tx.Where("member_id = ?", memberID).First(&account).Error; err != nil {
+		t.Fatal(err)
+	}
+	if betCount != 1 || logCount != 1 || !account.Balance.Equal(decimal.RequireFromString("98")) {
+		t.Fatalf("duplicate item limit state: bets=%d logs=%d balance=%s", betCount, logCount, account.Balance)
+	}
+}
+
 func TestSettlementRejectsBetWithoutShares(t *testing.T) {
 	db := betIntegrationDB(t)
 	tx := db.Begin()
