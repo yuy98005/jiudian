@@ -5,10 +5,13 @@ import contextlib
 import importlib.util
 import io
 import json
+import os
 import shutil
 import socket
 import subprocess
 import tempfile
+import time
+import urllib.request
 from decimal import Decimal
 from pathlib import Path
 from unittest.mock import patch
@@ -98,6 +101,10 @@ def main():
 
         migration.recon.psql_json = psql_json
 
+        def psql_scalar(db, statement):
+            return run('psql', '-h', work, '-p', PORT, '-d', db, '-X', '-q', '-v', 'ON_ERROR_STOP=1',
+                       '-t', '-A', '-F', '\t', '-c', statement).strip()
+
         def apply():
             with patch('sys.argv', ['migrate_sim_to_go.py', '--apply', '--db', TARGET,
                                     '--state', str(state), '--report-out', str(out / 'apply-report.json')]):
@@ -137,13 +144,89 @@ def main():
         )
         expected_parents = 'qa_branch>qa_root\nqa_leaf>qa_branch'
 
+        catalog_sql = work / 'catalog.sql'
+        subprocess.run(['python3', 'tools/import_catalog.py', '--sql-only', str(catalog_sql)],
+                       cwd=ROOT, check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        shutil.chown(catalog_sql, user='postgres')
+        run('psql', '-h', work, '-p', PORT, '-d', TARGET, '-Xq', '-v', 'ON_ERROR_STOP=1',
+            '-f', catalog_sql)
+
+        go = '/usr/local/go/bin/go'
+        server_bin = work / 'server'
+        build_env = dict(os.environ, GOPROXY='off', GOSUMDB='off', GOTOOLCHAIN='local')
+        subprocess.run([go, 'build', '-o', str(server_bin), './cmd/server'], cwd=ROOT / 'daxin-server',
+                       env=build_env, check=True, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE, timeout=180)
+        with socket.socket() as sock:
+            sock.bind(('127.0.0.1', 0))
+            http_port = sock.getsockname()[1]
+        server_log = work / 'server.log'
+        server_env = dict(os.environ,
+                          DAXIN_ENV='dev', DAXIN_DRAW_SOURCE='local',
+                          DAXIN_DATABASE_URL='host=%s port=%s user=postgres dbname=%s sslmode=disable' % (work, PORT, TARGET),
+                          DAXIN_REDIS_ADDR='127.0.0.1:1', DAXIN_PORT=str(http_port),
+                          DAXIN_ADMIN_TOKEN='qa-token', DAXIN_AUTH_ALLOW_EMPTY_PASSWORD='false')
+        server = subprocess.Popen([str(server_bin)], env=server_env, cwd='/tmp',
+                                  stdout=server_log.open('wb'), stderr=subprocess.STDOUT)
+        healthy = False
+        for _ in range(80):
+            if server.poll() is not None:
+                break
+            try:
+                with urllib.request.urlopen('http://127.0.0.1:%d/healthz' % http_port, timeout=1) as resp:
+                    healthy = resp.status == 200
+                    if healthy:
+                        break
+            except Exception:
+                time.sleep(0.1)
+        if not healthy:
+            raise RuntimeError('private Go server did not become healthy')
+
+        bets_path = work / 'bets.json'
+        serial = 13140001
+        bets_path.write_text(json.dumps({'Bets': [{
+            'SerialNo': serial, 'Account': 'qa_alias', 'GameId': 2001, 'PeriodNo': '20200101001',
+            'BetNo': 201201, 'BetNoName': '冠军 小', 'Odds': 1.9827, 'BetMoney': 55,
+            'UnitCount': 1, 'TotalMoney': 55, 'HandicapId': 1, 'BetTime': '2020-01-01 10:00:00',
+        }]}, ensure_ascii=False, indent=2), encoding='utf-8')
+        migration.load_admin_token = lambda: 'qa-token'
+        migration.psql_scalar = psql_scalar
+        bet_args = argparse.Namespace(import_bets=bets_path, go_url='http://127.0.0.1:%d' % http_port,
+                                      db=TARGET, report_out=out / 'bets-report.json')
+        with contextlib.redirect_stdout(io.StringIO()):
+            bet_first = migration.import_bets_mode(bet_args)
+        first_bet_report = json.loads((out / 'bets-report.json').read_text())
+        with contextlib.redirect_stdout(io.StringIO()):
+            bet_second = migration.import_bets_mode(bet_args)
+        second_bet_report = json.loads((out / 'bets-report.json').read_text())
+        bet_count = int(sql(TARGET, 'SELECT count(*) FROM bets WHERE serial_no=%d' % serial))
+        share_count = int(sql(TARGET, "SELECT count(*) FROM bet_shares WHERE bet_id=(SELECT id FROM bets WHERE serial_no=%d)" % serial))
+        bet_logs = int(sql(TARGET, "SELECT count(*) FROM balance_logs l JOIN accounts a ON a.member_id=l.member_id WHERE a.account='qa_leaf' AND l.change_type='bet'"))
+        member_balance = sql(TARGET, "SELECT balance FROM accounts WHERE account='qa_leaf'")
+        server.terminate()
+        try:
+            server.wait(timeout=10)
+        except subprocess.TimeoutExpired:
+            server.kill()
+            server.wait(timeout=10)
+        server = None
+
+        def full_snapshot(db):
+            return (
+                sql(db, "SELECT row_to_json(a) FROM accounts a ORDER BY member_id"),
+                sql(db, "SELECT row_to_json(l) FROM balance_logs l ORDER BY id"),
+                sql(db, "SELECT row_to_json(b) FROM bets b ORDER BY id"),
+                sql(db, "SELECT row_to_json(s) FROM bet_shares s ORDER BY bet_id, level"),
+                sql(db, "SELECT row_to_json(e) FROM item_exposure e ORDER BY game_id, period_no, bet_no, member_id"),
+            )
+
         backup = work / 'before-restore.dump'
+        source_full = full_snapshot(TARGET)
         run('pg_dump', '-h', work, '-p', PORT, '-d', TARGET, '-Fc', '-f', backup)
         run('createdb', '-h', work, '-p', PORT, RESTORE)
         run('pg_restore', '-h', work, '-p', PORT, '-d', RESTORE,
             '--single-transaction', '--exit-on-error', backup)
-        restored_accounts, restored_ledger = snapshot(RESTORE)
-        migrated_after_restore = snapshot(TARGET)
+        restored_full = full_snapshot(RESTORE)
+        migrated_after_restore = full_snapshot(TARGET)
 
         checks = {
             'first_apply_committed': first == 0,
@@ -153,16 +236,32 @@ def main():
             'one_exact_opening_row_per_account': opening == expected_opening,
             'rerun_preserves_accounts': accounts_second == accounts_first,
             'rerun_adds_no_ledger_rows': ledger_second == ledger_first,
-            'restore_accounts_exact': restored_accounts == accounts_second,
-            'restore_ledger_exact': restored_ledger == ledger_first,
-            'restore_does_not_change_source': migrated_after_restore == (accounts_second, ledger_second),
+            'go_server_healthy': healthy,
+            'first_bet_import_passed': bet_first == 0 and first_bet_report.get('passed') is True,
+            'second_bet_import_duplicate': bet_second == 0 and second_bet_report.get('summary', {}).get('duplicate') == 1,
+            'one_bet_and_share_rows': bet_count == 1 and share_count >= 3,
+            'bet_import_no_balance_or_bet_log': bet_logs == 0 and member_balance == '5.000002',
+            'restore_accounts_exact': restored_full[0] == source_full[0],
+            'restore_ledger_exact': restored_full[1] == source_full[1],
+            'restore_bets_exact': restored_full[2] == source_full[2],
+            'restore_bet_shares_exact': restored_full[3] == source_full[3],
+            'restore_item_exposure_exact': restored_full[4] == source_full[4],
+            'restore_does_not_change_source': migrated_after_restore == source_full,
         }
         report = {'ticket': 'RIZ-1314', 'passed': all(checks.values()), 'checks': checks,
-                  'scope': 'synthetic three-level account tree; private PostgreSQL; apply twice; backup/restore'}
+                  'scope': 'synthetic three-level account tree + one unsettled bet; private PostgreSQL and real Go HTTP; apply twice; backup/restore'}
         (out / 'result.json').write_text(json.dumps(report, ensure_ascii=False, indent=2) + '\n')
         print(json.dumps(report, ensure_ascii=False, indent=2))
         return 0 if report['passed'] else 1
     finally:
+        server_proc = locals().get('server')
+        if server_proc is not None:
+            server_proc.terminate()
+            try:
+                server_proc.wait(timeout=10)
+            except subprocess.TimeoutExpired:
+                server_proc.kill()
+                server_proc.wait(timeout=10)
         subprocess.run(command('pg_ctl', '-D', cluster, '-m', 'fast', '-w', 'stop'),
                        cwd='/tmp', stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=60)
         shutil.rmtree(work, ignore_errors=True)
