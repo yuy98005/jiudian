@@ -58,6 +58,7 @@ type accountMoneyRow struct {
 	TotalHoldRate decimal.Decimal `gorm:"column:total_hold_rate"`
 	IsDisabled    bool            `gorm:"column:is_disabled"`
 	IsLocked      bool            `gorm:"column:is_locked"`
+	IsPaused      bool            `gorm:"column:is_paused"`
 	CustomAccount string          `gorm:"column:custom_account"`
 }
 
