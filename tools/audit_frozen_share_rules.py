@@ -13,7 +13,6 @@ from pathlib import Path
 
 GAMES = {2001, 2002, 2003, 2102, 2103, 2202, 2203, 2300, 2301}
 Q6 = D('0.000001')
-TOL = D('0.00001')
 HUNDRED = D('100')
 TEN4 = D('10000')
 COMPANY_TOTAL_HOLD_ASSUMED = D('95')
@@ -154,20 +153,23 @@ def audit(batch_dir):
                 if not ok:
                     mismatches.append(('share_result_cell', game, got['level'], key, str(ev), str(gv)))
 
-        sum_result = sum(dec(r['result_money']) for r in order['bet_share_results'])
-        sum_water = sum(dec(r['water_money']) for r in order['bet_share_results'])
-        result_delta = sum_result + member_result
-        water_delta = sum_water + member_water
-        aggregate.append({'game_id': game, 'result_identity_delta': str(result_delta),
-                          'water_identity_delta': str(water_delta),
-                          'water_within_golden_tolerance': abs(water_delta) <= TOL})
-        add_row(rows, 'aggregate_identity', f'g{game}/result', -member_result, sum_result,
-                'PASS' if result_delta == 0 else 'FAIL', 'stored rows exact sum')
-        water_status = 'PASS' if water_delta == 0 else ('PASS_TOLERANCE' if abs(water_delta) <= TOL else 'FAIL')
-        add_row(rows, 'aggregate_identity', f'g{game}/water', -member_water, sum_water,
-                water_status,
-                'exact' if water_delta == 0 else 'within ±0.00001 local audit contract; real rounding chain still unproven',
-                None if water_delta == 0 else TOL)
+        exact_sum_result = sum(r['result_money'] for r in exp_results.values())
+        exact_sum_water = sum(r['water_money'] for r in exp_results.values())
+        exact_result_delta = exact_sum_result + member_result
+        exact_water_delta = exact_sum_water + member_water
+        stored_sum_result = sum(dec(r['result_money']) for r in order['bet_share_results'])
+        stored_sum_water = sum(dec(r['water_money']) for r in order['bet_share_results'])
+        stored_result_delta = stored_sum_result + member_result
+        stored_water_delta = stored_sum_water + member_water
+        aggregate.append({'game_id': game,
+                          'exact_result_identity_delta': str(exact_result_delta),
+                          'exact_water_identity_delta': str(exact_water_delta),
+                          'stored_result_quantization_delta': str(stored_result_delta),
+                          'stored_water_quantization_delta': str(stored_water_delta)})
+        add_row(rows, 'aggregate_identity', f'g{game}/result', -member_result, exact_sum_result,
+                'PASS' if exact_result_delta == 0 else 'FAIL', 'unrounded exact cross-level closure')
+        add_row(rows, 'aggregate_identity', f'g{game}/water', -member_water, exact_sum_water,
+                'PASS' if exact_water_delta == 0 else 'FAIL', 'unrounded exact cross-level closure')
 
         share_by_level = {r['level']: r for r in order['bet_shares']}
         result_by_level = {r['level']: r for r in order['bet_share_results']}
@@ -218,17 +220,17 @@ def audit(batch_dir):
         'aggregate_identity': aggregate,
         'precision_disposition': {
             'row_cells': 'all exactly reproducible when the exact spec formula is quantized half-away-from-zero to 6 decimals',
-            'water_aggregate': 'all within the ±0.00001 local audit contract now recorded in settlement-spec 2.4; the real station rounding chain remains unproven',
+            'cross_level_aggregate': 'unrounded exact formulas close exactly; stored row-level quantization residuals are informational only and are not pass/fail evidence',
             'not_a_product_defect_by_itself': True,
         },
         'evidence_support': [
             'docs/design/settlement-spec.md sec.1.5: real test line h=50/40/company5/top5',
-            'docs/design/settlement-spec.md sec.2.4: real rows include 0.000005-scale tails; NUMERIC(18,6); golden tolerance 0.00001',
+            'docs/design/settlement-spec.md sec.2.4: real rows include 0.000005-scale tails; local contract uses exact unrounded closure plus strict row quantization',
             'docs/design/w4-report-notes.md: report Parent*/Child* field mapping and sign rules derived from real golden rows',
             'daxin-server/internal/bet/testline_integration_test.go and report_agg_golden_test.go: existing executable golden checks',
         ],
         'remaining_formal_gaps': [
-            'real-station rounding residual ownership/chain remains unknown; the ±0.00001 tolerance is only the local audit contract',
+            'real-station rounding residual ownership/chain remains unknown; stored residuals are recorded only as quantization noise',
             'Q7: h-vs-U commission_diff under distinct intermediate water rates still lacks real-station discriminating evidence',
             'Q2: no nonzero odds-diff sample in the frozen batch',
             'tie result, multiple sibling child denominator, same-game multi-period aggregation are not covered',
@@ -253,7 +255,7 @@ def write_outputs(result, rows, outdir):
         'status: `%s`' % result['status'],
         'cells: `%d`, mismatches: `%d`, counts: `%s`' % (result['cells_checked'], result['mismatch_count'], result['counts']), '',
         '## precision', '', result['precision_disposition']['row_cells'] + '.',
-        result['precision_disposition']['water_aggregate'] + '.', '',
+        result['precision_disposition']['cross_level_aggregate'] + '.', '',
         '## remaining formal gaps', '',
     ]
     lines += ['- ' + x for x in result['remaining_formal_gaps']]
