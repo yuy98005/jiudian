@@ -84,6 +84,25 @@ def main():
     checks['migration'] = {
         'passed': migration.startswith('0017_bet_receipts.sql|bet_receipts|daxin'), 'value': migration,
     }
+    policy = psql("""
+        SELECT
+          (SELECT count(*) FROM read_source_policies p
+           WHERE p.enabled AND p.source='go' AND p.effective_from<=now()
+             AND (p.effective_to IS NULL OR p.effective_to>now())
+             AND NOT EXISTS (SELECT 1 FROM read_source_scopes s
+                             WHERE s.policy_id=p.id AND s.scope_type IN ('account','game')))
+          || '|' ||
+          (SELECT count(*) FROM read_source_policies p
+           WHERE p.enabled AND p.source='go' AND p.effective_from<=now()
+             AND (p.effective_to IS NULL OR p.effective_to>now())
+             AND EXISTS (SELECT 1 FROM read_source_scopes s
+                         WHERE s.policy_id=p.id AND s.scope_type IN ('account','game')));
+    """)
+    all_scope, scoped = (policy.split('|') + ['0', '0'])[:2]
+    checks['read_source_policy'] = {
+        'passed': int(all_scope or 0) >= 1 and int(scoped or 0) == 0,
+        'all_scope_policies': int(all_scope or 0), 'scoped_policies': int(scoped or 0),
+    }
     backup = sorted(BACKUPS.glob('daxin-pre*.dump'), key=lambda p: p.stat().st_mtime, reverse=True)
     checks['backup'] = {
         'passed': bool(backup) and backup[0].stat().st_size > 0,
