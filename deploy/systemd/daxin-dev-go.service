@@ -1,0 +1,18 @@
+[Unit]
+Description=Daxin dev Go backend (daxin_dev database, port 19100)
+After=network.target postgresql.service redis-server.service
+StartLimitIntervalSec=300
+StartLimitBurst=10
+
+[Service]
+Type=simple
+Environment=HOME=/root
+ExecStart=/opt/ops/daxin-dev/bin/run-go.sh
+Restart=on-failure
+RestartSec=3s
+UMask=0077
+NoNewPrivileges=yes
+ProtectSystem=full
+
+[Install]
+WantedBy=multi-user.target
