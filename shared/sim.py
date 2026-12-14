@@ -661,6 +661,10 @@ def _member_wallet_values(st, context):
         except (TypeError, ValueError) as exc:
             if os.environ.get('DAXIN_GO_LEDGER_STRICT') == '1':
                 raise MemberLedgerUnavailable('invalid member ledger wallet') from exc
+    return _local_wallet_values(st, context)
+
+
+def _local_wallet_values(st, context):
     row = (context or {}).get('row')
     account = str((context or {}).get('account') or '').lower()
     if row and account != 'huiyuan111':
@@ -1736,19 +1740,51 @@ def _go_ledger_days(account):
     return {row['Date']: row for row in rows}
 
 
+def _go_member_heartbeat(account, gid):
+    def number(value):
+        result = float(value)
+        if isinstance(value, bool) or not math.isfinite(result):
+            raise ValueError('invalid ledger number')
+        return result
+
+    data = _go_ledger_query('heartbeat', {'game_id': gid}, account)
+    if data is None:
+        return None
+    try:
+        if not isinstance(data['BetData'], list) or len(data['BetData']) > 5:
+            raise ValueError('invalid recent bets')
+        recent = []
+        for row in data['BetData']:
+            if not isinstance(row['BetNoFullName'], str) or not isinstance(row['BetTime'], str):
+                raise ValueError('invalid bet display fields')
+            recent.append({'BetNoFullName': row['BetNoFullName'], 'BetTime': row['BetTime'],
+                           'Odds': number(row['Odds']), 'BetMoney': number(row['BetMoney'])})
+        return {'Credit': number(data['Credit']), 'Balance': number(data['Balance']),
+                'BetMoney': round(number(data['BetMoney']), 2), 'BetData': recent}
+    except (KeyError, TypeError, ValueError, OverflowError) as exc:
+        if os.environ.get('DAXIN_GO_LEDGER_STRICT') == '1':
+            raise MemberLedgerUnavailable('invalid member heartbeat') from exc
+        return None
+
+
 def api_member_info(game_id=None, query=None):
     settle_due_bets()
     gid = game_id_from_sources({'GameId': game_id} if game_id else None)
     st = _state()
     member_ctx = _member_context(query)
+    paused = 1 if (_game_fast_closed(st, gid) or _account_chain_status(member_ctx.get('row'))['paused']) else 0
+    snapshot = _go_member_heartbeat(member_ctx.get('account'), gid)
+    if snapshot is not None:
+        return resp(dict(snapshot, IsPaused=paused))
+    # Keep all money fields local on fail-soft, never mix in a cached Go wallet.
     all_bets = [b for b in _bets() if _member_bet_matches(b, member_ctx) and int(b.get('GameId') or GAME_ID) == gid]
     latest = all_bets[:5]
     active = [b for b in all_bets if int(b.get('SettleStatus') or 0) == 0 and not b.get('IsCancel')]
-    credit, balance = _member_wallet_values(st, member_ctx)
+    credit, balance = _local_wallet_values(st, member_ctx)
     return resp({
         'Credit': credit, 'Balance': balance,
         'BetMoney': round(sum(float(b.get('BetMoney') or 0) for b in active), 2),
-        'IsPaused': 1 if (_game_fast_closed(st, gid) or _account_chain_status(member_ctx.get('row'))['paused']) else 0,
+        'IsPaused': paused,
         'BetData': [
             {'BetNoFullName': b['BetNoFullName'], 'Odds': b['Odds'],
              'BetMoney': b['BetMoney'], 'BetTime': b['BetTime']} for b in latest
@@ -2276,8 +2312,7 @@ def _go_ledger_query(path, params, account):
     base = os.environ.get('DAXIN_GO_LEDGER_BASE', '').rstrip('/')
     if not base or not account:
         return None
-    decision = _go_read_source(account, 0)
-    if decision is not None and decision != 'go':
+    if not _go_wallet_eligible(account):
         return None
     query = {'account': account}
     query.update({k: v for k, v in params.items() if v not in (None, '')})
@@ -2288,6 +2323,8 @@ def _go_ledger_query(path, params, account):
             payload = json.loads(response.read().decode('utf-8'))
         if not isinstance(payload, dict) or payload.get('Status') != 1:
             raise ValueError('ledger drill status not ok')
+        if path == 'heartbeat' and not isinstance(payload.get('Data'), dict):
+            raise ValueError('missing heartbeat snapshot')
         return payload.get('Data')
     except Exception as exc:
         if os.environ.get('DAXIN_GO_LEDGER_STRICT') == '1':

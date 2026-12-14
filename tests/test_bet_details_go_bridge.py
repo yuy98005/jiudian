@@ -81,6 +81,27 @@ class BetDetailsGoBridgeTest(daxin_test_isolation.IsolatedSimTestCase):
     def open_payload(self, rows):
         OpenStub.payload = dict(Status=1, Data=dict(Rows=rows, RecordCount=len(rows)))
 
+    def test_heartbeat_matches_open_and_refreshes_after_settlement(self):
+        sim._save_json(sim.BETS_FILE, [])
+        recent = dict(BetNoFullName='A', BetTime='2026-12-14 10:00:00', Odds='5.8', BetMoney='6')
+        for balance, rows, total in [(94, [go_row(88001)], 6), (100, [], 0)]:
+            OpenStub.payload = dict(Status=1, Data=dict(Credit=100, Balance=balance,
+                                                      BetMoney=total, BetData=[recent]))
+            info = sim.api_member_info(2001)['Data']
+            self.assertIn('/ledger/heartbeat?', OpenStub.requests[-1])
+            self.assertIn('game_id=2001', OpenStub.requests[-1])
+            self.open_payload(rows)
+            detail = sim.api_bet_details({'gameid': '2001'})['Data']
+            self.assertEqual((info['Balance'], info['BetMoney'], len(info['BetData'])), (balance, total, 1))
+            self.assertEqual(info['BetMoney'], detail['TotalBetMoney'])
+            self.assertEqual(info['BetData'][0]['BetMoney'], 6)
+
+    def test_empty_heartbeat_ignores_local_rows(self):
+        self.seed_sim_bet()
+        OpenStub.payload = dict(Status=1, Data=dict(Credit=100, Balance=100, BetMoney=0, BetData=[]))
+        info = sim.api_member_info(2001)['Data']
+        self.assertEqual((info['Balance'], info['BetMoney'], info['BetData']), (100, 0, []))
+
     def test_go_rows_render_with_real_schema(self):
         self.open_payload([go_row(88001), go_row(88002, money='4')])
         data = sim.api_bet_details({})['Data']

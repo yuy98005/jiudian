@@ -26,6 +26,9 @@ class Stub(BaseHTTPRequestHandler):
                                           'GameClosed': False, 'BusinessOpen': True,
                                           'Rows': [{'BetNo': 431000, 'MarketTypeId': 4310,
                                                     'Odds': Stub.quote_odds, 'IsPaused': 0}]}}
+        elif path.endswith('/member/ledger/heartbeat'):
+            body = {'Status': 1, 'Data': {'Balance': Stub.balance, 'Credit': 500,
+                                         'BetMoney': 0, 'BetData': []}}
         elif path.endswith('/member/ledger'):
             body = {'Status': 1, 'Data': {'Account': 'huiyuan111', 'MemberId': 1,
                                           'Balance': Stub.balance, 'Credit': 500, 'Days': []}}

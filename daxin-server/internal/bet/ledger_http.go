@@ -2,6 +2,8 @@ package bet
 
 import (
 	"crypto/subtle"
+	"database/sql"
+	"errors"
 	"net/http"
 	"sort"
 	"strconv"
@@ -477,6 +479,51 @@ func (h *MemberLedgerHandler) Open(c *gin.Context) {
 	}})
 }
 
+// Heartbeat reads the wallet and both game projections at one PostgreSQL snapshot.
+func (h *MemberLedgerHandler) Heartbeat(c *gin.Context) {
+	if !h.authorized(c) {
+		return
+	}
+	name := c.Query("account")
+	gameID := atoiDefault(c.Query("game_id"), 0)
+	if name == "" || gameID <= 0 {
+		c.JSON(http.StatusBadRequest, gin.H{"Status": 0, "Message": "缺少账号或游戏"})
+		return
+	}
+	var account accountMoneyRow
+	var open decimal.Decimal
+	var recent []Bet
+	err := h.db.WithContext(c.Request.Context()).Transaction(func(tx *gorm.DB) error {
+		if err := tx.Where("account = ? OR custom_account = ?", name, name).First(&account).Error; err != nil {
+			return err
+		}
+		valid := tx.Model(&Bet{}).Where("member_id = ? AND game_id = ? AND bet_status = 1", account.MemberID, gameID).Session(&gorm.Session{})
+		if err := valid.Where("settle_status = 0").Select("COALESCE(SUM(total_money), 0)").Row().Scan(&open); err != nil {
+			return err
+		}
+		return valid.Select("bet_no_name, odds, total_money, created_at").
+			Order("created_at DESC, id DESC").Limit(5).Find(&recent).Error
+	}, &sql.TxOptions{Isolation: sql.LevelRepeatableRead, ReadOnly: true})
+	if errors.Is(err, gorm.ErrRecordNotFound) {
+		c.JSON(http.StatusOK, gin.H{"Status": 0, "Message": "账号不存在"})
+		return
+	}
+	if err != nil {
+		c.JSON(http.StatusInternalServerError, gin.H{"Status": 0, "Message": "账本查询错误"})
+		return
+	}
+	rows := make([]gin.H, 0, len(recent))
+	for _, row := range recent {
+		rows = append(rows, gin.H{
+			"BetNoFullName": row.BetNoName, "Odds": row.Odds, "BetMoney": row.TotalMoney,
+			"BetTime": row.CreatedAt.In(platformLocation).Format("2006-01-02 15:04:05"),
+		})
+	}
+	c.JSON(http.StatusOK, gin.H{"Status": 1, "Data": gin.H{
+		"Credit": account.Credit, "Balance": account.Balance, "BetMoney": open, "BetData": rows,
+	}})
+}
+
 func (h *MemberLedgerHandler) RegisterRoutes(r *gin.Engine) {
 	g := r.Group("/api/internal/member")
 	g.GET("/ledger", h.Ledger)
@@ -484,5 +531,6 @@ func (h *MemberLedgerHandler) RegisterRoutes(r *gin.Engine) {
 	g.GET("/ledger/period", h.PeriodSummary)
 	g.GET("/ledger/detail", h.Detail)
 	g.GET("/ledger/open", h.Open)
+	g.GET("/ledger/heartbeat", h.Heartbeat)
 	r.GET("/api/internal/agent/wallets", h.Wallets)
 }

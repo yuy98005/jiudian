@@ -142,7 +142,7 @@ func (h *Handler) DoBet(c *gin.Context) {
 		c.JSON(http.StatusBadRequest, gin.H{"Status": 0, "Message": "投注参数错误"})
 		return
 	}
-	outcome, err := h.service.Place(c.Request.Context(), memberID, req)
+	outcome, err := h.service.placeOnce(c.Request.Context(), memberID, req, c.GetHeader("Idempotency-Key"))
 	if err != nil {
 		c.JSON(http.StatusInternalServerError, gin.H{"Status": 0, "Message": "下注系统错误"})
 		return

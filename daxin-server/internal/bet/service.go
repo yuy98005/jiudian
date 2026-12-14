@@ -93,6 +93,65 @@ type PlaceItem struct {
 	HandicapID    int             `json:"handicapId,omitempty"`
 }
 
+// UnmarshalJSON 兼容 PC 原生前端：DOM id 会以字符串形式提交 BetNo。
+// 只接受整数值或整数字符串；小数、空串和非数字仍拒绝，避免把畸形资金请求放宽。
+func (item *PlaceItem) UnmarshalJSON(data []byte) error {
+	var wire struct {
+		BetNo         json.RawMessage `json:"betNo"`
+		BetNoFullName string          `json:"betNoFullName"`
+		Odds          decimal.Decimal `json:"odds"`
+		BetMoney      decimal.Decimal `json:"betMoney"`
+		ChildItem     json.RawMessage `json:"childItem,omitempty"`
+		ChildItems    json.RawMessage `json:"childItems,omitempty"`
+		SubBetItem    json.RawMessage `json:"subBetItem,omitempty"`
+		HandicapID    json.RawMessage `json:"handicapId,omitempty"`
+	}
+	if err := json.Unmarshal(data, &wire); err != nil {
+		return err
+	}
+	betNo, err := jsonInteger(wire.BetNo, "betNo")
+	if err != nil {
+		return err
+	}
+	handicapID, err := jsonInteger(wire.HandicapID, "handicapId")
+	if err != nil {
+		return err
+	}
+	item.BetNo = betNo
+	item.BetNoFullName = wire.BetNoFullName
+	item.Odds = wire.Odds
+	item.BetMoney = wire.BetMoney
+	item.ChildItem = wire.ChildItem
+	item.ChildItems = wire.ChildItems
+	item.SubBetItem = wire.SubBetItem
+	item.HandicapID = handicapID
+	return nil
+}
+
+func jsonInteger(raw json.RawMessage, field string) (int, error) {
+	text := strings.TrimSpace(string(raw))
+	if text == "" || text == "null" {
+		return 0, nil
+	}
+	var quoted string
+	if err := json.Unmarshal(raw, &quoted); err == nil {
+		value, convErr := strconv.Atoi(strings.TrimSpace(quoted))
+		if convErr != nil {
+			return 0, fmt.Errorf("%s 必须是整数", field)
+		}
+		return value, nil
+	}
+	var number json.Number
+	if err := json.Unmarshal(raw, &number); err != nil {
+		return 0, fmt.Errorf("%s 必须是整数", field)
+	}
+	value, err := strconv.ParseInt(number.String(), 10, 0)
+	if err != nil {
+		return 0, fmt.Errorf("%s 必须是整数", field)
+	}
+	return int(value), nil
+}
+
 type PlaceItemResult struct {
 	BetID              uint64          `json:"BetId"`
 	SerialNo           int64           `json:"SerialNo"`

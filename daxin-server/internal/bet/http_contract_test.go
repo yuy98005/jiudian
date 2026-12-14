@@ -23,6 +23,25 @@ func TestPlaceRequestAcceptsOriginalNumericPeriodAndStringMoney(t *testing.T) {
 	}
 }
 
+func TestPlaceRequestAcceptsOriginalPCStringBetNo(t *testing.T) {
+	var req PlaceRequest
+	err := json.Unmarshal([]byte(`{"BetItems":[{"BetNo":"200201","Odds":"2.1982","BetMoney":2}],"PeriodNo":"20261214277"}`), &req)
+	if err != nil {
+		t.Fatalf("original PC string BetNo payload rejected: %v", err)
+	}
+	if len(req.BetItems) != 1 || req.BetItems[0].BetNo != 200201 {
+		t.Fatalf("items=%+v", req.BetItems)
+	}
+}
+
+func TestPlaceRequestRejectsNonIntegerBetNoString(t *testing.T) {
+	var req PlaceRequest
+	err := json.Unmarshal([]byte(`{"betItems":[{"betNo":"200201.5","odds":"2","betMoney":2}],"periodNo":"20261214277"}`), &req)
+	if err == nil {
+		t.Fatalf("fractional BetNo string accepted: %+v", req)
+	}
+}
+
 func TestPlaceRequestAcceptsStringPeriodAndNumericMoney(t *testing.T) {
 	var req PlaceRequest
 	err := json.Unmarshal([]byte(`{"betItems":[{"betNo":100201,"odds":1.9827,"betMoney":2}],"periodNo":"202612091082"}`), &req)
