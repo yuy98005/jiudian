@@ -30,7 +30,6 @@ def load_member_server(root, temp):
     server = root / 'daxin-member/server.py'
     source = server.read_text(encoding='utf-8')
     paths = (
-        ("'/opt/workspaces/other-project/shared'", repr(str(root / 'shared'))),
         ("'/opt/ops/tmp/mock-404.log'", repr(str(temp / 'mock-404.log'))),
     )
     # Replace legacy paths before execution and never run the server's __main__ scheduler.

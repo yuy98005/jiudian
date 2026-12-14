@@ -223,7 +223,7 @@ class Handler(SimpleHTTPRequestHandler):
     @staticmethod
     def with_submit_key(data):
         return re.sub(br'(<script\b[^>]*src="[^"]*/jquery\.js[^"]*"></script>)',
-                      br'\1<script src="/submit-key.js"></script>', data, count=1)
+                      br'\1<script src="/Scripts/submit-key.js"></script>', data, count=1)
 
     def send_h5_game(self, game_id):
         try:

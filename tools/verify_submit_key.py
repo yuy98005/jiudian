@@ -18,8 +18,8 @@ def verify(browser, pattern, endpoint):
     sources = set()
     for path in files:
         html = Handler.with_submit_key(path.read_bytes()).decode()
-        assert html.count('src="/submit-key.js"') == 1
-        sources.add(re.search(r'src="([^"]+/jquery\.js)[^"]*"></script><script src="/submit-key.js"', html)[1])
+        assert html.count('src="/Scripts/submit-key.js"') == 1
+        sources.add(re.search(r'src="([^"]+/jquery\.js)[^"]*"></script><script src="/Scripts/submit-key.js"', html)[1])
     assert len(sources) == 1
     page = browser.new_page()
     keys = []
@@ -38,7 +38,7 @@ def verify(browser, pattern, endpoint):
     page.route('**/*', respond)
     page.goto('http://127.0.0.1/')
     page.add_script_tag(path=str(root / sources.pop().lstrip('/')))
-    page.add_script_tag(path=str(root / 'submit-key.js'))
+    page.add_script_tag(path=str(root / 'Scripts/submit-key.js'))
     page.evaluate("""async path => {
         const send = url => new Promise(done => $.ajax({type:"POST", url,
             data:{betParams:"fixture"}, dataType:"json", complete:() => done()}));
