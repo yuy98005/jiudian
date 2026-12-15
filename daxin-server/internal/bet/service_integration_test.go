@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"net/http"
 	"net/http/httptest"
+	"net/url"
 	"os"
 	"sort"
 	"strings"
@@ -439,16 +440,18 @@ func TestPlaceRejectsPausedOrDisabledAccountChain(t *testing.T) {
 			periodNo := "20200101001"
 			provider := &fakeDrawProvider{period: &draw.Period{GameID: 2001, PeriodNo: periodNo}}
 			svc := newTestBetService(t, tx, provider)
-			outcome, err := svc.Place(context.Background(), memberID, PlaceRequest{
+			req := PlaceRequest{
 				GameID: 2001, PeriodNo: periodNo,
 				BetItems: []PlaceItem{{BetNo: 201201, Odds: decimal.RequireFromString("1.9827"), BetMoney: decimal.RequireFromString("2")}},
-			})
+			}
+			outcome, err := svc.Place(context.Background(), memberID, req)
 			if err != nil {
 				t.Fatalf("place error: %v", err)
 			}
 			if outcome == nil || outcome.Status != 2 || outcome.Message != tc.want {
 				t.Fatalf("outcome=%+v want status=2 message=%q", outcome, tc.want)
 			}
+			assertDoBetRejection(t, svc, memberID, req, tc.want)
 			var betCount, logCount int64
 			if err := tx.Model(&Bet{}).Where("member_id = ?", memberID).Count(&betCount).Error; err != nil {
 				t.Fatal(err)
@@ -513,6 +516,7 @@ func TestPlaceD32LossGateDoesNotStopGame(t *testing.T) {
 			if err != nil || outcome == nil || outcome.Status != 2 || outcome.Message != tc.want || outcome.Data != nil {
 				t.Errorf("outcome=%+v err=%v, want status=2 message=%q no data", outcome, err, tc.want)
 			}
+			assertDoBetRejection(t, svc, member, req, tc.want)
 			var got struct {
 				Balance      decimal.Decimal
 				Bets         int
@@ -631,9 +635,10 @@ func testBatchItemLimit(t *testing.T, limit int, existing, reject bool) {
 		}
 		wantCount, wantExposure = 1, 2
 	}
-	outcome, err := svc.Place(context.Background(), memberID, PlaceRequest{
+	req := PlaceRequest{
 		GameID: 2001, PeriodNo: periodNo, BetItems: []PlaceItem{other, item, item},
-	})
+	}
+	outcome, err := svc.Place(context.Background(), memberID, req)
 	if err != nil || outcome == nil {
 		t.Fatalf("place outcome=%+v err=%v", outcome, err)
 	}
@@ -642,6 +647,7 @@ func testBatchItemLimit(t *testing.T, limit int, existing, reject bool) {
 		if outcome.Status != 2 || outcome.Data != nil || outcome.Message != "超过单项最高限额" {
 			t.Errorf("expected whole-batch item-limit rejection: %+v", outcome)
 		}
+		assertDoBetRejection(t, svc, memberID, req, "超过单项最高限额")
 	} else {
 		if outcome.Status != 1 || outcome.Data == nil || len(outcome.Data.BetItems) != 3 {
 			t.Fatalf("expected three accepted items at cap: %+v", outcome)
@@ -671,6 +677,30 @@ func testBatchItemLimit(t *testing.T, limit int, existing, reject bool) {
 		if err != nil || !got.Equal(check.want) {
 			t.Fatalf("item %d exposure=%s want=%s err=%v", check.betNo, got, check.want, err)
 		}
+	}
+}
+
+func assertDoBetRejection(t *testing.T, svc *Service, memberID int64, req PlaceRequest, reason string) {
+	t.Helper()
+	router := gin.New()
+	NewHandler(svc, followTestAuth{"fixture": memberID}).RegisterRoutes(router)
+	body, err := json.Marshal(req)
+	if err != nil {
+		t.Fatal(err)
+	}
+	form := url.Values{"betParams": {string(body)}}
+	request := httptest.NewRequest(http.MethodPost, "/Bet/DoBet", strings.NewReader(form.Encode()))
+	request.Header.Set("Content-Type", "application/x-www-form-urlencoded")
+	request.Header.Set("Authorization", "Bearer fixture")
+	rec := httptest.NewRecorder()
+	router.ServeHTTP(rec, request)
+	var got struct {
+		Status int
+		Data   string
+	}
+	if err := json.Unmarshal(rec.Body.Bytes(), &got); err != nil ||
+		rec.Code != http.StatusOK || got.Status != 2 || got.Data != reason {
+		t.Errorf("DoBet: HTTP %d body=%s, want Status=2 Data=%q (decode: %v)", rec.Code, rec.Body, reason, err)
 	}
 }
 
