@@ -210,6 +210,91 @@ func TestReportKeepsPlacementOwnershipAfterMovingAgentLine(t *testing.T) {
 	}
 }
 
+func TestRIZ1482SameRootLayerDrilldown(t *testing.T) {
+	tx := reportDB(t).Begin()
+	defer tx.Rollback()
+	if tx.Error != nil {
+		t.Fatal(tx.Error)
+	}
+	tr := setupTree(t, tx)
+	ctx := context.Background()
+	s := NewService(tx)
+	d := decimal.NewFromInt
+	at := time.Date(2026, 12, 10, 12, 0, 0, 0, reportLocation)
+	oldID := placeBet(t, tx, tr.memberB, tr.agentB, 3, tr.lv1, d(10), d(-10), d(2), false, at)
+	if err := tx.Exec("UPDATE accounts SET member_level = 4 WHERE member_id = ?", tr.agentB).Error; err != nil {
+		t.Fatal(err)
+	}
+	newID := placeBet(t, tx, tr.memberB, tr.agentB, 4, tr.lv1, d(24), d(12), d(2), true, at.Add(time.Minute))
+	viewer, err := s.Account(ctx, tr.lv1)
+	if err != nil {
+		t.Fatal(err)
+	}
+	query := func(parentID int64, filters string) Query {
+		c, _ := gin.CreateTestContext(httptest.NewRecorder())
+		c.Request = httptest.NewRequest("GET", fmt.Sprintf(
+			"/Report/GetReportSummary?startDate=2026-12-10&endDate=2026-12-10&gameIds=2001&periodNo=20261210001&parentid=%d%s",
+			parentID, filters), nil)
+		return parseQuery(c)
+	}
+	parent, err := s.Summary(ctx, viewer, query(0, ""))
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, tc := range []struct {
+		level        int
+		stake, betID int64
+	}{{3, 10, oldID}, {4, 24, newID}} {
+		t.Run(fmt.Sprintf("level-%d", tc.level), func(t *testing.T) {
+			var row SummaryRow
+			for _, r := range parent.DataList[:parent.RecordCount] {
+				if r.ChildId == tr.agentB && r.ChildLevel == tc.level {
+					row = r
+					break
+				}
+			}
+			if row.BetCount != 1 || !decimal.Decimal(row.BetMoney).Equal(d(tc.stake)) {
+				t.Fatalf("root row: count=%d stake=%s; want one bet of %d", row.BetCount, decimal.Decimal(row.BetMoney), tc.stake)
+			}
+			branch := fmt.Sprintf("&branchid=%d", row.ChildId)
+			selected := branch + fmt.Sprintf("&branchlevel=%d", row.ChildLevel)
+			for _, qs := range []string{
+				branch + fmt.Sprintf("&childtype=1&childlevel=%d", row.ChildLevel),
+				selected + "&childtype=1&childlevel=3",
+				selected + "&childtype=2&childlevel=11",
+			} {
+				line, err := s.Summary(ctx, viewer, query(row.ChildId, qs))
+				if err != nil || line.RecordCount != 1 {
+					t.Errorf("line%s: expected one row; err=%v", qs, err)
+					continue
+				}
+				got := line.DataList[0]
+				if line.ParentLevel != row.ChildLevel || got.BetCount != row.BetCount || !decimal.Decimal(got.BetMoney).Equal(decimal.Decimal(row.BetMoney)) {
+					t.Errorf("line%s: level=%d count=%d stake=%s; want level=%d count=1 stake=%d", qs,
+						line.ParentLevel, got.BetCount, decimal.Decimal(got.BetMoney), tc.level, tc.stake)
+				}
+			}
+			member := query(tr.memberB, selected+"&childlevel=11")
+			daily, err := s.MemberSummary(ctx, viewer, member)
+			if err != nil || daily.RecordCount != 1 || daily.DataList[0].BetCount != 1 ||
+				!decimal.Decimal(daily.DataList[0].BetMoney).Equal(d(tc.stake)) {
+				t.Errorf("daily: expected one bet of %d, got %+v; err=%v", tc.stake, daily, err)
+			}
+			detail, err := s.BetDetail(ctx, viewer, member)
+			if err != nil || detail.RecordCount != 1 || detail.DataList[0].BetId != tc.betID ||
+				!decimal.Decimal(detail.DataList[0].BetMoney).Equal(d(tc.stake)) {
+				t.Errorf("detail: expected only bet %d of %d, got %+v; err=%v", tc.betID, tc.stake, detail, err)
+			}
+		})
+	}
+	// An ID-only request retains its original whole-line meaning.
+	whole, err := s.Summary(ctx, viewer, query(tr.agentB, fmt.Sprintf("&branchid=%d&childtype=1", tr.agentB)))
+	if err != nil || whole.RecordCount != 1 || whole.DataList[0].BetCount != 2 ||
+		!decimal.Decimal(whole.DataList[0].BetMoney).Equal(d(34)) {
+		t.Errorf("unqualified line: expected both bets of 34 total, got %+v; err=%v", whole, err)
+	}
+}
+
 func TestReportDistinguishesMissingShareSnapshotFromZero(t *testing.T) {
 	tx := reportDB(t).Begin()
 	defer tx.Rollback()
