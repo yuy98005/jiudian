@@ -1024,10 +1024,12 @@ func (s *Service) BetDetail(ctx context.Context, viewer Account, q Query) (*BetD
 	               b.odds, b.total_money, b.water_rate, b.handicap_id, b.result_status, b.settle_status,
 	               b.water_money, b.profit_money, b.market_type_id,
 	               to_char(b.created_at AT TIME ZONE 'Asia/Shanghai', 'YYYY-MM-DD HH24:MI:SS') AS bet_time,
-	               COALESCE(g.name, '') AS game_name, COALESCE(a.member_level, 0) AS member_level
+	               COALESCE(g.name, '') AS game_name, COALESCE(a.member_level, 0) AS member_level,
+	               CASE WHEN wb.bet_id IS NOT NULL THEN 2 ELSE 1 END AS bet_way
 	        FROM bets b
 	        LEFT JOIN game_settings g ON g.game_id = b.game_id
 	        LEFT JOIN accounts a ON a.member_id = b.member_id
+	        LEFT JOIN waybet_bets wb ON wb.bet_id = b.id
 	        WHERE b.member_id = ? AND b.created_at >= ? AND b.created_at < ?`
 	args := []any{target.MemberID, from, to}
 	if q.SettleStatus != 0 {
@@ -1067,6 +1069,7 @@ func (s *Service) BetDetail(ctx context.Context, viewer Account, q Query) (*BetD
 		BetTime      string          `gorm:"column:bet_time"`
 		GameName     string          `gorm:"column:game_name"`
 		MemberLevel  int             `gorm:"column:member_level"`
+		BetWay       int             `gorm:"column:bet_way"`
 	}
 	if err := s.db.WithContext(ctx).Raw(sql, args...).Scan(&raw).Error; err != nil {
 		return nil, err
@@ -1114,7 +1117,7 @@ func (s *Service) BetDetail(ctx context.Context, viewer Account, q Query) (*BetD
 			BetNo:                     r.BetNo,
 			SerialNo:                  r.SerialNo,
 			BetTime:                   r.BetTime,
-			BetWay:                    1,
+			BetWay:                    r.BetWay,
 			PeriodNo:                  r.PeriodNo,
 			BetNoName:                 r.BetNoName,
 			Odds:                      num(r.Odds),

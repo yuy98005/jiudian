@@ -177,6 +177,58 @@ func TestAgentReportReturnPathIntegration(t *testing.T) {
 	check("detail", detail.PathInfo, tr.memberB, ChildTypeMember)
 }
 
+func TestBetDetailBetWayProjection(t *testing.T) {
+	db := reportDB(t)
+	tx := db.Begin()
+	defer tx.Rollback()
+	tr := setupTree(t, tx)
+	svc := NewService(tx)
+	ctx := context.Background()
+
+	now := time.Now()
+	manualID := placeBet(t, tx, tr.memberB, tr.agentB, 3, tr.lv1, decimal.NewFromInt(2), decimal.NewFromInt(-2),
+		decimal.RequireFromString("2"), false, now)
+	autoID := placeBet(t, tx, tr.memberB, tr.agentB, 3, tr.lv1, decimal.NewFromInt(2), decimal.NewFromInt(2),
+		decimal.RequireFromString("2"), true, now)
+
+	// 真实站代理已结逐注契约：方式投生成注单 BetWay=2，手工单 BetWay=1。
+	// waybet_bets 关联需要 setting/period 外键链。
+	var settingID int64
+	if err := tx.Raw(`INSERT INTO waybet_settings (member_id, game_id, kind, config, enabled)
+		VALUES (?, 2001, 1, '{}', true) RETURNING id`, tr.memberB).Scan(&settingID).Error; err != nil {
+		t.Fatalf("insert waybet setting: %v", err)
+	}
+	if err := tx.Exec(`INSERT INTO waybet_periods (setting_id, period_no) VALUES (?, '20261210001')`, settingID).Error; err != nil {
+		t.Fatalf("insert waybet period: %v", err)
+	}
+	if err := tx.Exec(`INSERT INTO waybet_bets (bet_id, setting_id, period_no, revision) VALUES (?, ?, '20261210001', 1)`,
+		autoID, settingID).Error; err != nil {
+		t.Fatalf("insert waybet bet link: %v", err)
+	}
+
+	viewer, err := svc.Account(ctx, tr.lv1)
+	if err != nil {
+		t.Fatal(err)
+	}
+	start, end := todayRange()
+	data, err := svc.BetDetail(ctx, viewer, Query{StartDate: start, EndDate: end, SettleStatus: 1, ParentID: tr.memberB})
+	if err != nil {
+		t.Fatalf("BetDetail: %v", err)
+	}
+	ways := map[int64]int{}
+	for _, row := range data.DataList {
+		if row.BetId != 0 {
+			ways[int64(row.BetId)] = row.BetWay
+		}
+	}
+	if ways[manualID] != 1 {
+		t.Errorf("manual bet %d BetWay = %d, want 1", manualID, ways[manualID])
+	}
+	if ways[autoID] != 2 {
+		t.Errorf("waybet bet %d BetWay = %d, want 2（真实代理报表契约）", autoID, ways[autoID])
+	}
+}
+
 func TestNestedBranchReconciliation(t *testing.T) {
 	tx := reportDB(t).Begin()
 	defer tx.Rollback()
