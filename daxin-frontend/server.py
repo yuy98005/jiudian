@@ -136,6 +136,9 @@ class Handler(SimpleHTTPRequestHandler):
                     return
             except Exception:
                 pass
+        if path.rstrip('/').lower().removeprefix('/g/').lstrip('/') in ('member/getmembersetting', 'member/updatemembersetting'):
+            self.send_json({'Status': 2, 'Data': '账户设置处理失败'})
+            return
         # 游戏端 /g/ 前缀去掉后按同一套 mock 数据查找（找不到再试带前缀）
         rel = path.strip('/')
         cands = [os.path.join(MOCK, 'data', rel + '.json')]

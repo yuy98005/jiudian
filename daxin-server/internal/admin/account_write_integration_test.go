@@ -73,6 +73,60 @@ func awPost(t *testing.T, r *gin.Engine, path string, payload any, headers map[s
 
 func awHeaders() map[string]string { return map[string]string{"X-Admin-Token": awAdminToken} }
 
+func TestAccountNextDayCreditConfiguration(t *testing.T) {
+	db := accountWriteIntegrationDB(t)
+	tx := db.Begin()
+	defer tx.Rollback()
+	router := newAccountWriteTestRouter(t, tx)
+	const readPath, updatePath = "/api/manage/account/credit-setting", "/api/manage/account/update"
+	parent := awInsertAccount(t, tx, "aw-nextday-parent", 2, 0, 0, 1, "500", "500", "0")
+	child := awInsertAccount(t, tx, "aw-nextday-child", 11, parent, 2, 1, "80", "100", "0")
+	cash := awInsertAccount(t, tx, "aw-nextday-cash", 11, parent, 2, 2, "37", "0", "0")
+	outsider := awInsertAccount(t, tx, "aw-nextday-outsider", 2, 0, 0, 1, "500", "500", "0")
+	check := func(enabled bool, amount any) {
+		t.Helper()
+		code, res := awPost(t, router, readPath, map[string]any{"memberId": child}, awHeaders())
+		data, _ := res["Data"].(map[string]any)
+		if code != 200 || data["nextDayEnabled"] != enabled || data["nextDayAmount"] != amount {
+			t.Fatalf("readback code=%d: %v", code, res)
+		}
+	}
+	check(false, nil)
+	code, _ := awPost(t, router, updatePath, map[string]any{
+		"memberId": child, "credit": 100, "nextDayEnabled": true, "nextDayAmount": 60,
+	}, awHeaders())
+	if code != 200 {
+		t.Fatal("could not stage next-day credit")
+	}
+	check(true, float64(60))
+	for _, payload := range []map[string]any{
+		{"memberId": child, "nextDayEnabled": true, "nextDayAmount": 100},
+		{"memberId": child, "nextDayEnabled": true, "nextDayAmount": 19},
+		{"memberId": child, "nextDayEnabled": true, "nextDayAmount": 30.5},
+		{"memberId": cash, "nextDayEnabled": true, "nextDayAmount": 0},
+		{"memberId": child, "nextDayEnabled": false, "holds": []map[string]any{{"gameId": 999999}}},
+	} {
+		if code, _ := awPost(t, router, updatePath, payload, awHeaders()); code != 400 {
+			t.Fatalf("expected transactional rejection, got %d", code)
+		}
+	}
+	check(true, float64(60))
+	if code, _ := awPost(t, router, readPath, map[string]any{"memberId": child},
+		map[string]string{"Authorization": "Bearer " + awMintToken(t, outsider)}); code != 403 {
+		t.Fatalf("cross-branch read status = %d", code)
+	}
+	if code, _ := awPost(t, router, updatePath, map[string]any{"memberId": child, "nextDayEnabled": false}, awHeaders()); code != 200 {
+		t.Fatal("could not cancel next-day credit")
+	}
+	check(false, nil)
+	for id, want := range map[int64][2]string{child: {"100", "80"}, cash: {"0", "37"}, parent: {"500", "500"}} {
+		a := awReadAccount(t, tx, id)
+		if a.Credit.String() != want[0] || a.Balance.String() != want[1] || len(awBalanceLogs(t, tx, id)) != 0 {
+			t.Fatalf("configuration affected current credit or balances for fixture %d", id)
+		}
+	}
+}
+
 func awMintToken(t *testing.T, memberID int64) string {
 	t.Helper()
 	claims := jwt.MapClaims{"mid": memberID, "typ": "access", "iss": "daxin-server",

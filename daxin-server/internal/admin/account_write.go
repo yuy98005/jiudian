@@ -34,6 +34,7 @@ func NewAccountWriteHandler(db *gorm.DB, adminToken string, authHandler *auth.Ha
 func (h *AccountWriteHandler) RegisterRoutes(r gin.IRouter) {
 	r.POST("/api/manage/account/create", h.Create)
 	r.POST("/api/manage/account/update", h.Update)
+	r.POST("/api/manage/account/credit-setting", h.CreditSetting)
 	r.POST("/api/manage/account/status", h.Status)
 	r.POST("/api/manage/account/save-draw", h.SaveDraw)
 	r.POST("/api/manage/account/recycle", h.Recycle)
@@ -561,6 +562,8 @@ type updateAccountRequest struct {
 	Memo               *string            `json:"memo"`
 	Credit             *decimal.Decimal   `json:"credit"`
 	Amount             *decimal.Decimal   `json:"amount"`
+	NextDayEnabled     *bool              `json:"nextDayEnabled"`
+	NextDayAmount      *decimal.Decimal   `json:"nextDayAmount"`
 	Password           string             `json:"password"`
 	IsMultipleBet      *bool              `json:"isMultipleBet"`
 	IsMultipleBetSnake *bool              `json:"is_multiple_bet"`
@@ -584,6 +587,80 @@ func (r *updateAccountRequest) normalized() {
 	}
 }
 
+func (h *AccountWriteHandler) CreditSetting(c *gin.Context) {
+	actor, ok := h.authenticate(c)
+	if !ok {
+		writeFail(c, http.StatusUnauthorized, "未授权")
+		return
+	}
+	var req struct {
+		MemberID int64  `json:"memberId"`
+		Account  string `json:"account"`
+	}
+	if err := c.ShouldBindJSON(&req); err != nil {
+		writeFail(c, http.StatusBadRequest, "参数错误")
+		return
+	}
+	target, err := resolveAccountRef(h.db, req.MemberID, strings.TrimSpace(req.Account))
+	if err == nil {
+		err = h.authorizeTarget(h.db, actor, target)
+	}
+	if err != nil {
+		writeAccountError(c, err)
+		return
+	}
+	if target.MoneyType != 1 || target.MemberLevel != 11 {
+		writeFail(c, http.StatusBadRequest, "仅信用会员支持次日额度")
+		return
+	}
+	var pending struct {
+		NextDayEnabled bool
+		NextDayAmount  decimal.Decimal
+	}
+	if err := h.db.Table("account_credit").Select("next_day_enabled, next_day_amount").
+		Where("member_id = ? AND balance_group = 1", target.MemberID).Scan(&pending).Error; err != nil {
+		writeFail(c, http.StatusInternalServerError, "无法读取次日信用额度")
+		return
+	}
+	var amount any
+	if pending.NextDayEnabled {
+		amount = pending.NextDayAmount
+	}
+	accountWriteOK(c, gin.H{
+		"nextDayEnabled": pending.NextDayEnabled, "nextDayAmount": amount,
+		"credit": target.Credit, "balance": target.Balance,
+	})
+}
+
+func saveNextDayCredit(tx *gorm.DB, target *accountWriteRow, req updateAccountRequest) error {
+	if target.MoneyType != 1 || target.MemberLevel != 11 {
+		return fmt.Errorf("仅信用会员支持次日额度")
+	}
+	credit := target.Credit
+	if req.Credit != nil {
+		credit = *req.Credit
+	}
+	amount := decimal.Zero
+	if *req.NextDayEnabled {
+		used := target.Credit.Sub(target.Balance)
+		if req.NextDayAmount == nil || req.NextDayAmount.IsNegative() ||
+			!req.NextDayAmount.IsInteger() || req.NextDayAmount.GreaterThanOrEqual(decimal.NewFromInt(1_000_000_000_000)) ||
+			req.NextDayAmount.GreaterThanOrEqual(credit) || req.NextDayAmount.LessThan(used) {
+			return fmt.Errorf("次日信用额度须为整数、不低于已用额度且小于当前信用额度")
+		}
+		amount = *req.NextDayAmount
+	}
+	// Only stage the configuration; accounts and the balance ledger remain authoritative.
+	if err := tx.Exec(`INSERT INTO account_credit (member_id, balance_group, amount, balance, next_day_enabled, next_day_amount)
+		VALUES (?, 1, ?, ?, ?, ?)
+		ON CONFLICT (member_id, balance_group) DO UPDATE SET
+			next_day_enabled = EXCLUDED.next_day_enabled, next_day_amount = EXCLUDED.next_day_amount, updated_at = now()`,
+		target.MemberID, target.Credit, target.Balance, *req.NextDayEnabled, amount).Error; err != nil {
+		return fmt.Errorf("无法保存次日信用额度")
+	}
+	return nil
+}
+
 func (h *AccountWriteHandler) Update(c *gin.Context) {
 	actor, ok := h.authenticate(c)
 	if !ok {
@@ -604,6 +681,10 @@ func (h *AccountWriteHandler) Update(c *gin.Context) {
 		writeFail(c, http.StatusBadRequest, "额度参数错误")
 		return
 	}
+	if req.NextDayEnabled == nil && req.NextDayAmount != nil {
+		writeFail(c, http.StatusBadRequest, "缺少次日额度开关")
+		return
+	}
 	seenHoldGames := map[int]bool{}
 	for _, hold := range req.Holds {
 		if hold.GameID <= 0 || !validPercent(hold.ParentHoldRate) || !validPercent(hold.InterceptHoldRate) || seenHoldGames[hold.GameID] {
@@ -613,6 +694,7 @@ func (h *AccountWriteHandler) Update(c *gin.Context) {
 		seenHoldGames[hold.GameID] = true
 	}
 
+	var creditChanged bool
 	err := h.db.Transaction(func(tx *gorm.DB) error {
 		targetRef, err := resolveAccountRef(tx, req.MemberID, req.Account)
 		if err != nil {
@@ -630,6 +712,11 @@ func (h *AccountWriteHandler) Update(c *gin.Context) {
 			return err
 		}
 		target := locked[targetRef.MemberID]
+		if req.NextDayEnabled != nil {
+			if err := saveNextDayCredit(tx, target, req); err != nil {
+				return err
+			}
+		}
 		var parent *accountWriteRow
 		if target.ParentID != 0 {
 			parent = locked[target.ParentID]
@@ -655,6 +742,7 @@ func (h *AccountWriteHandler) Update(c *gin.Context) {
 			updates["password_hash"] = string(hash)
 		}
 		if req.Credit != nil && !req.Credit.Equal(target.Credit) {
+			creditChanged = true
 			newCredit := *req.Credit
 			delta := newCredit.Sub(target.Credit)
 			var childCredit decimal.Decimal
@@ -714,7 +802,12 @@ func (h *AccountWriteHandler) Update(c *gin.Context) {
 		writeAccountError(c, err)
 		return
 	}
-	accountWriteOK(c, gin.H{"memberId": target.MemberID, "account": target.Account, "balance": target.Balance, "credit": target.Credit})
+	data := gin.H{"memberId": target.MemberID, "account": target.Account, "balance": target.Balance, "credit": target.Credit}
+	if req.NextDayEnabled != nil {
+		data["nextDayEnabled"] = *req.NextDayEnabled
+		data["creditChanged"] = creditChanged
+	}
+	accountWriteOK(c, data)
 }
 
 type statusAccountRequest struct {
