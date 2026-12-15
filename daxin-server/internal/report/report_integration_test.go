@@ -106,7 +106,11 @@ func TestReportKeepsPlacementOwnershipAfterReparenting(t *testing.T) {
 			t.Errorf("detail %d: bet=%d owner=%d share result=%s", i, r.BetId, r.Parents[7].Id, decimal.Decimal(r.YourResultResultMoney))
 		}
 		memberQuery.BranchID = tc.viewer.MemberID
-		scoped, err := s.BetDetail(ctx, account(tree.lv1), memberQuery)
+		c, _ := gin.CreateTestContext(httptest.NewRecorder())
+		c.Request = httptest.NewRequest("GET", fmt.Sprintf(
+			"/Report/GetReportBetDetail?parentid=%d&branchid=%d&startDate=%s&endDate=%s&gameIds=2001&periodNo=%d",
+			tree.memberB, tc.viewer.MemberID, q.StartDate, q.EndDate, q.PeriodNo), nil)
+		scoped, err := s.BetDetail(ctx, account(tree.lv1), parseQuery(c))
 		if err != nil || scoped.RecordCount != 1 || scoped.DataList[0].BetId != tc.id {
 			t.Errorf("common ancestor branch drill-down %d does not reconcile: %v", i, err)
 		}
@@ -239,8 +243,11 @@ func TestReportDistinguishesMissingShareSnapshotFromZero(t *testing.T) {
 			VALUES (?, 2, 99, 99)`, missingID).Error; err != nil {
 			t.Fatal(err)
 		}
+		if err := tx.Exec(`UPDATE bets SET period_no = '20261210002' WHERE id = ?`, missingID).Error; err != nil {
+			t.Fatal(err)
+		}
 		q.PageSize, q.PageIndex = 100, 1
-		q.ParentID = 0
+		q.ParentID, q.PeriodNo = 0, 20261210002
 		summary, err := s.Summary(ctx, viewer, q)
 		if err != nil || summary.RecordCount != 2 {
 			t.Fatalf("summary: %v", err)
@@ -248,7 +255,7 @@ func TestReportDistinguishesMissingShareSnapshotFromZero(t *testing.T) {
 		assertJSON(summary.DataList[1], "MissingShareSnapshotCount", "ParentProfitMoney", "1", "0")
 		q.ParentID = tree.memberC
 		detail, err := s.BetDetail(ctx, viewer, q)
-		if err != nil || detail.RecordCount != 2 {
+		if err != nil || detail.RecordCount != 1 || detail.DataList[0].BetId != missingID {
 			t.Fatalf("detail: %v", err)
 		}
 		assertJSON(detail.DataList[0], "MissingShareSnapshotCount", "YourResultResultMoney", "1", "0")
