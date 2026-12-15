@@ -396,8 +396,15 @@ func (s *Service) placeInTx(ctx context.Context, tx *gorm.DB, memberID int64, re
 					if expErr != nil {
 						return expErr
 					}
-					if exposure.Add(pendingExposure[item.BetNo]).Add(totalMoney).GreaterThan(itemMax) {
+					pending := pendingExposure[item.BetNo]
+					if exposure.Add(pending).Add(totalMoney).GreaterThan(itemMax) {
 						reason = "超过单项最高限额"
+						if pending.IsPositive() {
+							// Earlier items are only staged. Reject the entire batch
+							// before inserting orders, exposure or ledger entries.
+							outcome.Status, outcome.Message, outcome.Data = 2, reason, nil
+							return nil
+						}
 					}
 				}
 			}
