@@ -188,6 +188,45 @@ class MonitorLinkageTest(unittest.TestCase):
         self.assertEqual(row['HoldMoney'], 0)
         self.assertEqual(main['SumMoney'], [0, 0, 0, 0])
 
+    def test_agent_2001_monitor_prices_selected_handicap_without_changing_totals(self):
+        sim._save_json(sim.BETS_FILE, [
+            {'PeriodNo': self.fake_info['period_no'], 'BetNo': 200103, 'BetMoney': 100},
+        ])
+
+        def main(path, handicap, end='agent', gid=2001):
+            query = {'MarketTypeIds': '[2001]'}
+            if handicap is not None:
+                query['handicapId'] = [handicap]
+            return sim.handle('/Monitor/' + path, query, {}, game_id=gid, end=end)['Data']['MainData']
+
+        def prices(payload):
+            by_bet = {row['BetNo']: row['Odds'] for row in payload['OddsData']}
+            return [by_bet[n] for n in range(200103, 200109)]
+
+        baseline = main('GetPageInit', None)
+        self.assertEqual(prices(baseline), [42.113, 42.113, 21.976, 21.976, 13.99, 13.99])
+        self.assertEqual(main('GetPageRefresh', '1'), baseline)
+        for handicap, expected in (
+            ('2', [41.15, 41.15, 21.494, 21.494, 13.669, 13.669]),
+            ('3', [40.763, 40.763, 21.301, 21.301, 13.54, 13.54]),
+            ('9', [40.709, 40.709, 21.274, 21.274, 13.522, 13.522]),
+        ):
+            for path in ('GetPageInit', 'GetPageRefresh'):
+                with self.subTest(handicap=handicap, path=path):
+                    selected = main(path, handicap)
+                    self.assertEqual(prices(selected), expected)
+                    for current, original in zip(selected['OddsData'], baseline['OddsData']):
+                        current['Odds'] = original['Odds']
+                    self.assertEqual(selected, baseline)
+        for invalid in ('0', '10', 'bad'):
+            self.assertEqual(main('GetPageRefresh', invalid), baseline)
+        self.assertEqual(main('GetPageRefresh', '2', end='admin'), main('GetPageRefresh', None, end='admin'))
+        self.assertEqual(main('GetPageRefresh', '2', gid=2002), main('GetPageRefresh', None, gid=2002))
+        self.assertEqual(main('GetPageRefresh', '1'), baseline)
+
+        sim._save_json(sim.STATE_FILE, {'adjust': {'2001:200103': 40}})
+        self.assertEqual(prices(main('GetPageRefresh', '2'))[:2], [40, 41.15])
+
     @patch.object(sim, '_go_market_status_sync')
     def test_market_pause_round_trip_isolated_by_game(self, sync):
         def write(ids, pause):

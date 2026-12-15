@@ -7,6 +7,7 @@
 """
 import json, os, time, random, threading, datetime, hashlib, re, ipaddress, io
 import math
+from functools import lru_cache
 try:
     from urllib.parse import unquote
 except ImportError:
@@ -2782,7 +2783,24 @@ def _monitor_game_odds_catalog(game_id):
     return rows
 
 
-def _monitor_game_odds(period_no, game_id):
+@lru_cache(maxsize=8)
+def _agent_2001_handicap_odds(handicap_id):
+    catalog = _load_json(os.path.join(BASE, '..', 'docs', 'data', 'game-catalog.json'), {})
+    racing = catalog.get('families', {}).get('racing', {})
+    handicap = 'ABCDEFGHI'[handicap_id - 1]
+    by_group = {}
+    for group in racing.get('setting_groups', []):
+        odds = group.get('handicaps', {}).get(handicap, {}).get('odds')
+        if odds is not None:
+            by_group[group['id']] = odds
+    return {
+        item['bet_no']: by_group[item['setting_group']]
+        for market in racing.get('bet_markets', [])
+        for item in market['items'] if item['setting_group'] in by_group
+    }
+
+
+def _monitor_game_odds(period_no, game_id, display_prices=None):
     st = _state()
     adjust = st.get('adjust', {})
     out = []
@@ -2795,6 +2813,8 @@ def _monitor_game_odds(period_no, game_id):
         adj = adjust.get('%s:%s' % (game_id, bet_no), adjust.get(str(bet_no)))
         if adj:
             item['Odds'] = adj
+        elif display_prices and bet_no in display_prices:
+            item['DisplayOdds'] = display_prices[bet_no]
         # 会员蓝图字段叫 OddsExtend；代理/管理 monitor 字段叫 OddsExtension。
         if 'OddsExtension' not in item and 'OddsExtend' in item:
             item['OddsExtension'] = item.get('OddsExtend')
@@ -3467,13 +3487,18 @@ def api_monitor_real_bet_list(query, game_id=None):
     })
 
 
-def api_monitor_init(query, game_id=None, viewer_level=None, is_admin=False):
+def api_monitor_init(query, game_id=None, viewer_level=None, is_admin=False, end=None):
     """管理/代理端即时注单：结构对齐真实接口，注额/盈亏/汇总由共享注单实时聚合。"""
     gid = game_id_from_sources(query, {'GameId': game_id} if game_id else None)
     st = _state()
     info = period_info(game_id=gid)
     prev = draw_info(info['prev_no'], gid)
-    odds = _monitor_game_odds(info['period_no'], gid)
+    handicap = _query_int(query, 'handicapId', 1)
+    display_prices = (
+        _agent_2001_handicap_odds(handicap)
+        if end == 'agent' and gid == 2001 and 2 <= handicap <= 9 else None
+    )
+    odds = _monitor_game_odds(info['period_no'], gid, display_prices)
     gtype = int(game_config(gid).get('GameType', 1))
     # 真实前端按当前 monitor 视图传 MarketTypeIds；非空时必须过滤。
     # type3 未显式传 MarketTypeIds 时不能暴露 320 行全量盘口：裸调/缺省视图按首标签
@@ -3538,10 +3563,10 @@ def api_monitor_init(query, game_id=None, viewer_level=None, is_admin=False):
         total_money = round(stake_by_betno.get(bet_no, 0.0), 2)
         group_total = round(stake_by_market.get(market_type, 0.0), 2)
         # 仿真盈亏：若该 BetNo 中奖，公司净盈亏 = 盘口总进账 - 该项总赔付。
-        # 赔率在业务上按含本赔付理解；无注单时恒为 0。
+        # 赔率在业务上按含本赔付理解；切换展示盘口不改变跨盘口汇总口径。
         hold_money = round(group_total - total_money * float(r['Odds']), 2) if group_total else 0
         odds_data.append({
-            'MarketTypeId': market_type, 'BetNo': bet_no, 'Odds': r['Odds'],
+            'MarketTypeId': market_type, 'BetNo': bet_no, 'Odds': r.get('DisplayOdds', r['Odds']),
             'IsPaused': closed or str(market_type) in paused_markets, 'TotalMoney': total_money,
             'HoldMoney': hold_money, 'RiskMoney': 0, 'MaxLoss': 0,
         })
@@ -10717,7 +10742,7 @@ def handle(path, query, body, raw_body='', game_id=None, end='member'):
     if p in ('/Monitor/GetPageInit', '/Monitor/GetPageRefresh'):
         # Refresh returns a zero placeholder, not a change of viewer.
         level = 0 if p == '/Monitor/GetPageRefresh' and end in ('admin', 'agent') else _monitor_viewer_level(end, query)
-        return api_monitor_init(query, gid, viewer_level=level, is_admin=end == 'admin')
+        return api_monitor_init(query, gid, viewer_level=level, is_admin=end == 'admin', end=end)
     if p == '/Monitor/GetBetList':
         return api_monitor_bet_list(query, gid, viewer_level=_monitor_viewer_level(end, query), is_admin=end == 'admin')
     if p == '/Monitor/GetRealBetList':
