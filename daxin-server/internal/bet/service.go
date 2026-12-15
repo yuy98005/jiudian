@@ -417,13 +417,23 @@ func (s *Service) placeInTx(ctx context.Context, tx *gorm.DB, memberID int64, re
 			if chainErr != nil {
 				return chainErr
 			}
+			betNoName := item.BetNoFullName
+			if !automatic && !isCombo && strings.TrimSpace(betNoName) == "" {
+				family, _ := draw.GameType(req.GameID)
+				// Reuse the order labels used by WayBet for known racing and K3 selections.
+				if family == 1 || family == 4 {
+					if _, known := s.odds.Lookup(req.GameID, item.BetNo); known {
+						betNoName = wayBetOrderName(family, item.BetNo)
+					}
+				}
+			}
 			row := &Bet{
 				MemberID:          memberID,
 				GameID:            req.GameID,
 				PeriodNo:          periodNow.PeriodNo,
 				BetNo:             item.BetNo,
 				MarketTypeID:      marketTypeID,
-				BetNoName:         item.BetNoFullName,
+				BetNoName:         betNoName,
 				Odds:              deal.Odds,
 				BetMoney:          money,
 				UnitCount:         unitCount,
