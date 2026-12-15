@@ -275,7 +275,8 @@ func (s *Service) placeInTx(ctx context.Context, tx *gorm.DB, memberID int64, re
 			outcome.Status, outcome.Message, outcome.Data = 2, "期数参数不正确", nil
 			return nil
 		}
-		if periodNow.IsClosed || !businessOpen(s.now()) {
+		now := s.now()
+		if periodNow.IsClosed || !businessOpen(now) {
 			outcome.Status, outcome.Message, outcome.Data = 2, "已封盘或休市，停止投注", nil
 			return nil
 		}
@@ -289,7 +290,7 @@ func (s *Service) placeInTx(ctx context.Context, tx *gorm.DB, memberID int64, re
 			return controlErr
 		}
 
-		blockReason, err := accountChainBetBlock(tx, account)
+		blockReason, err := accountChainBetBlock(tx, account, now)
 		if err != nil {
 			return err
 		}
@@ -396,8 +397,15 @@ func (s *Service) placeInTx(ctx context.Context, tx *gorm.DB, memberID int64, re
 					if expErr != nil {
 						return expErr
 					}
-					if exposure.Add(pendingExposure[item.BetNo]).Add(totalMoney).GreaterThan(itemMax) {
+					pending := pendingExposure[item.BetNo]
+					if exposure.Add(pending).Add(totalMoney).GreaterThan(itemMax) {
 						reason = "超过单项最高限额"
+						if pending.IsPositive() {
+							// Earlier items are only staged. Reject the entire batch
+							// before inserting orders, exposure or ledger entries.
+							outcome.Status, outcome.Message, outcome.Data = 2, reason, nil
+							return nil
+						}
 					}
 				}
 			}

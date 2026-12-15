@@ -111,7 +111,7 @@ func (f followHTTP) agent(c *gin.Context) {
 		c.AbortWithStatusJSON(http.StatusUnauthorized, gin.H{"Status": 2, "Message": "代理登录已失效"})
 		return
 	}
-	if reason, err := accountChainBetBlock(f.db(c), account); err != nil || reason != "" {
+	if reason, err := accountChainBlock(f.db(c), account, false); err != nil || reason != "" {
 		c.AbortWithStatusJSON(http.StatusForbidden, gin.H{"Status": 2, "Message": "代理账号不可用"})
 		return
 	}

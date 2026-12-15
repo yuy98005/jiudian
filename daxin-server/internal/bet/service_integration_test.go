@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"net/http"
 	"net/http/httptest"
+	"net/url"
 	"os"
 	"sort"
 	"strings"
@@ -439,16 +440,18 @@ func TestPlaceRejectsPausedOrDisabledAccountChain(t *testing.T) {
 			periodNo := "20200101001"
 			provider := &fakeDrawProvider{period: &draw.Period{GameID: 2001, PeriodNo: periodNo}}
 			svc := newTestBetService(t, tx, provider)
-			outcome, err := svc.Place(context.Background(), memberID, PlaceRequest{
+			req := PlaceRequest{
 				GameID: 2001, PeriodNo: periodNo,
 				BetItems: []PlaceItem{{BetNo: 201201, Odds: decimal.RequireFromString("1.9827"), BetMoney: decimal.RequireFromString("2")}},
-			})
+			}
+			outcome, err := svc.Place(context.Background(), memberID, req)
 			if err != nil {
 				t.Fatalf("place error: %v", err)
 			}
 			if outcome == nil || outcome.Status != 2 || outcome.Message != tc.want {
 				t.Fatalf("outcome=%+v want status=2 message=%q", outcome, tc.want)
 			}
+			assertDoBetRejection(t, svc, memberID, req, tc.want)
 			var betCount, logCount int64
 			if err := tx.Model(&Bet{}).Where("member_id = ?", memberID).Count(&betCount).Error; err != nil {
 				t.Fatal(err)
@@ -462,6 +465,89 @@ func TestPlaceRejectsPausedOrDisabledAccountChain(t *testing.T) {
 			}
 			if betCount != 0 || logCount != 0 || !account.Balance.Equal(decimal.RequireFromString("100")) {
 				t.Fatalf("blocked chain changed money state: bets=%d logs=%d balance=%s", betCount, logCount, account.Balance)
+			}
+		})
+	}
+}
+
+func TestPlaceD32LossGateDoesNotStopGame(t *testing.T) {
+	for _, tc := range []struct {
+		name    string
+		limited string
+		want    string
+	}{
+		{name: "member reached limit", limited: "member", want: "用户当前账号已达亏损限额"},
+		{name: "parent reached limit", limited: "parent", want: "上级账号已达亏损限额"},
+		{name: "higher ancestor reached limit", limited: "top", want: "上级账号已达亏损限额"},
+		{name: "configured limit without reached status"},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			tx := betIntegrationDB(t).Begin()
+			defer tx.Rollback()
+			top := createBetChainAccount(t, tx, 2, 0, 0, "100", "95")
+			parent := createBetChainAccount(t, tx, 10, top, 2, "100", "90")
+			member := createBetChainAccount(t, tx, 11, parent, 10, "100", "0")
+			other := createBetTestAccount(t, tx, "100")
+			if err := tx.Exec(`UPDATE accounts SET max_lost_money = 50 WHERE member_id IN ?`, []int64{top, parent, member}).Error; err != nil {
+				t.Fatal(err)
+			}
+			if tc.limited != "" {
+				target := map[string]int64{"member": member, "parent": parent, "top": top}[tc.limited]
+				if err := tx.Exec(`UPDATE accounts SET is_loss_limited = true WHERE member_id = ?`, target).Error; err != nil {
+					t.Fatal(err)
+				}
+			}
+			const periodNo = "20200101001"
+			svc := newTestBetService(t, tx, &fakeDrawProvider{period: &draw.Period{GameID: 2001, PeriodNo: periodNo}})
+			req := PlaceRequest{GameID: 2001, PeriodNo: periodNo, BetItems: []PlaceItem{
+				{BetNo: 201201, Odds: decimal.RequireFromString("1.9827"), BetMoney: decimal.NewFromInt(2)},
+				{BetNo: 201202, Odds: decimal.RequireFromString("1.9827"), BetMoney: decimal.NewFromInt(2)},
+			}}
+			outcome, err := svc.Place(context.Background(), member, req)
+			if tc.want == "" {
+				if err != nil || outcome == nil || outcome.Status != 1 || outcome.Data == nil {
+					t.Fatalf("configuration alone blocked a bet: outcome=%+v err=%v", outcome, err)
+				}
+				if items := outcome.Data.BetItems; len(items) != 2 || items[0].BetID == 0 || items[1].BetID == 0 {
+					t.Fatalf("configured but untriggered member did not place both bets: %+v", items)
+				}
+				return
+			}
+			if err != nil || outcome == nil || outcome.Status != 2 || outcome.Message != tc.want || outcome.Data != nil {
+				t.Errorf("outcome=%+v err=%v, want status=2 message=%q no data", outcome, err, tc.want)
+			}
+			assertDoBetRejection(t, svc, member, req, tc.want)
+			var got struct {
+				Balance      decimal.Decimal
+				Bets         int
+				Logs         int
+				Exposure     int
+				AccountPause int
+				GameOpen     bool
+				MarketPause  int
+			}
+			if err := tx.Raw(`SELECT
+				(SELECT balance FROM accounts WHERE member_id = ?) AS balance,
+				(SELECT count(*) FROM bets WHERE member_id = ?) AS bets,
+				(SELECT count(*) FROM balance_logs WHERE member_id = ?) AS logs,
+				(SELECT count(*) FROM item_exposure WHERE member_id IN ?) AS exposure,
+				(SELECT count(*) FROM accounts WHERE member_id IN ? AND is_paused) AS account_pause,
+				(SELECT is_open FROM game_controls WHERE game_id = 2001) AS game_open,
+				(SELECT count(*) FROM game_market_controls WHERE game_id = 2001) AS market_pause`,
+				member, member, member, []int64{top, parent, member}, []int64{top, parent, member}).Scan(&got).Error; err != nil {
+				t.Fatal(err)
+			}
+			if !got.Balance.Equal(decimal.NewFromInt(100)) || got.Bets != 0 || got.Logs != 0 || got.Exposure != 0 ||
+				got.AccountPause != 0 || !got.GameOpen || got.MarketPause != 0 {
+				t.Errorf("loss gate changed money or stop-bet state: %+v", got)
+			}
+			req.BetItems = req.BetItems[:1]
+			outcome, err = svc.Place(context.Background(), other, req)
+			if err != nil || outcome == nil || outcome.Status != 1 || outcome.Data == nil {
+				t.Fatalf("unrelated member blocked in same game/period: outcome=%+v err=%v", outcome, err)
+			}
+			if items := outcome.Data.BetItems; len(items) != 1 || items[0].BetID == 0 {
+				t.Fatalf("unrelated member did not place a bet: %+v", items)
 			}
 		})
 	}
@@ -504,6 +590,24 @@ func TestPlaceAllowsLockedAncestor(t *testing.T) {
 }
 
 func TestPlaceEnforcesItemLimitAcrossDuplicateItemsInOneRequest(t *testing.T) {
+	for _, tc := range []struct {
+		name     string
+		limit    int
+		existing bool
+		reject   bool
+	}{
+		{name: "new batch over cap", limit: 3, reject: true},
+		{name: "existing exposure plus batch over cap", limit: 4, existing: true, reject: true},
+		{name: "batch exactly at cap", limit: 4},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			testBatchItemLimit(t, tc.limit, tc.existing, tc.reject)
+		})
+	}
+}
+
+func testBatchItemLimit(t *testing.T, limit int, existing, reject bool) {
+	t.Helper()
 	db := betIntegrationDB(t)
 	tx := db.Begin()
 	defer tx.Rollback()
@@ -512,22 +616,44 @@ func TestPlaceEnforcesItemLimitAcrossDuplicateItemsInOneRequest(t *testing.T) {
 	memberID := createBetChainAccount(t, tx, 11, parentID, 10, "100", "0")
 	if err := tx.Exec(`INSERT INTO account_bet_limit
 		(member_id, game_id, setting_market_id, one_bet_min, one_bet_max, one_item_max)
-		VALUES (?, 2001, 21002, 0, 0, 3)`, memberID).Error; err != nil {
+		VALUES (?, 2001, 21002, 0, 0, ?)`, memberID, limit).Error; err != nil {
 		t.Fatal(err)
 	}
 	periodNo := "20200101001"
 	provider := &fakeDrawProvider{period: &draw.Period{GameID: 2001, PeriodNo: periodNo}}
 	svc := newTestBetService(t, tx, provider)
 	item := PlaceItem{BetNo: 201201, Odds: decimal.RequireFromString("1.9827"), BetMoney: decimal.RequireFromString("2")}
-	outcome, err := svc.Place(context.Background(), memberID, PlaceRequest{
-		GameID: 2001, PeriodNo: periodNo, BetItems: []PlaceItem{item, item},
-	})
-	if err != nil || outcome == nil || outcome.Data == nil || len(outcome.Data.BetItems) != 2 {
+	other := item
+	other.BetNo = 201202
+	wantCount, wantExposure := int64(0), int64(0)
+	if existing {
+		out, err := svc.Place(context.Background(), memberID, PlaceRequest{
+			GameID: 2001, PeriodNo: periodNo, BetItems: []PlaceItem{item},
+		})
+		if err != nil || out == nil || out.Data == nil || out.Data.BetItems[0].BetID == 0 {
+			t.Fatalf("seed exposure: outcome=%+v err=%v", out, err)
+		}
+		wantCount, wantExposure = 1, 2
+	}
+	req := PlaceRequest{
+		GameID: 2001, PeriodNo: periodNo, BetItems: []PlaceItem{other, item, item},
+	}
+	outcome, err := svc.Place(context.Background(), memberID, req)
+	if err != nil || outcome == nil {
 		t.Fatalf("place outcome=%+v err=%v", outcome, err)
 	}
-	if outcome.Data.BetItems[0].Status != 1 || outcome.Data.BetItems[1].Status != 3 ||
-		outcome.Data.BetItems[1].FailReason != "超过单项最高限额" {
-		t.Fatalf("duplicate items bypassed item limit: %+v", outcome.Data.BetItems)
+	wantOtherExposure := decimal.Zero
+	if reject {
+		if outcome.Status != 2 || outcome.Data != nil || outcome.Message != "超过单项最高限额" {
+			t.Errorf("expected whole-batch item-limit rejection: %+v", outcome)
+		}
+		assertDoBetRejection(t, svc, memberID, req, "超过单项最高限额")
+	} else {
+		if outcome.Status != 1 || outcome.Data == nil || len(outcome.Data.BetItems) != 3 {
+			t.Fatalf("expected three accepted items at cap: %+v", outcome)
+		}
+		wantCount, wantExposure = 3, 4
+		wantOtherExposure = decimal.NewFromInt(2)
 	}
 	var betCount, logCount int64
 	if err := tx.Model(&Bet{}).Where("member_id = ?", memberID).Count(&betCount).Error; err != nil {
@@ -540,8 +666,41 @@ func TestPlaceEnforcesItemLimitAcrossDuplicateItemsInOneRequest(t *testing.T) {
 	if err := tx.Where("member_id = ?", memberID).First(&account).Error; err != nil {
 		t.Fatal(err)
 	}
-	if betCount != 1 || logCount != 1 || !account.Balance.Equal(decimal.RequireFromString("98")) {
+	if betCount != wantCount || logCount != wantCount || !account.Balance.Equal(decimal.NewFromInt(100-2*wantCount)) {
 		t.Fatalf("duplicate item limit state: bets=%d logs=%d balance=%s", betCount, logCount, account.Balance)
+	}
+	for _, check := range []struct {
+		betNo int
+		want  decimal.Decimal
+	}{{item.BetNo, decimal.NewFromInt(wantExposure)}, {other.BetNo, wantOtherExposure}} {
+		got, err := currentExposure(tx, 2001, periodNo, check.betNo, memberID)
+		if err != nil || !got.Equal(check.want) {
+			t.Fatalf("item %d exposure=%s want=%s err=%v", check.betNo, got, check.want, err)
+		}
+	}
+}
+
+func assertDoBetRejection(t *testing.T, svc *Service, memberID int64, req PlaceRequest, reason string) {
+	t.Helper()
+	router := gin.New()
+	NewHandler(svc, followTestAuth{"fixture": memberID}).RegisterRoutes(router)
+	body, err := json.Marshal(req)
+	if err != nil {
+		t.Fatal(err)
+	}
+	form := url.Values{"betParams": {string(body)}}
+	request := httptest.NewRequest(http.MethodPost, "/Bet/DoBet", strings.NewReader(form.Encode()))
+	request.Header.Set("Content-Type", "application/x-www-form-urlencoded")
+	request.Header.Set("Authorization", "Bearer fixture")
+	rec := httptest.NewRecorder()
+	router.ServeHTTP(rec, request)
+	var got struct {
+		Status int
+		Data   string
+	}
+	if err := json.Unmarshal(rec.Body.Bytes(), &got); err != nil ||
+		rec.Code != http.StatusOK || got.Status != 2 || got.Data != reason {
+		t.Errorf("DoBet: HTTP %d body=%s, want Status=2 Data=%q (decode: %v)", rec.Code, rec.Body, reason, err)
 	}
 }
 
