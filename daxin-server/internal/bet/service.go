@@ -45,9 +45,10 @@ func (s *Service) SetClock(now func() time.Time) {
 }
 
 type PlaceRequest struct {
-	GameID   int         `json:"gameId"`
-	PeriodNo string      `json:"periodNo"`
-	BetItems []PlaceItem `json:"betItems"`
+	GameID            int         `json:"gameId"`
+	PeriodNo          string      `json:"periodNo"`
+	BetItems          []PlaceItem `json:"betItems"`
+	followBetSourceID *uint64
 }
 
 // UnmarshalJSON 兼容原站前端契约：H5 会把 PeriodNo 作为 JSON number 提交，
@@ -233,8 +234,8 @@ func (s *Service) Place(ctx context.Context, memberID int64, req PlaceRequest) (
 	return outcome, nil
 }
 
-// placeInTx is shared by DoBet and WayBet. Only automatic placement may use
-// the current execution odds without a client-supplied quote.
+// placeInTx is shared by DoBet, WayBet and FollowBet automatic orders.
+// Only automatic placement may use the current execution odds without a client-supplied quote.
 func (s *Service) placeInTx(ctx context.Context, tx *gorm.DB, memberID int64, req PlaceRequest, automatic bool) (*PlaceOutcome, error) {
 	if len(req.BetItems) == 0 {
 		return &PlaceOutcome{Status: 2, Message: "投注参数错误"}, nil
@@ -359,7 +360,7 @@ func (s *Service) placeInTx(ctx context.Context, tx *gorm.DB, memberID int64, re
 				reason = "下注金额最多两位小数"
 			case item.BetMoney.LessThan(minMoney):
 				reason = "低于单注最低金额"
-			case !automatic && !item.Odds.IsPositive():
+			case !deal.Odds.IsPositive() || (!automatic && !item.Odds.IsPositive()):
 				reason = "赔率参数错误"
 			case isPaused != 0 || marketPaused[marketTypeID]:
 				reason = "该投注项已停押"
@@ -417,26 +418,27 @@ func (s *Service) placeInTx(ctx context.Context, tx *gorm.DB, memberID int64, re
 				return chainErr
 			}
 			row := &Bet{
-				MemberID:         memberID,
-				GameID:           req.GameID,
-				PeriodNo:         periodNow.PeriodNo,
-				BetNo:            item.BetNo,
-				MarketTypeID:     marketTypeID,
-				BetNoName:        item.BetNoFullName,
-				Odds:             deal.Odds,
-				BetMoney:         money,
-				UnitCount:        unitCount,
-				TotalMoney:       totalMoney,
-				WaterRate:        waterRate,
-				HandicapID:       handicapID,
-				FinanceSnapshot:  json.RawMessage(`{}`),
-				CombinationItems: comboRaw,
-				BetStatus:        1,
-				SettleStatus:     0,
-				SettingMarketID:  settingMarketID,
-				ItemKey:          strconv.Itoa(item.BetNo),
-				CreatedAt:        s.now(),
-				UpdatedAt:        s.now(),
+				MemberID:          memberID,
+				GameID:            req.GameID,
+				PeriodNo:          periodNow.PeriodNo,
+				BetNo:             item.BetNo,
+				MarketTypeID:      marketTypeID,
+				BetNoName:         item.BetNoFullName,
+				Odds:              deal.Odds,
+				BetMoney:          money,
+				UnitCount:         unitCount,
+				TotalMoney:        totalMoney,
+				WaterRate:         waterRate,
+				HandicapID:        handicapID,
+				FinanceSnapshot:   json.RawMessage(`{}`),
+				CombinationItems:  comboRaw,
+				BetStatus:         1,
+				SettleStatus:      0,
+				SettingMarketID:   settingMarketID,
+				ItemKey:           strconv.Itoa(item.BetNo),
+				CreatedAt:         s.now(),
+				UpdatedAt:         s.now(),
+				FollowBetSourceID: req.followBetSourceID,
 			}
 			validRows = append(validRows, row)
 			validShares = append(validShares, shareRows)
@@ -501,6 +503,11 @@ func (s *Service) placeInTx(ctx context.Context, tx *gorm.DB, memberID int64, re
 			}
 			for i := range logs {
 				if err := tx.Create(&logs[i]).Error; err != nil {
+					return err
+				}
+			}
+			if req.followBetSourceID == nil {
+				if err := enqueueFollowBets(tx, validRows); err != nil {
 					return err
 				}
 			}

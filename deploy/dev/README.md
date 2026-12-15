@@ -52,3 +52,12 @@ python3 tools/dev_env.py smoke             # 登录→下注→扣款→开奖�
 也可使用单独的 `daxin_s6_*` 测试库，按 `reset` 的迁移、目录数据和属主步骤初始化，
 设置 `DAXIN_DATABASE_URL` 后运行 `DAXIN_RUN_DB_TESTS=1 go test ./internal/bet -run '^TestWayBet'`。
 并发测试会创建合成注单，且只在这一命名空间内运行；不要把数据库连接指向共享库。
+
+## 同站跟投（S6/G）
+
+在隔离 dev 验证时，先应用 `daxin-server/migrations/0019_followbet.sql`，再启动包含 G 的 Go 构建。`0018` 为并行方式投预留；不要重用其他迁移的版本号。Go 进程会自动消费同库的跟投日志队列。
+
+- 后端回环验证：在 `daxin-server` 运行 `DAXIN_RUN_DB_TESTS=1 go test ./internal/bet -run TestFollow -count=1 -v`（`DAXIN_DATABASE_URL` 指向已加载九游戏目录的私有 PostgreSQL；不要用共享库）。测试使用真实 HTTP listener、合成账户和冻结期，验证代理表单 → 会员 DoBet → 复制订单 / 扣款 / 分账 / 结算。
+- 浏览器联调：在专用 dev 代理 nginx server 中引入 `deploy/dev/followbet-nginx.inc`，将整个 `/FollowBet/` 接口组切到 Go；代理页面、登录仍由 sim 服务。代理桥接 cookie 必须是同一 dev 状态文件中的活动会话，原账号须与 Go 一致。
+- 原模板使用加密 `Info`，只在本地通过 `DAXIN_FOLLOWBET_LOCAL_RSA_KEY_FILE` 指向当前模板公钥对应的本地私钥；同站 API 可改用 `FollowBetMembers[].MemberId`（仅允许自己子树的会员）。私钥、密码、安全码和 `Info` 都不应进入证据。会员 DoBet 与账本回读必须指向同一 Go 数据库，避免从 sim 读到影子结果。
+- G 不重启常驻 dev、不安装网关。真实浏览器及监控/报表展示由 J 在 I 冻结样本后复验。
