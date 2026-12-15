@@ -157,6 +157,10 @@ func GameType(gameID int) (int, bool) {
 	return cfg.GameType, ok
 }
 
+func GameName(gameID int) string {
+	return gameCfgs[gameID].Name
+}
+
 // GameIDs 返回本地源支持的游戏清单（升序，供调度器遍历）。
 func GameIDs() []int {
 	ids := make([]int, 0, len(gameCfgs))

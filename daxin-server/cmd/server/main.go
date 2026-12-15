@@ -98,7 +98,10 @@ func main() {
 		panic("bet odds catalog init failed: " + err.Error())
 	}
 	betService := bet.NewService(st.DB, oddsCatalog, drawService)
-	bet.NewHandler(betService, authHandler, cfg.SessionBridgeSecret).RegisterRoutes(r)
+	betHandler := bet.NewHandler(betService, authHandler, cfg.SessionBridgeSecret)
+	betHandler.RegisterRoutes(r)
+	betHandler.RegisterWayBetRoutes(r)
+	go betService.RunWayBets(context.Background(), time.Second)
 	bet.NewAdminOddsHandler(st.DB, oddsCatalog, cfg.AdminToken).RegisterRoutes(r)
 	bet.NewConfigWriteHandler(st.DB, cfg.AdminToken, authHandler).RegisterRoutes(r)
 	bet.NewMemberLedgerHandler(st.DB, cfg.AdminToken).RegisterRoutes(r)

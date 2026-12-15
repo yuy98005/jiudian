@@ -221,6 +221,21 @@ func rejectItem(item PlaceItem, reason string, nowText string) PlaceItemResult {
 
 // Place 处理标准单注下注。事务边界：锁账户→复核期号→插注单→扣余额→写流水，任一系统错误整体回滚。
 func (s *Service) Place(ctx context.Context, memberID int64, req PlaceRequest) (*PlaceOutcome, error) {
+	var outcome *PlaceOutcome
+	err := s.db.WithContext(ctx).Transaction(func(tx *gorm.DB) error {
+		var err error
+		outcome, err = s.placeInTx(ctx, tx, memberID, req, false)
+		return err
+	})
+	if err != nil {
+		return nil, err
+	}
+	return outcome, nil
+}
+
+// placeInTx is shared by DoBet and WayBet. Only automatic placement may use
+// the current execution odds without a client-supplied quote.
+func (s *Service) placeInTx(ctx context.Context, tx *gorm.DB, memberID int64, req PlaceRequest, automatic bool) (*PlaceOutcome, error) {
 	if len(req.BetItems) == 0 {
 		return &PlaceOutcome{Status: 2, Message: "投注参数错误"}, nil
 	}
@@ -244,13 +259,18 @@ func (s *Service) Place(ctx context.Context, memberID int64, req PlaceRequest) (
 		BetWay: 1, PeriodNo: json.Number(period.PeriodNo), UseLastOdds: 0, HandicapID: 1,
 	}}
 
-	err = s.db.WithContext(ctx).Transaction(func(tx *gorm.DB) error {
+	err = func() error {
 		// 下注是钱：在账户行锁内复核期号/余额并顺序记账，避免并发透支。
+		var account accountMoneyRow
+		if err := tx.Clauses(clause.Locking{Strength: "UPDATE"}).
+			Where("member_id = ?", memberID).First(&account).Error; err != nil {
+			return err
+		}
 		periodNow, err := s.draw.CurrentPeriod(ctx, req.GameID)
 		if err != nil {
 			return err
 		}
-		if req.PeriodNo != "" && req.PeriodNo != periodNow.PeriodNo {
+		if period.PeriodNo != periodNow.PeriodNo {
 			outcome.Status, outcome.Message, outcome.Data = 2, "期数参数不正确", nil
 			return nil
 		}
@@ -268,11 +288,6 @@ func (s *Service) Place(ctx context.Context, memberID int64, req PlaceRequest) (
 			return controlErr
 		}
 
-		var account accountMoneyRow
-		if err := tx.Clauses(clause.Locking{Strength: "UPDATE"}).
-			Where("member_id = ?", memberID).First(&account).Error; err != nil {
-			return err
-		}
 		blockReason, err := accountChainBetBlock(tx, account)
 		if err != nil {
 			return err
@@ -344,11 +359,11 @@ func (s *Service) Place(ctx context.Context, memberID int64, req PlaceRequest) (
 				reason = "下注金额最多两位小数"
 			case item.BetMoney.LessThan(minMoney):
 				reason = "低于单注最低金额"
-			case !item.Odds.IsPositive():
+			case !automatic && !item.Odds.IsPositive():
 				reason = "赔率参数错误"
 			case isPaused != 0 || marketPaused[marketTypeID]:
 				reason = "该投注项已停押"
-			case deal.Odds.Sub(item.Odds).Abs().GreaterThan(tolerance):
+			case !automatic && deal.Odds.Sub(item.Odds).Abs().GreaterThan(tolerance):
 				reason = "赔率已变动，请确认后重新投注"
 			case totalMoney.GreaterThan(available):
 				reason = "余额不足"
@@ -492,7 +507,7 @@ func (s *Service) Place(ctx context.Context, memberID int64, req PlaceRequest) (
 		}
 		outcome.Data.BetItems = itemResults
 		return nil
-	})
+	}()
 	if err != nil {
 		return nil, err
 	}
