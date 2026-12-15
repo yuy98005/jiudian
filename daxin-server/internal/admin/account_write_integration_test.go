@@ -684,11 +684,25 @@ func TestAccountSaveDrawCashTransferIntegration(t *testing.T) {
 	parentID := awInsertAccount(t, tx, "awcashparent", 3, rootID, 2, 2, "500", "500", "0")
 	childID := awInsertAccount(t, tx, "awcashmember", 11, parentID, 3, 2, "0", "0", "0")
 
+	refs := map[string]any{"memberId": childID, "operatorMemberId": parentID}
+	code, out := awPost(t, router, "/api/manage/account/save-draw-balances", refs, awHeaders())
+	if code != http.StatusOK {
+		t.Fatalf("cash preview failed: code=%d out=%+v", code, out)
+	}
+	if balances := out["Data"].(map[string]any); fmt.Sprint(balances["balance"]) != "0" || fmt.Sprint(balances["operatorBalance"]) != "500" {
+		t.Fatalf("cash preview balances=%+v", balances)
+	}
+	rootHeaders := map[string]string{"Authorization": "Bearer " + awMintToken(t, rootID)}
+	code, _ = awPost(t, router, "/api/manage/account/save-draw-balances", refs, rootHeaders)
+	if code != http.StatusForbidden {
+		t.Fatalf("cash preview as a different operator: code=%d want 403", code)
+	}
+
 	deposit := map[string]any{
 		"memberId": childID, "operatorMemberId": parentID, "saveToken": "aw-save-draw-deposit-1",
 		"saveDrawType": 1, "amountList": []map[string]any{{"balanceGroup": 1, "amount": "200"}},
 	}
-	code, out := awPost(t, router, "/api/manage/account/save-draw", deposit, awHeaders())
+	code, out = awPost(t, router, "/api/manage/account/save-draw", deposit, awHeaders())
 	if code != http.StatusOK || int(out["Status"].(float64)) != 1 {
 		t.Fatalf("cash deposit failed: code=%d out=%+v", code, out)
 	}
@@ -734,6 +748,12 @@ func TestAccountSaveDrawCashTransferIntegration(t *testing.T) {
 	}
 	if got := awReadAccount(t, tx, childID); !got.Balance.Equal(decimal.NewFromInt(150)) {
 		t.Fatalf("failed overdraw changed child balance=%s", got.Balance)
+	}
+	if got := awReadAccount(t, tx, parentID); !got.Balance.Equal(decimal.NewFromInt(350)) {
+		t.Fatalf("failed overdraw changed parent balance=%s", got.Balance)
+	}
+	if child, parent := awBalanceLogs(t, tx, childID), awBalanceLogs(t, tx, parentID); len(child) != 2 || len(parent) != 2 {
+		t.Fatalf("failed overdraw changed cash log counts, child=%d parent=%d", len(child), len(parent))
 	}
 
 	// 跨层级必须由目标账户 over_level_save_draw 显式开启。
