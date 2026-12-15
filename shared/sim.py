@@ -1464,21 +1464,27 @@ def betno_result(bet_no, numbers, game_id=None):
     return 'win' if betno_win(bet_no, numbers) else 'lose'
 
 
-def _keno_pick_two_wins(bet, numbers):
+def _keno_pick_two_results(bet, numbers, odds):
     if str(bet.get('GameId')) not in ('2202', '2203') or str(bet.get('MarketTypeId')) != '4310':
         return None
-    if len(numbers) < 8:
-        return 0
-    drawn = set(numbers[:8])
-    wins = 0
+    drawn = set(numbers[:8]) if len(numbers) >= 8 else set()
+    unit_stake = _to_float(bet.get('BetMoney'), 0)
+    win_payout = round(unit_stake * odds, 6)
+    results = []
     for group in _bet_sub_items(bet):
         try:
             pair = {int(part) for part in group.split(',')}
         except ValueError:
-            continue
-        if group.count(',') == 1 and len(pair) == 2 and pair <= drawn:
-            wins += 1
-    return wins
+            pair = set()
+        won = group.count(',') == 1 and len(pair) == 2 and pair <= drawn
+        payout = win_payout if won else 0.0
+        results.append({
+            'ChildItem': group, 'BetMoney': unit_stake,
+            'ResultStatus': '赢' if won else '输',
+            'ResultMoney': payout,
+            'MemberResultMoney': round(payout - unit_stake, 6),
+        })
+    return results
 
 
 def settle_due_bets(ts=None):
@@ -1554,12 +1560,12 @@ def settle_due_bets(ts=None):
             except Exception:
                 odds = 0.0
             numbers = draw_numbers(period_no, bet_game_id)
-            wins = _keno_pick_two_wins(bet, numbers)
-            if wins is not None:
-                unit_stake = _to_float(bet.get('BetMoney'), 0)
-                payout = round(unit_stake * odds * wins, 6)
+            child_results = _keno_pick_two_results(bet, numbers, odds)
+            if child_results is not None:
+                bet['ChildDatas'] = child_results
+                payout = round(sum(group['ResultMoney'] for group in child_results), 6)
                 profit = round(payout - money, 6)
-                status_text = '赢' if wins else '输'
+                status_text = '赢' if any(group['ResultStatus'] == '赢' for group in child_results) else '输'
             elif (result := betno_result(bet.get('BetNo'), numbers, bet_game_id)) == 'win':
                 profit = round(money * (odds - 1), 6)
                 payout = round(money * odds, 6)
