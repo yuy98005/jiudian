@@ -19,7 +19,11 @@ if [[ "$(id -u)" == 0 ]]; then
     runuser_bin="$(command -v runuser || echo /sbin/runuser)"
     as_owner=("$runuser_bin" -u postgres --)
 fi
+go_pid=
 cleanup() {
+    if [[ -n "${go_pid:-}" ]]; then
+        kill "$go_pid" >/dev/null 2>&1 || true
+    fi
     "${as_owner[@]}" "$pg/pg_ctl" -D "$work/data" -m fast stop >/dev/null 2>&1 || true
     # This path is created by mktemp above and holds only this rehearsal's cluster.
     rm -r -- "$work"
@@ -99,6 +103,45 @@ os.environ['DAXIN_GO_BASE_URL'] = 'http://127.0.0.1:19199'
 os.environ['DAXIN_ADMIN_TOKEN'] = 'cw-rehearsal-token'
 import sim  # noqa: E402
 
+def seed_synthetic_account_mapping():
+    fixtures = [
+        {'MemberId': 900010, 'ParentId': 0, 'ParentLevel': 0, 'MoneyType': 1,
+         'Account': 'cw-e2e-lv1', 'CustomAccount': '', 'IsCustomAccount': False,
+         'Nickname': 'cw-e2e-lv1', 'AccountMemo': '', 'MemberLevel': 2,
+         'Amount': 0, 'Balance': 0, 'TotalHoldRate': 90, 'GoMemberId': 900010,
+         'IsDisabled': False, 'IsPaused': False, 'IsLocked': False},
+        {'MemberId': 900011, 'ParentId': 900010, 'ParentLevel': 2, 'MoneyType': 1,
+         'Account': 'cw-e2e-agent', 'CustomAccount': '', 'IsCustomAccount': False,
+         'Nickname': 'cw-e2e-agent', 'AccountMemo': '', 'MemberLevel': 3,
+         'Amount': 0, 'Balance': 0, 'TotalHoldRate': 50, 'GoMemberId': 900011,
+         'IsDisabled': False, 'IsPaused': False, 'IsLocked': False},
+        {'MemberId': 900001, 'ParentId': 900011, 'ParentLevel': 3, 'MoneyType': 1,
+         'Account': 'cw-e2e-member', 'CustomAccount': '', 'IsCustomAccount': False,
+         'Nickname': 'cw-e2e', 'AccountMemo': '', 'MemberLevel': 11,
+         'Amount': 1000, 'Balance': 1000, 'TotalHoldRate': 7, 'GoMemberId': 900001,
+         'IsDisabled': False, 'IsPaused': False, 'IsLocked': False},
+    ]
+    rows = sim._agent_account_rows()
+    by_id = {int(x.get('MemberId') or 0): x for x in rows}
+    changed = False
+    for fixture in fixtures:
+        existing = by_id.get(fixture['MemberId'])
+        if existing is None:
+            rows.append(dict(fixture))
+            changed = True
+            continue
+        for key, value in fixture.items():
+            if existing.get(key) != value:
+                existing[key] = value
+                changed = True
+    if changed:
+        sim._agent_account_save(rows)
+    mapped = sim._agent_account_find(900001) or {}
+    assert mapped.get('Account') == 'cw-e2e-member' and int(mapped.get('GoMemberId') or 0) == 900001
+    print('e2e synthetic account mapping: sim member 900001 bound to Go member 900001')
+
+seed_synthetic_account_mapping()
+
 def full_grid(rates):
     return [{'HandicapId': h, 'WaterRate': rates.get(h, 1.0)} for h in range(1, 10)]
 
@@ -128,17 +171,6 @@ assert attempted and not ok and err, 'nonexistent member sync should explicitly 
 print('e2e negative sync: explicit failure err=%s' % err[:80])
 
 # owner-review-1 缺陷回归：经真实 sim api 连续两次整盘保存，两侧逐格一致；缺格提交显式拒绝且双侧不变。
-rows = sim._agent_account_rows()
-if not any(int(x.get('MemberId') or 0) == 900001 for x in rows):
-    rows.append({
-        'MemberId': 900001, 'ParentId': 900011, 'ParentLevel': 3, 'MoneyType': 1,
-        'Account': 'cw-e2e-member', 'CustomAccount': '', 'IsCustomAccount': False,
-        'Nickname': 'cw-e2e', 'AccountMemo': '', 'MemberLevel': 11,
-        'Amount': 1000, 'Balance': 1000, 'TotalHoldRate': 7,
-        'IsDisabled': False, 'IsPaused': False, 'IsLocked': False,
-    })
-    sim._agent_account_save(rows)
-
 def body(x):
     return {'Data': json.dumps(x, ensure_ascii=False)}
 
@@ -236,6 +268,7 @@ hold_row="$("${as_owner[@]}" "$pg/psql" -X -q -t -A -h "$work" -p 55434 -d riz13
 echo "e2e pg verification: water/limit/hold rows match sim payload"
 
 kill "$go_pid" >/dev/null 2>&1 || true
+go_pid=
 
 python3 - "$outdir" "$work/config-write-test.log" "$test_status" "$prefix" <<'PY'
 import hashlib
