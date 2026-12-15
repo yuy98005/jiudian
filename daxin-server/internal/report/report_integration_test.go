@@ -98,6 +98,42 @@ func TestReportDistinguishesMissingShareSnapshotFromZero(t *testing.T) {
 			assertJSON(row, "MissingShareSnapshotCount", "YourResultResultMoney", tc.wantMarker, tc.amount)
 		}
 	}
+
+	t.Run("paged footers", func(t *testing.T) {
+		q.ParentID = 0
+		q.PageSize = 1
+		for page := 1; page <= 2; page++ {
+			q.PageIndex = page
+			result, err := s.Summary(ctx, viewer, q)
+			if err != nil || result.PageCount != 2 || len(result.DataList) != 3 {
+				t.Fatalf("summary page %d: %+v err=%v", page, result, err)
+			}
+			want := ""
+			if result.DataList[0].ChildId == tree.agentC {
+				want = "1"
+			}
+			for i, marker := range []string{want, want, "1"} {
+				assertJSON(result.DataList[i], "MissingShareSnapshotCount", "ParentOddsDiffMoney", marker, "0")
+			}
+		}
+
+		placeBet(t, tx, tree.memberC, tree.agentC, 3, tree.lv1, decimal.NewFromInt(10), decimal.Zero, decimal.Zero, false, at.Add(-time.Minute))
+		q.ParentID = tree.memberC
+		for page := 1; page <= 2; page++ {
+			q.PageIndex = page
+			result, err := s.BetDetail(ctx, viewer, q)
+			if err != nil || result.PageCount != 2 || len(result.DataList) != 3 {
+				t.Fatalf("detail page %d: %+v err=%v", page, result, err)
+			}
+			want := ""
+			if page == 1 {
+				want = "1"
+			}
+			for i, marker := range []string{want, want, "1"} {
+				assertJSON(result.DataList[i], "MissingShareSnapshotCount", "YourResultResultMoney", marker, "0")
+			}
+		}
+	})
 }
 
 func setupTree(t *testing.T, tx *gorm.DB) testTree {
