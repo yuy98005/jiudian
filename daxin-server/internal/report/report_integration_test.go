@@ -38,6 +38,87 @@ type testTree struct {
 	lv1, agentB, agentC, memberB, memberC int64
 }
 
+func TestReportKeepsPlacementOwnershipAfterReparenting(t *testing.T) {
+	tx := reportDB(t).Begin()
+	defer tx.Rollback()
+	tree := setupTree(t, tx)
+	ctx := context.Background()
+	s := NewService(tx)
+	account := func(id int64) Account {
+		t.Helper()
+		a, err := s.Account(ctx, id)
+		if err != nil {
+			t.Fatal(err)
+		}
+		return a
+	}
+	at := time.Date(2026, 12, 10, 12, 0, 0, 0, reportLocation)
+	d := decimal.NewFromInt
+	oldID := placeBet(t, tx, tree.memberB, tree.agentB, 3, tree.lv1, d(10), d(-10), d(2), false, at)
+	if err := tx.Exec(`UPDATE accounts SET parent_id = ? WHERE member_id = ?`, tree.agentC, tree.memberB).Error; err != nil {
+		t.Fatal(err)
+	}
+	newID := placeBet(t, tx, tree.memberB, tree.agentC, 3, tree.lv1, d(24), d(12), d(2), true, at.Add(time.Minute))
+	oldAgent, newAgent := account(tree.agentB), account(tree.agentC)
+	q := Query{StartDate: "2026-12-10", EndDate: "2026-12-10", GameIDs: []int{2001}, SettleStatus: 1, PeriodNo: 20261210001}
+	root, err := s.Summary(ctx, account(tree.lv1), q)
+	if err != nil || root.RecordCount != 2 {
+		t.Fatalf("root report: %+v err=%v", root, err)
+	}
+	if total := root.DataList[3]; total.BetCount != 2 || !decimal.Decimal(total.BetMoney).Equal(d(34)) {
+		t.Errorf("root total: bets=%d stake=%s", total.BetCount, decimal.Decimal(total.BetMoney))
+	}
+	for i, tc := range []struct {
+		viewer            Account
+		id, stake, result int64
+	}{{oldAgent, oldID, 10, 5}, {newAgent, newID, 24, -6}} {
+		branch := root.DataList[i]
+		if branch.ChildId != tc.viewer.MemberID || branch.BetCount != 1 || !decimal.Decimal(branch.BetMoney).Equal(d(tc.stake)) {
+			t.Errorf("branch %d: id=%d bets=%d stake=%s; want one bet of %d", i, branch.ChildId, branch.BetCount, decimal.Decimal(branch.BetMoney), tc.stake)
+		}
+		lineQuery := q
+		lineQuery.ParentID, lineQuery.ChildType = tc.viewer.MemberID, ChildTypeLine
+		line, err := s.Summary(ctx, account(tree.lv1), lineQuery)
+		if err != nil || line.DataList[0].BetCount != 1 || !decimal.Decimal(line.DataList[0].BetMoney).Equal(d(tc.stake)) {
+			t.Errorf("line %d does not reconcile: %v", i, err)
+		}
+		members, err := s.Summary(ctx, tc.viewer, q)
+		if err != nil || members.RecordCount == 0 || members.DataList[0].ChildId != tree.memberB ||
+			members.DataList[0].BetCount != 1 || !decimal.Decimal(members.DataList[0].BetMoney).Equal(d(tc.stake)) {
+			t.Errorf("direct member row %d does not reconcile: %v", i, err)
+		}
+		memberQuery := q
+		memberQuery.ParentID = tree.memberB
+		daily, err := s.MemberSummary(ctx, tc.viewer, memberQuery)
+		if err != nil || daily.RecordCount != 1 || daily.DataList[0].BetCount != 1 || !decimal.Decimal(daily.DataList[0].BetMoney).Equal(d(tc.stake)) {
+			t.Errorf("daily %d does not reconcile: %v", i, err)
+		}
+		detail, err := s.BetDetail(ctx, tc.viewer, memberQuery)
+		if err != nil || detail.RecordCount != 1 {
+			t.Errorf("detail %d: want one visible bet, got %+v, err=%v", i, detail, err)
+			continue
+		}
+		r := detail.DataList[0]
+		if r.BetId != tc.id || r.Parents[7].Id != tc.viewer.MemberID || !decimal.Decimal(r.YourResultResultMoney).Equal(d(tc.result)) {
+			t.Errorf("detail %d: bet=%d owner=%d share result=%s", i, r.BetId, r.Parents[7].Id, decimal.Decimal(r.YourResultResultMoney))
+		}
+	}
+
+	// The old share is still level 3 when the same agent's current level changes.
+	if err := tx.Exec(`UPDATE accounts SET member_level = 4 WHERE member_id = ?`, tree.agentB).Error; err != nil {
+		t.Fatal(err)
+	}
+	root, err = s.Summary(ctx, account(tree.lv1), q)
+	if err != nil || root.DataList[0].ChildId != tree.agentB || root.DataList[0].ChildLevel != 3 {
+		t.Errorf("historical branch level lost: %v", err)
+	}
+	q.ParentID = tree.memberB
+	detail, err := s.BetDetail(ctx, account(tree.agentB), q)
+	if err != nil || detail.RecordCount != 1 || !decimal.Decimal(detail.DataList[0].YourResultResultMoney).Equal(d(5)) {
+		t.Errorf("historical viewer level lost: %v", err)
+	}
+}
+
 func TestReportDistinguishesMissingShareSnapshotFromZero(t *testing.T) {
 	tx := reportDB(t).Begin()
 	defer tx.Rollback()
