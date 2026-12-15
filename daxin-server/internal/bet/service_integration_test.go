@@ -504,6 +504,24 @@ func TestPlaceAllowsLockedAncestor(t *testing.T) {
 }
 
 func TestPlaceEnforcesItemLimitAcrossDuplicateItemsInOneRequest(t *testing.T) {
+	for _, tc := range []struct {
+		name     string
+		limit    int
+		existing bool
+		reject   bool
+	}{
+		{name: "new batch over cap", limit: 3, reject: true},
+		{name: "existing exposure plus batch over cap", limit: 4, existing: true, reject: true},
+		{name: "batch exactly at cap", limit: 4},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			testBatchItemLimit(t, tc.limit, tc.existing, tc.reject)
+		})
+	}
+}
+
+func testBatchItemLimit(t *testing.T, limit int, existing, reject bool) {
+	t.Helper()
 	db := betIntegrationDB(t)
 	tx := db.Begin()
 	defer tx.Rollback()
@@ -512,22 +530,42 @@ func TestPlaceEnforcesItemLimitAcrossDuplicateItemsInOneRequest(t *testing.T) {
 	memberID := createBetChainAccount(t, tx, 11, parentID, 10, "100", "0")
 	if err := tx.Exec(`INSERT INTO account_bet_limit
 		(member_id, game_id, setting_market_id, one_bet_min, one_bet_max, one_item_max)
-		VALUES (?, 2001, 21002, 0, 0, 3)`, memberID).Error; err != nil {
+		VALUES (?, 2001, 21002, 0, 0, ?)`, memberID, limit).Error; err != nil {
 		t.Fatal(err)
 	}
 	periodNo := "20200101001"
 	provider := &fakeDrawProvider{period: &draw.Period{GameID: 2001, PeriodNo: periodNo}}
 	svc := newTestBetService(t, tx, provider)
 	item := PlaceItem{BetNo: 201201, Odds: decimal.RequireFromString("1.9827"), BetMoney: decimal.RequireFromString("2")}
+	other := item
+	other.BetNo = 201202
+	wantCount, wantExposure := int64(0), int64(0)
+	if existing {
+		out, err := svc.Place(context.Background(), memberID, PlaceRequest{
+			GameID: 2001, PeriodNo: periodNo, BetItems: []PlaceItem{item},
+		})
+		if err != nil || out == nil || out.Data == nil || out.Data.BetItems[0].BetID == 0 {
+			t.Fatalf("seed exposure: outcome=%+v err=%v", out, err)
+		}
+		wantCount, wantExposure = 1, 2
+	}
 	outcome, err := svc.Place(context.Background(), memberID, PlaceRequest{
-		GameID: 2001, PeriodNo: periodNo, BetItems: []PlaceItem{item, item},
+		GameID: 2001, PeriodNo: periodNo, BetItems: []PlaceItem{other, item, item},
 	})
-	if err != nil || outcome == nil || outcome.Data == nil || len(outcome.Data.BetItems) != 2 {
+	if err != nil || outcome == nil {
 		t.Fatalf("place outcome=%+v err=%v", outcome, err)
 	}
-	if outcome.Data.BetItems[0].Status != 1 || outcome.Data.BetItems[1].Status != 3 ||
-		outcome.Data.BetItems[1].FailReason != "超过单项最高限额" {
-		t.Fatalf("duplicate items bypassed item limit: %+v", outcome.Data.BetItems)
+	wantOtherExposure := decimal.Zero
+	if reject {
+		if outcome.Status != 2 || outcome.Data != nil || outcome.Message != "超过单项最高限额" {
+			t.Errorf("expected whole-batch item-limit rejection: %+v", outcome)
+		}
+	} else {
+		if outcome.Status != 1 || outcome.Data == nil || len(outcome.Data.BetItems) != 3 {
+			t.Fatalf("expected three accepted items at cap: %+v", outcome)
+		}
+		wantCount, wantExposure = 3, 4
+		wantOtherExposure = decimal.NewFromInt(2)
 	}
 	var betCount, logCount int64
 	if err := tx.Model(&Bet{}).Where("member_id = ?", memberID).Count(&betCount).Error; err != nil {
@@ -540,8 +578,17 @@ func TestPlaceEnforcesItemLimitAcrossDuplicateItemsInOneRequest(t *testing.T) {
 	if err := tx.Where("member_id = ?", memberID).First(&account).Error; err != nil {
 		t.Fatal(err)
 	}
-	if betCount != 1 || logCount != 1 || !account.Balance.Equal(decimal.RequireFromString("98")) {
+	if betCount != wantCount || logCount != wantCount || !account.Balance.Equal(decimal.NewFromInt(100-2*wantCount)) {
 		t.Fatalf("duplicate item limit state: bets=%d logs=%d balance=%s", betCount, logCount, account.Balance)
+	}
+	for _, check := range []struct {
+		betNo int
+		want  decimal.Decimal
+	}{{item.BetNo, decimal.NewFromInt(wantExposure)}, {other.BetNo, wantOtherExposure}} {
+		got, err := currentExposure(tx, 2001, periodNo, check.betNo, memberID)
+		if err != nil || !got.Equal(check.want) {
+			t.Fatalf("item %d exposure=%s want=%s err=%v", check.betNo, got, check.want, err)
+		}
 	}
 }
 
