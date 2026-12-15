@@ -77,6 +77,9 @@ func (r *CreditResetter) applyPendingCredit(ctx context.Context, memberID, paren
 		delta := pending.NextDayAmount.Sub(member.Credit)
 		balance := member.Balance.Add(delta)
 		ref := fmt.Sprintf("credit-next-day-%d-%s", memberID, today.Format("20060102"))
+		// GORM updates member in place, so format the audit while it still holds the old values.
+		detail := fmt.Sprintf("%s credit %s -> %s; balance %s -> %s",
+			ref, member.Credit, pending.NextDayAmount, member.Balance, balance)
 		if err := tx.Model(member).Updates(map[string]any{
 			"credit": pending.NextDayAmount, "balance": balance, "updated_at": time.Now(),
 		}).Error; err != nil {
@@ -104,8 +107,6 @@ func (r *CreditResetter) applyPendingCredit(ctx context.Context, memberID, paren
 				}
 			}
 		}
-		detail := fmt.Sprintf("%s credit %s -> %s; balance %s -> %s",
-			ref, member.Credit, pending.NextDayAmount, member.Balance, balance)
 		if err := tx.Exec(`INSERT INTO member_manage_logs (member_id, action, detail, operator)
 			VALUES (?, 'credit_next_day', ?, 'system')`, memberID, detail).Error; err != nil {
 			return err

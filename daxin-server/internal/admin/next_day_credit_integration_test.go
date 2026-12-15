@@ -84,8 +84,11 @@ func TestNextDayCreditApplication(t *testing.T) {
 						entries[1] != (entry{child, "credit_adjust", ref, -40, memberBalance}) {
 						t.Fatalf("unexpected adjustment ledger: %+v", entries)
 					}
-					if err := tx.Table("member_manage_logs").Where("member_id = ? AND operator = 'system' AND detail LIKE ?", child, "%"+ref+"%").Count(&count).Error; err != nil || count != 1 {
-						t.Fatalf("audit not tied to adjustment: count=%d err=%v", count, err)
+					var audit struct{ Action, Operator, Detail string }
+					wantDetail := ref + " credit 100 -> 60; balance 87.25 -> 47.25"
+					if err := tx.Table("member_manage_logs").Where("member_id = ?", child).Take(&audit).Error; err != nil ||
+						audit.Action != "credit_next_day" || audit.Operator != "system" || audit.Detail != wantDetail {
+						t.Fatalf("incorrect adjustment audit: got %+v err=%v, want credit_next_day/system/%q", audit, err, wantDetail)
 					}
 					var consumed bool
 					if err := tx.Raw(`SELECT NOT next_day_enabled AND next_day_amount = 0 AND amount = 60 AND balance = 47.25
