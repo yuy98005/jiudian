@@ -44,10 +44,8 @@ func (s *Service) placeOnce(ctx context.Context, memberID int64, req PlaceReques
 			}
 			return json.Unmarshal([]byte(receipt), &result)
 		}
-		// Place's nested transaction and the receipt must commit together.
-		scoped := *s
-		scoped.db = tx
-		out, err := scoped.Place(ctx, memberID, req)
+		// The order and its receipt must commit together.
+		out, err := s.placeInTx(ctx, tx, memberID, req, false)
 		if err != nil {
 			return err
 		}

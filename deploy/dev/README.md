@@ -40,3 +40,15 @@ python3 tools/dev_env.py smoke             # 登录→下注→扣款→开奖�
 - dev sim 的 `DAXIN_GO_BASE_URL` 固定指向 19100：写穿（调赔/开关盘/配置）只进 dev Go，不进共享。
 - redis 与共享同实例但只用于 `/readyz` ping，无键写入；将来 Go 真用 redis 时必须给 dev 独立实例。
 - 会员 API 直连调试时 cookie 用 `entry_security.issue_member_session(member_id, sid)` 签名值，原始 sid 会被 302。
+
+## S6 方式投联调
+
+仅在候选代码已构建、`0018_waybet.sql` 已应用到 dev 库后，将
+`deploy/dev/waybet-nginx.inc` 包含到 18690 的会员 `server` 中。该片段把整组
+方式投 API（含 cookieless 路径）送到 `daxin_dev_go`，不改页面、静态资源或共享路由。
+`redeploy` 不应用数据库迁移；使用已有 dev 库时先单独执行增量迁移。不要把该片段
+只接一部分接口，也不要把方式投 API 的请求回退到 sim。已有 sim 方案不会自动迁到 Go。
+
+也可使用单独的 `daxin_s6_*` 测试库，按 `reset` 的迁移、目录数据和属主步骤初始化，
+设置 `DAXIN_DATABASE_URL` 后运行 `DAXIN_RUN_DB_TESTS=1 go test ./internal/bet -run '^TestWayBet'`。
+并发测试会创建合成注单，且只在这一命名空间内运行；不要把数据库连接指向共享库。
