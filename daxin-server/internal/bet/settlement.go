@@ -42,6 +42,8 @@ type balanceChangedEvent struct {
 	Balance  decimal.Decimal
 }
 
+var errMissingShareSnapshot = errors.New("missing bet_shares")
+
 // SettleDue 扫描已到开奖时刻的未结算注单。每笔注单独立事务；系统错误立即上抛，
 // 宁可停止worker重试，也不能在资金链路中静默跳过。
 func (s *SettlementService) SettleDue(ctx context.Context) (int, error) {
@@ -92,6 +94,11 @@ func (s *SettlementService) SettleDue(ctx context.Context) (int, error) {
 			continue
 		}
 		event, err := s.settleOne(ctx, candidate.ID, result)
+		if errors.Is(err, errMissingShareSnapshot) {
+			log.Printf("settle blocked bet %d game %d period %s: %v", candidate.ID, candidate.GameID, candidate.PeriodNo, errMissingShareSnapshot)
+			s.scanAfterID = candidate.ID
+			continue
+		}
 		if err != nil {
 			return settled, err
 		}
@@ -180,7 +187,7 @@ func (s *SettlementService) settleOne(ctx context.Context, betID uint64, result 
 			return err
 		}
 		if len(shareRows) == 0 {
-			return fmt.Errorf("bet %d missing bet_shares", row.ID)
+			return errMissingShareSnapshot
 		}
 		shareResults := ComputeShareResults(row.ID, shareRows, row.TotalMoney, profit, row.WaterRate, amounts.status == "赢")
 		for i := range shareResults {
