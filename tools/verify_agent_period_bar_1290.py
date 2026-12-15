@@ -12,7 +12,7 @@ from http.server import ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, urlsplit
 
-from playwright.sync_api import expect, sync_playwright
+from playwright.sync_api import Error, TimeoutError, expect, sync_playwright
 
 ROLES = (
     ("primary-agent", 900001, 2, True),
@@ -20,6 +20,25 @@ ROLES = (
     ("restricted-operator", 900003, 2, False),
 )
 STATES = (("open", False), ("fast-closed", True), ("reopened", False))
+
+
+def error_kind(exc):
+    if isinstance(exc, TimeoutError):
+        return "timeout"
+    if isinstance(exc, Error):
+        message = str(exc).lower()
+        for text, kind in (
+            ("execution context was destroyed", "navigation-interrupted"),
+            ("frame was detached", "frame-detached"),
+            ("cannot find context", "context-unavailable"),
+            ("target page, context or browser has been closed", "target-closed"),
+        ):
+            if text in message:
+                return kind
+        return "playwright-error"
+    if isinstance(exc, AssertionError):
+        return "assertion"
+    return "unexpected-error"
 
 
 def fixture(source, work):
@@ -79,16 +98,18 @@ def server(source):
 
 
 def check_role(browser, base, token, sim, state, role, level, monitoring, out, result):
+    data = result["roles"][role] = {
+        "stage": "shell", "states": [], "non_read_requests_attempted": 0,
+    }
     with browser.new_context(viewport={"width": 1440, "height": 900},
                              service_workers="block") as context:
         context.add_cookies([{"name": "daxin_agent_memberid", "value": token,
                               "url": base, "httpOnly": True}])
-        writes = []
 
         def guard(route):
             req = route.request
             if req.method not in ("GET", "HEAD"):
-                writes.append(req.method)
+                data["non_read_requests_attempted"] += 1
                 route.abort()
             elif req.url.startswith(base + "/"):
                 route.continue_()
@@ -99,8 +120,26 @@ def check_role(browser, base, token, sim, state, role, level, monitoring, out, r
         page = context.new_page()
         page.set_default_timeout(10000)
         page.clock.install()
-        data = result["roles"][role] = {"stage": "shell", "states": []}
-        page.goto(base + "/App/Index")
+
+        def from_period_frame(response):
+            request = response.request
+            if request.method != "GET" or not urlsplit(response.url).path.endswith("/App/GetStatus"):
+                return False
+            bar = request.frame
+            url = urlsplit(bar.url)
+            return (bar.name == "ifr_period_status" and url.path == "/g/App/Status"
+                    and parse_qs(url.query).get("GameId") == ["2001"])
+
+        def set_fast_closed(closed):
+            seed = json.loads(state.read_text())
+            seed["fast_closed"]["2001"] = closed
+            sim._save_json(str(state), seed)
+
+        # The shell mounts the game-specific bar itself; a second reload can interrupt DOM checks.
+        set_fast_closed(False)
+        with page.expect_response(from_period_frame, timeout=10000) as pending:
+            page.goto(base + "/App/Index")
+        initial = pending.value
         page.wait_for_function("""() => {
             const g = document.querySelector('#lottery_list .item.active[gameid="2001"][SessionID]');
             return !!g && document.querySelector('#ifr_main').contentWindow.location.pathname === '/g/App/Index';
@@ -109,26 +148,20 @@ def check_role(browser, base, token, sim, state, role, level, monitoring, out, r
         data["shell"] = {"level": actual[0], "monitoring_update": actual[1]}
         assert actual == [level, monitoring], "unexpected shell role/privilege"
         data["stage"] = "period-frame"
-        frame = page.frame(name="ifr_period_status")
-        assert frame and urlsplit(frame.url).path == "/g/App/Status", "wrong iframe document"
-        assert parse_qs(urlsplit(frame.url).query).get("GameId") == ["2001"]
+        frame = initial.request.frame
+        assert frame == page.frame(name="ifr_period_status"), "wrong iframe"
         expect(frame.locator("#period_status[use='PeriodStatus/view']")).to_be_visible()
 
-        def from_period_frame(response):
-            return (response.request.method == "GET" and response.request.frame == frame
-                    and urlsplit(response.url).path.endswith("/App/GetStatus"))
-
         for index, (name, closed) in enumerate(STATES):
-            data["stage"] = name
-            seed = json.loads(state.read_text())
-            seed["fast_closed"]["2001"] = closed
-            sim._save_json(str(state), seed)
-            with page.expect_response(from_period_frame, timeout=10000) as pending:
-                if index == 0:
-                    frame.evaluate("() => { location.reload(); }")
-                else:
+            data.update(state=name, stage="poll")
+            if index == 0:
+                response = initial
+            else:
+                set_fast_closed(closed)
+                with page.expect_response(from_period_frame, timeout=10000) as pending:
                     page.clock.fast_forward(61000)
-            response = pending.value
+                response = pending.value
+            assert response.request.frame == frame, "period iframe changed"
             readback = response.json()
             period = sim.period_info(game_id=2001)
             row = {"state": name, "http": response.status, "status": readback["Status"],
@@ -137,18 +170,23 @@ def check_role(browser, base, token, sim, state, role, level, monitoring, out, r
             data["states"].append(row)
             assert response.status == 200 and row["status"] == 1 and row["fast_closed"] is closed
             assert not row["natural_close"] and row["period"] == result["frozen_period"]
+            data["stage"] = "member-count"
             expect(frame.locator("#member-online-count")).to_have_text(
                 str(readback["Data"]["MemberCount"]))
+            data["stage"] = "controls"
             row["controls"] = {
                 button: {"nodes": frame.locator("#" + button).count(),
                          "visible": frame.locator("#" + button).is_visible()}
                 for button in ("quickopen", "quickclose")
             }
-            row["screenshot"] = f"{role}-{name}.png"
-            page.locator("#ifr_period_status").screenshot(path=str(out / row["screenshot"]))
+            data["stage"] = "screenshot"
+            screenshot = f"{role}-{name}.png"
+            page.locator("#ifr_period_status").screenshot(path=str(out / screenshot))
+            row["screenshot"] = screenshot
             assert all(not c["nodes"] and not c["visible"] for c in row["controls"].values())
-        assert not writes, "browser attempted a non-read request"
-        data["non_read_requests_attempted"] = len(writes)
+        data["stage"] = "read-only"
+        assert not data["non_read_requests_attempted"], "browser attempted a non-read request"
+        data.pop("state")
         data["stage"] = "passed"
 
 
@@ -174,7 +212,7 @@ def main():
                             check_role(browser, base, tokens[role], sim, state, role,
                                        level, monitoring, out, result)
                         except Exception as exc:
-                            result["roles"].setdefault(role, {})["error"] = type(exc).__name__
+                            result["roles"][role]["error"] = error_kind(exc)
             finally:
                 httpd.shutdown()
                 worker.join()
