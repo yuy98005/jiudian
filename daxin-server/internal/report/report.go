@@ -408,10 +408,10 @@ const joinReportOwner = `LEFT JOIN LATERAL (
     ORDER BY level LIMIT 1
 ) sp ON TRUE`
 
-func (s *Service) aggSubtrees(ctx context.Context, viewer, target Account, q Query, from, to time.Time) (map[reportBranch]aggRow, error) {
+func (s *Service) aggSubtrees(ctx context.Context, viewer, target Account, q Query, from, to time.Time) (map[reportBranch]aggRow, PathInfo, error) {
 	legacyOK, err := s.canUseLegacyTree(ctx, viewer, target, q)
 	if err != nil {
-		return nil, err
+		return nil, PathInfo{}, err
 	}
 	// The legacy tree is only for wholly missing snapshots. Never attach any
 	// share result to those diagnostic rows, even if a result survived.
@@ -444,7 +444,7 @@ func (s *Service) aggSubtrees(ctx context.Context, viewer, target Account, q Que
 	} else if q.ChildType == ChildTypeMemberAgg {
 		directOnly = " AND branch.level = 11"
 	}
-	sql := fmt.Sprintf(`
+	legacy := `
 WITH RECURSIVE legacy AS (
     SELECT a.member_id AS root_id, a.member_level AS root_level, a.member_id AS acc_id
     FROM accounts a WHERE a.parent_id = ? AND a.member_id <> 0 AND a.member_id <> a.parent_id AND ?
@@ -452,6 +452,8 @@ WITH RECURSIVE legacy AS (
     SELECT l.root_id, l.root_level, a.member_id
     FROM accounts a JOIN legacy l ON a.parent_id = l.acc_id WHERE a.member_id <> 0 AND a.member_id <> ?
 )
+`
+	selectTotals := `
 SELECT branch.id AS root_id, branch.level AS root_level, MIN(branch.parent_level) AS parent_level,
        MAX(a.account) AS account, MAX(a.nickname) AS nickname,
        COUNT(b.id) AS bet_count,
@@ -468,6 +470,8 @@ SELECT branch.id AS root_id, branch.level AS root_level, MIN(branch.parent_level
        COALESCE(SUM(sp.hold_rate * b.total_money / 100), 0) AS parent_hold_money,
        COALESCE(SUM(CASE WHEN branch.level = 11 THEN b.total_money ELSE rc.hold_turnover END), 0) AS child_hold_to,
        COALESCE(SUM(CASE WHEN branch.level = 11 THEN b.profit_money + b.water_money ELSE rc.profit_turnover END), 0) AS child_profit_to
+`
+	matched := fmt.Sprintf(`
 FROM bets b `+joinReportOwner+`
 LEFT JOIN legacy ON legacy.acc_id = b.member_id AND sp.level IS NULL AND `+missingSnapshot+`
 LEFT JOIN LATERAL (
@@ -497,19 +501,20 @@ WHERE b.created_at >= ? AND b.created_at < ? AND (sp.level IS NOT NULL OR legacy
 		args = append(args, viewer.MemberID)
 	}
 	branchScope, branchArgs := q.reportBranchScope()
-	sql += branchScope
+	matched += branchScope
 	args = append(args, branchArgs...)
-	sql += " GROUP BY 1, 2"
 
 	var rows []aggRow
-	if err := s.db.WithContext(ctx).Raw(sql, args...).Scan(&rows).Error; err != nil {
-		return nil, err
+	if err := s.db.WithContext(ctx).Raw(legacy+selectTotals+matched+" GROUP BY 1, 2", args...).Scan(&rows).Error; err != nil {
+		return nil, PathInfo{}, err
 	}
 	out := make(map[reportBranch]aggRow, len(rows))
 	for _, r := range rows {
 		out[reportBranch{r.RootID, r.RootLevel}] = r
 	}
-	return out, nil
+	path, err := s.reportPath(ctx, viewer, target, q, false,
+		legacy+"SELECT b.id, b.member_id, sp.level"+matched+" AND sp.level IS NOT NULL", args)
+	return out, path, err
 }
 
 func (q Query) lineMembers() bool {
@@ -531,7 +536,7 @@ func (s *Service) Summary(ctx context.Context, viewer Account, q Query) (*Summar
 	if err := s.checkRange(ctx, target.Level, from, to); err != nil {
 		return nil, err
 	}
-	agg, err := s.aggSubtrees(ctx, viewer, target, q, from, to)
+	agg, path, err := s.aggSubtrees(ctx, viewer, target, q, from, to)
 	if err != nil {
 		return nil, err
 	}
@@ -595,7 +600,7 @@ func (s *Service) Summary(ctx context.Context, viewer Account, q Query) (*Summar
 	}
 
 	data := &SummaryData{
-		PathInfo:    s.reportPath(ctx, viewer, target, q, false),
+		PathInfo:    path,
 		ParentLevel: parentLevel,
 		ChildLevel:  childLevel,
 		ViewDetail:  1,
@@ -773,10 +778,61 @@ func (s *Service) pathInfo(ctx context.Context, target Account) PathInfo {
 	return info
 }
 
-func (s *Service) reportPath(ctx context.Context, viewer, target Account, q Query, detail bool) PathInfo {
-	info := s.pathInfo(ctx, target)
+func (s *Service) reportPath(ctx context.Context, viewer, target Account, q Query, detail bool, matched string, args []any) (PathInfo, error) {
+	info := PathInfo{ReportName: "报表", NodeList: []PathNode{}}
+	if target.MemberID == 0 {
+		return info, nil
+	}
+	// Use only paths of bets admitted by the report filters. If multiple paths
+	// remain, no single breadcrumb can accurately describe the result.
+	var paths []struct{ Nodes string }
+	err := s.db.WithContext(ctx).Raw(`WITH matched AS (`+matched+`)
+		SELECT DISTINCT path.nodes::text AS nodes FROM matched m
+		CROSS JOIN LATERAL (
+		    SELECT jsonb_agg(jsonb_build_object(
+		        'NodeId', sh.member_id, 'NodeLevel', sh.level,
+		        'NodeName', COALESCE(a.account, sh.member_id::text)) ORDER BY sh.level) AS nodes
+		    FROM (
+		        SELECT member_id, level FROM bet_shares
+		        WHERE bet_id = m.id AND level BETWEEN 2 AND LEAST(m.level, 10)
+		        UNION ALL
+		        SELECT m.member_id, 11 WHERE m.level = 11
+		          AND EXISTS (SELECT 1 FROM bet_shares WHERE bet_id = m.id)
+		    ) sh LEFT JOIN accounts a ON a.member_id = sh.member_id
+		    WHERE (? OR sh.level >= COALESCE((
+		          SELECT v.level FROM bet_shares v WHERE v.bet_id = m.id AND v.member_id = ?
+		          ORDER BY v.level LIMIT 1), 12))
+		) path WHERE path.nodes IS NOT NULL LIMIT 2`,
+		append(slices.Clip(args), q.Admin, viewer.MemberID)...).Scan(&paths).Error
+	if err != nil {
+		return PathInfo{}, err
+	}
+	switch len(paths) {
+	case 0:
+		if q.BranchID > 0 {
+			return info, nil
+		}
+		info = s.pathInfo(ctx, target)
+	case 1:
+		if err := json.Unmarshal([]byte(paths[0].Nodes), &info.NodeList); err != nil {
+			return PathInfo{}, err
+		}
+		for i := range info.NodeList {
+			node := &info.NodeList[i]
+			node.IsLink = boolInt(i < len(info.NodeList)-1)
+			node.ChildType = ChildTypeLine
+			if node.NodeLevel == LevelMember {
+				node.ChildType = ChildTypeMember
+			}
+		}
+	default:
+		return info, nil
+	}
 	if q.Admin {
-		return info
+		if detail && q.BranchID > 0 && target.Level == LevelMember {
+			info.NodeList[len(info.NodeList)-1].IsLink = 1
+		}
+		return info, nil
 	}
 	for i, node := range info.NodeList {
 		if node.NodeId == viewer.MemberID {
@@ -787,7 +843,7 @@ func (s *Service) reportPath(ctx context.Context, viewer, target Account, q Quer
 	nodes := info.NodeList
 	if len(nodes) == 0 || nodes[0].NodeId != viewer.MemberID {
 		info.NodeList = []PathNode{}
-		return info
+		return info, nil
 	}
 	nodes[0].ChildType = 0
 	for i := range nodes {
@@ -805,7 +861,7 @@ func (s *Service) reportPath(ctx context.Context, viewer, target Account, q Quer
 	} else if q.ChildType == ChildTypeMemberAgg {
 		last.IsLink = 1
 	}
-	return info
+	return info, nil
 }
 
 // MemberSummaryRow 会员日报行（/Report/GetReportMemberSummary）。
@@ -847,28 +903,27 @@ func (s *Service) MemberSummary(ctx context.Context, viewer Account, q Query) (*
 	if err != nil {
 		return nil, err
 	}
-	sql := `SELECT to_char((b.created_at AT TIME ZONE 'Asia/Shanghai') - interval '4 hours', 'YYYY-MM-DD') AS report_day,
+	selectTotals := `SELECT to_char((b.created_at AT TIME ZONE 'Asia/Shanghai') - interval '4 hours', 'YYYY-MM-DD') AS report_day,
 	               MIN(COALESCE(NULLIF(b.period_no, '')::bigint, 0)) AS period_no,
 	               COUNT(*) AS bet_count,
 	               COALESCE(SUM(b.total_money), 0) AS bet_money,
 	               COALESCE(SUM(b.profit_money), 0) AS member_result,
-	               COALESCE(SUM(b.water_money), 0) AS member_water
-	        FROM bets b ` + joinReportOwner + `
+	               COALESCE(SUM(b.water_money), 0) AS member_water`
+	matched := ` FROM bets b ` + joinReportOwner + `
 	        WHERE b.member_id = ? AND b.created_at >= ? AND b.created_at < ?` + filter
 	args := append([]any{viewer.MemberID, target.MemberID, from, to}, scopeArgs...)
 	if q.SettleStatus != 0 {
-		sql += " AND b.settle_status = ?"
+		matched += " AND b.settle_status = ?"
 		args = append(args, q.SettleStatus)
 	}
 	if len(q.GameIDs) > 0 {
-		sql += " AND b.game_id IN ?"
+		matched += " AND b.game_id IN ?"
 		args = append(args, q.GameIDs)
 	}
 	if q.PeriodNo != 0 {
-		sql += " AND b.period_no = ?"
+		matched += " AND b.period_no = ?"
 		args = append(args, strconv.FormatInt(q.PeriodNo, 10))
 	}
-	sql += " GROUP BY 1 ORDER BY 1 DESC"
 	var raw []struct {
 		ReportDay    string          `gorm:"column:report_day"`
 		PeriodNo     int64           `gorm:"column:period_no"`
@@ -877,7 +932,11 @@ func (s *Service) MemberSummary(ctx context.Context, viewer Account, q Query) (*
 		MemberResult decimal.Decimal `gorm:"column:member_result"`
 		MemberWater  decimal.Decimal `gorm:"column:member_water"`
 	}
-	if err := s.db.WithContext(ctx).Raw(sql, args...).Scan(&raw).Error; err != nil {
+	if err := s.db.WithContext(ctx).Raw(selectTotals+matched+" GROUP BY 1 ORDER BY 1 DESC", args...).Scan(&raw).Error; err != nil {
+		return nil, err
+	}
+	path, err := s.reportPath(ctx, viewer, target, q, false, "SELECT b.id, b.member_id, 11 AS level"+matched, args)
+	if err != nil {
 		return nil, err
 	}
 	rows := make([]MemberSummaryRow, 0, len(raw))
@@ -901,7 +960,7 @@ func (s *Service) MemberSummary(ctx context.Context, viewer Account, q Query) (*
 	}
 	return &MemberSummaryData{
 		DataList:    page,
-		PathInfo:    s.reportPath(ctx, viewer, target, q, false),
+		PathInfo:    path,
 		PageIndex:   pageIndex,
 		PageSize:    pageSize,
 		PageCount:   pageCount,
@@ -1290,7 +1349,11 @@ func (s *Service) BetDetail(ctx context.Context, viewer Account, q Query) (*BetD
 		total := betDetailTotal(rows)
 		page = append(slices.Clip(page), subtotal, total)
 	}
-	path := s.reportPath(ctx, viewer, target, q, true)
+	path, err := s.reportPath(ctx, viewer, target, q, true,
+		"SELECT b.id, b.member_id, 11 AS level FROM bets b WHERE b.id IN ?", []any{ids})
+	if err != nil {
+		return nil, err
+	}
 	path.ReportName = "报表 注单报表"
 	return &BetDetailData{
 		PageIndex:     pageIndex,

@@ -170,7 +170,7 @@
                             {{if (i>=len-2) && (Data.ParentLevel < 2 && Privileges.ReportShowName != true)}}
                             {{showName}}
                             {{else if Privileges.ReportAwardDetail && Param.reportType != 8 && Param.reportType != 10}}
-                            <a href="javascript:///" class="{{if !(Param.reportType == 9 && LowerLevel == 11) && !(Param.reportType == 9 && item.ChildType == 3)}}fn-view-report{{/if}}" recordcount="{{item.BetCount}}" param='{"parentid":{{item.ChildId}},"childtype":{{item.ChildType}},"childlevel":{{Data.ChildLevel}}}'>{{item.ChildAccount}}</a>
+                            <a href="javascript:///" class="{{if !(Param.reportType == 9 && LowerLevel == 11) && !(Param.reportType == 9 && item.ChildType == 3)}}fn-view-report{{/if}}" recordcount="{{item.BetCount}}" param='{"parentid":{{item.ChildId}},"childtype":{{item.ChildType}},"childlevel":{{Data.ChildLevel}}{{if item.ChildType == 1 && item.BetCount > (item.MissingShareSnapshotCount || 0)}},"branchid":{{item.ChildId}},"branchlevel":{{item.ChildLevel}}{{/if}}}'>{{item.ChildAccount}}</a>
                             {{else}}
                             {{item.ChildAccount}}
                             {{/if}}

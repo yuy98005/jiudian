@@ -156,6 +156,22 @@ func TestReportKeepsPlacementOwnershipAfterMovingAgentLine(t *testing.T) {
 	}
 	newID := placeBet(t, tx, oldTree.memberB, oldTree.agentB, 4, newTree.lv1, d(24), d(12), d(2), true, at.Add(time.Minute))
 
+	checkPath := func(t *testing.T, path PathInfo, root int64, level int, member bool) {
+		t.Helper()
+		wantIDs, wantLevels := []int64{root, oldTree.agentB}, []int{2, level}
+		if member {
+			wantIDs, wantLevels = append(wantIDs, oldTree.memberB), append(wantLevels, LevelMember)
+		}
+		if len(path.NodeList) != len(wantIDs) {
+			t.Fatalf("historical path: got %d nodes, want %d", len(path.NodeList), len(wantIDs))
+		}
+		for i, node := range path.NodeList {
+			if node.NodeId != wantIDs[i] || node.NodeLevel != wantLevels[i] {
+				t.Errorf("historical path node %d: got id=%d level=%d, want id=%d level=%d",
+					i, node.NodeId, node.NodeLevel, wantIDs[i], wantLevels[i])
+			}
+		}
+	}
 	q := Query{StartDate: "2026-12-10", EndDate: "2026-12-10", GameIDs: []int{2001}, SettleStatus: 1, PeriodNo: 20261210001}
 	for _, tc := range []struct {
 		name               string
@@ -190,23 +206,46 @@ func TestReportKeepsPlacementOwnershipAfterMovingAgentLine(t *testing.T) {
 			}
 			lineQuery := q
 			lineQuery.ParentID, lineQuery.ChildType = oldTree.agentB, ChildTypeLine
+			lineQuery.BranchID, lineQuery.BranchLevel = branch.ChildId, branch.ChildLevel
 			line, err := s.Summary(ctx, viewer, lineQuery)
 			if err != nil || line.RecordCount != 1 || line.ParentLevel != tc.level ||
 				line.DataList[0].BetCount != 1 || !decimal.Decimal(line.DataList[0].BetMoney).Equal(d(tc.stake)) {
 				t.Fatalf("line report: %+v, err=%v", line, err)
 			}
-			memberQuery := q
-			memberQuery.ParentID = oldTree.memberB
+			checkPath(t, line.PathInfo, tc.root, tc.level, false)
+			memberQuery := lineQuery
+			memberQuery.ParentID, memberQuery.ChildType = oldTree.memberB, ChildTypeMember
 			daily, err := s.MemberSummary(ctx, viewer, memberQuery)
 			if err != nil || daily.RecordCount != 1 || daily.DataList[0].BetCount != 1 ||
 				!decimal.Decimal(daily.DataList[0].BetMoney).Equal(d(tc.stake)) {
 				t.Fatalf("daily report: %+v, err=%v", daily, err)
 			}
+			checkPath(t, daily.PathInfo, tc.root, tc.level, true)
 			detail, err := s.BetDetail(ctx, viewer, memberQuery)
 			if err != nil || detail.RecordCount != 1 || detail.DataList[0].BetId != tc.betID {
 				t.Fatalf("bet detail: %+v, err=%v", detail, err)
 			}
+			checkPath(t, detail.PathInfo, tc.root, tc.level, true)
+			memberQuery.Admin = true
+			company, err := s.BetDetail(ctx, CompanyViewer(), memberQuery)
+			if err != nil || company.RecordCount != 1 || company.DataList[0].BetId != tc.betID {
+				t.Fatalf("company detail does not match selected branch: %v", err)
+			}
+			checkPath(t, company.PathInfo, tc.root, tc.level, true)
+			if last := company.PathInfo.NodeList[2]; last.IsLink != 1 || last.ChildType != ChildTypeMember {
+				t.Errorf("company detail cannot return to the selected member's daily report: %+v", last)
+			}
 		})
+	}
+	q.Admin, q.ParentID = true, oldTree.memberB
+	ambiguous, err := s.BetDetail(ctx, CompanyViewer(), q)
+	if err != nil || ambiguous.RecordCount != 2 || len(ambiguous.PathInfo.NodeList) != 0 {
+		t.Fatalf("unscoped result must not claim either of its two paths: %v", err)
+	}
+	q.BranchID, q.BranchLevel, q.GameIDs = oldTree.agentB, 3, []int{2300}
+	empty, err := s.BetDetail(ctx, CompanyViewer(), q)
+	if err != nil || empty.RecordCount != 0 || len(empty.PathInfo.NodeList) != 0 {
+		t.Fatalf("filtered-out snapshots must not supply breadcrumb nodes: %v", err)
 	}
 }
 
