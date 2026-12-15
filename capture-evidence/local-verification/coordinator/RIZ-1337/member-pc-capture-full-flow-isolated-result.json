@@ -1,0 +1,277 @@
+{
+  "scope": "disposable loopback member sim",
+  "cases": {
+    "complete": {
+      "outcome": "captured",
+      "checks": [
+        {
+          "target_game": 2002,
+          "default": {
+            "active_game": 2001,
+            "iframe_game": 2001,
+            "shell_url": {
+              "route": "/App/Index",
+              "query_game": null,
+              "fragment": null
+            },
+            "iframe_url": {
+              "route": "/g/App/Index",
+              "query_game": 2001,
+              "fragment": "other"
+            },
+            "top_navigation": "navigate"
+          },
+          "switched": {
+            "active_game": 2002,
+            "iframe_game": 2002,
+            "shell_url": {
+              "route": "/App/Index",
+              "query_game": null,
+              "fragment": null
+            },
+            "iframe_url": {
+              "route": "/g/App/Index",
+              "query_game": 2002,
+              "fragment": "other"
+            },
+            "top_navigation": "navigate"
+          },
+          "reloaded": {
+            "active_game": 2001,
+            "iframe_game": 2001,
+            "shell_url": {
+              "route": "/App/Index",
+              "query_game": null,
+              "fragment": null
+            },
+            "iframe_url": {
+              "route": "/g/App/Index",
+              "query_game": 2001,
+              "fragment": "other"
+            },
+            "top_navigation": "reload"
+          }
+        },
+        {
+          "target_game": 2102,
+          "default": {
+            "active_game": 2001,
+            "iframe_game": 2001,
+            "shell_url": {
+              "route": "/App/Index",
+              "query_game": null,
+              "fragment": null
+            },
+            "iframe_url": {
+              "route": "/g/App/Index",
+              "query_game": 2001,
+              "fragment": "other"
+            },
+            "top_navigation": "reload"
+          },
+          "switched": {
+            "active_game": 2102,
+            "iframe_game": 2102,
+            "shell_url": {
+              "route": "/App/Index",
+              "query_game": null,
+              "fragment": null
+            },
+            "iframe_url": {
+              "route": "/g/App/Index",
+              "query_game": 2102,
+              "fragment": "other"
+            },
+            "top_navigation": "reload"
+          },
+          "reloaded": {
+            "active_game": 2001,
+            "iframe_game": 2001,
+            "shell_url": {
+              "route": "/App/Index",
+              "query_game": null,
+              "fragment": null
+            },
+            "iframe_url": {
+              "route": "/g/App/Index",
+              "query_game": 2001,
+              "fragment": "other"
+            },
+            "top_navigation": "reload"
+          }
+        }
+      ],
+      "shell_logout": "confirmed",
+      "requests": {
+        "asset-sent": 156,
+        "blocked": 29,
+        "entry-sent": 1,
+        "entry-submit-sent": 1,
+        "game-dispatch-sent": 5,
+        "game-dispatch-validated-redirect": 5,
+        "game-index-sent": 1,
+        "game-index-sid-sent": 5,
+        "game-index-validated-redirect": 1,
+        "game-read-sent": 14,
+        "game-result-document-sent": 4,
+        "login-page-sent": 1,
+        "login-page-sid-sent": 1,
+        "login-page-validated-redirect": 1,
+        "shell-logout-sent": 1,
+        "shell-read-sent": 6,
+        "shell-reload-sent": 2
+      },
+      "server_counts": {
+        "entry": 1,
+        "nonce": 1,
+        "login": 1,
+        "logout": 1,
+        "forbidden": 0
+      },
+      "session_revoked": true
+    },
+    "bad-redirect": {
+      "outcome": "redirect-rejected",
+      "checks": [
+        {
+          "target_game": 2002,
+          "default": {
+            "active_game": 2001,
+            "iframe_game": 2001,
+            "shell_url": {
+              "route": "/App/Index",
+              "query_game": null,
+              "fragment": null
+            },
+            "iframe_url": {
+              "route": "/g/App/Index",
+              "query_game": 2001,
+              "fragment": "other"
+            },
+            "top_navigation": "navigate"
+          },
+          "switched": {
+            "active_game": 2002,
+            "iframe_game": 2002,
+            "shell_url": {
+              "route": "/App/Index",
+              "query_game": null,
+              "fragment": null
+            },
+            "iframe_url": {
+              "route": "/g/App/Index",
+              "query_game": 2002,
+              "fragment": "other"
+            },
+            "top_navigation": "navigate"
+          },
+          "reloaded": {
+            "active_game": 2001,
+            "iframe_game": 2001,
+            "shell_url": {
+              "route": "/App/Index",
+              "query_game": null,
+              "fragment": null
+            },
+            "iframe_url": {
+              "route": "/g/App/Index",
+              "query_game": 2001,
+              "fragment": "other"
+            },
+            "top_navigation": "reload"
+          }
+        },
+        {
+          "target_game": 2102,
+          "default": {
+            "active_game": 2001,
+            "iframe_game": 2001,
+            "shell_url": {
+              "route": "/App/Index",
+              "query_game": null,
+              "fragment": null
+            },
+            "iframe_url": {
+              "route": "/g/App/Index",
+              "query_game": 2001,
+              "fragment": "other"
+            },
+            "top_navigation": "reload"
+          }
+        }
+      ],
+      "shell_logout": "confirmed",
+      "requests": {
+        "asset-sent": 107,
+        "blocked": 19,
+        "entry-sent": 1,
+        "entry-submit-sent": 1,
+        "game-dispatch-rejected": 1,
+        "game-dispatch-sent": 4,
+        "game-dispatch-validated-redirect": 3,
+        "game-index-sid-sent": 3,
+        "game-read-sent": 9,
+        "game-result-document-sent": 3,
+        "login-page-sent": 1,
+        "login-page-sid-sent": 1,
+        "login-page-validated-redirect": 1,
+        "shell-logout-sent": 1,
+        "shell-read-sent": 4,
+        "shell-reload-sent": 1
+      },
+      "server_counts": {
+        "entry": 1,
+        "nonce": 1,
+        "login": 1,
+        "logout": 1,
+        "forbidden": 0
+      },
+      "session_revoked": true
+    },
+    "agreement": {
+      "outcome": "agreement-stop",
+      "checks": [],
+      "shell_logout": "confirmed",
+      "requests": {
+        "asset-sent": 27,
+        "entry-sent": 1,
+        "entry-submit-sent": 1,
+        "login-page-sent": 1,
+        "login-page-sid-sent": 1,
+        "login-page-validated-redirect": 1,
+        "shell-logout-sent": 1
+      },
+      "server_counts": {
+        "entry": 1,
+        "nonce": 1,
+        "login": 1,
+        "logout": 1,
+        "forbidden": 0
+      },
+      "session_revoked": true
+    },
+    "captcha": {
+      "outcome": "captcha-stop",
+      "checks": [],
+      "shell_logout": "not-authenticated",
+      "requests": {
+        "asset-sent": 20,
+        "blocked": 1,
+        "entry-sent": 1,
+        "entry-submit-sent": 1,
+        "login-page-sent": 1,
+        "login-page-sid-sent": 1,
+        "login-page-validated-redirect": 1
+      },
+      "server_counts": {
+        "entry": 1,
+        "nonce": 0,
+        "login": 0,
+        "logout": 0,
+        "forbidden": 0
+      },
+      "session_revoked": false
+    }
+  },
+  "chromium": "130.0.6723.31"
+}

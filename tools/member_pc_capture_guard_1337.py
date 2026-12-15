@@ -38,7 +38,7 @@ def address(url):
 
 
 class LoginProbe:
-    def __init__(self, page):
+    def __init__(self, page, *, install_route=True):
         self.page = page
         self.origin, path = address(page.url)
         match = re.fullmatch(f"({PREFIX})/Member/Login", path)
@@ -49,7 +49,9 @@ class LoginProbe:
         self._rows = []
         self._landing = None
         self._result = "incomplete"
-        page.context.route("**/*", self._intercept)
+        self.authenticated = False
+        if install_route:
+            page.context.route("**/*", self._intercept)
 
     def _label(self, path):
         return ROUTES.get(re.sub(f"^{PREFIX}", "", path), "other")
@@ -111,6 +113,8 @@ class LoginProbe:
                     row["decision"] = "application-rejected"
                     route.abort()
                     return
+                if next_stage == "next-hop":
+                    self.authenticated = True
             route.fulfill(response=response)
             row["decision"] = "allowed"
             self.stage = next_stage
