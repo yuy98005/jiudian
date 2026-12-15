@@ -183,6 +183,13 @@ if [[ "${1:-}" == credit ]]; then
     grep -q '^--- PASS: TestCreditDailyResetInitializesThenResetsWithLedger ' "$work/test.log"
     exit
 fi
+# SettlementPaysWin places a fixture bet and requires the game's item mappings.
+(
+    cd "$source_root"
+    python3 tools/import_catalog.py --sql-only "$work/catalog.sql"
+)
+"${as_owner[@]}" "$pg/psql" -X -q -v ON_ERROR_STOP=1 -h "$work" -p 55432 \
+    -d riz1312 < "$work/catalog.sql"
 "$go" test -v -count=1 ./internal/draw ./internal/bet \
     -run 'Test(OfficialDrawDrill|OfficialHistory|GormResultStore|SettleSkipsNotReady|SettlementPaysWin)' \
     | tee "$work/test.log"
