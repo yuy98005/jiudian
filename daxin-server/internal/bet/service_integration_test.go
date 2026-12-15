@@ -505,6 +505,9 @@ func TestPlaceD32LossGateDoesNotStopGame(t *testing.T) {
 				if err != nil || outcome == nil || outcome.Status != 1 || outcome.Data == nil {
 					t.Fatalf("configuration alone blocked a bet: outcome=%+v err=%v", outcome, err)
 				}
+				if items := outcome.Data.BetItems; len(items) != 2 || items[0].BetID == 0 || items[1].BetID == 0 {
+					t.Fatalf("configured but untriggered member did not place both bets: %+v", items)
+				}
 				return
 			}
 			if err != nil || outcome == nil || outcome.Status != 2 || outcome.Message != tc.want || outcome.Data != nil {
@@ -538,6 +541,9 @@ func TestPlaceD32LossGateDoesNotStopGame(t *testing.T) {
 			outcome, err = svc.Place(context.Background(), other, req)
 			if err != nil || outcome == nil || outcome.Status != 1 || outcome.Data == nil {
 				t.Fatalf("unrelated member blocked in same game/period: outcome=%+v err=%v", outcome, err)
+			}
+			if items := outcome.Data.BetItems; len(items) != 1 || items[0].BetID == 0 {
+				t.Fatalf("unrelated member did not place a bet: %+v", items)
 			}
 		})
 	}

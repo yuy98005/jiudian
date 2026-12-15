@@ -60,6 +60,7 @@ type accountMoneyRow struct {
 	IsDisabled    bool            `gorm:"column:is_disabled"`
 	IsLocked      bool            `gorm:"column:is_locked"`
 	IsPaused      bool            `gorm:"column:is_paused"`
+	IsLossLimited bool            `gorm:"column:is_loss_limited"`
 	CustomAccount string          `gorm:"column:custom_account"`
 }
 
