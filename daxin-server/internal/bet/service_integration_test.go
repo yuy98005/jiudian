@@ -395,6 +395,10 @@ func testPlaceRejectsMissingConfig(t *testing.T, remove, want string) {
 	if betCount != 0 || logCount != 0 || !account.Balance.Equal(decimal.RequireFromString("100")) {
 		t.Fatalf("missing config changed money state: bets=%d logs=%d balance=%s", betCount, logCount, account.Balance)
 	}
+	var exposure int64
+	if err := tx.Table("item_exposure").Where("member_id = ?", memberID).Count(&exposure).Error; err != nil || exposure != 0 {
+		t.Fatalf("missing config committed exposure: %d, %v", exposure, err)
+	}
 }
 
 func TestPlaceRejectsPausedOrDisabledAccountChain(t *testing.T) {
@@ -573,9 +577,10 @@ func TestSettlementRejectsBetWithoutShares(t *testing.T) {
 		GameID: 2001, PeriodNo: periodNo,
 		BetItems: []PlaceItem{{BetNo: 201201, Odds: decimal.RequireFromString("1.9827"), BetMoney: decimal.RequireFromString("2")}},
 	})
-	if err != nil || outcome == nil || outcome.Data == nil || outcome.Data.BetItems[0].Status != 1 {
+	if err != nil || outcome == nil || outcome.Data == nil || len(outcome.Data.BetItems) != 1 || outcome.Data.BetItems[0].Status != 1 {
 		t.Fatalf("second place outcome=%+v err=%v", outcome, err)
 	}
+	siblingID := outcome.Data.BetItems[0].BetID
 	settlement := NewSettlementService(tx, provider, nil)
 	settlement.now = svc.now
 	settled, err := settlement.SettleDue(context.Background())
@@ -599,6 +604,18 @@ func TestSettlementRejectsBetWithoutShares(t *testing.T) {
 	var shareResults int64
 	if err := tx.Model(&BetShareResult{}).Where("bet_id = ?", betID).Count(&shareResults).Error; err != nil || shareResults != 0 {
 		t.Fatalf("missing snapshot generated share results: %d, %v", shareResults, err)
+	}
+	var sibling Bet
+	if err := tx.First(&sibling, siblingID).Error; err != nil || sibling.SettleStatus != 1 {
+		t.Fatalf("sibling did not settle: status=%d err=%v", sibling.SettleStatus, err)
+	}
+	var account accountMoneyRow
+	if err := tx.Where("member_id = ?", memberID).First(&account).Error; err != nil {
+		t.Fatal(err)
+	}
+	wantBalance := decimal.NewFromInt(96).Add(sibling.ResultMoney).Add(sibling.WaterMoney)
+	if !account.Balance.Equal(wantBalance) {
+		t.Fatalf("balance=%s want=%s (only sibling payout and water)", account.Balance, wantBalance)
 	}
 	// Restore only the original synthetic snapshot to prove the pending row is retried.
 	if err := tx.Create(&shares).Error; err != nil {

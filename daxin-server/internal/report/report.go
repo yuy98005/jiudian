@@ -75,6 +75,9 @@ type SummaryRow struct {
 	BetCount    int  `json:"BetCount"`
 	MemberCount *int `json:"MemberCount"`
 
+	// A positive count means the share amounts on this row are incomplete.
+	MissingShareSnapshotCount int64 `json:"MissingShareSnapshotCount,omitempty"`
+
 	BetMoney          Num `json:"BetMoney"`
 	MemberBetMoney    Num `json:"MemberBetMoney"`
 	MemberResultMoney Num `json:"MemberResultMoney"`
@@ -349,6 +352,7 @@ type aggRow struct {
 	Account           string
 	Nickname          string
 	BetCount          int64           `gorm:"column:bet_count"`
+	MissingSnapshots  int64           `gorm:"column:missing_share_snapshot_count"`
 	BetMoney          decimal.Decimal `gorm:"column:bet_money"`
 	MemberResult      decimal.Decimal `gorm:"column:member_result"`
 	MemberWater       decimal.Decimal `gorm:"column:member_water"`
@@ -403,6 +407,9 @@ WITH RECURSIVE sub AS (
 )
 SELECT %s AS root_id, %s
        COUNT(b.id) AS bet_count,
+       COUNT(*) FILTER (WHERE NOT EXISTS (
+           SELECT 1 FROM bet_shares snapshot WHERE snapshot.bet_id = b.id
+       )) AS missing_share_snapshot_count,
        COALESCE(SUM(b.total_money), 0)   AS bet_money,
        COALESCE(SUM(b.profit_money), 0)  AS member_result,
        COALESCE(SUM(b.water_money), 0)   AS member_water,
@@ -615,6 +622,8 @@ func (s *Service) buildRow(target, child Account, childType, childLevel int, agg
 		ParentOddsDiffMoney:       num(agg.ParentOddsDiff),
 		ParentProfitMoneyFix:      num(agg.ParentProfit),
 		TotalResult:               num(agg.ParentProfit),
+
+		MissingShareSnapshotCount: agg.MissingSnapshots,
 	}
 	if !agg.BetMoney.IsZero() {
 		row.ParentHoldMoneyRate = num(agg.ParentHoldMoney.Div(agg.BetMoney))
@@ -639,6 +648,7 @@ func summaryTotal(rows []SummaryRow) SummaryRow {
 	subtotal := SummaryRow{}
 	for _, r := range rows {
 		subtotal.BetCount += r.BetCount
+		subtotal.MissingShareSnapshotCount += r.MissingShareSnapshotCount
 		subtotal.BetMoney = num(decimal.Decimal(subtotal.BetMoney).Add(decimal.Decimal(r.BetMoney)))
 		subtotal.MemberBetMoney = num(decimal.Decimal(subtotal.MemberBetMoney).Add(decimal.Decimal(r.MemberBetMoney)))
 		subtotal.MemberResultMoney = num(decimal.Decimal(subtotal.MemberResultMoney).Add(decimal.Decimal(r.MemberResultMoney)))
@@ -877,6 +887,7 @@ func sumAggs(m map[int64]aggRow) aggRow {
 func addAgg(a, b aggRow) aggRow {
 	return aggRow{
 		BetCount:          a.BetCount + b.BetCount,
+		MissingSnapshots:  a.MissingSnapshots + b.MissingSnapshots,
 		BetMoney:          a.BetMoney.Add(b.BetMoney),
 		MemberResult:      a.MemberResult.Add(b.MemberResult),
 		MemberWater:       a.MemberWater.Add(b.MemberWater),
@@ -992,6 +1003,8 @@ type BetDetailRow struct {
 	YourResultResultMoney Num `json:"YourResultResultMoney"`
 	YourResultProfitMoney Num `json:"YourResultProfitMoney"`
 	YourResultWaterMoney  Num `json:"YourResultWaterMoney"`
+
+	MissingShareSnapshotCount int64 `json:"MissingShareSnapshotCount,omitempty"`
 
 	Parents []ParentNode `json:"Parents"`
 
@@ -1134,11 +1147,14 @@ func (s *Service) BetDetail(ctx context.Context, viewer Account, q Query) (*BetD
 			MarketTypeId:              r.MarketTypeID,
 			Parents:                   buildParents(sharesByBet[r.ID]),
 		}
+		if len(sharesByBet[r.ID]) == 0 {
+			row.MissingShareSnapshotCount = 1
+		}
 		if res, ok := resultsByBet[r.ID]; ok {
 			row.YourResultResultMoney = num(res.Result)
 			row.YourResultWaterMoney = num(res.Water)
 			row.YourResultProfitMoney = num(decimal.Zero) // 真实站该列恒为 0（补货口径）
-		} else if r.SettleStatus == 0 {
+		} else if r.SettleStatus == 0 && row.MissingShareSnapshotCount == 0 {
 			shares := make([]betpkg.BetShare, 0, len(sharesByBet[r.ID]))
 			for _, share := range sharesByBet[r.ID] {
 				shares = append(shares, betpkg.BetShare{
@@ -1202,6 +1218,7 @@ func betDetailPossibleTotal(rows []BetDetailRow) Num {
 func betDetailTotal(rows []BetDetailRow) BetDetailRow {
 	total := BetDetailRow{Parents: make([]ParentNode, len(rows[0].Parents)), SettleStatus: rows[0].SettleStatus}
 	for _, row := range rows {
+		total.MissingShareSnapshotCount += row.MissingShareSnapshotCount
 		total.BetMoney = total.BetMoney.add(row.BetMoney)
 		total.MemberResultMoney = total.MemberResultMoney.add(row.MemberResultMoney)
 		total.MemberWaterMoney = total.MemberWaterMoney.add(row.MemberWaterMoney)

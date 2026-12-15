@@ -328,6 +328,17 @@ func (s *Service) placeInTx(ctx context.Context, tx *gorm.DB, memberID int64, re
 			if oddsErr != nil {
 				return oddsErr
 			}
+			supported := exists && IsSupportedBet(req.GameID, item.BetNo)
+			if supported {
+				// Fallback quotes are for reads, not for accepting funds. Fail the
+				// transaction before validating money against an unconfigured quote.
+				if deal.Group == nil {
+					return fmt.Errorf("bet_item_setting_map 缺投注项 game=%d bet=%d", req.GameID, item.BetNo)
+				}
+				if deal.Matrix == nil {
+					return fmt.Errorf("odds_matrix 缺格 game=%d group=%d handicap=%d", req.GameID, deal.Group.SettingMarketID, handicapID)
+				}
+			}
 			marketTypeID := 0
 			isPaused := 0
 			if deal != nil {
@@ -348,7 +359,7 @@ func (s *Service) placeInTx(ctx context.Context, tx *gorm.DB, memberID int64, re
 			switch {
 			case !exists:
 				reason = "投注项不存在"
-			case !IsSupportedBet(req.GameID, item.BetNo):
+			case !supported:
 				reason = "该玩法暂未接入后端结算"
 			case !isCombo && (hasCombinationPayload(item.ChildItem) || hasCombinationPayload(item.ChildItems) || hasCombinationPayload(item.SubBetItem)):
 				reason = "组合投注暂未接入后端结算"
@@ -370,7 +381,7 @@ func (s *Service) placeInTx(ctx context.Context, tx *gorm.DB, memberID int64, re
 				reason = "余额不足"
 			}
 			// 单注最高/单项最高限额（账户配置优先，缺省矩阵组默认；文案待 Q5 取证核对）
-			if reason == "" && deal.Group != nil {
+			if reason == "" {
 				minBet, maxBet, itemMax, limitErr := resolveBetLimit(tx, memberID, req.GameID, deal.Group.SettingMarketID, deal.Matrix)
 				if limitErr != nil {
 					return limitErr
@@ -397,22 +408,12 @@ func (s *Service) placeInTx(ctx context.Context, tx *gorm.DB, memberID int64, re
 			pendingExposure[item.BetNo] = pendingExposure[item.BetNo].Add(totalMoney)
 
 			// 分层快照：加载账户链，计算各级实际占成（settlement-spec 1.4-1.5）
-			settingMarketID := 0
-			if deal.Group != nil {
-				settingMarketID = deal.Group.SettingMarketID
-			}
-			waterRate := decimal.RequireFromString(defaultWaterRate)
-			if deal.Group == nil {
-				return fmt.Errorf("bet_item_setting_map 缺投注项 game=%d bet=%d", req.GameID, item.BetNo)
-			}
-			if deal.Matrix == nil {
-				return fmt.Errorf("odds_matrix 缺格 game=%d group=%d handicap=%d", req.GameID, settingMarketID, handicapID)
-			}
+			settingMarketID := deal.Group.SettingMarketID
 			chain, companyLeft, chainErr := loadShareChain(tx, account, req.GameID, settingMarketID, handicapID, deal.Odds, s.now())
 			if chainErr != nil {
 				return chainErr
 			}
-			waterRate = chain[0].WaterRate
+			waterRate := chain[0].WaterRate
 			shareRows, chainErr := ComputeShares(chain, companyLeft, companyTotalHoldDefault)
 			if chainErr != nil {
 				return chainErr

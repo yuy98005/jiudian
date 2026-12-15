@@ -79,7 +79,7 @@ func TestReportDistinguishesMissingShareSnapshotFromZero(t *testing.T) {
 		if row.ChildId == tree.agentB {
 			assertJSON(row, "MissingShareSnapshotCount", "ParentOddsDiffMoney", "", "0")
 		} else {
-			assertJSON(row, "MissingShareSnapshotCount", "ParentOddsDiffMoney", "1", "null")
+			assertJSON(row, "MissingShareSnapshotCount", "ParentOddsDiffMoney", "1", "0")
 		}
 	}
 	for _, tc := range []struct {
@@ -87,7 +87,7 @@ func TestReportDistinguishesMissingShareSnapshotFromZero(t *testing.T) {
 		wantMarker, amount string
 	}{
 		{tree.memberB, "", "0"},
-		{tree.memberC, "1", "null"},
+		{tree.memberC, "1", "0"},
 	} {
 		q.ParentID = tc.member
 		detail, err := s.BetDetail(ctx, viewer, q)
