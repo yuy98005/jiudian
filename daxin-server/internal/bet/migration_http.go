@@ -262,4 +262,3 @@ func (h *MigrationHandler) importOne(item importBetItem) (res importBetResult) {
 	}
 	return res
 }
-
