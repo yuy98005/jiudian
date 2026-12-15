@@ -59,5 +59,6 @@ python3 tools/dev_env.py smoke             # 登录→下注→扣款→开奖�
 
 - 后端回环验证：在 `daxin-server` 运行 `DAXIN_RUN_DB_TESTS=1 go test ./internal/bet -run TestFollow -count=1 -v`（`DAXIN_DATABASE_URL` 指向已加载九游戏目录的私有 PostgreSQL；不要用共享库）。测试使用真实 HTTP listener、合成账户和冻结期，验证代理表单 → 会员 DoBet → 复制订单 / 扣款 / 分账 / 结算。
 - 浏览器联调：在专用 dev 代理 nginx server 中引入 `deploy/dev/followbet-nginx.inc`，将整个 `/FollowBet/` 接口组切到 Go；代理页面、登录仍由 sim 服务。代理桥接 cookie 必须是同一 dev 状态文件中的活动会话，原账号须与 Go 一致。
-- 原模板使用加密 `Info`，只在本地通过 `DAXIN_FOLLOWBET_LOCAL_RSA_KEY_FILE` 指向当前模板公钥对应的本地私钥；同站 API 可改用 `FollowBetMembers[].MemberId`（仅允许自己子树的会员）。私钥、密码、安全码和 `Info` 都不应进入证据。会员 DoBet 与账本回读必须指向同一 Go 数据库，避免从 sim 读到影子结果。
+- 原模板使用加密 `Info`。dev 的 `run-go.sh` 从与 sim 一致的 `code.env` 读取代码树，把该树的 `shared/local_rsa_private.pem` 路径交给 Go。切换 dev 树前，确认本地私钥存在、权限为 `0600`，并与该树浏览器模板的公钥匹配；不能只生成新私钥而保留旧模板公钥。已有服务须安装新版 dev 启动脚本后重启才生效。新增时所填会员密码必须与 dev PG 已配置的 bcrypt 哈希相符；仅支持 sim 登录的空哈希种子不满足条件。编辑已有会员时可按模板提示留空，不得用 `MemberId` 代替原生验收。私钥、密码、安全码及 `Info` 不进入仓库、日志或证据。
+- 在同一个专用 dev 代理 `server` 中引入 `agent-report-nginx.inc`（使用已有的 `daxin_dev_go` upstream），只把普通报表的初始化、游戏/期号、汇总、会员汇总和逐注明细路由到 Go；登录、页面、其他报表族与即时监控仍用原路由。安装前 `nginx -t`，不得加入共享代理 `server`。会员 DoBet、报表及账本回读必须指向同一 Go 数据库。
 - G 不重启常驻 dev、不安装网关。真实浏览器及监控/报表展示由 J 在 I 冻结样本后复验。
