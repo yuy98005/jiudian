@@ -45,9 +45,10 @@ func (s *Service) SetClock(now func() time.Time) {
 }
 
 type PlaceRequest struct {
-	GameID   int         `json:"gameId"`
-	PeriodNo string      `json:"periodNo"`
-	BetItems []PlaceItem `json:"betItems"`
+	GameID            int         `json:"gameId"`
+	PeriodNo          string      `json:"periodNo"`
+	BetItems          []PlaceItem `json:"betItems"`
+	followBetSourceID *uint64
 }
 
 // UnmarshalJSON 兼容原站前端契约：H5 会把 PeriodNo 作为 JSON number 提交，
@@ -221,6 +222,20 @@ func rejectItem(item PlaceItem, reason string, nowText string) PlaceItemResult {
 
 // Place 处理标准单注下注。事务边界：锁账户→复核期号→插注单→扣余额→写流水，任一系统错误整体回滚。
 func (s *Service) Place(ctx context.Context, memberID int64, req PlaceRequest) (*PlaceOutcome, error) {
+	var outcome *PlaceOutcome
+	err := s.db.WithContext(ctx).Transaction(func(tx *gorm.DB) error {
+		var err error
+		outcome, err = s.placeInTx(ctx, tx, memberID, req, false)
+		return err
+	})
+	if err != nil {
+		return nil, err
+	}
+	return outcome, nil
+}
+
+// placeInTx shares the DoBet transaction with automatic orders, which have no client quote.
+func (s *Service) placeInTx(ctx context.Context, tx *gorm.DB, memberID int64, req PlaceRequest, automatic bool) (*PlaceOutcome, error) {
 	if len(req.BetItems) == 0 {
 		return &PlaceOutcome{Status: 2, Message: "投注参数错误"}, nil
 	}
@@ -244,7 +259,7 @@ func (s *Service) Place(ctx context.Context, memberID int64, req PlaceRequest) (
 		BetWay: 1, PeriodNo: json.Number(period.PeriodNo), UseLastOdds: 0, HandicapID: 1,
 	}}
 
-	err = s.db.WithContext(ctx).Transaction(func(tx *gorm.DB) error {
+	err = func() error {
 		// 下注是钱：在账户行锁内复核期号/余额并顺序记账，避免并发透支。
 		periodNow, err := s.draw.CurrentPeriod(ctx, req.GameID)
 		if err != nil {
@@ -344,11 +359,11 @@ func (s *Service) Place(ctx context.Context, memberID int64, req PlaceRequest) (
 				reason = "下注金额最多两位小数"
 			case item.BetMoney.LessThan(minMoney):
 				reason = "低于单注最低金额"
-			case !item.Odds.IsPositive():
+			case !deal.Odds.IsPositive() || (!automatic && !item.Odds.IsPositive()):
 				reason = "赔率参数错误"
 			case isPaused != 0 || marketPaused[marketTypeID]:
 				reason = "该投注项已停押"
-			case deal.Odds.Sub(item.Odds).Abs().GreaterThan(tolerance):
+			case !automatic && deal.Odds.Sub(item.Odds).Abs().GreaterThan(tolerance):
 				reason = "赔率已变动，请确认后重新投注"
 			case totalMoney.GreaterThan(available):
 				reason = "余额不足"
@@ -402,26 +417,27 @@ func (s *Service) Place(ctx context.Context, memberID int64, req PlaceRequest) (
 				return chainErr
 			}
 			row := &Bet{
-				MemberID:         memberID,
-				GameID:           req.GameID,
-				PeriodNo:         periodNow.PeriodNo,
-				BetNo:            item.BetNo,
-				MarketTypeID:     marketTypeID,
-				BetNoName:        item.BetNoFullName,
-				Odds:             deal.Odds,
-				BetMoney:         money,
-				UnitCount:        unitCount,
-				TotalMoney:       totalMoney,
-				WaterRate:        waterRate,
-				HandicapID:       handicapID,
-				FinanceSnapshot:  json.RawMessage(`{}`),
-				CombinationItems: comboRaw,
-				BetStatus:        1,
-				SettleStatus:     0,
-				SettingMarketID:  settingMarketID,
-				ItemKey:          strconv.Itoa(item.BetNo),
-				CreatedAt:        s.now(),
-				UpdatedAt:        s.now(),
+				MemberID:          memberID,
+				GameID:            req.GameID,
+				PeriodNo:          periodNow.PeriodNo,
+				BetNo:             item.BetNo,
+				MarketTypeID:      marketTypeID,
+				BetNoName:         item.BetNoFullName,
+				Odds:              deal.Odds,
+				BetMoney:          money,
+				UnitCount:         unitCount,
+				TotalMoney:        totalMoney,
+				WaterRate:         waterRate,
+				HandicapID:        handicapID,
+				FinanceSnapshot:   json.RawMessage(`{}`),
+				CombinationItems:  comboRaw,
+				BetStatus:         1,
+				SettleStatus:      0,
+				SettingMarketID:   settingMarketID,
+				ItemKey:           strconv.Itoa(item.BetNo),
+				CreatedAt:         s.now(),
+				UpdatedAt:         s.now(),
+				FollowBetSourceID: req.followBetSourceID,
 			}
 			validRows = append(validRows, row)
 			validShares = append(validShares, shareRows)
@@ -489,10 +505,15 @@ func (s *Service) Place(ctx context.Context, memberID int64, req PlaceRequest) (
 					return err
 				}
 			}
+			if req.followBetSourceID == nil {
+				if err := enqueueFollowBets(tx, validRows); err != nil {
+					return err
+				}
+			}
 		}
 		outcome.Data.BetItems = itemResults
 		return nil
-	})
+	}()
 	if err != nil {
 		return nil, err
 	}

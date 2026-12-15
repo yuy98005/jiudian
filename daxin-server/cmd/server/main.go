@@ -3,6 +3,7 @@ package main
 import (
 	"context"
 	"net/http"
+	"os"
 	"time"
 
 	"daxin-server/internal/admin"
@@ -98,7 +99,12 @@ func main() {
 		panic("bet odds catalog init failed: " + err.Error())
 	}
 	betService := bet.NewService(st.DB, oddsCatalog, drawService)
-	bet.NewHandler(betService, authHandler, cfg.SessionBridgeSecret).RegisterRoutes(r)
+	betHandler := bet.NewHandler(betService, authHandler, cfg.SessionBridgeSecret)
+	betHandler.RegisterRoutes(r)
+	if err := betHandler.RegisterFollowBetRoutes(r, os.Getenv("DAXIN_FOLLOWBET_LOCAL_RSA_KEY_FILE")); err != nil {
+		panic(err)
+	}
+	go betService.RunFollowBets(context.Background())
 	bet.NewAdminOddsHandler(st.DB, oddsCatalog, cfg.AdminToken).RegisterRoutes(r)
 	bet.NewConfigWriteHandler(st.DB, cfg.AdminToken, authHandler).RegisterRoutes(r)
 	bet.NewMemberLedgerHandler(st.DB, cfg.AdminToken).RegisterRoutes(r)
