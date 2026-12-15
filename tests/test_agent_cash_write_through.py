@@ -21,7 +21,7 @@ def body(x):
 class _StubHandler(BaseHTTPRequestHandler):
     requests = []
     response_code = 200
-    response_body = b'{"Status":1,"Data":null}'
+    response_body = b'{"Status":1,"Data":{"balance":"200","operatorBalance":"300"}}'
 
     def do_POST(self):
         n = int(self.headers.get('Content-Length') or 0)
@@ -30,10 +30,12 @@ class _StubHandler(BaseHTTPRequestHandler):
             'token': self.headers.get('X-Admin-Token'),
             'body': json.loads(self.rfile.read(n).decode('utf-8')),
         })
-        self.send_response(_StubHandler.response_code)
+        preview = self.path == '/api/manage/account/save-draw-balances'
+        self.send_response(200 if preview else _StubHandler.response_code)
         self.send_header('Content-Type', 'application/json')
         self.end_headers()
-        self.wfile.write(_StubHandler.response_body)
+        self.wfile.write(b'{"Status":1,"Data":{"balance":"10.123456","operatorBalance":"500"}}'
+                         if preview else _StubHandler.response_body)
 
     def log_message(self, *args):
         pass
@@ -63,11 +65,13 @@ class CashWriteThroughTest(unittest.TestCase):
         sim._agent_account_save(rows)
         _StubHandler.requests = []
         _StubHandler.response_code = 200
-        _StubHandler.response_body = b'{"Status":1,"Data":null}'
-        self.env0 = {k: os.environ.get(k) for k in ('DAXIN_GO_BASE_URL', 'DAXIN_ADMIN_TOKEN', 'DAXIN_GO_CONFIG_SYNC')}
+        _StubHandler.response_body = b'{"Status":1,"Data":{"balance":"200","operatorBalance":"300"}}'
+        self.env0 = {k: os.environ.get(k) for k in ('DAXIN_GO_BASE_URL', 'DAXIN_ADMIN_TOKEN',
+                                                    'DAXIN_GO_CONFIG_SYNC', 'DAXIN_GO_READ_SOURCE')}
         os.environ['DAXIN_GO_BASE_URL'] = 'http://127.0.0.1:%d' % self.port
         os.environ['DAXIN_ADMIN_TOKEN'] = 'cash-stub-token'
         os.environ.pop('DAXIN_GO_CONFIG_SYNC', None)
+        os.environ.pop('DAXIN_GO_READ_SOURCE', None)
 
     def tearDown(self):
         sim._save_json(sim.STATE_FILE, self.state0)
@@ -90,7 +94,14 @@ class CashWriteThroughTest(unittest.TestCase):
         }))
 
     def test_cash_deposit_go_first_payload_and_local_mirror(self):
-        token = self._token()
+        parent = sim._agent_account_find(900001)
+        parent['Balance'] = 1
+        sim._agent_account_replace(parent)
+        form = sim.api_agent_get_save_draw({'memberid': '900002', '_local_memberid': '900001'})
+        self.assertEqual(form['Status'], 1, form)
+        balances = form['Data']['BalanceList'][0]
+        self.assertEqual((balances['ParentBalance'], balances['Balance']), (500, 10.123456))
+        token = form['Data']['SaveToken']
         self.assertEqual(self._deposit(token), {'Status': 1, 'Data': None})
         reqs = [x for x in _StubHandler.requests if x['path'] == '/api/manage/account/save-draw']
         self.assertEqual(len(reqs), 1)
@@ -114,12 +125,12 @@ class CashWriteThroughTest(unittest.TestCase):
         self.assertEqual(float(sim._agent_account_find(900001)['Balance']), 500.0)
         self.assertEqual(float(sim._agent_account_find(900002)['Balance']), 0.0)
 
-    def test_cash_replay_calibrates_local_without_duplicate_log(self):
+    def test_cash_replay_does_not_overwrite_local_or_add_log(self):
         token = self._token()
         row = sim._agent_account_find(900001); row['Balance'] = 380; sim._agent_account_replace(row)
         row = sim._agent_account_find(900002); row['Balance'] = 120; sim._agent_account_replace(row)
         before_logs = len(sim._savedraw_log_rows())
-        _StubHandler.response_body = b'{"Status":1,"Data":{"replayed":true,"balance":120,"operatorBalance":380}}'
+        _StubHandler.response_body = b'{"Status":1,"Data":{"replayed":true,"balance":118,"operatorBalance":382}}'
         self.assertEqual(self._deposit(token), {'Status': 1, 'Data': None})
         self.assertEqual(float(sim._agent_account_find(900001)['Balance']), 380.0)
         self.assertEqual(float(sim._agent_account_find(900002)['Balance']), 120.0)

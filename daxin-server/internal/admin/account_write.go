@@ -2,6 +2,7 @@ package admin
 
 import (
 	"crypto/subtle"
+	"database/sql"
 	"errors"
 	"fmt"
 	"net/http"
@@ -35,6 +36,7 @@ func (h *AccountWriteHandler) RegisterRoutes(r gin.IRouter) {
 	r.POST("/api/manage/account/create", h.Create)
 	r.POST("/api/manage/account/update", h.Update)
 	r.POST("/api/manage/account/status", h.Status)
+	r.POST("/api/manage/account/save-draw-balances", h.SaveDrawBalances)
 	r.POST("/api/manage/account/save-draw", h.SaveDraw)
 	r.POST("/api/manage/account/recycle", h.Recycle)
 }
@@ -847,6 +849,79 @@ func saveDrawAllowed(tx *gorm.DB, target, operator *accountWriteRow) (bool, erro
 	return strictAncestor(tx, target.ParentID, operator.MemberID)
 }
 
+func (h *AccountWriteHandler) saveDrawAccounts(tx *gorm.DB, actor accountWriteActor, req saveDrawRequest, lock bool) (*accountWriteRow, *accountWriteRow, error) {
+	target, err := resolveAccountRef(tx, req.MemberID, req.Account)
+	if err != nil {
+		return nil, nil, err
+	}
+	if !actor.admin && req.OperatorMemberID == 0 && req.OperatorAccount == "" {
+		req.OperatorMemberID = actor.memberID
+	}
+	operator, err := h.resolveSaveDrawOperator(tx, req, target)
+	if err != nil {
+		return nil, nil, err
+	}
+	if operator == nil {
+		return nil, nil, errAccountWriteTargetMissing
+	}
+	if lock {
+		locked, err := lockAccountsOrdered(tx, target.MemberID, operator.MemberID)
+		if err != nil {
+			return nil, nil, err
+		}
+		target, operator = locked[target.MemberID], locked[operator.MemberID]
+	}
+	if operator.MemberLevel < 2 || operator.MemberLevel > 10 || (!actor.admin && operator.MemberID != actor.memberID) {
+		return nil, nil, errAccountWriteForbidden
+	}
+	if target.MoneyType != 2 {
+		return nil, nil, fmt.Errorf("参数错误(DSD2)")
+	}
+	allowed, err := saveDrawAllowed(tx, target, operator)
+	if err != nil {
+		return nil, nil, err
+	}
+	if !allowed {
+		return nil, nil, errAccountWriteForbidden
+	}
+	return target, operator, nil
+}
+
+func saveDrawBalances(target, operator *accountWriteRow) gin.H {
+	return gin.H{
+		"memberId": target.MemberID, "balance": target.Balance,
+		"operatorMemberId": operator.MemberID, "operatorBalance": operator.Balance,
+	}
+}
+
+func (h *AccountWriteHandler) SaveDrawBalances(c *gin.Context) {
+	actor, ok := h.authenticate(c)
+	if !ok {
+		writeFail(c, http.StatusUnauthorized, "未授权")
+		return
+	}
+	var req saveDrawRequest
+	if err := c.ShouldBindJSON(&req); err != nil {
+		writeFail(c, http.StatusBadRequest, "参数错误")
+		return
+	}
+	req.normalized()
+	var data gin.H
+	err := h.db.WithContext(c.Request.Context()).Transaction(func(tx *gorm.DB) error {
+		target, operator, err := h.saveDrawAccounts(tx, actor, req, false)
+		if err != nil {
+			return err
+		}
+		data = saveDrawBalances(target, operator)
+		return nil
+	}, &sql.TxOptions{Isolation: sql.LevelRepeatableRead, ReadOnly: true})
+	if err != nil {
+		writeAccountError(c, err)
+		return
+	}
+	accountWriteOK(c, data)
+}
+
 func (h *AccountWriteHandler) SaveDraw(c *gin.Context) {
 	actor, ok := h.authenticate(c)
 	if !ok {
@@ -884,40 +959,11 @@ func (h *AccountWriteHandler) SaveDraw(c *gin.Context) {
 		writeFail(c, http.StatusBadRequest, "金额至少有一个大于0")
 		return
 	}
-	var targetID, operatorID int64
-	replayed := false
-	err := h.db.Transaction(func(tx *gorm.DB) error {
-		targetRef, err := resolveAccountRef(tx, req.MemberID, req.Account)
+	var data gin.H
+	err := h.db.WithContext(c.Request.Context()).Transaction(func(tx *gorm.DB) error {
+		target, operator, err := h.saveDrawAccounts(tx, actor, req, true)
 		if err != nil {
 			return err
-		}
-		if !actor.admin {
-			if err := h.authorizeTarget(tx, actor, targetRef); err != nil {
-				return err
-			}
-		}
-		operatorRef, err := h.resolveSaveDrawOperator(tx, req, targetRef)
-		if err != nil {
-			return err
-		}
-		if operatorRef == nil || operatorRef.MemberLevel < 2 || operatorRef.MemberLevel > 10 {
-			return fmt.Errorf("操作上级无效")
-		}
-		locked, err := lockAccountsOrdered(tx, targetRef.MemberID, operatorRef.MemberID)
-		if err != nil {
-			return err
-		}
-		target := locked[targetRef.MemberID]
-		operator := locked[operatorRef.MemberID]
-		if target.MoneyType != 2 {
-			return fmt.Errorf("参数错误(DSD2)")
-		}
-		allowed, err := saveDrawAllowed(tx, target, operator)
-		if err != nil {
-			return err
-		}
-		if !allowed {
-			return errAccountWriteForbidden
 		}
 		refID := "save-draw:" + req.SaveToken
 		signed := total
@@ -928,8 +974,8 @@ func (h *AccountWriteHandler) SaveDraw(c *gin.Context) {
 		priorErr := tx.Where("member_id = ? AND ref_id = ?", target.MemberID, refID).First(&prior).Error
 		if priorErr == nil {
 			if prior.Amount.Equal(signed) {
-				replayed = true
-				targetID, operatorID = target.MemberID, operator.MemberID
+				data = saveDrawBalances(target, operator)
+				data["replayed"] = true
 				return nil
 			}
 			return fmt.Errorf("SaveToken 已用于其他金额")
@@ -970,28 +1016,16 @@ func (h *AccountWriteHandler) SaveDraw(c *gin.Context) {
 		if err := updateAccountBalance(tx, operator.MemberID, operatorBalance); err != nil {
 			return err
 		}
-		targetID, operatorID = target.MemberID, operator.MemberID
+		target.Balance, operator.Balance = targetBalance, operatorBalance
+		data = saveDrawBalances(target, operator)
+		data["replayed"] = false
 		return nil
 	})
 	if err != nil {
 		writeAccountError(c, err)
 		return
 	}
-	target, err := lookupAccountByID(h.db, targetID)
-	if err != nil || target == nil {
-		writeAccountError(c, errAccountWriteTargetMissing)
-		return
-	}
-	operator, err := lookupAccountByID(h.db, operatorID)
-	if err != nil || operator == nil {
-		writeAccountError(c, errAccountWriteTargetMissing)
-		return
-	}
-	accountWriteOK(c, gin.H{
-		"memberId": target.MemberID, "balance": target.Balance,
-		"operatorMemberId": operator.MemberID, "operatorBalance": operator.Balance,
-		"replayed": replayed,
-	})
+	accountWriteOK(c, data)
 }
 
 type recycleRequest struct {

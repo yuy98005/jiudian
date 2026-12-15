@@ -1082,18 +1082,20 @@ _GO_QUOTE_CACHE = {}
 _GO_READ_SOURCE_CACHE = {}
 
 
-def _go_read_source(account, gid):
+def _go_read_source(account, gid, require_current=False):
     """查询数据库读源策略：返回 'go'/'sim'；未启用 DB 模式返回 None。"""
     import urllib.request
     if os.environ.get('DAXIN_GO_READ_SOURCE') != '1':
         return None
     base = (os.environ.get('DAXIN_GO_LEDGER_BASE') or os.environ.get('DAXIN_GO_QUOTE_BASE') or '').rstrip('/')
     if not base or not account:
+        if require_current:
+            raise ValueError('missing read-source configuration')
         return 'sim'
     key = (base, str(account).lower(), int(gid or 0))
     now = time.time()
     cached = _GO_READ_SOURCE_CACHE.get(key)
-    if cached and now - cached[0] < 2:
+    if not require_current and cached and now - cached[0] < 2:
         return cached[1]
     try:
         url = '%s/api/internal/member/read-source?account=%s&game_id=%d' % (
@@ -1103,11 +1105,13 @@ def _go_read_source(account, gid):
             payload = json.loads(response.read().decode('utf-8'))
         if not isinstance(payload, dict) or payload.get('Status') != 1:
             raise ValueError('read-source status not ok')
-        source = str((payload.get('Data') or {}).get('Source') or 'sim')
+        source = (payload.get('Data') or {}).get('Source')
+        if source not in ('go', 'sim'):
+            raise ValueError('invalid read-source decision')
         _GO_READ_SOURCE_CACHE[key] = (now, source)
         return source
     except Exception:
-        if os.environ.get('DAXIN_GO_READ_STRICT') == '1':
+        if require_current or os.environ.get('DAXIN_GO_READ_STRICT') == '1':
             raise
         return 'sim'
 
@@ -3892,30 +3896,53 @@ def _go_account_status_sync(row, field, value):
     return True, True, ''
 
 
-def _go_save_draw_sync(row, operator, payload, amounts, total):
-    """现金存取款写穿 Go。返回 (attempted, ok, errmsg, data)。"""
-    if _go_config_sync_blocked():
-        return False, True, '', {}
-    items = []
-    for bg, amount in amounts:
-        items.append({'balanceGroup': int(bg), 'amount': float(amount)})
-    body = {
+def _save_draw_uses_go(row, operator):
+    """A cash transfer cannot use one Go wallet and one sim wallet."""
+    if os.environ.get('DAXIN_GO_READ_SOURCE') == '1':
+        sources = [_go_read_source(r.get('Account'), 0, require_current=True) for r in (row, operator)]
+        if sources[0] != sources[1]:
+            raise ValueError('mixed cash wallet sources')
+        if sources[0] == 'sim':
+            return False
+        if _go_config_sync_blocked():
+            raise ValueError('Go cash writes disabled')
+        return True
+    return not _go_config_sync_blocked()
+
+
+def _go_save_draw_refs(row, operator):
+    return {
         'memberId': _account_go_member_id(row),
         'account': str((row or {}).get('Account') or ''),
         'operatorMemberId': _account_go_member_id(operator),
         'operatorAccount': str((operator or {}).get('Account') or ''),
-        'saveToken': str(payload.get('SaveToken') or ''),
-        'saveDrawType': int(payload.get('SaveDrawType') or 0),
-        'amountList': items,
-        'actor': 'agent-sim',
     }
-    ok, obj, err = _go_config_post_json('/api/manage/account/save-draw', body)
+
+
+def _go_save_draw(row, operator, payload=None, amounts=()):
+    body = _go_save_draw_refs(row, operator)
+    path = '/api/manage/account/save-draw'
+    if payload is None:
+        path += '-balances'
+    else:
+        body.update({
+            'saveToken': str(payload.get('SaveToken') or ''),
+            'saveDrawType': int(payload.get('SaveDrawType') or 0),
+            'amountList': [{'balanceGroup': bg, 'amount': amount} for bg, amount in amounts],
+        })
+    ok, obj, err = _go_config_post_json(path, body)
     if not ok:
-        return True, False, err, {}
-    if int(obj.get('Status') or 0) != 1:
-        return True, False, str(obj.get('Data') or obj.get('Message') or 'Go 存取款失败'), obj
-    data = obj.get('Data') if isinstance(obj.get('Data'), dict) else {}
-    return True, True, '', data
+        return None, err
+    try:
+        if obj.get('Status') != 1:
+            raise ValueError
+        data = obj['Data']
+        data['balance'], data['operatorBalance'] = float(data['balance']), float(data['operatorBalance'])
+        if not all(math.isfinite(data[k]) for k in ('balance', 'operatorBalance')):
+            raise ValueError
+    except (AttributeError, KeyError, ValueError, TypeError, OverflowError):
+        return None, 'Go 存取款响应无有效余额'
+    return data, ''
 
 
 def _go_recycle_sync(row):
@@ -8979,7 +9006,18 @@ def api_agent_get_save_draw(query):
     if not row or int(row.get('MoneyType') or 1) != 2 or not row.get('IsCanSaveDraw') or not _savedraw_permission(row, operator):
         return {'Status': 2, 'Data': '参数错误(GSD2)'}
     parent = operator or _agent_account_find(row.get('ParentId')) or {}
-    token = '%x%x' % (mid, int(time.time() * 1000))
+    try:
+        use_go = _save_draw_uses_go(row, parent)
+    except Exception:
+        return {'Status': 2, 'Data': '存取款余额来源不可用'}
+    if use_go:
+        data, err = _go_save_draw(row, parent)
+        if data is None:
+            return {'Status': 2, 'Data': 'Go 存取款余额不可用：%s' % err}
+        balance, parent_balance = data['balance'], data['operatorBalance']
+    else:
+        balance, parent_balance = _money_balance(row), _money_balance(parent)
+    token = os.urandom(16).hex()
     row['SaveDrawToken'] = token
     _agent_account_replace(row)
     return resp({
@@ -8990,8 +9028,8 @@ def api_agent_get_save_draw(query):
         'MemberLevel': int(row.get('MemberLevel') or 0),
         'BalanceList': [{
             'BalanceGroup': 1, 'BalanceGroupName': '高频彩',
-            'ParentBalance': _json_money(_money_balance(parent)),
-            'Balance': _json_money(_money_balance(row)),
+            'ParentBalance': _json_money(parent_balance),
+            'Balance': _json_money(balance),
         }],
     })
 
@@ -9031,37 +9069,34 @@ def api_agent_do_save_draw(query, body):
             amount = round(float(item.get('Amount') or 0), 2)
         except Exception:
             amount = 0.0
-        if amount > 0:
+        if math.isfinite(amount) and amount > 0:
             amounts.append((int(item.get('BalanceGroup') or 1), amount))
     if not amounts:
         return {'Status': 2, 'Data': '金额至少有一个大于0'}
     total = round(sum(x[1] for x in amounts), 2)
-    attempted, sync_ok, sync_err, go_data = _go_save_draw_sync(row, parent, payload, amounts, total)
-    if attempted and not sync_ok:
-        return {'Status': 2, 'Data': u'存取款写穿 Go 失败，本地未保存：%s' % sync_err}
-    if attempted and go_data.get('replayed'):
-        # Go 以 saveToken 幂等重放；只校准本地余额，不重复改账或重复写本地日志。
-        try:
-            row['Balance'] = float(go_data.get('balance') or row.get('Balance') or 0)
-            parent['Balance'] = float(go_data.get('operatorBalance') or parent.get('Balance') or 0)
-        except Exception:
-            pass
-        row.pop('SaveDrawToken', None)
-        _agent_account_replace(row)
-        _agent_account_replace(parent)
-        return {'Status': 1, 'Data': None}
-    if save_type == 1:
+    try:
+        use_go = _save_draw_uses_go(row, parent)
+    except Exception:
+        return {'Status': 2, 'Data': '存取款余额来源不可用，本地未保存'}
+    if use_go:
+        # Go validates the current debit balance while holding both wallet locks.
+        data, err = _go_save_draw(row, parent, payload, amounts)
+        if data is None:
+            return {'Status': 2, 'Data': u'存取款写穿 Go 失败，本地未保存：%s' % err}
+        if data.get('replayed'):
+            return {'Status': 1, 'Data': None}
+        row['Balance'], parent['Balance'] = data['balance'], data['operatorBalance']
+    elif save_type == 1:
         if total > _money_balance(parent) + 0.000001:
             return {'Status': 2, 'Data': '不得大于上级金额'}
         parent['Balance'] = round(_money_balance(parent) - total, 2)
         row['Balance'] = round(_money_balance(row) + total, 2)
-        op_type = '存'
     else:
         if total > _money_balance(row) + 0.000001:
             return {'Status': 2, 'Data': '不得大于本级金额'}
         row['Balance'] = round(_money_balance(row) - total, 2)
         parent['Balance'] = round(_money_balance(parent) + total, 2)
-        op_type = '取'
+    op_type = '存' if save_type == 1 else '取'
     now = _audit_now()
     for bg, amount in amounts:
         before_text = u'余额 %s' % _json_money(round((float(row.get('Balance') or 0) - amount) if save_type == 1 else (float(row.get('Balance') or 0) + amount), 2))
@@ -9078,12 +9113,16 @@ def api_agent_do_save_draw(query, body):
         'MemberAccount': row.get('CustomAccount') or row.get('Account') or '',
         'SaveDrawType': save_type, 'Amount': _json_money(total), 'BalanceGroup': 1,
     })
-    _agent_account_replace(row)
-    _agent_account_replace(parent)
     row.pop('SaveDrawToken', None)
-    _agent_account_replace(row)
-    # _state() 每次都重新读文件；必须先写账户余额，再基于最新文件写存取日志，避免旧快照回盖余额。
-    st = _state(); st['savedraw_logs'] = rows[:1000]
+    st = _state()
+    # Persist both local balances and the display log together, using Go's committed values in bridge mode.
+    balances = {row['MemberId']: row['Balance'], parent['MemberId']: parent['Balance']}
+    for account in st.get('agent_accounts', []):
+        if account.get('MemberId') in balances:
+            account['Balance'] = balances[account['MemberId']]
+        if account.get('MemberId') == row['MemberId'] and account.get('SaveDrawToken') == token:
+            account.pop('SaveDrawToken', None)
+    st['savedraw_logs'] = rows[:1000]
     _save_json(STATE_FILE, st)
     return {'Status': 1, 'Data': None}
 
