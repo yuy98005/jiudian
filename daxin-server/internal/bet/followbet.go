@@ -315,6 +315,14 @@ func (s *Service) applyFollowIntent(ctx context.Context, tx *gorm.DB, intent fol
 		if !ok {
 			return reject("该投注项无两面反向")
 		}
+	} else if item.BetNoFullName == "" && source.GameID == 2103 {
+		// Both type-2 browser templates map these two BetNos to these labels.
+		switch item.BetNo {
+		case 100201:
+			item.BetNoFullName = "总和 总大"
+		case 100202:
+			item.BetNoFullName = "总和 总小"
+		}
 	}
 	if err := followCombinationItem(source, &item); err != nil {
 		return reject("源注单连码选号异常")
