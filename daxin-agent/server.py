@@ -371,6 +371,9 @@ class Handler(SimpleHTTPRequestHandler):
                     return
             except Exception:
                 pass
+        if path.rstrip('/').lower().removeprefix('/g/').lstrip('/') in ('member/getmembersetting', 'member/updatemembersetting'):
+            self.send_json({'Status': 2, 'Data': '账户设置处理失败'})
+            return
         if path in ('/Monitor/UpdateStatus', '/g/Monitor/UpdateStatus'):
             self.send_json({'Status': 2, 'Data': '玩法停押处理失败'})
             return

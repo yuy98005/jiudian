@@ -3875,6 +3875,35 @@ def _go_account_update_sync(row, fields, hold_rows=None):
     return True, True, '', data
 
 
+def _go_credit_setting_required(row):
+    if not _go_config_sync_blocked():
+        return True
+    target = _go_config_base_url() or os.environ.get('DAXIN_GO_LEDGER_BASE')
+    # Isolated sim with no Go target must never use the shared default.
+    if _isolated_state() and not target:
+        return False
+    return bool(target or _account_go_member_id(row))
+
+
+def _go_credit_setting(row):
+    if _go_config_sync_blocked():
+        return None
+    ok, obj, _ = _go_config_post_json('/api/manage/account/credit-setting', {
+        'memberId': _account_go_member_id(row), 'account': str(row.get('Account') or ''),
+    })
+    data = obj.get('Data') if ok and isinstance(obj, dict) and obj.get('Status') == 1 else None
+    if not isinstance(data, dict) or type(data.get('nextDayEnabled')) is not bool:
+        return None
+    try:
+        return {
+            'Amount': float(data['credit']), 'Balance': float(data['balance']),
+            'IsNextDayAmountEnabled': data['nextDayEnabled'],
+            'NextDayAmount': int(data['nextDayAmount']) if data['nextDayEnabled'] else None,
+        }
+    except (KeyError, ValueError, TypeError):
+        return None
+
+
 def _go_account_status_sync(row, field, value):
     """账户状态写穿 Go。返回 (attempted, ok, errmsg)。"""
     if _go_config_sync_blocked():
@@ -8450,13 +8479,27 @@ def api_agent_member_setting(query, admin=False):
         data['IsOverLevelSaveDraw'] = bool(row.get('IsOverLevelSaveDraw'))
         bgs = data.get('BalanceGroupSetting') or [_agent_balance_group()]
         if bgs:
+            credit_member = int(row.get('MoneyType') or 1) == 1 and int(row.get('MemberLevel') or 0) == 11
+            pending = {}
+            if credit_member:
+                if _go_credit_setting_required(row):
+                    pending = _go_credit_setting(row)
+                    if pending is None:
+                        return {'Status': 2, 'Data': '无法读取 Go 次日信用额度设置'}
+                else:
+                    enabled = row.get('IsNextDayAmountEnabled') is True
+                    pending = {'IsNextDayAmountEnabled': enabled, 'NextDayAmount': row.get('NextDayAmount') if enabled else None}
             parent = accounts.get(int(row.get('ParentId') or 0), {})
-            overlaid = _wallet_overlay_rows([row, parent])
-            row, parent = overlaid[0], overlaid[1] or {}
+            if 'Amount' in pending:
+                parent = _wallet_overlay_rows([parent])[0] or {}
+            else:
+                overlaid = _wallet_overlay_rows([row, parent])
+                row, parent = overlaid[0], overlaid[1] or {}
             bgs[0]['Amount'] = float(row.get('Amount') or 0)
             bgs[0]['Balance'] = float(row.get('Balance') or 0)
             bgs[0]['ParentAmount'] = float(parent.get('Amount') or 0)
             bgs[0]['ParentBalance'] = float(parent.get('Balance') or 0)
+            bgs[0].update(pending)
         data['BalanceGroupSetting'] = bgs
         data['HoldSetting'] = row.get('HoldSetting') or _agent_hold_setting()
     else:
@@ -8573,7 +8616,7 @@ def api_agent_create_member(body, query=None):
     return {'Status': 1, 'Data': str(mid)}
 
 
-def api_agent_update_member_setting(body):
+def api_agent_update_member_setting(body, query=None):
     payload, err = _agent_parse_data(body)
     if err: return {'Status': 2, 'Data': err}
     row = _agent_account_find(payload.get('MemberId'))
@@ -8597,11 +8640,35 @@ def api_agent_update_member_setting(body):
     if 'IsMultipleBet' in payload:
         row['IsMultipleBet'] = str(payload.get('IsMultipleBet')).lower() in ('1', 'true') or payload.get('IsMultipleBet') is True
     bgs = payload.get('BalanceGroupSetting') or []
+    if not isinstance(bgs, list) or (bgs and not isinstance(bgs[0], dict)):
+        return {'Status': 2, 'Data': '额度格式错误'}
+    group = bgs[0] if bgs else {}
+    pending_enabled = group.get('IsNextDayAmountEnabled')
+    pending_amount = group.get('NextDayAmount')
+    pending_requested = pending_enabled is not None or pending_amount not in (None, '')
+    pending_go = False
+    if pending_requested:
+        if query is not None:
+            _, branch, _, _ = _account_branch(query, False)
+            if not any(int(x['MemberId']) == int(row['MemberId']) for x in branch):
+                return {'Status': 2, 'Data': '账户不在当前分支'}
+        if int(row.get('MoneyType') or 1) != 1 or int(row.get('MemberLevel') or 0) != 11:
+            return {'Status': 2, 'Data': '仅信用会员支持次日额度'}
+        if type(pending_enabled) is not bool:
+            return {'Status': 2, 'Data': '次日信用额度开关格式错误'}
+        if pending_enabled:
+            if (type(pending_amount) not in (int, str) or
+                    not re.fullmatch(r'[0-9]{1,12}', str(pending_amount))):
+                return {'Status': 2, 'Data': '次日信用额度格式错误'}
+            pending_amount = int(pending_amount)
+        else:
+            pending_amount = None
+        pending_go = _go_credit_setting_required(row)
     old_amount = _configured_credit(before, 0) if int(row.get('MoneyType') or 1) == 1 else before.get('Amount') or 0
     submitted_amount = None
     new_amount = old_amount
     if bgs:
-        submitted_amount = bgs[0].get('Amount')
+        submitted_amount = group.get('Amount')
         if submitted_amount not in (None, ''):
             amount_ok, parsed_amount = _strict_config_int(submitted_amount)
             if not amount_ok or parsed_amount < 0:
@@ -8614,6 +8681,12 @@ def api_agent_update_member_setting(body):
             row['Amount'] = new_amount
         else:
             submitted_amount = None
+    if pending_requested and not pending_go:
+        if pending_enabled and (pending_amount >= float(new_amount) or
+                                pending_amount < float(old_amount) - float(before.get('Balance') or 0)):
+            return {'Status': 2, 'Data': '次日信用额度须为整数、不低于已用额度且小于当前信用额度'}
+        row['IsNextDayAmountEnabled'] = pending_enabled
+        row['NextDayAmount'] = pending_amount
     if isinstance(payload.get('HoldSetting'), list):
         for x in payload.get('HoldSetting'):
             if not isinstance(x, dict):
@@ -8641,10 +8714,23 @@ def api_agent_update_member_setting(body):
         fields['overLevelSaveDraw'] = bool(row.get('IsOverLevelSaveDraw'))
     if submitted_amount is not None:
         fields['credit'] = float(new_amount)
+    if pending_go:
+        fields.update(nextDayEnabled=pending_enabled, nextDayAmount=pending_amount)
     hold_rows = payload.get('HoldSetting') if isinstance(payload.get('HoldSetting'), list) else None
     attempted, sync_ok, sync_err, go_data = _go_account_update_sync(row, fields, hold_rows)
     if attempted and not sync_ok:
         return {'Status': 2, 'Data': u'账户写穿 Go 失败，本地未保存：%s' % sync_err}
+    if pending_go:
+        if not attempted or go_data.get('nextDayEnabled') is not pending_enabled:
+            return {'Status': 2, 'Data': 'Go 未确认保存次日信用额度'}
+        if submitted_amount is not None and go_data.get('creditChanged') is False:
+            # An unchanged amount echoed from Go must not adjust a stale sim wallet.
+            for key in ('Amount', 'Balance', 'Credit'):
+                if key in before:
+                    row[key] = before[key]
+                else:
+                    row.pop(key, None)
+            submitted_amount = None
     if go_data and int(go_data.get('memberId') or 0) > 0:
         row['GoMemberId'] = int(go_data.get('memberId') or 0)
     row['UpdatedTime'] = time.strftime('%Y-%m-%d %H:%M:%S')
@@ -8666,8 +8752,12 @@ def api_agent_update_member_setting(body):
                     except Exception:
                         pass
                     break
-    if replaced:
+    if not replaced:
+        return {'Status': 2, 'Data': '账号不存在，本地未保存'}
+    try:
         _agent_account_save(rows)
+    except OSError:
+        return {'Status': 2, 'Data': '无法保存本地账户设置'}
     mid = int(row.get('MemberId') or 0)
     if password_changed:
         _append_member_manage_log(mid, u'修改密码', u'原密码不展示', u'密码已重置')
@@ -10385,7 +10475,7 @@ def handle(path, query, body, raw_body='', game_id=None, end='member'):
     if p == '/Member/CreateMember':
         return api_agent_create_member(body or {})
     if p == '/Member/UpdateMemberSetting' and end == 'agent':
-        return _agent_safe_wrapped(query, body or {}, lambda: api_agent_update_member_setting(body or {}))
+        return _agent_safe_wrapped(query, body or {}, lambda: api_agent_update_member_setting(body or {}, query))
     if p == '/Member/UpdateMemberSetting':
         return api_agent_update_member_setting(body or {})
     if p == '/SystemLog/GetNoticeLogs':
