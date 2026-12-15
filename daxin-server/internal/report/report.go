@@ -188,6 +188,7 @@ type Query struct {
 	PageSize     int
 	ParentID     int64 // 下钻目标；0 = 当前查看者
 	BranchID     int64 // Historical agent line; narrows a drill-down, never grants access.
+	BranchLevel  int   // Placement level of BranchID, independent of the current table's ChildLevel.
 	ChildType    int
 	ChildLevel   int
 	Admin        bool // 管理令牌访问，跳过下级权限校验
@@ -378,8 +379,26 @@ type reportBranch struct {
 
 const missingSnapshot = `NOT EXISTS (SELECT 1 FROM bet_shares snapshot WHERE snapshot.bet_id = b.id)`
 
-const branchFilter = ` AND EXISTS (
-    SELECT 1 FROM bet_shares line WHERE line.bet_id = b.id AND line.member_id = ? AND line.level BETWEEN 2 AND 10)`
+func (q Query) reportBranchScope() (string, []any) {
+	if q.BranchID <= 0 {
+		return "", nil
+	}
+	filter := ` AND EXISTS (
+    SELECT 1 FROM bet_shares line WHERE line.bet_id = b.id AND line.member_id = ? AND line.level BETWEEN 2 AND 10`
+	args := []any{q.BranchID}
+	level := q.BranchLevel
+	// On entry to a selected line, childlevel can identify that row. Deeper
+	// requests carry branchlevel separately because childlevel changes to 11.
+	if level == 0 && q.ChildType == ChildTypeLine && q.ParentID == q.BranchID &&
+		q.ChildLevel > LevelCompany && q.ChildLevel < LevelMember {
+		level = q.ChildLevel
+	}
+	if level != 0 {
+		filter += " AND line.level = ?"
+		args = append(args, level)
+	}
+	return filter + ")", args
+}
 
 // The bet_share_results primary key is (bet_id, level). Resolve ownership in
 // bet_shares first; an account's current level is not a settlement join key.
@@ -477,10 +496,9 @@ WHERE b.created_at >= ? AND b.created_at < ? AND (sp.level IS NOT NULL OR legacy
 	if !q.Admin && viewer.MemberID != target.MemberID {
 		args = append(args, viewer.MemberID)
 	}
-	if q.BranchID > 0 {
-		sql += branchFilter
-		args = append(args, q.BranchID)
-	}
+	branchScope, branchArgs := q.reportBranchScope()
+	sql += branchScope
+	args = append(args, branchArgs...)
 	sql += " GROUP BY 1, 2"
 
 	var rows []aggRow
@@ -953,11 +971,8 @@ func (s *Service) memberReportScope(ctx context.Context, viewer, target Account,
 		filter = ` AND (sp.level IS NOT NULL OR (? AND ` + missingSnapshot + `))`
 		args = append(args, legacyOK)
 	}
-	if q.BranchID > 0 {
-		filter += branchFilter
-		args = append(args, q.BranchID)
-	}
-	return filter, args, nil
+	branchScope, branchArgs := q.reportBranchScope()
+	return filter + branchScope, append(args, branchArgs...), nil
 }
 
 func sumAggs(m map[reportBranch]aggRow) aggRow {
