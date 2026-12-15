@@ -2,6 +2,7 @@ package report
 
 import (
 	"context"
+	"encoding/json"
 	"errors"
 	"fmt"
 	"net/http/httptest"
@@ -35,6 +36,68 @@ func reportDB(t *testing.T) *gorm.DB {
 
 type testTree struct {
 	lv1, agentB, agentC, memberB, memberC int64
+}
+
+func TestReportDistinguishesMissingShareSnapshotFromZero(t *testing.T) {
+	tx := reportDB(t).Begin()
+	defer tx.Rollback()
+	tree := setupTree(t, tx)
+	at := time.Date(2026, 12, 10, 12, 0, 0, 0, reportLocation)
+	placeBet(t, tx, tree.memberB, tree.agentB, 3, tree.lv1, decimal.NewFromInt(10), decimal.Zero, decimal.Zero, false, at)
+	missingID := placeBet(t, tx, tree.memberC, tree.agentC, 3, tree.lv1, decimal.NewFromInt(10), decimal.Zero, decimal.Zero, false, at)
+	for _, table := range []string{"bet_share_results", "bet_shares"} {
+		if err := tx.Exec("DELETE FROM "+table+" WHERE bet_id = ?", missingID).Error; err != nil {
+			t.Fatal(err)
+		}
+	}
+	assertJSON := func(row any, field, amountField, wantMarker, wantAmount string) {
+		t.Helper()
+		raw, err := json.Marshal(row)
+		if err != nil {
+			t.Fatal(err)
+		}
+		var fields map[string]json.RawMessage
+		if err := json.Unmarshal(raw, &fields); err != nil {
+			t.Fatal(err)
+		}
+		if string(fields[field]) != wantMarker || string(fields[amountField]) != wantAmount {
+			t.Errorf("%s=%s, %s=%s; want %q, %s", field, fields[field], amountField, fields[amountField], wantMarker, wantAmount)
+		}
+	}
+	s := NewService(tx)
+	ctx := context.Background()
+	viewer, err := s.Account(ctx, tree.lv1)
+	if err != nil {
+		t.Fatal(err)
+	}
+	q := Query{StartDate: "2026-12-10", EndDate: "2026-12-10"}
+	summary, err := s.Summary(ctx, viewer, q)
+	if err != nil || len(summary.DataList) != 4 {
+		t.Fatalf("summary: %+v err=%v", summary, err)
+	}
+	for _, row := range summary.DataList {
+		if row.ChildId == tree.agentB {
+			assertJSON(row, "MissingShareSnapshotCount", "ParentOddsDiffMoney", "", "0")
+		} else {
+			assertJSON(row, "MissingShareSnapshotCount", "ParentOddsDiffMoney", "1", "null")
+		}
+	}
+	for _, tc := range []struct {
+		member             int64
+		wantMarker, amount string
+	}{
+		{tree.memberB, "", "0"},
+		{tree.memberC, "1", "null"},
+	} {
+		q.ParentID = tc.member
+		detail, err := s.BetDetail(ctx, viewer, q)
+		if err != nil || len(detail.DataList) != 3 {
+			t.Fatalf("detail: %+v err=%v", detail, err)
+		}
+		for _, row := range detail.DataList {
+			assertJSON(row, "MissingShareSnapshotCount", "YourResultResultMoney", tc.wantMarker, tc.amount)
+		}
+	}
 }
 
 func setupTree(t *testing.T, tx *gorm.DB) testTree {

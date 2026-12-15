@@ -352,12 +352,21 @@ func TestCatalogCoversSupportedBetShareConfig(t *testing.T) {
 }
 
 func TestPlaceRejectsWhenShareConfigMissing(t *testing.T) {
+	for _, tc := range []struct{ name, remove, want string }{
+		{"matrix", `DELETE FROM odds_matrix WHERE game_id = 2001 AND setting_market_id = 21002 AND handicap_id = 1`, "odds_matrix"},
+		{"map", `DELETE FROM bet_item_setting_map WHERE game_id = 2001 AND bet_no = 201201`, "bet_item_setting_map"},
+	} {
+		t.Run(tc.name, func(t *testing.T) { testPlaceRejectsMissingConfig(t, tc.remove, tc.want) })
+	}
+}
+
+func testPlaceRejectsMissingConfig(t *testing.T, remove, want string) {
 	db := betIntegrationDB(t)
 	tx := db.Begin()
 	defer tx.Rollback()
 	memberID := createBetTestAccount(t, tx, "100")
-	if err := tx.Exec(`DELETE FROM odds_matrix WHERE game_id = 2001 AND setting_market_id = 21002 AND handicap_id = 1`).Error; err != nil {
-		t.Fatal(err)
+	if result := tx.Exec(remove); result.Error != nil || result.RowsAffected != 1 {
+		t.Fatalf("remove config: %+v", result)
 	}
 	periodNo := "20200101001"
 	provider := &fakeDrawProvider{period: &draw.Period{GameID: 2001, PeriodNo: periodNo}}
@@ -365,11 +374,12 @@ func TestPlaceRejectsWhenShareConfigMissing(t *testing.T) {
 	outcome, err := svc.Place(context.Background(), memberID, PlaceRequest{
 		GameID: 2001, PeriodNo: periodNo,
 		BetItems: []PlaceItem{
-			{BetNo: 201201, Odds: decimal.RequireFromString("1.9827"), BetMoney: decimal.RequireFromString("2")},
+			{BetNo: 201101, Odds: decimal.RequireFromString("9.9135"), BetMoney: decimal.RequireFromString("2")},
+			{BetNo: 201201, Odds: decimal.RequireFromString("1.5"), BetMoney: decimal.RequireFromString("2")},
 		},
 	})
-	if err == nil && outcome != nil && outcome.Data != nil && len(outcome.Data.BetItems) == 1 && outcome.Data.BetItems[0].Status == 1 {
-		t.Fatalf("missing share config accepted bet: %+v", outcome.Data.BetItems[0])
+	if err == nil || !strings.Contains(err.Error(), want) {
+		t.Errorf("missing config must take precedence over fallback odds: outcome=%+v err=%v", outcome, err)
 	}
 	var betCount, logCount int64
 	if err := tx.Model(&Bet{}).Where("member_id = ?", memberID).Count(&betCount).Error; err != nil {
@@ -552,28 +562,53 @@ func TestSettlementRejectsBetWithoutShares(t *testing.T) {
 		t.Fatalf("place outcome=%+v err=%v", outcome, err)
 	}
 	betID := outcome.Data.BetItems[0].BetID
+	var shares []BetShare
+	if err := tx.Where("bet_id = ?", betID).Find(&shares).Error; err != nil || len(shares) == 0 {
+		t.Fatalf("read original fixture shares: %v, count=%d", err, len(shares))
+	}
 	if err := tx.Exec(`DELETE FROM bet_shares WHERE bet_id = ?`, betID).Error; err != nil {
 		t.Fatal(err)
+	}
+	outcome, err = svc.Place(context.Background(), memberID, PlaceRequest{
+		GameID: 2001, PeriodNo: periodNo,
+		BetItems: []PlaceItem{{BetNo: 201201, Odds: decimal.RequireFromString("1.9827"), BetMoney: decimal.RequireFromString("2")}},
+	})
+	if err != nil || outcome == nil || outcome.Data == nil || outcome.Data.BetItems[0].Status != 1 {
+		t.Fatalf("second place outcome=%+v err=%v", outcome, err)
 	}
 	settlement := NewSettlementService(tx, provider, nil)
 	settlement.now = svc.now
 	settled, err := settlement.SettleDue(context.Background())
-	if err == nil {
-		t.Fatalf("settlement without shares succeeded: settled=%d", settled)
+	if err != nil || settled != 1 {
+		t.Fatalf("missing snapshot blocked later valid settlement: settled=%d err=%v", settled, err)
 	}
 	var row Bet
 	if err := tx.Where("id = ?", betID).First(&row).Error; err != nil {
 		t.Fatal(err)
 	}
 	var payoutLogs, waterLogs int64
-	if err := tx.Model(&balanceLog{}).Where("member_id = ? AND change_type = 'payout'", memberID).Count(&payoutLogs).Error; err != nil {
+	if err := tx.Model(&balanceLog{}).Where("ref_id = ? AND change_type = 'payout'", fmt.Sprint(betID)).Count(&payoutLogs).Error; err != nil {
 		t.Fatal(err)
 	}
-	if err := tx.Model(&balanceLog{}).Where("member_id = ? AND change_type = 'water'", memberID).Count(&waterLogs).Error; err != nil {
+	if err := tx.Model(&balanceLog{}).Where("ref_id = ? AND change_type = 'water'", fmt.Sprint(betID)).Count(&waterLogs).Error; err != nil {
 		t.Fatal(err)
 	}
 	if row.SettleStatus != 0 || payoutLogs != 0 || waterLogs != 0 {
 		t.Fatalf("missing-share bet changed settlement state: row=%+v payoutLogs=%d waterLogs=%d", row, payoutLogs, waterLogs)
+	}
+	var shareResults int64
+	if err := tx.Model(&BetShareResult{}).Where("bet_id = ?", betID).Count(&shareResults).Error; err != nil || shareResults != 0 {
+		t.Fatalf("missing snapshot generated share results: %d, %v", shareResults, err)
+	}
+	// Restore only the original synthetic snapshot to prove the pending row is retried.
+	if err := tx.Create(&shares).Error; err != nil {
+		t.Fatal(err)
+	}
+	if n, err := settlement.SettleDue(context.Background()); err != nil || n != 1 {
+		t.Fatalf("retry after fixture restoration: settled=%d err=%v", n, err)
+	}
+	if n, err := settlement.SettleDue(context.Background()); err != nil || n != 0 {
+		t.Fatalf("settled row was retried: settled=%d err=%v", n, err)
 	}
 }
 
