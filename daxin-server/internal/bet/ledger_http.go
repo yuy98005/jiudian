@@ -64,7 +64,12 @@ var platformLocation = func() *time.Location {
 
 // businessDate 与真实站口径一致：04:00 前的注单归前一业务日。
 func businessDate(t time.Time) string {
-	return t.In(platformLocation).Add(-4 * time.Hour).Format("2006-01-02")
+	return businessDayStart(t).Format("2006-01-02")
+}
+
+func businessDayStart(t time.Time) time.Time {
+	y, m, d := t.In(platformLocation).Add(-4 * time.Hour).Date()
+	return time.Date(y, m, d, 4, 0, 0, 0, platformLocation)
 }
 
 // Ledger GET /api/internal/member/ledger?account=NAME[&days=21]

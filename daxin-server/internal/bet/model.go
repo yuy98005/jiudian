@@ -61,6 +61,7 @@ type accountMoneyRow struct {
 	IsLocked      bool            `gorm:"column:is_locked"`
 	IsPaused      bool            `gorm:"column:is_paused"`
 	IsLossLimited bool            `gorm:"column:is_loss_limited"`
+	MaxLostMoney  decimal.Decimal `gorm:"column:max_lost_money"`
 	CustomAccount string          `gorm:"column:custom_account"`
 }
 

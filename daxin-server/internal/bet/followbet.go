@@ -303,7 +303,7 @@ func (s *Service) applyFollowIntent(ctx context.Context, tx *gorm.DB, intent fol
 	if err := tx.First(&owner, setting.OwnerID).Error; err != nil {
 		return err
 	}
-	if reason, err := accountChainBetBlock(tx, owner); err != nil {
+	if reason, err := accountChainBetBlock(tx, owner, s.now()); err != nil {
 		return err
 	} else if reason != "" {
 		return reject(reason)
@@ -331,7 +331,7 @@ func (s *Service) applyFollowIntent(ctx context.Context, tx *gorm.DB, intent fol
 	if err := tx.Clauses(clause.Locking{Strength: "UPDATE"}).First(&account, allocation.MemberID).Error; err != nil {
 		return err
 	}
-	reason, err := accountChainBetBlock(tx, account)
+	reason, err := accountChainBetBlock(tx, account, s.now())
 	if err != nil {
 		return err
 	}

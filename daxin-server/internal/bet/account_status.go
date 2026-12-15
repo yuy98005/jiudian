@@ -3,12 +3,32 @@ package bet
 import (
 	"errors"
 	"fmt"
+	"time"
 
+	"github.com/shopspring/decimal"
 	"gorm.io/gorm"
 )
 
-func accountChainBetBlock(tx *gorm.DB, member accountMoneyRow) (string, error) {
-	return accountChainBlock(tx, member, true)
+func accountChainBetBlock(tx *gorm.DB, member accountMoneyRow, now time.Time) (string, error) {
+	reason, err := accountChainBlock(tx, member, true)
+	if err != nil || reason != "" || member.MemberLevel != 11 || !member.MaxLostMoney.IsPositive() {
+		return reason, err
+	}
+
+	// D27 uses daily member loss. Use the ledger's business day and count only
+	// settled, valid bets; do not turn a day-scoped decision into a persistent flag.
+	start := businessDayStart(now)
+	var net decimal.Decimal
+	if err := tx.Raw(`SELECT COALESCE(SUM(net_profit_money), 0) FROM bets
+		WHERE member_id = ? AND created_at >= ? AND created_at < ?
+		  AND bet_status = 1 AND settle_status = 1`,
+		member.MemberID, start, start.AddDate(0, 0, 1)).Row().Scan(&net); err != nil {
+		return "", err
+	}
+	if net.Neg().GreaterThanOrEqual(member.MaxLostMoney) {
+		return "用户当前账号已达亏损限额", nil
+	}
+	return "", nil
 }
 
 func accountChainBlock(tx *gorm.DB, member accountMoneyRow, checkLossLimit bool) (string, error) {
@@ -49,7 +69,7 @@ func accountChainBlock(tx *gorm.DB, member accountMoneyRow, checkLossLimit bool)
 		ancestorLossLimited = ancestorLossLimited || parent.IsLossLimited
 		parentID = parent.ParentID
 	}
-	// D32 consumes the reached-limit status; it does not change market controls.
+	// Explicit reached-limit status is inherited without changing market controls.
 	if checkLossLimit && member.IsLossLimited {
 		return "用户当前账号已达亏损限额", nil
 	}
