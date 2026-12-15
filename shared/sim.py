@@ -146,25 +146,86 @@ def _credit_daily_reset(s):
                     'OperatorAccount': 'system', 'OperatorLevel': 0,
                     'CreatedIp': '', 'CreatedTime': _audit_now(),
                 })
-    if audits:
-        # Write audit and balances together; _audit_append would re-enter _state().
-        rows = _audit_rows_from_state(s, 'member_manage_logs')
-        last_id = max((int(r.get('Id') or 0) for r in rows), default=0)
-        for i, audit in enumerate(audits, start=1):
-            audit['Id'] = last_id + i
-        s['member_manage_logs'] = (audits[::-1] + rows)[:1000]
+    _credit_prepend_audits(s, audits)
     s['credit_reset_day'] = today
     _save_json(STATE_FILE, s)
     return s
 
 
-def _state():
-    s = _load_json(STATE_FILE, None)
-    if not s:
-        s = {'open': True, 'paused': False, 'balance': 98500.0, 'credit': 100000.0,
-             'adjust': {}}
+def _credit_prepend_audits(s, audits):
+    if audits:
+        # Persist with balances; _audit_append would re-enter _state().
+        rows = _audit_rows_from_state(s, 'member_manage_logs')
+        last_id = max((int(r.get('Id') or 0) for r in rows), default=0)
+        for i, audit in enumerate(audits, start=1):
+            audit['Id'] = last_id + i
+        s['member_manage_logs'] = (audits[::-1] + rows)[:1000]
+
+
+def _credit_shanghai_now():
+    return datetime.datetime.now(datetime.timezone.utc).astimezone(
+        datetime.timezone(datetime.timedelta(hours=8)))
+
+
+def _credit_apply_next_day(s, now):
+    if now.hour < 6:
+        return s
+    today = now.date().isoformat()
+    rows = s.get('agent_accounts') or []
+    due = [row for row in rows if row.get('IsNextDayAmountEnabled') is True
+           and row.get('NextDayAmountDate') == today and row.get('MemberId')]
+    if not due:
+        return s
+    accounts = {int(row['MemberId']): row for row in rows
+                if row.get('MemberId')}
+    audits = []
+
+    def audit(row, label, before, after, ref):
+        audits.append({
+            'MemberId': int(row['MemberId']), 'GameId': 0, 'Description': label,
+            'BeforeDescription': before, 'AfterDescription': after,
+            'OperatorAccount': 'system', 'OperatorLevel': 0, 'CreatedIp': '',
+            'CreatedTime': now.strftime('%Y-%m-%d %H:%M:%S'), 'RefId': ref,
+        })
+
+    for row in due:
+        if (int(row.get('MoneyType') or 1) != 1 or int(row.get('MemberLevel') or 0) != 11
+                or _go_credit_setting_required(row) or not _sim_manages_account(row.get('Account'))):
+            continue
+        mid = int(row['MemberId'])
+        old_credit = float(_configured_credit(row, 0))
+        credit = row['NextDayAmount']
+        delta = credit - old_credit
+        before = float(row.get('Balance') or 0)
+        balance = round(before + delta, 6)
+        ref = 'credit-next-day-%s-%s' % (mid, today.replace('-', ''))
+        row.update(Amount=credit, Balance=balance, IsNextDayAmountEnabled=False, NextDayAmount=None)
+        if 'Credit' in row:
+            row['Credit'] = credit
+        row.pop('NextDayAmountDate', None)
+        audit(row, '次日信用额度生效', '额度 %s / 余额 %s' % (_json_money(old_credit), _json_money(before)),
+              '额度 %s / 余额 %s' % (_json_money(credit), _json_money(balance)), ref)
+        parent = accounts.get(int(row.get('ParentId') or 0))
+        if (delta and parent and int(parent.get('MoneyType') or 1) == 1
+                and not _go_credit_setting_required(parent) and _sim_manages_account(parent.get('Account'))):
+            parent_before = float(parent.get('Balance') or 0)
+            parent['Balance'] = round(parent_before - delta, 6)
+            audit(parent, '下级次日信用额度生效', '余额 %s' % _json_money(parent_before),
+                  '余额 %s' % _json_money(parent['Balance']), ref)
+    if audits:
+        _credit_prepend_audits(s, audits)
         _save_json(STATE_FILE, s)
-    return _credit_daily_reset(s)
+    return s
+
+
+def _state():
+    with _lock:
+        s = _load_json(STATE_FILE, None)
+        if not s:
+            s = {'open': True, 'paused': False, 'balance': 98500.0, 'credit': 100000.0,
+                 'adjust': {}}
+            _save_json(STATE_FILE, s)
+        return _credit_apply_next_day(_credit_daily_reset(s), _credit_shanghai_now())
 
 def _bets():
     return _load_json(BETS_FILE, [])
@@ -8693,6 +8754,10 @@ def api_agent_update_member_setting(body, query=None):
             return {'Status': 2, 'Data': '次日信用额度须为整数、不低于已用额度且小于当前信用额度'}
         row['IsNextDayAmountEnabled'] = pending_enabled
         row['NextDayAmount'] = pending_amount
+        if pending_enabled:
+            row['NextDayAmountDate'] = (_credit_shanghai_now().date() + datetime.timedelta(days=1)).isoformat()
+        else:
+            row.pop('NextDayAmountDate', None)
     if isinstance(payload.get('HoldSetting'), list):
         for x in payload.get('HoldSetting'):
             if not isinstance(x, dict):
