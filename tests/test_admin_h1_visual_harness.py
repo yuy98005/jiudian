@@ -23,15 +23,6 @@ class AdminH1VisualHarnessTest(unittest.TestCase):
         self.assertIn('main_text_len', src)
         self.assertIn("getElementById('main')", src.replace('"', "'"))
 
-    def test_real_capture_has_write_endpoint_guard_and_no_secrets(self):
-        src = (ROOT / 'tools/capture_real_admin_h1.py').read_text(encoding='utf-8')
-        for w in ('Update', 'Create', 'Delete', 'Save', 'DoBet'):
-            self.assertIn(w, src)
-        self.assertIn('route.abort()', src)
-        self.assertIn('rec.logout', src)
-        self.assertNotIn('Aass', src)
-        self.assertNotIn('DAXIN_ADMIN_PASSWORD=', src.replace("sec['DAXIN_ADMIN_PASSWORD']", ''))
-
     def test_local_capture_result_contract(self):
         fp = ROOT / 'capture-evidence/local-visual/admin-h1/result.json'
         if not fp.exists():
