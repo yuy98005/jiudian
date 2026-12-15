@@ -467,6 +467,82 @@ func TestPlaceRejectsPausedOrDisabledAccountChain(t *testing.T) {
 	}
 }
 
+func TestPlaceD32LossGateDoesNotStopGame(t *testing.T) {
+	for _, tc := range []struct {
+		name    string
+		limited string
+		want    string
+	}{
+		{name: "member reached limit", limited: "member", want: "用户当前账号已达亏损限额"},
+		{name: "parent reached limit", limited: "parent", want: "上级账号已达亏损限额"},
+		{name: "higher ancestor reached limit", limited: "top", want: "上级账号已达亏损限额"},
+		{name: "configured limit without reached status"},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			tx := betIntegrationDB(t).Begin()
+			defer tx.Rollback()
+			top := createBetChainAccount(t, tx, 2, 0, 0, "100", "95")
+			parent := createBetChainAccount(t, tx, 10, top, 2, "100", "90")
+			member := createBetChainAccount(t, tx, 11, parent, 10, "100", "0")
+			other := createBetTestAccount(t, tx, "100")
+			if err := tx.Exec(`UPDATE accounts SET max_lost_money = 50 WHERE member_id IN ?`, []int64{top, parent, member}).Error; err != nil {
+				t.Fatal(err)
+			}
+			if tc.limited != "" {
+				target := map[string]int64{"member": member, "parent": parent, "top": top}[tc.limited]
+				if err := tx.Exec(`UPDATE accounts SET is_loss_limited = true WHERE member_id = ?`, target).Error; err != nil {
+					t.Fatal(err)
+				}
+			}
+			const periodNo = "20200101001"
+			svc := newTestBetService(t, tx, &fakeDrawProvider{period: &draw.Period{GameID: 2001, PeriodNo: periodNo}})
+			req := PlaceRequest{GameID: 2001, PeriodNo: periodNo, BetItems: []PlaceItem{
+				{BetNo: 201201, Odds: decimal.RequireFromString("1.9827"), BetMoney: decimal.NewFromInt(2)},
+				{BetNo: 201202, Odds: decimal.RequireFromString("1.9827"), BetMoney: decimal.NewFromInt(2)},
+			}}
+			outcome, err := svc.Place(context.Background(), member, req)
+			if tc.want == "" {
+				if err != nil || outcome == nil || outcome.Status != 1 || outcome.Data == nil {
+					t.Fatalf("configuration alone blocked a bet: outcome=%+v err=%v", outcome, err)
+				}
+				return
+			}
+			if err != nil || outcome == nil || outcome.Status != 2 || outcome.Message != tc.want || outcome.Data != nil {
+				t.Errorf("outcome=%+v err=%v, want status=2 message=%q no data", outcome, err, tc.want)
+			}
+			var got struct {
+				Balance      decimal.Decimal
+				Bets         int
+				Logs         int
+				Exposure     int
+				AccountPause int
+				GameOpen     bool
+				MarketPause  int
+			}
+			if err := tx.Raw(`SELECT
+				(SELECT balance FROM accounts WHERE member_id = ?) AS balance,
+				(SELECT count(*) FROM bets WHERE member_id = ?) AS bets,
+				(SELECT count(*) FROM balance_logs WHERE member_id = ?) AS logs,
+				(SELECT count(*) FROM item_exposure WHERE member_id IN ?) AS exposure,
+				(SELECT count(*) FROM accounts WHERE member_id IN ? AND is_paused) AS account_pause,
+				(SELECT is_open FROM game_controls WHERE game_id = 2001) AS game_open,
+				(SELECT count(*) FROM game_market_controls WHERE game_id = 2001) AS market_pause`,
+				member, member, member, []int64{top, parent, member}, []int64{top, parent, member}).Scan(&got).Error; err != nil {
+				t.Fatal(err)
+			}
+			if !got.Balance.Equal(decimal.NewFromInt(100)) || got.Bets != 0 || got.Logs != 0 || got.Exposure != 0 ||
+				got.AccountPause != 0 || !got.GameOpen || got.MarketPause != 0 {
+				t.Errorf("loss gate changed money or stop-bet state: %+v", got)
+			}
+			req.BetItems = req.BetItems[:1]
+			outcome, err = svc.Place(context.Background(), other, req)
+			if err != nil || outcome == nil || outcome.Status != 1 || outcome.Data == nil {
+				t.Fatalf("unrelated member blocked in same game/period: outcome=%+v err=%v", outcome, err)
+			}
+		})
+	}
+}
+
 func TestPlaceAllowsLockedAncestor(t *testing.T) {
 	db := betIntegrationDB(t)
 	tx := db.Begin()
