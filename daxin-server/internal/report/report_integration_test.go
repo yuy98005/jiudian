@@ -76,6 +76,9 @@ func TestReportKeepsPlacementOwnershipAfterReparenting(t *testing.T) {
 		if branch.ChildId != tc.viewer.MemberID || branch.BetCount != 1 || !decimal.Decimal(branch.BetMoney).Equal(d(tc.stake)) {
 			t.Errorf("branch %d: id=%d bets=%d stake=%s; want one bet of %d", i, branch.ChildId, branch.BetCount, decimal.Decimal(branch.BetMoney), tc.stake)
 		}
+		if !decimal.Decimal(branch.ChildHoldMoneyTurnOver).Equal(d(tc.stake / 2)) {
+			t.Errorf("branch %d child turnover = %s; want %d", i, decimal.Decimal(branch.ChildHoldMoneyTurnOver), tc.stake/2)
+		}
 		lineQuery := q
 		lineQuery.ParentID, lineQuery.ChildType = tc.viewer.MemberID, ChildTypeLine
 		line, err := s.Summary(ctx, account(tree.lv1), lineQuery)
@@ -102,6 +105,21 @@ func TestReportKeepsPlacementOwnershipAfterReparenting(t *testing.T) {
 		if r.BetId != tc.id || r.Parents[7].Id != tc.viewer.MemberID || !decimal.Decimal(r.YourResultResultMoney).Equal(d(tc.result)) {
 			t.Errorf("detail %d: bet=%d owner=%d share result=%s", i, r.BetId, r.Parents[7].Id, decimal.Decimal(r.YourResultResultMoney))
 		}
+		memberQuery.BranchID = tc.viewer.MemberID
+		scoped, err := s.BetDetail(ctx, account(tree.lv1), memberQuery)
+		if err != nil || scoped.RecordCount != 1 || scoped.DataList[0].BetId != tc.id {
+			t.Errorf("common ancestor branch drill-down %d does not reconcile: %v", i, err)
+		}
+		scopedDaily, err := s.MemberSummary(ctx, account(tree.lv1), memberQuery)
+		if err != nil || scopedDaily.RecordCount != 1 || scopedDaily.DataList[0].BetCount != 1 ||
+			!decimal.Decimal(scopedDaily.DataList[0].BetMoney).Equal(d(tc.stake)) {
+			t.Errorf("common ancestor branch daily %d does not reconcile: %v", i, err)
+		}
+	}
+	mismatch := q
+	mismatch.ParentID, mismatch.BranchID = tree.memberB, tree.agentC
+	if data, err := s.BetDetail(ctx, oldAgent, mismatch); err != nil || data.RecordCount != 0 {
+		t.Errorf("branch filter must not grant visibility into the new line: %v", err)
 	}
 
 	// The old share is still level 3 when the same agent's current level changes.
@@ -214,6 +232,26 @@ func TestReportDistinguishesMissingShareSnapshotFromZero(t *testing.T) {
 				assertJSON(result.DataList[i], "MissingShareSnapshotCount", "YourResultResultMoney", marker, "0")
 			}
 		}
+	})
+
+	t.Run("orphan result is not owned", func(t *testing.T) {
+		if err := tx.Exec(`INSERT INTO bet_share_results (bet_id, level, result_money, profit)
+			VALUES (?, 2, 99, 99)`, missingID).Error; err != nil {
+			t.Fatal(err)
+		}
+		q.PageSize, q.PageIndex = 100, 1
+		q.ParentID = 0
+		summary, err := s.Summary(ctx, viewer, q)
+		if err != nil || summary.RecordCount != 2 {
+			t.Fatalf("summary: %v", err)
+		}
+		assertJSON(summary.DataList[1], "MissingShareSnapshotCount", "ParentProfitMoney", "1", "0")
+		q.ParentID = tree.memberC
+		detail, err := s.BetDetail(ctx, viewer, q)
+		if err != nil || detail.RecordCount != 2 {
+			t.Fatalf("detail: %v", err)
+		}
+		assertJSON(detail.DataList[0], "MissingShareSnapshotCount", "YourResultResultMoney", "1", "0")
 	})
 }
 

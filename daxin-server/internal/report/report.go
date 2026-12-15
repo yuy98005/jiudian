@@ -1,6 +1,7 @@
 package report
 
 import (
+	"cmp"
 	"context"
 	"encoding/json"
 	"errors"
@@ -186,6 +187,7 @@ type Query struct {
 	PageIndex    int
 	PageSize     int
 	ParentID     int64 // 下钻目标；0 = 当前查看者
+	BranchID     int64 // Historical agent line; narrows a drill-down, never grants access.
 	ChildType    int
 	ChildLevel   int
 	Admin        bool // 管理令牌访问，跳过下级权限校验
@@ -376,6 +378,9 @@ type reportBranch struct {
 
 const missingSnapshot = `NOT EXISTS (SELECT 1 FROM bet_shares snapshot WHERE snapshot.bet_id = b.id)`
 
+const branchFilter = ` AND EXISTS (
+    SELECT 1 FROM bet_shares line WHERE line.bet_id = b.id AND line.member_id = ? AND line.level BETWEEN 2 AND 10)`
+
 // The bet_share_results primary key is (bet_id, level). Resolve ownership in
 // bet_shares first; an account's current level is not a settlement join key.
 const joinReportOwner = `LEFT JOIN LATERAL (
@@ -391,7 +396,7 @@ func (s *Service) aggSubtrees(ctx context.Context, viewer, target Account, q Que
 	}
 	// The legacy tree is only for wholly missing snapshots. Never attach any
 	// share result to those diagnostic rows, even if a result survived.
-	args := []any{target.MemberID, legacyOK, target.MemberID, target.Level, from, to}
+	args := []any{target.MemberID, legacyOK && q.BranchID <= 0, target.MemberID, target.MemberID, target.Level, from, to}
 
 	gameFilter := ""
 	if len(q.GameIDs) > 0 {
@@ -406,13 +411,14 @@ func (s *Service) aggSubtrees(ctx context.Context, viewer, target Account, q Que
 		periodFilter = " AND b.period_no = ?"
 	}
 
+	viewerFilter := ""
 	if !q.Admin && viewer.MemberID != target.MemberID {
-		periodFilter += ` AND (legacy.acc_id IS NOT NULL OR EXISTS (
+		viewerFilter = ` AND (legacy.acc_id IS NOT NULL OR EXISTS (
             SELECT 1 FROM bet_shares v WHERE v.bet_id = b.id AND v.member_id = ?
               AND v.level BETWEEN 1 AND sp.level - 1))`
 	}
-	groupID := "branch.id"
-	groupLevel := "branch.level"
+	groupID := "COALESCE(legacy.root_id, child.member_id, b.member_id)"
+	groupLevel := "COALESCE(legacy.root_level, child.level, 11)"
 	directOnly := ""
 	if q.lineMembers() || q.ChildType == ChildTypeLine {
 		groupID, groupLevel = "b.member_id", "11::int"
@@ -422,10 +428,10 @@ func (s *Service) aggSubtrees(ctx context.Context, viewer, target Account, q Que
 	sql := fmt.Sprintf(`
 WITH RECURSIVE legacy AS (
     SELECT a.member_id AS root_id, a.member_level AS root_level, a.member_id AS acc_id
-    FROM accounts a WHERE a.parent_id = ? AND a.member_id <> 0 AND ?
+    FROM accounts a WHERE a.parent_id = ? AND a.member_id <> 0 AND a.member_id <> a.parent_id AND ?
     UNION
     SELECT l.root_id, l.root_level, a.member_id
-    FROM accounts a JOIN legacy l ON a.parent_id = l.acc_id WHERE a.member_id <> 0
+    FROM accounts a JOIN legacy l ON a.parent_id = l.acc_id WHERE a.member_id <> 0 AND a.member_id <> ?
 )
 SELECT branch.id AS root_id, branch.level AS root_level, MIN(branch.parent_level) AS parent_level,
        MAX(a.account) AS account, MAX(a.nickname) AS nickname,
@@ -443,8 +449,7 @@ SELECT branch.id AS root_id, branch.level AS root_level, MIN(branch.parent_level
        COALESCE(SUM(sp.hold_rate * b.total_money / 100), 0) AS parent_hold_money,
        COALESCE(SUM(CASE WHEN branch.level = 11 THEN b.total_money ELSE rc.hold_turnover END), 0) AS child_hold_to,
        COALESCE(SUM(CASE WHEN branch.level = 11 THEN b.profit_money + b.water_money ELSE rc.profit_turnover END), 0) AS child_profit_to
-FROM bets b
-`+joinReportOwner+`
+FROM bets b `+joinReportOwner+`
 LEFT JOIN legacy ON legacy.acc_id = b.member_id AND sp.level IS NULL AND `+missingSnapshot+`
 LEFT JOIN LATERAL (
     SELECT member_id, level FROM bet_shares
@@ -453,14 +458,12 @@ LEFT JOIN LATERAL (
 ) child ON TRUE
 CROSS JOIN LATERAL (
     SELECT %s AS id, %s AS level, COALESCE(sp.level, ?) AS parent_level
-    FROM (SELECT COALESCE(legacy.root_id, child.member_id, b.member_id) AS id,
-                 COALESCE(legacy.root_level, child.level, 11) AS level) branch
 ) branch
 LEFT JOIN accounts a ON a.member_id = branch.id
 LEFT JOIN bet_share_results rp ON rp.bet_id = b.id AND rp.level = sp.level
 LEFT JOIN bet_share_results rc ON rc.bet_id = b.id AND rc.level = child.level
-WHERE b.created_at >= ? AND b.created_at < ? AND (sp.level IS NOT NULL OR legacy.acc_id IS NOT NULL)%s%s%s%s
-GROUP BY 1, 2`, groupID, groupLevel, gameFilter, settleFilter, periodFilter, directOnly)
+WHERE b.created_at >= ? AND b.created_at < ? AND (sp.level IS NOT NULL OR legacy.acc_id IS NOT NULL)%s%s%s%s%s`,
+		groupID, groupLevel, gameFilter, settleFilter, periodFilter, directOnly, viewerFilter)
 
 	if len(q.GameIDs) > 0 {
 		args = append(args, q.GameIDs)
@@ -474,6 +477,11 @@ GROUP BY 1, 2`, groupID, groupLevel, gameFilter, settleFilter, periodFilter, dir
 	if !q.Admin && viewer.MemberID != target.MemberID {
 		args = append(args, viewer.MemberID)
 	}
+	if q.BranchID > 0 {
+		sql += branchFilter
+		args = append(args, q.BranchID)
+	}
+	sql += " GROUP BY 1, 2"
 
 	var rows []aggRow
 	if err := s.db.WithContext(ctx).Raw(sql, args...).Scan(&rows).Error; err != nil {
@@ -519,7 +527,7 @@ func (s *Service) Summary(ctx context.Context, viewer Account, q Query) (*Summar
 		branches[key] = Account{MemberID: key.id, Level: key.level, Account: name, Nickname: r.Nickname}
 		historicalIDs[key.id] = true
 	}
-	if !q.lineMembers() && q.ChildType != ChildTypeLine {
+	if !q.lineMembers() && q.ChildType != ChildTypeLine && q.BranchID <= 0 {
 		current, err := s.canUseLegacyTree(ctx, viewer, target, q)
 		if err != nil {
 			return nil, err
@@ -546,15 +554,9 @@ func (s *Service) Summary(ctx context.Context, viewer Account, q Query) (*Summar
 	}
 	byLevelAndID := func(a, b reportBranch) int {
 		if a.level != b.level {
-			return a.level - b.level
+			return cmp.Compare(a.level, b.level)
 		}
-		if a.id < b.id {
-			return -1
-		}
-		if a.id > b.id {
-			return 1
-		}
-		return 0
+		return cmp.Compare(a.id, b.id)
 	}
 	slices.SortFunc(agents, byLevelAndID)
 	slices.SortFunc(members, byLevelAndID)
@@ -941,14 +943,21 @@ func (s *Service) canUseLegacyTree(ctx context.Context, viewer, target Account, 
 }
 
 func (s *Service) memberReportScope(ctx context.Context, viewer, target Account, q Query) (string, []any, error) {
-	if q.Admin || viewer.MemberID == target.MemberID {
-		return "", nil, nil
+	var filter string
+	var args []any
+	if !q.Admin && viewer.MemberID != target.MemberID {
+		legacyOK, err := s.canUseLegacyTree(ctx, viewer, target, q)
+		if err != nil {
+			return "", nil, err
+		}
+		filter = ` AND (sp.level IS NOT NULL OR (? AND ` + missingSnapshot + `))`
+		args = append(args, legacyOK)
 	}
-	legacyOK, err := s.canUseLegacyTree(ctx, viewer, target, q)
-	if err != nil {
-		return "", nil, err
+	if q.BranchID > 0 {
+		filter += branchFilter
+		args = append(args, q.BranchID)
 	}
-	return ` AND (sp.level IS NOT NULL OR (? AND ` + missingSnapshot + `))`, []any{legacyOK}, nil
+	return filter, args, nil
 }
 
 func sumAggs(m map[reportBranch]aggRow) aggRow {
