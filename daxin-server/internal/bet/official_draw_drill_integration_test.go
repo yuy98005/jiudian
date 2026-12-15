@@ -2,6 +2,7 @@ package bet
 
 import (
 	"context"
+	"crypto/sha256"
 	"encoding/json"
 	"fmt"
 	"net/http"
@@ -189,6 +190,26 @@ func runOfficialDrawDrill(t *testing.T, cold bool) {
 	if err := tx.Where("bet_id = ?", settledBet.ID).Find(&storedSnapshot).Error; err != nil {
 		t.Fatal(err)
 	}
+	digest := func(result *draw.Result) string {
+		t.Helper()
+		raw, err := json.Marshal(result)
+		if err != nil {
+			t.Fatal(err)
+		}
+		return fmt.Sprintf("%x", sha256.Sum256(raw))
+	}
+	dir := t.TempDir()
+	recordPath, err := ArchiveCorrectionPreview(dir, settledBet, *saved, *corrected, originalShares, storedSnapshot, digest(saved), digest(corrected))
+	if err != nil {
+		t.Fatal(err)
+	}
+	repeated, err := ArchiveCorrectionPreview(dir, settledBet, *saved, *corrected, originalShares, storedSnapshot, digest(saved), digest(corrected))
+	if err != nil || repeated != recordPath {
+		t.Fatalf("duplicate preview: path=%q err=%v", repeated, err)
+	}
+	assertMoney("1019.827", 2)
+	assertBet(0, 1, "19.827")
+	t.Log("archived original and proposed fixture evidence; duplicate preview reused the record without posting")
 	audit, err := newCorrectionAudit(settledBet, *saved, *corrected, originalShares, storedSnapshot)
 	if err != nil {
 		t.Fatal(err)

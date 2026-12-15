@@ -141,6 +141,17 @@ func validateOfficialNumbers(gameID int, nums []int) error {
 	return nil
 }
 
+// ValidateResultNumbers checks a captured result's number formats, not its provenance.
+func ValidateResultNumbers(result Result) error {
+	if err := validateOfficialNumbers(result.GameID, result.Numbers); err != nil {
+		return err
+	}
+	if result.Codes != formatCodes(result.Numbers) {
+		return fmt.Errorf("draw codes do not match draw numbers")
+	}
+	return nil
+}
+
 func (s *OfficialDrawSource) FetchResult(ctx context.Context, gameID int, periodNo string) (*Result, error) {
 	code, ok := officialCodes[gameID]
 	if !ok {
