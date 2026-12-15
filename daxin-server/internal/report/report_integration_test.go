@@ -141,6 +141,75 @@ func TestReportKeepsPlacementOwnershipAfterReparenting(t *testing.T) {
 	}
 }
 
+func TestReportKeepsPlacementOwnershipAfterMovingAgentLine(t *testing.T) {
+	tx := reportDB(t).Begin()
+	defer tx.Rollback()
+	oldTree := setupTree(t, tx)
+	newTree := setupTree(t, tx)
+	ctx := context.Background()
+	s := NewService(tx)
+	at := time.Date(2026, 12, 10, 12, 0, 0, 0, reportLocation)
+	d := decimal.NewFromInt
+	oldID := placeBet(t, tx, oldTree.memberB, oldTree.agentB, 3, oldTree.lv1, d(10), d(-10), d(2), false, at)
+	if err := tx.Exec(`UPDATE accounts SET parent_id = ?, member_level = 4 WHERE member_id = ?`, newTree.lv1, oldTree.agentB).Error; err != nil {
+		t.Fatal(err)
+	}
+	newID := placeBet(t, tx, oldTree.memberB, oldTree.agentB, 4, newTree.lv1, d(24), d(12), d(2), true, at.Add(time.Minute))
+
+	q := Query{StartDate: "2026-12-10", EndDate: "2026-12-10", GameIDs: []int{2001}, SettleStatus: 1, PeriodNo: 20261210001}
+	for _, tc := range []struct {
+		name               string
+		root, betID, stake int64
+		level              int
+	}{
+		{"old root", oldTree.lv1, oldID, 10, 3},
+		{"new root", newTree.lv1, newID, 24, 4},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			viewer, err := s.Account(ctx, tc.root)
+			if err != nil {
+				t.Fatal(err)
+			}
+			root, err := s.Summary(ctx, viewer, q)
+			if err != nil || root.RecordCount == 0 {
+				t.Fatalf("root report: %+v, err=%v", root, err)
+			}
+			total := root.DataList[len(root.DataList)-1]
+			if total.BetCount != 1 || !decimal.Decimal(total.BetMoney).Equal(d(tc.stake)) {
+				t.Fatalf("root total: count=%d stake=%s, want one bet of %d", total.BetCount, decimal.Decimal(total.BetMoney), tc.stake)
+			}
+			var branch SummaryRow
+			for _, row := range root.DataList[:root.RecordCount] {
+				if row.ChildId == oldTree.agentB {
+					branch = row
+					break
+				}
+			}
+			if branch.BetCount != 1 || branch.ChildLevel != tc.level {
+				t.Fatalf("agent line: count=%d level=%d, want one bet at level %d", branch.BetCount, branch.ChildLevel, tc.level)
+			}
+			lineQuery := q
+			lineQuery.ParentID, lineQuery.ChildType = oldTree.agentB, ChildTypeLine
+			line, err := s.Summary(ctx, viewer, lineQuery)
+			if err != nil || line.RecordCount != 1 || line.ParentLevel != tc.level ||
+				line.DataList[0].BetCount != 1 || !decimal.Decimal(line.DataList[0].BetMoney).Equal(d(tc.stake)) {
+				t.Fatalf("line report: %+v, err=%v", line, err)
+			}
+			memberQuery := q
+			memberQuery.ParentID = oldTree.memberB
+			daily, err := s.MemberSummary(ctx, viewer, memberQuery)
+			if err != nil || daily.RecordCount != 1 || daily.DataList[0].BetCount != 1 ||
+				!decimal.Decimal(daily.DataList[0].BetMoney).Equal(d(tc.stake)) {
+				t.Fatalf("daily report: %+v, err=%v", daily, err)
+			}
+			detail, err := s.BetDetail(ctx, viewer, memberQuery)
+			if err != nil || detail.RecordCount != 1 || detail.DataList[0].BetId != tc.betID {
+				t.Fatalf("bet detail: %+v, err=%v", detail, err)
+			}
+		})
+	}
+}
+
 func TestReportDistinguishesMissingShareSnapshotFromZero(t *testing.T) {
 	tx := reportDB(t).Begin()
 	defer tx.Rollback()
