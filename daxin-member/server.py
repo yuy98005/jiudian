@@ -635,10 +635,12 @@ class Handler(SimpleHTTPRequestHandler):
             try:
                 target = sim.member_initial_redirect(self.current_member_cookie())
             except Exception:
-                target = None
-            if target == '/Member/BindOtp':
+                target = '/Member/GetAgreement'
+            # 会员登录成功后固定进入协议页。初始化未完成时转到 OTP/自定义账号；
+            # 协议已接受且没有后续强制页时进入大厅，避免已完成账号停在协议页。
+            if target != '/Member/GetAgreement':
                 self.send_response(302)
-                self.send_header('Location', target)
+                self.send_header('Location', target or '/App/Index')
                 self.end_headers()
                 return
 
