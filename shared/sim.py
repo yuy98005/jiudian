@@ -2815,11 +2815,24 @@ def _monitor_game_odds(period_no, game_id, display_prices=None):
             item['Odds'] = adj
         elif display_prices and bet_no in display_prices:
             item['DisplayOdds'] = display_prices[bet_no]
-        # 会员蓝图字段叫 OddsExtend；代理/管理 monitor 字段叫 OddsExtension。
+        # 会员蓝图字段叫 OddsExtend（"2.9829,3.9829"）；代理/管理 monitor 字段叫
+        # OddsExtension（[2.9829, 3.9829]），类型不同，必须按 monitor 契约转换。
         if 'OddsExtension' not in item and 'OddsExtend' in item:
-            item['OddsExtension'] = item.get('OddsExtend')
+            item['OddsExtension'] = _odds_extension_list(item.get('OddsExtend'))
         out.append(item)
     return out
+
+
+def _odds_extension_list(value):
+    """把会员蓝图的扩展赔率转成 monitor 契约的数值数组；无值为 None。"""
+    if isinstance(value, list):
+        return value
+    if not value:
+        return None
+    try:
+        return [float(x) for x in str(value).split(',') if str(x).strip()]
+    except Exception:
+        return None
 
 
 def _sum_mts(stake_by_market, mts):
@@ -3565,11 +3578,16 @@ def api_monitor_init(query, game_id=None, viewer_level=None, is_admin=False, end
         # 仿真盈亏：若该 BetNo 中奖，公司净盈亏 = 盘口总进账 - 该项总赔付。
         # 赔率在业务上按含本赔付理解；切换展示盘口不改变跨盘口汇总口径。
         hold_money = round(group_total - total_money * float(r['Odds']), 2) if group_total else 0
-        odds_data.append({
+        item = {
             'MarketTypeId': market_type, 'BetNo': bet_no, 'Odds': r.get('DisplayOdds', r['Odds']),
             'IsPaused': closed or str(market_type) in paused_markets, 'TotalMoney': total_money,
             'HoldMoney': hold_money, 'RiskMoney': 0, 'MaxLoss': 0,
-        })
+        }
+        # type4 真实响应每行都带 OddsExtension（多数为 null），三同号六行另有两档扩展赔率；
+        # 只透传蓝图来源值，不替缺值行补常量，其他游戏类型不新增该字段。
+        if 'OddsExtension' in r:
+            item['OddsExtension'] = r['OddsExtension']
+        odds_data.append(item)
     is_type4 = int(game_config(gid).get('GameType', 1)) == 4
     is_type3 = int(game_config(gid).get('GameType', 1)) == 3
     data = {
