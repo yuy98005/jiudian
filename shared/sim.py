@@ -4699,7 +4699,30 @@ def _quickselect_settings_catalog(st, gid, personal_data=None):
     return (blueprint.get('Data') or {}).get('QuickSelects') or []
 
 
-def api_update_member_quickselect(body, game_id=None):
+def _member_setting_key(member_ctx=None):
+    """个人设置（快选勾选等）按会员隔离的存储键：优先 MemberId，其次账号名。"""
+    ctx = member_ctx or {}
+    try:
+        mid = int(ctx.get('member_id') or 0)
+    except Exception:
+        mid = 0
+    if mid:
+        return 'member:%d' % mid
+    account = str(ctx.get('account') or '').strip().lower()
+    return 'account:%s' % account if account else 'default'
+
+
+def _member_quickselect_selected(st, key, gid):
+    """会员本人保存的快选勾选；无本人记录时才回退旧版按游戏共享的种子。"""
+    saved = st.get('quickselect_enabled') or {}
+    mine = saved.get(key)
+    if isinstance(mine, dict):
+        return list(mine.get(str(gid)) or [])
+    legacy = saved.get(str(gid))
+    return list(legacy) if isinstance(legacy, list) else []
+
+
+def api_update_member_quickselect(body, game_id=None, query=None):
     """保存会员启用的快选方案，并按当前游戏校验可用 QuickSelectId。"""
     gid = game_id_from_sources(body, {'GameId': game_id} if game_id else None)
     v = (body or {}).get('QuickSelectIds', '')
@@ -4720,10 +4743,114 @@ def api_update_member_quickselect(body, game_id=None):
     if any(x not in valid for x in ids):
         return {'Status': 2, 'Data': '参数错误'}
     st = _state()
+    key = _member_setting_key(_member_context(query))
     q = st.setdefault('quickselect_enabled', {})
-    q[str(gid)] = [str(x) for x in ids]
+    q.setdefault(key, {})[str(gid)] = [str(x) for x in ids]
     _save_json(STATE_FILE, st)
     return {'Status': 1, 'Data': '保存成功'}
+
+
+def _handicap_letter(handicap_id):
+    try:
+        n = int(handicap_id)
+    except Exception:
+        return str(handicap_id or '')
+    return chr(64 + n) if 1 <= n <= 26 else str(n)
+
+
+def _limit_water_market_names_for_game(gid):
+    """按游戏类型补玩法名：2001 模板名（真实管理日志口径）优先，其余取该类型玩法目录。"""
+    names = {}
+    try:
+        gt = str(int(game_config(gid)['GameType']))
+    except Exception:
+        gt = ''
+    catalog = _load_json(os.path.join(BASE, 'systemlog_playtypes.json'), {}) or {}
+    for item in ((catalog.get('types') or {}).get(gt) or []):
+        try:
+            names[int(item.get('PlayTypeId') or 0)] = str(item.get('PlayTypeName') or '')
+        except Exception:
+            continue
+    names.update(_limit_water_market_names())
+    return names
+
+
+def _member_limit_water_row(base, configured, names):
+    """把代理端保存的一行玩法配置转成会员个人资讯的展示行。"""
+    row = dict(base or {})
+    try:
+        mtid = int(configured.get('MarketTypeId') or row.get('MarketTypeId') or 0)
+    except Exception:
+        mtid = int(row.get('MarketTypeId') or 0)
+    row['MarketTypeId'] = mtid
+    if not row.get('MarketTypeName'):
+        row['MarketTypeName'] = names.get(mtid) or str(mtid)
+    # 模板按 MarketTypeSubName == "" 判断是否渲染玩法名单元格，缺键会导致整格空白
+    row.setdefault('MarketTypeSubName', '')
+    for field in ('OneBetMin', 'OneBetMax', 'OneItemMax'):
+        if configured.get(field) is not None:
+            row[field] = configured[field]
+    waters = []
+    for w in configured.get('WaterSetting') or []:
+        if not isinstance(w, dict):
+            continue
+        try:
+            hid = int(w.get('HandicapId') or 0)
+        except Exception:
+            continue
+        waters.append({'HandicapId': hid, 'MarketTypeId': mtid,
+                       'MarketTypeName': _handicap_letter(hid),
+                       'ReturnWaterRate': w.get('WaterRate', w.get('ReturnWaterRate')),
+                       'ReturnWaterRateLimit': 0})
+    if waters:
+        # 表头 HandicapIds 升序，模板按数组位置填格：行内必须按盘口号排序才不串列
+        waters.sort(key=lambda x: x['HandicapId'])
+        row['WaterSettingList'] = waters
+    row.setdefault('WaterRowSpanCount', 0)
+    return row
+
+
+def _personal_info_limit_waters_from_account(row, gid, base_rows):
+    """代理端 LimitWaterSettings[gid] → 会员 LimitWaters；无配置返回 None 走默认。
+
+    默认模板只有 2001 的玩法清单，其他游戏只用本账号配置的玩法行，不拼 2001 的模板行。
+    """
+    settings = ((row or {}).get('LimitWaterSettings') or {}).get(str(gid))
+    if not isinstance(settings, dict):
+        return None
+    configured = [x for x in settings.get('LimitWaterSetting') or [] if isinstance(x, dict)]
+    if not configured:
+        return None
+    names = _limit_water_market_names_for_game(gid)
+    by_market = {}
+    for item in configured:
+        try:
+            by_market[int(item.get('MarketTypeId') or 0)] = item
+        except Exception:
+            continue
+    out = []
+    seen = set()
+    try:
+        template_gid = int(gid) == 2001
+    except Exception:
+        template_gid = False
+    for base in (base_rows or []) if template_gid else []:
+        try:
+            mtid = int((base or {}).get('MarketTypeId') or 0)
+        except Exception:
+            mtid = 0
+        seen.add(mtid)
+        out.append(_member_limit_water_row(base, by_market[mtid], names) if mtid in by_market else dict(base))
+    for mtid, item in by_market.items():
+        if mtid not in seen:
+            out.append(_member_limit_water_row({}, item, names))
+    handicaps = sorted({int(w.get('HandicapId') or 0) for row in out
+                        for w in (row.get('WaterSettingList') or []) if int(w.get('HandicapId') or 0) > 0})
+    for row in out:
+        for w in row.get('WaterSettingList') or []:
+            if not w.get('MarketTypeName'):
+                w['MarketTypeName'] = _handicap_letter(w.get('HandicapId'))
+    return out, handicaps
 
 
 def api_personal_info(game_id=None, query=None):
@@ -4744,11 +4871,18 @@ def api_personal_info(game_id=None, query=None):
     data['IsPaused'] = _game_fast_closed(st, game_id)
     data['GameType'] = cfg.get('GameType', data.get('GameType', 1))
     data['BindIp'] = st.get('binding_ips', [])
-    lw = (st.get('personal_info_limit_waters') or {}).get(str(cfg['GameId']))
-    if isinstance(lw, list) and lw:
-        data['LimitWaters'] = lw
+    from_account = _personal_info_limit_waters_from_account(row, cfg['GameId'], data.get('LimitWaters') or [])
+    if from_account:
+        data['LimitWaters'], handicaps = from_account
+        if handicaps:
+            data['HandicapIds'] = handicaps
+            data['HandicapNames'] = ','.join(_handicap_letter(h) for h in handicaps)
+    else:
+        lw = (st.get('personal_info_limit_waters') or {}).get(str(cfg['GameId']))
+        if isinstance(lw, list) and lw:
+            data['LimitWaters'] = lw
     catalog = _quickselect_settings_catalog(st, cfg['GameId'], data)
-    enabled = set((st.get('quickselect_enabled') or {}).get(str(cfg['GameId']), []))
+    enabled = set(_member_quickselect_selected(st, _member_setting_key(member_ctx), cfg['GameId']))
     for row in catalog:
         row['IsSelected'] = str(int(row['QuickSelectId'])) in enabled
     data['MemberQuickSelectList'] = catalog
@@ -10587,7 +10721,7 @@ def handle(path, query, body, raw_body='', game_id=None, end='member'):
     if p == '/Member/GetQuickSelectBetOddsData':
         return api_quickselect(query, gid)
     if p == '/Member/UpdateMemberQuickSelect':
-        return api_update_member_quickselect(body or {}, gid)
+        return api_update_member_quickselect(body or {}, gid, query)
     if p == '/Member/MemberInfo':
         return api_member_info(gid, query)
     if p == '/App/GetPersonalInfo':
