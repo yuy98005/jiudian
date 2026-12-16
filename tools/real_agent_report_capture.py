@@ -258,11 +258,14 @@ def main():
         except base.EntryIpLocked as e:
             store.emit(kind='fatal_abort', reason='ip_locked', error=str(e))
             result['fatal_abort'] = 'ip_locked'
+        except (base.EntrySubmitFailed, base.LoginAborted) as e:
+            store.emit(kind='fatal_abort', reason=e.state, error=str(e))
+            result['fatal_abort'] = e.state
         except Exception as e:
             store.emit(kind='fatal_abort', reason='exception', error=repr(e)[:240])
             result['fatal_abort'] = repr(e)
         finally:
-            if logged_in and page is not None:
+            if logged_in and page is not None and not store.session.get('logged_out'):
                 base.logout(page, store)
             try:
                 if ctx:

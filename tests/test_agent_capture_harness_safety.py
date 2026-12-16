@@ -1,0 +1,202 @@
+"""Offline guard verification for tools/real_evidence_capture.py.
+
+Runs the agent capture harness against a synthetic loopback site and asserts:
+single login submit, no automatic agreement acceptance, one verified logout,
+and no token/session/credential/full-URL leakage in the written evidence.
+No real site, no real credentials, no shared services.
+"""
+
+import json
+import subprocess
+import sys
+import tempfile
+import threading
+import unittest
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+from urllib.parse import urlsplit
+
+ROOT = Path(__file__).resolve().parents[1]
+SCRIPT = ROOT / 'tools' / 'real_evidence_capture.py'
+sys.path.insert(0, str(ROOT / 'tools'))
+import real_evidence_capture as rec  # noqa: E402
+
+TOKEN = 'CANARY-TOKEN-7f3a9d2c'
+SAFECODE = 'CANARY-SAFECODE-91'
+ACCOUNT = 'CANARY-ACCOUNT-42'
+PASSWORD = 'CANARY-PASSWORD-88'
+SID = 'CANARY-SID-55'
+PREFIX = '/(S(%s))' % SID
+
+
+class Fixture(BaseHTTPRequestHandler):
+    def log_message(self, *args):
+        pass
+
+    def reply(self, status, body=b'', ctype='text/html; charset=utf-8'):
+        if isinstance(body, str):
+            body = body.encode()
+        self.send_response(status)
+        self.send_header('Content-Type', ctype)
+        self.send_header('Content-Length', str(len(body)))
+        self.end_headers()
+        self.wfile.write(body)
+
+    def do_GET(self):
+        path = urlsplit(self.path).path
+        self.server.seen.append(('GET', path))
+        port = self.server.server_port
+        if path == '/':
+            self.reply(200, '<form action="/testspeed" method="get">'
+                            '<input name="SafeCode"><input type="submit"></form>')
+        elif path == '/testspeed':
+            self.reply(200, '<script>window.token=%s;window.urls={\'1\':[\'127.0.0.1:%d\'],'
+                            '\'0\':[\'127.0.0.1:%d\']};</script>' % (
+                                json.dumps(TOKEN), port, port))
+        elif path == '/Member/Login':
+            clicks = 'submit(); submit();' if self.server.mode == 'duplicate' else 'submit();'
+            self.reply(200, '''
+                <form><input name="account"><input name="password">
+                <button id="btn_submit" type="button">Login</button></form>
+                <script>
+                async function submit() {
+                  const r = await fetch('/Member/DoLogin', {method: 'POST',
+                    headers: {'X-Requested-With': 'XMLHttpRequest'},
+                    body: new URLSearchParams({
+                      account: document.querySelector('[name=account]').value,
+                      password: document.querySelector('[name=password]').value})});
+                  if (r.ok) { location.href = %s; }
+                }
+                document.getElementById('btn_submit').addEventListener('click', () => { %s });
+                </script>
+            ''' % (json.dumps(self.server.destination), clicks))
+        elif path == PREFIX + '/App/Index':
+            self.reply(200, '<script>window.SID=%s;</script>'
+                            '<nav id="nav"></nav><div id="lottery_list"></div>' % json.dumps(SID))
+        elif path == PREFIX + '/Member/GetAgreement':
+            self.reply(200, '<main>agreement</main>'
+                            '<a href="%s/Member/AcceptAgreement">accept</a>' % PREFIX)
+        else:
+            self.reply(404)
+
+    def do_POST(self):
+        path = urlsplit(self.path).path
+        self.server.seen.append(('POST', path))
+        self.rfile.read(int(self.headers.get('Content-Length') or 0))
+        if path == '/Member/DoLogin':
+            self.server.dologin += 1
+            if self.server.mode == 'failure':
+                self.reply(500, '{"Status":0}', 'application/json')
+            else:
+                self.reply(200, json.dumps({
+                    'Status': 1, 'Data': self.server.destination, 'Token': TOKEN,
+                }), 'application/json')
+        elif path.endswith('/Member/Logout'):
+            self.server.logout += 1
+            self.reply(200, '{}', 'application/json')
+        else:
+            self.reply(404)
+
+
+class AgentCaptureHarnessSafetyTest(unittest.TestCase):
+    def start_server(self, mode):
+        server = ThreadingHTTPServer(('127.0.0.1', 0), Fixture)
+        server.seen = []
+        server.mode = mode
+        server.dologin = 0
+        server.logout = 0
+        server.destination = {
+            'agreement': PREFIX + '/Member/GetAgreement',
+        }.get(mode, PREFIX + '/App/Index')
+        thread = threading.Thread(target=server.serve_forever, daemon=True)
+        thread.start()
+        self.addCleanup(server.server_close)
+        self.addCleanup(thread.join)
+        self.addCleanup(server.shutdown)
+        return server
+
+    def run_harness(self, mode):
+        server = self.start_server(mode)
+        entry = 'http://127.0.0.1:%d' % server.server_port
+        with tempfile.TemporaryDirectory() as tmp:
+            out = Path(tmp) / 'evidence'
+            secret = Path(tmp) / 'secret.env'
+            secret.write_text('DAXIN_ENTRY_CODE=%s\nDAXIN_AGENT_PASSWORD=%s\n'
+                              % (SAFECODE, PASSWORD), encoding='utf-8')
+            proc = subprocess.run(
+                [sys.executable, str(SCRIPT), '--end', 'agent', '--platform', 'pc',
+                 '--out', str(out), '--entry', entry, '--secret-file', str(secret),
+                 '--account', ACCOUNT],
+                capture_output=True, text=True, timeout=240)
+            self.assertEqual(proc.returncode, 0, proc.stderr[-2000:])
+            summary = json.loads(proc.stdout.strip().splitlines()[-1])
+            texts = {}
+            for path in out.rglob('*'):
+                if path.is_file() and path.suffix != '.png':
+                    texts[path] = path.read_text(encoding='utf-8', errors='ignore')
+            index = texts.get(out / 'index.jsonl', '')
+            maps = {path.name: text for path, text in texts.items() if path.parent.name == 'maps'}
+            for canary in (TOKEN, SAFECODE, ACCOUNT, PASSWORD, SID):
+                self.assertNotIn(canary, ''.join(texts.values()), canary)
+            self.assertNotIn('127.0.0.1', index)
+            self.assertNotIn('127.0.0.1', ''.join(maps.values()))
+            self.assertEqual(summary['redaction']['leaks'], 0)
+            return server, summary, index, maps
+
+    def test_happy_path_single_submit_verified_logout_and_redaction(self):
+        server, summary, index, maps = self.run_harness('happy')
+        self.assertEqual(server.dologin, 1)
+        self.assertEqual(server.logout, 1)
+        self.assertNotIn(('GET', PREFIX + '/Member/AcceptAgreement'), server.seen)
+        self.assertEqual(summary['state'], 'shell')
+        self.assertIn('"step": "logout"', index)
+        self.assertIn('"result": "http_ok"', index)
+        self.assertIn('"token_present": true', maps['testspeed-data.json'])
+        self.assertNotIn('response_text', maps['pc-dologin-response.json'])
+
+    def test_duplicate_submit_is_blocked_at_transport(self):
+        server, summary, index, maps = self.run_harness('duplicate')
+        self.assertEqual(server.dologin, 1)
+        self.assertEqual(server.logout, 1)
+        self.assertIn('duplicate_submit_blocked', index)
+        self.assertEqual(summary['state'], 'shell')
+
+    def test_agreement_stops_without_accept_and_logs_out(self):
+        server, summary, index, maps = self.run_harness('agreement')
+        self.assertEqual(server.dologin, 1)
+        self.assertEqual(server.logout, 1)
+        self.assertEqual(summary['state'], 'agreement_required')
+        self.assertNotIn(('GET', PREFIX + '/Member/AcceptAgreement'), server.seen)
+        self.assertNotIn(('POST', PREFIX + '/Member/AcceptAgreement'), server.seen)
+        self.assertNotIn('agent-shell-nav.json', maps)
+
+    def test_login_rejection_stops_without_second_submit(self):
+        server, summary, index, maps = self.run_harness('failure')
+        self.assertEqual(server.dologin, 1)
+        self.assertEqual(server.logout, 1)
+        self.assertEqual(summary['state'], 'login_failed')
+        self.assertNotIn('agent-shell-nav', ''.join(index.splitlines()))
+
+    def test_redactor_keeps_whitelisted_query_and_masks_credentials(self):
+        redactor = rec.Redactor()
+        redactor.register_secret(TOKEN)
+        url = ('https://host%s/Report/GetReportSummary?startDate=2026-12-09'
+               '&Token=%s&custom=value' % (PREFIX, TOKEN))
+        safe = redactor.url(url)
+        self.assertEqual(
+            safe,
+            '/%s/Report/GetReportSummary?startDate=2026-12-09&Token=<redacted>'
+            '&custom=<redacted>' % '(S(redacted))')
+        self.assertEqual(redactor.find(safe), [])
+
+    def test_overrides_are_loopback_only(self):
+        with self.assertRaises(ValueError):
+            rec.validate_overrides('https://example.com', '/tmp/secret', None)
+        with self.assertRaises(ValueError):
+            rec.entry_scheme('http://example.com')
+        self.assertEqual(rec.entry_scheme('http://127.0.0.1:9'), 'http')
+        rec.validate_overrides('http://127.0.0.1:9', '/tmp/secret', ACCOUNT)
+
+
+if __name__ == '__main__':
+    unittest.main()

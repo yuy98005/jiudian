@@ -4,8 +4,11 @@
 
 原则：
 - 凭据只从 /opt/ops/secrets/daxin.env 读取，不打印、不写入产物。
-- 不点保存/删除/下注/提交类按钮；只执行登录、协议接受、导航、hash 路由和退出。
-- 每个响应 body 按 sha256 去重保存；index.jsonl 记录真实 URL/path/status/hash。
+- 不点保存/删除/下注/提交类按钮；只执行登录、导航、hash 路由和退出。
+- 登录只提交一次；失败即停，不重复点击、不自动接受协议。
+- 任何退出路径都尝试登出，登出结果按 HTTP 状态如实记录。
+- 落盘前脱敏：测速令牌、会话前缀、敏感查询参数和完整 URL 不进入产物。
+- 每个响应 body 按 sha256 去重保存；index.jsonl 记录 path/status/hash 与白名单查询参数。
 - 产物是后续页面映射/样式修复的事实源，不用猜测。
 """
 import argparse, hashlib, json, os, re, time, urllib.parse
@@ -17,16 +20,52 @@ SECRET_FILE = Path('/opt/ops/secrets/daxin.env')
 UA_PC = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/150.0.0.0 Safari/537.36'
 UA_MOBILE = 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 Mobile/15E148 Safari/604.1'
 ENTRY = 'https://hhg5589.net'
+REDACTED = '<redacted>'
+LOOPBACK_HOSTS = frozenset({'127.0.0.1', 'localhost', '::1'})
+# 只有这些查询参数允许保留取值；其余一律写 <redacted>。
+QUERY_VALUE_ALLOWLIST = frozenset({
+    'markettypeids', 'markettypeid', 'startdate', 'enddate', 'start', 'end', 'pageindex',
+    'pagesize', 'page', 'gametype', 'gameid', 'reporttype', 'reportid', 'period', 'id', 'ids',
+    'handicapid', 'statenum', 'statmoney', 'sort', 'order', 'type', 'status', 'date', 'days',
+    'limit', 'offset', 'keyword', 'account', 'memberid', 'agentid', 'currency', 'language',
+    'lang', 'game', 'market', 'playtype', 'method', 'starttime', 'endtime', '_', 'r',
+    'recordcount', 'tab', 'name', 'value',
+})
+SENSITIVE_QUERY_KEYS = frozenset({
+    'token', 'safecode', 'password', 'pwd', 'info', 'sessionid', 'sid', 'auth',
+    'authorization', 'secret', 'sign', 'signature', 'key', 'apikey', 'nonce', 'cookie',
+    'session',
+})
+SENSITIVE_KEY_RE = re.compile(
+    r'^(?:token|safecode|password|pwd|info|sessionid|sid|auth|authorization|secret|sign|'
+    r'signature|key|apikey|nonce|cookie|session)$', re.I)
+SID_RE = re.compile(r'/\(S\([^)]*\)\)')
+SID_MASK = '/(S(redacted))'
+SID_LEAK_RE = re.compile(r'/\(S\((?!(?:redacted)\))[^)]*\)')
+CRED_LEAK_RE = re.compile(
+    r'(?i)\b(?:token|safecode|sessionid|password|pwd|info|sign|nonce)=(?!<redacted>)'
+    r'([^&\s"\'<>]+)')
+JSON_CRED_LEAK_RE = re.compile(
+    r'(?i)["\'](?:token|safecode|sessionid|password|pwd|info|sign|nonce)["\']\s*:\s*["\']'
+    r'(?!<redacted>)([^"\']+)["\']')
+# 这些端点的正文可能携带测速令牌或会话号；正文一律不落盘，只留状态与契约。
+SENSITIVE_PATH_RE = re.compile(
+    r'(?i)(?:^/$|/testspeed$|/member/login$|/member/dologin$|/h5/member/login$|'
+    r'/h5/member/dologin$|/member/getagreement$|/member/acceptagreement$|'
+    r'/member/logout$|/app/index$)')
 
 
-def load_secrets():
+def load_secrets(path=None):
     out = {}
-    for line in SECRET_FILE.read_text(encoding='utf-8').splitlines():
+    for line in Path(path or SECRET_FILE).read_text(encoding='utf-8').splitlines():
         line = line.strip()
         if not line or line.startswith('#') or '=' not in line:
             continue
         k, v = line.split('=', 1)
-        out[k.strip()] = v.strip()
+        v = v.strip()
+        if len(v) >= 2 and v[0] == v[-1] and v[0] in ('"', "'"):
+            v = v[1:-1]
+        out[k.strip()] = v
     return out
 
 
@@ -35,8 +74,97 @@ def safe_name(s, maxlen=120):
     return s[:maxlen] or 'root'
 
 
+def entry_scheme(entry):
+    parts = urllib.parse.urlsplit(entry or '')
+    if parts.scheme not in ('http', 'https') or not parts.hostname:
+        raise ValueError('invalid entry url')
+    if parts.username or parts.password:
+        raise ValueError('entry url must not embed credentials')
+    if parts.scheme == 'http' and parts.hostname not in LOOPBACK_HOSTS:
+        raise ValueError('http entry is loopback-only')
+    return parts.scheme
+
+
+class Redactor:
+    """Keep only whitelisted evidence fields; never persist credentials or full URLs."""
+
+    def __init__(self):
+        self._secrets = set()
+
+    def register_secret(self, value, min_len=6):
+        text = str(value or '').strip()
+        if len(text) >= min_len:
+            self._secrets.add(text)
+
+    def text(self, value):
+        if not isinstance(value, str) or not value:
+            return value
+        out = value
+        for secret in sorted(self._secrets, key=len, reverse=True):
+            out = out.replace(secret, REDACTED)
+        out = SID_RE.sub(SID_MASK, out)
+        out = re.sub(
+            r'(?i)\b(token|safecode|sessionid|password|pwd|info|sign|nonce)=([^&\s"\'<>]+)',
+            lambda m: m.group(1) + '=' + REDACTED, out)
+        out = re.sub(
+            r'(?i)(["\'](?:token|safecode|sessionid|password|pwd|info|sign|nonce)["\']\s*:\s*["\'])'
+            r'([^"\']+)(["\'])',
+            lambda m: m.group(1) + REDACTED + m.group(3), out)
+        return out
+
+    def query(self, query):
+        kept = []
+        for key, value in urllib.parse.parse_qsl(query or '', keep_blank_values=True):
+            low = key.lower()
+            if low in SENSITIVE_QUERY_KEYS or low.endswith(
+                    ('token', 'password', 'secret', 'nonce', 'sessionid')):
+                kept.append((key, REDACTED))
+            elif low in QUERY_VALUE_ALLOWLIST:
+                kept.append((key, self.text(value)))
+            else:
+                kept.append((key, REDACTED))
+        return urllib.parse.urlencode(
+            kept, quote_via=urllib.parse.quote, safe='<>')
+
+    def url(self, value):
+        if not isinstance(value, str) or not value:
+            return value
+        parts = urllib.parse.urlsplit(value)
+        path = SID_RE.sub(SID_MASK, parts.path or '/')
+        return urllib.parse.urlunsplit(
+            ('', '', path, self.query(parts.query), self.text(parts.fragment)))
+
+    def obj(self, value):
+        if isinstance(value, dict):
+            return {
+                k: (REDACTED if SENSITIVE_KEY_RE.match(str(k)) else self.obj(v))
+                for k, v in value.items()
+            }
+        if isinstance(value, (list, tuple)):
+            return [self.obj(v) for v in value]
+        if isinstance(value, str):
+            if re.match(r'^https?://', value) and not re.search(r'\s', value):
+                return self.url(value)
+            return self.text(value)
+        return value
+
+    def find(self, value):
+        if not isinstance(value, str) or not value:
+            return []
+        hits = []
+        if any(secret in value for secret in self._secrets):
+            hits.append('secret')
+        if CRED_LEAK_RE.search(value):
+            hits.append('query-credential')
+        if JSON_CRED_LEAK_RE.search(value):
+            hits.append('json-credential')
+        if SID_LEAK_RE.search(value):
+            hits.append('session-id')
+        return sorted(set(hits))
+
+
 class EvidenceStore:
-    def __init__(self, outdir):
+    def __init__(self, outdir, redactor=None):
         self.outdir = Path(outdir)
         self.outdir.mkdir(parents=True, exist_ok=True)
         (self.outdir/'bodies').mkdir(exist_ok=True)
@@ -45,6 +173,9 @@ class EvidenceStore:
         (self.outdir/'shots').mkdir(exist_ok=True)
         self.index_fp = open(self.outdir/'index.jsonl', 'a', encoding='utf-8')
         self.count = 0
+        self.redactor = redactor or Redactor()
+        self.session = {'state': 'new', 'shell_entered': False, 'logged_out': False,
+                        'submitted': False, 'prefix': ''}
         # G4：同名截图/页面不能互相覆盖（第一轮 pc-nav-_.png 被 14 个空导航名复写）。
         # 同一 outdir 内按子目录记录已用文件名，冲突时追加 -2/-3 序号，保证逐份证据可回溯。
         self._used_names = {}
@@ -61,42 +192,81 @@ class EvidenceStore:
         return self.outdir/subdir/(candidate+ext), candidate
 
     def emit(self, **kw):
-        kw['ts'] = round(time.time(), 3)
-        self.index_fp.write(json.dumps(kw, ensure_ascii=False)+'\n')
+        safe = self.redactor.obj(kw)
+        safe['ts'] = round(time.time(), 3)
+        self.index_fp.write(json.dumps(safe, ensure_ascii=False)+'\n')
         self.index_fp.flush()
+
+    @staticmethod
+    def _textual(ctype):
+        ctype = (ctype or '').lower()
+        return any(t in ctype for t in ('text', 'json', 'xml', 'html', 'css',
+                                        'javascript', 'x-www-form-urlencoded'))
+
+    @staticmethod
+    def _sanitizable(ctype):
+        ctype = (ctype or '').lower()
+        return any(t in ctype for t in ('text', 'json', 'xml', 'html',
+                                        'x-www-form-urlencoded'))
 
     def save_response(self, response, phase):
         try:
             req = response.request
             url = response.url
-            status = response.status
+            parts = urllib.parse.urlsplit(url)
             ctype = response.headers.get('content-type', '')
-            rec = {'kind':'response','phase':phase,'url':url,'status':status,'method':req.method,
-                   'resource_type':req.resource_type,'content_type':ctype}
-            # 只对文本/静态资源保存 body；所有类型其实都可保存，体积可控且后续样式审计需要图片。
+            rec = {'kind': 'response', 'phase': phase, 'url': self.redactor.url(url),
+                   'path': SID_RE.sub(SID_MASK, parts.path or '/'),
+                   'query_keys': sorted({k for k, _ in urllib.parse.parse_qsl(
+                       parts.query, keep_blank_values=True)}),
+                   'status': response.status, 'method': req.method,
+                   'resource_type': req.resource_type, 'content_type': ctype}
             try:
                 body = response.body()
-                h = hashlib.sha256(body).hexdigest()
-                rec.update({'bytes':len(body),'sha256':h,'body_file':'bodies/'+h})
-                fp = self.outdir/'bodies'/h
-                if not fp.exists():
-                    fp.write_bytes(body)
+                written = body
+                if SENSITIVE_PATH_RE.search(parts.path or ''):
+                    written = None
+                    rec['body_withheld'] = True
+                elif self._textual(ctype):
+                    raw_text = body.decode('utf-8', 'replace')
+                    if self._sanitizable(ctype):
+                        safe_text = self.redactor.text(raw_text)
+                        if self.redactor.find(safe_text):
+                            written = None
+                            rec['body_withheld'] = True
+                        elif safe_text != raw_text:
+                            written = safe_text.encode('utf-8')
+                            rec['body_sanitized'] = True
+                    elif self.redactor.find(raw_text):
+                        written = None
+                        rec['body_withheld'] = True
+                if written is not None:
+                    h = hashlib.sha256(written).hexdigest()
+                    rec.update({'bytes': len(written), 'sha256': h, 'body_file': 'bodies/'+h})
+                    fp = self.outdir/'bodies'/h
+                    if not fp.exists():
+                        fp.write_bytes(written)
             except Exception as e:
-                rec['body_error'] = repr(e)[:160]
+                rec['body_error'] = self.redactor.text(repr(e)[:160])
             self.emit(**rec)
             self.count += 1
         except Exception:
             pass
 
     def save_page(self, name, html):
+        safe = self.redactor.text(html or '')
+        if self.redactor.find(safe):
+            self.emit(kind='page_withheld', name=name)
+            return
         fp, final_name = self.unique_path('pages', name, '.html')
-        fp.write_text(html, encoding='utf-8', errors='replace')
+        fp.write_text(safe, encoding='utf-8', errors='replace')
         self.emit(kind='page', name=name, file=str(fp.relative_to(self.outdir)), bytes=fp.stat().st_size,
-                  deduped=(final_name != safe_name(name)))
+                  sanitized=(safe != (html or '')), deduped=(final_name != safe_name(name)))
 
     def save_json(self, name, obj):
         fp = self.outdir/'maps'/(safe_name(name)+'.json')
-        fp.write_text(json.dumps(obj, ensure_ascii=False, indent=2), encoding='utf-8')
+        safe = self.redactor.obj(obj)
+        fp.write_text(json.dumps(safe, ensure_ascii=False, indent=2), encoding='utf-8')
         self.emit(kind='map', name=name, file=str(fp.relative_to(self.outdir)))
 
     def shot(self, page, name):
@@ -108,9 +278,80 @@ class EvidenceStore:
         except Exception as e:
             self.emit(kind='screenshot_error', name=name, error=repr(e)[:160])
 
+    def finalize(self):
+        """Re-apply redaction to everything already written and drop leaking bodies."""
+        stats = {'leaks': 0, 'bodies_withheld': 0, 'pages_withheld': 0}
+        withheld = set()
+        for fp in sorted((self.outdir/'bodies').glob('*')):
+            try:
+                text = fp.read_bytes().decode('utf-8')
+            except (UnicodeDecodeError, OSError):
+                continue
+            if self.redactor.find(text):
+                withheld.add(fp.name)
+        for name in withheld:
+            try:
+                (self.outdir/'bodies'/name).unlink()
+            except OSError:
+                pass
+        stats['bodies_withheld'] = len(withheld)
+        index = self.outdir/'index.jsonl'
+        rows = []
+        if index.exists():
+            for line in index.read_text(encoding='utf-8', errors='replace').splitlines():
+                try:
+                    row = json.loads(line)
+                except ValueError:
+                    continue
+                safe = self.redactor.obj(row)
+                body_file = str(safe.get('body_file') or '')
+                if body_file.startswith('bodies/') and body_file.split('/', 1)[1] in withheld:
+                    safe.pop('body_file', None)
+                    safe.pop('sha256', None)
+                    safe.pop('bytes', None)
+                    safe['body_withheld'] = True
+                if self.redactor.find(json.dumps(safe, ensure_ascii=False)):
+                    stats['leaks'] += 1
+                    continue
+                rows.append(json.dumps(safe, ensure_ascii=False))
+            index.write_text(('\n'.join(rows)+'\n') if rows else '', encoding='utf-8')
+        for fp in sorted((self.outdir/'maps').glob('*.json')):
+            try:
+                obj = json.loads(fp.read_text(encoding='utf-8'))
+            except (ValueError, OSError):
+                continue
+            safe = self.redactor.obj(obj)
+            if self.redactor.find(json.dumps(safe, ensure_ascii=False)):
+                fp.unlink()
+                stats['leaks'] += 1
+                continue
+            fp.write_text(json.dumps(safe, ensure_ascii=False, indent=2), encoding='utf-8')
+        for fp in sorted((self.outdir/'pages').glob('*.html')):
+            try:
+                text = fp.read_text(encoding='utf-8', errors='replace')
+            except OSError:
+                continue
+            safe = self.redactor.text(text)
+            if self.redactor.find(safe):
+                fp.unlink()
+                stats['pages_withheld'] += 1
+                continue
+            fp.write_text(safe, encoding='utf-8')
+        return stats
+
 
 class EntryIpLocked(Exception):
     pass
+
+
+class EntrySubmitFailed(Exception):
+    state = 'entry_submit_failed'
+
+
+class LoginAborted(Exception):
+    def __init__(self, state):
+        super().__init__(state)
+        self.state = state
 
 
 def detect_entry_block(html):
@@ -150,9 +391,66 @@ def flatten_gmap():
     }'''
 
 
-def login_flow(p, store, end, platform, account_override=None, password_override=None):
-    sec = load_secrets()
+def teardown_session(browser, *contexts):
+    for ctx in contexts:
+        try:
+            if ctx is not None:
+                ctx.close()
+        except Exception:
+            pass
+    try:
+        if browser is not None:
+            browser.close()
+    except Exception:
+        pass
+
+
+def landing_state(page, timeout_ms=12000):
+    deadline = time.time() + timeout_ms/1000.0
+    while time.time() < deadline:
+        url = page.url or ''
+        if '/GetAgreement' in url:
+            return 'agreement'
+        if '/App/Index' in url:
+            return 'shell'
+        page.wait_for_timeout(400)
+    return 'unknown'
+
+
+def register_session(page, store):
+    try:
+        sid = page.evaluate('() => (typeof SID !== "undefined" && SID) ? String(SID) : ""')
+    except Exception:
+        sid = ''
+    parts = urllib.parse.urlsplit(page.url or '')
+    match = SID_RE.search(parts.path or '')
+    prefix = match.group(0) if match else ''
+    if not prefix and sid:
+        prefix = sid if sid.startswith('/') else '/' + sid
+    if sid:
+        store.redactor.register_secret(sid)
+    inner = re.fullmatch(r'/\(S\(([^)]*)\)\)', prefix)
+    if inner:
+        store.redactor.register_secret(inner.group(1))
+    store.session['prefix'] = prefix
+    if parts.scheme and parts.netloc:
+        store.session['base'] = '%s://%s' % (parts.scheme, parts.netloc)
+    return prefix
+
+
+def abort_login(store, page, state, browser, *contexts):
+    store.session['state'] = state
+    register_session(page, store)
+    logout(page, store)
+    teardown_session(browser, *contexts)
+    raise LoginAborted(state)
+
+
+def login_flow(p, store, end, platform, account_override=None, password_override=None,
+               entry=None, secret_file=None):
+    sec = load_secrets(secret_file)
     safe = sec['DAXIN_ENTRY_CODE']
+    store.redactor.register_secret(safe)
     if end == 'member':
         account = account_override or 'huiyuan1111'
         pw = password_override or sec['DAXIN_MEMBER_PASSWORD']
@@ -163,60 +461,110 @@ def login_flow(p, store, end, platform, account_override=None, password_override
         url_group = '1'
     else:
         raise ValueError(end)
+    store.redactor.register_secret(account)
+    store.redactor.register_secret(pw)
 
+    entry = entry or ENTRY
+    scheme = entry_scheme(entry)
+    host_index = int(os.environ.get('DAXIN_LINE_INDEX', '1'))
     browser = p.chromium.launch(headless=True, args=['--no-sandbox','--disable-blink-features=AutomationControlled'])
     # 入口/测速使用手机 UA，与真实抓取路径一致。
     ctx0 = browser.new_context(user_agent=UA_MOBILE, ignore_https_errors=True)
     pg = ctx0.new_page()
     pg.on('response', lambda r: store.save_response(r, 'entry'))
     store.emit(kind='step', step='open_entry', end=end, platform=platform)
-    pg.goto(ENTRY, wait_until='domcontentloaded', timeout=35000)
-    pg.wait_for_timeout(1800)
-    entry_html = pg.content()
-    store.save_page('entry-rendered', entry_html)
-    block = detect_entry_block(entry_html)
-    if block:
-        store.emit(kind='risk_block', block_type=block['type'], text=block['text'], url=pg.url)
-        store.shot(pg, 'entry-ip-locked')
+    try:
+        pg.goto(entry, wait_until='domcontentloaded', timeout=35000)
+        pg.wait_for_timeout(1800)
+        entry_html = pg.content()
+        store.save_page('entry-rendered', entry_html)
+        block = detect_entry_block(entry_html)
+        if block:
+            store.emit(kind='risk_block', block_type=block['type'], text=block['text'], url=pg.url)
+            store.shot(pg, 'entry-ip-locked')
+            teardown_session(browser, ctx0)
+            raise EntryIpLocked(block['text'])
+        pg.locator('input[name="SafeCode"]').fill(safe)
+        pg.evaluate('() => { const f=document.querySelector("form"); if (f) f.target="_self"; }')
+        pg.wait_for_timeout(1600)
+        navigated = False
         try:
-            pg.close(); ctx0.close(); browser.close()
-        except Exception:
-            pass
-        raise EntryIpLocked(block['text'])
-    pg.locator('input[name="SafeCode"]').fill(safe)
-    pg.evaluate('() => { const f=document.querySelector("form"); if (f) f.target="_self"; }')
-    pg.wait_for_timeout(1600)
-    with pg.expect_navigation(wait_until='domcontentloaded', timeout=35000):
-        pg.locator('input[type="submit"]').click()
-    pg.wait_for_timeout(2200)
-    store.save_page('testspeed-rendered', pg.content())
-    data = pg.evaluate('() => ({token: window.token, urls: window.urls})')
-    store.save_json('testspeed-data', data)
-    hosts = data['urls'].get(url_group) or data['urls'].get('0')
-    host_index = int(os.environ.get('DAXIN_LINE_INDEX', '1'))
-    host = hosts[host_index] if len(hosts) > host_index else hosts[-1]
-    if platform == 'h5':
-        login_path = '/H5/Member/Login'
-        device = '1'
-        ua = UA_MOBILE
-        viewport = {'width':430,'height':900}
-    else:
-        login_path = '/Member/Login'
-        device = '0'
-        ua = UA_PC
-        viewport = {'width':1500,'height':950}
-    login_url = 'https://%s%s?Token=%s&device=%s' % (host, login_path, urllib.parse.quote(data['token']), device)
-    store.emit(kind='step', step='login_url_ready', host=host, platform=platform)
-    pg.close(); ctx0.close()
-    time.sleep(2.5)
+            with pg.expect_navigation(wait_until='domcontentloaded', timeout=35000):
+                pg.locator('input[type="submit"]').click()
+            navigated = True
+        except Exception as e:
+            store.emit(kind='entry_submit_unconfirmed', error=repr(e)[:160])
+        if not navigated:
+            store.emit(kind='entry_abort', reason='submit_not_confirmed')
+            teardown_session(browser, ctx0)
+            raise EntrySubmitFailed('entry submit not confirmed; single submit, no retry')
+        pg.wait_for_timeout(2200)
+        data = pg.evaluate('() => ({token: window.token, urls: window.urls})')
+        token = str(data.get('token') or '')
+        urls = data.get('urls') or {}
+        hosts = urls.get(url_group) or urls.get('0') or []
+        store.redactor.register_secret(token)
+        store.redactor.register_secret(urllib.parse.quote(token, safe=''))
+        store.save_page('testspeed-rendered', pg.content())
+        store.save_json('testspeed-data', {
+            'token_present': bool(token),
+            'token_sha256_12': hashlib.sha256(token.encode()).hexdigest()[:12] if token else None,
+            'token_length': len(token),
+            'host_group': url_group,
+            'host_count': len(hosts),
+            'selected_host_index': host_index,
+        })
+        if not token or not hosts:
+            store.emit(kind='entry_abort', reason='testspeed_token_or_host_missing',
+                       token_present=bool(token), host_count=len(hosts))
+            teardown_session(browser, ctx0)
+            raise EntrySubmitFailed('testspeed token or host list missing; no retry')
+        host = hosts[host_index] if len(hosts) > host_index else hosts[-1]
+        if platform == 'h5':
+            login_path = '/H5/Member/Login'
+            device = '1'
+            ua = UA_MOBILE
+            viewport = {'width':430,'height':900}
+        else:
+            login_path = '/Member/Login'
+            device = '0'
+            ua = UA_PC
+            viewport = {'width':1500,'height':950}
+        login_url = '%s://%s%s?Token=%s&device=%s' % (
+            scheme, host, login_path, urllib.parse.quote(token, safe=''), device)
+        store.emit(kind='step', step='login_url_ready', platform=platform,
+                   host_count=len(hosts), selected_host_index=host_index)
+        pg.close()
+        ctx0.close()
+        time.sleep(2.5)
 
-    ctx = browser.new_context(user_agent=ua, viewport=viewport, ignore_https_errors=True)
-    page = ctx.new_page()
-    page.on('response', lambda r: store.save_response(r, platform+'-main'))
-    if platform == 'h5':
-        # DoLogin 成功后前端立刻跳转，普通 response 事件经常取不到 body。
-        # 用 route.fetch+原样 fulfill 只做被动镜像，不改写请求/响应。
-        def _capture_dologin_route(route):
+        ctx = browser.new_context(user_agent=ua, viewport=viewport, ignore_https_errors=True)
+        page = ctx.new_page()
+        store.session.update({'ctx': ctx, 'base': '%s://%s' % (scheme, host),
+                              'prefix': '', 'submitted': False,
+                              'shell_entered': False, 'logged_out': False})
+        page.on('response', lambda r: store.save_response(r, platform+'-main'))
+        submit_hits = {'n': 0}
+
+        def dologin_guard(route):
+            # 单次提交在传输层兜底：第二个 DoLogin 请求直接中止，不依赖点击代码。
+            if submit_hits['n'] >= 1:
+                store.emit(kind='duplicate_submit_blocked', phase='login')
+                try:
+                    route.abort()
+                except Exception:
+                    pass
+                return
+            submit_hits['n'] += 1
+            store.session['submitted'] = True
+            if platform != 'h5':
+                try:
+                    route.continue_()
+                except Exception:
+                    pass
+                return
+            # DoLogin 成功后前端立刻跳转，普通 response 事件经常取不到 body。
+            # 用 route.fetch+原样 fulfill 只做被动镜像，不改写请求/响应。
             try:
                 resp = route.fetch()
                 try:
@@ -231,8 +579,7 @@ def login_flow(p, store, end, platform, account_override=None, password_override
                 except Exception:
                     body_json = None
                 store.save_json(platform + '-dologin-route-response', {
-                    'url': resp.url, 'status': resp.status,
-                    'response_text': text, 'response_json': body_json,
+                    'status': resp.status, 'response_json': body_json,
                 })
                 route.fulfill(response=resp, body=body_bytes)
             except Exception as e:
@@ -241,66 +588,67 @@ def login_flow(p, store, end, platform, account_override=None, password_override
                     route.continue_()
                 except Exception:
                     pass
-        page.route('**/H5/Member/DoLogin*', _capture_dologin_route)
-    page.goto(login_url, wait_until='domcontentloaded', timeout=35000)
-    page.wait_for_timeout(2200)
-    store.save_page(platform+'-login-rendered', page.content())
-    page.locator('input[name="account"]').fill(account)
-    page.locator('input[name="password"]').fill(pw)
-    page.wait_for_timeout(1600)
-    # 低频取证必须拿到登录 XHR 本体；普通 response 事件在立即跳转时常取不到 body。
-    # 不保存 post_data（其中是 RSA 后的登录 Info），只保存状态与响应契约。
-    do_login_suffix = '/H5/Member/DoLogin' if platform == 'h5' else '/Member/DoLogin'
-    try:
-        with page.expect_response(lambda r: do_login_suffix in r.url, timeout=20000) as login_ri:
-            page.locator('#btn_submit').click()
-        login_resp = login_ri.value
+        page.route('**/*DoLogin*', dologin_guard)
+        page.goto(login_url, wait_until='domcontentloaded', timeout=35000)
+        page.wait_for_timeout(2200)
+        store.save_page(platform+'-login-rendered', page.content())
+        page.locator('input[name="account"]').fill(account)
+        page.locator('input[name="password"]').fill(pw)
+        page.wait_for_timeout(1600)
+        do_login_suffix = '/H5/Member/DoLogin' if platform == 'h5' else '/Member/DoLogin'
+        login_resp = None
         try:
-            login_text = login_resp.body().decode('utf-8', errors='replace')
+            with page.expect_response(lambda r: do_login_suffix in r.url, timeout=20000) as login_ri:
+                page.locator('#btn_submit').click()
+            login_resp = login_ri.value
         except Exception as e:
-            login_text = ''
-            store.emit(kind='login_response_body_error', error=repr(e)[:160])
+            store.emit(kind='login_submit_unconfirmed', error=repr(e)[:200])
+        if login_resp is not None:
+            # 只保留白名单契约字段，不保存登录响应正文。
+            payload = {'status': login_resp.status}
+            try:
+                text = login_resp.body().decode('utf-8', errors='replace')
+                try:
+                    js = json.loads(text) if text else None
+                except Exception:
+                    js = None
+                if isinstance(js, dict):
+                    payload.update({
+                        'response_keys': sorted(str(k) for k in js.keys()),
+                        'response_status': js.get('Status') if type(js.get('Status')) is int else None,
+                        'response_data_type': type(js.get('Data')).__name__,
+                    })
+            except Exception as e:
+                payload['body_error'] = repr(e)[:120]
+            store.save_json(platform + '-dologin-response', payload)
+        # 单次提交：无论响应是否捕获到，都不再点击第二次。
+        state = landing_state(page, timeout_ms=12000)
+        store.emit(kind='step', step='after_login', state=state, url=page.url)
+        if state == 'agreement':
+            store.session['shell_entered'] = True
+            store.save_page(platform+'-agreement', page.content())
+            store.emit(kind='agreement_required', auto_accept=False)
+            abort_login(store, page, 'agreement_required', browser, ctx)
+        if state != 'shell':
+            store.session['shell_entered'] = bool(store.session['submitted'])
+            abort_login(store, page, 'login_failed', browser, ctx)
+        register_session(page, store)
+        store.session['shell_entered'] = True
+        store.session['state'] = 'shell'
+        store.emit(kind='step', step='main_ready', url=page.url)
+        # 登录成功后前端可能继续跳转/初始化 iframe；此时 content() 会偶发
+        # "page is navigating"。主流程不应因取证快照失败而误判登录失败。
         try:
-            login_json = json.loads(login_text) if login_text else None
-        except Exception:
-            login_json = None
-        store.save_json(platform + '-dologin-response', {
-            'url': login_resp.url,
-            'status': login_resp.status,
-            'response_text': login_text,
-            'response_json': login_json,
-        })
+            store.save_page(platform+'-main-initial', page.content())
+        except Exception as e:
+            store.emit(kind='main_initial_capture_error', error=repr(e)[:180])
+        return browser, ctx, page
+    except (EntryIpLocked, EntrySubmitFailed, LoginAborted):
+        raise
     except Exception as e:
-        store.emit(kind='login_response_capture_error', error=repr(e)[:200])
-        try:
-            page.locator('#btn_submit').click()
-        except Exception:
-            pass
-    page.wait_for_timeout(8000)
-    store.emit(kind='step', step='after_login', url=page.url)
-    if 'GetAgreement' in page.url:
-        store.save_page(platform+'-agreement', page.content())
-        try:
-            page.evaluate('''async () => {
-              const sid = (typeof SID !== 'undefined' && SID) ? '/' + SID : '';
-              await fetch(sid + '/Member/AcceptAgreement?_=' + Date.now(), {headers:{'X-Requested-With':'XMLHttpRequest'}});
-            }''')
-        except Exception:
-            pass
-        page.wait_for_timeout(1800)
-        try:
-            page.evaluate('''() => { const sid=(typeof SID!=='undefined'&&SID)?'/'+SID:''; const h5=location.pathname.includes('/H5/'); location.href=sid+(h5?'/H5/App/Index':'/App/Index'); }''')
-        except Exception:
-            pass
-        page.wait_for_timeout(7000)
-    store.emit(kind='step', step='main_ready', url=page.url)
-    # 登录成功后前端可能继续跳转/初始化 iframe；此时 content() 会偶发
-    # "page is navigating"。主流程不应因取证快照失败而误判登录失败。
-    try:
-        store.save_page(platform+'-main-initial', page.content())
-    except Exception as e:
-        store.emit(kind='main_initial_capture_error', error=repr(e)[:180])
-    return browser, ctx, page
+        store.emit(kind='login_flow_error', error=repr(e)[:240])
+        teardown_session(browser, ctx0)
+        raise
 
 
 def frame_dump(page, store, label):
@@ -662,15 +1010,43 @@ def capture_agent_pc(page, store, skip_shell_nav=False, start_game=None, only_ga
         print('代理完成游戏', gid, flush=True)
 
 
-def logout(page, store):
+def logout(page, store, timeout_ms=12000):
     # 实测游戏子域没有 /Member/Logout（返回 404），游戏会话只能自然过期。
     # 这里只登出 shell，避免额外 404 请求增加风控噪声。
+    session = getattr(store, 'session', None)
+    if session is None:
+        session = {}
+        store.session = session
+    if session.get('logged_out'):
+        return 'already'
+    base = session.get('base')
+    prefix = session.get('prefix') or ''
+    ctx = session.get('ctx') or (page.context if page is not None else None)
+    if page is not None:
+        try:
+            parts = urllib.parse.urlsplit(page.url or '')
+        except ValueError:
+            parts = None
+        if parts and parts.scheme and parts.netloc:
+            base = base or '%s://%s' % (parts.scheme, parts.netloc)
+        match = SID_RE.search((parts.path if parts else '') or '')
+        if match and not prefix:
+            prefix = match.group(0)
+    session['logged_out'] = True
+    if not base or ctx is None:
+        store.emit(kind='step', step='logout', result='not_possible')
+        return 'not_possible'
+    status = None
     try:
-        page.evaluate("""async()=>{const sid=(typeof SID!=='undefined'&&SID)?'/'+SID:'';await fetch(sid+'/Member/Logout',{method:'POST'}).catch(()=>{});}""")
-        page.wait_for_timeout(1200)
-        store.emit(kind='step',step='logout_done')
+        resp = ctx.request.post(base + prefix + '/Member/Logout',
+                                timeout=timeout_ms, max_redirects=0)
+        status = resp.status
+        result = 'http_ok' if resp.ok else 'http_failed'
     except Exception as e:
-        store.emit(kind='step',step='logout_error',error=repr(e)[:120])
+        result = 'request_failed'
+        store.emit(kind='logout_error', error=repr(e)[:120])
+    store.emit(kind='step', step='logout', result=result, status=status)
+    return result
 
 def daxin_heartbeat():
     import threading,time
@@ -679,6 +1055,16 @@ def daxin_heartbeat():
             print("取证进行中...",flush=True)
             time.sleep(5)
     threading.Thread(target=hb,daemon=True).start()
+
+def validate_overrides(entry, secret_file, account):
+    """Offline fixtures may point the harness at loopback; real targets cannot be overridden."""
+    overrides = [x for x in (secret_file, account) if x]
+    if not overrides:
+        return
+    host = urllib.parse.urlsplit(entry or ENTRY).hostname
+    if host not in LOOPBACK_HOSTS:
+        raise ValueError('--secret-file/--account/--entry are loopback-only')
+
 
 def main():
     daxin_heartbeat()
@@ -694,31 +1080,45 @@ def main():
     ap.add_argument('--human-scan',action='store_true')
     ap.add_argument('--start-module')
     ap.add_argument('--only-modules')
+    ap.add_argument('--entry',help='loopback-only override for offline guard verification')
+    ap.add_argument('--secret-file',help='loopback-only override for offline guard verification')
+    ap.add_argument('--account',help='loopback-only account override for offline guard verification')
     args=ap.parse_args()
+    entry=args.entry or ENTRY
+    try:
+        entry_scheme(entry)
+        validate_overrides(entry, args.secret_file, args.account)
+    except ValueError as e:
+        ap.error(str(e))
     outdir=Path(args.out)
     if outdir.exists() and not args.append:
         import shutil; shutil.rmtree(outdir)
     store=EvidenceStore(outdir)
     with sync_playwright() as p:
         browser=ctx=page=None
-        logged_in=False
         try:
-            browser,ctx,page=login_flow(p,store,args.end,args.platform)
-            logged_in=('/App/Index' in page.url and 'hhg5589.net' not in page.url)
-            store.emit(kind='login_state', logged_in=logged_in, url=page.url)
-            if not logged_in:
-                store.emit(kind='login_failed_abort', url=page.url)
-                print('登录失败，已终止，不重试', flush=True)
-            elif args.platform=='pc':
+            browser,ctx,page=login_flow(
+                p,store,args.end,args.platform,account_override=args.account,
+                entry=entry,
+                secret_file=Path(args.secret_file) if args.secret_file else None)
+            store.emit(kind='login_state', logged_in=True, url=page.url)
+            if args.platform=='pc':
                 (capture_agent_pc(page,store,skip_shell_nav=args.skip_shell_nav,start_game=args.start_game,only_game=args.only_game,structure_only=args.structure_only,human_scan=args.human_scan,start_module=args.start_module,only_modules=args.only_modules) if args.end=='agent' else capture_member_pc(page,store,skip_shell_nav=args.skip_shell_nav,start_game=args.start_game))
             else:
                 capture_member_h5(page,store)
         except EntryIpLocked as e:
             store.emit(kind='fatal_abort', reason='ip_locked', error=str(e))
             print('入口 IP 已锁定，已终止，不重试', flush=True)
+        except (EntrySubmitFailed, LoginAborted) as e:
+            state=getattr(e,'state','login_aborted')
+            store.emit(kind='fatal_abort', reason=state, error=str(e))
+            print('登录中止：%s，已登出，不重试' % state, flush=True)
+        except Exception as e:
+            store.emit(kind='fatal_abort', reason='exception', error=repr(e)[:240])
         finally:
             # 只要可能已进 shell，就尽量退出；中断/异常也走这里。登录页未进入时不重复提交。
-            if logged_in and page is not None:
+            if store.session.get('shell_entered') and page is not None \
+                    and not store.session.get('logged_out'):
                 logout(page,store)
             try:
                 if ctx: ctx.close()
@@ -726,7 +1126,11 @@ def main():
             except Exception:
                 pass
     store.emit(kind='done',responses=store.count)
-    print(json.dumps({'out':str(outdir),'responses':store.count},ensure_ascii=False))
+    store.index_fp.close()
+    stats=store.finalize()
+    print(json.dumps({'out':str(outdir),'responses':store.count,
+                      'redaction':stats,'state':store.session.get('state')},
+                     ensure_ascii=False))
 
 if __name__=='__main__':
     main()
