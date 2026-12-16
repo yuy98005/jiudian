@@ -94,7 +94,7 @@ class ReportLimitDaysTest(unittest.TestCase):
         self.set_config(company=40, middle=20)
         self.assertEqual(reporting.limit_days()['Data']['LimitDays'], 40)
         self.assertEqual(reporting.limit_days({'_local_memberid': [str(AGENT_ID)]})['Data']['LimitDays'], 20)
-        self.assertEqual(reporting.summary(self.query(41))['Status'], 0)
+        self.assertEqual(reporting.summary(self.query(41))['Status'], 2)
         self.assertEqual(reporting.summary(self.query(40))['Status'], 1)
 
     def test_env_override_and_invalid_values(self):
@@ -112,19 +112,19 @@ class ReportLimitDaysTest(unittest.TestCase):
     def test_company_boundary_45_days(self):
         self.assertEqual(reporting.summary(self.query(45))['Status'], 1)
         rejected = reporting.summary(self.query(46))
-        self.assertEqual(rejected, {'Status': 0, 'Message': '查询天数超过上限（45 天）'})
+        self.assertEqual(rejected, {'Status': 2, 'Data': '查询天数超过上限（45 天）'})
 
     def test_agent_boundary_30_days(self):
         q = self.query(30, _local_memberid=[str(AGENT_ID)])
         self.assertEqual(reporting.summary(q)['Status'], 1)
         rejected = reporting.summary(self.query(31, _local_memberid=[str(AGENT_ID)]))
-        self.assertEqual(rejected, {'Status': 0, 'Message': '查询天数超过上限（30 天）'})
+        self.assertEqual(rejected, {'Status': 2, 'Data': '查询天数超过上限（30 天）'})
 
     def test_company_viewer_drilldown_into_agent_uses_agent_limit(self):
         # 与 Go checkRange 一致：按被查看目标层级判定，公司点进代理仍受 30 天限制。
         self.assertEqual(reporting.summary(self.query(31))['Status'], 1)
         rejected = reporting.summary(self.query(31, parentid=[str(AGENT_ID)]))
-        self.assertEqual(rejected, {'Status': 0, 'Message': '查询天数超过上限（30 天）'})
+        self.assertEqual(rejected, {'Status': 2, 'Data': '查询天数超过上限（30 天）'})
         self.assertEqual(reporting.summary(self.query(30, parentid=[str(AGENT_ID)]))['Status'], 1)
 
     def test_legacy_start_end_aliases_are_checked(self):
@@ -132,13 +132,14 @@ class ReportLimitDaysTest(unittest.TestCase):
         q = self.query(46)
         for key in ('startDate', 'endDate'):
             q.pop(key)
-        self.assertEqual(reporting.summary(q)['Status'], 0)
-        self.assertEqual(reporting.summary(q)['Message'], '查询天数超过上限（45 天）')
+        self.assertEqual(reporting.summary(q)['Status'], 2)
+        self.assertEqual(reporting.summary(q)['Data'], '查询天数超过上限（45 天）')
 
-    # ---- 四类分支：总账/分类账 × 已结算/未结算 ----
+    # ---- 报表分支：总账/分类账/退水报表 × 已结算/未结算 ----
 
-    def test_four_report_branches_in_range_and_over_limit(self):
-        cases = (('总账', reporting.summary, {}), ('分类账', reporting.summary, {'discount': True}),
+    def test_report_branches_in_range_and_over_limit(self):
+        cases = (('总账', reporting.summary, {}), ('分类账', reporting.ledger, {}),
+                 ('退水报表', reporting.summary, {'discount': True}),
                  ('会员汇总', reporting.member_summary, {}), ('退水会员汇总', reporting.member_summary, {'discount': True}),
                  ('明细', reporting.detail, {}), ('退水明细', reporting.detail, {'discount': True}))
         for name, fn, kw in cases:
@@ -148,7 +149,7 @@ class ReportLimitDaysTest(unittest.TestCase):
                     self.assertEqual(ok['Status'], 1)
                     self.assertEqual(ok['Data']['RecordCount'], 1)
                     bad = fn(self.query(46, settleStatus=[settle]), **kw)
-                    self.assertEqual(bad, {'Status': 0, 'Message': '查询天数超过上限（45 天）'})
+                    self.assertEqual(bad, {'Status': 2, 'Data': '查询天数超过上限（45 天）'})
 
     def test_discount_and_settle_rows_are_distinct(self):
         settled = reporting.summary(self.query(45, settleStatus=['1']))['Data']['DataList'][0]
@@ -156,6 +157,56 @@ class ReportLimitDaysTest(unittest.TestCase):
         self.assertEqual((settled['BetCount'], unsettled['BetCount']), (1, 1))
         self.assertNotEqual(settled['BetMoney'], unsettled['BetMoney'])
         self.assertEqual(reporting.summary(self.query(45, settleStatus=['0']))['Data']['DataList'][0]['BetMoney'], 40.0)
+
+    # ---- 分类账：动态数据与结算状态隔离（RIZ-1489 复验缺口） ----
+
+    def test_ledger_rows_follow_selected_settle_status(self):
+        settled = reporting.ledger(self.query(45, reportType=['1'], settleStatus=['1']))['Data']
+        unsettled = reporting.ledger(self.query(45, reportType=['1'], settleStatus=['0']))['Data']
+        self.assertEqual((settled['RecordCount'], unsettled['RecordCount']), (1, 1))
+        self.assertEqual(settled['DataList'][0]['CategoryName'], '第三名')
+        self.assertEqual((settled['DataList'][0]['BetCount'], settled['DataList'][0]['BetMoney']), (1, 100.0))
+        self.assertEqual((unsettled['DataList'][0]['BetCount'], unsettled['DataList'][0]['BetMoney']), (1, 40.0))
+        # 分类账不再是固定演示行：金额随筛选变化，且尾部两行为小计/总计。
+        self.assertEqual([row.get('_total_kind') for row in settled['DataList'][-2:]], ['subtotal', 'total'])
+        self.assertEqual(settled['DataList'][-1]['BetMoney'], 100.0)
+
+    def test_ledger_groups_by_play_category(self):
+        state = sim._load_json(sim.STATE_FILE, {})
+        base = {'GameId': 2001, 'GameName': '英国赛车', 'PeriodNo': '20261208002', 'Odds': 2.0,
+                'TotalBetMoney': 50.0, 'BetStatus': 1, 'IsCancel': False, 'Account': MEMBER_ACCOUNT,
+                'MemberReturnWaterRate': 0.865, 'HandicapId': 1, 'BetTime': DAY + ' 12:00:00',
+                'SettleStatus': 1, 'ResultStatus': '赢', 'MemberProfitMoney': 50.0, 'ResultMoney': 100.0}
+        bets = sim._load_json(sim.BETS_FILE, [])
+        bets.append(dict(base, BetId=910003, BetNo=203401, BetNoFullName='冠军 大', BetNoName='冠军 大',
+                         BetMoney=50.0))
+        sim._save_json(sim.BETS_FILE, bets)
+        sim._save_json(sim.STATE_FILE, state)
+        data = reporting.ledger(self.query(45, reportType=['1']))['Data']
+        self.assertEqual(data['RecordCount'], 2)
+        self.assertEqual([row['CategoryName'] for row in data['DataList'][:2]], ['冠军', '第三名'])
+        self.assertEqual(data['DataList'][-1]['BetMoney'], 150.0)
+
+    def test_ledger_unmodeled_branches_return_empty_instead_of_demo_rows(self):
+        for extra in ({'reportType': ['2']}, {'reportType': ['1'], 'ledgerlargerid': ['5']}):
+            with self.subTest(extra=extra):
+                data = reporting.ledger(self.query(45, **extra))['Data']
+                self.assertEqual((data['RecordCount'], data['DataList']), (0, []))
+
+    def test_ledger_over_limit_is_rejected_with_vendor_business_shape(self):
+        rejected = reporting.ledger(self.query(46, reportType=['1']))
+        self.assertEqual(rejected, {'Status': 2, 'Data': '查询天数超过上限（45 天）'})
+        rejected = reporting.ledger(self.query(31, reportType=['1'], _local_memberid=[str(AGENT_ID)]))
+        self.assertEqual(rejected, {'Status': 2, 'Data': '查询天数超过上限（30 天）'})
+
+    def test_ledger_route_is_served_by_sim(self):
+        payload = sim.handle('/Report/GetLedgerSummary', self.query(45, reportType=['1']), {},
+                             game_id=2001, end='admin')
+        self.assertEqual(payload['Status'], 1)
+        self.assertEqual(payload['Data']['RecordCount'], 1)
+        rejected = sim.handle('/Report/GetLedgerSummary', self.query(46, reportType=['1']), {},
+                              game_id=2001, end='admin')
+        self.assertEqual(rejected, {'Status': 2, 'Data': '查询天数超过上限（45 天）'})
 
     def test_missing_dates_do_not_reject(self):
         q = {'gameIds': ['2001'], 'settleStatus': ['1']}

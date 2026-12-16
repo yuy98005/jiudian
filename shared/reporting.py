@@ -102,7 +102,10 @@ def limit_error(query, chain):
         return None
     limit = report_limit_days(report_role(chain[-1]))
     if days > limit:
-        return {'Status': 0, 'Message': '查询天数超过上限（%d 天）' % limit}
+        # 厂商客户端 G.get 只处理 Status 2/3/5/8/500；Status 0 落到 success 分支，
+        # 模板拿不到 Data 就渲染成 {Template Error}。真实业务错误抓包形状为
+        # {"Data": "<文案>", "Status": 2}（capture-evidence 代理端 2001/2300 样本），客户端弹层展示。
+        return {'Status': 2, 'Data': '查询天数超过上限（%d 天）' % limit}
     return None
 
 
@@ -361,6 +364,71 @@ def member_summary(query, discount=False):
         row.setdefault('PeriodNo', 0)
     return resp({'PathInfo': path_info(query, '会员退水汇总' if discount else '会员汇总', chain, 'daily'),
                  **page, 'ChildLevel': 11, 'NodeLevel': 11})
+
+
+LEDGER_MONEY_KEYS = ('BetCount', 'BetMoney', 'MemberResultMoney', 'MemberWaterMoney', 'MemberProfitMoney',
+                     'ChildHoldMoney', 'ChildProfitMoney', 'ChildHoldMoneyTurnOver',
+                     'ChildProfitMoneyTurnOver', 'ParentHoldMoney', 'ParentHoldMoneyTurnOver',
+                     'ParentDiffWaterMoney', 'ParentSellRewardMoney', 'ParentSellWaterMoney',
+                     'ParentProfitMoney', 'ParentOddsDiffMoney', 'ParentProfitMoneyTurnOver',
+                     'ParentTotalProfitMoney')
+
+
+def ledger_row(name, rows, category_id):
+    a = agg(rows)
+    rate = share_rate()
+    hold = round(a['BetMoney'] * rate, 2)
+    profit = round(-a['MemberResultMoney'] * rate, 2)
+    water = round(a['MemberWaterMoney'] * rate, 2)
+    return {
+        'NodeId': category_id, 'NodeLevel': 1, 'NodeName': name, 'CategoryName': name,
+        'MarketCategoryId': category_id, 'BetNo': 0, 'LedgerLargerId': 0, 'GameId': 0,
+        'ChildType': 1, 'IsLink': True, 'IsLastLayer': False,
+        'BetCount': a['BetCount'], 'BetMoney': a['BetMoney'], 'MemberResultMoney': a['MemberResultMoney'],
+        'MemberWaterMoney': a['MemberWaterMoney'], 'MemberProfitMoney': a['MemberProfitMoney'],
+        'ChildHoldMoney': hold, 'ChildProfitMoney': profit,
+        'ChildHoldMoneyTurnOver': hold, 'ChildHoldMoneyTurnOverRate': rate,
+        'ChildProfitMoneyTurnOver': profit,
+        'ParentHoldMoneyRate': rate, 'ParentHoldMoney': hold,
+        'ParentHoldMoneyTurnOver': hold, 'ParentDiffWaterMoney': water,
+        'ParentSellRewardMoney': 0.0, 'ParentSellWaterMoney': 0.0,
+        'ParentProfitMoney': profit, 'ParentOddsDiffMoney': 0.0,
+        'ParentProfitMoneyTurnOver': profit, 'ParentTotalProfitMoney': profit,
+    }
+
+
+def ledger(query):
+    """分类账（/Report/GetLedgerSummary）：按玩法分类聚合，区间按角色上限校验。
+
+    真实响应体无存档证据（docs/daxin-map/schema-evidence-gaps.json 标 no_real_api_evidence，
+    本地 mock 为 8 行演示数据）；字段按厂商模板 Htmls/Report/Ledger/list.html 与同族 summary
+    金额口径推导，仅 reportType=1（分类账）建模。大项分类/更大层级视图无样本，返回空表而不是伪造行。
+    """
+    chain, scoped = report_scope(query)
+    if not chain:
+        return {'Status': 0, 'Message': '无权查看该账号的报表'}
+    err = limit_error(query, chain)
+    if err:
+        return err
+    target = chain[-1]
+    current_level = int(target['MemberLevel'])
+    data = {'DataList': [], 'PathInfo': path_info(query, '分类账', chain, 'summary'),
+            'CurrentLevel': current_level, 'NodeLevel': int(chain[0]['MemberLevel']),
+            'ChildLevel': min((c[-1]['MemberLevel'] for c, _ in scoped), default=11),
+            'PageIndex': 0, 'PageSize': max(1, qi(query, ('pagesize', 'pageSize'), 100)), 'PageCount': 0,
+            'RecordCount': 0}
+    if qi(query, ('reportType',), 1) != 1 or qi(query, ('ledgerlargerid',), 0):
+        return resp(data)
+    groups = {}
+    for _, bet in scoped:
+        groups.setdefault(sim._profit_category(bet), []).append(bet)
+    rows = [ledger_row(name, groups[name], i + 1) for i, name in enumerate(sorted(groups))]
+    if not rows:
+        return resp(data)
+    page = report_page(query, rows, LEDGER_MONEY_KEYS)
+    page.update({'PathInfo': data['PathInfo'], 'CurrentLevel': current_level,
+                 'NodeLevel': data['NodeLevel'], 'ChildLevel': data['ChildLevel']})
+    return resp(page)
 
 
 def detail_row(b):

@@ -10741,6 +10741,9 @@ def handle(path, query, body, raw_body='', game_id=None, end='member'):
     if p == '/Report/GetReportDiscountSummary':
         import reporting
         return reporting.summary(query, discount=True)
+    if p == '/Report/GetLedgerSummary':
+        import reporting
+        return reporting.ledger(query)
     if p == '/Report/GetReportMemberSummary':
         import reporting
         return reporting.member_summary(query, discount=False)

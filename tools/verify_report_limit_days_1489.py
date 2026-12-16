@@ -54,6 +54,15 @@ def seed():
 
 def agent_login(page, base):
     page.goto(base + '/')
+    # 同一上下文里已登录时不要再走入口/登录表单（第二次登录会被已有会话挡回）。
+    for _ in range(10):
+        if page.locator('#nav').count():
+            return
+        if page.locator('input[name=SafeCode]').count():
+            break
+        page.wait_for_timeout(500)
+    if page.locator('#nav').count():
+        return
     page.fill('input[name=SafeCode]', 'x')
     page.eval_on_selector('form[action="/App/TestSpeed"]', 'f=>f.removeAttribute("target")')
     page.click('input[type=submit]')
@@ -125,44 +134,77 @@ def date_attrs(page):
         'readonly:el.hasAttribute("readonly")}))')
 
 
-def run_query(page, result, days, expect_status):
+def dismiss_layers(page):
+    """拒绝弹层是模态遮罩，不关掉会挡住下一次查询的点击。"""
+    for _ in range(4):
+        layer = page.locator('.layui-layer:visible')
+        if not layer.count():
+            return
+        btn = layer.first.locator('.layui-layer-btn0, .layui-layer-close').first
+        if btn.count():
+            btn.click(force=True)
+        page.wait_for_timeout(400)
+
+
+def run_query(page, result, days, expect_status, report_type='0'):
     open_form(page)
     day = business_day()
     start = shift(day, -(days - 1))
+    page.locator('#report input[name="reportType"][value="%s"]' % report_type).check()
     for name, value in (('startDate', start), ('endDate', day)):
         field = page.locator('#report input[name="%s"]' % name)
         field.click()
         field.fill(value)
         page.keyboard.press('Escape')
         page.wait_for_timeout(150)
-    before = len(page.dialogs)
-    with page.expect_response(lambda r: urlsplit(r.url).path.endswith('/Report/GetReportSummary'),
+    endpoint = '/Report/GetReportSummary' if report_type == '0' else '/Report/GetLedgerSummary'
+    with page.expect_response(lambda r: urlsplit(r.url).path.endswith(endpoint),
                               timeout=20000) as pending:
         page.locator('#report input[type="submit"]').click()
     response = pending.value
     payload = response.json()
     page.wait_for_timeout(1200)
-    step = {'days': days, 'start': start, 'end': day, 'http': response.status,
-            'status': payload.get('Status'), 'message': payload.get('Message'),
-            'record_count': (payload.get('Data') or {}).get('RecordCount'),
-            'dialogs': page.dialogs[before:],
-            'page_has_message': bool(payload.get('Message')) and payload['Message'] in page.locator('body').inner_text()}
+    body = page.locator('body').inner_text()
+    step = {'reportType': report_type, 'endpoint': endpoint, 'days': days, 'start': start, 'end': day,
+            'http': response.status, 'status': payload.get('Status'),
+            'message': payload.get('Data') if payload.get('Status') == 2 else payload.get('Message'),
+            'record_count': (payload.get('Data') or {}).get('RecordCount') if isinstance(payload.get('Data'), dict) else None,
+            'dialogs': page.dialogs,
+            'template_error': '{Template Error}' in body,
+            'page_has_message': bool(payload.get('Status') == 2 and payload.get('Data')) and (
+                payload['Data'] in body)}
+    page.dialogs = []
     result['queries'].append(step)
     assert response.status == 200, step
     assert payload.get('Status') == expect_status, step
-    if expect_status == 0:
-        assert '查询天数超过上限' in (payload.get('Message') or ''), step
+    assert not step['template_error'], step
+    if expect_status == 2:
+        assert '查询天数超过上限' in (payload.get('Data') or ''), step
+        # 厂商客户端对 Status 2 以弹层展示文案；页面必须显示可读拒绝原因。
+        assert step['page_has_message'], step
+        page.screenshot(path=str(OUT / ('reject-%s-type%s-days%s.png'
+                                       % (result.get('phase'), report_type, days))))
+    elif report_type == '1':
+        page.screenshot(path=str(OUT / ('ledger-%s-days%s.png' % (result.get('phase'), days))))
+    dismiss_layers(page)
     return step
 
 
 def phase(page, base, result, label, limit, over, endpoint):
     result['phase'] = label
-    open_report(page, base)
-    result['hint'] = hint_text(page)
+    expected = HINT + '%d天' % limit
+    for attempt in range(5):
+        open_report(page, base)
+        result['hint'] = hint_text(page)
+        if result['hint'] == expected:
+            break
+        time.sleep(1)
+    result['hint_attempts'] = attempt + 1
     result['date_inputs'] = date_attrs(page)
-    assert result['hint'] == HINT + '%d天' % limit, result['hint']
-    run_query(page, result, limit, 1)
-    run_query(page, result, over, 0)
+    assert result['hint'] == expected, result['hint']
+    for report_type, name in (('0', '总账'), ('1', '分类账')):
+        result['%s_limit' % name] = run_query(page, result, limit, 1, report_type)
+        run_query(page, result, over, 2, report_type)
     page.screenshot(path=str(OUT / ('%s-%s.png' % (label, endpoint))), full_page=False)
 
 
@@ -229,7 +271,8 @@ def main():
                     page.screenshot(path=str(OUT / ('%s-error.png' % name)), full_page=False)
                 res['phases'][name] = box
 
-            # 阶段 2：改 state 配置（不重启服务）后两端同步生效
+            # 阶段 2：改 state 配置（不重启服务）后两端同步生效。
+            # 必须先写 state 再登录：state 里带会话，登录后覆盖会把刚建立的会话冲掉。
             changed = dict(state, report_limit_days={'company': 30, 'middle': 20})
             STATE.write_text(json.dumps(changed, ensure_ascii=False), encoding='utf-8')
             for name, base, limit, over, login in (
