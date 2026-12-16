@@ -77,6 +77,18 @@ func TestReportBridgeRoutesOnlyAdminAndAgentIssuers(t *testing.T) {
 	}
 }
 
+func TestGetLedgerSummaryRouteRegistered(t *testing.T) {
+	gin.SetMode(gin.TestMode)
+	r := gin.New()
+	NewHandler(NewService(nil), &bridgeIssuerRoutingStub{}, "", "bridge-secret").RegisterRoutes(r)
+	req := httptest.NewRequest(http.MethodGet, "/Report/GetLedgerSummary?reportType=1&settleStatus=1&gameIds=2001", nil)
+	w := httptest.NewRecorder()
+	r.ServeHTTP(w, req)
+	if w.Code != http.StatusUnauthorized {
+		t.Fatalf("GET /Report/GetLedgerSummary = %d, want 401 without a session (404 means the route is still missing)", w.Code)
+	}
+}
+
 func TestParseQuerySettleStatusZeroIsExplicitUnsettled(t *testing.T) {
 	gin.SetMode(gin.TestMode)
 	cases := []struct {
@@ -98,5 +110,11 @@ func TestParseQuerySettleStatusZeroIsExplicitUnsettled(t *testing.T) {
 		if q.SettleStatus != tc.status || q.ReportType != tc.reportType {
 			t.Errorf("%s status/type = %d/%d, want %d/%d", tc.raw, q.SettleStatus, q.ReportType, tc.status, tc.reportType)
 		}
+	}
+	c, _ := gin.CreateTestContext(httptest.NewRecorder())
+	c.Request = httptest.NewRequest(http.MethodGet, "/Report/GetLedgerSummary?marketcategoryid=2011&betno=0&settleStatus=0&reportType=1", nil)
+	q := parseQuery(c)
+	if q.MarketCategoryID != 2011 || q.BetNo != 0 || q.SettleStatus != 0 || q.ReportType != 1 {
+		t.Fatalf("ledger query = category %d bet %d status %d type %d", q.MarketCategoryID, q.BetNo, q.SettleStatus, q.ReportType)
 	}
 }
