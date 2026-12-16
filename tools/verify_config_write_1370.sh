@@ -114,6 +114,7 @@ def seed_synthetic_account_mapping():
          'Account': 'cw-e2e-agent', 'CustomAccount': '', 'IsCustomAccount': False,
          'Nickname': 'cw-e2e-agent', 'AccountMemo': '', 'MemberLevel': 3,
          'Amount': 0, 'Balance': 0, 'TotalHoldRate': 50, 'GoMemberId': 900011,
+         'SafeCodeSkipped': True,
          'IsDisabled': False, 'IsPaused': False, 'IsLocked': False},
         {'MemberId': 900001, 'ParentId': 900011, 'ParentLevel': 3, 'MoneyType': 1,
          'Account': 'cw-e2e-member', 'CustomAccount': '', 'IsCustomAccount': False,
@@ -174,9 +175,14 @@ print('e2e negative sync: explicit failure err=%s' % err[:80])
 def body(x):
     return {'Data': json.dumps(x, ensure_ascii=False)}
 
-r1 = sim.api_agent_update_member_limit_water(body(lw_payload({1: 2.0, 3: 1.5})))
+def agent_save(path, payload):
+    return sim.handle(path, {'_local_memberid': ['900011']}, body(payload), end='agent')
+
+limit_path = '/Member/UpdateMemberLimitWater'
+hold_path = '/Member/UpdateMemberSetting'
+r1 = agent_save(limit_path, lw_payload({1: 2.0, 3: 1.5}))
 assert r1 == {'Status': 1, 'Data': None}, 'first save failed: %s' % r1
-r2 = sim.api_agent_update_member_limit_water(body(lw_payload({1: 2.0, 3: 1.25})))
+r2 = agent_save(limit_path, lw_payload({1: 2.0, 3: 1.25}))
 assert r2 == {'Status': 1, 'Data': None}, 'second save failed: %s' % r2
 sim_h1 = sim._finance_limit_water_rate_percent(sim._agent_account_find(900001), 2001, 21002, 1)
 sim_h3 = sim._finance_limit_water_rate_percent(sim._agent_account_find(900001), 2001, 21002, 3)
@@ -187,14 +193,14 @@ assert (sim_h1, sim_h3) == (2.0, 1.25), 'sim reads unexpected: %s %s' % (sim_h1,
 partial = lw_payload({1: 2.0, 3: 1.9})
 partial['LimitWaterSetting'][0]['WaterSetting'] = [
     {'HandicapId': 1, 'WaterRate': 2.0}, {'HandicapId': 3, 'WaterRate': 1.9}]
-r3 = sim.api_agent_update_member_limit_water(body(partial))
+r3 = agent_save(limit_path, partial)
 assert r3.get('Status') == 2 and '写穿' in (r3.get('Data') or ''), 'partial save should explicitly fail: %s' % r3
 sim_h3_after = sim._finance_limit_water_rate_percent(sim._agent_account_find(900001), 2001, 21002, 3)
 assert sim_h3_after == 1.25, 'sim state mutated by rejected partial save: %s' % sim_h3_after
 print('e2e partial save explicitly rejected; sim state unchanged h3=%s' % sim_h3_after)
 
 # 玩法级合并回归：第三次保存新玩法 21003，旧玩法 21002 在 sim 侧必须保留（整游戏替换会将其抹掉而与 Go 分歧）。
-r4 = sim.api_agent_update_member_limit_water(body(lw_payload({1: 1.8, 3: 1.8}, mtid=21003)))
+r4 = agent_save(limit_path, lw_payload({1: 1.8, 3: 1.8}, mtid=21003))
 assert r4 == {'Status': 1, 'Data': None}, 'third save (new market) failed: %s' % r4
 sim_m2_h3 = sim._finance_limit_water_rate_percent(sim._agent_account_find(900001), 2001, 21002, 3)
 assert sim_m2_h3 == 1.25, 'market-level merge broken: 21002 h3=%s after saving 21003' % sim_m2_h3
@@ -207,9 +213,9 @@ def hold_rows(spec):
              'HoldRate': rate, 'InterceptHoldRate': 0, 'IsInterceptHold': False}
             for gid, rate in spec.items()]
 
-h1 = sim.api_agent_update_member_setting(body({'MemberId': 900001, 'HoldSetting': hold_rows({2001: 25, 2002: 30})}))
+h1 = agent_save(hold_path, {'MemberId': 900001, 'HoldSetting': hold_rows({2001: 25, 2002: 30})})
 assert h1 == {'Status': 1, 'Data': None}, 'first hold save failed: %s' % h1
-h2 = sim.api_agent_update_member_setting(body({'MemberId': 900001, 'HoldSetting': hold_rows({2002: 40})}))
+h2 = agent_save(hold_path, {'MemberId': 900001, 'HoldSetting': hold_rows({2002: 40})})
 assert h2 == {'Status': 1, 'Data': None}, 'second hold save failed: %s' % h2
 member_row = sim._agent_account_find(900001)
 sim_hold_2001 = sim._finance_hold_rate_percent(member_row, 2001)
@@ -223,7 +229,7 @@ assert (sim_hold_2001, sim_hold_2002) == (25.0, 40.0), \
 bad = dict(hold_rows({2002: 40})[0])
 bad['HoldRate'] = 'not-a-rate'
 sim_state_before = json.dumps(sim._agent_account_find(900001).get('HoldSetting'), sort_keys=True)
-h3 = sim.api_agent_update_member_setting(body({'MemberId': 900001, 'HoldSetting': [bad]}))
+h3 = agent_save(hold_path, {'MemberId': 900001, 'HoldSetting': [bad]})
 assert h3.get('Status') == 2, 'non-numeric hold must be rejected, got: %s' % h3
 assert u'数值' in h3.get('Data', ''), 'rejection must be explicit about numeric requirement: %s' % h3
 sim_state_after = json.dumps(sim._agent_account_find(900001).get('HoldSetting'), sort_keys=True)

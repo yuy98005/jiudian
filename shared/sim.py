@@ -8539,6 +8539,18 @@ def _agent_parse_data(body):
     return payload, None
 
 
+def _agent_config_target_allowed(query, target):
+    try:
+        viewer = int(_query_value(query, '_local_memberid', 0) or 0)
+        target = int(target or 0)
+    except (TypeError, ValueError, OverflowError):
+        return False
+    if viewer <= 0 or target <= 0 or viewer == target:
+        return False
+    _, branch, level, _ = _account_branch({'_local_memberid': viewer})
+    return 1 <= level <= 10 and any(int(row['MemberId']) == target for row in branch)
+
+
 def api_agent_create_member(body, query=None):
     payload, err = _agent_parse_data(body)
     if err: return {'Status': 2, 'Data': err}
@@ -8625,6 +8637,8 @@ def api_agent_create_member(body, query=None):
 def api_agent_update_member_setting(body, query=None):
     payload, err = _agent_parse_data(body)
     if err: return {'Status': 2, 'Data': err}
+    if query is not None and not _agent_config_target_allowed(query, payload.get('MemberId')):
+        return {'Status': 2, 'Data': '账户不在当前分支'}
     row = _agent_account_find(payload.get('MemberId'))
     if not row: return {'Status': 2, 'Data': '账号不存在'}
     before = json.loads(json.dumps(row, ensure_ascii=False))
@@ -8654,10 +8668,6 @@ def api_agent_update_member_setting(body, query=None):
     pending_requested = pending_enabled is not None or pending_amount not in (None, '')
     pending_go = False
     if pending_requested:
-        if query is not None:
-            _, branch, _, _ = _account_branch(query, False)
-            if not any(int(x['MemberId']) == int(row['MemberId']) for x in branch):
-                return {'Status': 2, 'Data': '账户不在当前分支'}
         if int(row.get('MoneyType') or 1) != 1 or int(row.get('MemberLevel') or 0) != 11:
             return {'Status': 2, 'Data': '仅信用会员支持次日额度'}
         if type(pending_enabled) is not bool:
@@ -8986,9 +8996,11 @@ def _merge_hold_setting(previous_rows, submitted_rows):
     return out
 
 
-def api_agent_update_member_limit_water(body):
+def api_agent_update_member_limit_water(body, query=None):
     payload, err = _agent_parse_data(body)
     if err: return {'Status': 2, 'Data': err}
+    if query is not None and not _agent_config_target_allowed(query, payload.get('MemberId')):
+        return {'Status': 2, 'Data': '账户不在当前分支'}
     row = _agent_account_find(payload.get('MemberId'))
     if not row: return {'Status': 2, 'Data': '账号不存在'}
     settings = payload.get('LimitWaterSetting')
@@ -10480,10 +10492,12 @@ def handle(path, query, body, raw_body='', game_id=None, end='member'):
         return _agent_safe_wrapped(query, body or {}, lambda: api_agent_create_member(body or {}, query))
     if p == '/Member/CreateMember':
         return api_agent_create_member(body or {})
-    if p == '/Member/UpdateMemberSetting' and end == 'agent':
-        return _agent_safe_wrapped(query, body or {}, lambda: api_agent_update_member_setting(body or {}, query))
-    if p == '/Member/UpdateMemberSetting':
-        return api_agent_update_member_setting(body or {})
+    if p.rstrip('/') == '/Member/UpdateMemberSetting':
+        if end == 'agent':
+            return api_agent_update_member_setting(body or {}, query or {})
+        if end == 'admin':
+            return api_agent_update_member_setting(body or {})
+        return {'Status': 2, 'Data': '不支持此操作'}
     if p == '/SystemLog/GetNoticeLogs':
         return api_system_notice_logs(query)
     if p == '/Member/GetLoginLog':
@@ -10498,10 +10512,12 @@ def handle(path, query, body, raw_body='', game_id=None, end='member'):
         return api_agent_member_quick_limit_water(query)
     if p == '/Member/GetLimitWaterSetting':
         return api_agent_limit_water_setting(query)
-    if p in ('/Member/UpdateMemberLimitWater', '/Member/UpdateMemberLimitWater/') and end == 'agent':
-        return _agent_safe_wrapped(query, body or {}, lambda: api_agent_update_member_limit_water(body or {}))
-    if p in ('/Member/UpdateMemberLimitWater', '/Member/UpdateMemberLimitWater/'):
-        return api_agent_update_member_limit_water(body or {})
+    if p.rstrip('/') == '/Member/UpdateMemberLimitWater':
+        if end == 'agent':
+            return api_agent_update_member_limit_water(body or {}, query or {})
+        if end == 'admin':
+            return api_agent_update_member_limit_water(body or {})
+        return {'Status': 2, 'Data': '不支持此操作'}
     if p in ('/Member/LockMember', '/Member/LockMember/'):
         return _agent_safe_wrapped(query, body or {}, lambda: api_agent_member_status_write(body or {}, 'IsLocked', True))
     if p in ('/Member/ResumeLockedMember', '/Member/ResumeLockedMember/'):

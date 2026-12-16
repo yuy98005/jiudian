@@ -138,6 +138,36 @@ class ConfigWriteThroughTest(unittest.TestCase):
         self.assertEqual(result, {'Status': 1, 'Data': None})
         self.assertEqual(len(_StubGoHandler.requests), 0)
 
+    def test_config_save_routes_enforce_agent_branch_before_write(self):
+        actor, child, sibling = 900010, 900011, 900012
+        sim._agent_account_save(self.row0 + [
+            dict(self.member, MemberId=900000, MemberLevel=2, ParentId=0, Account='cw-root'),
+            dict(self.member, MemberId=actor, MemberLevel=3, ParentId=900000,
+                 Account='cw-agent', SafeCodeSkipped=True, IsSafeCode=False, SafeCodeHash=''),
+            dict(self.member, MemberId=child, ParentId=actor, Account='cw-child'),
+            dict(self.member, MemberId=sibling, MemberLevel=3, ParentId=900000, Account='cw-sibling'),
+        ])
+        query = {'_local_memberid': [str(actor)]}
+        saves = (
+            ('/g/Member/UpdateMemberLimitWater/', self._limit_water_payload()),
+            ('/Member/UpdateMemberSetting', {'HoldSetting': [{'GameId': 2001, 'HoldRate': 25}]}),
+        )
+        for path, data in saves:
+            before = copy.deepcopy(sim._state())
+            _StubGoHandler.requests.clear()
+            for end, target in (('agent', sibling), ('agent', actor), ('member', child)):
+                with self.subTest(path=path, end=end, target=target):
+                    result = sim.handle(path, query, body(dict(data, MemberId=target)), end=end)
+                    self.assertEqual(result['Status'], 2)
+                    self.assertEqual(sim._state(), before)
+                    self.assertEqual(_StubGoHandler.requests, [])
+            for end, target in (('agent', child), ('admin', sibling)):
+                with self.subTest(path=path, end=end, target=target):
+                    result = sim.handle(path, query, body(dict(data, MemberId=target)), end=end)
+                    self.assertEqual(result['Status'], 1, result)
+            self.assertEqual([r['body']['account'] for r in _StubGoHandler.requests],
+                             ['cw-child', 'cw-sibling'])
+
 
 class LimitWaterMergeTest(unittest.TestCase):
     """owner-review-1 缺陷回归：sim 按玩法合并而非整游戏替换。"""
