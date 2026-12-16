@@ -124,6 +124,8 @@ all-accounts-all-games-20261215 → source=go, priority=300
 
 **验收**（隔离 agent/admin sim + dev Go 19100，环境与共享发布一致）：
 
-- `tools/verify_fund_read_paths_1409.py --mode repro` 复现分叉；`--mode verify` 7/7：代理 A=2.0、代理 B=2.0（各自分支）、管理端=4.0、会员未结=2.0 全部来自 Go；把 `devuser01` 钉到 sim 策略后，代理 A 改读本地 3.0、代理 B 仍 2.0（不串分支）。
-- 证据 `capture-evidence/local-verification/riz1409-fund-read-paths/`；python 全量 118/119（唯一失败 `test_agent_wallet_bridge` 在基线 `07acfb3` 上同样失败）、Go `go test ./...` 通过、读源集成测试（含批量）通过。
+- `tools/verify_fund_read_paths_1409.py --mode repro`（基线 `07acfb3` 干净导出）复现分叉：代理 A=3.0（只有本地单）、代理 B=0.0，明细弹窗与盈亏统计同为 3.0。
+- `--mode verify` **13/13**：代理 A=2.0、代理 B=2.0（各自分支）、管理端=4.0、会员未结=2.0 全部来自 Go；监控汇总、明细弹窗（`Monitor/GetBetList`）、盈亏统计（`Stat/GetBetData`）三个消费面分别断言；把 `devuser01` 钉到 sim 策略后三者一起回退本地 3.0，代理 B 仍 2.0（不串分支）。
+- `--mode failsoft` **6/6**：批量裁决端点 404（旧 Go 先于 sim 发布）时，会员账本仍读 Go，监控/明细/统计保持本地 bets 且页面正常，不隐藏数据。
+- 证据 `capture-evidence/local-verification/riz1409-fund-read-paths/`；python 全量 118/119（唯一失败 `test_agent_wallet_bridge` 在基线 `07acfb3` 干净导出上同样失败）、Go `go test ./...` 通过、读源集成测试（含批量）通过。
 
