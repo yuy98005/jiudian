@@ -137,11 +137,11 @@
 
 复跑：`python3 tools/verify_admin_klsf_monitor_rows.py --cross-family`。证据：`capture-evidence/local-verification/riz-1327-klsf-native-cross-family-20261211T205056940854Z/result.json`。浏览器实载脚本哈希与运行基线 `52c7b23` 一致；结论仅限本地验证的游戏与切换路径。
 
-### 即时注单：四族换期保留盘口和货型
+### 即时注单：四族换期重载（**已按真实契约更正**）
 
-核对 `9f70c75`、`b0b5eea` 及前端交接基线后，在隔离 group1 独立复验 2102「整合」、2202「两面盘」、2300「整合」、2001「冠亚和」。先通过原生读请求实选「B 盘＋虚货」，再仅在浏览器内回放下一期的 GET 响应。四款均从 `20261212301` 更新到 `20261212302`，完成页面重载，且保留页签和两个筛选选项。换期重载 `GetPageInit` 和后续 `GetPageRefresh` 的实际浏览器请求均发送 `handicapId=2`、`statMoney=0`，Referer、`Link` 和玩法均匹配当前游戏及页签。
+早期在隔离 group1 的复验（基线 `a8f651a`）记录 2102「整合」、2202「两面盘」、2300「整合」、2001「冠亚和」换期后保留「B 盘＋虚货」，重载 `GetPageInit` 发送 `handicapId=2`、`statMoney=0`。该结果验证的是 `9f70c75`/`b0b5eea` 在管理端资源里注入的参数，不是真实契约：真实管理端唯一 `GetPageInit` 样本不带 `handicapId`，`statMoney` 为实货 1；原始管理端资源与代理侧逐字节相同。注入已回退，`docs/design/admin-riz-1327-frontend-handoff.md` 的对应验收项同步撤回。
 
-复跑：`python3 daxin-frontend/verify_monitor_handicap_period_rollover.py --virtual <新证据目录>`。证据：`capture-evidence/local-verification/riz-1327-tester1-four-family-rollover-20261212T070205321973378Z/result.json`，运行基线 `a8f651a`。无页面异常或业务写请求；只验前端换期重载和请求参数，不证明服务端自然换期或非空虚货数据。
+按真实契约，换期重载只回放页面参数，页面回到 A 盘、`statMoney` 取页面参数（实货 1）；换期前的 `GetPageRefresh` 仍序列化当前选择，后续刷新发送回到 A 后的选择。复跑：`python3 daxin-frontend/verify_monitor_handicap_period_rollover.py --virtual <新证据目录>`。历史证据：`capture-evidence/local-verification/riz-1327-tester1-four-family-rollover-20261212T070205321973378Z/result.json`（仅作历史记录，不再作为通过依据）。只验前端换期重载和请求参数，不证明服务端自然换期或非空虚货数据。
 
 ### 即时注单：换期修复后九款原生首屏和刷新
 

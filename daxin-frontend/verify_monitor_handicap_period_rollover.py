@@ -1,5 +1,10 @@
 #!/usr/bin/env python3
-"""RIZ-1327: diagnose filter retention when monitor refresh observes a new period."""
+"""RIZ-1327: verify the real contract when monitor refresh observes a new period.
+
+Real admin/agent assets replay the page param on `GetPageInit` (no `handicapId`,
+`statMoney` from the route param), so a period rollover re-initializes to A盘/实货.
+`GetPageRefresh` still serializes the current form selection.
+"""
 import argparse
 import json
 import traceback
@@ -109,8 +114,13 @@ def verify_game(page, resources, out, game, family, contract, virtual=False):
         assert rollover_req['handicap_id'] == ['2']
         if virtual:
             assert rollover_req['stat_money'] == ['0']
+        # Real contract: re-init replays the page param only, so it must not carry
+        # the current handicap selection and keeps the route's statMoney (实货 1).
+        assert init_req['handicap_id'] == []
+        assert init_req['stat_money'] == ['1']
         selected = selector.input_value()
         stat_selected = stat_money.input_value()
+        assert selected == '1'
         selector.screenshot(path=out / f'after-rollover-{game}.png')
         if virtual:
             stat_money.screenshot(path=out / f'after-rollover-stat-money-{game}.png')
@@ -123,18 +133,18 @@ def verify_game(page, resources, out, game, family, contract, virtual=False):
     result = {'game': game, 'tab': tab, 'odds_rows': count, 'period_before': period,
               'period_after': next_period, 'before': before, 'rollover': rollover_req, 'reinit': init_req,
               'selected_after': selected, 'after': after_req,
-              'retained': selected == '2' and init_req['handicap_id'] == ['2']}
+              'reinit_resets_to_a': selected == '1' and init_req['handicap_id'] == [],
+              'reinit_stat_money': init_req['stat_money']}
     if virtual:
         result['stat_money_selected_after'] = stat_selected
-        result['stat_money_retained'] = (stat_selected == '0'
-                                         and init_req['stat_money'] == after_req['stat_money'] == ['0'])
     return result
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('out', type=Path, help='New evidence directory')
-    parser.add_argument('--virtual', action='store_true', help='Also require virtual goods across rollover')
+    parser.add_argument('--virtual', action='store_true',
+                        help='Also exercise the virtual-goods refresh selection before rollover')
     args = parser.parse_args()
     contracts = load_contracts()
     result = {'checkout': git('rev-parse', 'HEAD'), 'origin': ORIGIN, 'games': [], 'virtual': args.virtual,
@@ -158,7 +168,7 @@ def main():
     result['completed'] = (len(result['games']) == len(CASES)
                            and not result['blocked_writes'] and not result['page_errors'])
     result['passed'] = result['completed'] and all(
-        game['retained'] and (not args.virtual or game['stat_money_retained']) for game in result['games'])
+        game['reinit_resets_to_a'] and game['reinit_stat_money'] == ['1'] for game in result['games'])
     (args.out / 'result.json').write_text(json.dumps(result, indent=2, ensure_ascii=False) + '\n', encoding='utf-8')
     print(f"{len(result['games'])}/{len(CASES)} observed: {args.out} "
           f"(completed={result['completed']}, passed={result['passed']})")
