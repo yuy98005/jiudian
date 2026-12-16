@@ -247,11 +247,12 @@ class AgentAccountLifecycleTest(unittest.TestCase):
         mid=int(created['Data'])
         rw={'MemberId':str(mid),'GameId':'2001','LimitWaterSetting':[{'MarketTypeId':21001,'OneBetMin':'2','OneBetMax':'50000','OneItemMax':'300000','WaterSetting':[{'HandicapId':'1','MarketTypeId':'21001','WaterRate':'0.865'}]}], 'EarnWaterHandicap':[], 'SyncLimitWaterGameIds':[]}
         rwbody=data_payload(rw)
-        missing=sim.handle('/Member/UpdateMemberLimitWater',{},rwbody,game_id=2001,end='agent')
+        query={'_local_memberid':['4327465']}
+        missing=sim.handle('/Member/UpdateMemberLimitWater',query,rwbody,game_id=2001,end='agent')
         self.assertEqual(missing,{'Status':7,'Data':''})
         self.assertFalse(sim._agent_account_find(mid)['ReturnWaterDone'])
         rwbody['InfoS']=[enc('safe123')]
-        done=sim.handle('/Member/UpdateMemberLimitWater',{},rwbody,game_id=2001,end='agent')
+        done=sim.handle('/Member/UpdateMemberLimitWater',query,rwbody,game_id=2001,end='agent')
         self.assertEqual(done,{'Status':1,'Data':None})
         self.assertTrue(sim._agent_account_find(mid)['ReturnWaterDone'])
         # 该账号未登录/未下注，按真实前置语义仍可删除；同时避免污染后续“首个待初始化账号”用例。

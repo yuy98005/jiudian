@@ -124,10 +124,11 @@ class AgentSafeCodeF7Test(unittest.TestCase):
     def test_dispatch_member_setting_write_requires_safe_code(self):
         # UpdateMemberSetting 真实证据即 Status 7→1；本地调度层必须一致复现。
         body = {'Data': [json.dumps({'MemberId': 4329962, 'Nickname': 'f7改', 'AccountMemo': ''}, ensure_ascii=False)]}
-        r = sim.handle('/Member/UpdateMemberSetting', {}, dict(body), game_id=2001, end='agent')
+        query = {'_local_memberid': [str(MAIN)]}
+        r = sim.handle('/Member/UpdateMemberSetting', query, dict(body), game_id=2001, end='agent')
         self.assertEqual(r, {'Status': 7, 'Data': ''})
         self.assertNotEqual(sim._agent_account_find(4329962).get('Nickname'), 'f7改')
-        r = sim.handle('/Member/UpdateMemberSetting', {}, dict(body, InfoS=[enc('safe123')]), game_id=2001, end='agent')
+        r = sim.handle('/Member/UpdateMemberSetting', query, dict(body, InfoS=[enc('safe123')]), game_id=2001, end='agent')
         self.assertEqual(r['Status'], 1, r)
 
     def test_dispatch_notice_and_subcompany_families(self):
