@@ -192,6 +192,8 @@ type Query struct {
 	ChildType    int
 	ChildLevel   int
 	Admin        bool // 管理令牌访问，跳过下级权限校验
+
+	IncludeMissingSnapshot bool // Preserve the diagnostic portion of a selected mixed row.
 }
 
 type Service struct {
@@ -383,7 +385,7 @@ func (q Query) reportBranchScope() (string, []any) {
 	if q.BranchID <= 0 {
 		return "", nil
 	}
-	filter := ` AND EXISTS (
+	filter := `EXISTS (
     SELECT 1 FROM bet_shares line WHERE line.bet_id = b.id AND line.member_id = ? AND line.level BETWEEN 2 AND 10`
 	args := []any{q.BranchID}
 	level := q.BranchLevel
@@ -397,7 +399,25 @@ func (q Query) reportBranchScope() (string, []any) {
 		filter += " AND line.level = ?"
 		args = append(args, level)
 	}
-	return filter + ")", args
+	filter += ")"
+	if !q.mixedBranch() {
+		return " AND " + filter, args
+	}
+	// Missing snapshots can only follow the selected current line at its exact
+	// level. The outer query still enforces its ordinary viewer and target scope.
+	return " AND (" + filter + " OR (" + missingSnapshot + ` AND b.member_id IN (
+	    WITH RECURSIVE current_line(member_id) AS (
+	        SELECT member_id FROM accounts WHERE member_id = ? AND member_level = ?
+	        UNION
+	        SELECT a.member_id FROM accounts a JOIN current_line l ON a.parent_id = l.member_id
+	        WHERE a.member_id <> 0
+	    )
+	    SELECT member_id FROM current_line
+	)))`, append(args, q.BranchID, q.BranchLevel)
+}
+
+func (q Query) mixedBranch() bool {
+	return q.IncludeMissingSnapshot && q.BranchID > 0 && q.BranchLevel > LevelCompany && q.BranchLevel < LevelMember
 }
 
 // The bet_share_results primary key is (bet_id, level). Resolve ownership in
@@ -415,7 +435,7 @@ func (s *Service) aggSubtrees(ctx context.Context, viewer, target Account, q Que
 	}
 	// The legacy tree is only for wholly missing snapshots. Never attach any
 	// share result to those diagnostic rows, even if a result survived.
-	args := []any{target.MemberID, legacyOK && q.BranchID <= 0, target.MemberID, target.MemberID, target.Level, from, to}
+	args := []any{target.MemberID, legacyOK && (q.BranchID <= 0 || q.mixedBranch()), target.MemberID, target.MemberID, target.Level, from, to}
 
 	gameFilter := ""
 	if len(q.GameIDs) > 0 {
@@ -875,6 +895,8 @@ type MemberSummaryRow struct {
 	MemberWaterMoney    Num    `json:"MemberWaterMoney"`
 	MemberProfitMoney   Num    `json:"MemberProfitMoney"`
 	ChildType           int    `json:"ChildType"`
+
+	MissingShareSnapshotCount int64 `json:"MissingShareSnapshotCount,omitempty"`
 }
 
 type MemberSummaryData struct {
@@ -906,6 +928,7 @@ func (s *Service) MemberSummary(ctx context.Context, viewer Account, q Query) (*
 	selectTotals := `SELECT to_char((b.created_at AT TIME ZONE 'Asia/Shanghai') - interval '4 hours', 'YYYY-MM-DD') AS report_day,
 	               MIN(COALESCE(NULLIF(b.period_no, '')::bigint, 0)) AS period_no,
 	               COUNT(*) AS bet_count,
+	               COUNT(*) FILTER (WHERE ` + missingSnapshot + `) AS missing_share_snapshot_count,
 	               COALESCE(SUM(b.total_money), 0) AS bet_money,
 	               COALESCE(SUM(b.profit_money), 0) AS member_result,
 	               COALESCE(SUM(b.water_money), 0) AS member_water`
@@ -931,6 +954,8 @@ func (s *Service) MemberSummary(ctx context.Context, viewer Account, q Query) (*
 		BetMoney     decimal.Decimal `gorm:"column:bet_money"`
 		MemberResult decimal.Decimal `gorm:"column:member_result"`
 		MemberWater  decimal.Decimal `gorm:"column:member_water"`
+
+		MissingSnapshots int64 `gorm:"column:missing_share_snapshot_count"`
 	}
 	if err := s.db.WithContext(ctx).Raw(selectTotals+matched+" GROUP BY 1 ORDER BY 1 DESC", args...).Scan(&raw).Error; err != nil {
 		return nil, err
@@ -950,6 +975,8 @@ func (s *Service) MemberSummary(ctx context.Context, viewer Account, q Query) (*
 			MemberWaterMoney:  num(r.MemberWater),
 			MemberProfitMoney: num(r.MemberResult.Add(r.MemberWater)),
 			ChildType:         ChildTypeMemberBet,
+
+			MissingShareSnapshotCount: r.MissingSnapshots,
 		})
 	}
 	page, pageIndex, pageSize, pageCount := reportPage(rows, q)
@@ -972,6 +999,7 @@ func memberSummaryTotal(rows []MemberSummaryRow, label string) MemberSummaryRow 
 	total := MemberSummaryRow{ReportDay: label}
 	for _, row := range rows {
 		total.BetCount += row.BetCount
+		total.MissingShareSnapshotCount += row.MissingShareSnapshotCount
 		total.BetMoney = total.BetMoney.add(row.BetMoney)
 		total.MemberResultMoney = total.MemberResultMoney.add(row.MemberResultMoney)
 		total.MemberWaterMoney = total.MemberWaterMoney.add(row.MemberWaterMoney)

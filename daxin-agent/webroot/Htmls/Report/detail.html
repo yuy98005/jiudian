@@ -20,7 +20,7 @@
             {{Param.startDate}}
             -
             {{Param.endDate}}
-            <input type="button" class="btn fn-path-back" name="report" value="返回" />
+            <input type="button" class="btn fn-path-back" name="report" value="返回" {{if Param.branchid && Param.parentid && Param.childtype == 5}}param='{"parentid":{{Param.parentid}},"childtype":6,"startDate":"{{Param.start || Param.startDate}}","endDate":"{{Param.end || Param.endDate}}"}'{{/if}} />
         </div>
         {{else}}
         <input type="button" class="btn" name="report" value="返回" onclick="history.back()" /> {{Param.startDate}} - {{Param.endDate}}
@@ -160,7 +160,7 @@
                             {{if i==Data.DataList.length-2}}小计{{else}}总计{{/if}}
                             {{/if}}
                         </td>
-                        <td>{{if item.IsCancel == 1}}<del>{{#item.BetMoney | format_value_general}}</del>{{else}}{{#item.BetMoney | format_value_general}}{{/if}}</td>
+                        <td>{{if item.IsCancel == 1}}<del>{{#item.BetMoney | format_value_general}}</del>{{else}}{{#item.BetMoney | format_value_general}}{{/if}}{{if item.MissingShareSnapshotCount > 0}}<span>（缺分账快照：{{item.MissingShareSnapshotCount}}）</span>{{/if}}</td>
                         <!--包牌組數-->
                         {{if Data.CurrentGameId == 2501 || Data.CurrentGameId == 2502}}
                         <td>{{if item.PackageCount > 0 }} {{item.MarketTypeId | format_seven_markettype_name}} ( {{item.PackageCount}} ) 组 {{/if}}</td>

@@ -334,6 +334,172 @@ func TestRIZ1482SameRootLayerDrilldown(t *testing.T) {
 	}
 }
 
+func TestRIZ1482MixedSnapshotDrilldown(t *testing.T) {
+	tx := reportDB(t).Begin()
+	if tx.Error != nil {
+		t.Fatal(tx.Error)
+	}
+	defer tx.Rollback()
+	tree := setupTree(t, tx)
+	ctx := context.Background()
+	s := NewService(tx)
+	d := decimal.NewFromInt
+	at := time.Date(2026, 12, 10, 12, 0, 0, 0, reportLocation)
+	old := placeBet(t, tx, tree.memberB, tree.agentB, 3, tree.lv1, d(7), d(-7), d(2), false, at)
+	if err := tx.Exec("UPDATE accounts SET member_level = 4 WHERE member_id = ?", tree.agentB).Error; err != nil {
+		t.Fatal(err)
+	}
+	current := placeBet(t, tx, tree.memberB, tree.agentB, 4, tree.lv1, d(10), d(-10), d(2), false, at)
+	missing := placeBet(t, tx, tree.memberB, tree.agentB, 4, tree.lv1, d(24), d(-24), d(2), false, at)
+	if err := tx.Exec("DELETE FROM bet_shares WHERE bet_id = ?", missing).Error; err != nil {
+		t.Fatal(err)
+	}
+	if err := tx.Exec("UPDATE bets SET period_no = '20261210002' WHERE id = ?", missing).Error; err != nil {
+		t.Fatal(err)
+	}
+	agent, err := s.Account(ctx, tree.lv1)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, tc := range []struct {
+		name   string
+		viewer Account
+		admin  bool
+		branch int64
+		level  int
+		count  int64
+		stake  int64
+	}{
+		{"agent-current-level", agent, false, tree.agentB, 4, 2, 34},
+		{"agent-historical-level", agent, false, tree.agentB, 3, 1, 7},
+		{"company", CompanyViewer(), true, tree.lv1, 2, 3, 41},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			query := func(parentID int64, filters string) Query {
+				c, _ := gin.CreateTestContext(httptest.NewRecorder())
+				c.Request = httptest.NewRequest("GET", fmt.Sprintf(
+					"/Report/GetReportSummary?startDate=2026-12-10&endDate=2026-12-10&gameIds=2001&parentid=%d%s",
+					parentID, filters), nil)
+				q := parseQuery(c)
+				q.Admin = tc.admin
+				return q
+			}
+			overview, err := s.Summary(ctx, tc.viewer, query(0, ""))
+			if err != nil {
+				t.Fatal(err)
+			}
+			wantMissing := int64(1)
+			if tc.level == 3 {
+				wantMissing = 0
+			}
+			assertLine := func(label string, row SummaryRow) {
+				t.Helper()
+				if row.BetCount != int(tc.count) || !decimal.Decimal(row.BetMoney).Equal(d(tc.stake)) || row.MissingShareSnapshotCount != wantMissing {
+					t.Errorf("%s: count=%d stake=%s missing=%d; want %d/%d/%d", label,
+						row.BetCount, decimal.Decimal(row.BetMoney), row.MissingShareSnapshotCount, tc.count, tc.stake, wantMissing)
+				}
+			}
+			var source SummaryRow
+			for _, row := range overview.DataList[:overview.RecordCount] {
+				if row.ChildId == tc.branch && row.ChildLevel == tc.level {
+					source = row
+				}
+			}
+			assertLine("overview", source)
+			// Even an explicit diagnostic request cannot put the missing bet in the old level.
+			filters := fmt.Sprintf("&branchid=%d&branchlevel=%d&includeMissingSnapshot=1", tc.branch, tc.level)
+			line, err := s.Summary(ctx, tc.viewer, query(tc.branch, filters+"&childtype=1"))
+			if err != nil {
+				t.Fatal(err)
+			}
+			assertLine("line", line.DataList[0])
+			daily, err := s.MemberSummary(ctx, tc.viewer, query(tree.memberB, filters))
+			if err != nil || daily.RecordCount != 1 || daily.DataList[0].BetCount != int(tc.count) ||
+				!decimal.Decimal(daily.DataList[0].BetMoney).Equal(d(tc.stake)) ||
+				daily.DataList[0].MissingShareSnapshotCount != wantMissing || daily.DataList[2].MissingShareSnapshotCount != wantMissing {
+				t.Errorf("daily: %+v; err=%v", daily, err)
+			}
+			detail, err := s.BetDetail(ctx, tc.viewer, query(tree.memberB, filters))
+			if err != nil {
+				t.Fatal(err)
+			}
+			wantIDs := map[int64]int64{old: 0}
+			if tc.level == 4 {
+				wantIDs = map[int64]int64{current: 0, missing: 1}
+			}
+			if tc.admin {
+				wantIDs[current], wantIDs[missing] = 0, 1
+			}
+			for _, row := range detail.DataList[:detail.RecordCount] {
+				if marker, ok := wantIDs[row.BetId]; !ok || marker != row.MissingShareSnapshotCount {
+					t.Errorf("unexpected bet %d (missing=%d)", row.BetId, row.MissingShareSnapshotCount)
+				}
+				if row.MissingShareSnapshotCount == 1 {
+					for _, parent := range row.Parents {
+						if parent.Id != 0 {
+							t.Errorf("diagnostic bet has a snapshot owner: %+v", parent)
+						}
+					}
+					if !decimal.Decimal(row.YourResultResultMoney).IsZero() {
+						t.Error("diagnostic bet inherited an orphan share result")
+					}
+				}
+				delete(wantIDs, row.BetId)
+			}
+			if len(wantIDs) != 0 {
+				t.Errorf("detail missing bet IDs: %v", wantIDs)
+			}
+			if tc.admin {
+				if len(detail.PathInfo.NodeList) != 0 {
+					t.Error("two different snapshot paths must not produce a single breadcrumb")
+				}
+			} else {
+				nodes := detail.PathInfo.NodeList
+				if len(nodes) != 3 || nodes[1].NodeId != tc.branch || nodes[1].NodeLevel != tc.level {
+					t.Errorf("breadcrumb does not preserve the selected snapshot: %+v", nodes)
+				}
+			}
+			diagnostic, err := s.BetDetail(ctx, tc.viewer, query(tree.memberB, filters+"&periodNo=20261210002"))
+			if err != nil || diagnostic.RecordCount != int(wantMissing) || len(diagnostic.PathInfo.NodeList) != 0 {
+				t.Errorf("diagnostic-only period must not invent a historical path: %+v; err=%v", diagnostic, err)
+			}
+			pure, err := s.BetDetail(ctx, tc.viewer, query(tree.memberB,
+				fmt.Sprintf("&branchid=%d&branchlevel=%d", tc.branch, tc.level)))
+			if err != nil || pure.RecordCount != int(tc.count-wantMissing) {
+				t.Errorf("snapshot-only drill-down: %+v; err=%v", pure, err)
+			}
+			t.Logf("row and scoped drill-down: count=%d stake=%s missing=%d",
+				line.DataList[0].BetCount, decimal.Decimal(line.DataList[0].BetMoney), line.DataList[0].MissingShareSnapshotCount)
+		})
+	}
+	q := Query{ParentID: tree.memberB, BranchID: tree.agentB, BranchLevel: 4, IncludeMissingSnapshot: true,
+		StartDate: "2026-12-10", EndDate: "2026-12-10"}
+	sibling, err := s.Account(ctx, tree.agentC)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := s.BetDetail(ctx, sibling, q); !errors.Is(err, ErrForbidden) {
+		t.Errorf("diagnostic request from unrelated line: want forbidden, got %v", err)
+	}
+	q.Admin, q.BranchID, q.BranchLevel = true, tree.agentC, 3
+	other, err := s.BetDetail(ctx, CompanyViewer(), q)
+	if err != nil || other.RecordCount != 0 {
+		t.Errorf("unrelated branch must not include the missing snapshot: %+v; err=%v", other, err)
+	}
+	former, err := s.Account(ctx, tree.agentB)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := tx.Exec("UPDATE accounts SET parent_id = ? WHERE member_id = ?", tree.agentC, tree.memberB).Error; err != nil {
+		t.Fatal(err)
+	}
+	q.Admin, q.BranchID, q.BranchLevel = false, tree.agentB, 4
+	historical, err := s.BetDetail(ctx, former, q)
+	if err != nil || historical.RecordCount != 1 || historical.DataList[0].BetId != current {
+		t.Errorf("former upper line must retain only its snapshot bet: %+v; err=%v", historical, err)
+	}
+}
+
 func TestReportDistinguishesMissingShareSnapshotFromZero(t *testing.T) {
 	tx := reportDB(t).Begin()
 	defer tx.Rollback()

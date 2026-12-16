@@ -210,6 +210,7 @@ func parseQuery(c *gin.Context) Query {
 	q.ParentID, _ = strconv.ParseInt(firstNonEmpty(c.Query("parentid"), c.Query("parentId")), 10, 64)
 	q.BranchID, _ = strconv.ParseInt(c.Query("branchid"), 10, 64)
 	q.BranchLevel = atoiOr(c.Query("branchlevel"), 0)
+	q.IncludeMissingSnapshot = c.Query("includeMissingSnapshot") == "1"
 	q.ChildType = atoiOr(c.Query("childtype"), 0)
 	q.ChildLevel = atoiOr(c.Query("childlevel"), 0)
 	if id, err := strconv.Atoi(c.Query("gameId")); err == nil && id >= 0 {

@@ -200,7 +200,8 @@
 
     this.d.on("click", ".fn-path-back", function () {
       var link = $("a", this.parentNode);
-      if (link.last().length) {
+      var hasFallback = this.hasAttribute("param");
+      if (link.length || hasFallback) {
         _this.param.gameId = "";
         if (_this.parent_periodNo == "0") {
           //一開始有帶期數，返回時就不清除期數參數
@@ -208,7 +209,13 @@
         }
         delete _this.param.reportResult; //移除下注結果參數
         delete _this.param.betway; //移除補貨狀態參數
-        link.last().click();
+        if (link.length) {
+          link.last().click();
+        } else if (_this.param.reportType == RTMyHold) {
+          _this.viewmyhold(this);
+        } else {
+          _this.viewreport(this);
+        }
       } else {
         G.util.setHash("#!" + this.name);
       }
