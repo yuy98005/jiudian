@@ -97,8 +97,8 @@ def discount_rate(row):
 
 def bet_rows(query):
     sim.settle_due_bets()
-    start = report_day_key(qv(query, 'start', 'startDate') or '')
-    end = report_day_key(qv(query, 'end', 'endDate') or start)
+    start = report_day_key(qv(query, 'startDate', 'start') or '')
+    end = report_day_key(qv(query, 'endDate', 'end') or start)
     period = str(qv(query, 'periodNo') or '0')
     settle = qi(query, ('settleStatus',), 1)
     gids = set(selected_games(query))
