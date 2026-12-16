@@ -7,6 +7,7 @@
 """
 import json, os, time, random, threading, datetime, hashlib, re, ipaddress, io
 import math
+from contextvars import ContextVar
 from functools import lru_cache
 try:
     from urllib.parse import unquote
@@ -7203,6 +7204,7 @@ def followbet_copies_for_source(source, st, odds_map, max_id):
 # ---------- 代理操作员 / 操作员组 / 游戏排序写操作 ----------
 _OPERATOR_GROUP_SEED_VERSION = 'c4-real-groups-20261209'
 _OPERATOR_SEED_VERSION = 'c4-real-operators-20261209'
+_OPERATOR_END = ContextVar('operator_end', default='agent')
 _OPERATOR_PRIVILEGE_FILE = os.path.join(BASE, '..', 'daxin-agent', 'mock', 'data', 'Operator', 'GetPrivilegeList.json')
 _OPERATOR_LIST_KEYS = ('MemberId', 'Account', 'IsCustomAccount', 'OperatorName', 'HideDigits', 'Telephone', 'IsDisabled', 'IsLocked', 'IsOnline', 'IsBindingIp', 'IsBindingOtp', 'GroupName', 'UpdatedTime', 'LastLoginTime', 'IsCanDelete', 'ViewCompany')
 _OPERATOR_DEFAULT_PRIVILEGES = {
@@ -7244,18 +7246,34 @@ def _operator_privilege_ids():
     return set(x['PrivilegeId'] for x in _operator_privilege_catalog())
 
 
+def _operator_state_key(key):
+    return 'company_' + key if _OPERATOR_END.get() == 'admin' else key
+
+
+def _operator_seed_file(name):
+    directory = 'daxin-frontend' if _OPERATOR_END.get() == 'admin' else 'daxin-agent'
+    return os.path.join(BASE, '..', directory, 'mock', 'data', 'Operator', name + '.json')
+
+
 def _operator_group_seed():
-    fp = os.path.join(BASE, '..', 'daxin-agent', 'mock', 'data', 'Operator', 'GetOperatorGroupList.json')
+    fp = _operator_seed_file('GetOperatorGroupList')
     rows = [dict(x) for x in _load_json(fp, {}).get('Data', {}).get('Data', [])]
     # 2026-12-09 真实 zzk688 组 68665 在 GetPrivilegeList 中全量勾选。
     all_ids = sorted(_operator_privilege_ids())
     for row in rows:
-        row.setdefault('PrivilegeId', list(all_ids) if int(row.get('GroupId') or 0) == 68665 else [])
+        row.setdefault('PrivilegeId', list(all_ids) if _OPERATOR_END.get() == 'agent'
+                       and int(row.get('GroupId') or 0) == 68665 else [])
     return rows
 
 
 def _operator_group_rows():
     st = _state()
+    if _OPERATOR_END.get() == 'admin':
+        key = _operator_state_key('operator_groups')
+        if key not in st:
+            st[key] = _operator_group_seed()
+            _save_json(STATE_FILE, st)
+        return st[key]
     if st.get('operator_group_seed_version') != _OPERATOR_GROUP_SEED_VERSION:
         st['operator_groups'] = _operator_group_seed()
         st['operator_group_seed_version'] = _OPERATOR_GROUP_SEED_VERSION
@@ -7267,7 +7285,7 @@ def _operator_group_rows():
 
 
 def _operator_group_save_rows(rows):
-    st = _state(); st['operator_groups'] = rows; _save_json(STATE_FILE, st)
+    st = _state(); st[_operator_state_key('operator_groups')] = rows; _save_json(STATE_FILE, st)
 
 
 def _operator_group_find(gid):
@@ -7316,7 +7334,7 @@ def operator_privileges_for_member(member_id):
 
 def _operator_privileges_current(query=None):
     st = _state()
-    override = st.get('operator_current_privileges') or {}
+    override = st.get(_operator_state_key('operator_current_privileges')) or {}
     if isinstance(override, dict) and override:
         cur = dict(_OPERATOR_DEFAULT_PRIVILEGES)
         for key, val in override.items():
@@ -7556,9 +7574,9 @@ def _split_secret_info(info, expect=2):
 
 
 def _operator_seed_rows():
-    fp = os.path.join(BASE, '..', 'daxin-agent', 'mock', 'data', 'Operator', 'GetOperatorList.json')
+    fp = _operator_seed_file('GetOperatorList')
     rows = [dict(x) for x in _load_json(fp, {}).get('Data', {}).get('Data', [])]
-    group = _operator_group_find(68665)
+    groups = _operator_group_rows()
     for row in rows:
         name = str(row.get('OperatorName') or '')
         parts = name.split(' ', 1)
@@ -7568,6 +7586,7 @@ def _operator_seed_rows():
         row.setdefault('HideDigits', 0)
         row.setdefault('PasswordSet', False)
         row.setdefault('GameIds', sorted(GAME_CONFIGS.keys()))
+        group = next((g for g in groups if g.get('GroupName') == row.get('GroupName')), None)
         if group and not row.get('GroupId'):
             row['GroupId'] = group.get('GroupId')
     return rows
@@ -7575,18 +7594,30 @@ def _operator_seed_rows():
 
 def _operator_rows():
     st = _state()
+    if _OPERATOR_END.get() == 'admin':
+        key = _operator_state_key('operators')
+        if key not in st:
+            rows = _operator_seed_rows()
+            st = _state()
+            st[key] = rows
+            _save_json(STATE_FILE, st)
+        return st[key]
     if st.get('operator_seed_version') != _OPERATOR_SEED_VERSION:
-        st['operators'] = _operator_seed_rows()
+        rows = _operator_seed_rows()
+        st = _state()
+        st['operators'] = rows
         st['operator_seed_version'] = _OPERATOR_SEED_VERSION
         _save_json(STATE_FILE, st)
     if 'operators' not in st:
-        st['operators'] = _operator_seed_rows()
+        rows = _operator_seed_rows()
+        st = _state()
+        st['operators'] = rows
         _save_json(STATE_FILE, st)
     return st['operators']
 
 
 def _operator_save_rows(rows):
-    st=_state(); st['operators']=rows; _save_json(STATE_FILE,st)
+    st=_state(); st[_operator_state_key('operators')]=rows; _save_json(STATE_FILE,st)
 
 
 def _list_values(v):
@@ -7605,7 +7636,11 @@ def _operator_group_ids():
 
 
 def _operator_public_row(row):
-    return dict((k, row.get(k)) for k in _OPERATOR_LIST_KEYS if k in row)
+    public = dict((k, row.get(k)) for k in _OPERATOR_LIST_KEYS if k in row)
+    group = _operator_group_find(row.get('GroupId'))
+    if group:
+        public['GroupName'] = group.get('GroupName')
+    return public
 
 
 def api_operator_list(query):
@@ -7630,7 +7665,7 @@ def api_operator_list(query):
     except Exception: page_index=1
     start=(page_index-1)*page_size
     data=[_operator_public_row(x) for x in rows[start:start+page_size]]
-    return resp({'MemberLevel':2,'Data':data,'PageIndex':page_index,'PageSize':page_size,'RecordCount':len(rows),'PageCount':max(1,(len(rows)+page_size-1)//page_size),'IsCanUpdateViewCompany':False})
+    return resp({'MemberLevel':1 if _OPERATOR_END.get() == 'admin' else 2,'Data':data,'PageIndex':page_index,'PageSize':page_size,'RecordCount':len(rows),'PageCount':max(1,(len(rows)+page_size-1)//page_size),'IsCanUpdateViewCompany':False})
 
 
 def _operator_detail(row):
@@ -7639,7 +7674,8 @@ def _operator_detail(row):
     groups=[]
     rid=int(row.get('GroupId') or 0)
     for g in _operator_group_rows():
-        groups.append({'GroupId':g.get('GroupId'),'GroupName':g.get('GroupName'),'IsChecked':int(g.get('GroupId') or 0)==rid or g.get('GroupName')==row.get('GroupName')})
+        checked = int(g.get('GroupId') or 0) == rid if rid else g.get('GroupName') == row.get('GroupName')
+        groups.append({'GroupId':g.get('GroupId'),'GroupName':g.get('GroupName'),'IsChecked':checked})
     # 真实一级代理(Level=2) 2026-12-09 响应中 Games 为 null；游戏/隐藏位表单不渲染。
     games = None
     return {'MemberId':row.get('MemberId'),'Account':row.get('Account',''),'FirstName':row.get('FirstName') or parts[0],'LastName':row.get('LastName') or (parts[1] if len(parts)>1 else ''),'Telephone':row.get('Telephone',''),'HideDigits':row.get('HideDigits',0),'Remark':row.get('Remark',''),'Groups':groups,'Games':games}
@@ -10572,6 +10608,16 @@ def api_profit_contribution(query):
 
 # ---------- 路由 ----------
 def handle(path, query, body, raw_body='', game_id=None, end='member'):
+    # Scope comes from the server, never query parameters; reset even on errors
+    # so threaded requests and nested dispatch cannot leak a company catalog.
+    token = _OPERATOR_END.set('admin' if end == 'admin' else 'agent')
+    try:
+        return _handle(path, query, body, raw_body, game_id, end)
+    finally:
+        _OPERATOR_END.reset(token)
+
+
+def _handle(path, query, body, raw_body='', game_id=None, end='member'):
     """返回 dict 则由此引擎接管；返回 None 回退静态 mock。path 不含 session 前缀与 /g。"""
     p = path
     if p.startswith('/g/'):
