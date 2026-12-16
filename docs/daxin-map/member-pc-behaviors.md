@@ -53,6 +53,8 @@
 
 - 9 个游戏真实域的 `/Htmls/Bet/betpackagelist.html` 均 404
 - 9 个游戏真实域的 `/Htmls/Bet/betprint.html` 均 404
+- 包单/打印没有原生入口：`betprint`、`betpackagelist` 只出现在 `app.js` 路由表，模板无「打印」控件，`printForm` 仅在 JS 引用且模板无该 id；下注状况模板没有连码明细锚点。
+- 组合子单只在账户历史逐注明细可用：连码行 `a.fn-view-serial` 打开「玩法明细」弹层并请求 `/App/GetBetChildList`；包注行的 `openPackageDetail` 只有类名，JS 无点击处理（真实存档与本地一致）。2026-12-17 隔离验收见 `capture-evidence/local-verification/frontend-3/RIZ-1548/report.md`；弹层内容与合计仍缺非空子单样本。
 
 ## 映射使用注意
 
