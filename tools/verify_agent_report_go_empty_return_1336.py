@@ -31,6 +31,9 @@ from playwright.sync_api import Error, expect, sync_playwright
 
 from verify_agent_u05_control_profit_settings_2001 import ROOT, endpoint, login
 
+sys.path.insert(0, str(ROOT / 'tools'))
+import sim_ephemeral_fixture  # noqa: E402
+
 OUT = ROOT / 'capture-evidence/local-verification/agent-report-go-empty-1336'
 GAME = 2001
 EMPTY_GAME = 2300
@@ -122,23 +125,15 @@ def ready(url, process):
 def fixture_server(work):
     # A fresh checkout has no development key. Build a disposable, matching
     # client/server fixture without touching the checkout or shared secrets.
+    # 一次性密钥与 webroot 公钥替换统一走 tools/sim_ephemeral_fixture.py。
     shared = work / 'shared'
     shared.mkdir(mode=0o700)
     for module in (ROOT / 'shared').glob('*.py'):
         shutil.copyfile(module, shared / module.name)
-    tools = work / 'tools'
-    tools.mkdir()
-    generator = tools / 'ensure_local_rsa_key.py'
-    shutil.copyfile(ROOT / 'tools' / generator.name, generator)
-    subprocess.run([sys.executable, str(generator)], check=True, stdout=subprocess.DEVNULL)
+    _private, _public, modulus = sim_ephemeral_fixture.generate_keypair(shared)
     agent = work / 'daxin-agent'
     shutil.copytree(ROOT / 'daxin-agent', agent, ignore=shutil.ignore_patterns('__pycache__'))
-    script = agent / 'webroot/Scripts/app.js'
-    modulus = (shared / 'local_rsa_public.hex').read_bytes().strip()
-    body, count = re.subn(rb'(RSAKeyPair\([^)]*?)[0-9a-fA-F]{512}', lambda m: m[1] + modulus, script.read_bytes())
-    if count != 1:
-        raise ValueError('unexpected fixture public key count')
-    script.write_bytes(body)
+    sim_ephemeral_fixture.replace_webroot_rsa(agent / 'webroot', modulus)
     return agent
 
 

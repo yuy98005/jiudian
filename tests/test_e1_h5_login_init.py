@@ -28,7 +28,7 @@ MEMBER_ID = 4327489
 
 def rsa_info(account, password):
     key = serialization.load_pem_private_key(
-        open(os.path.join(ROOT, 'shared', 'local_rsa_private.pem'), 'rb').read(), password=None)
+        open(daxin_test_isolation.RSA_PRIVATE_PEM, 'rb').read(), password=None)
     plain = ('%s,%s' % (urllib.parse.quote(account), urllib.parse.quote(password))).encode('utf-8')
     return key.public_key().encrypt(plain, padding.PKCS1v15()).hex()
 
@@ -86,16 +86,10 @@ class H5LoginInitTest(unittest.TestCase):
 
     @classmethod
     def setUpClass(cls):
+        global PORT, BASE
         cls.log = open('/opt/ops/tmp/test-e1-h5-login-init.log', 'wb')
-        cls.proc = subprocess.Popen(['python3', 'server.py'], cwd=str(ROOT / 'daxin-member'),
-                                    env=dict(os.environ, PORT=str(PORT)), stdout=cls.log, stderr=subprocess.STDOUT)
-        for _ in range(60):
-            try:
-                urllib.request.urlopen(BASE + '/H5/Member/Login', timeout=0.3).read(1)
-                return
-            except Exception:
-                time.sleep(0.1)
-        raise RuntimeError('server did not start')
+        cls.proc, BASE = daxin_test_isolation.start_isolated_server('member', stdout=cls.log)
+        PORT = int(BASE.rsplit(':', 1)[1])
 
     @classmethod
     def tearDownClass(cls):

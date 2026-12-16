@@ -13,23 +13,19 @@ import daxin_test_isolation  # noqa: F401
 from playwright.sync_api import sync_playwright
 
 ROOT = Path(__file__).resolve().parents[1]
-PORT = daxin_test_isolation.free_port()
-BASE = 'http://127.0.0.1:%d' % PORT
+PORT = None
+BASE = None
 
 
 class H5BrowserRuntimeTest(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
+        global PORT, BASE
         cls.log = open('/opt/ops/tmp/test-e1-h5-browser-runtime.log', 'wb')
-        cls.proc = subprocess.Popen(['python3', 'server.py'], cwd=str(ROOT / 'daxin-member'),
-                                    env=dict(os.environ, PORT=str(PORT)), stdout=cls.log, stderr=subprocess.STDOUT)
-        for _ in range(60):
-            try:
-                urllib.request.urlopen(BASE + '/H5/Member/Login', timeout=0.3).read(1)
-                return
-            except Exception:
-                time.sleep(0.1)
-        raise RuntimeError('server did not start')
+        # 干净导出没有开发 RSA。登录页公钥和 sim 私钥必须来自同一次夹具，
+        # 否则提交停在登录页，到不了协议页。断言不改。
+        cls.proc, BASE = daxin_test_isolation.start_isolated_server('member', stdout=cls.log)
+        PORT = int(BASE.rsplit(':', 1)[1])
 
     @classmethod
     def tearDownClass(cls):

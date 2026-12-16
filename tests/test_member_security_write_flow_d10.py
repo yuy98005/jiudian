@@ -10,7 +10,7 @@ import daxin_test_isolation  # noqa: F401
 import sim  # noqa: E402
 
 def enc(text):
-    key=serialization.load_pem_private_key(open(os.path.join(ROOT,'shared','local_rsa_private.pem'),'rb').read(),password=None)
+    key=serialization.load_pem_private_key(open(daxin_test_isolation.RSA_PRIVATE_PEM,'rb').read(),password=None)
     return key.public_key().encrypt(text.encode(),padding.PKCS1v15()).hex().upper()
 
 class MemberSecurityWriteFlowD10Test(daxin_test_isolation.IsolatedSimTestCase):

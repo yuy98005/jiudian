@@ -8,6 +8,7 @@ import re
 import secrets
 import socket
 import subprocess
+import sys
 import tarfile
 import time
 from contextlib import contextmanager
@@ -20,10 +21,12 @@ from traceback import extract_tb
 from urllib.parse import parse_qs, urlsplit
 
 from cryptography.hazmat.primitives import serialization
-from cryptography.hazmat.primitives.asymmetric import padding, rsa
+from cryptography.hazmat.primitives.asymmetric import padding
 from playwright.sync_api import Error, expect, sync_playwright
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / 'tools'))
+import sim_ephemeral_fixture  # noqa: E402
 BASE = 'a28b0d331cd82455c577dd2bb769c71cdf2a4f13'
 SOURCES = ('daxin-frontend', 'shared')
 GAME = 2300
@@ -97,11 +100,8 @@ def private_fixture(work, revision, report):
     ], indent=2).encode()
     bets.write_bytes(seed)
     password = secrets.token_hex(16)
-    key = rsa.generate_private_key(public_exponent=65537, key_size=2048)
-    with open(source / 'shared/local_rsa_private.pem', 'xb',
-              opener=lambda name, flags: os.open(name, flags, 0o600)) as handle:
-        handle.write(key.private_bytes(serialization.Encoding.PEM, serialization.PrivateFormat.PKCS8,
-                                       serialization.NoEncryption()))
+    private, _public, _modulus = sim_ephemeral_fixture.generate_keypair(source / 'shared')
+    key = serialization.load_pem_private_key(private.read_bytes(), password=None)
     account = 'synthetic-operator'
     state.write_text(json.dumps({
         'time_freeze_by_game': {str(GAME): CLOCK.timestamp()},
