@@ -247,12 +247,125 @@ class ScreenshotRedactionTest(unittest.TestCase):
             saved = [r for r in rows if r.get('kind') == 'screenshot']
             self.assertEqual(len(saved), 1)
             self.assertEqual(saved[0]['scan'], 'clean')
+            self.assertEqual(saved[0]['surface'], 'verified')
+            self.assertEqual(saved[0]['frames'], 1)
             self.assertGreaterEqual(saved[0]['masked'], 1)
             skipped = [r for r in rows if r.get('kind') == 'screenshot_skipped']
             self.assertEqual([r['reason'] for r in skipped], ['scan_unavailable'])
             stats = store.finalize()
             self.assertEqual(stats['screenshots_withheld'], 0)
             self.assertTrue(shots[0].exists())
+
+    def wait_for_frame(self, page):
+        for _ in range(50):
+            if len(page.frames) > 1:
+                return page.frames[1]
+            page.wait_for_timeout(100)
+        self.fail('child frame did not load')
+
+    def test_shot_masks_secret_inside_visible_child_frame(self):
+        # 子框架正文同样在整页画面里，必须逐框架扫描与遮罩；只扫主文档会把正文原样落盘。
+        with tempfile.TemporaryDirectory() as tmp:
+            out = Path(tmp) / 'evidence'
+            store = rec.EvidenceStore(out)
+            store.redactor.register_secret(TOKEN)
+            with rec.sync_playwright() as p:
+                browser = p.chromium.launch(headless=True, args=['--no-sandbox'])
+                page = browser.new_page(viewport={'width': 640, 'height': 320})
+                page.set_content(
+                    '<body style="font:16px monospace"><div>header row</div>'
+                    '<iframe id="f" style="width:600px;height:120px" '
+                    'srcdoc="<body><div id=inner>%s</div></body>"></iframe></body>' % TOKEN)
+                frame = self.wait_for_frame(page)
+                frame.wait_for_selector('#inner')
+                self.assertIn(TOKEN, frame.inner_text('#inner'))
+                raw = page.screenshot(full_page=True)
+                store.shot(page, 'framed')
+                self.assertEqual(frame.inner_text('#inner'), '*' * len(TOKEN))
+                browser.close()
+            store.index_fp.close()
+            shots = sorted((out / 'shots').glob('*.png'))
+            rows = [json.loads(line) for line in
+                    (out / 'index.jsonl').read_text(encoding='utf-8').splitlines()]
+            skipped = [r['reason'] for r in rows if r.get('kind') == 'screenshot_skipped']
+            if shots:
+                # 允许落盘，但必须是遮罩后的画面且带整面凭据。
+                self.assertNotEqual(shots[0].read_bytes(), raw)
+                saved = [r for r in rows if r.get('kind') == 'screenshot']
+                self.assertEqual(saved[0]['scan'], 'clean')
+                self.assertEqual(saved[0]['surface'], 'verified')
+                self.assertGreaterEqual(saved[0]['frames'], 2)
+                self.assertEqual(skipped, [])
+            else:
+                self.assertIn('sensitive_visible', skipped)
+
+    def test_shot_masks_live_input_value(self):
+        # 录入值只存在于 value 属性里，静态 getAttribute 扫不到，必须按实时值遮罩。
+        with tempfile.TemporaryDirectory() as tmp:
+            out = Path(tmp) / 'evidence'
+            store = rec.EvidenceStore(out)
+            store.redactor.register_secret(TOKEN)
+            with rec.sync_playwright() as p:
+                browser = p.chromium.launch(headless=True, args=['--no-sandbox'])
+                page = browser.new_page(viewport={'width': 640, 'height': 200})
+                page.set_content('<body style="font:16px monospace">'
+                                 '<input id="acct" style="width:400px">'
+                                 '<div>row</div></body>')
+                page.fill('#acct', TOKEN)
+                raw = page.screenshot(full_page=True)
+                store.shot(page, 'typed')
+                self.assertEqual(page.input_value('#acct'), '*' * len(TOKEN))
+                browser.close()
+            store.index_fp.close()
+            shots = sorted((out / 'shots').glob('*.png'))
+            self.assertEqual(len(shots), 1)
+            self.assertNotEqual(shots[0].read_bytes(), raw)
+            rows = [json.loads(line) for line in
+                    (out / 'index.jsonl').read_text(encoding='utf-8').splitlines()]
+            saved = [r for r in rows if r.get('kind') == 'screenshot']
+            self.assertEqual(saved[0]['surface'], 'verified')
+            self.assertGreaterEqual(saved[0]['masked'], 1)
+
+    def test_shot_skips_generated_content_secret(self):
+        # CSS 生成内容不在文本节点里，也无法就地遮罩：命中只能整张跳过。
+        with tempfile.TemporaryDirectory() as tmp:
+            out = Path(tmp) / 'evidence'
+            store = rec.EvidenceStore(out)
+            store.redactor.register_secret(TOKEN)
+            with rec.sync_playwright() as p:
+                browser = p.chromium.launch(headless=True, args=['--no-sandbox'])
+                page = browser.new_page()
+                page.set_content('<style>#x::before{content:"%s"}</style>'
+                                 '<body><div id="x">row</div></body>' % TOKEN)
+                store.shot(page, 'pseudo')
+                browser.close()
+            store.index_fp.close()
+            self.assertEqual(list((out / 'shots').glob('*.png')), [])
+            rows = [json.loads(line) for line in
+                    (out / 'index.jsonl').read_text(encoding='utf-8').splitlines()]
+            skipped = [r for r in rows if r.get('kind') == 'screenshot_skipped']
+            self.assertEqual([r['reason'] for r in skipped], ['sensitive_visible'])
+            self.assertEqual(skipped[0]['source'], 'generated_content')
+
+    def test_shot_skips_canvas_unscannable_surface(self):
+        # 画布像素无法扫描，按「不确定安全就不存」跳过，不写 clean 凭据。
+        with tempfile.TemporaryDirectory() as tmp:
+            out = Path(tmp) / 'evidence'
+            store = rec.EvidenceStore(out)
+            with rec.sync_playwright() as p:
+                browser = p.chromium.launch(headless=True, args=['--no-sandbox'])
+                page = browser.new_page()
+                page.set_content('<body><div>row</div>'
+                                 '<canvas width="80" height="40"></canvas></body>')
+                store.shot(page, 'canvas')
+                browser.close()
+            store.index_fp.close()
+            self.assertEqual(list((out / 'shots').glob('*.png')), [])
+            rows = [json.loads(line) for line in
+                    (out / 'index.jsonl').read_text(encoding='utf-8').splitlines()]
+            skipped = [r for r in rows if r.get('kind') == 'screenshot_skipped']
+            self.assertEqual([r['reason'] for r in skipped], ['unscannable_surface'])
+            self.assertEqual(skipped[0]['opaque'], ['canvas'])
 
     def test_shot_skips_secret_split_across_text_nodes(self):
         # 跨节点拼接的敏感值无法按节点遮罩，必须跳过截图而不是落盘。
@@ -279,10 +392,15 @@ class ScreenshotRedactionTest(unittest.TestCase):
             store = rec.EvidenceStore(out)
             rogue = out / 'shots' / 'rogue.png'
             rogue.write_bytes(b'\x89PNG\r\n\x1a\nnot-a-real-capture')
+            legacy = out / 'shots' / 'legacy.png'
+            legacy.write_bytes(b'\x89PNG\r\n\x1a\nold-clean-without-surface')
+            # 旧版只记 scan=clean、没有整面凭据的记录不能续用。
+            store.emit(kind='screenshot', name='legacy', file='shots/legacy.png', scan='clean')
             store.index_fp.close()
             stats = store.finalize()
             self.assertFalse(rogue.exists())
-            self.assertEqual(stats['screenshots_withheld'], 1)
+            self.assertFalse(legacy.exists())
+            self.assertEqual(stats['screenshots_withheld'], 2)
 
 
 if __name__ == '__main__':

@@ -87,9 +87,11 @@ def entry_scheme(entry):
     return parts.scheme
 
 
-# 截图扫描上限：超过即视为无法确认安全，跳过截图而不是写入未扫描画面。
+# 截图安全判定：整页像素无法事后用正则复核，所以只在每个框架的可见文本、属性与实时表单值
+# 都可扫描且已遮罩、页面也没有画布等不可扫描画面元素时才落盘；其余一律跳过。
 SCAN_NODE_LIMIT = 20000
 SCAN_ATTRS = ('value', 'placeholder', 'title', 'alt', 'href')
+OPAQUE_TAGS = ('canvas', 'video', 'object', 'embed')
 SCAN_JS = """(limit) => {
   const body = document.body || document.documentElement;
   const texts = [];
@@ -97,7 +99,7 @@ SCAN_JS = """(limit) => {
     const walker = document.createTreeWalker(body, NodeFilter.SHOW_TEXT);
     while (walker.nextNode()) {
       const v = (walker.currentNode.nodeValue || '').trim();
-      if (v) { if (texts.length >= limit) return {truncated: true, texts, attrs: []}; texts.push(v); }
+      if (v) { if (texts.length >= limit) return {truncated: true}; texts.push(v); }
     }
   }
   const attrs = [];
@@ -107,8 +109,30 @@ SCAN_JS = """(limit) => {
       if (v) attrs.push(v);
     }
   });
-  return {truncated: false, texts, attrs, innerText: body ? (body.innerText || '') : ''};
-}""" % json.dumps(list(SCAN_ATTRS))
+  // 实时表单值不是属性，getAttribute 读不到；不单独取就会把录入内容连画面一起落盘。
+  const values = [];
+  document.querySelectorAll('input,textarea,select').forEach(el => {
+    const v = String(el.value == null ? '' : el.value).trim();
+    if (v) values.push(v);
+  });
+  // CSS 生成内容不在文本节点里，也无法就地遮罩；命中敏感值只能整张跳过。
+  const els = document.querySelectorAll('body *');
+  if (els.length > limit) return {truncated: true};
+  const pseudo = [];
+  els.forEach(el => {
+    for (const which of ['::before', '::after']) {
+      let c = '';
+      try { c = getComputedStyle(el, which).content || ''; } catch (e) { c = ''; }
+      if (!c || c === 'none' || c === 'normal') continue;
+      pseudo.push(c.replace(/^["']|["']$/g, ''));
+    }
+  });
+  const opaque = [];
+  document.querySelectorAll('%s').forEach(el => opaque.push(el.tagName.toLowerCase()));
+  return {truncated: false, texts, attrs, values, pseudo,
+          opaque: Array.from(new Set(opaque)),
+          innerText: body ? (body.innerText || '') : ''};
+}""" % (json.dumps(list(SCAN_ATTRS)), ','.join(OPAQUE_TAGS))
 MASK_JS = """(targets) => {
   const body = document.body || document.documentElement;
   const stars = (v) => '*'.repeat(Math.min(Math.max(v.length, 3), 120));
@@ -136,6 +160,13 @@ MASK_JS = """(targets) => {
         if (want.has(i)) { el.setAttribute(a, stars(v)); masked += 1; }
         i += 1;
       }
+    });
+  }
+  if (targets.values.length) {
+    const want = new Set(targets.values);
+    document.querySelectorAll('input,textarea,select').forEach(el => {
+      const v = String(el.value == null ? '' : el.value).trim();
+      if (v && want.has(v)) { el.value = stars(v); masked += 1; }
     });
   }
   return masked;
@@ -326,57 +357,100 @@ class EvidenceStore:
         fp.write_text(json.dumps(safe, ensure_ascii=False, indent=2), encoding='utf-8')
         self.emit(kind='map', name=name, file=str(fp.relative_to(self.outdir)))
 
-    def _sensitive_scan(self, page):
-        """Return (targets, error): indices of visible text/attribute nodes that still leak.
+    def _scan_surface(self, page):
+        """逐框架扫描整页画面来源；返回 (frames, error)。
 
-        `residue` marks a leak seen only in the concatenated innerText, i.e. split across
-        text nodes: per-node masking cannot remove it, so the screenshot must be skipped.
+        截图写入的是整页像素，包含子框架正文与实时表单值，所以每个框架都要单独扫描。
+        任一框架无法评估或节点超限即整体视为不可确认安全。`residue` 表示只在拼接后的
+        innerText 命中、无法按节点遮罩的残留；`pseudo_leak` 表示 CSS 生成内容命中，
+        无法就地遮罩；`opaque` 列出画布等像素不可扫描的画面元素。
         """
         try:
-            scan = page.evaluate(SCAN_JS, SCAN_NODE_LIMIT) or {}
+            page_frames = list(page.frames)
         except Exception as e:
             return None, repr(e)[:120]
-        if scan.get('truncated'):
-            return None, 'node_limit'
-        texts = [str(v) for v in (scan.get('texts') or [])]
-        attrs = [str(v) for v in (scan.get('attrs') or [])]
-        targets = {'texts': [i for i, v in enumerate(texts) if self.redactor.find(v)],
-                   'attrs': [i for i, v in enumerate(attrs) if self.redactor.find(v)]}
-        inner = str(scan.get('innerText') or '')
-        targets['residue'] = bool(self.redactor.find(inner)
-                                  and not (targets['texts'] or targets['attrs']))
-        return targets, None
+        frames = []
+        for index, frame in enumerate(page_frames):
+            try:
+                scan = frame.evaluate(SCAN_JS, SCAN_NODE_LIMIT) or {}
+            except Exception as e:
+                return None, 'frame%d:%s' % (index, repr(e)[:100])
+            if scan.get('truncated'):
+                return None, 'node_limit'
+            texts = [str(v) for v in (scan.get('texts') or [])]
+            attrs = [str(v) for v in (scan.get('attrs') or [])]
+            values = [str(v) for v in (scan.get('values') or [])]
+            targets = {'texts': [i for i, v in enumerate(texts) if self.redactor.find(v)],
+                       'attrs': [i for i, v in enumerate(attrs) if self.redactor.find(v)],
+                       'values': [v for v in values if self.redactor.find(v)]}
+            inner = str(scan.get('innerText') or '')
+            targets['residue'] = bool(self.redactor.find(inner)
+                                      and not (targets['texts'] or targets['attrs']
+                                               or targets['values']))
+            frames.append({
+                'index': index, 'frame': frame, 'targets': targets,
+                'pseudo_leak': any(self.redactor.find(str(v))
+                                   for v in (scan.get('pseudo') or [])),
+                'opaque': [str(t) for t in (scan.get('opaque') or [])],
+            })
+        return frames, None
+
+    def _mask_frames(self, frames):
+        masked = 0
+        for entry in frames:
+            if not any(entry['targets'].get(k) for k in ('texts', 'attrs', 'values')):
+                continue
+            masked += int(entry['frame'].evaluate(MASK_JS, entry['targets']) or 0)
+        return masked
+
+    @staticmethod
+    def _surface_leaks(frames):
+        return any(entry['targets']['texts'] or entry['targets']['attrs']
+                   or entry['targets']['values'] or entry['targets']['residue']
+                   for entry in frames)
 
     def shot(self, page, name):
-        # 截图不能绕过文本脱敏：先就地遮罩命中节点，复核仍命中或无法扫描时跳过，
-        # 不写入未确认安全的画面；零文本泄漏计数不能当作图像已安全。
-        targets, error = self._sensitive_scan(page)
-        if targets is None:
+        # 截图不能绕过文本脱敏：先逐框架遮罩命中节点，复核仍命中、命中不可遮罩内容
+        # （跨节点拼接、CSS 生成内容）或存在画布等像素不可扫描元素时一律跳过，
+        # 宁缺证据也不落未确认安全的画面；零文本泄漏计数不能当作图像已安全。
+        frames, error = self._scan_surface(page)
+        if frames is None:
             self.emit(kind='screenshot_skipped', name=name, reason='scan_unavailable',
                       error=error)
             return
         masked = 0
-        if targets['texts'] or targets['attrs']:
+        if any(entry['targets']['texts'] or entry['targets']['attrs']
+               or entry['targets']['values'] for entry in frames):
             try:
-                masked = int(page.evaluate(MASK_JS, targets) or 0)
+                masked = self._mask_frames(frames)
             except Exception as e:
                 self.emit(kind='screenshot_skipped', name=name, reason='mask_failed',
                           error=repr(e)[:120])
                 return
-            targets, error = self._sensitive_scan(page)
-            if targets is None:
+            frames, error = self._scan_surface(page)
+            if frames is None:
                 self.emit(kind='screenshot_skipped', name=name, reason='scan_unavailable',
                           masked=masked, error=error)
                 return
-        if targets['texts'] or targets['attrs'] or targets['residue']:
+        if self._surface_leaks(frames):
             self.emit(kind='screenshot_skipped', name=name, reason='sensitive_visible',
                       masked=masked, error=error)
+            return
+        if any(entry['pseudo_leak'] for entry in frames):
+            self.emit(kind='screenshot_skipped', name=name, reason='sensitive_visible',
+                      masked=masked, source='generated_content')
+            return
+        opaque = sorted({tag for entry in frames for tag in entry['opaque']})
+        if opaque:
+            self.emit(kind='screenshot_skipped', name=name, reason='unscannable_surface',
+                      masked=masked, opaque=opaque)
             return
         try:
             fp, final_name = self.unique_path('shots', name, '.png')
             page.screenshot(path=str(fp), full_page=True)
             self.emit(kind='screenshot', name=name, file=str(fp.relative_to(self.outdir)),
-                      scan='clean', masked=masked, deduped=(final_name != safe_name(name)))
+                      scan='clean', surface='verified', frames=len(frames), masked=masked,
+                      deduped=(final_name != safe_name(name)))
         except Exception as e:
             self.emit(kind='screenshot_error', name=name, error=repr(e)[:160])
 
@@ -417,7 +491,10 @@ class EvidenceStore:
                 if self.redactor.find(json.dumps(safe, ensure_ascii=False)):
                     stats['leaks'] += 1
                     continue
-                if safe.get('kind') == 'screenshot' and safe.get('scan') == 'clean':
+                # 只有通过整面（全部框架文本/属性/实时值 + 无不可扫描画面元素）判定的
+                # 截图才保留；旧的 clean 记录没有 surface 凭据也一并回收。
+                if (safe.get('kind') == 'screenshot' and safe.get('scan') == 'clean'
+                        and safe.get('surface') == 'verified'):
                     attested.add(str(safe.get('file') or ''))
                 rows.append(json.dumps(safe, ensure_ascii=False))
             index.write_text(('\n'.join(rows)+'\n') if rows else '', encoding='utf-8')
