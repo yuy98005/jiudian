@@ -21,6 +21,7 @@ import socket
 import subprocess
 import sys
 import time
+import urllib.error
 import urllib.request
 from pathlib import Path
 
@@ -174,33 +175,132 @@ def _copy_fixture_dependencies(fixture_root):
         raise RuntimeError('ephemeral sim fixture catalog has no families')
 
 
+# 登录页脚本里的公钥有两种打包写法：直接写在 RSAKeyPair(...) 参数里（PC/管理/代理
+# app.js），或先赋给变量再传入（H5 Areas/H5/Scripts/Secret/Secret.js 的 const pk）。
+# 只匹配前者时 H5 替换 0 次，但 PC 已替换使总数非零，旧检查不报错，H5 登录停在
+# 登录页（RIZ-1491 复验）。这里两种写法都换，并按登录入口逐项核验。
+RSA_MODULUS_HEX_CHARS = 512
+RSA_HEX_RE = re.compile(rb'[0-9a-fA-F]{%d}' % RSA_MODULUS_HEX_CHARS)
+RSA_INLINE_RE = re.compile(rb'(RSAKeyPair\([^)]*?)[0-9a-fA-F]{%d}' % RSA_MODULUS_HEX_CHARS)
+RSA_ASSIGN_RE = re.compile(
+    rb'((?:const|let|var)\s+([A-Za-z_$][\w$]*)\s*=\s*["\'])[0-9a-fA-F]{%d}' % RSA_MODULUS_HEX_CHARS)
+RSA_CALL_RE = re.compile(rb'RSAKeyPair\(([^)]*)\)')
+# 每端登录入口实际加载的脚本：这些脚本必须换到夹具公钥，否则该入口登录必然失败。
+LOGIN_ENTRY_SCRIPTS = {
+    'admin': ('Scripts/app.js',),
+    'frontend': ('Scripts/app.js',),
+    'agent': ('Scripts/app.js',),
+    'member': ('Scripts/app.js', 'Areas/H5/Scripts/Secret/Secret.js'),
+}
+
+
+def _replace_rsa_modulus(data, modulus):
+    """把脚本里打包的公钥换成一次性夹具公钥，返回 (body, 逐写法计数)。"""
+    body, inline = RSA_INLINE_RE.subn(lambda match: match[1] + modulus, data)
+    key_names = set()
+    for args in RSA_CALL_RE.findall(body):
+        key_names.update(re.findall(rb'[A-Za-z_$][\w$]*', args))
+    counts = {'inline': inline, 'variable': 0}
+
+    def bind_variable(match):
+        if match[2] not in key_names:
+            return match[0]
+        counts['variable'] += 1
+        return match[1] + modulus
+
+    return RSA_ASSIGN_RE.sub(bind_variable, body), counts
+
+
+def _stale_rsa_moduli(data, modulus):
+    return [item for item in RSA_HEX_RE.findall(data) if item.lower() != modulus.lower()]
+
+
+def _assert_fixture_modulus(where, data, modulus):
+    stale = _stale_rsa_moduli(data, modulus)
+    if stale:
+        raise RuntimeError('%s still carries a non-fixture RSA modulus (%d occurrences)'
+                           % (where, len(stale)))
+
+
+def _write_rsa_fixture_manifest(fixture_root, end, modulus, replaced):
+    path = fixture_root / 'rsa-fixture.json'
+    try:
+        manifest = json.loads(path.read_text(encoding='utf-8'))
+    except Exception:
+        manifest = {'modulus_sha256': hashlib.sha256(modulus).hexdigest(),
+                    'modulus_hex_chars': len(modulus), 'ends': {}}
+    manifest.setdefault('ends', {}).setdefault(end, {})['replaced'] = replaced
+    path.write_text(json.dumps(manifest, ensure_ascii=False, indent=1, sort_keys=True) + '\n',
+                    encoding='utf-8')
+
+
+def _bundled_key_entry_scripts(end):
+    """仓库里该端登录入口脚本中确实带打包公钥的相对路径。"""
+    webroot = ROOT / SERVER_DIRS[end] / 'webroot'
+    found = []
+    for rel in LOGIN_ENTRY_SCRIPTS.get(end, ()):
+        script = webroot / rel
+        if script.is_file() and RSA_HEX_RE.search(script.read_bytes()):
+            found.append(rel)
+    return found
+
+
+def _verify_served_rsa_fixture(end, url, fixture_root):
+    """启动后按登录入口取回脚本，确认服务出去的字节就是夹具公钥。"""
+    modulus = (fixture_root / 'shared/local_rsa_public.hex').read_bytes().strip()
+    manifest_path = fixture_root / 'rsa-fixture.json'
+    manifest = json.loads(manifest_path.read_text(encoding='utf-8'))
+    served = manifest.setdefault('ends', {}).setdefault(end, {}).setdefault('served', {})
+    for rel in LOGIN_ENTRY_SCRIPTS.get(end, ()):
+        if not (fixture_root / SERVER_DIRS[end] / 'webroot' / rel).is_file():
+            continue
+        request = urllib.request.Request(url.rstrip('/') + '/' + rel)
+        try:
+            with urllib.request.urlopen(request, timeout=5) as response:
+                status, body = response.status, response.read()
+        except urllib.error.HTTPError as exc:
+            status, body = exc.code, b''
+        served[rel] = {'http_status': status, 'sha256': hashlib.sha256(body).hexdigest()}
+        manifest_path.write_text(
+            json.dumps(manifest, ensure_ascii=False, indent=1, sort_keys=True) + '\n',
+            encoding='utf-8')
+        if status != 200:
+            raise RuntimeError('ephemeral sim fixture login entry not served: %s/%s (HTTP %s)'
+                               % (end, rel, status))
+        _assert_fixture_modulus('served %s/%s' % (end, rel), body, modulus)
+
+
 def _copy_server_fixture(end):
     fixture_root = Path(STATE_FILE).resolve().parent / 'ephemeral-sim-fixture'
     fixture_root.mkdir(parents=True, exist_ok=True)
     _copy_shared_fixture(fixture_root)
     source = ROOT / SERVER_DIRS[end]
     target = fixture_root / SERVER_DIRS[end]
-    # 依赖目录可能先建出 daxin-agent/ 等父目录，必须按 server.py 判断端目录是否完整。
-    prepared = (target / 'server.py').exists()
+    # 端目录可能被前一轮或依赖目录先建出来，dirs_exist_ok 会整目录重抄，
+    # 因此公钥替换与 server.py 改写每次都重做（两者都幂等），不能只在首次执行。
     shutil.copytree(source, target, dirs_exist_ok=True,
                     ignore=shutil.ignore_patterns('__pycache__'))
-    if not prepared:
-        modulus = (fixture_root / 'shared/local_rsa_public.hex').read_bytes().strip()
-        replacements = 0
-        for script in (target / 'webroot').rglob('*.js'):
-            data = script.read_bytes()
-            body, count = re.subn(rb'(RSAKeyPair\([^)]*?)[0-9a-fA-F]{512}',
-                                  lambda match: match[1] + modulus, data)
-            if count:
-                script.write_bytes(body)
-                replacements += count
-        if not replacements:
-            raise RuntimeError('ephemeral sim fixture has no RSA public key to replace')
+    modulus = (fixture_root / 'shared/local_rsa_public.hex').read_bytes().strip()
+    replaced = {}
+    for script in sorted((target / 'webroot').rglob('*.js')):
+        data = script.read_bytes()
+        if not RSA_HEX_RE.search(data):
+            continue
+        body, counts = _replace_rsa_modulus(data, modulus)
+        rel = script.relative_to(target / 'webroot').as_posix()
+        _assert_fixture_modulus('ephemeral sim fixture %s' % rel, body, modulus)
+        script.write_bytes(body)
+        replaced[rel] = counts
+    unreplaced = [rel for rel in _bundled_key_entry_scripts(end) if rel not in replaced]
+    if unreplaced:
+        raise RuntimeError('ephemeral sim fixture login entry keeps bundled RSA key: %s'
+                           % ', '.join(unreplaced))
+    _write_rsa_fixture_manifest(fixture_root, end, modulus, replaced)
 
-        server_py = target / 'server.py'
-        body = server_py.read_text()
-        body = body.replace('/opt/ops/tmp/mock-404.log', str(fixture_root / 'mock-404.log'))
-        server_py.write_text(body)
+    server_py = target / 'server.py'
+    body = server_py.read_text()
+    body = body.replace('/opt/ops/tmp/mock-404.log', str(fixture_root / 'mock-404.log'))
+    server_py.write_text(body)
     _copy_fixture_dependencies(fixture_root)
     return target
 
@@ -213,8 +313,10 @@ def start_server(end):
         return _started[end]['url']
     if end not in SERVER_DIRS:
         raise KeyError('unknown local sim end: %r' % end)
+    fixture_root = None
     if sim_isolation.truthy(os.environ.get('DAXIN_SIM_EPHEMERAL_FIXTURE')):
         server_dir = _copy_server_fixture(end)
+        fixture_root = server_dir.parent
     else:
         server_dir = ROOT / SERVER_DIRS[end]
     if not (server_dir / 'server.py').exists():
@@ -232,6 +334,8 @@ def start_server(end):
     )
     try:
         url = _wait_ready(proc, port)
+        if fixture_root is not None:
+            _verify_served_rsa_fixture(end, url, fixture_root)
     except Exception:
         try:
             proc.terminate(); proc.wait(timeout=2)
