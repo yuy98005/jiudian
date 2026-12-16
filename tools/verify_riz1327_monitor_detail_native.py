@@ -19,10 +19,12 @@ from threading import Thread
 from urllib.parse import parse_qs, urlsplit
 
 from cryptography.hazmat.primitives import serialization
-from cryptography.hazmat.primitives.asymmetric import padding, rsa
+from cryptography.hazmat.primitives.asymmetric import padding
 from playwright.sync_api import expect, sync_playwright
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / 'tools'))
+import sim_ephemeral_fixture  # noqa: E402
 BASE = 'a28b0d331cd82455c577dd2bb769c71cdf2a4f13'
 GAME = 2300
 TARGET = 1300104
@@ -67,12 +69,8 @@ def seed(sim, work):
     Path(sim.BETS_FILE).write_text(json.dumps(bets), encoding='utf-8')
 
     password = secrets.token_hex(16)
-    key = rsa.generate_private_key(public_exponent=65537, key_size=2048)
-    private = work / 'source/shared/local_rsa_private.pem'
-    with open(private, 'xb', opener=lambda path, flags: os.open(path, flags, 0o600)) as key_file:
-        key_file.write(key.private_bytes(serialization.Encoding.PEM,
-                                        serialization.PrivateFormat.PKCS8,
-                                        serialization.NoEncryption()))
+    private, _public, _modulus = sim_ephemeral_fixture.generate_keypair(work / 'source/shared')
+    key = serialization.load_pem_private_key(private.read_bytes(), password=None)
     account = 'synthetic-operator'
     Path(sim.STATE_FILE).write_text(json.dumps({
         'time_freeze_by_game': {str(GAME): CLOCK.timestamp()},

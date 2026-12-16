@@ -3,6 +3,7 @@
 """代理端游戏类型资源隔离回归。"""
 import sys as _sys, os as _os
 _sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.abspath(__file__))))
+import daxin_test_isolation  # noqa: F401
 import session_cookie_helper
 SESSION = session_cookie_helper.session_cookie('agent')
 import hashlib
@@ -14,7 +15,6 @@ import unittest
 import urllib.request
 from pathlib import Path
 
-import daxin_test_isolation  # noqa: F401
 from capture_reference import evidence_path, reference_path
 ROOT = Path(__file__).resolve().parents[1]
 WEB = ROOT / 'daxin-agent' / 'webroot'
@@ -213,9 +213,10 @@ class AgentGameTypeAssetsTest(unittest.TestCase):
                 raw = raw[3:]
             # 本地仿真故意把 callSecret RSA 公钥替换为本地密钥对；资产一致性比较需排除这一合法差异。
             orig_rsa = b'FD3BB26136C3D36E78505E3924135CC000C167DB90B98C93187178D70C6AC838388582A4B42CD9EBF92323B8B6A3AC142630EBFA7553655C4B96E03C29B8DE39F902AC7C188D1032F7227FAE7E5DC74377975B4812AA35A5F3083CEF48C84EC2686EE5D4BB5CD4EE75158188C3FFD60B53ED2D5B3C2DDA582793837E37E0F4C1A8364221CD385937A10C0A2BD0831B43D81C55DF4CA1C3799B0FD7057CFEE592BD8C6CCA57606B986D7317CCA410C39E9938D9779DC6DCAFD4FD218E51138CA73698533F3240651566E1136A03A5506EB2104D9B654D9B9871C7827A6F13D83DB931ACC93B121ACDB6617847BE11058E4DFC72B3DC61D4F2EF159E18502A21F1'
-            local_rsa = (ROOT / 'shared' / 'local_rsa_public.hex').read_text().strip().encode()
+            match = re.search(rb'RSAKeyPair\("010001","","([0-9A-Fa-f]{512})"\)', local)
             raw = raw.replace(orig_rsa, b'<LOCAL_SIM_RSA_MODULUS>')
-            local = local.replace(local_rsa, b'<LOCAL_SIM_RSA_MODULUS>')
+            if match:
+                local = local.replace(match.group(1), b'<LOCAL_SIM_RSA_MODULUS>')
             self.assertEqual(raw, local, rel)
             checked += 1
         self.assertGreaterEqual(checked, 40)

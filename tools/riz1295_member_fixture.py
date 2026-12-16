@@ -11,7 +11,10 @@ from tempfile import TemporaryDirectory
 from threading import Thread
 from urllib.parse import urlsplit
 
-from cryptography.hazmat.primitives.asymmetric import rsa
+from cryptography.hazmat.primitives import serialization
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'tools'))
+import sim_ephemeral_fixture  # noqa: E402
 
 ACCOUNT = 'riz1295fixture'
 SECRET_ASSET = '/Areas/H5/Scripts/Secret/Secret.js'
@@ -61,11 +64,11 @@ def load_member_handler(root, temp):
     module['entry_security']._SESSION_SECRET_FILE = str(temp / 'session-secret')
     sim._GO_CONTROL_CACHE['checked'] = True
 
-    key = rsa.generate_private_key(public_exponent=65537, key_size=2048)
-    sim._RSA_PRIV = key
+    private, _public, modulus = sim_ephemeral_fixture.generate_keypair(temp)
+    sim._RSA_PRIV = serialization.load_pem_private_key(private.read_bytes(), password=None)
     js = (root / 'daxin-member/webroot' / SECRET_ASSET.lstrip('/')).read_text(encoding='utf-8')
     js, matches = re.subn(r'const pk = "[0-9a-fA-F]+";',
-                          f'const pk = "{key.public_key().public_numbers().n:X}";', js)
+                          f'const pk = "{modulus}";', js)
     if matches != 1:
         raise RuntimeError('Expected one browser fixture RSA modulus')
     www_key = temp / 'Secret.js'

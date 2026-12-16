@@ -18,7 +18,7 @@ def rsa_info(account, password):
     from cryptography.hazmat.primitives import serialization
     from cryptography.hazmat.primitives.asymmetric import padding
     key = serialization.load_pem_private_key(
-        open(os.path.join(ROOT, 'shared', 'local_rsa_private.pem'), 'rb').read(), password=None)
+        open(daxin_test_isolation.RSA_PRIVATE_PEM, 'rb').read(), password=None)
     plain = ('%s,%s' % (urllib.parse.quote(account), urllib.parse.quote(password))).encode('utf-8')
     return key.public_key().encrypt(plain, padding.PKCS1v15()).hex()
 
@@ -33,19 +33,8 @@ class PublicPasswordHardeningTest(unittest.TestCase):
             if int(r.get('MemberId') or 0) == 4327489:
                 r['PasswordHash'] = sim._hash_local_password(cls.strong)
         json.dump(st, open(os.environ['DAXIN_STATE_FILE'], 'w'), ensure_ascii=False)
-        cls.port = free_port()
-        cls.proc = subprocess.Popen(['python3', os.path.join(ROOT, 'daxin-member', 'server.py')],
-                                    stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
-                                    env=dict(os.environ, PORT=str(cls.port)))
-        cls.base = 'http://127.0.0.1:%d' % cls.port
-        for _ in range(50):
-            try:
-                urllib.request.urlopen(cls.base + '/', timeout=.5)
-                break
-            except Exception:
-                time.sleep(.1)
-        else:
-            raise RuntimeError('server not ready')
+        cls.proc, cls.base = daxin_test_isolation.start_isolated_server('member')
+        cls.port = int(cls.base.rsplit(':', 1)[1])
 
     @classmethod
     def tearDownClass(cls):

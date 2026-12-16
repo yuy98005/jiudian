@@ -26,19 +26,9 @@ class LogoutRevocationTest(unittest.TestCase):
     def setUpClass(cls):
         cls.bridge_secret = (os.environ['DAXIN_SESSION_BRIDGE_SECRET']
                              if os.environ.get('DAXIN_TEST_BRIDGE_GO_PORT') else token_hex())
-        cls.port = free_port()
-        cls.proc = subprocess.Popen(['python3', os.path.join(ROOT, 'daxin-member', 'server.py')],
-                                    stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
-                                    env=dict(os.environ, PORT=str(cls.port), DAXIN_SESSION_BRIDGE_SECRET=cls.bridge_secret))
-        cls.base = 'http://127.0.0.1:%d' % cls.port
-        for _ in range(50):
-            try:
-                urllib.request.urlopen(cls.base + '/', timeout=.5)
-                break
-            except Exception:
-                time.sleep(.1)
-        else:
-            raise RuntimeError('server not ready')
+        cls.proc, cls.base = daxin_test_isolation.start_isolated_server(
+            'member', extra_env={'DAXIN_SESSION_BRIDGE_SECRET': cls.bridge_secret})
+        cls.port = int(cls.base.rsplit(':', 1)[1])
 
     @classmethod
     def tearDownClass(cls):
@@ -53,7 +43,7 @@ class LogoutRevocationTest(unittest.TestCase):
         from cryptography.hazmat.primitives import serialization
         from cryptography.hazmat.primitives.asymmetric import padding
         key = serialization.load_pem_private_key(
-            open(os.path.join(ROOT, 'shared', 'local_rsa_private.pem'), 'rb').read(), password=None)
+            open(daxin_test_isolation.RSA_PRIVATE_PEM, 'rb').read(), password=None)
         plain = ('%s,%s' % (urllib.parse.quote('huiyuan1111'), urllib.parse.quote('x'))).encode('utf-8')
         info = key.public_key().encrypt(plain, padding.PKCS1v15()).hex()
         cj = http.cookiejar.CookieJar()

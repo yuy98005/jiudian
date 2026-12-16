@@ -30,11 +30,12 @@ from urllib.parse import parse_qs, urlsplit
 from urllib.request import Request, urlopen
 
 from cryptography.hazmat.primitives import serialization
-from cryptography.hazmat.primitives.asymmetric import rsa
 from playwright.sync_api import expect, sync_playwright
 
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / 'tools'))
+import sim_ephemeral_fixture  # noqa: E402
 OPERATOR_LIST = '/Operator/GetOperatorList'
 GROUP_LIST = '/Operator/GetOperatorGroupList'
 LOGIN = {'/Member/DoLogin', '/Member/GetLoginNonce'}
@@ -327,13 +328,8 @@ def main():
     password = 'Qa' + secrets.token_hex(5)
     try:
         with TemporaryDirectory(prefix='riz1497-') as tmp:
-            key = rsa.generate_private_key(public_exponent=65537, key_size=2048)
-            private = Path(tmp) / 'qa-rsa.pem'
-            private.write_bytes(key.private_bytes(serialization.Encoding.PEM,
-                                                  serialization.PrivateFormat.PKCS8,
-                                                  serialization.NoEncryption()))
-            private.chmod(0o600)
-            modulus = format(key.public_key().public_numbers().n, 'X')
+            private, _public, modulus = sim_ephemeral_fixture.generate_keypair(Path(tmp))
+            private.replace(Path(tmp) / 'qa-rsa.pem')
             report['rsa_fixture'] = 'ephemeral QA key; browser modulus only; no product asset changes'
             baseline(tmp, password, report)
             agent_report = {'baseline': {}}
