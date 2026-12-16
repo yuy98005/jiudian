@@ -62,7 +62,7 @@ all-accounts-all-games-20261215 → source=go, priority=300
 | 接口/功能 | 读取源 | 状态 |
 |---|---|---|
 | 账户列表/账户树 | sim agent_accounts | 🔴 未统一（写已 Go-first，读未接） |
-| 即时注单监控 | sim bets.json | 🔴 未统一 |
+| 即时注单监控（注额/汇总/明细弹窗） | 按账户逐行读源裁决：go 取 Go `/api/internal/monitor/open-bets`，sim 取本地 bets | 🟢 2026-12-16 统一（见第八节） |
 | 盈亏统计 | sim `_profit_filtered_bets`（生产 nginx 实际把 ProfitReport 路由到 Go，sim 版仅供 QA） | 🟡 路由分裂 |
 | 报表 /Report/* | nginx 路由到 Go | 🟢 Go |
 | 会员余额展示（代理视角） | sim | 🔴 未统一 |
@@ -111,3 +111,20 @@ all-accounts-all-games-20261215 → source=go, priority=300
 - 本盘点针对本地共享环境（2026-12-15 运行版 5cc6b21），未访问真实站。
 - sim 侧 QA 隔离环境（181xx/182xx/183xx）有意不接 Go，用于对照测试，不属于缺陷。
 - `account_credit` 仍为历史快照，不在读取链路中。
+
+## 八、即时注单资金读源统一（2026-12-16，RIZ-1409）
+
+**问题（实测）**：共享发布 `agent.env`/`admin.env` 只有 `DAXIN_GO_READ_SOURCE=1`、`DAXIN_GO_LEDGER_BASE`，**没有** `DAXIN_GO_MONITOR_SOURCE`。原实现把该环境开关当硬闸门，于是同一批未结注单：会员账本、代理账户树金额、代理报表读 Go，代理/管理端即时注单却读 sim `bets.json`——Go 成交的注单在监控页不出现。隔离复现：Go 有 2 笔未结注单、会员未结合计 2.0，代理监控显示本地 bets 3.0（其中一笔 Go 单完全不见），另一分支显示 0。
+
+**修复**：
+
+- Go 新增 `GET /api/internal/member/read-source/batch?accounts=a,b,c&game_id=`，一次返回多账号来源；`Resolve` 与批量共用同一套策略加载/匹配（`loadRules`/`matchRule`），语义与单账号接口一致。
+- sim 即时注单改为按账户逐行裁决：`_monitor_fund_rows` 合并 Go 未结注单（go 管辖）与本地 bets（sim 管辖），同一 `BetId` 以 Go 为准；`_current_monitor_rows`（汇总/明细弹窗）与 `_current_bet_rows_for_stat`（盈亏统计）共用该合并。
+- `DAXIN_GO_MONITOR_SOURCE` 降级为兜底：仅在策略关闭或批量裁决失败时保持旧整页单一来源口径；批量裁决失败 fail-soft 退回旧口径，会员端严格模式直接报错。
+
+**验收**（隔离 agent/admin sim + dev Go 19100，环境与共享发布一致）：
+
+- `tools/verify_fund_read_paths_1409.py --mode repro`（基线 `07acfb3` 干净导出）复现分叉：代理 A=3.0（只有本地单）、代理 B=0.0，明细弹窗与盈亏统计同为 3.0。
+- `--mode verify` **13/13**：代理 A=2.0、代理 B=2.0（各自分支）、管理端=4.0、会员未结=2.0 全部来自 Go；监控汇总、明细弹窗（`Monitor/GetBetList`）、盈亏统计（`Stat/GetBetData`）三个消费面分别断言；把 `devuser01` 钉到 sim 策略后三者一起回退本地 3.0，代理 B 仍 2.0（不串分支）。
+- `--mode failsoft` **6/6**：批量裁决端点 404（旧 Go 先于 sim 发布）时，会员账本仍读 Go，监控/明细/统计保持本地 bets 且页面正常，不隐藏数据。
+- 证据 `capture-evidence/local-verification/riz1409-fund-read-paths/`；python 全量 118/119（唯一失败 `test_agent_wallet_bridge` 在基线 `07acfb3` 干净导出上同样失败）、Go `go test ./...` 通过、读源集成测试（含批量）通过。

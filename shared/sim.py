@@ -2531,14 +2531,16 @@ def _monitor_bet_visible(bet, visible):
 
 
 def _go_monitor_rows(period_no, gid, viewer_id=0):
-    """read-source=go 时，即时注单注额取 Go 账房真值（未结注单）。
+    """即时注单注额取 Go 账房真值（未结注单）。
 
     结构字段（盘口、赔率目录、长龙）仍由 sim 提供；只替换“注单从哪来”。
-    未配置 DAXIN_GO_MONITOR_SOURCE=1 时返回 None，保持本地 bets.json 语义。
+    读源启用 DB 策略（DAXIN_GO_READ_SOURCE=1）或旧全局开关 DAXIN_GO_MONITOR_SOURCE=1
+    时取 Go；两者都关闭时返回 None，保持本地 bets.json 语义。
     """
     import urllib.request
     base = (os.environ.get('DAXIN_GO_LEDGER_BASE') or os.environ.get('DAXIN_GO_QUOTE_BASE') or '').rstrip('/')
-    if os.environ.get('DAXIN_GO_MONITOR_SOURCE') != '1' or not base:
+    policy_on = os.environ.get('DAXIN_GO_READ_SOURCE') == '1'
+    if not base or (not policy_on and os.environ.get('DAXIN_GO_MONITOR_SOURCE') != '1'):
         return None
     key = (base, int(gid), str(period_no), int(viewer_id or 0))
     now = time.time()
@@ -2573,26 +2575,116 @@ def _go_monitor_rows(period_no, gid, viewer_id=0):
         return None
 
 
-def _current_monitor_rows(period_no, gid, viewer_id=0, visible=None):
-    """Use the same current-period records for monitor totals and their drill-down."""
+_GO_READ_SOURCE_BATCH_CACHE = {}
+
+
+def _go_read_source_batch(accounts, gid):
+    """批量读源裁决：返回 {account_lower: 'go'|'sim'}。
+
+    口径与 `_go_read_source` 相同（同一 DB 策略表）。未启用 DB 模式、缺少配置或
+    调用失败返回 None，调用方据此保持旧的整页单一来源口径；严格模式直接抛错。
+    """
+    import urllib.request
+    if os.environ.get('DAXIN_GO_READ_SOURCE') != '1':
+        return None
+    base = (os.environ.get('DAXIN_GO_LEDGER_BASE') or os.environ.get('DAXIN_GO_QUOTE_BASE') or '').rstrip('/')
+    if not base:
+        return None
+    names = []
+    seen = set()
+    for account in accounts:
+        key = str(account or '').strip().lower()
+        if not key or key in seen:
+            continue
+        seen.add(key)
+        names.append(str(account).strip())
+    if not names:
+        return {}
+    cache_key = (base, int(gid or 0), tuple(sorted(seen)))
+    now = time.time()
+    cached = _GO_READ_SOURCE_BATCH_CACHE.get(cache_key)
+    if cached and now - cached[0] < 2:
+        return cached[1]
+    try:
+        url = '%s/api/internal/member/read-source/batch?accounts=%s&game_id=%d' % (
+            base, urllib.parse.quote(','.join(names)), int(gid or 0))
+        request = urllib.request.Request(url, headers={'X-Admin-Token': os.environ.get('DAXIN_ADMIN_TOKEN', '')})
+        with urllib.request.urlopen(request, timeout=2) as response:
+            payload = json.loads(response.read().decode('utf-8'))
+        if not isinstance(payload, dict) or payload.get('Status') != 1:
+            raise ValueError('read-source batch status not ok')
+        raw = (payload.get('Data') or {}).get('Decisions')
+        if not isinstance(raw, dict):
+            raise ValueError('read-source batch invalid')
+        decisions = {}
+        for name, source in raw.items():
+            if source not in ('go', 'sim'):
+                raise ValueError('invalid read-source decision')
+            decisions[str(name).lower()] = source
+    except Exception:
+        if os.environ.get('DAXIN_GO_READ_STRICT') == '1':
+            raise
+        return None
+    _GO_READ_SOURCE_BATCH_CACHE[cache_key] = (now, decisions)
+    return decisions
+
+
+def _monitor_fund_rows(period_no, gid, viewer_id=0):
+    """即时注单资金读源合并，返回 [(bet, from_go)]。
+
+    与会员账本、代理钱包同一 DB 策略逐账户裁决：go 管辖账户取 Go 账房未结注单，
+    sim 管辖账户取本地 bets，同一账户同一 BetId 以 Go 为准。策略未启用或批量裁决
+    失败时退回全局开关 DAXIN_GO_MONITOR_SOURCE（1=整页取 Go，否则整页取 sim）。
+    """
     period = str(period_no)
     go_rows = _go_monitor_rows(period, gid, viewer_id=viewer_id)
-    if go_rows is not None:
-        for bet in go_rows:
-            try:
-                number = int(bet.get('BetNo'))
-                money = float(bet.get('BetMoney') or 0)
-            except (TypeError, ValueError, OverflowError):
-                continue
-            if money > 0 and math.isfinite(money) and _monitor_bet_visible(bet, visible):
-                yield bet, number, money
-        return
+    sim_rows = []
     for bet in _bets():
         if str(bet.get('PeriodNo')) != period or bet.get('IsCancel'):
             continue
         try:
-            if int(bet.get('GameId') or GAME_ID) != gid:
+            if int(bet.get('GameId') or GAME_ID) != int(gid):
                 continue
+        except (TypeError, ValueError):
+            continue
+        sim_rows.append(bet)
+    if go_rows is None:
+        return [(bet, False) for bet in sim_rows]
+    decisions = _go_read_source_batch(
+        [bet.get('Account') for bet in go_rows] + [bet.get('Account') for bet in sim_rows], gid)
+    if decisions is None:
+        if os.environ.get('DAXIN_GO_MONITOR_SOURCE') == '1':
+            return [(bet, True) for bet in go_rows]
+        return [(bet, False) for bet in sim_rows]
+    merged = []
+    go_keys = set()
+    for bet in go_rows:
+        if decisions.get(str(bet.get('Account') or '').lower(), 'sim') != 'go':
+            continue
+        merged.append((bet, True))
+        go_keys.add(_monitor_bet_identity(bet))
+    for bet in sim_rows:
+        if decisions.get(str(bet.get('Account') or '').lower(), 'sim') == 'go':
+            continue
+        if _monitor_bet_identity(bet) in go_keys:
+            continue
+        merged.append((bet, False))
+    return merged
+
+
+def _monitor_bet_identity(bet):
+    """跨源同一笔的判定依据：同一账户 + 同一 BetId。
+
+    sim 的 BetId 自 900001 递增，Go 的 bets.id 是独立 BIGSERIAL，两侧区间不互斥，
+    裸 BetId 相等不能证明是同一笔；不同账户的同号注单必须各计一次。
+    """
+    return (str(bet.get('Account') or '').strip().lower(), str(bet.get('BetId')))
+
+
+def _current_monitor_rows(period_no, gid, viewer_id=0, visible=None):
+    """Use the same current-period records for monitor totals and their drill-down."""
+    for bet, _from_go in _monitor_fund_rows(period_no, gid, viewer_id=viewer_id):
+        try:
             number = int(bet.get('BetNo'))
             money = float(bet.get('BetMoney') or 0)
         except (TypeError, ValueError, OverflowError):
@@ -2962,20 +3054,14 @@ def _current_bet_rows_for_stat(period_no, game_id, viewer_id=0, visible=None):
     rows = []
     meta_rows = _stat_game_odds(game_id)
     meta = {int(r['BetNo']): r for r in meta_rows}
-    go_rows = _go_monitor_rows(period_no, game_id, viewer_id=viewer_id)
-    source = go_rows if go_rows is not None else _bets()
-    for bet in source:
+    for bet, from_go in _monitor_fund_rows(period_no, game_id, viewer_id=viewer_id):
         try:
-            if int(bet.get('GameId') or GAME_ID) != int(game_id):
-                continue
-            if str(bet.get('PeriodNo') or '') != str(period_no):
-                continue
             if bet.get('IsCancel') or bet.get('IsSell') or bet.get('IsCompanyOuterBet'):
                 continue
             bet_no = int(bet.get('BetNo'))
         except Exception:
             continue
-        money = float(bet.get('BetMoney') or 0) if go_rows is not None else _bet_effective_money(bet)
+        money = float(bet.get('BetMoney') or 0) if from_go else _bet_effective_money(bet)
         if money <= 0 or bet_no not in meta or not _monitor_bet_visible(bet, visible):
             continue
         rows.append((bet, bet_no, money, meta[bet_no]))
