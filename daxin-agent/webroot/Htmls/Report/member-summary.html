@@ -16,7 +16,7 @@
                 {{Param.startDate}}
                 -
                 {{Param.endDate}}
-                <input type="button" class="btn fn-path-back" name="report" value="返回" />
+                <input type="button" class="btn fn-path-back" name="report" value="返回" {{if Param.branchid}}param='{"parentid":{{Param.branchid}},"childtype":2,"childlevel":11}'{{/if}} />
             </div>
         {{/if}}
         {{var LowerLevel = Data.ChildLevel}}
@@ -53,7 +53,7 @@
                         {{item.ReportDay}}
                         {{/if}}
                     </td>
-                    <td>{{#item.BetCount | format_value_general}}</td>
+                    <td>{{#item.BetCount | format_value_general}}{{if item.MissingShareSnapshotCount > 0}}<span>（缺分账快照：{{item.MissingShareSnapshotCount}}）</span>{{/if}}</td>
                     <td>{{#item.BetMoney | format_value_general}}</td>
                     <td>{{#item.MemberResultMoney | format_value_general}}</td>
                     <td>{{#item.MemberWaterMoney | format_value_general}}</td>
