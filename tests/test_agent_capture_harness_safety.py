@@ -197,6 +197,93 @@ class AgentCaptureHarnessSafetyTest(unittest.TestCase):
         self.assertEqual(rec.entry_scheme('http://127.0.0.1:9'), 'http')
         rec.validate_overrides('http://127.0.0.1:9', '/tmp/secret', ACCOUNT)
 
+    def test_entry_only_override_is_rejected(self):
+        # 只给入口覆盖也必须单独判定回环，不能借用生产默认入口通过。
+        with self.assertRaises(ValueError):
+            rec.validate_overrides('http://example.invalid', None, None)
+        with self.assertRaises(ValueError):
+            rec.validate_overrides('https://hhg5589.net', None, None)
+        self.assertIsNone(rec.validate_overrides(None, None, None))
+        self.assertIsNone(rec.validate_overrides('http://127.0.0.1:9', None, None))
+
+    def test_cli_rejects_entry_only_override_before_browser_and_credentials(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            out = Path(tmp) / 'evidence'
+            proc = subprocess.run(
+                [sys.executable, str(SCRIPT), '--end', 'agent', '--platform', 'pc',
+                 '--out', str(out), '--entry', 'http://example.invalid'],
+                capture_output=True, text=True, timeout=120)
+            self.assertEqual(proc.returncode, 2, proc.stderr[-2000:])
+            self.assertIn('loopback-only', proc.stderr)
+            self.assertFalse(out.exists())
+
+
+class ScreenshotRedactionTest(unittest.TestCase):
+    """截图不得绕过文本脱敏：命中即遮罩，复核不过或无法扫描则跳过。"""
+
+    def test_shot_masks_registered_secret_and_records_clean_scan(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            out = Path(tmp) / 'evidence'
+            store = rec.EvidenceStore(out)
+            store.redactor.register_secret(TOKEN)
+            with rec.sync_playwright() as p:
+                browser = p.chromium.launch(headless=True, args=['--no-sandbox'])
+                page = browser.new_page(viewport={'width': 640, 'height': 320})
+                page.set_content('<body style="font:16px monospace">'
+                                 '<div id="acct">%s</div><div>normal row</div></body>' % TOKEN)
+                raw = page.screenshot(full_page=True)
+                store.shot(page, 'probe')
+                self.assertEqual(page.inner_text('#acct'), '*' * len(TOKEN))
+                page.close()
+                store.shot(page, 'closed')
+                browser.close()
+            store.index_fp.close()
+            shots = sorted((out / 'shots').glob('*.png'))
+            self.assertEqual(len(shots), 1)
+            # 正控：遮罩确实改变了画面，落盘截图不是未遮罩的原图。
+            self.assertNotEqual(shots[0].read_bytes(), raw)
+            rows = [json.loads(line) for line in
+                    (out / 'index.jsonl').read_text(encoding='utf-8').splitlines()]
+            saved = [r for r in rows if r.get('kind') == 'screenshot']
+            self.assertEqual(len(saved), 1)
+            self.assertEqual(saved[0]['scan'], 'clean')
+            self.assertGreaterEqual(saved[0]['masked'], 1)
+            skipped = [r for r in rows if r.get('kind') == 'screenshot_skipped']
+            self.assertEqual([r['reason'] for r in skipped], ['scan_unavailable'])
+            stats = store.finalize()
+            self.assertEqual(stats['screenshots_withheld'], 0)
+            self.assertTrue(shots[0].exists())
+
+    def test_shot_skips_secret_split_across_text_nodes(self):
+        # 跨节点拼接的敏感值无法按节点遮罩，必须跳过截图而不是落盘。
+        with tempfile.TemporaryDirectory() as tmp:
+            out = Path(tmp) / 'evidence'
+            store = rec.EvidenceStore(out)
+            store.redactor.register_secret(TOKEN)
+            with rec.sync_playwright() as p:
+                browser = p.chromium.launch(headless=True, args=['--no-sandbox'])
+                page = browser.new_page()
+                page.set_content('<body><span>CANARY-TOKEN-</span><span>7f3a9d2c</span></body>')
+                store.shot(page, 'split')
+                browser.close()
+            store.index_fp.close()
+            self.assertEqual(list((out / 'shots').glob('*.png')), [])
+            rows = [json.loads(line) for line in
+                    (out / 'index.jsonl').read_text(encoding='utf-8').splitlines()]
+            self.assertEqual([r['reason'] for r in rows if r.get('kind') == 'screenshot_skipped'],
+                             ['sensitive_visible'])
+
+    def test_finalize_drops_screenshot_without_clean_scan(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            out = Path(tmp) / 'evidence'
+            store = rec.EvidenceStore(out)
+            rogue = out / 'shots' / 'rogue.png'
+            rogue.write_bytes(b'\x89PNG\r\n\x1a\nnot-a-real-capture')
+            store.index_fp.close()
+            stats = store.finalize()
+            self.assertFalse(rogue.exists())
+            self.assertEqual(stats['screenshots_withheld'], 1)
+
 
 if __name__ == '__main__':
     unittest.main()

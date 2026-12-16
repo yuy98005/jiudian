@@ -8,6 +8,8 @@
 - 登录只提交一次；失败即停，不重复点击、不自动接受协议。
 - 任何退出路径都尝试登出，登出结果按 HTTP 状态如实记录。
 - 落盘前脱敏：测速令牌、会话前缀、敏感查询参数和完整 URL 不进入产物。
+- 截图不是文本脱敏的例外：落盘前先在页面内就地遮罩命中的文本/属性，复核仍命中则跳过截图；
+  finalize() 只保留带 clean 扫描凭据的截图。
 - 每个响应 body 按 sha256 去重保存；index.jsonl 记录 path/status/hash 与白名单查询参数。
 - 产物是后续页面映射/样式修复的事实源，不用猜测。
 """
@@ -83,6 +85,61 @@ def entry_scheme(entry):
     if parts.scheme == 'http' and parts.hostname not in LOOPBACK_HOSTS:
         raise ValueError('http entry is loopback-only')
     return parts.scheme
+
+
+# 截图扫描上限：超过即视为无法确认安全，跳过截图而不是写入未扫描画面。
+SCAN_NODE_LIMIT = 20000
+SCAN_ATTRS = ('value', 'placeholder', 'title', 'alt', 'href')
+SCAN_JS = """(limit) => {
+  const body = document.body || document.documentElement;
+  const texts = [];
+  if (body) {
+    const walker = document.createTreeWalker(body, NodeFilter.SHOW_TEXT);
+    while (walker.nextNode()) {
+      const v = (walker.currentNode.nodeValue || '').trim();
+      if (v) { if (texts.length >= limit) return {truncated: true, texts, attrs: []}; texts.push(v); }
+    }
+  }
+  const attrs = [];
+  document.querySelectorAll('[value],[placeholder],[title],[alt],[href]').forEach(el => {
+    for (const a of %s) {
+      const v = el.getAttribute(a);
+      if (v) attrs.push(v);
+    }
+  });
+  return {truncated: false, texts, attrs, innerText: body ? (body.innerText || '') : ''};
+}""" % json.dumps(list(SCAN_ATTRS))
+MASK_JS = """(targets) => {
+  const body = document.body || document.documentElement;
+  const stars = (v) => '*'.repeat(Math.min(Math.max(v.length, 3), 120));
+  const attrs = %s;
+  let masked = 0;
+  if (body && targets.texts.length) {
+    const want = new Set(targets.texts);
+    const walker = document.createTreeWalker(body, NodeFilter.SHOW_TEXT);
+    let i = 0;
+    while (walker.nextNode()) {
+      const node = walker.currentNode;
+      const v = (node.nodeValue || '').trim();
+      if (!v) continue;
+      if (want.has(i)) { node.nodeValue = stars(v); masked += 1; }
+      i += 1;
+    }
+  }
+  if (targets.attrs.length) {
+    const want = new Set(targets.attrs);
+    let i = 0;
+    document.querySelectorAll('[value],[placeholder],[title],[alt],[href]').forEach(el => {
+      for (const a of attrs) {
+        const v = el.getAttribute(a);
+        if (!v) continue;
+        if (want.has(i)) { el.setAttribute(a, stars(v)); masked += 1; }
+        i += 1;
+      }
+    });
+  }
+  return masked;
+}""" % json.dumps(list(SCAN_ATTRS))
 
 
 class Redactor:
@@ -269,18 +326,64 @@ class EvidenceStore:
         fp.write_text(json.dumps(safe, ensure_ascii=False, indent=2), encoding='utf-8')
         self.emit(kind='map', name=name, file=str(fp.relative_to(self.outdir)))
 
+    def _sensitive_scan(self, page):
+        """Return (targets, error): indices of visible text/attribute nodes that still leak.
+
+        `residue` marks a leak seen only in the concatenated innerText, i.e. split across
+        text nodes: per-node masking cannot remove it, so the screenshot must be skipped.
+        """
+        try:
+            scan = page.evaluate(SCAN_JS, SCAN_NODE_LIMIT) or {}
+        except Exception as e:
+            return None, repr(e)[:120]
+        if scan.get('truncated'):
+            return None, 'node_limit'
+        texts = [str(v) for v in (scan.get('texts') or [])]
+        attrs = [str(v) for v in (scan.get('attrs') or [])]
+        targets = {'texts': [i for i, v in enumerate(texts) if self.redactor.find(v)],
+                   'attrs': [i for i, v in enumerate(attrs) if self.redactor.find(v)]}
+        inner = str(scan.get('innerText') or '')
+        targets['residue'] = bool(self.redactor.find(inner)
+                                  and not (targets['texts'] or targets['attrs']))
+        return targets, None
+
     def shot(self, page, name):
+        # 截图不能绕过文本脱敏：先就地遮罩命中节点，复核仍命中或无法扫描时跳过，
+        # 不写入未确认安全的画面；零文本泄漏计数不能当作图像已安全。
+        targets, error = self._sensitive_scan(page)
+        if targets is None:
+            self.emit(kind='screenshot_skipped', name=name, reason='scan_unavailable',
+                      error=error)
+            return
+        masked = 0
+        if targets['texts'] or targets['attrs']:
+            try:
+                masked = int(page.evaluate(MASK_JS, targets) or 0)
+            except Exception as e:
+                self.emit(kind='screenshot_skipped', name=name, reason='mask_failed',
+                          error=repr(e)[:120])
+                return
+            targets, error = self._sensitive_scan(page)
+            if targets is None:
+                self.emit(kind='screenshot_skipped', name=name, reason='scan_unavailable',
+                          masked=masked, error=error)
+                return
+        if targets['texts'] or targets['attrs'] or targets['residue']:
+            self.emit(kind='screenshot_skipped', name=name, reason='sensitive_visible',
+                      masked=masked, error=error)
+            return
         try:
             fp, final_name = self.unique_path('shots', name, '.png')
             page.screenshot(path=str(fp), full_page=True)
             self.emit(kind='screenshot', name=name, file=str(fp.relative_to(self.outdir)),
-                      deduped=(final_name != safe_name(name)))
+                      scan='clean', masked=masked, deduped=(final_name != safe_name(name)))
         except Exception as e:
             self.emit(kind='screenshot_error', name=name, error=repr(e)[:160])
 
     def finalize(self):
         """Re-apply redaction to everything already written and drop leaking bodies."""
-        stats = {'leaks': 0, 'bodies_withheld': 0, 'pages_withheld': 0}
+        stats = {'leaks': 0, 'bodies_withheld': 0, 'pages_withheld': 0,
+                 'screenshots_withheld': 0}
         withheld = set()
         for fp in sorted((self.outdir/'bodies').glob('*')):
             try:
@@ -297,6 +400,7 @@ class EvidenceStore:
         stats['bodies_withheld'] = len(withheld)
         index = self.outdir/'index.jsonl'
         rows = []
+        attested = set()
         if index.exists():
             for line in index.read_text(encoding='utf-8', errors='replace').splitlines():
                 try:
@@ -313,6 +417,8 @@ class EvidenceStore:
                 if self.redactor.find(json.dumps(safe, ensure_ascii=False)):
                     stats['leaks'] += 1
                     continue
+                if safe.get('kind') == 'screenshot' and safe.get('scan') == 'clean':
+                    attested.add(str(safe.get('file') or ''))
                 rows.append(json.dumps(safe, ensure_ascii=False))
             index.write_text(('\n'.join(rows)+'\n') if rows else '', encoding='utf-8')
         for fp in sorted((self.outdir/'maps').glob('*.json')):
@@ -337,6 +443,15 @@ class EvidenceStore:
                 stats['pages_withheld'] += 1
                 continue
             fp.write_text(safe, encoding='utf-8')
+        for fp in sorted((self.outdir/'shots').glob('*.png')):
+            rel = str(fp.relative_to(self.outdir))
+            if rel in attested:
+                continue
+            try:
+                fp.unlink()
+            except OSError:
+                continue
+            stats['screenshots_withheld'] += 1
         return stats
 
 
@@ -1057,11 +1172,14 @@ def daxin_heartbeat():
     threading.Thread(target=hb,daemon=True).start()
 
 def validate_overrides(entry, secret_file, account):
-    """Offline fixtures may point the harness at loopback; real targets cannot be overridden."""
-    overrides = [x for x in (secret_file, account) if x]
-    if not overrides:
+    """Offline fixtures may point the harness at loopback; real targets cannot be overridden.
+
+    `entry` must be the raw --entry value (None when the flag is absent), so that an
+    entry-only override is judged on its own and never inherits the production default.
+    """
+    if not any((entry, secret_file, account)):
         return
-    host = urllib.parse.urlsplit(entry or ENTRY).hostname
+    host = urllib.parse.urlsplit(entry or '').hostname if entry else None
     if host not in LOOPBACK_HOSTS:
         raise ValueError('--secret-file/--account/--entry are loopback-only')
 
@@ -1087,7 +1205,8 @@ def main():
     entry=args.entry or ENTRY
     try:
         entry_scheme(entry)
-        validate_overrides(entry, args.secret_file, args.account)
+        # 用原始 --entry 判定：只给入口覆盖也必须回环，且在读取凭据/启动浏览器前拒绝。
+        validate_overrides(args.entry, args.secret_file, args.account)
     except ValueError as e:
         ap.error(str(e))
     outdir=Path(args.out)
