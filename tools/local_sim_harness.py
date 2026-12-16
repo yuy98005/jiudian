@@ -12,6 +12,8 @@ server，server 子进程继承同一套 DAXIN_STATE_FILE/DAXIN_BETS_FILE。未�
 共享服务。显式设置这些变量仍可用于人工指定的兼容场景。
 """
 import atexit
+import hashlib
+import json
 import os
 import re
 import shutil
@@ -122,32 +124,84 @@ def _copy_shared_fixture(fixture_root):
     sim_py.write_text(body)
 
 
+# shared/sim.py 以 os.path.join(BASE, '..', ...) 读取跨端数据（游戏目录、代理端
+# mock、游戏 app.js、会员个人资讯）。ephemeral 夹具原本只复制 shared 和被启动端
+# 目录，缺这些依赖时 server.py 的 mock_api 会吞掉异常并回落到静态 JSON，让预检
+# 把静态 mock 当成引擎响应。这里补齐依赖并逐项校验，缺一个就直接失败。
+FIXTURE_DEPENDENCIES = (
+    'docs/data',
+    'daxin-agent/mock',
+    'daxin-agent/webroot/game-assets',
+    'daxin-member/mock',
+)
+FIXTURE_REQUIRED_FILES = ('docs/data/game-catalog.json',)
+
+
+def _sha256_file(path):
+    digest = hashlib.sha256()
+    with open(path, 'rb') as fp:
+        for chunk in iter(lambda: fp.read(1 << 20), b''):
+            digest.update(chunk)
+    return digest.hexdigest()
+
+
+def _copy_fixture_dependencies(fixture_root):
+    missing = []
+    for rel in FIXTURE_DEPENDENCIES:
+        source = ROOT / rel
+        if not source.exists():
+            missing.append(rel)
+            continue
+        target = fixture_root / rel
+        if not target.exists():
+            shutil.copytree(source, target, ignore=shutil.ignore_patterns('__pycache__'))
+    for rel in FIXTURE_REQUIRED_FILES:
+        source = ROOT / rel
+        target = fixture_root / rel
+        if not source.is_file() or not target.is_file():
+            missing.append(rel)
+        elif _sha256_file(source) != _sha256_file(target):
+            raise RuntimeError('ephemeral sim fixture dependency differs from source: %s' % rel)
+    if missing:
+        raise RuntimeError('ephemeral sim fixture is missing dependencies: %s'
+                           % ', '.join(sorted(set(missing))))
+    catalog = fixture_root / 'docs/data/game-catalog.json'
+    try:
+        families = json.loads(catalog.read_text(encoding='utf-8')).get('families')
+    except Exception as exc:
+        raise RuntimeError('ephemeral sim fixture catalog is unreadable: %s' % exc)
+    if not families:
+        raise RuntimeError('ephemeral sim fixture catalog has no families')
+
+
 def _copy_server_fixture(end):
     fixture_root = Path(STATE_FILE).resolve().parent / 'ephemeral-sim-fixture'
     fixture_root.mkdir(parents=True, exist_ok=True)
     _copy_shared_fixture(fixture_root)
     source = ROOT / SERVER_DIRS[end]
     target = fixture_root / SERVER_DIRS[end]
-    if target.exists():
-        return target
-    shutil.copytree(source, target, ignore=shutil.ignore_patterns('__pycache__'))
+    # 依赖目录可能先建出 daxin-agent/ 等父目录，必须按 server.py 判断端目录是否完整。
+    prepared = (target / 'server.py').exists()
+    shutil.copytree(source, target, dirs_exist_ok=True,
+                    ignore=shutil.ignore_patterns('__pycache__'))
+    if not prepared:
+        modulus = (fixture_root / 'shared/local_rsa_public.hex').read_bytes().strip()
+        replacements = 0
+        for script in (target / 'webroot').rglob('*.js'):
+            data = script.read_bytes()
+            body, count = re.subn(rb'(RSAKeyPair\([^)]*?)[0-9a-fA-F]{512}',
+                                  lambda match: match[1] + modulus, data)
+            if count:
+                script.write_bytes(body)
+                replacements += count
+        if not replacements:
+            raise RuntimeError('ephemeral sim fixture has no RSA public key to replace')
 
-    modulus = (fixture_root / 'shared/local_rsa_public.hex').read_bytes().strip()
-    replacements = 0
-    for script in (target / 'webroot').rglob('*.js'):
-        data = script.read_bytes()
-        body, count = re.subn(rb'(RSAKeyPair\([^)]*?)[0-9a-fA-F]{512}',
-                              lambda match: match[1] + modulus, data)
-        if count:
-            script.write_bytes(body)
-            replacements += count
-    if not replacements:
-        raise RuntimeError('ephemeral sim fixture has no RSA public key to replace')
-
-    server_py = target / 'server.py'
-    body = server_py.read_text()
-    body = body.replace('/opt/ops/tmp/mock-404.log', str(fixture_root / 'mock-404.log'))
-    server_py.write_text(body)
+        server_py = target / 'server.py'
+        body = server_py.read_text()
+        body = body.replace('/opt/ops/tmp/mock-404.log', str(fixture_root / 'mock-404.log'))
+        server_py.write_text(body)
+    _copy_fixture_dependencies(fixture_root)
     return target
 
 
