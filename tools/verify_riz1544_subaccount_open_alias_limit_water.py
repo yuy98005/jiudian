@@ -20,12 +20,32 @@ from pathlib import Path
 from playwright.sync_api import sync_playwright
 
 ROOT = Path(__file__).resolve().parents[1]
-SEED_STATE = Path(os.environ.get(
-    'DX_1544_SEED_STATE',
-    str(ROOT / 'shared' / 'state.seed.json' if (ROOT / 'shared' / 'state.seed.json').exists()
-        else ROOT / 'shared' / 'state.json'),
+MAIN_SHARED = Path('/opt/workspaces/other-project/shared')
+
+
+def pick_existing(env_key, paths):
+    chosen = os.environ.get(env_key)
+    if chosen:
+        return Path(chosen)
+    for path in paths:
+        if path.exists():
+            return path
+    return paths[-1]
+
+
+# state.seed.json 没有 dxqa02。优先用带该账号的快照；检出目录没有 gitignore 的 state.json 时，
+# 回退到主工作区只读副本，再退到已跟踪的 state.json.bak-seed。脚本只复制到一次性目录。
+SEED_STATE = pick_existing('DX_1544_SEED_STATE', (
+    ROOT / 'shared' / 'state.json',
+    MAIN_SHARED / 'state.json',
+    ROOT / 'shared' / 'state.json.bak-seed',
+    ROOT / 'shared' / 'state.seed.json',
 ))
-SEED_BETS = Path(os.environ.get('DX_1544_SEED_BETS', str(ROOT / 'shared' / 'bets.json')))
+SEED_BETS = pick_existing('DX_1544_SEED_BETS', (
+    ROOT / 'shared' / 'bets.json',
+    MAIN_SHARED / 'bets.json',
+    ROOT / 'shared' / 'bets.seed.json',
+))
 OUTROOT = Path(os.environ.get(
     'DX_1544_OUT',
     '/opt/workspaces/other-project/capture-evidence/local-verification/coordinator/RIZ-1544/verify-agent-subaccount-open-alias-limit-water-status',
