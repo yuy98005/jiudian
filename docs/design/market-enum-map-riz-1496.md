@@ -51,11 +51,10 @@
 
 ## 本地共源状态
 
-源码以冻结集成提交 `a5b63caa6613cb8c6032b71e7e156ce6384754c0` 为准：
-
 - Go 的 `tools/import_catalog.py:gen_sql` 从九游戏目录生成 `game_settings` 和以 `(game_id, bet_no)` 为键的 `bet_item_setting_map`；`daxin-server/internal/monitor/page.go:pageData` 在 `m.game_id` 之内用 `m.bet_market_id` 过滤，并不把 `MarketTypeIds` 作为 `GameId`。
-- sim 的 `shared/sim.py:_agent_2001_handicap_odds` 已读取同一目录来映射 B–I 盘赔率；但是 `api_monitor_init`、`api_stat_get_bet_data` 的玩法元数据仍由赔率蓝图/本地赔率行提供，`shared/reporting.py:selected_games` 查本地 `GAME_CONFIGS`。`GetSystemSettingTypes` 的共享分派仍为空列表，不等于公司端实测字典。
-- 因此目前只有部分共源，**未达到整单「sim 与 Go 同表或同生成物」**。后续应复用九游戏目录的键与生成链，只把已验证映射纳入共源数据；系统设定字典保留游戏/角色范围，未验证的跟投组不生成业务默认值。独立验收至少覆盖 `gameId=2001` 与 `MarketTypeId=2001` 的数值碰撞、`2011` 冠军、`0` 不作为玩法号，以及报表多游戏单独过滤。
+- sim 的监控与盈亏统计按同一目录的 `(GameId, BetNo)` 读取玩法号。蓝图仍提供赔率行及展示字段，不再决定玩法归属；目录未登记的蓝图投注项不进入这两个读视图。赛车盘别赔率仍读目录；报表游戏选择也读目录，与 Go 的 `game_settings` 共源。此改动不重绑会员下注、前端标签分组或日志的 `PlayTypeId` 遗留字典。
+- `GetSystemSettingTypes` 在 sim 仅对公司端英国赛车提供上述脱敏字典；代理及未验证游戏不套用。Go 未实现该接口，不能宣称两个运行时都返回这份字典。未验证的跟投组及真实非空调赔筛选不生成业务规则。
+- 旧版 `e54749e` 的 sim 监控和盈亏统计仍以蓝图为玩法来源。独立复验用替换目录 `2001 → 99101` 证明分叉：Go 种子随之改变，sim 仍为 `2001`。复验新候选须冻结提交，并核对 `GameId=2001` 与 `MarketTypeId=2001` 的数值碰撞、`2011` 冠军、`0` 不是玩法号，以及报表多游戏过滤。
 
 ## 证据索引
 

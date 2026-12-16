@@ -253,6 +253,40 @@ func TestMonitorPageInitIntegration(t *testing.T) {
 	}
 }
 
+func TestMonitorImportedCatalogMarketIDsIntegration(t *testing.T) {
+	db := monitorDB(t)
+	svc := NewService(db)
+	ctx := context.Background()
+	for _, gameID := range []int{2001, 2002} {
+		for _, tc := range []struct {
+			marketID, count, sample int
+		}{
+			{marketID: 2001, count: 17, sample: 200103},
+			{marketID: 2011, count: 10, sample: 201101},
+			{marketID: 0, count: 0},
+		} {
+			page, err := svc.PageRefresh(ctx, Account{}, true, gameID, []int{tc.marketID}, 1)
+			if err != nil {
+				t.Fatalf("game %d market %d: %v", gameID, tc.marketID, err)
+			}
+			rows := page.MainData.OddsData
+			if len(rows) != tc.count {
+				t.Fatalf("game %d market %d: odds rows=%d, want %d", gameID, tc.marketID, len(rows), tc.count)
+			}
+			found := tc.count == 0
+			for _, row := range rows {
+				if row.MarketTypeId != tc.marketID {
+					t.Fatalf("game %d: filtered market %d returned %d", gameID, tc.marketID, row.MarketTypeId)
+				}
+				found = found || row.BetNo == tc.sample
+			}
+			if !found {
+				t.Fatalf("game %d market %d: missing bet no %d", gameID, tc.marketID, tc.sample)
+			}
+		}
+	}
+}
+
 func TestMonitorKenoDrawAndMissDataIntegration(t *testing.T) {
 	db := monitorDB(t)
 	tx := db.Begin()

@@ -2731,6 +2731,39 @@ def _monitor_total_stat_data(base_rows, bet_meta, stake_by_betno):
     return out
 
 
+@lru_cache(maxsize=1)
+def _game_catalog_families():
+    path = os.path.join(BASE, '..', 'docs', 'data', 'game-catalog.json')
+    with open(path, encoding='utf-8') as f:
+        return json.load(f)['families']
+
+
+def catalog_games():
+    return {game['id']: game['name']
+            for family in _game_catalog_families().values() for game in family['games']}
+
+
+@lru_cache(maxsize=9)
+def _catalog_market_by_betno(game_id):
+    for family in _game_catalog_families().values():
+        if any(game['id'] == game_id for game in family['games']):
+            return {item['bet_no']: market['id']
+                    for market in family['bet_markets'] for item in market['items']}
+    return {}
+
+
+def _catalog_market_rows(game_id, rows):
+    # Blueprints supply odds and display fields; the Go seed catalog owns market IDs.
+    market_by_betno = _catalog_market_by_betno(int(game_id))
+    for row in rows:
+        try:
+            number = int(row.get('BetNo'))
+        except (TypeError, ValueError):
+            continue
+        if number in market_by_betno:
+            yield dict(row, BetNo=number, MarketTypeId=market_by_betno[number])
+
+
 def _monitor_game_odds_catalog(game_id):
     """monitor 使用的游戏赔率行：优先真实 GetPageInit 蓝图，其次会员 GetBetData 蓝图。
 
@@ -2780,13 +2813,12 @@ def _monitor_game_odds_catalog(game_id):
             rows = [merged[bn] for bn in order]
         else:
             rows = bp_rows
-    return rows
+    return list(_catalog_market_rows(game_id, rows))
 
 
 @lru_cache(maxsize=8)
 def _agent_2001_handicap_odds(handicap_id):
-    catalog = _load_json(os.path.join(BASE, '..', 'docs', 'data', 'game-catalog.json'), {})
-    racing = catalog.get('families', {}).get('racing', {})
+    racing = _game_catalog_families()['racing']
     handicap = 'ABCDEFGHI'[handicap_id - 1]
     by_group = {}
     for group in racing.get('setting_groups', []):
@@ -3009,18 +3041,11 @@ def _stat_game_odds(game_id):
     st = _state()
     adjust = st.get('adjust', {}) if isinstance(st.get('adjust'), dict) else {}
     out = []
-    for row in rows:
-        try:
-            bn = int(row.get('BetNo'))
-            mt = int(row.get('MarketTypeId'))
-        except Exception:
-            continue
-        item = dict(row)
+    for item in _catalog_market_rows(game_id, rows):
+        bn = item['BetNo']
         adj = adjust.get('%s:%s' % (game_id, bn), adjust.get(str(bn)))
         if adj:
             item['Odds'] = adj
-        item['BetNo'] = bn
-        item['MarketTypeId'] = mt
         out.append(item)
     return out
 
@@ -10791,7 +10816,9 @@ def handle(path, query, body, raw_body='', game_id=None, end='member'):
         return api_profit_contribution(query or {})
     pl = p.lower().rstrip('/')
     if pl == '/systemlog/getsystemsettingtypes':
-        # 当前代理 persona 为一级代理(Level=2)；真实 2001/2202 证据均为空 List。
+        # Only the company-side 2001 dictionary has a verified nonempty sample.
+        if end == 'admin' and gid == 2001:
+            return resp({'List': _load_json(os.path.join(BASE, 'systemlog_setting_types_2001.json'), [])})
         return resp({'List': []})
     if pl == '/systemlog/getplaytypes':
         return api_systemlog_playtypes(gid)

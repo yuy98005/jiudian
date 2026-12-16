@@ -49,19 +49,21 @@ def report_day_display(value):
 
 
 def games():
-    return [{'GameId': gid, 'GameName': cfg['GameName'], 'BalanceGroup': 1} for gid, cfg in sorted(sim.GAME_CONFIGS.items())]
+    return [{'GameId': gid, 'GameName': name, 'BalanceGroup': 1}
+            for gid, name in sorted(sim.catalog_games().items())]
 
 
 def selected_games(query):
+    available = sim.catalog_games()
     out = []
     for part in str(qv(query, 'gameIds', 'GameIds') or '').split(','):
         try:
             gid = int(part)
-            if gid in sim.GAME_CONFIGS and gid not in out:
+            if gid in available and gid not in out:
                 out.append(gid)
-        except Exception:
+        except ValueError:
             pass
-    return out or sorted(sim.GAME_CONFIGS)
+    return out or sorted(available)
 
 
 def share_rate():
