@@ -18,7 +18,8 @@ import local_sim_harness
 import sim  # noqa: E402  harness 已写入隔离 state 环境变量
 
 ROOT = local_sim_harness.ROOT
-OUT = ROOT / 'capture-evidence/local-verification/coordinator/RIZ-1491'
+OUT = Path(os.environ.get('DX_OUT_DIR') or ROOT / 'capture-evidence/local-verification/coordinator/RIZ-1491')
+ENGINE = os.environ.get('DX_BROWSER') or 'chromium'
 STATE = local_sim_harness.STATE_PATH
 
 ADMIN_ACCOUNT = 'riz1491admin'
@@ -219,19 +220,28 @@ def main():
     admin_base = local_sim_harness.base_url('admin')
     agent_base = local_sim_harness.base_url('agent')
     member_base = local_sim_harness.base_url('member')
-    result = {'ticket': 'RIZ-1491', 'scope': 'disposable loopback sims (admin/agent/member) + Chromium',
+    result = {'ticket': 'RIZ-1491', 'engine': ENGINE,
+              'scope': 'disposable loopback sims (admin/agent/member) + %s' % ENGINE,
               'steps': [], 'notice_requests': {}, 'page_errors': 0}
 
     def step(name, ok, detail=None):
         result['steps'].append({'name': name, 'passed': bool(ok), 'detail': detail})
 
-    with sync_playwright() as pw, pw.chromium.launch(
-            args=['--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE 127.0.0.1']) as browser:
+    # WebKit 不接受 Chromium 的 --host-resolver-rules；它本身也只在回环命名空间里跑。
+    launch_args = (['--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE 127.0.0.1']
+                   if ENGINE == 'chromium' else [])
+    with sync_playwright() as pw, getattr(pw, ENGINE).launch(args=launch_args) as browser:
         def new_page(viewport):
             context = browser.new_context(viewport=viewport, service_workers='block')
             page = context.new_page()
             page.set_default_timeout(10000)
-            page.on('pageerror', lambda _: result.update(page_errors=result['page_errors'] + 1))
+
+            def on_page_error(exc):
+                result['page_errors'] += 1
+                result.setdefault('page_error_details', []).append(
+                    {'url': page.url, 'error': str(exc)[:300]})
+
+            page.on('pageerror', on_page_error)
             hits = []
             page.on('request', lambda r: hits.append({'path': norm_path(r.url), 'method': r.method,
                                                       'query': parse_qs(urlsplit(r.url).query)})
