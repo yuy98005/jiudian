@@ -571,27 +571,136 @@ def save_limit(page, fr, events, new_max):
     return {'old': old, 'actions': actions, 'statuses': [x.get('response_status') for x in rows], 'final': (resp or {}).get('response_status')}
 
 
+def click_account_row(scope, account, selector):
+    # 按当前文档里的账户行点击。不使用会卡住 30 秒的 nth / 链式 locator。
+    return scope.evaluate('''(x)=>{
+      const rows=[...document.querySelectorAll('#account #tbody > tr')];
+      const row=rows.find(r=>(r.innerText||'').includes(x.account));
+      const hash=location.hash;
+      if(!row){
+        return {ok:false, hash, rowCount:rows.length, sample:rows.slice(0,3).map(r=>(r.innerText||'').replace(/\\s+/g,' ').slice(0,80))};
+      }
+      const el=row.querySelector(x.selector);
+      if(!el){
+        const hd=row.querySelector('.status-hd');
+        return {ok:false, hash, found:true, status:((hd&&hd.innerText)||'').replace(/\\s+/g,' ').slice(0,80), text:(row.innerText||'').replace(/\\s+/g,' ').slice(0,160)};
+      }
+      el.click();
+      return {ok:true, hash};
+    }''', {'account': account, 'selector': selector})
+
+
+def list_scopes(page):
+    scopes = []
+    fr = frame_main(page)
+    if fr:
+        scopes.append(fr)
+    if shell_iframe_hidden(page):
+        scopes.append(page)
+    return scopes
+
+
+def click_account_row_visible(page, account, selector):
+    last = {'ok': False, 'reason': 'no-scope'}
+    for scope in list_scopes(page):
+        try:
+            last = click_account_row(scope, account, selector)
+        except Exception as e:
+            last = {'ok': False, 'error': type(e).__name__ + ':' + str(e)[:160]}
+            continue
+        if last.get('ok'):
+            return last
+    return last
+
+
+def wait_account_row_click(page, account, selector, timeout):
+    deadline = time.time() + timeout
+    last = {'ok': False}
+    while time.time() < deadline:
+        last = click_account_row_visible(page, account, selector)
+        if last.get('ok'):
+            return last
+        page.wait_for_timeout(200)
+    return last
+
+
+def click_confirm_choice(page, fr, needle, confirm, timeout=4):
+    # 确认文案是「确定 停用 吗？」。只点该层按钮上的「确定」或「取消」，不按层序号。
+    label = '确定' if confirm else '取消'
+    deadline = time.time() + timeout
+    while time.time() < deadline:
+        fr = frame_main(page) or fr
+        for scope in (page, fr):
+            if not scope:
+                continue
+            try:
+                clicked = scope.evaluate('''(x)=>{
+                  const vis=e=>!!e&&!!(e.offsetWidth||e.offsetHeight||e.getClientRects().length);
+                  const lay=[...document.querySelectorAll('.layui-layer')].filter(vis).find(l=>{
+                    const text=l.innerText||'';
+                    if(text.includes('安全设置密码')) return false;
+                    return text.includes(x.needle) && text.includes('吗');
+                  });
+                  if(!lay) return false;
+                  const btn=[...lay.querySelectorAll('.layui-layer-btn a, .layui-layer-btn button')].find(b=>(b.innerText||'').trim()===x.label);
+                  if(!btn) return false;
+                  btn.click();
+                  return true;
+                }''', {'needle': needle, 'label': label})
+                if clicked:
+                    return True
+            except Exception:
+                pass
+        page.wait_for_timeout(200)
+    return False
+
+
 def status_action(page, fr, events, account, cls, needle, api_name, confirm=True):
-    fr = goto_hash(page, '#!account.list?MemberLevel=11&status=0&account=%s' % account, wait=2000)
-    fr = wait_selector(page, '#tbody > tr', timeout=6)
+    target = '#!account.list?MemberLevel=11&status=0&account=%s' % account
     before = len(events)
-    row = fr.locator('#tbody > tr', has_text=account)
-    row.first.locator('.fn-status-popup').first.evaluate('e=>e.click()')
+    click_layer_button(page, frame_main(page) or fr, '保存成功', '.layui-layer-btn0', timeout=1)
+    goto_hash(page, target, wait=1200)
+    opened = wait_account_row_click(page, account, '.fn-status-popup', 8)
+    if not opened.get('ok'):
+        # 同一 hash 再次进入可能不换文档。先离开列表再回来，只重试这一次导航。
+        goto_hash(page, '#!account.list?MemberLevel=11&status=1', wait=700)
+        goto_hash(page, target, wait=1200)
+        opened = wait_account_row_click(page, account, '.fn-status-popup', 6)
+    if not opened.get('ok'):
+        return {
+            'clicked': False,
+            'statuses': [],
+            'final': None,
+            'writeCount': 0,
+            'popup': opened,
+            'row': {'found': False, 'statusButton': [], 'actions': [], 'text': ''},
+        }
+    page.wait_for_timeout(250)
+    acted = wait_account_row_click(page, account, cls, 4)
+    if not acted.get('ok'):
+        return {
+            'clicked': False,
+            'statuses': [],
+            'final': None,
+            'writeCount': 0,
+            'popup': opened,
+            'action': acted,
+            'row': {'found': bool(opened.get('ok')), 'statusButton': [], 'actions': [], 'text': ''},
+        }
     page.wait_for_timeout(400)
-    row.first.locator(cls).first.evaluate('e=>e.click()')
-    page.wait_for_timeout(700)
-    clicked = click_layer_button(page, fr, needle, '.layui-layer-btn0' if confirm else '.layui-layer-btn1', timeout=3)
+    clicked = click_confirm_choice(page, frame_main(page) or fr, needle, confirm, timeout=4)
     if confirm:
         complete_safe_flow(page, frame_main(page) or fr)
     resp, rows = wait_api(events, api_name, before, 7, page)
-    page.wait_for_timeout(1200)
-    fr = goto_hash(page, '#!account.list?MemberLevel=11&status=0&account=%s' % account, wait=1800)
+    page.wait_for_timeout(800)
+    fr = goto_hash(page, target, wait=1500)
     summary = list_row(fr, account)
     return {
         'clicked': clicked,
         'statuses': [x.get('response_status') for x in rows],
         'final': (resp or {}).get('response_status'),
         'writeCount': len(rows),
+        'popup': opened,
         'row': {k: summary.get(k) for k in ('found', 'statusButton', 'actions', 'text')},
     }
 
@@ -669,6 +778,7 @@ def start_server(end, env, logs):
     fh = open(log_fp, 'w')
     child = dict(env)
     child['PORT'] = str(port)
+    child['PYTHONUNBUFFERED'] = '1'
     proc = subprocess.Popen([sys.executable, 'server.py'], cwd=str(server_dir), env=child, stdout=fh, stderr=subprocess.STDOUT)
     url = wait_http(proc, port)
     return {'end': end, 'proc': proc, 'url': url, 'log': fh, 'port': port}
