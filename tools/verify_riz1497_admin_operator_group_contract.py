@@ -224,6 +224,28 @@ def run(page, base, password, report, state):
     unbind = module.locator('#tbody .btn_reset_binding_otp')
     rec['otp_unbind_level_name'] = unbind.first.get_attribute('data-levelname') if unbind.count() else None
 
+    report['phase'] = 'operator-detail'
+    with page.expect_response(lambda r: r.request.method == 'GET'
+                              and endpoint(r.url) == '/Operator/GetOperatorData') as pending:
+        module.locator('#tbody a[href^="#!operator.edit"]').first.click()
+    detail_resp = pending.value
+    detail = detail_resp.json()['Data']
+    edit = page.locator('#main #add_operator')
+    expect(edit).to_be_visible()
+    checked = edit.locator('input[name=group]:checked')
+    report['detail'] = {
+        'endpoint': '/Operator/GetOperatorData', 'http': detail_resp.status,
+        'member_id_matches_clicked_row': detail.get('MemberId') == rows[0].get('MemberId'),
+        'checked_count': checked.count(),
+        'checked_group_id': checked.first.get_attribute('value') if checked.count() == 1 else None,
+        'checked_group_label': checked.first.locator('xpath=..').inner_text().strip()
+        if checked.count() == 1 else None,
+        'groups': [{'GroupId': g['GroupId'], 'GroupName': g['GroupName'], 'IsChecked': g['IsChecked']}
+                   for g in detail.get('Groups') or []],
+    }
+    page.locator('#nav a[href="#!operator"]').first.click()
+    expect(page.locator('#main #operator')).to_be_visible()
+
     report['phase'] = 'operator-group-list'
     rec2, groups = capture('admin-operator-group-list',
                            lambda: page.locator('#nav a[href="#!operator_group"]').first.click(), GROUP_LIST)
@@ -240,6 +262,7 @@ def run(page, base, password, report, state):
     rec2['ui_name_column'] = group_module.locator('#tbody tr td:nth-child(3)').all_inner_texts()
 
     group_ids = {str(row['GroupId']) for row in group_rows}
+    expected_group = next(g for g in group_rows if g['GroupName'] == rows[0].get('GroupName'))
     report['conclusions'] = {
         'operator_list_has_no_group_id_field': not rec['has_group_id_field'],
         'operator_group_column_binds_group_name': rec['ui_group_column'] == [str(row.get('GroupName')) for row in rows],
@@ -249,6 +272,9 @@ def run(page, base, password, report, state):
         'group_list_name_column_is_group_name': rec2['ui_name_column'] == [str(row['GroupName']) for row in group_rows],
         'group_ids_are_five_digit': all(re.fullmatch(r'\d{5}', x) for x in group_ids),
         'group_names_disjoint_from_group_ids': not (group_ids & {str(row['GroupName']) for row in group_rows}),
+        'detail_checks_group_by_name': report['detail']['checked_group_id'] == str(expected_group['GroupId']),
+        'detail_shows_group_name_label': report['detail']['checked_group_label'] == expected_group['GroupName'],
+        'detail_single_group_checked': report['detail']['checked_count'] == 1,
     }
     return after_login, rows, group_rows
 
