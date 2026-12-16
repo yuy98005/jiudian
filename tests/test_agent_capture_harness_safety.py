@@ -347,6 +347,77 @@ class ScreenshotRedactionTest(unittest.TestCase):
             self.assertEqual([r['reason'] for r in skipped], ['sensitive_visible'])
             self.assertEqual(skipped[0]['source'], 'generated_content')
 
+    def assert_generated_content_on_root_is_skipped(self, selector):
+        # html/body 自身的生成内容同样渲染进画面；只扫 body 的后代会把它原样落盘。
+        with tempfile.TemporaryDirectory() as tmp:
+            out = Path(tmp) / 'evidence'
+            store = rec.EvidenceStore(out)
+            store.redactor.register_secret(TOKEN)
+            with rec.sync_playwright() as p:
+                browser = p.chromium.launch(headless=True, args=['--no-sandbox'])
+                page = browser.new_page(viewport={'width': 640, 'height': 200})
+                page.set_content('<style>%s::before{content:"%s";display:block}'
+                                 '</style><body><div>row</div></body>' % (selector, TOKEN))
+                # 正控：生成内容确实带敏感值渲染，排除「没渲染所以没命中」。
+                content = page.evaluate(
+                    "(s) => getComputedStyle(document.querySelector(s), '::before').content",
+                    selector)
+                self.assertIn(TOKEN, content)
+                raw = page.screenshot(full_page=True)
+                store.shot(page, 'root-pseudo')
+                browser.close()
+            store.index_fp.close()
+            self.assertEqual(list((out / 'shots').glob('*.png')), [])
+            rows = [json.loads(line) for line in
+                    (out / 'index.jsonl').read_text(encoding='utf-8').splitlines()]
+            skipped = [r for r in rows if r.get('kind') == 'screenshot_skipped']
+            self.assertEqual([r['reason'] for r in skipped], ['sensitive_visible'])
+            self.assertEqual(skipped[0]['source'], 'generated_content')
+            self.assertTrue(raw)
+
+    def test_shot_skips_generated_content_on_body_root(self):
+        self.assert_generated_content_on_root_is_skipped('body')
+
+    def test_shot_skips_generated_content_on_html_root(self):
+        self.assert_generated_content_on_root_is_skipped('html')
+
+    def assert_shadow_root_is_skipped(self, mode):
+        # shadow 正文不进文档文本节点，扫描与遮罩都到不了；closed 连页面 JS 都看不见。
+        # 按画布同原则整张跳过，不实现 shadow 遍历。
+        with tempfile.TemporaryDirectory() as tmp:
+            out = Path(tmp) / 'evidence'
+            store = rec.EvidenceStore(out)
+            store.redactor.register_secret(TOKEN)
+            with rec.sync_playwright() as p:
+                browser = p.chromium.launch(headless=True, args=['--no-sandbox'])
+                page = browser.new_page(viewport={'width': 640, 'height': 200})
+                page.set_content('<body><div id="host"></div><div>row</div></body>')
+                page.evaluate(
+                    "(mode) => {const host = document.querySelector('#host');"
+                    "window.probeRoot = host.attachShadow({mode});"
+                    "window.probeRoot.innerHTML = '<div>' + %s + '</div>';}" % json.dumps(TOKEN),
+                    mode)
+                # 正控：shadow 里的敏感值确实存在且已渲染。
+                self.assertIn(TOKEN, page.evaluate("() => window.probeRoot.textContent"))
+                raw = page.screenshot(full_page=True)
+                store.shot(page, 'shadow')
+                browser.close()
+            store.index_fp.close()
+            self.assertEqual(list((out / 'shots').glob('*.png')), [])
+            rows = [json.loads(line) for line in
+                    (out / 'index.jsonl').read_text(encoding='utf-8').splitlines()]
+            skipped = [r for r in rows if r.get('kind') == 'screenshot_skipped']
+            self.assertEqual([r['reason'] for r in skipped], ['unscannable_surface'])
+            self.assertEqual(skipped[0]['opaque'], ['shadow-root'])
+            self.assertGreaterEqual(skipped[0]['shadow_roots'], 1)
+            self.assertTrue(raw)
+
+    def test_shot_skips_open_shadow_root(self):
+        self.assert_shadow_root_is_skipped('open')
+
+    def test_shot_skips_closed_shadow_root(self):
+        self.assert_shadow_root_is_skipped('closed')
+
     def test_shot_skips_canvas_unscannable_surface(self):
         # 画布像素无法扫描，按「不确定安全就不存」跳过，不写 clean 凭据。
         with tempfile.TemporaryDirectory() as tmp:

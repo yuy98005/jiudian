@@ -88,7 +88,8 @@ def entry_scheme(entry):
 
 
 # 截图安全判定：整页像素无法事后用正则复核，所以只在每个框架的可见文本、属性与实时表单值
-# 都可扫描且已遮罩、页面也没有画布等不可扫描画面元素时才落盘；其余一律跳过。
+# 都可扫描且已遮罩、页面也没有画布等不可扫描画面元素、也没有 shadow root 时才落盘；
+# 其余一律跳过。
 SCAN_NODE_LIMIT = 20000
 SCAN_ATTRS = ('value', 'placeholder', 'title', 'alt', 'href')
 OPAQUE_TAGS = ('canvas', 'video', 'object', 'embed')
@@ -116,7 +117,11 @@ SCAN_JS = """(limit) => {
     if (v) values.push(v);
   });
   // CSS 生成内容不在文本节点里，也无法就地遮罩；命中敏感值只能整张跳过。
-  const els = document.querySelectorAll('body *');
+  // html/body 自身的 ::before/::after 一样会渲染进画面，必须连根元素一起扫。
+  const els = [];
+  if (document.documentElement) els.push(document.documentElement);
+  if (document.body) els.push(document.body);
+  document.querySelectorAll('body *').forEach(el => els.push(el));
   if (els.length > limit) return {truncated: true};
   const pseudo = [];
   els.forEach(el => {
@@ -403,6 +408,44 @@ class EvidenceStore:
             masked += int(entry['frame'].evaluate(MASK_JS, entry['targets']) or 0)
         return masked
 
+    def _shadow_roots(self, page):
+        """统计整页 shadow root 数量（含 closed），无法判定时返回 (None, error)。
+
+        shadow 内容不进文档文本节点，扫描和遮罩都到不了；closed shadow root 在页面
+        JS 里完全不可见，只能靠 Chromium CDP 的 DOM.getDocument 穿透查询。查不到
+        就不能假定没有，按不可扫描处理。
+        """
+        try:
+            session = page.context.new_cdp_session(page)
+        except Exception as e:
+            return None, repr(e)[:100]
+        try:
+            root = session.send('DOM.getDocument', {'depth': -1, 'pierce': True})['root']
+        except Exception as e:
+            return None, repr(e)[:100]
+        finally:
+            try:
+                session.detach()
+            except Exception:
+                pass
+        count = 0
+        stack = [root]
+        while stack:
+            node = stack.pop()
+            if not isinstance(node, dict):
+                continue
+            # 表单控件等的 user-agent shadow 是浏览器自带内部实现，不是页面自建内容，
+            # 其可见文本（如输入值）已按实时值遮罩；只拒页面自己的 open/closed shadow。
+            roots = [r for r in (node.get('shadowRoots') or [])
+                     if r.get('shadowRootType') != 'user-agent']
+            count += len(roots)
+            stack.extend(node.get('children') or [])
+            stack.extend(roots)
+            document = node.get('contentDocument')
+            if isinstance(document, dict):
+                stack.append(document)
+        return count, None
+
     @staticmethod
     def _surface_leaks(frames):
         return any(entry['targets']['texts'] or entry['targets']['attrs']
@@ -417,6 +460,16 @@ class EvidenceStore:
         if frames is None:
             self.emit(kind='screenshot_skipped', name=name, reason='scan_unavailable',
                       error=error)
+            return
+        # shadow root 里的正文既不进文档文本节点也无法就地遮罩，与画布同理整张跳过。
+        shadow_roots, shadow_error = self._shadow_roots(page)
+        if shadow_roots is None:
+            self.emit(kind='screenshot_skipped', name=name, reason='scan_unavailable',
+                      error='shadow:' + shadow_error)
+            return
+        if shadow_roots:
+            self.emit(kind='screenshot_skipped', name=name, reason='unscannable_surface',
+                      opaque=['shadow-root'], shadow_roots=shadow_roots)
             return
         masked = 0
         if any(entry['targets']['texts'] or entry['targets']['attrs']
