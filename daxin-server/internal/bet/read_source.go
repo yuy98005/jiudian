@@ -40,49 +40,126 @@ type readSourceDecision struct {
 	Reason   string `json:"Reason"`
 }
 
-// Resolve 返回命中的最高优先级策略；没有命中时回退 sim。
-func (h *ReadSourceHandler) Resolve(account string, gameID int) (readSourceDecision, error) {
-	account = strings.ToLower(strings.TrimSpace(account))
-	if account == "" {
-		return readSourceDecision{Source: "sim"}, nil
-	}
-	var rows []struct {
-		ID     int64
-		Name   string
-		Source string
-		Reason string
+// readSourceRule 是内存中的一条读源策略；Accounts/Games 为 nil 表示不限。
+type readSourceRule struct {
+	ID       int64
+	Name     string
+	Source   string
+	Reason   string
+	Priority int
+	Accounts map[string]bool
+	Games    map[string]bool
+}
+
+// loadRules 读取启用且在生效期内的策略与范围，按 priority desc, id desc 排序。
+func (h *ReadSourceHandler) loadRules() ([]readSourceRule, error) {
+	var policies []struct {
+		ID       int64
+		Name     string
+		Source   string
+		Reason   string
+		Priority int
 	}
 	err := h.db.Raw(`
-		SELECT p.id, p.name, p.source, p.reason
-		FROM read_source_policies p
-		WHERE p.enabled
-		  AND p.effective_from <= now()
-		  AND (p.effective_to IS NULL OR p.effective_to > now())
-		  AND (
-		    NOT EXISTS (SELECT 1 FROM read_source_scopes s WHERE s.policy_id = p.id)
-		    OR (
-		      (NOT EXISTS (SELECT 1 FROM read_source_scopes s WHERE s.policy_id = p.id AND s.scope_type = 'account')
-		       OR EXISTS (SELECT 1 FROM read_source_scopes s
-		                  WHERE s.policy_id = p.id AND s.scope_type = 'account'
-		                    AND lower(s.scope_value) = ?))
-		      AND
-		      (? = 0
-		       OR NOT EXISTS (SELECT 1 FROM read_source_scopes s WHERE s.policy_id = p.id AND s.scope_type = 'game')
-		       OR EXISTS (SELECT 1 FROM read_source_scopes s
-		                  WHERE s.policy_id = p.id AND s.scope_type = 'game'
-		                    AND s.scope_value = ?))
-		    )
-		  )
-		ORDER BY p.priority DESC, p.id DESC
-		LIMIT 1`, account, gameID, strconv.Itoa(gameID)).Scan(&rows).Error
+		SELECT id, name, source, reason, priority
+		FROM read_source_policies
+		WHERE enabled
+		  AND effective_from <= now()
+		  AND (effective_to IS NULL OR effective_to > now())
+		ORDER BY priority DESC, id DESC`).Scan(&policies).Error
+	if err != nil {
+		return nil, err
+	}
+	rules := make([]readSourceRule, 0, len(policies))
+	byID := make(map[int64]*readSourceRule, len(policies))
+	for _, p := range policies {
+		rules = append(rules, readSourceRule{ID: p.ID, Name: p.Name, Source: p.Source,
+			Reason: p.Reason, Priority: p.Priority})
+	}
+	for i := range rules {
+		byID[rules[i].ID] = &rules[i]
+	}
+	var scopes []struct {
+		PolicyID   int64
+		ScopeType  string
+		ScopeValue string
+	}
+	if err := h.db.Raw(`SELECT policy_id, scope_type, scope_value FROM read_source_scopes`).Scan(&scopes).Error; err != nil {
+		return nil, err
+	}
+	for _, s := range scopes {
+		rule, ok := byID[s.PolicyID]
+		if !ok {
+			continue
+		}
+		switch s.ScopeType {
+		case "account":
+			if rule.Accounts == nil {
+				rule.Accounts = map[string]bool{}
+			}
+			rule.Accounts[strings.ToLower(strings.TrimSpace(s.ScopeValue))] = true
+		case "game":
+			if rule.Games == nil {
+				rule.Games = map[string]bool{}
+			}
+			rule.Games[strings.TrimSpace(s.ScopeValue)] = true
+		}
+	}
+	return rules, nil
+}
+
+// matchRule 返回命中的最高优先级策略；gameID=0（账本/余额）忽略游戏范围。
+func matchRule(rules []readSourceRule, account string, gameID int) readSourceDecision {
+	account = strings.ToLower(strings.TrimSpace(account))
+	if account == "" {
+		return readSourceDecision{Source: "sim"}
+	}
+	game := strconv.Itoa(gameID)
+	for _, rule := range rules {
+		if rule.Accounts != nil && !rule.Accounts[account] {
+			continue
+		}
+		if gameID != 0 && rule.Games != nil && !rule.Games[game] {
+			continue
+		}
+		return readSourceDecision{Source: rule.Source, PolicyID: rule.ID,
+			Policy: rule.Name, Reason: rule.Reason}
+	}
+	return readSourceDecision{Source: "sim"}
+}
+
+// Resolve 返回命中的最高优先级策略；没有命中时回退 sim。
+func (h *ReadSourceHandler) Resolve(account string, gameID int) (readSourceDecision, error) {
+	rules, err := h.loadRules()
 	if err != nil {
 		return readSourceDecision{}, err
 	}
-	if len(rows) == 0 {
-		return readSourceDecision{Source: "sim"}, nil
+	return matchRule(rules, account, gameID), nil
+}
+
+// DecideBatch GET /api/internal/member/read-source/batch?accounts=a,b,c[&game_id=]
+// 供代理/管理端即时注单逐账户裁决：一次请求返回多个账号的来源。
+func (h *ReadSourceHandler) DecideBatch(c *gin.Context) {
+	if !h.authorized(c) {
+		return
 	}
-	return readSourceDecision{Source: rows[0].Source, PolicyID: rows[0].ID,
-		Policy: rows[0].Name, Reason: rows[0].Reason}, nil
+	gameID, _ := strconv.Atoi(c.DefaultQuery("game_id", "0"))
+	rules, err := h.loadRules()
+	if err != nil {
+		c.JSON(http.StatusInternalServerError, gin.H{"Status": 0, "Message": "读源策略查询错误"})
+		return
+	}
+	decisions := gin.H{}
+	seen := map[string]bool{}
+	for _, part := range strings.Split(c.Query("accounts"), ",") {
+		name := strings.ToLower(strings.TrimSpace(part))
+		if name == "" || seen[name] {
+			continue
+		}
+		seen[name] = true
+		decisions[name] = matchRule(rules, name, gameID).Source
+	}
+	c.JSON(http.StatusOK, gin.H{"Status": 1, "Data": gin.H{"Decisions": decisions}})
 }
 
 // Decide GET /api/internal/member/read-source?account=NAME[&game_id=2202]
@@ -107,4 +184,5 @@ func (h *ReadSourceHandler) Decide(c *gin.Context) {
 func (h *ReadSourceHandler) RegisterRoutes(r *gin.Engine) {
 	g := r.Group("/api/internal/member")
 	g.GET("/read-source", h.Decide)
+	g.GET("/read-source/batch", h.DecideBatch)
 }

@@ -100,3 +100,59 @@ func TestReadSourceResolution(t *testing.T) {
 	}
 	t.Logf("read-source resolution ok, pinned=%+v", body.Data)
 }
+
+func TestReadSourceBatch(t *testing.T) {
+	db := betIntegrationDB(t)
+	tx := db.Begin()
+	defer tx.Rollback()
+	if err := tx.Exec(`DELETE FROM read_source_policies`).Error; err != nil {
+		t.Fatal(err)
+	}
+	if err := tx.Exec(`INSERT INTO read_source_policies (name, source, priority, reason, updated_by)
+		VALUES ('all-go', 'go', 300, 'qa', 'test')`).Error; err != nil {
+		t.Fatal(err)
+	}
+	if err := tx.Exec(`INSERT INTO read_source_policies (name, source, priority, reason, updated_by)
+		VALUES ('pin-sim', 'sim', 400, 'qa', 'test')`).Error; err != nil {
+		t.Fatal(err)
+	}
+	var pinID int64
+	if err := tx.Raw(`SELECT id FROM read_source_policies WHERE name = 'pin-sim'`).Scan(&pinID).Error; err != nil {
+		t.Fatal(err)
+	}
+	if err := tx.Exec(`INSERT INTO read_source_scopes (policy_id, scope_type, scope_value)
+		VALUES (?, 'account', 'hyqa02')`, pinID).Error; err != nil {
+		t.Fatal(err)
+	}
+
+	gin.SetMode(gin.TestMode)
+	router := gin.New()
+	NewReadSourceHandler(tx, "source-token").RegisterRoutes(router)
+	req := httptest.NewRequest(http.MethodGet,
+		"/api/internal/member/read-source/batch?accounts=hyqa01,HYQA02,hyqa03,hyqa01&game_id=2202", nil)
+	req.Header.Set("X-Admin-Token", "source-token")
+	rec := httptest.NewRecorder()
+	router.ServeHTTP(rec, req)
+	if rec.Code != http.StatusOK {
+		t.Fatalf("http=%d body=%s", rec.Code, rec.Body.String())
+	}
+	var body struct {
+		Status int
+		Data   struct {
+			Decisions map[string]string
+		}
+	}
+	if err := json.Unmarshal(rec.Body.Bytes(), &body); err != nil {
+		t.Fatal(err)
+	}
+	want := map[string]string{"hyqa01": "go", "hyqa02": "sim", "hyqa03": "go"}
+	if body.Status != 1 || len(body.Data.Decisions) != len(want) {
+		t.Fatalf("unexpected body: %s", rec.Body.String())
+	}
+	for account, source := range want {
+		if body.Data.Decisions[account] != source {
+			t.Fatalf("%s=%s want %s (%+v)", account, body.Data.Decisions[account], source, body.Data.Decisions)
+		}
+	}
+	t.Logf("read-source batch ok: %+v", body.Data.Decisions)
+}
