@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """会员个人设置类写操作闭环：快选、绑定 IP。"""
+import copy
+import json
 import os
 import sys
 import unittest
@@ -33,8 +35,9 @@ class MemberSettingsWriteFlowTest(unittest.TestCase):
         r = sim.api_update_member_quickselect({'QuickSelectIds': ['1']}, 2102)
         self.assertEqual(r['Status'], 1)
         st = sim._state()
-        self.assertEqual(st['quickselect_enabled']['2001'], ['1', '3'])
-        self.assertEqual(st['quickselect_enabled']['2102'], ['1'])
+        key = sim._member_setting_key(sim._member_context(None))
+        self.assertEqual(st['quickselect_enabled'][key]['2001'], ['1', '3'])
+        self.assertEqual(st['quickselect_enabled'][key]['2102'], ['1'])
 
         info = sim.api_personal_info(2001)['Data']
         by_id = {int(x['QuickSelectId']): x for x in info['MemberQuickSelectList'] if int(x.get('QuickSelectId') or 0) in (1, 3)}
@@ -49,7 +52,7 @@ class MemberSettingsWriteFlowTest(unittest.TestCase):
         self.assertFalse(by_id[3]['IsSelected'])
 
     def test_quickselect_invalid_ids_are_rejected_without_mutation(self):
-        before = dict((sim._state().get('quickselect_enabled') or {}))
+        before = copy.deepcopy(sim._state().get('quickselect_enabled') or {})
         for gid, value in ((2001, '999999'), (2102, '23021'), (2300, '1'), (2001, 'abc')):
             r = sim.api_update_member_quickselect({'QuickSelectIds': [value]}, gid)
             self.assertEqual(r, {'Status': 2, 'Data': '参数错误'}, (gid, value))
@@ -86,6 +89,80 @@ class MemberSettingsWriteFlowTest(unittest.TestCase):
         self.assertEqual(sim.api_update_member_quickselect({'QuickSelectIds': '1'}, 2102)['Status'], 2)
         self.assertEqual(sim.api_personal_info(2102)['Data']['MemberQuickSelectList'],
                          [{'QuickSelectId': 991, 'Name': 'QA option', 'IsSelected': True}])
+
+    def test_quickselect_selection_is_isolated_per_member(self):
+        st = sim._state()
+        accounts = st.setdefault('agent_accounts', [])
+        for mid, account in ((940001, 'qa_quick_a'), (940002, 'qa_quick_b')):
+            accounts.append({'MemberId': mid, 'MemberLevel': 11, 'Account': account,
+                             'CustomAccount': account, 'ParentId': 900000})
+        st['personal_info_quickselect_list'] = {'2001': [
+            {'QuickSelectId': 98701, 'Name': 'QA choice A'},
+            {'QuickSelectId': 98702, 'Name': 'QA choice B'}]}
+        sim._save_json(sim.STATE_FILE, st)
+
+        def selected(mid):
+            info = sim.api_personal_info(2001, {'_local_memberid': str(mid)})['Data']
+            return {int(x['QuickSelectId']) for x in info['MemberQuickSelectList'] if x['IsSelected']}
+
+        self.assertEqual(sim.api_update_member_quickselect(
+            {'QuickSelectIds': '98701'}, 2001, {'_local_memberid': '940001'})['Status'], 1)
+        self.assertEqual(selected(940001), {98701})
+        self.assertEqual(selected(940002), set())
+        self.assertEqual(sim.api_update_member_quickselect(
+            {'QuickSelectIds': '98702'}, 2001, {'_local_memberid': '940002'})['Status'], 1)
+        self.assertEqual(selected(940001), {98701})
+        self.assertEqual(selected(940002), {98702})
+
+    def test_personal_info_limit_waters_read_back_account_config(self):
+        st = sim._state()
+        st.setdefault('agent_accounts', []).extend([
+            {'MemberId': 914980, 'MemberLevel': 2, 'Account': 'qa_profile_parent'},
+            {'MemberId': 914981, 'MemberLevel': 11, 'ParentId': 914980, 'Account': 'qa_profile_a',
+             'CustomAccount': 'qa_profile_a', 'MoneyType': 1},
+            {'MemberId': 914982, 'MemberLevel': 11, 'ParentId': 914980, 'Account': 'qa_profile_b',
+             'CustomAccount': 'qa_profile_b', 'MoneyType': 1},
+        ])
+        sim._save_json(sim.STATE_FILE, st)
+        settings = [{'MarketTypeId': 21002, 'OneBetMin': 7, 'OneBetMax': 123, 'OneItemMax': 234,
+                     'WaterSetting': [{'HandicapId': i, 'WaterRate': rate}
+                                      for i, rate in enumerate((0.5, 1.25, 1.5), 1)]}]
+        payload = {'MemberId': 914981, 'GameId': 2001, 'LimitWaterSetting': settings}
+        query = {'_local_memberid': 914980, 'GameId': 2001, 'MemberId': 914981}
+        self.assertEqual(sim.api_agent_update_member_limit_water({'Data': json.dumps(payload)}, query)['Status'], 1)
+
+        info = sim.api_personal_info(2001, {'_local_memberid': '914981'})['Data']
+        row = next(x for x in info['LimitWaters'] if int(x['MarketTypeId']) == 21002)
+        self.assertEqual([row['OneBetMin'], row['OneBetMax'], row['OneItemMax']], [7, 123, 234])
+        self.assertEqual([(w['HandicapId'], w['ReturnWaterRate']) for w in row['WaterSettingList']],
+                         [(1, 0.5), (2, 1.25), (3, 1.5)])
+        self.assertEqual(info['HandicapIds'], [1, 2, 3])
+        self.assertEqual(info['HandicapNames'], 'A,B,C')
+
+        other = sim.api_personal_info(2001, {'_local_memberid': '914982'})['Data']
+        untouched = next(x for x in other['LimitWaters'] if int(x['MarketTypeId']) == 21002)
+        self.assertEqual([untouched['OneBetMin'], untouched['OneBetMax'], untouched['OneItemMax']],
+                         [2, 100000, 1000000])
+        self.assertEqual(other['HandicapIds'], [1])
+
+    def test_personal_info_other_game_lists_only_account_markets(self):
+        st = sim._state()
+        st.setdefault('agent_accounts', []).extend([
+            {'MemberId': 914990, 'MemberLevel': 2, 'Account': 'qa_other_parent'},
+            {'MemberId': 914991, 'MemberLevel': 11, 'ParentId': 914990, 'Account': 'qa_other_a',
+             'CustomAccount': 'qa_other_a', 'MoneyType': 1},
+        ])
+        sim._save_json(sim.STATE_FILE, st)
+        payload = {'MemberId': 914991, 'GameId': 2102, 'LimitWaterSetting': [{
+            'MarketTypeId': 1101, 'OneBetMin': 5, 'OneBetMax': 55, 'OneItemMax': 555,
+            'WaterSetting': [{'HandicapId': 1, 'WaterRate': 0.7}]}]}
+        query = {'_local_memberid': 914990, 'GameId': 2102, 'MemberId': 914991}
+        self.assertEqual(sim.api_agent_update_member_limit_water({'Data': json.dumps(payload)}, query)['Status'], 1)
+
+        info = sim.api_personal_info(2102, {'_local_memberid': '914991'})['Data']
+        self.assertEqual([int(x['MarketTypeId']) for x in info['LimitWaters']], [1101])
+        self.assertEqual([info['LimitWaters'][0][k] for k in ('OneBetMin', 'OneBetMax', 'OneItemMax')],
+                         [5, 55, 555])
 
     def test_binding_ip_add_delete_and_failure_cases(self):
         r = sim.api_add_member_binding_ips({'BindingIps': ['1.1.1.1,2.2.2.2']})

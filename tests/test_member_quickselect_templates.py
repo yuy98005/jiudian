@@ -73,7 +73,8 @@ class MemberQuickselectTemplateTest(unittest.TestCase):
             self.assertEqual(r['Status'], 1)
             with open(STATE_FILE, encoding='utf-8') as f:
                 st = json.load(f)
-            self.assertEqual(st['quickselect_enabled']['2102'], ['1', '2', '4'])
+            key = sim._member_setting_key(sim._member_context(None))
+            self.assertEqual(st['quickselect_enabled'][key]['2102'], ['1', '2', '4'])
         finally:
             if old:
                 with open(STATE_FILE, 'w', encoding='utf-8') as f:
