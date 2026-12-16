@@ -48,6 +48,8 @@
 
 ## betpackagelist
 
+> 2026-12-17 RIZ-1548：路由表存在但无原生入口；模板 404，下注状况/明细的包注单元格只有 `openPackageDetail` 类名、无点击处理。接口可返回包注数据，不代表前端可用。
+
 - 游戏 `2001` key `betpackagelist`：模板 `/Htmls/Bet/betpackagelist.html`（证据 404），接口 `/App/GetPackageBets`（证据 200），参数 ``
 - 游戏 `2002` key `betpackagelist`：模板 `/Htmls/Bet/betpackagelist.html`（证据 404），接口 `/App/GetPackageBets`（证据 200），参数 ``
 - 游戏 `2003` key `betpackagelist`：模板 `/Htmls/Bet/betpackagelist.html`（证据 404），接口 `/App/GetPackageBets`（证据 200），参数 ``
@@ -90,6 +92,8 @@
 - 游戏 `2103` key `guoguan`：模板 `/Htmls/Bet/guoguan.html`（证据 200），接口 `/Bet/GetBetData`（证据 200），参数 `{"MarketTypeIds": "[\"1832\",\"1833\",\"1834\",\"1835\",\"1836\",\"1837\",\"1838\",\"1839\",\"1830\",\"1110\",\"1120\",\"1130\",\"1140\"]", "Link": "guoguan"}`
 
 ## history
+
+> 2026-12-17 RIZ-1548：`history.betprint` 无原生控件；组合子单入口在 `history.detail`（连码行 `fn-view-serial` → 玩法明细 → `/App/GetBetChildList`），下注状况页没有该锚点。
 
 - 游戏 `2001` key `history.betprint`：模板 `/Htmls/Bet/betprint.html`（证据 404），接口 `/Member/GetBetDateDetail`（证据 200），参数 ``
 - 游戏 `2001` key `history.date`：模板 `/Htmls/History/date.html`（证据 200），接口 `/Member/GetBetDateSummary`（证据 200），参数 ``
