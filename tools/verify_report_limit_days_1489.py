@@ -69,29 +69,44 @@ def agent_login(page, base):
     page.fill('input[name=account]', AGENT_ACCOUNT)
     page.fill('input[name=password]', 'x')
     page.click('#btn_submit')
-    page.wait_for_timeout(2800)
-    for _ in range(4):
-        if not page.locator('.layui-layer').count():
+    # 等登录态真正建立（协议按钮或 shell 导航出现），不靠固定 sleep。
+    for _ in range(40):
+        if page.locator('.fn-agree').count() or page.locator('#nav').count():
+            break
+        page.wait_for_timeout(500)
+    if page.locator('.fn-agree').count():
+        page.locator('.fn-agree').first.click(force=True)
+        page.wait_for_timeout(2400)
+    for _ in range(6):
+        if not page.locator('.layui-layer:visible').count():
             break
         btn = page.locator('.layui-layer:visible .layui-layer-btn0, .layui-layer:visible .layui-layer-close').first
         if btn.count():
             btn.click(force=True)
-        page.wait_for_timeout(250)
-    if page.locator('.fn-agree').count():
-        page.locator('.fn-agree').first.click(force=True)
-        page.wait_for_timeout(2400)
+        page.wait_for_timeout(400)
+    for _ in range(30):
+        if page.locator('#nav').count():
+            break
+        page.wait_for_timeout(500)
+    assert page.locator('#nav').count(), 'agent login did not reach shell'
 
 
 def open_form(page):
     """回到报表查询表单：结果列表页会把表单隐藏，每次查询前先回 #!report。"""
     page.evaluate('()=>G.util.setHash("#!report")')
+    page.wait_for_timeout(800)
+    if not page.locator('#report input[type="submit"]').count():
+        link = page.locator(REPORT_LINK)
+        if link.count():
+            link.first.click(force=True)
+            page.wait_for_timeout(1500)
     page.locator('#report input[type="submit"]').wait_for(timeout=20000)
     page.locator('#report input[name="startDate"]').wait_for(timeout=20000)
 
 
 def open_report(page, base):
     page.goto(base + '/App/Index', wait_until='domcontentloaded')
-    page.wait_for_timeout(2500)
+    page.wait_for_timeout(3000)
     open_form(page)
 
 
