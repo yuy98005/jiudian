@@ -4733,6 +4733,23 @@ def _handicap_letter(handicap_id):
     return chr(64 + n) if 1 <= n <= 26 else str(n)
 
 
+def _limit_water_market_names_for_game(gid):
+    """按游戏类型补玩法名：2001 模板名（真实管理日志口径）优先，其余取该类型玩法目录。"""
+    names = {}
+    try:
+        gt = str(int(game_config(gid)['GameType']))
+    except Exception:
+        gt = ''
+    catalog = _load_json(os.path.join(BASE, 'systemlog_playtypes.json'), {}) or {}
+    for item in ((catalog.get('types') or {}).get(gt) or []):
+        try:
+            names[int(item.get('PlayTypeId') or 0)] = str(item.get('PlayTypeName') or '')
+        except Exception:
+            continue
+    names.update(_limit_water_market_names())
+    return names
+
+
 def _member_limit_water_row(base, configured, names):
     """把代理端保存的一行玩法配置转成会员个人资讯的展示行。"""
     row = dict(base or {})
@@ -4743,6 +4760,8 @@ def _member_limit_water_row(base, configured, names):
     row['MarketTypeId'] = mtid
     if not row.get('MarketTypeName'):
         row['MarketTypeName'] = names.get(mtid) or str(mtid)
+    # 模板按 MarketTypeSubName == "" 判断是否渲染玩法名单元格，缺键会导致整格空白
+    row.setdefault('MarketTypeSubName', '')
     for field in ('OneBetMin', 'OneBetMax', 'OneItemMax'):
         if configured.get(field) is not None:
             row[field] = configured[field]
@@ -4759,6 +4778,8 @@ def _member_limit_water_row(base, configured, names):
                        'ReturnWaterRate': w.get('WaterRate', w.get('ReturnWaterRate')),
                        'ReturnWaterRateLimit': 0})
     if waters:
+        # 表头 HandicapIds 升序，模板按数组位置填格：行内必须按盘口号排序才不串列
+        waters.sort(key=lambda x: x['HandicapId'])
         row['WaterSettingList'] = waters
     row.setdefault('WaterRowSpanCount', 0)
     return row
@@ -4775,7 +4796,7 @@ def _personal_info_limit_waters_from_account(row, gid, base_rows):
     configured = [x for x in settings.get('LimitWaterSetting') or [] if isinstance(x, dict)]
     if not configured:
         return None
-    names = _limit_water_market_names()
+    names = _limit_water_market_names_for_game(gid)
     by_market = {}
     for item in configured:
         try:

@@ -164,6 +164,53 @@ class MemberSettingsWriteFlowTest(unittest.TestCase):
         self.assertEqual([info['LimitWaters'][0][k] for k in ('OneBetMin', 'OneBetMax', 'OneItemMax')],
                          [5, 55, 555])
 
+    def test_personal_info_handicap_water_columns_follow_handicap_id(self):
+        st = sim._state()
+        st.setdefault('agent_accounts', []).extend([
+            {'MemberId': 914995, 'MemberLevel': 2, 'Account': 'qa_order_parent'},
+            {'MemberId': 914996, 'MemberLevel': 11, 'ParentId': 914995, 'Account': 'qa_order_a',
+             'CustomAccount': 'qa_order_a', 'MoneyType': 1},
+        ])
+        sim._save_json(sim.STATE_FILE, st)
+        # 代理端接受完整三盘但保存顺序为 C/A/B；会员表头固定 A/B/C，行内退水必须按盘口号对齐
+        settings = [{'MarketTypeId': 21002, 'OneBetMin': 7, 'OneBetMax': 123, 'OneItemMax': 234,
+                     'WaterSetting': [{'HandicapId': 3, 'WaterRate': 1.75},
+                                      {'HandicapId': 1, 'WaterRate': 0.55},
+                                      {'HandicapId': 2, 'WaterRate': 1.15}]}]
+        payload = {'MemberId': 914996, 'GameId': 2001, 'LimitWaterSetting': settings}
+        query = {'_local_memberid': 914995, 'GameId': 2001, 'MemberId': 914996}
+        self.assertEqual(sim.api_agent_update_member_limit_water({'Data': json.dumps(payload)}, query)['Status'], 1)
+
+        info = sim.api_personal_info(2001, {'_local_memberid': '914996'})['Data']
+        self.assertEqual(info['HandicapIds'], [1, 2, 3])
+        self.assertEqual(info['HandicapNames'], 'A,B,C')
+        row = next(x for x in info['LimitWaters'] if int(x['MarketTypeId']) == 21002)
+        self.assertEqual([(w['HandicapId'], w['ReturnWaterRate']) for w in row['WaterSettingList']],
+                         [(1, 0.55), (2, 1.15), (3, 1.75)])
+
+    def test_personal_info_other_game_row_has_display_play_name(self):
+        st = sim._state()
+        st.setdefault('agent_accounts', []).extend([
+            {'MemberId': 914997, 'MemberLevel': 2, 'Account': 'qa_name_parent'},
+            {'MemberId': 914998, 'MemberLevel': 11, 'ParentId': 914997, 'Account': 'qa_name_a',
+             'CustomAccount': 'qa_name_a', 'MoneyType': 1},
+        ])
+        sim._save_json(sim.STATE_FILE, st)
+        payload = {'MemberId': 914998, 'GameId': 2102, 'LimitWaterSetting': [{
+            'MarketTypeId': 1002, 'OneBetMin': 19, 'OneBetMax': 579, 'OneItemMax': 689,
+            'WaterSetting': [{'HandicapId': 1, 'WaterRate': 0.65}]}]}
+        query = {'_local_memberid': 914997, 'GameId': 2102, 'MemberId': 914998}
+        self.assertEqual(sim.api_agent_update_member_limit_water({'Data': json.dumps(payload)}, query)['Status'], 1)
+
+        info = sim.api_personal_info(2102, {'_local_memberid': '914998'})['Data']
+        row = info['LimitWaters'][0]
+        self.assertEqual(int(row['MarketTypeId']), 1002)
+        # type2 模板只在 MarketTypeSubName 为空串时渲染玩法名称单元格
+        self.assertEqual(row['MarketTypeSubName'], '')
+        self.assertEqual(row['MarketTypeName'], '总和大小')
+        self.assertEqual([(w['HandicapId'], w['ReturnWaterRate']) for w in row['WaterSettingList']],
+                         [(1, 0.65)])
+
     def test_binding_ip_add_delete_and_failure_cases(self):
         r = sim.api_add_member_binding_ips({'BindingIps': ['1.1.1.1,2.2.2.2']})
         self.assertEqual(r, {'Status': 1, 'Data': '保存成功'})
