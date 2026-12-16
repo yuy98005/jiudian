@@ -7,6 +7,7 @@ import hashlib
 import json
 import os
 from pathlib import Path
+import re
 import shutil
 import socket
 import subprocess
@@ -48,12 +49,18 @@ def main():
             result = subprocess.run(command, cwd='/tmp', input=input, text=True,
                                     capture_output=True, timeout=90, env=environment)
             if ok and result.returncode:
+                codes = re.findall(r'(?:ERROR|FATAL):\s+([0-9A-Z]{5})\b', result.stderr)
+                report['failure'] = {
+                    'executable': executable, 'returncode': result.returncode,
+                    'sqlstate': codes[-1] if codes else None,
+                }
                 raise RuntimeError('private PostgreSQL command failed: ' + executable)
             return result
 
         def sql(statement, db=DATABASE, ok=True):
             return run('psql', '-XAtq', '-h', work, '-p', PORT, '-d', db,
-                       '-v', 'ON_ERROR_STOP=1', '-c', statement, ok=ok)
+                       '-v', 'ON_ERROR_STOP=1', '-v', 'VERBOSITY=sqlstate',
+                       '-c', statement, ok=ok)
 
         def catalog(db=DATABASE):
             return sql('SELECT row_to_json(g) FROM operator_groups g ORDER BY id', db).stdout
@@ -116,7 +123,8 @@ def main():
                 INSERT INTO operators(account,group_id) VALUES ('synthetic_operator',91001);
                 INSERT INTO operator_group_privileges VALUES (91001,'synthetic_permission');
                 INSERT INTO accounts(account) VALUES ('synthetic_account');
-                INSERT INTO balance_logs(member_id,change_type) VALUES (1,'synthetic_baseline');
+                INSERT INTO balance_logs(member_id,change_type,amount,balance_after)
+                    VALUES (1,'synthetic_baseline',0,0);
             """)
             native = catalog()
             guard = protected()

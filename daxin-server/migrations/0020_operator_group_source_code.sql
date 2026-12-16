@@ -10,4 +10,7 @@ ALTER TABLE operator_groups ADD CONSTRAINT operator_group_source_pair CHECK (
 );
 ALTER TABLE operator_groups ADD CONSTRAINT operator_group_source_unique
     UNIQUE (source_end, source_group_id);
+INSERT INTO schema_migrations (version, note)
+VALUES ('0020_operator_group_source_code.sql', 'preserve imported operator group numbers')
+ON CONFLICT (version) DO NOTHING;
 COMMIT;
