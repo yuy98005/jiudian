@@ -14,6 +14,7 @@
 在导出中环境性失败（RIZ-1528）。夹具入口统一为 tools/sim_ephemeral_fixture.py。
 """
 import os
+import secrets
 import socket
 import subprocess
 import sys
@@ -46,6 +47,34 @@ RSA_PUBLIC_HEX = str(RSA_FIXTURE['public_hex'])
 RSA_MODULUS = RSA_FIXTURE['modulus']
 FIXTURE_SHARED = str(RSA_FIXTURE['shared'])
 FIXTURE_ROOT = str(RSA_FIXTURE['root'])
+
+
+def _sync_session_secret():
+    """让夹具 sim 和仓库 server 子进程读到同一把会话密钥。
+
+    不设置 DAXIN_SESSION_BRIDGE_SECRET：那个变量还会签发 daxin_go_session。
+    文件是 gitignore 的 local_session_secret，已有则沿用，避免登录响应多出桥接 cookie。
+    """
+    repo_secret = os.path.join(SHARED, 'local_session_secret')
+    fixture_secret = os.path.join(FIXTURE_SHARED, 'local_session_secret')
+    if os.path.isfile(repo_secret):
+        with open(repo_secret, 'rb') as fh:
+            data = fh.read()
+    else:
+        data = (secrets.token_hex(32) + '\n').encode()
+        fd = os.open(repo_secret, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
+        try:
+            os.write(fd, data)
+        finally:
+            os.close(fd)
+    fd = os.open(fixture_secret, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
+    try:
+        os.write(fd, data)
+    finally:
+        os.close(fd)
+
+
+_sync_session_secret()
 while FIXTURE_SHARED in sys.path:
     sys.path.remove(FIXTURE_SHARED)
 sys.path.insert(0, FIXTURE_SHARED)
