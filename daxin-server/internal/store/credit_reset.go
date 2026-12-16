@@ -32,6 +32,8 @@ type creditAccountRow struct {
 	Balance        decimal.Decimal `gorm:"column:balance"`
 	Credit         decimal.Decimal `gorm:"column:credit"`
 	MoneyType      int16           `gorm:"column:money_type"`
+	MemberLevel    int16           `gorm:"column:member_level"`
+	ParentID       int64           `gorm:"column:parent_id"`
 	CreditResetDay *time.Time      `gorm:"column:credit_reset_day"`
 }
 
@@ -61,9 +63,10 @@ func localDay(t time.Time) time.Time {
 	return time.Date(l.Year(), l.Month(), l.Day(), 0, 0, 0, 0, l.Location())
 }
 
-// ResetDue 执行一次懒扫描。每账户独立事务，单账户失败立即返回，下一轮重试。
+// ResetDue scans both credit tasks and returns the number of daily resets.
 func (r *CreditResetter) ResetDue(ctx context.Context) (int, error) {
-	today := localDay(r.now())
+	now := r.now().In(creditLocation)
+	today := localDay(now)
 	ids := make([]int64, 0)
 	if err := r.db.WithContext(ctx).Model(&creditAccountRow{}).
 		Where("money_type = 1 AND (credit_reset_day IS NULL OR credit_reset_day < ?)", today).
@@ -79,6 +82,9 @@ func (r *CreditResetter) ResetDue(ctx context.Context) (int, error) {
 		if reset {
 			resetCount++
 		}
+	}
+	if now.Hour() >= 6 {
+		return resetCount, r.applyNextDayCredit(ctx, today)
 	}
 	return resetCount, nil
 }
@@ -142,7 +148,7 @@ func (r *CreditResetter) Run(ctx context.Context, interval time.Duration) {
 	defer ticker.Stop()
 	for {
 		if _, err := r.ResetDue(ctx); err != nil {
-			log.Printf("credit daily reset failed: %v", err)
+			log.Printf("credit schedule scan failed: %v", err)
 		}
 		select {
 		case <-ctx.Done():

@@ -653,10 +653,10 @@ func saveNextDayCredit(tx *gorm.DB, target *accountWriteRow, req updateAccountRe
 		amount = *req.NextDayAmount
 	}
 	// Only stage the configuration; accounts and the balance ledger remain authoritative.
-	if err := tx.Exec(`INSERT INTO account_credit (member_id, balance_group, amount, balance, next_day_enabled, next_day_amount)
-		VALUES (?, 1, ?, ?, ?, ?)
+	if err := tx.Exec(`INSERT INTO account_credit (member_id, balance_group, amount, balance, next_day_enabled, next_day_amount, updated_at)
+		VALUES (?, 1, ?, ?, ?, ?, clock_timestamp())
 		ON CONFLICT (member_id, balance_group) DO UPDATE SET
-			next_day_enabled = EXCLUDED.next_day_enabled, next_day_amount = EXCLUDED.next_day_amount, updated_at = now()`,
+			next_day_enabled = EXCLUDED.next_day_enabled, next_day_amount = EXCLUDED.next_day_amount, updated_at = EXCLUDED.updated_at`,
 		target.MemberID, target.Credit, target.Balance, *req.NextDayEnabled, amount).Error; err != nil {
 		return fmt.Errorf("无法保存次日信用额度")
 	}
