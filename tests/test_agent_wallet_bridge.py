@@ -10,7 +10,8 @@ import os
 import threading
 import unittest
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
-from urllib.parse import urlparse, parse_qs
+from unittest.mock import patch
+from urllib.parse import urlparse
 
 import daxin_test_isolation
 import sim
@@ -18,6 +19,8 @@ import sim
 
 class GoStub(BaseHTTPRequestHandler):
     wallets_payload = {}
+    credit_setting = None
+    credit_requests = []
     read_source = 'go'
     requests = []
     fail = False
@@ -32,10 +35,24 @@ class GoStub(BaseHTTPRequestHandler):
             self.wfile.write(b'{}')
             return
         if 'read-source' in path:
-            body = json.dumps({'Status': 1, 'Data': {'Source': GoStub.read_source}}).encode()
+            self.send_json({'Status': 1, 'Data': {'Source': GoStub.read_source}})
         else:
-            body = json.dumps(GoStub.wallets_payload).encode()
-        self.send_response(200)
+            self.send_json(GoStub.wallets_payload)
+
+    def do_POST(self):
+        if self.path != '/api/manage/account/credit-setting':
+            self.send_error(404)
+            return
+        request = json.loads(self.rfile.read(int(self.headers['Content-Length'])))
+        GoStub.credit_requests.append(request)
+        if GoStub.credit_setting is None:
+            self.send_json({'Status': 2}, status=503)
+        else:
+            self.send_json({'Status': 1, 'Data': GoStub.credit_setting})
+
+    def send_json(self, payload, status=200):
+        body = json.dumps(payload).encode()
+        self.send_response(status)
         self.send_header('Content-Type', 'application/json')
         self.send_header('Content-Length', str(len(body)))
         self.end_headers()
@@ -58,6 +75,8 @@ class AgentWalletBridgeTest(daxin_test_isolation.IsolatedSimTestCase):
         super().setUp()
         self.assert_using_isolated_sim_files(sim)
         GoStub.wallets_payload = {}
+        GoStub.credit_setting = None
+        GoStub.credit_requests = []
         GoStub.read_source = 'go'
         GoStub.requests = []
         GoStub.fail = False
@@ -65,12 +84,19 @@ class AgentWalletBridgeTest(daxin_test_isolation.IsolatedSimTestCase):
         threading.Thread(target=self.server.serve_forever, daemon=True).start()
         self.addCleanup(self.server.shutdown)
         self.addCleanup(self.server.server_close)
-        for key in ('DAXIN_GO_LEDGER_BASE', 'DAXIN_GO_LEDGER_STRICT', 'DAXIN_GO_LEDGER_ACCOUNTS',
-                    'DAXIN_GO_READ_SOURCE', 'DAXIN_GO_READ_STRICT', 'DAXIN_ADMIN_TOKEN'):
-            self.addCleanup(os.environ.pop, key, None)
-        os.environ['DAXIN_GO_LEDGER_BASE'] = 'http://127.0.0.1:%d' % self.server.server_port
-        os.environ['DAXIN_ADMIN_TOKEN'] = 'qa-token'
-        os.environ['DAXIN_GO_READ_SOURCE'] = '1'
+        base = 'http://127.0.0.1:%d' % self.server.server_port
+        env = patch.dict(os.environ, {
+            'DAXIN_GO_LEDGER_BASE': base,
+            'DAXIN_GO_LEDGER_STRICT': '',
+            'DAXIN_GO_LEDGER_ACCOUNTS': '',
+            'DAXIN_GO_READ_SOURCE': '1',
+            'DAXIN_GO_READ_STRICT': '',
+            'DAXIN_GO_BASE_URL': base,
+            'DAXIN_GO_CONFIG_SYNC': '1',
+            'DAXIN_ADMIN_TOKEN': 'qa-token',
+        })
+        env.start()
+        self.addCleanup(env.stop)
         sim._GO_LEDGER_CACHE.clear()
         sim._GO_READ_SOURCE_CACHE.clear()
         self.addCleanup(sim._GO_LEDGER_CACHE.clear)
@@ -143,16 +169,28 @@ class AgentWalletBridgeTest(daxin_test_isolation.IsolatedSimTestCase):
     # ---- GetMemberSetting ----
 
     def test_member_setting_edit_values_overridden(self):
+        GoStub.credit_setting = dict(credit=777, balance=666.5, nextDayEnabled=True, nextDayAmount=650)
+        # The member's edit values come from credit-setting, not the batch wallet response.
         GoStub.wallets_payload = wallets_payload([
-            wallet_row('huiyuan111', 666.5, 777),
+            wallet_row('huiyuan111', 20, 30),
             wallet_row('zzk688', 111.25, 5000),
         ])
-        data = sim.api_agent_member_setting({'_local_memberid': '4327465', 'memberid': '4327489'})['Data']
-        bgs = data['BalanceGroupSetting'][0]
+        response = sim.api_agent_member_setting({'_local_memberid': '4327465', 'memberid': '4327489'})
+        self.assertEqual(response['Status'], 1, response)
+        bgs = response['Data']['BalanceGroupSetting'][0]
         self.assertEqual(bgs['Balance'], 666.5, '编辑态余额来自 Go')
         self.assertEqual(bgs['Amount'], 777, '编辑态信用额度来自 Go')
         self.assertEqual(bgs['ParentBalance'], 111.25, '上级余额来自 Go')
         self.assertEqual(bgs['ParentAmount'], 5000, '上级额度来自 Go')
+        self.assertIs(bgs['IsNextDayAmountEnabled'], True)
+        self.assertEqual(bgs['NextDayAmount'], 650)
+        self.assertEqual(GoStub.credit_requests, [{'memberId': 0, 'account': 'huiyuan111'}])
+
+    def test_member_setting_edit_rejects_unavailable_credit_setting(self):
+        GoStub.wallets_payload = wallets_payload([wallet_row('huiyuan111', 666.5, 777)])
+        response = sim.api_agent_member_setting({'_local_memberid': '4327465', 'memberid': '4327489'})
+        self.assertEqual(response, {'Status': 2, 'Data': '无法读取 Go 次日信用额度设置'})
+        self.assertEqual(GoStub.credit_requests, [{'memberId': 0, 'account': 'huiyuan111'}])
 
     def test_member_setting_create_parent_values_overridden(self):
         GoStub.wallets_payload = wallets_payload([wallet_row('zzk688', 111.25, 5000)])
