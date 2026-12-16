@@ -56,6 +56,11 @@ func (n Num) MarshalJSON() ([]byte, error) {
 
 func num(d decimal.Decimal) Num { return Num(d) }
 
+// settleStatusSQL 返回精确状态条件。0、1、2 都要过滤；不能把 0 当成不限。
+func settleStatusSQL(status int) (string, any) {
+	return " AND b.settle_status = ?", status
+}
+
 func (n Num) add(other Num) Num { return num(decimal.Decimal(n).Add(decimal.Decimal(other))) }
 
 // SummaryRow 一行报表。字段名与真实站 /Report/GetReportSummary 完全一致；
@@ -177,10 +182,12 @@ type Account struct {
 
 // Query 报表请求参数（真实站命名）。
 type Query struct {
-	StartDate    string
-	EndDate      string
-	PeriodNo     int64
-	ReportType   int
+	StartDate  string
+	EndDate    string
+	PeriodNo   int64
+	ReportType int
+	// SettleStatus 精确过滤注单：0 未结、1 已结、2 注销。0 不是“不限”。
+	// HTTP 省略该参数时 parseQuery 默认 1。当前没有调用方需要全状态。
 	SettleStatus int
 	GameIDs      []int
 	DetailGameID *int // 明细标签；nil 未指定，0 表示当前报表所选的全部游戏。
@@ -441,10 +448,7 @@ func (s *Service) aggSubtrees(ctx context.Context, viewer, target Account, q Que
 	if len(q.GameIDs) > 0 {
 		gameFilter = " AND b.game_id IN ?"
 	}
-	settleFilter := ""
-	if q.SettleStatus != 0 {
-		settleFilter = " AND b.settle_status = ?"
-	}
+	settleFilter, settleArg := settleStatusSQL(q.SettleStatus)
 	periodFilter := ""
 	if q.PeriodNo != 0 {
 		periodFilter = " AND b.period_no = ?"
@@ -511,9 +515,7 @@ WHERE b.created_at >= ? AND b.created_at < ? AND (sp.level IS NOT NULL OR legacy
 	if len(q.GameIDs) > 0 {
 		args = append(args, q.GameIDs)
 	}
-	if q.SettleStatus != 0 {
-		args = append(args, q.SettleStatus)
-	}
+	args = append(args, settleArg)
 	if q.PeriodNo != 0 {
 		args = append(args, strconv.FormatInt(q.PeriodNo, 10))
 	}
@@ -935,10 +937,9 @@ func (s *Service) MemberSummary(ctx context.Context, viewer Account, q Query) (*
 	matched := ` FROM bets b ` + joinReportOwner + `
 	        WHERE b.member_id = ? AND b.created_at >= ? AND b.created_at < ?` + filter
 	args := append([]any{viewer.MemberID, target.MemberID, from, to}, scopeArgs...)
-	if q.SettleStatus != 0 {
-		matched += " AND b.settle_status = ?"
-		args = append(args, q.SettleStatus)
-	}
+	settleSQL, settleArg := settleStatusSQL(q.SettleStatus)
+	matched += settleSQL
+	args = append(args, settleArg)
 	if len(q.GameIDs) > 0 {
 		matched += " AND b.game_id IN ?"
 		args = append(args, q.GameIDs)
@@ -1237,10 +1238,9 @@ func (s *Service) BetDetail(ctx context.Context, viewer Account, q Query) (*BetD
 	        LEFT JOIN bet_share_results rs ON rs.bet_id = b.id AND rs.level = sp.level
 	        WHERE b.member_id = ? AND b.created_at >= ? AND b.created_at < ?` + filter
 	args := append([]any{viewer.MemberID, target.MemberID, from, to}, scopeArgs...)
-	if q.SettleStatus != 0 {
-		sql += " AND b.settle_status = ?"
-		args = append(args, q.SettleStatus)
-	}
+	settleSQL, settleArg := settleStatusSQL(q.SettleStatus)
+	sql += settleSQL
+	args = append(args, settleArg)
 	if len(q.GameIDs) > 0 {
 		sql += " AND b.game_id IN ?"
 		args = append(args, q.GameIDs)

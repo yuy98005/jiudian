@@ -473,7 +473,7 @@ func TestRIZ1482MixedSnapshotDrilldown(t *testing.T) {
 		})
 	}
 	q := Query{ParentID: tree.memberB, BranchID: tree.agentB, BranchLevel: 4, IncludeMissingSnapshot: true,
-		StartDate: "2026-12-10", EndDate: "2026-12-10"}
+		StartDate: "2026-12-10", EndDate: "2026-12-10", SettleStatus: 1}
 	sibling, err := s.Account(ctx, tree.agentC)
 	if err != nil {
 		t.Fatal(err)
@@ -532,7 +532,7 @@ func TestReportDistinguishesMissingShareSnapshotFromZero(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	q := Query{StartDate: "2026-12-10", EndDate: "2026-12-10"}
+	q := Query{StartDate: "2026-12-10", EndDate: "2026-12-10", SettleStatus: 1}
 	summary, err := s.Summary(ctx, viewer, q)
 	if err != nil || len(summary.DataList) != 4 {
 		t.Fatalf("summary: %+v err=%v", summary, err)
@@ -700,6 +700,40 @@ func placeBet(t *testing.T, tx *gorm.DB, memberID, parentID int64, parentLevel i
 			betID, r.Level, r.ResultMoney, r.WaterMoney, r.CommissionDiff, r.OddsDiff, r.Profit, r.TotalProfit,
 			r.HoldTurnover, r.ProfitTurnover).Error; err != nil {
 			t.Fatalf("insert share result: %v", err)
+		}
+	}
+	return betID
+}
+
+// placeUnsettledBet 落一笔未结注：有占成快照，没有结算结果。金额盈亏保持 0。
+func placeUnsettledBet(t *testing.T, tx *gorm.DB, memberID, parentID int64, parentLevel int, lv1ID int64,
+	stake decimal.Decimal, memberWater decimal.Decimal, createdAt time.Time) int64 {
+	t.Helper()
+	chain := []bet.ShareNode{
+		{MemberID: memberID, Level: bet.LevelMember, WaterRate: memberWater, Odds: decimal.RequireFromString("1.9")},
+		{MemberID: parentID, Level: parentLevel, LineTotal: decimal.NewFromInt(50), HoldOnChild: decimal.NewFromInt(50),
+			WaterRate: decimal.RequireFromString("3.865"), Odds: decimal.RequireFromString("1.9")},
+		{MemberID: lv1ID, Level: bet.LevelLv1, LineTotal: decimal.NewFromInt(90), HoldOnChild: decimal.NewFromInt(20),
+			WaterRate: decimal.RequireFromString("3.865"), Odds: decimal.RequireFromString("1.9")},
+	}
+	shares, err := bet.ComputeShares(chain, true, decimal.NewFromInt(95))
+	if err != nil {
+		t.Fatalf("ComputeShares: %v", err)
+	}
+	var betID int64
+	err = tx.Raw(`INSERT INTO bets (member_id, game_id, period_no, bet_no, market_type_id, odds, bet_money,
+			total_money, water_rate, settle_status, result_status, result_money, water_money, profit_money, net_profit_money, created_at)
+		VALUES (?, 2001, '20261210001', 201302, 21002, 1.9, ?, ?, ?, 0, '', 0, 0, 0, 0, ?)
+		RETURNING id`,
+		memberID, stake, stake, memberWater, createdAt).Scan(&betID).Error
+	if err != nil {
+		t.Fatalf("insert unsettled bet: %v", err)
+	}
+	for _, s := range shares {
+		if err := tx.Exec(`INSERT INTO bet_shares (bet_id, level, member_id, hold_rate, upper_hold_sum, water_rate, odds)
+			VALUES (?, ?, ?, ?, ?, ?, ?)`,
+			betID, s.Level, s.MemberID, s.HoldRate, s.UpperHoldSum, s.WaterRate, s.Odds).Error; err != nil {
+			t.Fatalf("insert share: %v", err)
 		}
 	}
 	return betID
@@ -1695,5 +1729,167 @@ func TestReportInitAndPeriodsIntegration(t *testing.T) {
 	}
 	if !found {
 		t.Errorf("期号 %s 未出现在 %v", period, periods)
+	}
+}
+
+func summaryChild(t *testing.T, data *SummaryData, id int64) SummaryRow {
+	t.Helper()
+	for _, row := range data.DataList {
+		if row.ChildId == id {
+			return row
+		}
+	}
+	t.Fatalf("missing summary child %d", id)
+	return SummaryRow{}
+}
+
+func moneyEqual(got Num, want decimal.Decimal) bool {
+	return decimal.Decimal(got).Equal(want)
+}
+
+// TestReportSettleStatusZeroExcludesSettled 覆盖总账、我的占成、会员日报和逐注明细：
+// settleStatus=0 只含未结，=1 只含已结；全已结时未结查询金额为 0。
+func TestReportSettleStatusZeroExcludesSettled(t *testing.T) {
+	db := reportDB(t)
+	tx := db.Begin()
+	defer tx.Rollback()
+	tr := setupTree(t, tx)
+	svc := NewService(tx)
+	ctx := context.Background()
+
+	day := businessReportDay(time.Now())
+	parsed, err := time.ParseInLocation("2006-01-02", day, reportLocation)
+	if err != nil {
+		t.Fatal(err)
+	}
+	now := parsed.Add(12 * time.Hour)
+	water := decimal.RequireFromString("2")
+	settledStake := decimal.NewFromInt(2)
+	openStake := decimal.NewFromInt(3)
+	settledResult := decimal.NewFromInt(-2)
+	settledWater := settledStake.Mul(water).Div(decimal.NewFromInt(100))
+	settledProfit := settledResult.Add(settledWater)
+
+	placeBet(t, tx, tr.memberB, tr.agentB, 3, tr.lv1, settledStake, settledResult, water, false, now)
+	openID := placeUnsettledBet(t, tx, tr.memberB, tr.agentB, 3, tr.lv1, openStake, water, now)
+	placeBet(t, tx, tr.memberC, tr.agentC, 3, tr.lv1, decimal.NewFromInt(10), decimal.NewFromInt(3), water, true, now)
+
+	viewer, err := svc.Account(ctx, tr.lv1)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	var openHold decimal.Decimal
+	if err := tx.Raw(`SELECT hold_rate * ? / 100 FROM bet_shares WHERE bet_id = ? AND level = 2`, openStake, openID).
+		Scan(&openHold).Error; err != nil {
+		t.Fatal(err)
+	}
+	if !openHold.GreaterThan(decimal.Zero) {
+		t.Fatal("unsettled share hold should be positive")
+	}
+
+	checkSplit := func(t *testing.T, reportType int) {
+		t.Helper()
+		base := Query{StartDate: day, EndDate: day, ReportType: reportType, GameIDs: []int{2001}, PageIndex: 1, PageSize: 100}
+		settledQ := base
+		settledQ.SettleStatus = 1
+		openQ := base
+		openQ.SettleStatus = 0
+
+		settled, err := svc.Summary(ctx, viewer, settledQ)
+		if err != nil {
+			t.Fatalf("settled summary type %d: %v", reportType, err)
+		}
+		open, err := svc.Summary(ctx, viewer, openQ)
+		if err != nil {
+			t.Fatalf("unsettled summary type %d: %v", reportType, err)
+		}
+		rowB := summaryChild(t, settled, tr.agentB)
+		rowC := summaryChild(t, settled, tr.agentC)
+		if rowB.BetCount != 1 || !moneyEqual(rowB.BetMoney, settledStake) || !moneyEqual(rowB.MemberProfitMoney, settledProfit) {
+			t.Errorf("type %d settled B count/money/profit = %d/%s/%s, want 1/%s/%s",
+				reportType, rowB.BetCount, decimal.Decimal(rowB.BetMoney), decimal.Decimal(rowB.MemberProfitMoney), settledStake, settledProfit)
+		}
+		if rowC.BetCount != 1 || !moneyEqual(rowC.BetMoney, decimal.NewFromInt(10)) {
+			t.Errorf("type %d settled C = %d/%s, want 1/10", reportType, rowC.BetCount, decimal.Decimal(rowC.BetMoney))
+		}
+		openB := summaryChild(t, open, tr.agentB)
+		openC := summaryChild(t, open, tr.agentC)
+		if openB.BetCount != 1 || !moneyEqual(openB.BetMoney, openStake) ||
+			!moneyEqual(openB.MemberResultMoney, decimal.Zero) || !moneyEqual(openB.MemberWaterMoney, decimal.Zero) ||
+			!moneyEqual(openB.MemberProfitMoney, decimal.Zero) {
+			t.Errorf("type %d unsettled B count/money/result/water/profit = %d/%s/%s/%s/%s, want 1/%s/0/0/0",
+				reportType, openB.BetCount, decimal.Decimal(openB.BetMoney), decimal.Decimal(openB.MemberResultMoney),
+				decimal.Decimal(openB.MemberWaterMoney), decimal.Decimal(openB.MemberProfitMoney), openStake)
+		}
+		if decimal.Decimal(openB.ParentHoldMoney).Sub(openHold).Abs().GreaterThan(decimal.RequireFromString("0.000001")) {
+			t.Errorf("type %d unsettled hold = %s, want %s", reportType, decimal.Decimal(openB.ParentHoldMoney), openHold)
+		}
+		if openC.BetCount != 0 || !moneyEqual(openC.BetMoney, decimal.Zero) || !moneyEqual(openC.MemberProfitMoney, decimal.Zero) {
+			t.Errorf("type %d all-settled line still visible when unsettled: count=%d money=%s profit=%s",
+				reportType, openC.BetCount, decimal.Decimal(openC.BetMoney), decimal.Decimal(openC.MemberProfitMoney))
+		}
+
+		line := openQ
+		line.ParentID = tr.agentB
+		line.ChildType = ChildTypeLine
+		rolled, err := svc.Summary(ctx, viewer, line)
+		if err != nil {
+			t.Fatalf("line summary: %v", err)
+		}
+		if rolled.DataList[0].BetCount != 1 || !moneyEqual(rolled.DataList[0].BetMoney, openStake) ||
+			!moneyEqual(rolled.DataList[0].MemberProfitMoney, decimal.Zero) {
+			t.Errorf("type %d line rollup = %d/%s/%s, want 1/%s/0",
+				reportType, rolled.DataList[0].BetCount, decimal.Decimal(rolled.DataList[0].BetMoney),
+				decimal.Decimal(rolled.DataList[0].MemberProfitMoney), openStake)
+		}
+	}
+	checkSplit(t, 0)
+	checkSplit(t, 3)
+
+	memberQ := func(status int) Query {
+		return Query{StartDate: day, EndDate: day, SettleStatus: status, GameIDs: []int{2001}, ParentID: tr.memberB}
+	}
+	dailyOpen, err := svc.MemberSummary(ctx, viewer, memberQ(0))
+	if err != nil {
+		t.Fatal(err)
+	}
+	dailySettled, err := svc.MemberSummary(ctx, viewer, memberQ(1))
+	if err != nil {
+		t.Fatal(err)
+	}
+	detailOpen, err := svc.BetDetail(ctx, viewer, memberQ(0))
+	if err != nil {
+		t.Fatal(err)
+	}
+	detailSettled, err := svc.BetDetail(ctx, viewer, memberQ(1))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if dailyOpen.RecordCount != 1 || detailOpen.RecordCount != 1 ||
+		dailyOpen.DataList[0].BetCount != 1 || detailOpen.DataList[0].SettleStatus != 0 ||
+		!moneyEqual(dailyOpen.DataList[0].BetMoney, openStake) || !moneyEqual(detailOpen.DataList[0].BetMoney, openStake) ||
+		!moneyEqual(dailyOpen.DataList[0].MemberProfitMoney, decimal.Zero) || !moneyEqual(detailOpen.DataList[0].MemberProfitMoney, decimal.Zero) {
+		t.Errorf("unsettled daily/detail = daily %+v detail count %d status %d money %s",
+			dailyOpen.DataList, detailOpen.RecordCount, detailOpen.DataList[0].SettleStatus, decimal.Decimal(detailOpen.DataList[0].BetMoney))
+	}
+	if dailySettled.RecordCount != 1 || detailSettled.RecordCount != 1 ||
+		detailSettled.DataList[0].SettleStatus != 1 ||
+		!moneyEqual(dailySettled.DataList[0].BetMoney, settledStake) || !moneyEqual(detailSettled.DataList[0].BetMoney, settledStake) ||
+		!moneyEqual(dailySettled.DataList[0].MemberProfitMoney, settledProfit) || !moneyEqual(detailSettled.DataList[0].MemberProfitMoney, settledProfit) {
+		t.Errorf("settled daily/detail diverged: daily %+v detail %+v", dailySettled.DataList[0], detailSettled.DataList[0])
+	}
+	emptyQ := Query{StartDate: day, EndDate: day, SettleStatus: 0, GameIDs: []int{2001}, ParentID: tr.memberC}
+	emptyDaily, err := svc.MemberSummary(ctx, viewer, emptyQ)
+	if err != nil {
+		t.Fatal(err)
+	}
+	emptyDetail, err := svc.BetDetail(ctx, viewer, emptyQ)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if emptyDaily.RecordCount != 0 || len(emptyDaily.DataList) != 0 || emptyDetail.RecordCount != 0 || len(emptyDetail.DataList) != 0 {
+		t.Errorf("all-settled member unsettled views not empty: daily %d/%d detail %d/%d",
+			emptyDaily.RecordCount, len(emptyDaily.DataList), emptyDetail.RecordCount, len(emptyDetail.DataList))
 	}
 }

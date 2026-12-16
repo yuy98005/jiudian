@@ -76,3 +76,27 @@ func TestReportBridgeRoutesOnlyAdminAndAgentIssuers(t *testing.T) {
 		t.Fatalf("report route requested wrong bridge issuers: %v", parser.issuers)
 	}
 }
+
+func TestParseQuerySettleStatusZeroIsExplicitUnsettled(t *testing.T) {
+	gin.SetMode(gin.TestMode)
+	cases := []struct {
+		raw        string
+		status     int
+		reportType int
+	}{
+		{"/Report/GetReportSummary", 1, 0},
+		{"/Report/GetReportSummary?settleStatus=0", 0, 0},
+		{"/Report/GetReportSummary?settleStatus=1", 1, 0},
+		{"/Report/GetReportSummary?settleStatus=", 1, 0},
+		{"/Report/GetReportSummary?settleStatus=2", 2, 0},
+		{"/Report/GetReportSummary?reportType=3&settleStatus=0", 0, 3},
+	}
+	for _, tc := range cases {
+		c, _ := gin.CreateTestContext(httptest.NewRecorder())
+		c.Request = httptest.NewRequest(http.MethodGet, tc.raw, nil)
+		q := parseQuery(c)
+		if q.SettleStatus != tc.status || q.ReportType != tc.reportType {
+			t.Errorf("%s status/type = %d/%d, want %d/%d", tc.raw, q.SettleStatus, q.ReportType, tc.status, tc.reportType)
+		}
+	}
+}
