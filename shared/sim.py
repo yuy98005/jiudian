@@ -2633,8 +2633,8 @@ def _monitor_fund_rows(period_no, gid, viewer_id=0):
     """即时注单资金读源合并，返回 [(bet, from_go)]。
 
     与会员账本、代理钱包同一 DB 策略逐账户裁决：go 管辖账户取 Go 账房未结注单，
-    sim 管辖账户取本地 bets，同一 BetId 以 Go 为准。策略未启用或批量裁决失败时
-    退回全局开关 DAXIN_GO_MONITOR_SOURCE（1=整页取 Go，否则整页取 sim）。
+    sim 管辖账户取本地 bets，同一账户同一 BetId 以 Go 为准。策略未启用或批量裁决
+    失败时退回全局开关 DAXIN_GO_MONITOR_SOURCE（1=整页取 Go，否则整页取 sim）。
     """
     period = str(period_no)
     go_rows = _go_monitor_rows(period, gid, viewer_id=viewer_id)
@@ -2657,19 +2657,28 @@ def _monitor_fund_rows(period_no, gid, viewer_id=0):
             return [(bet, True) for bet in go_rows]
         return [(bet, False) for bet in sim_rows]
     merged = []
-    go_ids = set()
+    go_keys = set()
     for bet in go_rows:
         if decisions.get(str(bet.get('Account') or '').lower(), 'sim') != 'go':
             continue
         merged.append((bet, True))
-        go_ids.add(str(bet.get('BetId')))
+        go_keys.add(_monitor_bet_identity(bet))
     for bet in sim_rows:
         if decisions.get(str(bet.get('Account') or '').lower(), 'sim') == 'go':
             continue
-        if str(bet.get('BetId')) in go_ids:
+        if _monitor_bet_identity(bet) in go_keys:
             continue
         merged.append((bet, False))
     return merged
+
+
+def _monitor_bet_identity(bet):
+    """跨源同一笔的判定依据：同一账户 + 同一 BetId。
+
+    sim 的 BetId 自 900001 递增，Go 的 bets.id 是独立 BIGSERIAL，两侧区间不互斥，
+    裸 BetId 相等不能证明是同一笔；不同账户的同号注单必须各计一次。
+    """
+    return (str(bet.get('Account') or '').strip().lower(), str(bet.get('BetId')))
 
 
 def _current_monitor_rows(period_no, gid, viewer_id=0, visible=None):
