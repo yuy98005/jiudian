@@ -406,7 +406,12 @@ def fill_visible_layer_secret(page, fr, needle, exclude, value):
     return False
 
 
-def complete_safe_flow(page, fr, timeout=9):
+def api_rows(events, needle, start):
+    return [x for x in events[start:] if needle in x.get('url', '') and x.get('response_status') is not None]
+
+
+def complete_safe_flow(page, fr, timeout=9, require_layer=False, events=None, needle='', start=0):
+    # Status=7 的安全码层在接口返回后才出现。require_layer 时不能因为层还没出来就返回。
     actions = []
     deadline = time.time() + timeout
     while time.time() < deadline:
@@ -419,7 +424,11 @@ def complete_safe_flow(page, fr, timeout=9):
             actions.append('verify_safe_code')
             page.wait_for_timeout(800)
             return actions
-        if not find_layer(page, fr, '安全设置密码'):
+        if events is not None and needle:
+            got = api_rows(events, needle, start)
+            if got and got[-1].get('response_status') != 7:
+                return actions
+        if not require_layer and not find_layer(page, fr, '安全设置密码'):
             return actions
         page.wait_for_timeout(250)
     return actions
@@ -708,10 +717,22 @@ def status_action(page, fr, events, account, cls, needle, api_name, confirm=True
             'row': {'found': bool(opened.get('ok')), 'statusButton': [], 'actions': [], 'text': ''},
         }
     page.wait_for_timeout(400)
-    clicked = click_confirm_choice(page, frame_main(page) or fr, needle, confirm, timeout=4)
+    clicked = click_confirm_choice(page, frame_main(page) or fr, needle, confirm, timeout=5)
     if confirm:
-        complete_safe_flow(page, frame_main(page) or fr)
-    resp, rows = wait_api(events, api_name, before, 7, page)
+        complete_safe_flow(page, frame_main(page) or fr, timeout=10, require_layer=True, events=events, needle=api_name, start=before)
+    resp, rows = wait_api(events, api_name, before, 8, page)
+    if confirm and rows and rows[-1].get('response_status') == 7:
+        complete_safe_flow(page, frame_main(page) or fr, timeout=8, require_layer=True, events=events, needle=api_name, start=before)
+        deadline = time.time() + 8
+        while time.time() < deadline:
+            rows = api_rows(events, api_name, before)
+            if rows and rows[-1].get('response_status') != 7:
+                resp = rows[-1]
+                break
+            page.wait_for_timeout(150)
+        else:
+            rows = api_rows(events, api_name, before)
+            resp = rows[-1] if rows else None
     page.wait_for_timeout(800)
     fr = goto_hash(page, target, wait=1500)
     summary = list_row(fr, account)
