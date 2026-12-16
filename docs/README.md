@@ -29,6 +29,7 @@
 ## 附录与历史
 - 证据附录（取证过程）：`daxin-map/admin-backend-rules-20261210.md`、`per-game-backend-settings.md`、`business-semantics-from-frontend.md`、`finance-model-evidence.md`、`period-parameter-matrix.md`
 - 前端验收：`daxin-map/frontend-click-acceptance.md`、`daxin-map/project-backlog.md`（UI/QA 细项）
+- 公告可见范围与 H5/PC 公告读取口径：`daxin-map/riz1491-announcement-visibility-contracts.md`
 - 当前执行工单：[首批 2001 前端对齐与岗位排班](work-orders/DX-01-frontend-alignment.md)
 - 历史归档（不作状态依据）：`work-orders/WO-*`、`daxin-map/work-tickets*.md`、`tickets*/`、`audit-report*.md`、`master-gap-list.md`、`gap-register.md`、`alignment-checklist.md` 等
 - 操作手册：根目录 `AGENTS.md`；账号纪律：`.devin/skills/daxin-accounts/SKILL.md`

@@ -5538,10 +5538,11 @@ def _sorted_notice_rows(rows):
     return sorted(rows, key=lambda x: (-int(x.get('ShowOrder') or 0), -int(x.get('NoticeId') or 0)))
 
 
-def api_agent_notice_list(query):
+def api_agent_notice_list(query, end='agent'):
     # 真实 zzk688/一级代理只读取证（2026-12-09）：GetNoticeList 返回
     # Status=2/Data=对不起，您没有操作权限。授权管理上下文必须显式打开本地开关。
-    if not _agent_notice_write_allowed():
+    # 管理端（公司）真实 shell 的 Global.Privileges 带 NotifyUpdate，列表与维护均可用。
+    if not _notice_manage_allowed(end):
         return {'Status': 2, 'Data': '对不起，您没有操作权限。'}
     rows = _sorted_notice_rows(_agent_notice_rows())
     page_size = 30
@@ -5561,8 +5562,8 @@ def api_agent_notice_list(query):
     })
 
 
-def api_agent_notice_data(query):
-    if not _agent_notice_write_allowed():
+def api_agent_notice_data(query, end='agent'):
+    if not _notice_manage_allowed(end):
         return {'Status': 2, 'Data': '对不起，您没有操作权限。'}
     raw_id = _query_value(query, 'NoticeId', '') or _query_value(query, 'noticeid', '')
     try:
@@ -5583,13 +5584,18 @@ def _agent_notice_write_allowed():
     return bool((_state().get('agent_notice_write_enabled')))
 
 
+def _notice_manage_allowed(end='agent'):
+    """公告维护权限：管理端公司身份带 NotifyUpdate；代理端仍按本地开关。"""
+    return (end or 'agent') == 'admin' or _agent_notice_write_allowed()
+
+
 def agent_notice_write_enabled():
     """代理 server 渲染 shell 权限时读取的公开开关。"""
     return _agent_notice_write_allowed()
 
 
-def api_agent_notice_save(body, create=True):
-    if not _agent_notice_write_allowed():
+def api_agent_notice_save(body, create=True, end='agent'):
+    if not _notice_manage_allowed(end):
         return {'Status': 2, 'Data': '未授权的操作'}
     raw = _case_value(body or {}, 'data', 'Data')
     try:
@@ -5626,8 +5632,8 @@ def api_agent_notice_save(body, create=True):
     return {'Status': 1, 'Data': '保存成功'}
 
 
-def api_agent_notice_delete(body):
-    if not _agent_notice_write_allowed():
+def api_agent_notice_delete(body, end='agent'):
+    if not _notice_manage_allowed(end):
         return {'Status': 2, 'Data': '未授权的操作'}
     raw_id = _case_value(body or {}, 'NoticeId', 'noticeid')
     try:
@@ -5646,30 +5652,67 @@ def api_agent_notice_delete(body):
     return {'Status': 1, 'Data': '删除成功'}
 
 
-def _notice_visible_for_audience(row, audience='member'):
+def _notice_visible_for_audience(row, audience='member', level=None):
     """公告受众过滤。
 
-    当前代理 persona 是一级代理（页面 Level=2），对应公告字段 IsLv1Enabled；
-    会员端对应 IsMemberEnabled；公司/管理端对应 IsOperatorEnabled。
+    管理端「公告设定」按 管理员 / 一级~九级代理 / 会员 逐项勾选，读取时按登录身份取对应字段：
+    公司级(Level 0/1) → IsOperatorEnabled；一级~九级代理(Level 2~10) → IsLv{level-1}Enabled；
+    会员(Level 11) → IsMemberEnabled。level 缺省时沿用本地一级代理 persona（IsLv1Enabled）。
     管理列表不过滤，受众过滤只作用于 GetLatestNotices/GetUpdateData。
     """
     if not row.get('IsUsed'):
         return False
     audience = (audience or 'member').lower()
-    if audience in ('agent', 'proxy', 'lv1'):
-        return bool(row.get('IsLv1Enabled'))
     if audience in ('admin', 'operator', 'company'):
         return bool(row.get('IsOperatorEnabled'))
-    return bool(row.get('IsMemberEnabled'))
+    if audience in ('member', 'h5'):
+        return bool(row.get('IsMemberEnabled'))
+    try:
+        lv = int(level) if level not in (None, '') else 2
+    except Exception:
+        lv = 2
+    if lv in (0, 1):
+        return bool(row.get('IsOperatorEnabled'))
+    if lv == 11:
+        return bool(row.get('IsMemberEnabled'))
+    if 2 <= lv <= 10:
+        return bool(row.get('IsLv%dEnabled' % (lv - 1)))
+    return bool(row.get('IsLv1Enabled'))
 
 
-def notice_rows(limit=4, audience='member'):
+def _notice_viewer_level(query, audience='member'):
+    """当前会话的公告可见层级：会员 11、公司 1、代理取会话账号 MemberLevel。"""
+    audience = (audience or 'member').lower()
+    if audience in ('member', 'h5'):
+        return 11
+    if audience in ('admin', 'operator', 'company'):
+        return 1
+    mid = _query_value(query or {}, '_local_memberid', '')
+    try:
+        mid = int(mid)
+    except Exception:
+        mid = 0
+    if mid:
+        row = session_account_row(mid, 'agent') or {}
+        try:
+            lv = int(row.get('MemberLevel'))
+        except Exception:
+            lv = 0
+        if lv:
+            return lv
+        if row:
+            # 操作员（公司/总控）不在代理树上，按公司级公告字段读取。
+            return 1
+    return 2
+
+
+def notice_rows(limit=4, audience='member', level=None):
     # 会员/代理/管理端公告同源，但按受众字段过滤；无匹配时保持真实空列表语义，
     # 不回退演示公告，否则“取消会员可见”会错误地重新显示旧公告。
     rows = []
     try:
         for x in _sorted_notice_rows(_agent_notice_rows()):
-            if _notice_visible_for_audience(x, audience):
+            if _notice_visible_for_audience(x, audience, level):
                 rows.append({'CreatedTime': x.get('CreatedTime'), 'NoticeContent': x.get('NoticeContent')})
     except Exception:
         rows = []
@@ -5680,19 +5723,19 @@ def notice_rows(limit=4, audience='member'):
     return rows[:n]
 
 
-def api_latest_notices(query, audience='member'):
+def api_latest_notices(query, audience='member', level=None):
     lim = _query_value(query, 'DataLimit', '1')
-    return resp({'Details': notice_rows(lim, audience)})
+    return resp({'Details': notice_rows(lim, audience, level)})
 
 
-def api_notice_update(query, audience='member'):
+def api_notice_update(query, audience='member', level=None):
     now = time.strftime('%Y-%m-%d %H:%M:%S')
     begin = _query_value(query, 'BeginTime', '')
     details = []
     if begin:
         # 首次调用不带 BeginTime，只建立服务端时间基线；后续轮询返回该时间之后
         # 新发布且对当前受众可见的公告。日期格式固定为 Y-m-d H:i:s，可直接按字符串比较。
-        for x in notice_rows(1000, audience):
+        for x in notice_rows(1000, audience, level):
             if str(x.get('CreatedTime') or '') > str(begin):
                 details.append(x)
     # 与真实捕获一致：即使无增量也带通用分页/状态字段。
@@ -10952,19 +10995,19 @@ def _handle(path, query, body, raw_body='', game_id=None, end='member'):
     if p == '/Member/AcceptAgreement':
         return api_member_accept_agreement(query, body or {})
     if p == '/Notice/GetLatestNotices':
-        return api_latest_notices(query, end)
+        return api_latest_notices(query, end, _notice_viewer_level(query, end))
     if p == '/Notice/GetUpdateData':
-        return api_notice_update(query, end)
+        return api_notice_update(query, end, _notice_viewer_level(query, end))
     if p == '/Notice/GetNoticeList':
-        return api_agent_notice_list(query)
+        return api_agent_notice_list(query, end)
     if p == '/Notice/GetNoticeData':
-        return api_agent_notice_data(query)
+        return api_agent_notice_data(query, end)
     if p == '/Notice/CreateNoticeData':
-        return api_agent_notice_save(body or {}, create=True)
+        return api_agent_notice_save(body or {}, create=True, end=end)
     if p == '/Notice/UpdateNoticeData':
-        return api_agent_notice_save(body or {}, create=False)
+        return api_agent_notice_save(body or {}, create=False, end=end)
     if p == '/Notice/DeleteNoticeData':
-        return api_agent_notice_delete(body or {})
+        return api_agent_notice_delete(body or {}, end=end)
     if p == '/FollowBet/GetFollowBetList':
         return api_followbet_list()
     if p == '/FollowBet/GetFollowBetDetail':
