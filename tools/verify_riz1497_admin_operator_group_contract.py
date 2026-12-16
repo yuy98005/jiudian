@@ -106,7 +106,7 @@ def write_fixture(tmp):
     operators.append({
         'MemberId': 9101497, 'Account': ACCOUNT, 'IsCustomAccount': True,
         'OperatorName': 'Synthetic 1497', 'HideDigits': 0, 'IsDisabled': False,
-        'IsLocked': False, 'IsOnline': False, 'IsBindingIp': False, 'IsBindingOtp': False,
+        'IsLocked': False, 'IsOnline': False, 'IsBindingIp': False, 'IsBindingOtp': True,
         'GroupName': '1', 'UpdatedTime': '2026-12-16 18:30:00', 'LastLoginTime': '',
         'IsCanDelete': False, 'ViewCompany': None, 'PasswordHash': '',
     })
@@ -220,6 +220,9 @@ def run(page, base, password, report, state):
     rendered = module.locator('#tbody tr td:nth-child(4)')
     expect(rendered).to_have_text([str(row.get('GroupName')) for row in rows])
     rec['ui_group_column'] = rendered.all_inner_texts()
+    rec['page_member_level'] = data.get('MemberLevel')
+    unbind = module.locator('#tbody .btn_reset_binding_otp')
+    rec['otp_unbind_level_name'] = unbind.first.get_attribute('data-levelname') if unbind.count() else None
 
     report['phase'] = 'operator-group-list'
     rec2, groups = capture('admin-operator-group-list',
@@ -305,6 +308,20 @@ def main():
                     'operator_accounts': [account_digest(row) for row in rows if row['Account'] != ACCOUNT],
                 }
                 assert all(report['conclusions'].values())
+                real_level = json.loads(REAL_OPERATORS.read_text(encoding='utf-8'))['Data'].get('MemberLevel')
+                level_names = dict(re.findall(r'(\d+):"([^"]+)"', re.search(
+                    r'level_name:\{(.*?)\}', (ROOT / 'daxin-frontend' / 'webroot' / 'Scripts' / 'app.js')
+                    .read_text(encoding='utf-8')).group(1)))
+                observed_level = report['reads'][0]['page_member_level']
+                report['divergences'] = {
+                    'real_admin_member_level': real_level,
+                    'local_member_level': observed_level,
+                    'expected_otp_unbind_level_name': level_names.get(str(real_level)),
+                    'observed_otp_unbind_level_name': report['reads'][0]['otp_unbind_level_name'],
+                    'member_level_matches_real_admin': observed_level == real_level,
+                    'visible_otp_unbind_label_matches_real':
+                        report['reads'][0]['otp_unbind_level_name'] == level_names.get(str(real_level)),
+                }
             finally:
                 child.terminate()
                 child.wait(timeout=5)
