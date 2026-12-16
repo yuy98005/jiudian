@@ -418,6 +418,129 @@ class ScreenshotRedactionTest(unittest.TestCase):
     def test_shot_skips_closed_shadow_root(self):
         self.assert_shadow_root_is_skipped('closed')
 
+    def open_cross_site_frame(self, page, with_shadow, mode='open'):
+        # 两个不同站点由 route.fulfill 就地返回合成 HTML，不连外网。
+        page.goto('http://shell.test/')
+        with page.expect_event('framenavigated',
+                               predicate=lambda f: f.url == 'http://child.test/'):
+            page.evaluate("""() => {const f = document.createElement('iframe');
+                f.src = 'http://child.test/';
+                f.style.cssText = 'width:820px;height:260px';
+                document.body.append(f);}""")
+        frame = page.frames[1]
+        if not with_shadow:
+            return frame
+        frame.evaluate("""mode => {const host = document.createElement('div');
+            document.body.append(host);
+            window.probeRoot = host.attachShadow({mode});
+            window.probeRoot.innerHTML = '<div style="font:20px monospace"></div>';}""", mode)
+        return frame
+
+    def assert_cross_site_frame_shadow_is_skipped(self, mode):
+        # 跨站子框架是独立进程，顶层 CDP 遍历看不到它的 shadow；逐 frame 补查后仍按
+        # 「shadow 无法确认安全就整图拒截」处理，不实现 shadow 遍历。
+        with tempfile.TemporaryDirectory() as tmp:
+            out = Path(tmp) / 'evidence'
+            store = rec.EvidenceStore(out)
+            store.redactor.register_secret(TOKEN)
+            with rec.sync_playwright() as p:
+                browser = p.chromium.launch(
+                    headless=True, args=['--no-sandbox', '--site-per-process'])
+                context = browser.new_context(viewport={'width': 900, 'height': 480})
+                context.route('**/*', lambda route: route.fulfill(
+                    status=200, content_type='text/html',
+                    body='<body style="font:20px monospace">safe row</body>'))
+                page = context.new_page()
+                frame = self.open_cross_site_frame(page, True, mode)
+                setter = "v => window.probeRoot.querySelector('div').textContent = v"
+                # 正控：跨站子框架里的敏感值确实渲染进了画面。
+                frame.evaluate(setter, TOKEN)
+                raw = page.screenshot()
+                frame.evaluate(setter, '')
+                blank = page.screenshot()
+                frame.evaluate(setter, TOKEN)
+                self.assertNotEqual(raw, blank)
+                store.shot(page, 'cross-frame-shadow')
+                browser.close()
+            store.index_fp.close()
+            self.assertEqual(list((out / 'shots').glob('*.png')), [])
+            rows = [json.loads(line) for line in
+                    (out / 'index.jsonl').read_text(encoding='utf-8').splitlines()]
+            skipped = [r for r in rows if r.get('kind') == 'screenshot_skipped']
+            self.assertEqual([r['reason'] for r in skipped], ['unscannable_surface'])
+            self.assertEqual(skipped[0]['opaque'], ['shadow-root'])
+            self.assertGreaterEqual(skipped[0]['shadow_roots'], 1)
+
+    def test_shot_skips_open_shadow_root_in_cross_site_frame(self):
+        self.assert_cross_site_frame_shadow_is_skipped('open')
+
+    def test_shot_skips_closed_shadow_root_in_cross_site_frame(self):
+        self.assert_cross_site_frame_shadow_is_skipped('closed')
+
+    def test_shot_skips_shadow_root_in_same_process_frame_inside_cross_site_frame(self):
+        # 跨站框架里的同进程子框架没有独立会话，靠跨站框架会话的 contentDocument 覆盖。
+        with tempfile.TemporaryDirectory() as tmp:
+            out = Path(tmp) / 'evidence'
+            store = rec.EvidenceStore(out)
+            store.redactor.register_secret(TOKEN)
+            with rec.sync_playwright() as p:
+                browser = p.chromium.launch(
+                    headless=True, args=['--no-sandbox', '--site-per-process'])
+                context = browser.new_context(viewport={'width': 900, 'height': 480})
+                context.route('**/*', lambda route: route.fulfill(
+                    status=200, content_type='text/html',
+                    body='<body style="font:20px monospace">safe row</body>'))
+                page = context.new_page()
+                outer = self.open_cross_site_frame(page, False)
+                outer.evaluate("""() => {const f = document.createElement('iframe');
+                    f.srcdoc = '<body>inner frame</body>';
+                    f.style.cssText = 'width:700px;height:200px';
+                    document.body.append(f);}""")
+                outer.wait_for_function(
+                    "() => {const f = document.querySelector('iframe');"
+                    " return f && f.contentDocument && f.contentDocument.body;}")
+                inner = next(f for f in page.frames if f.url == 'about:srcdoc')
+                inner.evaluate("""() => {const host = document.createElement('div');
+                    document.body.append(host);
+                    window.probeRoot = host.attachShadow({mode: 'open'});
+                    window.probeRoot.innerHTML = '<div style="font:20px monospace"></div>';}""")
+                inner.evaluate("v => window.probeRoot.querySelector('div').textContent = v", TOKEN)
+                self.assertIn(TOKEN, inner.evaluate("() => window.probeRoot.textContent"))
+                store.shot(page, 'nested-shadow')
+                browser.close()
+            store.index_fp.close()
+            self.assertEqual(list((out / 'shots').glob('*.png')), [])
+            rows = [json.loads(line) for line in
+                    (out / 'index.jsonl').read_text(encoding='utf-8').splitlines()]
+            skipped = [r for r in rows if r.get('kind') == 'screenshot_skipped']
+            self.assertEqual([r['reason'] for r in skipped], ['unscannable_surface'])
+            self.assertGreaterEqual(skipped[0]['shadow_roots'], 1)
+
+    def test_shot_keeps_cross_site_frame_without_shadow(self):
+        # 逐 frame 补查不能把正常的跨站子框架页面全部拒掉。
+        with tempfile.TemporaryDirectory() as tmp:
+            out = Path(tmp) / 'evidence'
+            store = rec.EvidenceStore(out)
+            store.redactor.register_secret(TOKEN)
+            with rec.sync_playwright() as p:
+                browser = p.chromium.launch(
+                    headless=True, args=['--no-sandbox', '--site-per-process'])
+                context = browser.new_context(viewport={'width': 900, 'height': 480})
+                context.route('**/*', lambda route: route.fulfill(
+                    status=200, content_type='text/html',
+                    body='<body style="font:20px monospace">safe row</body>'))
+                page = context.new_page()
+                self.open_cross_site_frame(page, False)
+                store.shot(page, 'cross-frame-clean')
+                browser.close()
+            store.index_fp.close()
+            self.assertEqual(len(list((out / 'shots').glob('*.png'))), 1)
+            rows = [json.loads(line) for line in
+                    (out / 'index.jsonl').read_text(encoding='utf-8').splitlines()]
+            saved = [r for r in rows if r.get('kind') == 'screenshot']
+            self.assertEqual(saved[0]['surface'], 'verified')
+            self.assertEqual(saved[0]['frames'], 2)
+
     def test_shot_skips_canvas_unscannable_surface(self):
         # 画布像素无法扫描，按「不确定安全就不存」跳过，不写 clean 凭据。
         with tempfile.TemporaryDirectory() as tmp:

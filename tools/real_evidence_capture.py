@@ -408,26 +408,8 @@ class EvidenceStore:
             masked += int(entry['frame'].evaluate(MASK_JS, entry['targets']) or 0)
         return masked
 
-    def _shadow_roots(self, page):
-        """统计整页 shadow root 数量（含 closed），无法判定时返回 (None, error)。
-
-        shadow 内容不进文档文本节点，扫描和遮罩都到不了；closed shadow root 在页面
-        JS 里完全不可见，只能靠 Chromium CDP 的 DOM.getDocument 穿透查询。查不到
-        就不能假定没有，按不可扫描处理。
-        """
-        try:
-            session = page.context.new_cdp_session(page)
-        except Exception as e:
-            return None, repr(e)[:100]
-        try:
-            root = session.send('DOM.getDocument', {'depth': -1, 'pierce': True})['root']
-        except Exception as e:
-            return None, repr(e)[:100]
-        finally:
-            try:
-                session.detach()
-            except Exception:
-                pass
+    @staticmethod
+    def _count_shadow_roots(root):
         count = 0
         stack = [root]
         while stack:
@@ -444,6 +426,42 @@ class EvidenceStore:
             document = node.get('contentDocument')
             if isinstance(document, dict):
                 stack.append(document)
+        return count
+
+    def _shadow_roots(self, page):
+        """统计整页 shadow root 数量（含 closed），无法判定时返回 (None, error)。
+
+        shadow 内容不进文档文本节点，扫描和遮罩都到不了；closed shadow root 在页面
+        JS 里完全不可见，只能靠 Chromium CDP 的 DOM.getDocument 穿透查询。查不到
+        就不能假定没有，按不可扫描处理。
+
+        跨站子框架是独立渲染进程，顶层 page 会话的 pierce 遍历进不去它的文档，
+        必须逐 frame 各建 CDP 会话补查；同进程子框架没有独立会话，其内容已由父文档
+        的 contentDocument 遍历覆盖。任一框架查询失败都按不可扫描处理。
+        """
+        count = 0
+        for index, frame in enumerate(page.frames):
+            if frame.is_detached():
+                continue
+            try:
+                session = page.context.new_cdp_session(frame)
+            except Exception as e:
+                if frame.is_detached():
+                    continue
+                if 'separate CDP session' in str(e):
+                    # 同进程子框架，随父文档的 pierce 遍历一起查过。
+                    continue
+                return None, 'frame%d:%s' % (index, repr(e)[:100])
+            try:
+                root = session.send('DOM.getDocument', {'depth': -1, 'pierce': True})['root']
+            except Exception as e:
+                return None, 'frame%d:%s' % (index, repr(e)[:100])
+            finally:
+                try:
+                    session.detach()
+                except Exception:
+                    pass
+            count += self._count_shadow_roots(root)
         return count, None
 
     @staticmethod
