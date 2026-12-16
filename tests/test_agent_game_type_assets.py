@@ -7,10 +7,8 @@ import daxin_test_isolation  # noqa: F401
 import session_cookie_helper
 SESSION = session_cookie_helper.session_cookie('agent')
 import hashlib
-import os
 import re
 import subprocess
-import time
 import unittest
 import urllib.request
 from pathlib import Path
@@ -19,7 +17,6 @@ from capture_reference import evidence_path, reference_path
 ROOT = Path(__file__).resolve().parents[1]
 WEB = ROOT / 'daxin-agent' / 'webroot'
 ASSETS = WEB / 'game-assets'
-TEST_PORT = daxin_test_isolation.free_port()
 
 
 def sha(fp):
@@ -223,23 +220,10 @@ class AgentGameTypeAssetsTest(unittest.TestCase):
 
     def test_server_dispatches_assets_by_game_type(self):
         log = open('/opt/ops/tmp/test-agent-type-server.log', 'wb')
-        proc = subprocess.Popen(
-            ['python3', 'server.py'],
-            cwd=str(ROOT / 'daxin-agent'),
-            env=dict(os.environ, PORT=str(TEST_PORT)),
-            stdout=log, stderr=subprocess.STDOUT,
-        )
+        # 仓库 server 与夹具 sim 会各写一把 gitignore 的会话密钥。干净导出上两边
+        # 密钥不同，游戏页被重定向到登录页。改从夹具启动，签名与 webroot 同一套。
+        proc, base = daxin_test_isolation.start_isolated_server('agent', stdout=log)
         try:
-            base = 'http://127.0.0.1:%d' % TEST_PORT
-            for _ in range(40):
-                try:
-                    urllib.request.urlopen(base + '/App/Index', timeout=0.3).read(1)
-                    break
-                except Exception:
-                    time.sleep(0.1)
-            else:
-                self.fail('agent test server did not start')
-
             def fetch(gid):
                 req = urllib.request.Request(
                     base + '/Styles/default.css',
