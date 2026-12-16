@@ -10728,7 +10728,7 @@ def handle(path, query, body, raw_body='', game_id=None, end='member'):
         return api_latest_draw(query, gid)
     if p == '/Report/GetReportLimitDays':
         import reporting
-        return reporting.limit_days()
+        return reporting.limit_days(query)
     if p == '/Report/GetCompanyGames':
         import reporting
         return reporting.resp(reporting.games())

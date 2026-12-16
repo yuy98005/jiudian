@@ -1,5 +1,6 @@
 # -*- coding: utf-8 -*-
 """代理 shell 报表动态引擎（C2）。金额按 NUMERIC(18,6) 精度复算；无真实非空证据的折扣字段按显式推断实现。"""
+import os
 import time
 import datetime
 from decimal import Decimal, ROUND_HALF_UP
@@ -8,6 +9,13 @@ import sim
 ROOT_ID = 4327465
 VIRTUAL_MEMBER_ID = 5000001
 VIRTUAL_ACCOUNT = 'huiyuan111'
+
+# 报表可查天数上限（真实站 2026-12-16 实测：公司 45 天 / 一级代理 30 天）。
+# 默认值可用 state 的 report_limit_days 或环境变量覆盖，均不需改代码。
+REPORT_LIMIT_DAYS = {'company': 45, 'middle': 30}
+REPORT_LIMIT_DAYS_MAX = 45
+REPORT_LIMIT_DAYS_ENV = {'company': 'DAXIN_REPORT_LIMIT_DAYS_COMPANY',
+                         'middle': 'DAXIN_REPORT_LIMIT_DAYS_MIDDLE'}
 
 
 def money6(v):
@@ -46,6 +54,56 @@ def report_day_display(value):
     if len(parts) == 3 and all(str(x).isdigit() for x in parts):
         return '%d-%d-%d' % (int(parts[0]), int(parts[1]), int(parts[2]))
     return str(value or '')
+
+
+def _limit_days_value(raw, default):
+    try:
+        days = int(float(raw))
+    except (TypeError, ValueError):
+        return default
+    return min(days, REPORT_LIMIT_DAYS_MAX) if days >= 1 else default
+
+
+def report_limit_days(role):
+    """按角色返回可查天数：公司 45、中间商 30（与 Go reportDays 同口径）。"""
+    role = 'middle' if role == 'middle' else 'company'
+    days = REPORT_LIMIT_DAYS[role]
+    try:
+        stored = sim._state().get('report_limit_days')
+    except Exception:
+        stored = None
+    if isinstance(stored, dict):
+        days = _limit_days_value(stored.get(role), days)
+    return _limit_days_value(os.environ.get(REPORT_LIMIT_DAYS_ENV[role]), days)
+
+
+def report_role(row):
+    """公司根账号（无上级）为公司视角，其余为中间商视角。"""
+    return 'company' if int((row or {}).get('ParentId') or 0) == 0 else 'middle'
+
+
+def viewer_role(query=None):
+    viewer_id = qi(query or {}, ('_local_memberid',), ROOT_ID)
+    row = next((r for r in sim._agent_account_rows() if int(r.get('MemberId') or 0) == viewer_id), None)
+    if row is None:
+        return 'company' if viewer_id == ROOT_ID else 'middle'
+    return report_role(row)
+
+
+def limit_error(query, chain):
+    """区间超过本角色上限时由服务端拒绝，文案与 Go checkRange 一致；否则返回 None。"""
+    start = report_day_key(qv(query, 'startDate', 'start'))
+    end = report_day_key(qv(query, 'endDate', 'end') or start)
+    if not start or not end:
+        return None
+    try:
+        days = (datetime.date(*map(int, end.split('-'))) - datetime.date(*map(int, start.split('-')))).days + 1
+    except Exception:
+        return None
+    limit = report_limit_days(report_role(chain[-1]))
+    if days > limit:
+        return {'Status': 0, 'Message': '查询天数超过上限（%d 天）' % limit}
+    return None
 
 
 def games():
@@ -217,6 +275,9 @@ def summary(query, discount=False):
     chain, scoped = report_scope(query)
     if not chain:
         return {'Status': 0, 'Message': '无权查看该账号的报表'}
+    err = limit_error(query, chain)
+    if err:
+        return err
     target = chain[-1]
     child_type = qi(query, ('childtype',), 0)
     groups = {}
@@ -273,6 +334,9 @@ def member_summary(query, discount=False):
     chain, scoped = report_scope(query)
     if not chain:
         return {'Status': 0, 'Message': '无权查看该账号的报表'}
+    err = limit_error(query, chain)
+    if err:
+        return err
     rows = [bet for _, bet in scoped]
     by = {}
     for b in rows: by.setdefault(str(b.get('BetTime') or '')[:10], []).append(b)
@@ -322,6 +386,9 @@ def detail(query, discount=False):
     chain, scoped = report_scope(query)
     if not chain:
         return {'Status': 0, 'Message': '无权查看该账号的报表'}
+    err = limit_error(query, chain)
+    if err:
+        return err
     cur = max(0, qi(query, ('gameId', 'GameId'), 0))
     rows = [detail_row(bet) for _, bet in scoped
             if not cur or int(bet.get('GameId') or sim.GAME_ID) == cur]
@@ -338,7 +405,7 @@ def detail(query, discount=False):
                  'LevelLow': 2, 'LevelHigh': 2})
 
 
-def limit_days():
+def limit_days(query=None):
     # 真实证据（2026-12 抓取）：Last3Months 为最近三个已完结月份，升序，格式 yyyy/MM。
     now = datetime.datetime.now()
     months = []
@@ -349,9 +416,10 @@ def limit_days():
             m = 12; y -= 1
         months.append('%d/%02d' % (y, m))
     months.reverse()
-    return resp({'LimitDays': 30, 'Games': games(), 'Last3Months': months, 'IsTradingBackendFieldsVisible': False,
-                 'IsEnabledOddsRecudeFieldsVisible': False, 'IsAllowHoldMoneyDiscountReport': False,
-                 'IsTradingBackendCompany': False, 'EnabledProfitReportStatus': 0})
+    return resp({'LimitDays': report_limit_days(viewer_role(query)), 'Games': games(), 'Last3Months': months,
+                 'IsTradingBackendFieldsVisible': False, 'IsEnabledOddsRecudeFieldsVisible': False,
+                 'IsAllowHoldMoneyDiscountReport': False, 'IsTradingBackendCompany': False,
+                 'EnabledProfitReportStatus': 0})
 
 
 def period_data(query):
