@@ -392,7 +392,10 @@ def fill_visible_layer_secret(page, fr, needle, exclude, value):
               if(!lay) return false;
               const input=lay.querySelector('input[name=infos]');
               const submit=lay.querySelector('input[type=submit]');
-              if(!input||!submit) return false;
+              const form=input&&input.form;
+              const $=window.jQuery||window.$;
+              // 模块未完成 validate 绑定时点击不会提交，停用第一次会只留下 Status=7。
+              if(!input||!submit||!form||!$||!$(form).data('validator')) return false;
               input.value=x.value;
               input.dispatchEvent(new Event('input',{bubbles:true}));
               input.dispatchEvent(new Event('change',{bubbles:true}));
