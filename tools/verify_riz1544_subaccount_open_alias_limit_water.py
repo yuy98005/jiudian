@@ -36,6 +36,35 @@ SAFE_CODE = 'QaSafe1544'
 LOGIN_ACCOUNT = 'dxqa02'
 SIBLING_ACCOUNTS = ('dxqa01', 'hyqa01', 'hyqa03')
 READ_ACCOUNT = 'hyqa02'
+REQUIRED_CHECKS = (
+    'shell_identity_dxqa02',
+    'existing_member_account_distinct_from_id',
+    'existing_member_basic_readback',
+    'existing_member_limit_water_visible',
+    'row_login_and_manage_log_routes',
+    'subagent_add_button_opens_form',
+    'subagent_form_has_parent_and_money_fields',
+    'subagent_password_mismatch_no_write',
+    'subagent_back_no_write',
+    'subagent_created',
+    'subagent_parent_is_logged_in_agent',
+    'member_parent_picker_opens_form',
+    'member_form_parent_and_money',
+    'member_password_mismatch_no_write',
+    'member_back_no_write',
+    'member_created_identity',
+    'member_parent_is_logged_in_agent',
+    'member_limit_water_saved_and_reread',
+    'subagent_limit_water_saved',
+    'member_disable_cancel_no_write',
+    'member_disable_enable_readback',
+    'member_pause_resume_readback',
+    'member_lock_unlock_readback',
+    'member_manage_log_shows_create_or_status',
+    'subagent_alias_distinct_and_login',
+    'member_alias_distinct_and_login',
+    'sibling_branch_unchanged',
+)
 
 
 def secret(key):
@@ -310,32 +339,51 @@ def find_layer(page, fr, needle, exclude=None):
         if not scope:
             continue
         try:
-            count = scope.locator('.layui-layer').count()
+            found = scope.evaluate('''(x)=>{
+              const vis=e=>!!e&&!!(e.offsetWidth||e.offsetHeight||e.getClientRects().length);
+              return [...document.querySelectorAll('.layui-layer')].filter(vis).some(l=>{
+                const text=l.innerText||'';
+                if(x.needle && !text.includes(x.needle)) return false;
+                if(x.exclude && text.includes(x.exclude)) return false;
+                return true;
+              });
+            }''', {'needle': needle or '', 'exclude': exclude or ''})
+            if found:
+                return True
         except Exception:
             continue
-        for i in range(count):
-            lay = scope.locator('.layui-layer').nth(i)
-            try:
-                if not lay.is_visible():
-                    continue
-                text = lay.inner_text() or ''
-                if needle in text and (not exclude or exclude not in text):
-                    return lay
-            except Exception:
-                pass
     return None
 
 
-def fill_layer_secret(lay, value):
-    lay.evaluate('''(lay,value)=>{
-      const input=lay.querySelector('input[name=infos]');
-      const submit=lay.querySelector('input[type=submit]');
-      if(!input||!submit) throw new Error('safe layer missing');
-      input.value=value;
-      input.dispatchEvent(new Event('input',{bubbles:true}));
-      input.dispatchEvent(new Event('change',{bubbles:true}));
-      submit.click();
-    }''', value)
+def fill_visible_layer_secret(page, fr, needle, exclude, value):
+    # 层序号会在弹层关闭后前移。按当前 DOM 一次查找并填写，避免对已消失的 nth 等待。
+    for scope in (fr, page):
+        if not scope:
+            continue
+        try:
+            ok = scope.evaluate('''(x)=>{
+              const vis=e=>!!e&&!!(e.offsetWidth||e.offsetHeight||e.getClientRects().length);
+              const lay=[...document.querySelectorAll('.layui-layer')].filter(vis).find(l=>{
+                const text=l.innerText||'';
+                if(x.needle && !text.includes(x.needle)) return false;
+                if(x.exclude && text.includes(x.exclude)) return false;
+                return true;
+              });
+              if(!lay) return false;
+              const input=lay.querySelector('input[name=infos]');
+              const submit=lay.querySelector('input[type=submit]');
+              if(!input||!submit) return false;
+              input.value=x.value;
+              input.dispatchEvent(new Event('input',{bubbles:true}));
+              input.dispatchEvent(new Event('change',{bubbles:true}));
+              submit.click();
+              return true;
+            }''', {'needle': needle or '', 'exclude': exclude or '', 'value': value})
+            if ok:
+                return True
+        except Exception:
+            continue
+    return False
 
 
 def complete_safe_flow(page, fr, timeout=9):
@@ -343,15 +391,11 @@ def complete_safe_flow(page, fr, timeout=9):
     deadline = time.time() + timeout
     while time.time() < deadline:
         fr = frame_main(page) or fr
-        setup = find_layer(page, fr, '设定安全设置密码')
-        if setup:
-            fill_layer_secret(setup, SAFE_CODE)
+        if fill_visible_layer_secret(page, fr, '设定安全设置密码', '', SAFE_CODE):
             actions.append('set_safe_code')
             page.wait_for_timeout(1400)
             continue
-        verify = find_layer(page, fr, '安全设置密码', exclude='设定安全设置密码')
-        if verify:
-            fill_layer_secret(verify, SAFE_CODE)
+        if fill_visible_layer_secret(page, fr, '安全设置密码', '设定安全设置密码', SAFE_CODE):
             actions.append('verify_safe_code')
             page.wait_for_timeout(800)
             return actions
@@ -1028,7 +1072,9 @@ def main():
         stop_servers(servers)
         if os.environ.get('DX_1544_KEEP') != '1':
             shutil.rmtree(iso, ignore_errors=True)
-    result['passed'] = bool(result.get('checks')) and all(result['checks'].values())
+    missing = [name for name in REQUIRED_CHECKS if result.get('checks', {}).get(name) is not True]
+    result['missing_checks'] = missing
+    result['passed'] = not missing and not result.get('exception')
     ev.save_json('result', result)
     (OUTDIR / 'result.json').write_text(json.dumps(result, ensure_ascii=False, indent=2), encoding='utf-8')
     print('RESULT', json.dumps({'passed': result['passed'], 'checks': result['checks'], 'out': str(OUTDIR)}, ensure_ascii=False), flush=True)
