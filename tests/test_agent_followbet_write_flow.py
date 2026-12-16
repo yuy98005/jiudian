@@ -99,11 +99,25 @@ class AgentFollowBetWriteFlowTest(unittest.TestCase):
         log = sim.api_followbet_log({'FollowBetSettingId': [str(fid)]})['Data']
         self.assertGreaterEqual(log['RecordCount'], 3)
         self.assertEqual(log['DataList'][0]['FollowBetSettingId'], fid)
+        self.assertEqual(log['FollowBetSettingId'], fid)
 
         dele = sim.api_followbet_delete({'followBetSettingId': [str(fid)]})
         self.assertEqual(dele, {'Status': 1, 'Data': '操作成功'})
         self.assertEqual(sim.api_followbet_list()['Data']['Details'], [])
         self.assertEqual(sim.api_followbet_detail({'followBetSettingId': [str(fid)]}), {'Status': 2, 'Data': '跟投设置不存在'})
+
+    def test_log_filter_reads_camel_case_setting_id_from_list_link(self):
+        first = sim.api_followbet_save(self.payload(FollowBetName='甲组'), create=True)
+        second = sim.api_followbet_save(self.payload(FollowBetName='乙组'), create=True)
+        self.assertEqual(first, {'Status': 1, 'Data': ''})
+        self.assertEqual(second, {'Status': 1, 'Data': ''})
+        rows = sim.api_followbet_list()['Data']['Details']
+        by_name = {row['FollowBetName']: row['FollowBetSettingId'] for row in rows}
+        camel = sim.api_followbet_log({'followBetSettingId': [str(by_name['甲组'])]})['Data']
+        self.assertEqual(camel['FollowBetSettingId'], by_name['甲组'])
+        self.assertTrue(camel['DataList'])
+        self.assertTrue(all(int(item['FollowBetSettingId']) == by_name['甲组'] for item in camel['DataList']))
+        self.assertFalse(any(int(item['FollowBetSettingId']) == by_name['乙组'] for item in camel['DataList']))
 
     def test_invalid_payloads_are_business_errors_without_mutation(self):
         before = copy.deepcopy(sim._followbet_rows())

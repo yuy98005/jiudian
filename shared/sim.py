@@ -7225,8 +7225,16 @@ def api_followbet_change_status(body):
 
 
 def api_followbet_log(query):
+    # 列表「日志」链接用 followBetSettingId。缺省值不能用 '0'：
+    # '0' 为真，会挡住后面的驼峰键，组筛选被当成未传。
+    raw_fid = ''
+    for key, value in (query or {}).items():
+        if str(key).lower() != 'followbetsettingid':
+            continue
+        raw_fid = value[0] if isinstance(value, list) and value else value
+        break
     try:
-        fid = int(_query_value(query, 'FollowBetSettingId', '0') or _query_value(query, 'followBetSettingId', '0') or 0)
+        fid = int(raw_fid or 0)
     except Exception:
         fid = 0
     rows = _followbet_log_rows()
