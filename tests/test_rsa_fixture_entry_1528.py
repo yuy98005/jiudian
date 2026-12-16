@@ -125,20 +125,23 @@ class RsaFixtureEntryTest(unittest.TestCase):
         script = (
             'import sys\n'
             'from pathlib import Path\n'
+            'repo = Path(%r)\n'
+            'secret = repo / "shared/local_session_secret"\n'
+            'secret_existed = secret.exists()\n'
             'sys.path.insert(0, %r)\n'
             'import daxin_test_isolation\n'
             'import sim\n'
             'from cryptography.hazmat.primitives import serialization\n'
             'from cryptography.hazmat.primitives.asymmetric import padding\n'
-            'repo = Path(%r)\n'
             'assert not (repo / "shared/local_rsa_private.pem").exists()\n'
             'assert not (repo / "shared/local_rsa_public.hex").exists()\n'
+            'assert secret.exists() == secret_existed\n'
             'key = serialization.load_pem_private_key(open(sim.BASE + "/local_rsa_private.pem", "rb").read(), password=None)\n'
             'token = key.public_key().encrypt(b"probe,secret", padding.PKCS1v15()).hex()\n'
             'assert sim.decrypt_info(token) == "probe,secret"\n'
             'assert sim.BASE == daxin_test_isolation.FIXTURE_SHARED\n'
             'print("fixture-sim")\n'
-        ) % (str(ROOT / 'tests'), str(ROOT))
+        ) % (str(ROOT), str(ROOT / 'tests'))
         proc = subprocess.run([sys.executable, '-c', script], capture_output=True, text=True,
                               cwd=str(ROOT), timeout=180)
         self.assertEqual(proc.returncode, 0, proc.stderr[-2000:])

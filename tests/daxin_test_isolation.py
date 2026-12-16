@@ -14,6 +14,7 @@
 在导出中环境性失败（RIZ-1528）。夹具入口统一为 tools/sim_ephemeral_fixture.py。
 """
 import os
+import secrets
 import socket
 import subprocess
 import sys
@@ -49,6 +50,12 @@ FIXTURE_ROOT = str(RSA_FIXTURE['root'])
 while FIXTURE_SHARED in sys.path:
     sys.path.remove(FIXTURE_SHARED)
 sys.path.insert(0, FIXTURE_SHARED)
+
+# 干净导出没有 gitignore 的 shared/local_session_secret。若父进程在夹具目录
+# 现造一把、子进程又在仓库 shared 现造另一把，会话签名对不上，受保护页面会
+# 被重定向到登录页。进程内统一一把，子进程通过环境继承，不再写仓库文件。
+if not os.environ.get('DAXIN_SESSION_BRIDGE_SECRET', '').strip():
+    os.environ['DAXIN_SESSION_BRIDGE_SECRET'] = secrets.token_hex(32)
 
 # 预加载夹具里的 sim，确保后续测试模块再 insert shared 路径也不会绕回
 # 没有密钥的仓库 shared/。sim 的 state/bets 路径已由上面的隔离环境固定。
