@@ -26,10 +26,12 @@ const (
 	LevelMember  = 11
 
 	// 报表下级类型码（真实站取值）
-	ChildTypeLine      = 1 // 代理线
-	ChildTypeMemberAgg = 2 // 直属会员汇总行（"账号[会员]"）
-	ChildTypeMemberBet = 5 // 注单报表的会员口径
-	ChildTypeMember    = 6 // 会员
+	ChildTypeLine           = 1  // 代理线
+	ChildTypeMemberAgg      = 2  // 直属会员汇总行（"账号[会员]"）
+	ChildTypeMemberBet      = 5  // 注单报表的会员口径
+	ChildTypeMember         = 6  // 会员
+	ChildTypeLedgerCategory = 10 // 分类账玩法行；点击后仍请求分类账
+	ChildTypeLedgerItem     = 12 // 分类账投注项；点击后进入注单明细
 
 	DefaultPageSize = 100
 	MaxPageSize     = 500
@@ -199,6 +201,9 @@ type Query struct {
 	ChildType    int
 	ChildLevel   int
 	Admin        bool // 管理令牌访问，跳过下级权限校验
+	// MarketCategoryID 分类账下钻。0 表示按玩法分类汇总；大于 0 时只展开该玩法的投注项。
+	MarketCategoryID int
+	BetNo            int
 
 	IncludeMissingSnapshot bool // Preserve the diagnostic portion of a selected mixed row.
 }

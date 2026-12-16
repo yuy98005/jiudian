@@ -30,6 +30,7 @@ func NewHandler(svc *Service, auth TokenParser, adminKey, bridgeSecret string) *
 func (h *Handler) RegisterRoutes(r *gin.Engine) {
 	// 路径与真实站一致；用完整字面量注册，tools/render_api_plan.py 靠它统计"Go 已有"。
 	r.GET("/Report/GetReportSummary", h.Summary)
+	r.GET("/Report/GetLedgerSummary", h.Ledger)
 	r.GET("/Report/GetReportMemberSummary", h.MemberSummary)
 	r.GET("/Report/GetReportBetDetail", h.BetDetail)
 	r.GET("/Report/GetReportLimitDays", h.LimitDays)
@@ -109,6 +110,22 @@ func (h *Handler) Summary(c *gin.Context) {
 	q := parseQuery(c)
 	q.Admin = admin
 	data, err := h.svc.Summary(c.Request.Context(), viewer, q)
+	if err != nil {
+		writeErr(c, err)
+		return
+	}
+	c.JSON(http.StatusOK, gin.H{"Status": 1, "Data": data})
+}
+
+func (h *Handler) Ledger(c *gin.Context) {
+	viewer, admin, ok := h.viewer(c)
+	if !ok {
+		c.JSON(http.StatusUnauthorized, gin.H{"Status": 0, "Message": "未登录或会话已失效"})
+		return
+	}
+	q := parseQuery(c)
+	q.Admin = admin
+	data, err := h.svc.Ledger(c.Request.Context(), viewer, q)
 	if err != nil {
 		writeErr(c, err)
 		return
@@ -213,6 +230,8 @@ func parseQuery(c *gin.Context) Query {
 	q.IncludeMissingSnapshot = c.Query("includeMissingSnapshot") == "1"
 	q.ChildType = atoiOr(c.Query("childtype"), 0)
 	q.ChildLevel = atoiOr(c.Query("childlevel"), 0)
+	q.MarketCategoryID = atoiOr(firstNonEmpty(c.Query("marketcategoryid"), c.Query("marketCategoryId")), 0)
+	q.BetNo = atoiOr(firstNonEmpty(c.Query("betno"), c.Query("betNo")), 0)
 	if id, err := strconv.Atoi(c.Query("gameId")); err == nil && id >= 0 {
 		q.DetailGameID = &id
 	}
