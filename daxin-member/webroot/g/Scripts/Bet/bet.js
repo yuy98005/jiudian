@@ -22,7 +22,8 @@ define(["Bet/order"], function () {
         };
         this.json = d.json;
         this.data = d.json.Data;
-        this.param = d.json.Param;
+        this.param = d.json.Param || {};
+        this.param.handicapId = parseInt(this.data.HandicapId || this.param.handicapId || 1, 10);
         this.status = this.data.Status;
         this.historyIndex = 0;
         this.codehotIndex = 0;
@@ -67,6 +68,9 @@ define(["Bet/order"], function () {
         });
         this.bd_bet = $("#bd_bet");
         this.bd_periodinfo = $("#bd_periodinfo");
+        this.bd_periodinfo.on("change", "#handicapId", function () {
+            _this.doChangeHandicap(this);
+        });
         this.tpl_periodinfo = $("#tpl_periodinfo").html();
         this.bd_topMenuInfo = $("#bd_topMenuInfo");
         this.tpl_topMenuInfo = $("#tpl_topMenuInfo").html();
@@ -289,6 +293,7 @@ define(["Bet/order"], function () {
         var obj = {};
         obj.BetNo = item.id;
         obj.Odds = item.odds[0].firstChild.innerHTML;
+        obj.HandicapId = this.param.handicapId;
         obj.Quick = true;
 
         if (item.id == '1190000') { //PC蛋蛋 特碼包三 ，多傳入三個所選號碼
@@ -357,10 +362,19 @@ define(["Bet/order"], function () {
         });
     };
 
+    Bet.prototype.doChangeHandicap = function (select) {
+        var handicapId = parseInt(select.value, 10);
+        if (!handicapId || handicapId === this.param.handicapId) { return; }
+        this.param.handicapId = handicapId;
+        this.doReset(true);
+        this.refresh();
+    };
+
     Bet.prototype.refresh = function () {
         doc.triggerHandler("notGetTopMenuInfo");
         var _this = this, t1 = $.now();
         this.param.refresh = 1;
+        this.param.handicapId = parseInt(this.param.handicapId || this.data.HandicapId || 1, 10);
         G.get({
             scope: this,
             url: "/Bet/GetBetData",
@@ -382,6 +396,11 @@ define(["Bet/order"], function () {
 
     Bet.prototype.render = function (x) {
         var _this = this, n = 0, oddsdata = x.Data.OddsDatas;
+        if (x.Data.HandicapId) {
+            this.param.handicapId = parseInt(x.Data.HandicapId, 10);
+            this.data.HandicapId = this.param.handicapId;
+            $("#handicapId", this.bd_periodinfo).val(String(this.param.handicapId));
+        }
         if (x.Data.ActualCloseTime <= 0 || x.Data.EnabledStatus != 1 || x.Data.IsPaused > 0) {
             x.Data.Status = false;
         }
@@ -624,6 +643,7 @@ define(["Bet/order"], function () {
                     obj.BetNo = this.id;
                     obj.Odds = this.odds[0].firstChild.innerHTML;
                     obj.BetMoney = betmoney || G.pre_money;
+                    obj.HandicapId = _this.param.handicapId;
                     if (this.id == '1190000') {
                         bau3_selected = [];
                         $('.bau3 select').each(function (i, d) {
@@ -639,6 +659,7 @@ define(["Bet/order"], function () {
                     obj.BetNo = this.id;
                     obj.Odds = this.odds[0].firstChild.innerHTML;
                     obj.BetMoney = this.betmoney.val() * multi;
+                    obj.HandicapId = _this.param.handicapId;
                     if (this.id == '1190000') {
                         bau3_selected = [];
                         $('.bau3 select').each(function (i, d) {
@@ -673,6 +694,7 @@ define(["Bet/order"], function () {
                         BetNo: this.data.Odds[this.playtype].BetNo,
                         Odds: this.data.Odds[this.playtype].Odds,
                         BetMoney: betmoney,
+                        HandicapId: _this.param.handicapId,
                         SubIds: _arr.join(","),
                         SubBetItem: arraymap(combin(_arr, this.config[this.playtype][0]), function (o) { return o.join(","); })
                     }];

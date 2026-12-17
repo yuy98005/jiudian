@@ -127,7 +127,8 @@ class MemberSettingsWriteFlowTest(unittest.TestCase):
         settings = [{'MarketTypeId': 21002, 'OneBetMin': 7, 'OneBetMax': 123, 'OneItemMax': 234,
                      'WaterSetting': [{'HandicapId': i, 'WaterRate': rate}
                                       for i, rate in enumerate((0.5, 1.25, 1.5), 1)]}]
-        payload = {'MemberId': 914981, 'GameId': 2001, 'LimitWaterSetting': settings}
+        payload = {'MemberId': 914981, 'GameId': 2001, 'LimitWaterSetting': settings,
+                   'EarnWaterHandicap': [{'HandicapIds': [1, 2, 3], 'ParentHandicapIds': [1, 2, 3]}]}
         query = {'_local_memberid': 914980, 'GameId': 2001, 'MemberId': 914981}
         self.assertEqual(sim.api_agent_update_member_limit_water({'Data': json.dumps(payload)}, query)['Status'], 1)
 
@@ -177,7 +178,8 @@ class MemberSettingsWriteFlowTest(unittest.TestCase):
                      'WaterSetting': [{'HandicapId': 3, 'WaterRate': 1.75},
                                       {'HandicapId': 1, 'WaterRate': 0.55},
                                       {'HandicapId': 2, 'WaterRate': 1.15}]}]
-        payload = {'MemberId': 914996, 'GameId': 2001, 'LimitWaterSetting': settings}
+        payload = {'MemberId': 914996, 'GameId': 2001, 'LimitWaterSetting': settings,
+                   'EarnWaterHandicap': [{'HandicapIds': [1, 2, 3], 'ParentHandicapIds': [1, 2, 3]}]}
         query = {'_local_memberid': 914995, 'GameId': 2001, 'MemberId': 914996}
         self.assertEqual(sim.api_agent_update_member_limit_water({'Data': json.dumps(payload)}, query)['Status'], 1)
 

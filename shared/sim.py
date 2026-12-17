@@ -583,6 +583,58 @@ def current_odds(period_no=None, game_id=None):
         })
     return out
 
+
+@lru_cache(maxsize=1)
+def _racing_handicap_gaps():
+    path = os.path.normpath(os.path.join(BASE, '..', 'docs', 'data', 'game-catalog.json'))
+    catalog = _load_json(path, {}) or {}
+    racing = (catalog.get('families') or {}).get('racing') or {}
+    game_ids = {int(row.get('id') or 0) for row in racing.get('games') or []}
+    gaps = {}
+    for market in racing.get('setting_groups') or []:
+        try:
+            market_id = int(market.get('id') or 0)
+        except (TypeError, ValueError):
+            continue
+        for letter, setting in (market.get('handicaps') or {}).items():
+            try:
+                handicap_id = ord(str(letter).upper()) - 64
+                gap = float((setting or {}).get('gap'))
+            except (TypeError, ValueError):
+                continue
+            if 1 <= handicap_id <= 26:
+                gaps.setdefault(market_id, {})[handicap_id] = gap
+    for market in racing.get('bet_markets') or []:
+        try:
+            market_id = int(market.get('id') or 0)
+        except (TypeError, ValueError):
+            continue
+        group_ids = {int(item.get('setting_group') or 0) for item in market.get('items') or []
+                     if isinstance(item, dict) and item.get('setting_group')}
+        for group_id in group_ids:
+            if group_id in gaps:
+                gaps[market_id] = dict(gaps[group_id])
+    return game_ids, gaps
+
+
+def _apply_handicap_odds(rows, game_id, handicap_id):
+    if int(handicap_id) == 1:
+        return rows
+    game_ids, gaps = _racing_handicap_gaps()
+    if int(game_id) not in game_ids:
+        return rows
+    out = []
+    for row in rows:
+        item = dict(row)
+        try:
+            gap = gaps.get(int(item.get('MarketTypeId') or 0), {}).get(int(handicap_id))
+            if gap is not None:
+                item['Odds'] = round(float(item.get('Odds') or 0) + gap, 4)
+        except (TypeError, ValueError):
+            pass
+        out.append(item)
+    return out
+
 # ---------- 注单 ----------
 def betno_name(bn):
     """BetNo → 中文名。6位规则：AAA B CC。AAA: 200=冠亚和 201=冠军 202=亚军 ... 210=第十名；B: 2=大小 3=单双 4=龙虎；CC: 01/02"""
@@ -623,12 +675,19 @@ def _bet_sub_items(item):
     return [str(x) for x in vals if str(x)]
 
 
-def _current_odds_map(game_id, ts=None):
+def _current_odds_map(game_id, ts=None, account=None, handicap_id=None):
     """用户当前可见赔率。下注校验必须以下注页展示赔率为准，而不是内部基础赔率。"""
     query = {"_sim_ts": [str(int(ts))]} if ts is not None else {}
+    member_row = _member_account_row(account) if account else None
+    if member_row:
+        query['_local_memberid'] = [str(member_row.get('MemberId') or 0)]
+    if handicap_id is not None:
+        query['HandicapId'] = [str(handicap_id)]
     payload = api_bet_data(query, {}, game_id)
-    data = payload.get('Data') if isinstance(payload, dict) else {}
-    rows = (data or {}).get('OddsDatas') or []
+    if not isinstance(payload, dict) or payload.get('Status') != 1:
+        return {}, {}
+    data = payload.get('Data') if isinstance(payload.get('Data'), dict) else {}
+    rows = data.get('OddsDatas') or []
     out = {}
     for row in rows:
         try:
@@ -945,13 +1004,21 @@ def _json_money(value):
     return int(num) if num.is_integer() else num
 
 
-def place_bet(bet_items, account='huiyuan111', game_id=None, ts=None):
+def place_bet(bet_items, account='huiyuan111', game_id=None, ts=None, handicap_id=None):
     """指定游戏下注记账，并按 PC/H5 前端契约返回逐项结果。
 
     2026-12-09 真实成功响应已取证；PC/H5 均要求 `Data.BetItems[].Status/FailReason`，
     本地按真实 2001/200201 单笔契约返回逐项结果，不能返回字符串假成功。
     """
     cfg = game_config(game_id)
+    if handicap_id is None and bet_items:
+        handicap_id = bet_items[0].get('HandicapId') or 1
+    try:
+        handicap_id = int(handicap_id or 1)
+    except (TypeError, ValueError):
+        return {'Status': 2, 'Data': '盘口参数错误'}
+    if handicap_id <= 0:
+        return {'Status': 2, 'Data': '盘口参数错误'}
     with _lock:
         st = _state()
         now_ts = ts or time.time()
@@ -963,11 +1030,14 @@ def place_bet(bet_items, account='huiyuan111', game_id=None, ts=None):
         if _game_fast_closed(st, game_id) or info['is_closed']:
             return {'Status': 2, 'Data': '已封盘，停止投注'}
 
-        odds_map, bet_data = _current_odds_map(cfg['GameId'], now_ts)
+        member_row = _member_account_row(account)
+        if member_row and handicap_id not in _member_handicap_ids(member_row, cfg['GameId']):
+            return {'Status': 2, 'Data': '盘口未授权'}
+        odds_map, bet_data = _current_odds_map(
+            cfg['GameId'], now_ts, account=account, handicap_id=handicap_id)
         bets = _bets()
         now = time.strftime('%Y-%m-%d %H:%M:%S')
         max_id = max([int(b.get('BetId', 900000) or 900000) for b in bets] + [900000])
-        member_row = _member_account_row(account)
         if member_row and _account_chain_status(member_row)['paused']:
             return {'Status': 2, 'Data': '用户当前账号已被停押'}
         use_member_wallet = bool(member_row and str(account or '').lower() != 'huiyuan111')
@@ -1040,10 +1110,11 @@ def place_bet(bet_items, account='huiyuan111', game_id=None, ts=None):
                 available = round(available - effective_money, 2)
                 total_money = round(total_money + effective_money, 2)
                 market_type = int((current or {}).get('MarketTypeId') or 0)
-                finance_snapshot = _bet_finance_snapshot(member_row, cfg['GameId'], market_type, item.get('HandicapId'))
+                finance_snapshot = _bet_finance_snapshot(member_row, cfg['GameId'], market_type, handicap_id)
                 bet_row = {
                     'BetId': max_id, 'SerialNo': serial_no, 'GameId': cfg['GameId'], 'GameName': cfg['GameName'],
                     'EventName': cfg['GameName'], 'HandicapName': info['period_no'] + '期',
+                    'HandicapId': handicap_id,
                     'PeriodNo': info['period_no'],
                     'BetNo': out['BetNo'], 'BetNoFullName': display_name,
                     'BetNoName': display_name,
@@ -1089,7 +1160,7 @@ def place_bet(bet_items, account='huiyuan111', game_id=None, ts=None):
             'PeriodNo': int((bet_data or {}).get('PeriodNo') or info['period_no']),
             'BetItems': result_items,
             'UseLastOdds': 0,
-            'HandicapId': 1,
+            'HandicapId': int((bet_data or {}).get('HandicapId') or handicap_id),
             'ThewaySettingId': 0,
             'ThewayTypeId': 0,
             'ThewayTypePkId': 0,
@@ -1192,7 +1263,7 @@ def _sim_manages_account(account):
         return True
 
 
-def _go_quote_overlay(gid, data, sim_ts, account=None):
+def _go_quote_overlay(gid, data, sim_ts, account=None, handicap_id=1):
     """隔离环境把下注页的期号/赔率/停押叠加为 Go 权威报价。
 
     DAXIN_GO_QUOTE_BASE 指向 Go 后端时启用；请求失败默认保留原数据，
@@ -1217,14 +1288,14 @@ def _go_quote_overlay(gid, data, sim_ts, account=None):
                 return data
         except ValueError:
             return data
-    key = (base, int(gid), int(sim_ts or 0))
+    key = (base, int(gid), int(sim_ts or 0), int(handicap_id or 1))
     cached = _GO_QUOTE_CACHE.get(key)
     now = time.time()
     if cached and now - cached[0] < 2:
         quote = cached[1]
     else:
         try:
-            url = '%s/api/bet/quotes?game_id=%d&handicap_id=1' % (base, int(gid))
+            url = '%s/api/bet/quotes?game_id=%d&handicap_id=%d' % (base, int(gid), int(handicap_id or 1))
             with urllib.request.urlopen(url, timeout=2) as response:
                 payload = json.loads(response.read().decode('utf-8'))
             if not isinstance(payload, dict) or payload.get('Status') != 1:
@@ -1297,11 +1368,46 @@ def api_bet_data(query, body=None, game_id=None):
     type2_error_mts = {1001, 1800, 1810, 1820, 1110, 1120, 1130, 1140, 1830, 1832, 1833, 1834, 1835, 1836, 1837, 1838, 1839}
     if int(cfg.get('GameType', 0)) == 2 and (link in ('zongh', 'sebo', 'guoguan') or (mt_filter and type2_error_mts & mt_filter)):
         return {'Status': 2, 'Data': '获取号码赔率错误'}
+    member_ctx = _member_context(query)
+    allowed_handicaps = _member_handicap_ids(member_ctx.get('row'), gid)
+    requested_raw = _query_value(query or {}, 'HandicapId', '')
+    if requested_raw in (None, ''):
+        requested_raw = _query_value(query or {}, 'handicapId', '')
+    if requested_raw in (None, '') and body:
+        requested_raw = _query_value(body, 'HandicapId', '')
+    if requested_raw in (None, '') and body:
+        requested_raw = _query_value(body, 'handicapId', '')
+    requested_handicap = None
+    if requested_raw not in (None, ''):
+        try:
+            requested_handicap = int(requested_raw)
+        except (TypeError, ValueError):
+            return {'Status': 2, 'Data': '盘口参数错误'}
+        if requested_handicap <= 0:
+            return {'Status': 2, 'Data': '盘口参数错误'}
+    member_key = _member_setting_key(member_ctx)
+    saved_handicaps = (st.get('member_handicap_selected') or {}).get(member_key) or {}
+    try:
+        saved_handicap = int(saved_handicaps.get(str(gid)) or 0)
+    except (TypeError, ValueError):
+        saved_handicap = 0
+    if requested_handicap is not None:
+        if requested_handicap not in allowed_handicaps:
+            return {'Status': 2, 'Data': '无此盘口权限'}
+        handicap_id = requested_handicap
+        if saved_handicap != handicap_id:
+            st.setdefault('member_handicap_selected', {}).setdefault(member_key, {})[str(gid)] = handicap_id
+            _save_json(STATE_FILE, st)
+    elif saved_handicap in allowed_handicaps:
+        handicap_id = saved_handicap
+    elif allowed_handicaps:
+        handicap_id = allowed_handicaps[0]
+    else:
+        return {'Status': 2, 'Data': '当前账号无可用盘口'}
     rows = current_odds(info['period_no'], gid) if cfg.get('implemented') else []
     # 期号 int 型；CloseTime=距开奖、ActualCloseTime=距封盘（浮点秒）
     is_closed = info['is_closed'] or paused or not is_business_open(sim_ts)
     paused_markets = _paused_markets(st, gid)
-    member_ctx = _member_context(query)
     account_paused = _account_chain_status(member_ctx.get('row'))['paused']
     # 优先使用真实抓包蓝本：各游戏类型字段、OddsDatas、快选、统计结构不混用。
     # 注意：赛车蓝本已补齐 171 项；仍保留基础盘口合并作为旧蓝图/个别缺行兜底，
@@ -1324,7 +1430,10 @@ def api_bet_data(query, body=None, game_id=None):
             odds_rows = [merged[bn] for bn in order]
         if mt_filter:
             odds_rows = [r for r in odds_rows if int(r.get('MarketTypeId', 0)) in mt_filter]
-        data['OddsDatas'] = odds_rows
+        data['OddsDatas'] = _apply_handicap_odds(odds_rows, gid, handicap_id)
+        data['HandicapId'] = handicap_id
+        data['HandicapIds'] = allowed_handicaps
+        data['HandicapNames'] = ','.join(_handicap_letter(h) for h in allowed_handicaps)
         data['PeriodNo'] = int(info['period_no'])
         data['PrevPeriodNo'] = int(info['prev_no'])
         data['CloseTime'] = float(info['draw_cd'])
@@ -1343,12 +1452,16 @@ def api_bet_data(query, body=None, game_id=None):
         if isinstance(data.get('OddsDatas'), list):
             for row in data['OddsDatas']:
                 row['IsPaused'] = int(is_closed or str(row.get('MarketTypeId')) in paused_markets)
-        return resp(_go_quote_overlay(gid, data, sim_ts, member_ctx.get('account')))
+        return resp(_go_quote_overlay(gid, data, sim_ts, member_ctx.get('account'), handicap_id))
     if mt_filter:
         rows = [r for r in rows if r['MarketTypeId'] in mt_filter]
+    rows = _apply_handicap_odds(rows, gid, handicap_id)
     data = {
         'OddsDatas': [{'BetNo': r['BetNo'], 'Odds': r['Odds'], 'MarketTypeId': r['MarketTypeId'],
                       'IsPaused': int(is_closed or r['IsPaused'] or str(r['MarketTypeId']) in paused_markets)} for r in rows],
+        'HandicapId': handicap_id,
+        'HandicapIds': allowed_handicaps,
+        'HandicapNames': ','.join(_handicap_letter(h) for h in allowed_handicaps),
         'PeriodNo': int(info['period_no']),
         'PrevPeriodNo': int(info['prev_no']),
         'CloseTime': float(info['draw_cd']),
@@ -1374,7 +1487,7 @@ def api_bet_data(query, body=None, game_id=None):
         'EnabledStatus': 0 if is_closed else 1,
         'IsPaused': 1 if (is_closed or account_paused) else 0,
     }
-    return resp(_go_quote_overlay(gid, data, sim_ts, member_ctx.get('account')))
+    return resp(_go_quote_overlay(gid, data, sim_ts, member_ctx.get('account'), handicap_id))
 
 def _query_value(query, name, default=''):
     v = query.get(name) or query.get(name.lower()) or query.get(name.capitalize()) or default
@@ -1873,7 +1986,7 @@ def _bet_detail_api_row(raw):
         'BetId': b.get('BetId'),
         'PeriodNo': int(b.get('PeriodNo') or 0) if str(b.get('PeriodNo') or '').isdigit() else b.get('PeriodNo'),
         'GameName': b.get('GameName') or '',
-        'HandicapName': 'A盘',
+        'HandicapName': '%s盘' % _handicap_letter(b.get('HandicapId') or 1),
         'BetTime': b.get('BetTime') or '',
         'MarketTypeName': _type1_market_type_name(b.get('BetNo'), b.get('MarketTypeName') or ''),
         'BetNoFullName': None,
@@ -4563,6 +4676,7 @@ def api_do_bet(body, raw='', game_id=None, query=None):
                 'BetNoFullName': it.get('BetNoFullName') or it.get('Name') or betno_name(bn),
                 'Odds': it.get('Odds', 0),
                 'BetMoney': it.get('BetMoney') if it.get('BetMoney') not in (None, '') else it.get('Money', 0),
+                'HandicapId': it.get('HandicapId') or parsed_payload.get('HandicapId') or 1,
                 'SubBetItem': it.get('SubBetItem'),
                 'ChildItem': it.get('ChildItem'),
                 'ChildItems': it.get('ChildItems'),
@@ -4573,6 +4687,15 @@ def api_do_bet(body, raw='', game_id=None, query=None):
             })
     if not items:
         return {'Status': 2, 'Data': '投注参数错误'}
+    try:
+        handicap_ids = {int(item.get('HandicapId') or 1) for item in items}
+    except (TypeError, ValueError):
+        return {'Status': 2, 'Data': '盘口参数错误'}
+    if len(handicap_ids) != 1 or next(iter(handicap_ids)) <= 0:
+        return {'Status': 2, 'Data': '盘口参数错误'}
+    handicap_id = next(iter(handicap_ids))
+    for item in items:
+        item['HandicapId'] = handicap_id
 
     submit_period = parsed_payload.get('PeriodNo')
     if submit_period in (None, ''):
@@ -4586,7 +4709,8 @@ def api_do_bet(body, raw='', game_id=None, query=None):
     member_ctx = _member_context(query)
     if member_ctx['explicit'] and not member_ctx['row']:
         return {'Status': 2, 'Data': '登录已失效，请重新登录'}
-    return place_bet(items, account=member_ctx['account'], game_id=game_id, ts=sim_ts)
+    return place_bet(items, account=member_ctx['account'], game_id=game_id, ts=sim_ts,
+                     handicap_id=handicap_id)
 
 def game_odds_rows(game_id, catalog_only=False):
     """当前游戏赔率行：优先真实 GetBetData 蓝本，避免非赛车快选回退到赛车赔率。"""
@@ -4820,6 +4944,48 @@ def _handicap_letter(handicap_id):
     return chr(64 + n) if 1 <= n <= 26 else str(n)
 
 
+def _member_handicap_ids(row, gid):
+    settings = ((row or {}).get('LimitWaterSettings') or {}).get(str(gid))
+    if not isinstance(settings, dict):
+        return [1]
+    configured = [x for x in settings.get('LimitWaterSetting') or [] if isinstance(x, dict)]
+    if not configured:
+        return [1]
+
+    def ids(value):
+        if not isinstance(value, (list, tuple, set)):
+            return set()
+        out = set()
+        for item in value:
+            try:
+                number = int(item)
+            except (TypeError, ValueError):
+                continue
+            if number > 0:
+                out.add(number)
+        return out
+
+    water_ids = {
+        hid
+        for item in configured
+        for hid in ids([w.get('HandicapId') for w in item.get('WaterSetting') or [] if isinstance(w, dict)])
+    }
+    earn_rows = settings.get('EarnWaterHandicap')
+    if not isinstance(earn_rows, list) or not earn_rows:
+        return [1] if 1 in water_ids else []
+    allowed = set()
+    for earn in earn_rows:
+        if not isinstance(earn, dict):
+            continue
+        own = ids(earn.get('HandicapIds'))
+        if earn.get('ParentHandicapIds') is None:
+            parent = {1} if 1 in own else set()
+        else:
+            parent = ids(earn.get('ParentHandicapIds'))
+        allowed.update(own & parent & water_ids)
+    return sorted(allowed)
+
+
 def _limit_water_market_names_for_game(gid):
     """按游戏类型补玩法名：2001 模板名（真实管理日志口径）优先，其余取该类型玩法目录。"""
     names = {}
@@ -4906,9 +5072,11 @@ def _personal_info_limit_waters_from_account(row, gid, base_rows):
     for mtid, item in by_market.items():
         if mtid not in seen:
             out.append(_member_limit_water_row({}, item, names))
-    handicaps = sorted({int(w.get('HandicapId') or 0) for row in out
-                        for w in (row.get('WaterSettingList') or []) if int(w.get('HandicapId') or 0) > 0})
+    handicaps = _member_handicap_ids(row, gid)
+    allowed = set(handicaps)
     for row in out:
+        row['WaterSettingList'] = [w for w in row.get('WaterSettingList') or []
+                                   if int(w.get('HandicapId') or 0) in allowed]
         for w in row.get('WaterSettingList') or []:
             if not w.get('MarketTypeName'):
                 w['MarketTypeName'] = _handicap_letter(w.get('HandicapId'))
@@ -4936,10 +5104,11 @@ def api_personal_info(game_id=None, query=None):
     from_account = _personal_info_limit_waters_from_account(row, cfg['GameId'], data.get('LimitWaters') or [])
     if from_account:
         data['LimitWaters'], handicaps = from_account
-        if handicaps:
-            data['HandicapIds'] = handicaps
-            data['HandicapNames'] = ','.join(_handicap_letter(h) for h in handicaps)
+        data['HandicapIds'] = handicaps
+        data['HandicapNames'] = ','.join(_handicap_letter(h) for h in handicaps)
     else:
+        data['HandicapIds'] = [1]
+        data['HandicapNames'] = 'A'
         lw = (st.get('personal_info_limit_waters') or {}).get(str(cfg['GameId']))
         if isinstance(lw, list) and lw:
             data['LimitWaters'] = lw
