@@ -56,7 +56,8 @@ def accept_agreement_if_any(page, store, res):
 
 
 def set_custom(page, store, res, oldpw):
-    custom = h.secret(PREF + 'CUSTOM_ACCOUNT_PENDING') or h.customgen()
+    custom = (os.environ.get('QA_LOCKED_CUSTOM') or
+              h.secret(PREF + 'CUSTOM_ACCOUNT_PENDING') or h.customgen())
     newpw = strong_pw()
     h.upsert_secret(PREF + 'CUSTOM_ACCOUNT_PENDING', custom)
     fields = page.evaluate('''()=>[...document.querySelectorAll('input')].map(e=>({name:e.name,id:e.id,type:e.type}))''')
@@ -93,7 +94,7 @@ def main():
         shutil.rmtree(OUT)
     store = rec.EvidenceStore(OUT)
     res = {'passed': False, 'steps': []}
-    acct = h.secret(PREF + 'ORIGINAL_ACCOUNT')
+    acct = os.environ.get('QA_LOCKED_ORIGINAL') or h.secret(PREF + 'ORIGINAL_ACCOUNT')
     oldpw = h.secret(PREF + 'PASSWORD')
     with sync_playwright() as p:
         browser = ctx = page = None

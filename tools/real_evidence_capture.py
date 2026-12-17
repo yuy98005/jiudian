@@ -709,13 +709,16 @@ def abort_login(store, page, state, browser, *contexts):
     raise LoginAborted(state)
 
 
+DEFAULT_MEMBER_ACCOUNT = 'huiyuan1111'
+
+
 def login_flow(p, store, end, platform, account_override=None, password_override=None,
                entry=None, secret_file=None):
     sec = load_secrets(secret_file)
     safe = sec['DAXIN_ENTRY_CODE']
     store.redactor.register_secret(safe)
     if end == 'member':
-        account = account_override or 'huiyuan1111'
+        account = account_override or DEFAULT_MEMBER_ACCOUNT
         pw = password_override or sec['DAXIN_MEMBER_PASSWORD']
         url_group = '0'
     elif end == 'agent':
@@ -1332,8 +1335,12 @@ def validate_overrides(entry, secret_file, account):
         raise ValueError('--secret-file/--account/--entry are loopback-only')
 
 
-def main():
-    daxin_heartbeat()
+def main(argv=None, *, root=None):
+    if __package__:
+        from .real_site_lock import RealSiteLockBusy, legacy_scopes
+    else:
+        from real_site_lock import RealSiteLockBusy, legacy_scopes
+
     ap=argparse.ArgumentParser()
     ap.add_argument('--end',choices=['member','agent'],required=True)
     ap.add_argument('--platform',choices=['pc','h5'],default='pc')
@@ -1349,7 +1356,7 @@ def main():
     ap.add_argument('--entry',help='loopback-only override for offline guard verification')
     ap.add_argument('--secret-file',help='loopback-only override for offline guard verification')
     ap.add_argument('--account',help='loopback-only account override for offline guard verification')
-    args=ap.parse_args()
+    args=ap.parse_args(argv)
     entry=args.entry or ENTRY
     try:
         entry_scheme(entry)
@@ -1357,6 +1364,20 @@ def main():
         validate_overrides(args.entry, args.secret_file, args.account)
     except ValueError as e:
         ap.error(str(e))
+    scope = dict(account=args.account or DEFAULT_MEMBER_ACCOUNT) if args.end == 'member' else dict(end='agent')
+    modules = args.only_modules.split(',') if args.only_modules else []
+    if args.start_module:
+        modules.append(args.start_module)
+    scopes = [dict(scope, sensitive_module=m) for m in modules] or [scope]
+    try:
+        with legacy_scopes('real-evidence', scopes, root):
+            return _run_capture(args, entry)
+    except RealSiteLockBusy:
+        return 3
+
+
+def _run_capture(args, entry):
+    daxin_heartbeat()
     outdir=Path(args.out)
     if outdir.exists() and not args.append:
         import shutil; shutil.rmtree(outdir)
@@ -1400,4 +1421,4 @@ def main():
                      ensure_ascii=False))
 
 if __name__=='__main__':
-    main()
+    raise SystemExit(main())
