@@ -312,15 +312,15 @@ def summary(query, discount=False):
                'ChildNickname': child.get('Nickname', ''), 'IsLink': True,
                'MemberCount': a['MemberCount'], 'BetCount': a['BetCount'], 'BetMoney': a['BetMoney'],
                'MemberDiscountMoney': a['MemberDiscountMoney'], 'ChildDiscountMoneyTurnOver': a['YourDiscountMoney'],
-               'ChildHoldMoney': hold, 'ChildHoldMoneyTurnOver': hold, 'ChildHoldMoneyTurnOverRate': share_rate() * 100,
+               'ChildHoldMoney': hold, 'ChildHoldMoneyTurnOver': hold, 'ChildHoldMoneyTurnOverRate': share_rate(),
                'ChildProfitMoney': pp, 'ChildProfitMoneyTurnOver': pp, 'ParentHoldMoney': hold,
-               'ParentHoldMoneyRate': share_rate() * 100, 'ParentHoldMoneyTurnOver': hold, 'ParentProfitMoney': pp,
+               'ParentHoldMoneyRate': share_rate(), 'ParentHoldMoneyTurnOver': hold, 'ParentProfitMoney': pp,
                'ParentProfitMoneyRate': round(pp * 100.0 / a['BetMoney'], 2) if a['BetMoney'] else 0,
                'ParentProfitMoneyFix': pp, 'ParentProfitMoneyTurnOver': pp, 'ParentTotalProfitMoney': pp,
                'ParentCrossHoldMoney': 0, 'ParentCrossHoldProfit': 0, 'ParentCrossHoldRate': 0,
                'ParentDiffWaterMoney': wd, 'ParentOddsDiffMoney': 0,
                'MemberProfitMoney': a['MemberProfitMoney'], 'MemberResultMoney': a['MemberResultMoney'], 'MemberWaterMoney': a['MemberWaterMoney'],
-               'ActualHoldRateHoldMoney': hold, 'ActualHoldRateHoldRate': share_rate() * 100, 'ActualHoldRateProfitMoney': pp,
+               'ActualHoldRateHoldMoney': hold, 'ActualHoldRateHoldRate': share_rate(), 'ActualHoldRateProfitMoney': pp,
                'EarnOddsDiffMoney': 0, 'TradingBackendOddsDiffMoney': 0, 'SelfSellAward': 0, 'SelfSellEarnWater': 0,
                'YourDiscountMoney': a['YourDiscountMoney'], 'EarnHoldMoney': a['EarnHoldMoney']}
         if discount:
