@@ -13,6 +13,7 @@ import re
 import time
 import uuid
 from pathlib import Path
+from contextlib import contextmanager
 
 LOCK_ROOT = Path('/opt/ops/devin-dispatcher')
 NAME_RE = re.compile(r'^[A-Za-z0-9][A-Za-z0-9_.-]{0,63}$')
@@ -28,6 +29,58 @@ def _name(value, label):
     if not NAME_RE.fullmatch(value):
         raise ValueError('invalid real-site %s lock name' % label)
     return value
+
+
+def _clear_dead_gate(gate):
+    # 固定旧目录 inode。并发清理者只有成功 unlink 旧 owner 的一方能 rmdir，
+    # 落后的清理者不会删掉刚被另一进程重新创建的门。
+    try:
+        fd = os.open(gate, os.O_DIRECTORY | os.O_NOFOLLOW)
+        try:
+            with os.fdopen(os.open('owner', os.O_RDONLY, dir_fd=fd)) as owner:
+                pid = int(owner.read().strip().split(':')[0])
+            if pid <= 0:
+                return False
+            try:
+                os.kill(pid, 0)
+            except ProcessLookupError:
+                os.unlink('owner', dir_fd=fd)
+                gate.rmdir()
+                return True
+        finally:
+            os.close(fd)
+    except (OSError, ValueError, OverflowError):
+        pass  # 无法确认死亡（含尚未写入 owner）时保守地报忙。
+    return False
+
+
+@contextmanager
+def _gate(root):
+    # 原子 mkdir 是两条路径唯一的入口。检查对方和创建己方都在门内，
+    # 全局扫描为空与分锁检查全局不存在不能交错后各自成功。
+    gate = root / 'real-site.gate'
+    while True:
+        try:
+            gate.mkdir()
+            break
+        except FileExistsError:
+            if not _clear_dead_gate(gate):
+                yield False
+                return
+    try:
+        (gate / 'owner').write_text(str(os.getpid()), encoding='utf-8')
+        yield True
+    finally:
+        (gate / 'owner').unlink(missing_ok=True)
+        gate.rmdir()
+
+
+def _owned_here(path):
+    try:
+        owner = (path / 'owner').read_text(encoding='utf-8').strip()
+    except OSError:
+        return False
+    return owner.split(':', 1)[0] == str(os.getpid())
 
 
 class RealSiteLock:
@@ -55,12 +108,7 @@ class RealSiteLock:
         legacy = self.root / LEGACY_NAME
         if not legacy.exists():
             return False
-        try:
-            owner = (legacy / 'owner').read_text(encoding='utf-8').strip()
-        except OSError:
-            owner = ''
-        pid = str(os.getpid())
-        if owner == pid or owner.startswith(pid + ':'):
+        if _owned_here(legacy):
             return False
         self.busy_path = legacy
         return True
@@ -86,14 +134,7 @@ class RealSiteLock:
         if self._held:
             raise RuntimeError('real-site lock already acquired by this lease')
         self.busy_path = None
-        if self._legacy_blocks():
-            return False
-        if not self._acquire_path(self.lock_path, self.account or self.end):
-            return False
-        if self.module_path and not self._acquire_path(self.module_path, 'module:' + self.sensitive_module):
-            self.release()
-            return False
-        return True
+        return _acquire_group([self], reuse=False)
 
     def _remove_path(self, path, check_owner=True):
         if check_owner:
@@ -125,6 +166,48 @@ class RealSiteLock:
         return False
 
 
+def _acquire_group(leases, reuse):
+    first = leases[0]
+    with _gate(first.root) as entered:
+        if not entered:
+            first.busy_path = first.root / 'real-site.gate'
+            return False
+        if first._legacy_blocks():
+            return False
+        # 整组使用同一 owner token，由 first 记录本次新建的全部路径。
+        paths = {}
+        for lease in leases:
+            paths[lease.lock_path] = lease.account or lease.end
+            if lease.module_path:
+                paths[lease.module_path] = 'module:' + lease.sensitive_module
+        success = False
+        try:
+            for path, scope in paths.items():
+                # 仅旧入口可借用外层锁。借用路径不加入 _held。
+                if reuse and _owned_here(path):
+                    continue
+                if not first._acquire_path(path, scope):
+                    return False
+            success = True
+            return True
+        finally:
+            if not success:
+                first.release()
+
+
+@contextmanager
+def legacy_scopes(issue, scopes, root=None):
+    leases = [RealSiteLock(issue, root=root, **scope) for scope in scopes]
+    if not leases:
+        raise ValueError('missing real-site scopes')
+    if not _acquire_group(leases, reuse=True):
+        raise RealSiteLockBusy('real-site lock busy')
+    try:
+        yield
+    finally:
+        leases[0].release()
+
+
 def _write_meta(path, issue, scope, owner):
     (path / 'issue').write_text(str(issue) + '\n', encoding='utf-8')
     (path / 'owner').write_text(owner + '\n', encoding='utf-8')
@@ -135,6 +218,13 @@ def _write_meta(path, issue, scope, owner):
 def acquire_legacy_global(issue, root=None):
     """占遗留全局锁。已有分锁时放弃，避免新旧协议并行。"""
     root = Path(root or LOCK_ROOT)
+    with _gate(root) as entered:
+        if not entered:
+            return False, root / 'real-site.gate'
+        return _legacy_inside_gate(issue, root)
+
+
+def _legacy_inside_gate(issue, root):
     others = sorted(p for p in root.glob('real-site-*.lock') if p.is_dir())
     if others:
         return False, others[0]

@@ -28,10 +28,10 @@ def parse_taps(out,ep):
 def save_parsed(store,out,ep,filename):
     arr=parse_taps(out,ep); store.save_json(filename,arr); return arr
 
-def create_rw(p):
+def create_rw(p, account=None):
     out=outdir('member14-create-rw'); store=rec.EvidenceStore(out)
     res={'passed':False,'steps':[],'phase':'create_rw'}; browser=ctx=page=None; logged=False
-    acct=h.accountgen(); pwd=h.pwgen()
+    acct=account or h.accountgen(); pwd=h.pwgen()
     try:
         browser,ctx,page=rec.login_flow(p,store,'agent','pc')
         logged='/App/Index' in page.url; h.step(store,res,'login',logged=logged,url=page.url)

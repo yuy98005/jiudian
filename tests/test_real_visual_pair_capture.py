@@ -1,4 +1,5 @@
 import io
+import os
 import json
 import sys
 import tempfile
@@ -10,6 +11,9 @@ from unittest.mock import Mock, patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
 import real_visual_pair_capture as v
+import real_site_lock as locks
+import real_evidence_capture as evidence
+import real_qa_finish_accounts as finish
 
 
 class VisualPair(unittest.TestCase):
@@ -183,6 +187,141 @@ class VisualPair(unittest.TestCase):
         frame.locator.return_value.inner_text.return_value = "clean"
         self.store.shot(page, True)
         self.assertFalse(page.screenshot.call_args.kwargs["full_page"])
+
+
+class LockProtocol(unittest.TestCase):
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.root = Path(tmp.name)
+        self.gate = self.root / "real-site.gate"
+        self.legacy = self.root / "real-site.lock"
+        self.split = locks.RealSiteLock("test", account="demo", root=self.root)
+        self.args = ["--end", "member", "--entry", "http://127.0.0.1",
+                     "--account", "demo", "--out", str(self.root / "out")]
+
+    def foreign(self, name):
+        path = self.root / ("real-site-%s.lock" % name)
+        path.mkdir()
+        (path / "owner").write_text(str(os.getpid() + 1) + ":other")
+        return path
+
+    def test_interleaved_creation(self):
+        mkdir = Path.mkdir
+        for global_first in (True, False):
+            target = self.legacy if global_first else self.split.lock_path
+            results = []
+
+            def interleave(path, *args, **kwargs):
+                if path == target:
+                    # 在检查已通过、尚未 mkdir 时同步插入另一方。
+                    self.assertTrue(self.gate.exists())
+                    results.append(self.split.acquire() if global_first else
+                                   locks.acquire_legacy_global("test", self.root)[0])
+                return mkdir(path, *args, **kwargs)
+
+            with patch.object(Path, "mkdir", interleave):
+                won = (locks.acquire_legacy_global("test", self.root)[0]
+                       if global_first else self.split.acquire())
+            self.assertTrue(won)
+            self.assertEqual(results, [False])
+            self.assertEqual(list(self.root.iterdir()), [target])
+            if global_first:
+                locks.release_legacy_global("test", self.root)
+            else:
+                self.split.release()
+
+    def test_live_and_dead_gate(self):
+        self.gate.mkdir()
+        owner = self.gate / "owner"
+        owner.write_text(str(os.getpid()))
+        self.assertFalse(self.split.acquire())
+        self.assertEqual(locks.acquire_legacy_global("test", self.root), (False, self.gate))
+        self.assertEqual(list(self.root.iterdir()), [self.gate])
+        owner.write_text("12345")
+        with patch.object(os, "kill", side_effect=ProcessLookupError) as probe:
+            with self.split:
+                probe.assert_called_once_with(12345, 0)
+                self.assertFalse(self.gate.exists())
+                self.assertFalse(locks.acquire_legacy_global("test", self.root)[0])
+
+    def test_unknown_gate_owner(self):
+        self.gate.mkdir()
+        self.assertFalse(self.split.acquire())
+        self.assertTrue(self.gate.exists())
+
+    def test_evidence_busy(self):
+        self.foreign("demo")
+        with patch.object(evidence, "sync_playwright") as start:
+            self.assertEqual(evidence.main(self.args, root=self.root), 3)
+            start.assert_not_called()
+
+    def test_evidence_module_rollback(self):
+        busy = self.foreign("module-second")
+        with patch.object(evidence, "sync_playwright") as start:
+            self.assertEqual(evidence.main(self.args + ["--only-modules", "first,second"],
+                                           root=self.root), 3)
+            start.assert_not_called()
+        self.assertEqual(list(self.root.iterdir()), [busy])
+
+    def check_evidence(self, args, expected):
+        def inspect():
+            self.assertFalse(self.gate.exists())
+            for name in expected:
+                self.assertTrue((self.root / ("real-site-%s.lock" % name)).is_dir())
+            raise StopIteration
+
+        with patch.object(evidence, "sync_playwright", side_effect=inspect), \
+             patch.object(evidence, "daxin_heartbeat"), patch.object(evidence, "EvidenceStore"):
+            with self.assertRaises(StopIteration):
+                evidence.main(args, root=self.root)
+
+    def test_evidence_before_browser(self):
+        self.check_evidence(self.args + ["--start-module", "first", "--only-modules", "a,b"],
+                            ["demo", "module-first", "module-a", "module-b"])
+        self.check_evidence(["--end", "agent", "--out", str(self.root / "out"),
+                             "--only-modules", "x"], ["agent", "module-x"])
+        with patch.object(evidence, "DEFAULT_MEMBER_ACCOUNT", "fake"):
+            self.check_evidence(["--end", "member", "--out", str(self.root / "out")], ["fake"])
+        self.assertEqual(list(self.root.iterdir()), [])
+
+    def test_borrow_outer_scope(self):
+        with self.split:
+            self.check_evidence(self.args + ["--start-module", "x"], ["demo", "module-x"])
+            self.assertEqual(list(self.root.iterdir()), [self.split.lock_path])
+            self.assertEqual((self.split.lock_path / "owner").read_text().strip(),
+                             self.split.owner_token)
+
+    def run_finish(self, run, browser):
+        fake = {"DAXIN_TEST_MEMBER3_ORIGINAL_ACCOUNT": "old3",
+                "DAXIN_TEST_MEMBER4_ORIGINAL_ACCOUNT": "old4",
+                "DAXIN_TEST_MEMBER3_CUSTOM_ACCOUNT_PENDING": "custom3"}
+        with patch.object(finish.h, "secret", side_effect=fake.get), \
+             patch.object(finish.h, "accountgen", return_value="new4"), \
+             patch.object(finish.h, "customgen", return_value="custom4"), \
+             patch.object(finish.subprocess, "run", run), \
+             patch.object(finish, "sync_playwright", browser), redirect_stdout(io.StringIO()):
+            return finish.main(root=self.root)
+
+    def test_finish_busy(self):
+        busy = self.foreign("old4")
+        run, browser = Mock(), Mock()
+        self.assertEqual(self.run_finish(run, browser), 3)
+        run.assert_not_called()
+        browser.assert_not_called()
+        self.assertEqual(list(self.root.iterdir()), [busy])
+
+    def test_finish_before_subprocess(self):
+        def inspect(*args, env, **kwargs):
+            self.assertEqual(env["QA_LOCKED_ORIGINAL"], "old3")
+            self.assertEqual(env["QA_LOCKED_CUSTOM"], "custom3")
+            for name in ("agent", "old3", "old4", "new4", "custom3", "custom4"):
+                self.assertTrue((self.root / ("real-site-%s.lock" % name)).is_dir())
+            raise StopIteration
+
+        with self.assertRaises(StopIteration):
+            self.run_finish(inspect, Mock())
+        self.assertEqual(list(self.root.iterdir()), [])
 
 
 if __name__ == "__main__":
