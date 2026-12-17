@@ -66,25 +66,33 @@ type Condition struct {
 	PageCount    int     `json:"PageCount"`
 }
 
+// Proxy 是滚单 Proxies 的一层。真实样本含 Level，HoldRate 是数字；
+// 没有账号或占成时 Account 为空串、HoldRate 为 0，层本身不删除。
 type Proxy struct {
-	Account  string  `json:"Account"`
-	HoldRate *string `json:"HoldRate"`
+	Level    int    `json:"Level"`
+	Account  string `json:"Account"`
+	HoldRate Num    `json:"HoldRate"`
 }
 
-type BetRow struct {
+// RealBetRow 是 GetRealBetList 的一行。键集合对齐已取证的普通滚单样本。
+// OddsExtension 对普通单保持 null。三连/骰宝的扩展数组未取证，只保留这个字段，不编造内容。
+type RealBetRow struct {
 	GameId          int     `json:"GameId"`
 	GameName        string  `json:"GameName"`
 	BetId           int64   `json:"BetId"`
-	BetTime         string  `json:"BetTime"`
-	Proxies         []Proxy `json:"Proxies"`
-	ReturnWaterRate Num     `json:"ReturnWaterRate"`
 	BetNoFullName   string  `json:"BetNoFullName"`
+	BetTime         string  `json:"BetTime"`
+	BetMoney        Num     `json:"BetMoney"`
 	Odds            Num     `json:"Odds"`
 	OddsExtension   *[]Num  `json:"OddsExtension"`
-	BetMoney        Num     `json:"BetMoney"`
+	ReturnWaterRate Num     `json:"ReturnWaterRate"`
 	HoldMoney       Num     `json:"HoldMoney"`
+	Proxies         []Proxy `json:"Proxies"`
+}
 
-	// 注单详情弹窗口径（GetBetList）
+// BetRow 是 GetBetList 明细口径。滚单投影只取内嵌的 RealBetRow，不带这些明细键。
+type BetRow struct {
+	RealBetRow
 	MemberAccount string `json:"MemberAccount"`
 	HandicapName  string `json:"HandicapName"`
 	BetStatus     int    `json:"BetStatus"`
@@ -99,6 +107,31 @@ type ListData struct {
 	GameList      []GameItem `json:"GameList"`
 	Condition     Condition  `json:"Condition"`
 	BetList       []BetRow   `json:"BetList"`
+}
+
+// RealListData 是 GetRealBetList 的响应体。
+type RealListData struct {
+	CurrentGameId int          `json:"CurrentGameId"`
+	GameList      []GameItem   `json:"GameList"`
+	Condition     Condition    `json:"Condition"`
+	BetList       []RealBetRow `json:"BetList"`
+}
+
+// Real 去掉明细键，供滚单接口使用。
+func (d *ListData) Real() *RealListData {
+	if d == nil {
+		return nil
+	}
+	rows := make([]RealBetRow, len(d.BetList))
+	for i := range d.BetList {
+		rows[i] = d.BetList[i].RealBetRow
+	}
+	return &RealListData{
+		CurrentGameId: d.CurrentGameId,
+		GameList:      d.GameList,
+		Condition:     d.Condition,
+		BetList:       rows,
+	}
 }
 
 type Service struct {
@@ -383,7 +416,7 @@ func (s *Service) List(ctx context.Context, viewer Account, q Query) (*ListData,
 	for _, r := range raw {
 		ids = append(ids, r.ID)
 	}
-	proxiesByBet := map[int64][]Proxy{}
+	sharesByBet := map[int64][]proxyShare{}
 	if len(ids) > 0 {
 		var shares []struct {
 			BetID    int64           `gorm:"column:bet_id"`
@@ -399,35 +432,21 @@ func (s *Service) List(ctx context.Context, viewer Account, q Query) (*ListData,
 			return nil, err
 		}
 		for _, sh := range shares {
-			if sh.MemberID == 0 {
-				continue // 公司/总控虚账户不上屏
-			}
-			hold := trimPct(sh.HoldRate)
-			proxiesByBet[sh.BetID] = append(proxiesByBet[sh.BetID], Proxy{Account: sh.Account, HoldRate: &hold})
+			sharesByBet[sh.BetID] = append(sharesByBet[sh.BetID], proxyShare{
+				Level: sh.Level, MemberID: sh.MemberID, Account: sh.Account, HoldRate: sh.HoldRate,
+			})
 		}
 	}
 
 	rows := make([]BetRow, 0, len(raw))
 	for _, r := range raw {
-		proxies := append([]Proxy{{Account: r.MemberAcct}}, proxiesByBet[r.ID]...)
-		rows = append(rows, BetRow{
-			GameId:          r.GameID,
-			GameName:        r.GameName,
-			BetId:           r.ID,
-			BetTime:         r.BetTime,
-			Proxies:         proxies,
-			ReturnWaterRate: num(r.WaterRate),
-			BetNoFullName:   r.BetNoName,
-			Odds:            num(r.Odds),
-			BetMoney:        num(r.TotalMoney),
-			HoldMoney:       num(r.HoldMoney),
-			MemberAccount:   r.MemberAcct,
-			HandicapName:    handicapName(r.HandicapID),
-			BetStatus:       r.BetStatus,
-			PeriodNo:        r.PeriodNo,
-			ResultStatus:    r.ResultStatus,
-			SettleStatus:    r.SettleStatus,
-		})
+		rows = append(rows, assembleDetailRow(viewer.Level, realBetInput{
+			GameID: r.GameID, GameName: r.GameName, BetID: r.ID, BetNoFullName: r.BetNoName,
+			BetTime: r.BetTime, BetMoney: r.TotalMoney, Odds: r.Odds, ReturnWaterRate: r.WaterRate,
+			HoldMoney: r.HoldMoney, MemberAccount: r.MemberAcct, HandicapName: handicapName(r.HandicapID),
+			BetStatus: r.BetStatus, PeriodNo: r.PeriodNo, ResultStatus: r.ResultStatus,
+			SettleStatus: r.SettleStatus, Shares: sharesByBet[r.ID],
+		}))
 	}
 
 	current := 0
@@ -484,20 +503,108 @@ func joinAnd(parts []string) string {
 	return out
 }
 
-func trimPct(d decimal.Decimal) string {
-	s := d.StringFixed(4)
-	for len(s) > 0 && s[len(s)-1] == '0' {
-		s = s[:len(s)-1]
+const realBetMemberLevel = 11
+
+// realBetProxyLevels 按查看者层级生成滚单 Proxies。
+// 从会员层 11 递减到查看者的下一层（viewerLevel+1），两端都包含。
+// 一级代理 viewerLevel=2 因此得到 11、10、…、3。查看者自己这一层不出现。
+// viewerLevel<=0 时下一层是 1，公司层留空行，不再把该层整段丢掉。
+// viewerLevel>=11 时没有更低的下级，返回空数组。
+func realBetProxyLevels(viewerLevel int) []int {
+	floor := viewerLevel + 1
+	if floor > realBetMemberLevel {
+		return []int{}
 	}
-	s = stringsTrimSuffix(s, ".")
-	return s
+	if floor < 1 {
+		floor = 1
+	}
+	out := make([]int, 0, realBetMemberLevel-floor+1)
+	for level := realBetMemberLevel; level >= floor; level-- {
+		out = append(out, level)
+	}
+	return out
 }
 
-func stringsTrimSuffix(s, suf string) string {
-	if len(s) >= len(suf) && s[len(s)-len(suf):] == suf {
-		return s[:len(s)-len(suf)]
+type proxyShare struct {
+	Level    int
+	MemberID int64
+	Account  string
+	HoldRate decimal.Decimal
+}
+
+// buildRealProxies 按层级铺满 Proxies。中间没有账号或占成也保留：
+// Account 为空串，HoldRate 为 0。会员层只放会员账号，占成固定为 0（会员不是占成层）。
+// 公司/总控虚账户（member_id=0）不写账号，但该层和它的占成数字仍保留。
+func buildRealProxies(viewerLevel int, memberAccount string, shares []proxyShare) []Proxy {
+	byLevel := make(map[int]proxyShare, len(shares))
+	for _, share := range shares {
+		byLevel[share.Level] = share
 	}
-	return s
+	levels := realBetProxyLevels(viewerLevel)
+	out := make([]Proxy, 0, len(levels))
+	for _, level := range levels {
+		proxy := Proxy{Level: level, HoldRate: num(decimal.Zero)}
+		if level == realBetMemberLevel {
+			proxy.Account = memberAccount
+			out = append(out, proxy)
+			continue
+		}
+		share, ok := byLevel[level]
+		if ok {
+			if share.MemberID != 0 {
+				proxy.Account = share.Account
+			}
+			proxy.HoldRate = num(share.HoldRate)
+		}
+		out = append(out, proxy)
+	}
+	return out
+}
+
+type realBetInput struct {
+	GameID          int
+	GameName        string
+	BetID           int64
+	BetNoFullName   string
+	BetTime         string
+	BetMoney        decimal.Decimal
+	Odds            decimal.Decimal
+	OddsExtension   *[]Num
+	ReturnWaterRate decimal.Decimal
+	HoldMoney       decimal.Decimal
+	MemberAccount   string
+	HandicapName    string
+	BetStatus       int
+	SellStatus      int
+	PeriodNo        string
+	ResultStatus    string
+	SettleStatus    int
+	Shares          []proxyShare
+}
+
+func assembleDetailRow(viewerLevel int, in realBetInput) BetRow {
+	return BetRow{
+		RealBetRow: RealBetRow{
+			GameId:          in.GameID,
+			GameName:        in.GameName,
+			BetId:           in.BetID,
+			BetNoFullName:   in.BetNoFullName,
+			BetTime:         in.BetTime,
+			BetMoney:        num(in.BetMoney),
+			Odds:            num(in.Odds),
+			OddsExtension:   in.OddsExtension,
+			ReturnWaterRate: num(in.ReturnWaterRate),
+			HoldMoney:       num(in.HoldMoney),
+			Proxies:         buildRealProxies(viewerLevel, in.MemberAccount, in.Shares),
+		},
+		MemberAccount: in.MemberAccount,
+		HandicapName:  in.HandicapName,
+		BetStatus:     in.BetStatus,
+		SellStatus:    in.SellStatus,
+		PeriodNo:      in.PeriodNo,
+		ResultStatus:  in.ResultStatus,
+		SettleStatus:  in.SettleStatus,
+	}
 }
 
 // handicapName 盘口 1-9 → A-I。

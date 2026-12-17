@@ -91,6 +91,19 @@ func (h *Handler) RealBetList(c *gin.Context) {
 		c.JSON(http.StatusUnauthorized, gin.H{"Status": 0, "Message": "未登录或会话已失效"})
 		return
 	}
+	h.writeBetList(c, viewer, admin, false)
+}
+
+func (h *Handler) BetList(c *gin.Context) {
+	viewer, admin, ok := h.viewer(c)
+	if !ok {
+		c.JSON(http.StatusUnauthorized, gin.H{"Status": 0, "Message": "未登录或会话已失效"})
+		return
+	}
+	h.writeBetList(c, viewer, admin, true)
+}
+
+func (h *Handler) writeBetList(c *gin.Context, viewer Account, admin bool, detail bool) {
 	q := parseQuery(c)
 	q.Admin = admin
 	data, err := h.svc.List(c.Request.Context(), viewer, q)
@@ -98,11 +111,11 @@ func (h *Handler) RealBetList(c *gin.Context) {
 		c.JSON(http.StatusBadRequest, gin.H{"Status": 0, "Message": err.Error()})
 		return
 	}
-	c.JSON(http.StatusOK, gin.H{"Status": 1, "Data": data})
-}
-
-func (h *Handler) BetList(c *gin.Context) {
-	h.RealBetList(c)
+	if detail {
+		c.JSON(http.StatusOK, gin.H{"Status": 1, "Data": data})
+		return
+	}
+	c.JSON(http.StatusOK, gin.H{"Status": 1, "Data": data.Real()})
 }
 
 func (h *Handler) PageInit(c *gin.Context) {
