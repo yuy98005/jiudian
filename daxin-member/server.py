@@ -494,6 +494,9 @@ class Handler(SimpleHTTPRequestHandler):
                 except Exception as e:
                     self.send_json({'Status': 500, 'Data': 'mock data error: %s' % e})
                     return
+        if self.command == 'POST':
+            self.send_json({'Status': 2, 'Data': '不支持此操作'})
+            return
         self.send_json(GENERIC_OK)
 
 

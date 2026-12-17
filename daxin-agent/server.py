@@ -419,6 +419,9 @@ class Handler(SimpleHTTPRequestHandler):
                     code = 404
                 self.send_error(code)
                 return
+        if self.command == 'POST':
+            self.send_json({'Status': 2, 'Data': '不支持此操作'})
+            return
         self.send_json(GENERIC_OK)
 
 
