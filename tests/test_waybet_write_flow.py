@@ -7,6 +7,7 @@ import sys
 import unittest
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, 'shared'))
 
 import daxin_test_isolation  # noqa: F401
@@ -123,6 +124,46 @@ class WaybetWriteFlowTest(unittest.TestCase):
         r = sim.handle('/WayBet/CreatePosition/', {}, body(bad), game_id=2001)
         self.assertEqual(r['Status'], 2)
         self.assertEqual(sim.handle('/WayBet/List/', {}, {}, game_id=2001)['Data']['Settings'], [])
+
+    def test_double_create_skips_empty_betoption_rows(self):
+        def eleven_rows(first_bet, include_positive):
+            details = []
+            for pos in range(1, 12):
+                row = {'Position': str(pos), 'BetOption': []}
+                if pos == 1:
+                    row['BetOption'] = list(first_bet)
+                    if include_positive:
+                        row['IsPositiveBet'] = 'true'
+                details.append(row)
+            payload = valid_payload('double')
+            payload['MoneyBetList'] = '2'
+            payload['Details'] = details
+            return payload
+
+        def settings():
+            return sim.handle('/WayBet/List/', {}, {}, game_id=2001)['Data']['Settings']
+
+        empty = eleven_rows([], False)
+        r = sim.handle('/WayBet/CreateDouble/', {}, body(empty), game_id=2001)
+        self.assertEqual(r, {'Status': 2, 'Data': '最少须选取一项玩法'})
+        self.assertEqual(settings(), [])
+
+        missing_side = eleven_rows(['1'], False)
+        r = sim.handle('/WayBet/CreateDouble/', {}, body(missing_side), game_id=2001)
+        self.assertEqual(r, {'Status': 2, 'Data': '请选择正/反跟'})
+        self.assertEqual(settings(), [])
+
+        ok = eleven_rows(['1'], True)
+        r = sim.handle('/WayBet/CreateDouble/', {}, body(ok), game_id=2001)
+        self.assertEqual(r, {'Status': 1, 'Data': None})
+        rows = settings()
+        self.assertEqual(len(rows), 1)
+        edit = sim.handle('/WayBet/GetDoubleDetail/', {'Id': [str(rows[0]['SettingId'])]}, {}, game_id=2001)
+        self.assertEqual(edit['Status'], 1)
+        self.assertEqual(len(edit['Data']['Details']), 1)
+        self.assertEqual(edit['Data']['Details'][0], {
+            'Position': '1', 'BetOption': ['1'], 'IsPositiveBet': 'true',
+        })
 
     def test_type_specific_required_rule_errors(self):
         cases = {

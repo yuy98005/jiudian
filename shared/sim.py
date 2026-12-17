@@ -6771,11 +6771,19 @@ def _waybet_validate_payload(kind, payload):
     elif kind == 'double':
         if not isinstance(details, list) or not details:
             return '最少须选取一项玩法'
+        kept = []
         for item in details:
-            if not isinstance(item, dict) or not _waybet_list_value(item.get('BetOption')):
+            if not isinstance(item, dict):
                 return '最少须选取一项玩法'
+            if not _waybet_list_value(item.get('BetOption')):
+                continue
             if item.get('IsPositiveBet') in (None, ''):
                 return '请选择正/反跟'
+            kept.append(item)
+        if not kept:
+            return '最少须选取一项玩法'
+        payload['Details'] = kept
+        return None
     elif kind == 'dragon':
         if not _waybet_list_value(payload.get('DoubleType')):
             return '未选择任何两面类型!'
