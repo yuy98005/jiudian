@@ -1,0 +1,903 @@
+{
+  "ticket": "RIZ-1562",
+  "step": "independent-multi-handicap-retest",
+  "base_commit": "d9d3dd7edd948415586540e9311bd0996cbaec2a",
+  "worktree": "/opt/workspaces/other-project/.devin/worktrees/tester-3/RIZ-1562-independent-multi-handicap-retest",
+  "product_files_modified_by_driver": false,
+  "rsa_fixture": {
+    "installed": true,
+    "reason": "temporary gitignored local development key; removed after capture"
+  },
+  "frame_fix": {
+    "rejected": "any frame whose URL contains GameId=2002, including GetLatestDrawResult",
+    "accepted": "frame name ifr_main and Global.GameId, then attribute selector [id=\"201201\"]"
+  },
+  "server": {
+    "url": "http://127.0.0.1:38337",
+    "log": "/opt/workspaces/other-project/.devin/worktrees/tester-3/RIZ-1562-independent-multi-handicap-retest/capture-evidence/local-verification/tester-3/RIZ-1562/independent-multi-handicap-retest/browser/member-server.log",
+    "sim_path": "/opt/workspaces/other-project/.devin/worktrees/tester-3/RIZ-1562-independent-multi-handicap-retest/shared/sim.py"
+  },
+  "isolation": {
+    "state_file": "/opt/ops/tmp/daxin-state-isolation/riz1562-tester3-independent-20261217-091348-3886557-verify_riz1562_multi_handicap_browser.py-hshrecjk/state.json",
+    "bets_file": "/opt/ops/tmp/daxin-state-isolation/riz1562-tester3-independent-20261217-091348-3886557-verify_riz1562_multi_handicap_browser.py-hshrecjk/bets.json",
+    "isolation_dir": "/opt/ops/tmp/daxin-state-isolation/riz1562-tester3-independent-20261217-091348-3886557-verify_riz1562_multi_handicap_browser.py-hshrecjk",
+    "member_id": 4327489,
+    "game_id": 2002,
+    "handicap_ids": [
+      1,
+      2
+    ],
+    "authorization_source": "EarnWaterHandicap plus matching ParentHandicapIds and A/B WaterSetting"
+  },
+  "dobet_count": 1,
+  "native_submit": {
+    "status": 200,
+    "response_url": "http://127.0.0.1:38337/(S(mock))/Bet/DoBet/?_sim_ts=1797480000",
+    "request_had_sim_ts": true,
+    "request": {
+      "betParams": [
+        {
+          "BetItems": [
+            {
+              "BetNo": "201201",
+              "Odds": "1.9399",
+              "BetMoney": 2,
+              "HandicapId": 2
+            }
+          ],
+          "PeriodNo": "202612170577",
+          "HandicapId": 2
+        }
+      ]
+    },
+    "response": {
+      "Status": 1,
+      "Data": {
+        "BetWay": 1,
+        "PeriodNo": 202612170577,
+        "BetItems": [
+          {
+            "BetId": 900001,
+            "SerialNo": 17974700417280001,
+            "BetNo": 201201,
+            "Odds": 1.9399,
+            "BetMoney": 2,
+            "BetTime": "2026-12-17 09:14:01",
+            "Status": 1,
+            "FailStatus": 0,
+            "FailReason": "已确定",
+            "SupposeWinMoney": 1.8798,
+            "CompareNumber": null,
+            "ChildItem": null,
+            "ChildItems": null,
+            "RefBetId": 0,
+            "TargetBetId": 0,
+            "SplitSerialNo": 0,
+            "TargetBackendId": 0,
+            "TargetCompanyId": 0,
+            "FollowBetSettingId": 0,
+            "WayBetPkId": 0,
+            "WayBetMoney": 0
+          }
+        ],
+        "UseLastOdds": 0,
+        "HandicapId": 2,
+        "ThewaySettingId": 0,
+        "ThewayTypeId": 0,
+        "ThewayTypePkId": 0,
+        "ThewayTypePkIds": null,
+        "PostTicks": 0
+      }
+    }
+  },
+  "native_readback": {
+    "response_status": 200,
+    "row": {
+      "GameId": 2002,
+      "BetId": 900001,
+      "PeriodNo": 202612170577,
+      "GameName": "英国极速赛车",
+      "HandicapName": "B盘",
+      "BetTime": "2026-12-17 09:14:01",
+      "MarketTypeName": "冠军大小",
+      "BetNoFullName": null,
+      "Odds": 1.9399,
+      "OddsExtend": null,
+      "OddsStr": "1.9399",
+      "BetMoney": 2,
+      "MemberReturnWaterRate": 0.03005,
+      "MemberProfitMoney": 1.8798,
+      "MemberResultMoneyPossible": 0,
+      "BetStatus": "1",
+      "FailReason": null,
+      "IsSerial": 0,
+      "BetNo": 201201,
+      "BetNoName": "冠军 大",
+      "IsCancel": 0,
+      "CanCancel": false,
+      "SerialNo": 17974700417280001,
+      "IsPrint": 0,
+      "PrintTime": null,
+      "PackageCount": 0,
+      "OddsStatus": 0,
+      "EventId": 0,
+      "EventName": "英国极速赛车"
+    },
+    "rows_returned": 1
+  },
+  "sim_time_route": {
+    "patterns": [
+      "context.route(**/*) filtered to GetBetData, DoBet and GetBetDetails"
+    ],
+    "mode": "route.continue_ adds the same local _sim_ts to request URLs and the DoBet form; no route.fulfill, DOM injection or response injection",
+    "parameter": "_sim_ts",
+    "epoch": 1797480000,
+    "local_time": "2026-12-17T12:00:00+0800",
+    "injected_requests": 14,
+    "dobet_form_injections": 1,
+    "continued_dobet_urls": [
+      "http://127.0.0.1:38337/(S(mock))/Bet/DoBet/?_sim_ts=1797480000"
+    ]
+  },
+  "personal_info": [
+    {
+      "path": "/App/GetPersonalInfo",
+      "status": 200,
+      "handicap_ids": [
+        1,
+        2
+      ],
+      "handicap_names": "A,B"
+    }
+  ],
+  "bet_data_samples": [
+    {
+      "path": "/Bet/GetBetData",
+      "status": 200,
+      "sim_ts": "1797480000",
+      "period_no": 20261217240,
+      "odds_201201": 1.9827,
+      "handicap_id": 1
+    },
+    {
+      "path": "/Bet/GetBetData",
+      "status": 200,
+      "sim_ts": "1797480000",
+      "period_no": 202612170577,
+      "odds_201201": 1.9827,
+      "handicap_id": 1
+    },
+    {
+      "path": "/Bet/GetBetData",
+      "status": 200,
+      "sim_ts": "1797480000",
+      "period_no": 202612170577,
+      "odds_201201": 1.9827,
+      "handicap_id": 1
+    },
+    {
+      "path": "/Bet/GetBetData",
+      "status": 200,
+      "sim_ts": "1797480000",
+      "period_no": 202612170577,
+      "odds_201201": 1.9399,
+      "handicap_id": 2
+    },
+    {
+      "path": "/Bet/GetBetData",
+      "status": 200,
+      "sim_ts": "1797480000",
+      "period_no": 202612170577,
+      "odds_201201": 1.9399,
+      "handicap_id": 2
+    },
+    {
+      "path": "/Bet/GetBetData",
+      "status": 200,
+      "sim_ts": "1797480000",
+      "period_no": 20261217240,
+      "odds_201201": 1.9827,
+      "handicap_id": 1
+    },
+    {
+      "path": "/Bet/GetBetData",
+      "status": 200,
+      "sim_ts": "1797480000",
+      "period_no": 20261217240,
+      "odds_201201": 1.9827,
+      "handicap_id": 1
+    },
+    {
+      "path": "/Bet/GetBetData",
+      "status": 200,
+      "sim_ts": "1797480000",
+      "period_no": 202612170577,
+      "odds_201201": 1.9399,
+      "handicap_id": 2
+    },
+    {
+      "path": "/Bet/GetBetData",
+      "status": 200,
+      "sim_ts": "1797480000",
+      "period_no": 202612170577,
+      "odds_201201": 1.9399,
+      "handicap_id": 2
+    },
+    {
+      "path": "/Bet/GetBetData",
+      "status": 200,
+      "sim_ts": "1797480000",
+      "period_no": 20261217240,
+      "odds_201201": 1.9827,
+      "handicap_id": 1
+    },
+    {
+      "path": "/Bet/GetBetData",
+      "status": 200,
+      "sim_ts": "1797480000",
+      "period_no": 202612170577,
+      "odds_201201": 1.9399,
+      "handicap_id": 2
+    },
+    {
+      "path": "/Bet/GetBetData",
+      "status": 200,
+      "sim_ts": "1797480000",
+      "period_no": 202612170577,
+      "odds_201201": 1.9399,
+      "handicap_id": 2
+    }
+  ],
+  "bet_data_requests": [
+    {
+      "query": {
+        "link": [
+          "liangm"
+        ],
+        "MarketTypeIds": [
+          "[\"2002\",\"2003\",\"2012\",\"2013\",\"2014\",\"2022\",\"2023\",\"2024\",\"2032\",\"2033\",\"2034\",\"2042\",\"2043\",\"2044\",\"2052\",\"2053\",\"2054\",\"2062\",\"2063\",\"2072\",\"2073\",\"2082\",\"2083\",\"2092\",\"2093\",\"2102\",\"2103\"]"
+        ],
+        "Link": [
+          "liangm"
+        ],
+        "_": [
+          "1797470032746"
+        ]
+      },
+      "post": {}
+    },
+    {
+      "query": {
+        "link": [
+          "liangm"
+        ],
+        "MarketTypeIds": [
+          "[\"2002\",\"2003\",\"2012\",\"2013\",\"2014\",\"2022\",\"2023\",\"2024\",\"2032\",\"2033\",\"2034\",\"2042\",\"2043\",\"2044\",\"2052\",\"2053\",\"2054\",\"2062\",\"2063\",\"2072\",\"2073\",\"2082\",\"2083\",\"2092\",\"2093\",\"2102\",\"2103\"]"
+        ],
+        "Link": [
+          "liangm"
+        ],
+        "_": [
+          "1797470033357"
+        ]
+      },
+      "post": {}
+    },
+    {
+      "query": {
+        "link": [
+          "liangm"
+        ],
+        "MarketTypeIds": [
+          "[\"2002\",\"2003\",\"2012\",\"2013\",\"2014\",\"2022\",\"2023\",\"2024\",\"2032\",\"2033\",\"2034\",\"2042\",\"2043\",\"2044\",\"2052\",\"2053\",\"2054\",\"2062\",\"2063\",\"2072\",\"2073\",\"2082\",\"2083\",\"2092\",\"2093\",\"2102\",\"2103\"]"
+        ],
+        "Link": [
+          "liangm"
+        ],
+        "_": [
+          "1797470033359"
+        ]
+      },
+      "post": {}
+    },
+    {
+      "query": {
+        "link": [
+          "liangm"
+        ],
+        "MarketTypeIds": [
+          "[\"2002\",\"2003\",\"2012\",\"2013\",\"2014\",\"2022\",\"2023\",\"2024\",\"2032\",\"2033\",\"2034\",\"2042\",\"2043\",\"2044\",\"2052\",\"2053\",\"2054\",\"2062\",\"2063\",\"2072\",\"2073\",\"2082\",\"2083\",\"2092\",\"2093\",\"2102\",\"2103\"]"
+        ],
+        "Link": [
+          "liangm"
+        ],
+        "historyResultIndex": [
+          "0"
+        ],
+        "handicapId": [
+          "2"
+        ],
+        "refresh": [
+          "1"
+        ],
+        "_": [
+          "1797470033360"
+        ]
+      },
+      "post": {}
+    },
+    {
+      "query": {
+        "link": [
+          "liangm"
+        ],
+        "MarketTypeIds": [
+          "[\"2002\",\"2003\",\"2012\",\"2013\",\"2014\",\"2022\",\"2023\",\"2024\",\"2032\",\"2033\",\"2034\",\"2042\",\"2043\",\"2044\",\"2052\",\"2053\",\"2054\",\"2062\",\"2063\",\"2072\",\"2073\",\"2082\",\"2083\",\"2092\",\"2093\",\"2102\",\"2103\"]"
+        ],
+        "Link": [
+          "liangm"
+        ],
+        "historyResultIndex": [
+          "0"
+        ],
+        "handicapId": [
+          "2"
+        ],
+        "refresh": [
+          "1"
+        ],
+        "_": [
+          "1797470033362"
+        ]
+      },
+      "post": {}
+    },
+    {
+      "query": {
+        "link": [
+          "liangm"
+        ],
+        "MarketTypeIds": [
+          "[\"2002\",\"2003\",\"2012\",\"2013\",\"2014\",\"2022\",\"2023\",\"2024\",\"2032\",\"2033\",\"2034\",\"2042\",\"2043\",\"2044\",\"2052\",\"2053\",\"2054\",\"2062\",\"2063\",\"2072\",\"2073\",\"2082\",\"2083\",\"2092\",\"2093\",\"2102\",\"2103\"]"
+        ],
+        "Link": [
+          "liangm"
+        ],
+        "_": [
+          "1797470036791"
+        ]
+      },
+      "post": {}
+    },
+    {
+      "query": {
+        "link": [
+          "liangm"
+        ],
+        "MarketTypeIds": [
+          "[\"2002\",\"2003\",\"2012\",\"2013\",\"2014\",\"2022\",\"2023\",\"2024\",\"2032\",\"2033\",\"2034\",\"2042\",\"2043\",\"2044\",\"2052\",\"2053\",\"2054\",\"2062\",\"2063\",\"2072\",\"2073\",\"2082\",\"2083\",\"2092\",\"2093\",\"2102\",\"2103\"]"
+        ],
+        "Link": [
+          "liangm"
+        ],
+        "_": [
+          "1797470036793"
+        ]
+      },
+      "post": {}
+    },
+    {
+      "query": {
+        "link": [
+          "liangm"
+        ],
+        "MarketTypeIds": [
+          "[\"2002\",\"2003\",\"2012\",\"2013\",\"2014\",\"2022\",\"2023\",\"2024\",\"2032\",\"2033\",\"2034\",\"2042\",\"2043\",\"2044\",\"2052\",\"2053\",\"2054\",\"2062\",\"2063\",\"2072\",\"2073\",\"2082\",\"2083\",\"2092\",\"2093\",\"2102\",\"2103\"]"
+        ],
+        "Link": [
+          "liangm"
+        ],
+        "_": [
+          "1797470037838"
+        ]
+      },
+      "post": {}
+    },
+    {
+      "query": {
+        "link": [
+          "liangm"
+        ],
+        "MarketTypeIds": [
+          "[\"2002\",\"2003\",\"2012\",\"2013\",\"2014\",\"2022\",\"2023\",\"2024\",\"2032\",\"2033\",\"2034\",\"2042\",\"2043\",\"2044\",\"2052\",\"2053\",\"2054\",\"2062\",\"2063\",\"2072\",\"2073\",\"2082\",\"2083\",\"2092\",\"2093\",\"2102\",\"2103\"]"
+        ],
+        "Link": [
+          "liangm"
+        ],
+        "_": [
+          "1797470037840"
+        ]
+      },
+      "post": {}
+    },
+    {
+      "query": {
+        "link": [
+          "liangm"
+        ],
+        "MarketTypeIds": [
+          "[\"2002\",\"2003\",\"2012\",\"2013\",\"2014\",\"2022\",\"2023\",\"2024\",\"2032\",\"2033\",\"2034\",\"2042\",\"2043\",\"2044\",\"2052\",\"2053\",\"2054\",\"2062\",\"2063\",\"2072\",\"2073\",\"2082\",\"2083\",\"2092\",\"2093\",\"2102\",\"2103\"]"
+        ],
+        "Link": [
+          "liangm"
+        ],
+        "_": [
+          "1797470039203"
+        ]
+      },
+      "post": {}
+    },
+    {
+      "query": {
+        "link": [
+          "liangm"
+        ],
+        "MarketTypeIds": [
+          "[\"2002\",\"2003\",\"2012\",\"2013\",\"2014\",\"2022\",\"2023\",\"2024\",\"2032\",\"2033\",\"2034\",\"2042\",\"2043\",\"2044\",\"2052\",\"2053\",\"2054\",\"2062\",\"2063\",\"2072\",\"2073\",\"2082\",\"2083\",\"2092\",\"2093\",\"2102\",\"2103\"]"
+        ],
+        "Link": [
+          "liangm"
+        ],
+        "_": [
+          "1797470040245"
+        ]
+      },
+      "post": {}
+    },
+    {
+      "query": {
+        "link": [
+          "liangm"
+        ],
+        "MarketTypeIds": [
+          "[\"2002\",\"2003\",\"2012\",\"2013\",\"2014\",\"2022\",\"2023\",\"2024\",\"2032\",\"2033\",\"2034\",\"2042\",\"2043\",\"2044\",\"2052\",\"2053\",\"2054\",\"2062\",\"2063\",\"2072\",\"2073\",\"2082\",\"2083\",\"2092\",\"2093\",\"2102\",\"2103\"]"
+        ],
+        "Link": [
+          "liangm"
+        ],
+        "_": [
+          "1797470040247"
+        ]
+      },
+      "post": {}
+    }
+  ],
+  "js_errors": [],
+  "phases": {
+    "initial": {
+      "frame_name": "ifr_main",
+      "game_id": "2002",
+      "hash": "#!liangm%3Flink%3Dliangm",
+      "url_path": "/g/App/Index",
+      "is_draw_result": false,
+      "period_text": "202612170577",
+      "odds_201201": "1.9827",
+      "odds_201201_visible": true,
+      "visible_quote": "1.9827",
+      "css_attribute_count": 1,
+      "playwright_attribute_count": 1,
+      "selected_options": [
+        {
+          "name": "handicapId",
+          "id": "handicapId",
+          "value": "1",
+          "text": "A盘"
+        },
+        {
+          "name": "",
+          "id": "remindtime",
+          "value": "10",
+          "text": "封盘前10秒"
+        }
+      ],
+      "handicap_selects": [
+        {
+          "name": "handicapId",
+          "id": "handicapId",
+          "options": [
+            {
+              "value": "1",
+              "text": "A盘",
+              "selected": true
+            },
+            {
+              "value": "2",
+              "text": "B盘",
+              "selected": false
+            }
+          ]
+        }
+      ],
+      "handicap_radios": [],
+      "handicap_labels": [
+        "A盘",
+        "B盘"
+      ],
+      "nav_names": [
+        "liangm",
+        "1to10",
+        "1to5",
+        "6to10",
+        "guany",
+        "1",
+        "2",
+        "1",
+        "2",
+        "3",
+        "4",
+        "5"
+      ],
+      "has_b_label": true,
+      "has_a_label": true
+    },
+    "selected": {
+      "frame_name": "ifr_main",
+      "game_id": "2002",
+      "hash": "#!liangm%3Flink%3Dliangm",
+      "url_path": "/g/App/Index",
+      "is_draw_result": false,
+      "period_text": "202612170577",
+      "odds_201201": "1.9399",
+      "odds_201201_visible": true,
+      "visible_quote": "1.9399",
+      "css_attribute_count": 1,
+      "playwright_attribute_count": 1,
+      "selected_options": [
+        {
+          "name": "handicapId",
+          "id": "handicapId",
+          "value": "2",
+          "text": "B盘"
+        },
+        {
+          "name": "",
+          "id": "remindtime",
+          "value": "10",
+          "text": "封盘前10秒"
+        }
+      ],
+      "handicap_selects": [
+        {
+          "name": "handicapId",
+          "id": "handicapId",
+          "options": [
+            {
+              "value": "1",
+              "text": "A盘",
+              "selected": false
+            },
+            {
+              "value": "2",
+              "text": "B盘",
+              "selected": true
+            }
+          ]
+        }
+      ],
+      "handicap_radios": [],
+      "handicap_labels": [
+        "A盘",
+        "B盘"
+      ],
+      "nav_names": [
+        "liangm",
+        "1to10",
+        "1to5",
+        "6to10",
+        "guany",
+        "1",
+        "2",
+        "1",
+        "2",
+        "3",
+        "4",
+        "5"
+      ],
+      "has_b_label": true,
+      "has_a_label": true
+    },
+    "refresh": {
+      "frame_name": "ifr_main",
+      "game_id": "2002",
+      "hash": "#!liangm%3Flink%3Dliangm",
+      "url_path": "/g/App/Index",
+      "is_draw_result": false,
+      "period_text": "202612170577",
+      "odds_201201": "1.9399",
+      "odds_201201_visible": true,
+      "visible_quote": "1.9399",
+      "css_attribute_count": 1,
+      "playwright_attribute_count": 1,
+      "selected_options": [
+        {
+          "name": "handicapId",
+          "id": "handicapId",
+          "value": "2",
+          "text": "B盘"
+        },
+        {
+          "name": "",
+          "id": "remindtime",
+          "value": "10",
+          "text": "封盘前10秒"
+        }
+      ],
+      "handicap_selects": [
+        {
+          "name": "handicapId",
+          "id": "handicapId",
+          "options": [
+            {
+              "value": "1",
+              "text": "A盘",
+              "selected": false
+            },
+            {
+              "value": "2",
+              "text": "B盘",
+              "selected": true
+            }
+          ]
+        }
+      ],
+      "handicap_radios": [],
+      "handicap_labels": [
+        "A盘",
+        "B盘"
+      ],
+      "nav_names": [
+        "liangm",
+        "1to10",
+        "1to5",
+        "6to10",
+        "guany",
+        "1",
+        "2",
+        "1",
+        "2",
+        "3",
+        "4",
+        "5"
+      ],
+      "has_b_label": true,
+      "has_a_label": true
+    },
+    "reopen": {
+      "frame_name": "ifr_main",
+      "game_id": "2002",
+      "hash": "#!liangm%3Flink%3Dliangm",
+      "url_path": "/g/App/Index",
+      "is_draw_result": false,
+      "period_text": "202612170577",
+      "odds_201201": "1.9399",
+      "odds_201201_visible": true,
+      "visible_quote": "1.9399",
+      "css_attribute_count": 1,
+      "playwright_attribute_count": 1,
+      "selected_options": [
+        {
+          "name": "handicapId",
+          "id": "handicapId",
+          "value": "2",
+          "text": "B盘"
+        },
+        {
+          "name": "",
+          "id": "remindtime",
+          "value": "10",
+          "text": "封盘前10秒"
+        }
+      ],
+      "handicap_selects": [
+        {
+          "name": "handicapId",
+          "id": "handicapId",
+          "options": [
+            {
+              "value": "1",
+              "text": "A盘",
+              "selected": false
+            },
+            {
+              "value": "2",
+              "text": "B盘",
+              "selected": true
+            }
+          ]
+        }
+      ],
+      "handicap_radios": [],
+      "handicap_labels": [
+        "A盘",
+        "B盘"
+      ],
+      "nav_names": [
+        "liangm",
+        "1to10",
+        "1to5",
+        "6to10",
+        "guany",
+        "1",
+        "2",
+        "1",
+        "2",
+        "3",
+        "4",
+        "5"
+      ],
+      "has_b_label": true,
+      "has_a_label": true
+    },
+    "reload": {
+      "frame_name": "ifr_main",
+      "game_id": "2002",
+      "hash": "#!liangm%3Flink%3Dliangm",
+      "url_path": "/g/App/Index",
+      "is_draw_result": false,
+      "period_text": "202612170577",
+      "odds_201201": "1.9399",
+      "odds_201201_visible": true,
+      "visible_quote": "1.9399",
+      "css_attribute_count": 1,
+      "playwright_attribute_count": 1,
+      "selected_options": [
+        {
+          "name": "handicapId",
+          "id": "handicapId",
+          "value": "2",
+          "text": "B盘"
+        },
+        {
+          "name": "",
+          "id": "remindtime",
+          "value": "10",
+          "text": "封盘前10秒"
+        }
+      ],
+      "handicap_selects": [
+        {
+          "name": "handicapId",
+          "id": "handicapId",
+          "options": [
+            {
+              "value": "1",
+              "text": "A盘",
+              "selected": false
+            },
+            {
+              "value": "2",
+              "text": "B盘",
+              "selected": true
+            }
+          ]
+        }
+      ],
+      "handicap_radios": [],
+      "handicap_labels": [
+        "A盘",
+        "B盘"
+      ],
+      "nav_names": [
+        "liangm",
+        "1to10",
+        "1to5",
+        "6to10",
+        "guany",
+        "1",
+        "2",
+        "1",
+        "2",
+        "3",
+        "4",
+        "5"
+      ],
+      "has_b_label": true,
+      "has_a_label": true
+    }
+  },
+  "b_choice": {
+    "kind": "select",
+    "name": "handicapId",
+    "id": "handicapId",
+    "value": "2",
+    "text": "B盘"
+  },
+  "b_selectable": true,
+  "b_selected": true,
+  "capture_complete": true,
+  "b_reinit_passed": true,
+  "passed": true,
+  "frames_initial": [
+    {
+      "name": "",
+      "path": "/App/Index",
+      "game_id": ""
+    },
+    {
+      "name": "ifr_result",
+      "path": "/g/App/GetLatestDrawResult",
+      "game_id": "2002"
+    },
+    {
+      "name": "ifr_main",
+      "path": "/g/App/Index",
+      "game_id": "2002"
+    },
+    {
+      "name": "",
+      "path": "/Htmls/domain.html",
+      "game_id": ""
+    },
+    {
+      "name": "",
+      "path": "/Htmls/domain.html",
+      "game_id": ""
+    }
+  ],
+  "info_handicap_names": "A,B",
+  "stored_bet": {
+    "BetId": 900001,
+    "SerialNo": 17974700417280001,
+    "GameId": 2002,
+    "GameName": "英国极速赛车",
+    "EventName": "英国极速赛车",
+    "HandicapName": "202612170577期",
+    "HandicapId": 2,
+    "PeriodNo": "202612170577",
+    "BetNo": 201201,
+    "BetNoFullName": "冠军 大",
+    "BetNoName": "冠军 大",
+    "Odds": 1.9399,
+    "BetMoney": 2.0,
+    "BetUnitCount": 1,
+    "TotalBetMoney": 2.0,
+    "BetTime": "2026-12-17 09:14:01",
+    "BetStatus": 1,
+    "IsCancel": false,
+    "IsPrint": false,
+    "FailReason": "",
+    "ChildItem": [],
+    "SubBetItem": [],
+    "ChildItems": [],
+    "ResultMoney": 0,
+    "MarketTypeId": 2012,
+    "MemberReturnWaterRate": 3.005,
+    "WayBetPkId": 0,
+    "WayBetMoney": 0.0,
+    "IsWayBet": false,
+    "Account": "huiyuan111",
+    "MemberId": 4327489,
+    "Lv2Account": "zzkk688888",
+    "Lv3Account": "",
+    "Lv4Account": "",
+    "Lv5Account": "",
+    "Lv6Account": "",
+    "Lv7Account": "",
+    "Lv8Account": "",
+    "Lv9Account": "",
+    "Lv10Account": "",
+    "MemberWaterRate": 3.005,
+    "Lv2Id": 4327465,
+    "Lv2HoldRate": 90.0,
+    "Lv2WaterRate": null
+  },
+  "all_phases_on_ifr_main": true,
+  "selection_persisted": true,
+  "initial_a_quote_exact": true,
+  "later_b_quotes_exact": true,
+  "period_stable_after_select": true,
+  "native_submit_passed": true,
+  "native_readback_passed": true,
+  "personal_info_passed": true,
+  "reason": "原生会员 PC 已完成 A/B 报价、四阶段 B 保持、B 盘原生提交及 B盘 注单回读。"
+}

@@ -1,0 +1,261 @@
+{
+  "endpoint_counts": {
+    "/Report/GetCompanyGames": 1,
+    "/Report/GetReportLimitDays": 1,
+    "/Report/GetReportSummary": 2
+  },
+  "endpoints": {
+    "/Report/GetReportLimitDays": [
+      {
+        "kind": "response",
+        "phase": "pc-main",
+        "url": "https://b2.zjs7769535andapple.com/(S(redacted))/Report/GetReportLimitDays?_=1796747728673",
+        "status": 200,
+        "method": "GET",
+        "resource_type": "xhr",
+        "content_type": "text/html; charset=utf-8",
+        "bytes": 1270,
+        "sha256": "646087b8089a7a14c4109068a9aa012af39e2b25e142a9e440c16dacecb3b9e9",
+        "body_file": "bodies/646087b8089a7a14c4109068a9aa012af39e2b25e142a9e440c16dacecb3b9e9",
+        "ts": 1796747739.413,
+        "body_json": {
+          "Data": {
+            "LimitDays": 30,
+            "Games": [
+              {
+                "GameId": 2001,
+                "GameName": "英国赛车",
+                "BalanceGroup": 1
+              },
+              {
+                "GameId": 2002,
+                "GameName": "英国极速赛车",
+                "BalanceGroup": 1
+              },
+              {
+                "GameId": 2003,
+                "GameName": "英国飞艇",
+                "BalanceGroup": 1
+              },
+              {
+                "GameId": 2102,
+                "GameName": "英国时时彩",
+                "BalanceGroup": 1
+              },
+              {
+                "GameId": 2103,
+                "GameName": "英国极速时时彩",
+                "BalanceGroup": 1
+              },
+              {
+                "GameId": 2202,
+                "GameName": "英国快乐彩",
+                "BalanceGroup": 1
+              },
+              {
+                "GameId": 2203,
+                "GameName": "英国极速快乐彩",
+                "BalanceGroup": 1
+              },
+              {
+                "GameId": 2300,
+                "GameName": "英国快三",
+                "BalanceGroup": 1
+              },
+              {
+                "GameId": 2301,
+                "GameName": "英国极速快三",
+                "BalanceGroup": 1
+              }
+            ],
+            "Last3Months": [
+              "2026/09",
+              "2026/10",
+              "2026/11"
+            ],
+            "IsTradingBackendFieldsVisible": false,
+            "IsEnabledOddsRecudeFieldsVisible": false,
+            "IsAllowHoldMoneyDiscountReport": false,
+            "IsTradingBackendCompany": false,
+            "EnabledProfitReportStatus": 0
+          },
+          "Status": 1
+        }
+      }
+    ],
+    "/Report/GetCompanyGames": [
+      {
+        "kind": "response",
+        "phase": "pc-main",
+        "url": "https://b2.zjs7769535andapple.com/(S(redacted))/Report/GetCompanyGames?_=1796747728674",
+        "status": 200,
+        "method": "GET",
+        "resource_type": "xhr",
+        "content_type": "text/html; charset=utf-8",
+        "bytes": 863,
+        "sha256": "3b6127268beab418edeb7ebea391624befc9923bcfee9909b09f80673f86b90a",
+        "body_file": "bodies/3b6127268beab418edeb7ebea391624befc9923bcfee9909b09f80673f86b90a",
+        "ts": 1796747739.699,
+        "body_json": {
+          "Data": [
+            {
+              "GameId": 2001,
+              "GameName": "英国赛车",
+              "BalanceGroup": 1
+            },
+            {
+              "GameId": 2002,
+              "GameName": "英国极速赛车",
+              "BalanceGroup": 1
+            },
+            {
+              "GameId": 2003,
+              "GameName": "英国飞艇",
+              "BalanceGroup": 1
+            },
+            {
+              "GameId": 2102,
+              "GameName": "英国时时彩",
+              "BalanceGroup": 1
+            },
+            {
+              "GameId": 2103,
+              "GameName": "英国极速时时彩",
+              "BalanceGroup": 1
+            },
+            {
+              "GameId": 2202,
+              "GameName": "英国快乐彩",
+              "BalanceGroup": 1
+            },
+            {
+              "GameId": 2203,
+              "GameName": "英国极速快乐彩",
+              "BalanceGroup": 1
+            },
+            {
+              "GameId": 2300,
+              "GameName": "英国快三",
+              "BalanceGroup": 1
+            },
+            {
+              "GameId": 2301,
+              "GameName": "英国极速快三",
+              "BalanceGroup": 1
+            }
+          ],
+          "Status": 1
+        }
+      }
+    ],
+    "/Report/GetReportSummary": [
+      {
+        "kind": "response",
+        "phase": "pc-main",
+        "url": "https://b2.zjs7769535andapple.com/(S(redacted))/Report/GetReportSummary?startDate=2026-12-08&endDate=2026-12-08&periodNo=0&reportType=0&settleStatus=1&start=2026-12-08&end=2026-12-08&gameIds=2001%2C2002%2C2003%2C2102%2C2103%2C2202%2C2203%2C2300%2C2301&IsTradingBackendFieldsVisible=false&IsEnabledOddsRecudeFieldsVisible=false&_=1796747728676",
+        "status": 200,
+        "method": "GET",
+        "resource_type": "xhr",
+        "content_type": "text/html; charset=utf-8",
+        "bytes": 513,
+        "sha256": "2a424f2296d81024d5415e894b7982ab431e96e0aee789c34f88b55839189baa",
+        "body_file": "bodies/2a424f2296d81024d5415e894b7982ab431e96e0aee789c34f88b55839189baa",
+        "ts": 1796747748.639,
+        "body_json": {
+          "Data": {
+            "PathInfo": {
+              "ReportName": "报表",
+              "NodeList": [
+                {
+                  "IsLink": 0,
+                  "NodeName": "zzk688",
+                  "NodeId": 4327465,
+                  "NodeLevel": 2,
+                  "ReportType": 0,
+                  "ChildType": 0
+                }
+              ]
+            },
+            "DataList": [],
+            "ParentLevel": 2,
+            "ChildLevel": 3,
+            "PageIndex": 0,
+            "PageCount": 0,
+            "PageSize": 100,
+            "RecordCount": 0,
+            "ViewDetail": 1,
+            "IsAllowOverOdds": 0,
+            "IsOddsDiff": 1,
+            "LevelPath": null
+          },
+          "Status": 1
+        }
+      },
+      {
+        "kind": "response",
+        "phase": "pc-main",
+        "url": "https://b2.zjs7769535andapple.com/(S(redacted))/Report/GetReportSummary?startDate=2026-12-08&endDate=2026-12-08&periodNo=0&reportType=0&settleStatus=1&start=2026-12-08&end=2026-12-08&gameIds=2001%2C2002%2C2003%2C2102%2C2103%2C2202%2C2203%2C2300%2C2301&IsTradingBackendFieldsVisible=false&IsEnabledOddsRecudeFieldsVisible=false&_=1796747728680",
+        "status": 200,
+        "method": "GET",
+        "resource_type": "xhr",
+        "content_type": "text/html; charset=utf-8",
+        "bytes": 513,
+        "sha256": "2a424f2296d81024d5415e894b7982ab431e96e0aee789c34f88b55839189baa",
+        "body_file": "bodies/2a424f2296d81024d5415e894b7982ab431e96e0aee789c34f88b55839189baa",
+        "ts": 1796747757.707,
+        "body_json": {
+          "Data": {
+            "PathInfo": {
+              "ReportName": "报表",
+              "NodeList": [
+                {
+                  "IsLink": 0,
+                  "NodeName": "zzk688",
+                  "NodeId": 4327465,
+                  "NodeLevel": 2,
+                  "ReportType": 0,
+                  "ChildType": 0
+                }
+              ]
+            },
+            "DataList": [],
+            "ParentLevel": 2,
+            "ChildLevel": 3,
+            "PageIndex": 0,
+            "PageCount": 0,
+            "PageSize": 100,
+            "RecordCount": 0,
+            "ViewDetail": 1,
+            "IsAllowOverOdds": 0,
+            "IsOddsDiff": 1,
+            "LevelPath": null
+          },
+          "Status": 1
+        }
+      }
+    ]
+  },
+  "write_noise_count": 5,
+  "write_noise": [
+    {
+      "url": "https://b2.zjs7769535andapple.com/Images/Default/ico_setting.png",
+      "status": 200
+    },
+    {
+      "url": "https://b2.zjs7769535andapple.com/(S(redacted))/Notice/GetUpdateData?_=1796747728666",
+      "status": 200
+    },
+    {
+      "url": "https://b2.zjs7769535andapple.com/(S(redacted))/Report/GetReportSummary?startDate=2026-12-08&endDate=2026-12-08&periodNo=0&reportType=0&settleStatus=1&start=2026-12-08&end=2026-12-08&gameIds=2001%2C2002%2C2003%2C2102%2C2103%2C2202%2C2203%2C2300%2C2301&IsTradingBackendFieldsVisible=false&IsEnabledOddsRecudeFieldsVisible=false&_=1796747728676",
+      "status": 200
+    },
+    {
+      "url": "https://b2.zjs7769535andapple.com/(S(redacted))/Report/GetReportSummary?startDate=2026-12-08&endDate=2026-12-08&periodNo=0&reportType=0&settleStatus=1&start=2026-12-08&end=2026-12-08&gameIds=2001%2C2002%2C2003%2C2102%2C2103%2C2202%2C2203%2C2300%2C2301&IsTradingBackendFieldsVisible=false&IsEnabledOddsRecudeFieldsVisible=false&_=1796747728680",
+      "status": 200
+    },
+    {
+      "url": "https://b2.zjs7769535andapple.com/(S(redacted))/Notice/GetUpdateData?BeginTime=2026-12-09+00%3A35%3A28&_=1796747728682",
+      "status": 200
+    }
+  ]
+}

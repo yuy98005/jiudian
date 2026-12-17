@@ -1,0 +1,95 @@
+{
+  "ticket": "RIZ-1562",
+  "step": "independent-multi-handicap-retest",
+  "role": "tester-3",
+  "candidate_commit": "d9d3dd7edd948415586540e9311bd0996cbaec2a",
+  "candidate_base": "934cc623a1fff2ceea59d79a2234f4bad264e3ff",
+  "verification_branch": "local/tester-3/RIZ-1562/independent-multi-handicap-retest",
+  "product_files_modified": false,
+  "real_site_accessed": false,
+  "focused_tests": {
+    "passed": true,
+    "tests": 12,
+    "failures": 0,
+    "log": "focused-tests-direct.log",
+    "coverage": [
+      "A/B personal-info permissions and exact quotes",
+      "B-handicap submit, persistence and member readback",
+      "missing EarnWaterHandicap authorization rejected",
+      "mismatched ParentHandicapIds rejected",
+      "water rows alone do not grant B",
+      "unauthorized quote and DoBet leave balance and bets unchanged"
+    ],
+    "invocation_notes": [
+      "focused-tests-first-invocation-failure.log preserves the initial main-repository cwd error",
+      "focused-tests.log preserves the unsupported unittest package-import attempt",
+      "the canonical direct test-file entry used by run_full_regression.py passed all 12 tests"
+    ]
+  },
+  "native_browser": {
+    "passed": true,
+    "result": "browser/result.json",
+    "run_log": "browser-run.log",
+    "driver": "tools/verify_riz1562_multi_handicap_browser.py",
+    "phases": [
+      "initial",
+      "selected",
+      "refresh",
+      "reopen",
+      "reload"
+    ],
+    "all_phases_on_member_ifr_main": true,
+    "route_fulfill_used": false,
+    "dom_injection_used": false,
+    "a_quote": "1.9827",
+    "b_quote": "1.9399",
+    "b_selection_persisted": true,
+    "dobet_count": 1,
+    "submitted_handicap_id": 2,
+    "stored_handicap_id": 2,
+    "readback_handicap_name": "B盘",
+    "personal_info_handicap_ids": [1, 2],
+    "js_errors": []
+  },
+  "contract_audit": {
+    "passed": true,
+    "checks": 7,
+    "failed_checks": [],
+    "result": "audit-result.json",
+    "run_log": "audit-run.log"
+  },
+  "full_regression": {
+    "first_run": {
+      "total": 132,
+      "passed": 131,
+      "failed": 1,
+      "log": "full-regression.log",
+      "result": "full-regression-first-result.json",
+      "failure": "test_agent_report_c2.py could not find the existing read-only report-response-summary.json fixture in the clean independent worktree"
+    },
+    "fixture_repair": {
+      "product_changed": false,
+      "assertions_changed": false,
+      "action": "copied the existing main-worktree read-only fixture and redacted cookieless session identifiers before archiving",
+      "fixture": "capture-evidence/agent-report-c2-20261209/maps/report-response-summary.json"
+    },
+    "rerun": {
+      "total": 132,
+      "passed": 132,
+      "failed": 0,
+      "log": "full-regression-rerun.log",
+      "result": "full-regression-rerun-result.json"
+    }
+  },
+  "acceptance": {
+    "explicit_ab_member_fixture": true,
+    "runtime_personal_info": true,
+    "native_ab_control_and_quotes": true,
+    "refresh_reopen_reload_persistence": true,
+    "submit_persistence_readback_retain_b": true,
+    "unauthorized_handicap_rejected_without_mutation": true,
+    "related_regression_archived": true
+  },
+  "passed": true,
+  "remaining_handoff": "ops integration precheck; no real-site retest or real bet is required by RIZ-1562"
+}

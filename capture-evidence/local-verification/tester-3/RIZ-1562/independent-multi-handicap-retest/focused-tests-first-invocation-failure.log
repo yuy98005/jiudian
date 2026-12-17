@@ -1,0 +1,20 @@
+First invocation used the main-repository cwd instead of the isolated RIZ-1562 worktree. No product test executed and no product file changed.
+
+tee: capture-evidence/local-verification/tester-3/RIZ-1562/independent-multi-handicap-retest/focused-tests.log: No such file or directory
+test_dobet_write_flow (unittest.loader._FailedTest) ... ERROR
+
+======================================================================
+ERROR: test_dobet_write_flow (unittest.loader._FailedTest)
+----------------------------------------------------------------------
+ImportError: Failed to import test module: test_dobet_write_flow
+Traceback (most recent call last):
+  File "/usr/lib/python3.10/unittest/loader.py", line 154, in loadTestsFromName
+    module = __import__(module_name)
+  File "/opt/workspaces/other-project/tests/test_dobet_write_flow.py", line 12, in <module>
+    import daxin_test_isolation  # noqa: F401
+ModuleNotFoundError: No module named 'daxin_test_isolation'
+
+----------------------------------------------------------------------
+Ran 1 test in 0.000s
+
+FAILED (errors=1)

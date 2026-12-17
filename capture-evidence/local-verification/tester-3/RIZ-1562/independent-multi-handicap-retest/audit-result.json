@@ -1,0 +1,157 @@
+{
+  "ticket": "RIZ-1541",
+  "step": "provide-local-multi-handicap-member-contract",
+  "base_commit": "d9d3dd7edd948415586540e9311bd0996cbaec2a",
+  "audited_at": "2026-12-17T01:14:20.272605+00:00",
+  "product_files_modified": false,
+  "sources": [
+    {
+      "path": "daxin-member/mock/data/App/GetPersonalInfo.json",
+      "sha256": "73237ca83aad734ad19e1bdfd648034a12369e90a3c0db5026f5bc4d50671d7b"
+    },
+    {
+      "path": "shared/sim.py",
+      "sha256": "803b46e808122fbbf1647ee968501cb01ab041383ca7eea33b4ad3df025cd572"
+    },
+    {
+      "path": "daxin-member/webroot/_pages/games/game2002_index.html",
+      "sha256": "5269c93b5f95237de3081c028529de9a177d029a9657e8464a8d0fce32257529"
+    },
+    {
+      "path": "daxin-member/webroot/g/Scripts/Bet/bet.js",
+      "sha256": "22ed931ffda5e9bba6571f06b907c9dc4b0c399b230d2e44b3022d79045cd66c"
+    },
+    {
+      "path": "daxin-member/webroot/game-assets/type1/Scripts/module.js",
+      "sha256": "e70806bd668b43b8775016ec1e20b3623c2e806a7ecf1583b1e267d223e4c0d6"
+    }
+  ],
+  "dynamic_result": "capture-evidence/local-verification/tester-3/RIZ-1562/independent-multi-handicap-retest/browser/result.json",
+  "checks": [
+    {
+      "id": "multi_handicap_member_profile",
+      "passed": true,
+      "observed": {
+        "blueprint_handicap_ids": [
+          1,
+          2
+        ],
+        "blueprint_handicap_names": "A,B",
+        "blueprint_water_handicap_ids": [
+          1,
+          2
+        ],
+        "dynamic_handicap_ids": [
+          [
+            1,
+            2
+          ]
+        ],
+        "dynamic_handicap_names": "A,B"
+      },
+      "expected": "A/B permissions and matching A/B limit-water rows for one member"
+    },
+    {
+      "id": "personal_info_derives_member_handicaps",
+      "passed": true,
+      "observed": {
+        "assigns_handicap_ids": true,
+        "reads_member_limit_water_settings": true,
+        "reads_earn_water_handicap": true,
+        "reads_parent_handicap_ids": true
+      },
+      "expected": "runtime profile derives authorized handicaps from the current member fixture"
+    },
+    {
+      "id": "native_member_handicap_control",
+      "passed": true,
+      "observed": {
+        "all_selects": [
+          {
+            "id": "handicapId",
+            "name": "handicapId"
+          },
+          {
+            "id": "remindtime"
+          }
+        ],
+        "handicap_selects": [
+          {
+            "id": "handicapId",
+            "name": "handicapId"
+          }
+        ],
+        "dynamic_b_selectable": true
+      },
+      "expected": "a native member-PC 2002 A/B control, not an agent monitor selector"
+    },
+    {
+      "id": "bet_data_consumes_handicap",
+      "passed": true,
+      "observed": {
+        "function": "shared/sim.py:api_bet_data",
+        "handicap_reference": true
+      },
+      "expected": "validate the selected handicap and return that handicap's quote"
+    },
+    {
+      "id": "refresh_preserves_handicap",
+      "passed": true,
+      "observed": {
+        "function": "bet.js:Bet.prototype.refresh",
+        "handicap_reference": true,
+        "active_bundle_refresh": true,
+        "active_bundle_change_handler": true
+      },
+      "expected": "refresh request and restored selection retain handicapId"
+    },
+    {
+      "id": "submit_and_readback_retain_handicap",
+      "passed": true,
+      "observed": {
+        "do_save_has_handicap": true,
+        "active_bundle_save_has_handicap": true,
+        "active_bundle_send_has_handicap": true,
+        "api_do_bet_has_handicap": true,
+        "fixed_a_response_present": false
+      },
+      "expected": "submit, persisted bet and member readback retain HandicapId=2 instead of fixed A"
+    },
+    {
+      "id": "dynamic_b_reinitialization",
+      "passed": true,
+      "observed": {
+        "capture_complete": true,
+        "b_selected": true,
+        "b_reinit_passed": true,
+        "dobet_count": 1,
+        "phases": [
+          "initial",
+          "refresh",
+          "reload",
+          "reopen",
+          "selected"
+        ],
+        "reason": "原生会员 PC 已完成 A/B 报价、四阶段 B 保持、B 盘原生提交及 B盘 注单回读。"
+      },
+      "expected": "selected B survives refresh, same-game reopen and full reload with quote and period evidence"
+    }
+  ],
+  "contract_ready": true,
+  "acceptance_passed": true,
+  "product_defect_confirmed": false,
+  "required_fixture_after_product_delivery": {
+    "game_id": 2002,
+    "handicap_ids": [
+      1,
+      2
+    ],
+    "authorization_source": "EarnWaterHandicap plus matching ParentHandicapIds",
+    "water_settings": "distinct A/B WaterSetting rows; authorization must not be inferred from WaterSetting count alone"
+  },
+  "invalid_shortcuts": [
+    "route.fulfill or DOM injection presented as native product behavior",
+    "static GetPersonalInfo JSON-only changes without UI, quote, submit and readback support",
+    "agent or admin handicap selectors presented as member-PC evidence"
+  ]
+}
