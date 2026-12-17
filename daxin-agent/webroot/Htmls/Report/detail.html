@@ -99,6 +99,12 @@
                     {{var hideSell = (item.ChildType==2);}}
                     {{var hideLast = (i>=len-2);}}
                     {{var hideSellAndLast = (hideSell || hideLast)}}
+                    {{var pageBetCount = len - 2}}
+                    {{var missingMarked = item.MissingShareSnapshotCount > 0}}
+                    {{var missingBet = missingMarked && item.BetId}}
+                    {{var pureSubtotal = missingMarked && !item.BetId && i == pageBetCount && item.MissingShareSnapshotCount == pageBetCount}}
+                    {{var pureTotal = missingMarked && !item.BetId && i == len - 1 && item.MissingShareSnapshotCount == Data.RecordCount}}
+                    {{var shareAmountsUnknown = missingBet || pureSubtotal || pureTotal}}
                     {{var id = Data.CurrentGameId >= 2500 && Data.CurrentGameId < 2600 ? item.SerialNo : item.BetId}}
                     <tr class="{{if i >= Data.DataList.length - 2}}bg-gray bg2{{/if}}{{if item.IsCancel == 1}}cancel{{/if}}" periodno="{{item.PeriodNo}}" gameid="{{item.GameId}}" isprint="{{item.IsPrint}}">
                         <td>
@@ -181,6 +187,10 @@
                         </td>
                         {{/each}}
                         <td>
+                            {{if shareAmountsUnknown}}
+                            <span class="missing-share-amount">—</span><br />
+                            <span class="missing-share-amount">—</span>
+                            {{else}}
                             {{if item.IsCancel == 1}}
                             <del>
                                 {{#item.YourResultResultMoney | format_value_green:2}}<br />
@@ -189,6 +199,7 @@
                             {{else}}
                             {{#item.YourResultResultMoney | format_value_green:2}}<br />
                             {{#item.YourResultWaterMoney | format_value_green:2}}
+                            {{/if}}
                             {{/if}}
                         </td>
 
