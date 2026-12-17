@@ -3567,6 +3567,31 @@ def _monitor_proxy_list(query):
     return out or None
 
 
+def _monitor_company_level1_proxy_list():
+    """公司即时注单下拉是一级代理，不是当前登录账号的上级链。
+
+    模板按 ProxyList 决定「选择一级代理」是否出现。代理端无上级时仍由
+    _monitor_proxy_list 返回空，不在这里补公司名下的一级代理。
+    """
+    out = []
+    seen = set()
+    for row in _agent_account_rows():
+        try:
+            level = int(row.get('MemberLevel') or 0)
+            mid = int(row.get('MemberId') or 0)
+        except Exception:
+            continue
+        if level != 2 or mid <= 0 or mid in seen:
+            continue
+        seen.add(mid)
+        out.append({
+            'Key': mid,
+            'Value': row.get('CustomAccount') or row.get('Account') or str(mid),
+        })
+    out.sort(key=lambda item: (str(item['Value']), item['Key']))
+    return out or None
+
+
 def _monitor_viewer_level(end, query):
     """Display context only; keep the existing fixture for callers without a viewer."""
     if end == 'admin':
@@ -3793,9 +3818,11 @@ def api_monitor_init(query, game_id=None, viewer_level=None, is_admin=False, end
     data = {
         'Level': base.get('Level', 1) if viewer_level is None else viewer_level,
         'IsReadOnly': base.get('IsReadOnly', False),
-        'IsUseQuickOdds': base.get('IsUseQuickOdds', True), 'IsAllowSell': base.get('IsAllowSell', 1),
+        'IsUseQuickOdds': True if is_admin else base.get('IsUseQuickOdds', True),
+        'IsAllowSell': base.get('IsAllowSell', 1),
         'HoldSellMoney': base.get('HoldSellMoney', 0), 'HandicapIds': base.get('HandicapIds', [1, 2, 3]),
-        'PrevPeriod': prev_p, 'ProxyList': _monitor_proxy_list(query),
+        'PrevPeriod': prev_p,
+        'ProxyList': _monitor_company_level1_proxy_list() if is_admin else _monitor_proxy_list(query),
         'RecentDrawResultData': _type4_recent_draw_result_data(gid) if is_type4 else None,
         'MissData': _type3_miss_data(gid) if is_type3 else None,
         'DoubleDragonData': dd, 'FantanData': None,
