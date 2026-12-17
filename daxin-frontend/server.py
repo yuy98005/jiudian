@@ -171,9 +171,12 @@ class Handler(SimpleHTTPRequestHandler):
                     bridge = ''
                     is_operator = r.pop('_local_operator', False) if isinstance(r, dict) else False
                     if login_ok and is_operator and os.environ.get('DAXIN_SESSION_BRIDGE_SECRET'):
-                        sid = sim.session_create(0, 'admin')
+                        # 桥接 cookie 仍是公司 id 0、空账号名。操作员只记在会话上，用来撤销自己的旧桥接。
+                        sid = sim.session_create(0, 'admin', self.login_account(parsed))
                         bridge = entry_security.issue_bridge_session(0, sid, 'admin')
-                        account = self.login_account(parsed)
+                        account = ''
+                        if sid:
+                            account = str((sim.state_snapshot().get('member_sessions') or {}).get(sid, {}).get('OperatorAccount') or '')
                         if bridge and account:
                             ADMIN_OPERATOR_SESSIONS[sid] = account
                     self.send_json(r, bridge=bridge)

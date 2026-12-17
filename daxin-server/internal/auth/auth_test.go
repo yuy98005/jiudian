@@ -168,6 +168,47 @@ func TestActiveBridgeSessionRequiresLiveIssuerBoundState(t *testing.T) {
 	check(active, "member", false)
 }
 
+func TestAdminBridgeKeepsCompanyIdentityWhenOneOperatorIsRevoked(t *testing.T) {
+	h := NewHandler(nil, "test-jwt")
+	h.now = func() time.Time { return time.Unix(1800000000, 0) }
+	state := filepath.Join(t.TempDir(), "state.json")
+	h.SetBridgeStateFile(state)
+	const secret = "test-bridge"
+	const oldSID = "0123456789abcdef0123456789abcdef"
+	const newSID = "abcdef0123456789abcdef0123456789"
+	const otherSID = "fedcba9876543210fedcba9876543210"
+	sign := func(payload string) string {
+		mac := hmac.New(sha256.New, []byte(secret))
+		mac.Write([]byte(payload))
+		return payload + "." + hex.EncodeToString(mac.Sum(nil))
+	}
+	body := `{"member_sessions":{` +
+		`"` + oldSID + `":{"MemberId":0,"Issuer":"admin","Revoked":true},` +
+		`"` + newSID + `":{"MemberId":0,"Issuer":"admin","Revoked":false,"OperatorAccount":"QaA"},` +
+		`"` + otherSID + `":{"MemberId":0,"Issuer":"admin","Revoked":false,"OperatorAccount":"QaB"}}}`
+	if err := os.WriteFile(state, []byte(body), 0600); err != nil {
+		t.Fatal(err)
+	}
+	old := sign("0..1800003600.admin." + oldSID)
+	fresh := sign("0..1800003600.admin." + newSID)
+	other := sign("0..1800003600.admin." + otherSID)
+	if id, name, ok := h.ParseBridgeFor(old, secret, "admin"); ok || id != 0 || name != "" {
+		t.Fatalf("revoked admin bridge accepted id=%d name=%q ok=%v", id, name, ok)
+	}
+	if id, name, ok := h.ParseBridgeFor(fresh, secret, "admin"); !ok || id != 0 || name != "" {
+		t.Fatalf("new admin bridge id=%d name=%q ok=%v", id, name, ok)
+	}
+	if id, name, ok := h.ParseBridgeFor(other, secret, "admin"); !ok || id != 0 || name != "" {
+		t.Fatalf("other operator bridge id=%d name=%q ok=%v", id, name, ok)
+	}
+	if _, _, ok := h.ParseBridgeFor(sign("7..1800003600.admin."+newSID), secret, "admin"); ok {
+		t.Fatal("non-zero admin id accepted")
+	}
+	if _, _, ok := h.ParseBridgeFor(sign("0.operator.1800003600.admin."+newSID), secret, "admin"); ok {
+		t.Fatal("named admin bridge accepted")
+	}
+}
+
 func TestBridgeStateUnavailableDoesNotAffectJWT(t *testing.T) {
 	h := NewHandler(nil, "test-jwt")
 	h.now = func() time.Time { return time.Unix(1800000000, 0) }

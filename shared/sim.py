@@ -8662,9 +8662,27 @@ def _session_store_rows(st):
     return rows if isinstance(rows, dict) else {}
 
 
-def session_create(member_id, issuer=''):
+def _admin_operator_session_key(st, login_name):
+    """公司操作员的会话键。桥接 id 仍是 0，不能拿操作员 MemberId 当主体。"""
+    typed = str(login_name or '').strip()
+    if not typed:
+        return ''
+    wanted = typed.lower()
+    rows = st.get('company_operators') or []
+    if isinstance(rows, list):
+        for row in rows:
+            if str(row.get('Account') or '').strip().lower() == wanted:
+                canonical = str(row.get('Account') or '').strip()
+                return canonical or typed
+    return typed
+
+
+def session_create(member_id, issuer='', operator=''):
     """登录成功建立服务端会话。单会话语义：同账号旧会话以“重复登录”撤销
-    （真实证据：重复登录时前一条登录日志以该原因闭合）。"""
+    （真实证据：重复登录时前一条登录日志以该原因闭合）。
+
+    管理端桥接主体保持公司 id 0。同一公司操作员只撤销自己的旧桥接，
+    不清理其他操作员，也不撤销没有操作员标记的管理会话。"""
     import secrets as _sec
     try:
         mid = int(member_id or 0)
@@ -8673,14 +8691,24 @@ def session_create(member_id, issuer=''):
     if mid < 0 or (mid == 0 and issuer != 'admin'):
         return ''
     st = _state()
+    operator_key = _admin_operator_session_key(st, operator) if issuer == 'admin' and mid == 0 else ''
     rows = dict(_session_store_rows(st))
     for k, v in rows.items():
-        if mid and int(v.get('MemberId') or 0) == mid and not v.get('Revoked'):
+        if v.get('Revoked'):
+            continue
+        same_account = mid and int(v.get('MemberId') or 0) == mid
+        same_admin_operator = (
+            operator_key and v.get('Issuer') == 'admin' and int(v.get('MemberId') or 0) == 0
+            and str(v.get('OperatorAccount') or '') == operator_key)
+        if same_account or same_admin_operator:
             v['Revoked'] = True
             v['RevokeReason'] = u'重复登录'
     sid = _sec.token_hex(16)
-    rows[sid] = {'MemberId': mid, 'Issuer': issuer, 'Created': _audit_now(), 'Revoked': False, 'RevokeReason': '',
-                 'UrlSids': {'0': _sec.token_hex(12)}, 'H5Token': _sec.token_hex(112).upper()}
+    row = {'MemberId': mid, 'Issuer': issuer, 'Created': _audit_now(), 'Revoked': False, 'RevokeReason': '',
+           'UrlSids': {'0': _sec.token_hex(12)}, 'H5Token': _sec.token_hex(112).upper()}
+    if operator_key:
+        row['OperatorAccount'] = operator_key
+    rows[sid] = row
     st['member_sessions'] = rows
     _save_json(STATE_FILE, st)
     return sid
