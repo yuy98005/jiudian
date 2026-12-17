@@ -135,12 +135,37 @@ func TestMonitorListIntegration(t *testing.T) {
 	if !decimal.Decimal(row.HoldMoney).Equal(decimal.RequireFromString("0.4")) {
 		t.Errorf("HoldMoney = %s, want 0.4", decimal.Decimal(row.HoldMoney))
 	}
-	// Proxies：会员 + 3级 + 2级
-	if len(row.Proxies) != 3 || row.Proxies[0].Account != row.MemberAccount {
-		t.Fatalf("Proxies = %+v", row.Proxies)
+	// 一级查看者的滚单层级是 11..3。会员账号在 11，三级占成 50，中间空层保留。
+	wantLevels := []int{11, 10, 9, 8, 7, 6, 5, 4, 3}
+	if len(row.Proxies) != len(wantLevels) {
+		t.Fatalf("Proxies len = %d, want %d (%+v)", len(row.Proxies), len(wantLevels), row.Proxies)
 	}
-	if row.Proxies[1].HoldRate == nil || *row.Proxies[1].HoldRate != "50" {
-		t.Errorf("3级占成 = %v, want 50", row.Proxies[1].HoldRate)
+	agentAcc, err := svc.Account(ctx, agent)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for i, level := range wantLevels {
+		proxy := row.Proxies[i]
+		if proxy.Level != level {
+			t.Fatalf("Proxies[%d].Level = %d, want %d", i, proxy.Level, level)
+		}
+		switch level {
+		case 11:
+			if proxy.Account != row.MemberAccount || !decimal.Decimal(proxy.HoldRate).IsZero() {
+				t.Errorf("member proxy = %+v", proxy)
+			}
+		case 3:
+			if proxy.Account != agentAcc.Account || !decimal.Decimal(proxy.HoldRate).Equal(decimal.NewFromInt(50)) {
+				t.Errorf("level 3 proxy = %+v, want account %s hold 50", proxy, agentAcc.Account)
+			}
+		default:
+			if proxy.Account != "" || !decimal.Decimal(proxy.HoldRate).IsZero() {
+				t.Errorf("empty level %d proxy = %+v", level, proxy)
+			}
+		}
+	}
+	if row.OddsExtension != nil {
+		t.Errorf("ordinary OddsExtension = %v, want null", row.OddsExtension)
 	}
 	if row.HandicapName != "A盘" {
 		t.Errorf("HandicapName = %s", row.HandicapName)
