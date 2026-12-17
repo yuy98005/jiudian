@@ -8976,6 +8976,40 @@ def _admin_2001_auto_reduce_fixture(subcompany_id):
     })
 
 
+def _admin_2001_odds_reduce_archive():
+    fp = os.path.join(BASE, '..', 'daxin-frontend', 'mock', 'data',
+                      'SettingOddsReduce', 'GetSettingOddsReduce.json')
+    payload = _load_json(fp, {})
+    data = payload.get('Data') if isinstance(payload, dict) else None
+    if not isinstance(data, dict) or 'SubCompanyId' not in data:
+        return None
+    return json.loads(json.dumps(data, ensure_ascii=False))
+
+
+def _admin_2001_odds_reduce_fixture(subcompany_id):
+    # The company sample is the only archived object. Another listed id is selected
+    # the same way as auto-reduce: return that id, and do not copy the company's
+    # saved rows. An id outside the directory falls back to the company sample.
+    archive = _admin_2001_odds_reduce_archive()
+    if archive is None:
+        return None
+    companies = archive.get('SubCompanys') or []
+    company_id = archive.get('SubCompanyId')
+    selected = next((row.get('MemberId') for row in companies
+                     if isinstance(row, dict) and str(row.get('MemberId')) == str(subcompany_id)), None)
+    if selected is None or str(selected) == str(company_id):
+        return resp(archive)
+    return resp({
+        'SubCompanyId': selected,
+        'SubCompanys': json.loads(json.dumps(companies, ensure_ascii=False)),
+        'Main': [],
+        'Details': [],
+        'IsRelativeDrop': False,
+        'RelativeDropMultiple': 0,
+        'SyncGameList': [],
+    })
+
+
 def api_subcompany_odds_reduce(query, game_id=None):
     """降赔率设置。真实 schema：{Main:[{MarketCategoryId,HoldMoney,OddsReduce}],
     Details:[{ItemType,ItemValue,HoldMoney,OddsReduce}]}。默认种子为真实取证值，state 可覆盖。"""
@@ -11125,6 +11159,9 @@ def _handle(path, query, body, raw_body='', game_id=None, end='member'):
     if safe_guard is not None:
         return safe_guard
     if end == 'admin' and gid == 2001:
+        if p.rstrip('/') == '/SettingOddsReduce/GetSettingOddsReduce':
+            selected = _case_value(query, 'SubCompanyId') or _case_value(body, 'SubCompanyId')
+            return _admin_2001_odds_reduce_fixture(selected)
         if p.rstrip('/') == '/SettingOddsReduce/GetSettingOddsAutoReduce':
             selected = _case_value(query, 'SubCompanyId') or _case_value(body, 'SubCompanyId')
             return _admin_2001_auto_reduce_fixture(selected)
