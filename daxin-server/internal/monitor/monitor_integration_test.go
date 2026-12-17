@@ -4,6 +4,8 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
+	"net/http"
+	"net/http/httptest"
 	"os"
 	"slices"
 	"testing"
@@ -13,6 +15,7 @@ import (
 	"daxin-server/internal/config"
 	"daxin-server/internal/draw"
 
+	"github.com/gin-gonic/gin"
 	"github.com/shopspring/decimal"
 	"gorm.io/driver/postgres"
 	"gorm.io/gorm"
@@ -674,5 +677,238 @@ func TestOpenBetsViewerScopeIntegration(t *testing.T) {
 	}
 	if len(all) != 2 {
 		t.Fatalf("admin rows = %d, want 2", len(all))
+	}
+}
+
+// realBetTokenStub 只承认测试令牌，避免滚单用例误走管理令牌。
+type realBetTokenStub struct{ id int64 }
+
+func (s realBetTokenStub) ParseToken(token string) (int64, bool) {
+	if token == "riz1409" && s.id != 0 {
+		return s.id, true
+	}
+	return 0, false
+}
+
+type realBetHTTPBody struct {
+	Status int `json:"Status"`
+	Data   struct {
+		BetList   json.RawMessage `json:"BetList"`
+		Condition struct {
+			RecordCount int `json:"RecordCount"`
+			PageCount   int `json:"PageCount"`
+			PageSize    int `json:"PageSize"`
+		} `json:"Condition"`
+	} `json:"Data"`
+}
+
+func decodeRealBetHTTP(t *testing.T, rec *httptest.ResponseRecorder) (realBetHTTPBody, []map[string]json.RawMessage) {
+	t.Helper()
+	if rec.Code != http.StatusOK {
+		t.Fatalf("HTTP %d body %s", rec.Code, rec.Body.String())
+	}
+	var body realBetHTTPBody
+	if err := json.Unmarshal(rec.Body.Bytes(), &body); err != nil {
+		t.Fatalf("decode: %v body %s", err, rec.Body.String())
+	}
+	if body.Status != 1 {
+		t.Fatalf("Status = %d, want 1; body %s", body.Status, rec.Body.String())
+	}
+	if len(body.Data.BetList) == 0 || string(body.Data.BetList) == "null" {
+		t.Fatalf("BetList = %s, want a JSON array", body.Data.BetList)
+	}
+	var rows []map[string]json.RawMessage
+	if err := json.Unmarshal(body.Data.BetList, &rows); err != nil {
+		t.Fatalf("BetList: %v raw %s", err, body.Data.BetList)
+	}
+	return body, rows
+}
+
+func realBetIDs(t *testing.T, rows []map[string]json.RawMessage) []int64 {
+	t.Helper()
+	ids := make([]int64, 0, len(rows))
+	for _, row := range rows {
+		raw, ok := row["BetId"]
+		if !ok {
+			t.Fatalf("row missing BetId: %v", row)
+		}
+		var id int64
+		if err := json.Unmarshal(raw, &id); err != nil {
+			t.Fatalf("BetId %s: %v", raw, err)
+		}
+		ids = append(ids, id)
+	}
+	return ids
+}
+
+func requireIDs(t *testing.T, got []int64, want []int64) {
+	t.Helper()
+	if len(got) != len(want) {
+		t.Fatalf("ids = %v, want %v", got, want)
+	}
+	for _, id := range want {
+		if !slices.Contains(got, id) {
+			t.Fatalf("ids = %v, missing %d", got, id)
+		}
+	}
+}
+
+// TestGetRealBetListExcludesSettledSameDay 钉住滚单查询：
+// 当日已结、注销、无效注不出现；同日未结有效注仍出现；
+// 子树、游戏、期号、玩法、账号、注额筛选不放宽。
+// 明细 GetBetList 仍能读到已结行。只有已结行时外层保持空列表契约。
+func TestGetRealBetListExcludesSettledSameDay(t *testing.T) {
+	db := monitorDB(t)
+	tx := db.Begin()
+	defer tx.Rollback()
+	svc := NewService(tx)
+	ctx := context.Background()
+
+	suffix := time.Now().UnixNano()
+	seq := 0
+	insertAccount := func(level int, parentID int64) (int64, string) {
+		t.Helper()
+		seq++
+		name := fmt.Sprintf("rb%d_%d_%d", level, suffix, seq)
+		var id int64
+		if err := tx.Raw(`INSERT INTO accounts (account, nickname, member_level, parent_id, balance, handicap_id)
+			VALUES (?, ?, ?, ?, 0, 1) RETURNING member_id`, name, name, level, parentID).Scan(&id).Error; err != nil {
+			t.Fatalf("insert account: %v", err)
+		}
+		return id, name
+	}
+	lv1, _ := insertAccount(2, 0)
+	agent, _ := insertAccount(3, lv1)
+	memberA, accountA := insertAccount(11, agent)
+	memberB, _ := insertAccount(11, agent)
+	outsiderParent, _ := insertAccount(2, 0)
+	outsider, _ := insertAccount(11, outsiderParent)
+
+	period := fmt.Sprintf("8%018d", suffix%1e18)
+	otherPeriod := fmt.Sprintf("7%018d", suffix%1e18)
+	settledOnlyPeriod := fmt.Sprintf("6%018d", suffix%1e18)
+	insertBet := func(memberID int64, gameID int, periodNo string, betNo int, money string, betStatus, settleStatus int) int64 {
+		t.Helper()
+		var id int64
+		if err := tx.Raw(`INSERT INTO bets (member_id, game_id, period_no, bet_no, market_type_id, bet_no_name, odds,
+				bet_money, total_money, water_rate, bet_status, settle_status, created_at)
+			VALUES (?, ?, ?, ?, 21002, '冠军 双', 1.9, ?, ?, 0.865, ?, ?, now()) RETURNING id`,
+			memberID, gameID, periodNo, betNo, money, money, betStatus, settleStatus).Scan(&id).Error; err != nil {
+			t.Fatalf("insert bet: %v", err)
+		}
+		return id
+	}
+	openMatch := insertBet(memberA, 2001, period, 201302, "2", 1, 0)
+	settledSame := insertBet(memberA, 2001, period, 201302, "2", 1, 1)
+	voidSame := insertBet(memberA, 2001, period, 201302, "2", 1, 2)
+	invalid := insertBet(memberA, 2001, period, 201302, "2", 2, 0)
+	otherGame := insertBet(memberA, 2002, period, 201302, "2", 1, 0)
+	otherPeriodBet := insertBet(memberA, 2001, otherPeriod, 201302, "2", 1, 0)
+	otherBetNo := insertBet(memberA, 2001, period, 201399, "2", 1, 0)
+	otherAccount := insertBet(memberB, 2001, period, 201302, "2", 1, 0)
+	otherMoney := insertBet(memberA, 2001, period, 201302, "5", 1, 0)
+	outsiderBet := insertBet(outsider, 2001, period, 201302, "2", 1, 0)
+	settledOnly := insertBet(memberA, 2001, settledOnlyPeriod, 201302, "2", 1, 1)
+
+	viewer, err := svc.Account(ctx, lv1)
+	if err != nil || viewer.MemberID != lv1 {
+		t.Fatalf("viewer: %+v %v", viewer, err)
+	}
+
+	gin.SetMode(gin.TestMode)
+	router := gin.New()
+	NewHandler(svc, realBetTokenStub{id: lv1}, "riz1409-admin", "").RegisterRoutes(router)
+
+	call := func(path string, admin bool) (realBetHTTPBody, []map[string]json.RawMessage) {
+		t.Helper()
+		req := httptest.NewRequest(http.MethodGet, path, nil)
+		if admin {
+			req.Header.Set("X-Admin-Token", "riz1409-admin")
+		} else {
+			req.Header.Set("Authorization", "Bearer riz1409")
+		}
+		rec := httptest.NewRecorder()
+		router.ServeHTTP(rec, req)
+		return decodeRealBetHTTP(t, rec)
+	}
+
+	gameOnly, gameRows := call("/Monitor/GetRealBetList?GameIds=2001", false)
+	requireIDs(t, realBetIDs(t, gameRows), []int64{openMatch, otherPeriodBet, otherBetNo, otherAccount, otherMoney})
+	if gameOnly.Data.Condition.RecordCount != 5 {
+		t.Fatalf("game-only RecordCount = %d, want 5", gameOnly.Data.Condition.RecordCount)
+	}
+
+	byPeriod, periodRows := call("/Monitor/GetRealBetList?GameIds=2001&periodNo="+period, false)
+	requireIDs(t, realBetIDs(t, periodRows), []int64{openMatch, otherBetNo, otherAccount, otherMoney})
+	if byPeriod.Data.Condition.RecordCount != 4 {
+		t.Fatalf("period RecordCount = %d, want 4", byPeriod.Data.Condition.RecordCount)
+	}
+
+	byPlay, playRows := call("/Monitor/GetRealBetList?GameIds=2001&periodNo="+period+"&betNo=201302", false)
+	requireIDs(t, realBetIDs(t, playRows), []int64{openMatch, otherAccount, otherMoney})
+	if byPlay.Data.Condition.RecordCount != 3 {
+		t.Fatalf("betNo RecordCount = %d, want 3", byPlay.Data.Condition.RecordCount)
+	}
+
+	byAccount, accountRows := call("/Monitor/GetRealBetList?GameIds=2001&periodNo="+period+"&betNo=201302&Account="+accountA, false)
+	requireIDs(t, realBetIDs(t, accountRows), []int64{openMatch, otherMoney})
+	if byAccount.Data.Condition.RecordCount != 2 {
+		t.Fatalf("account RecordCount = %d, want 2", byAccount.Data.Condition.RecordCount)
+	}
+
+	filtered, filteredRows := call("/Monitor/GetRealBetList?GameIds=2001&periodNo="+period+"&betNo=201302&Account="+accountA+"&betMoney=2", false)
+	requireIDs(t, realBetIDs(t, filteredRows), []int64{openMatch})
+	if filtered.Data.Condition.RecordCount != 1 || filtered.Data.Condition.PageSize != DefaultPageSize {
+		t.Fatalf("filtered count/size = %d/%d", filtered.Data.Condition.RecordCount, filtered.Data.Condition.PageSize)
+	}
+	for _, key := range detailOnlyKeys {
+		if _, ok := filteredRows[0][key]; ok {
+			t.Fatalf("rolling row leaked detail key %s", key)
+		}
+	}
+	if len(filteredRows[0]) != len(realBetRowKeys) {
+		t.Fatalf("rolling row keys = %d, want %d", len(filteredRows[0]), len(realBetRowKeys))
+	}
+	for _, key := range realBetRowKeys {
+		if _, ok := filteredRows[0][key]; !ok {
+			t.Fatalf("rolling row missing %s", key)
+		}
+	}
+
+	// 这些行与 openMatch 同日、同筛选命中条件，滚单仍不得带出。
+	hidden := []int64{settledSame, voidSame, invalid, otherGame, outsiderBet, settledOnly}
+	for _, id := range hidden {
+		if slices.Contains(realBetIDs(t, filteredRows), id) {
+			t.Fatalf("filtered rolling list contains %d", id)
+		}
+	}
+
+	emptyPath := "/Monitor/GetRealBetList?GameIds=2001&periodNo=" + settledOnlyPeriod
+	emptyBody, emptyRows := call(emptyPath, false)
+	if len(emptyRows) != 0 || string(emptyBody.Data.BetList) != "[]" {
+		t.Fatalf("settled-only BetList = %s", emptyBody.Data.BetList)
+	}
+	if emptyBody.Data.Condition.RecordCount != 0 || emptyBody.Data.Condition.PageCount != 1 || emptyBody.Data.Condition.PageSize != 30 {
+		t.Fatalf("empty condition = %+v", emptyBody.Data.Condition)
+	}
+	adminEmpty, adminRows := call(emptyPath+"&viewer="+fmt.Sprint(lv1), true)
+	if len(adminRows) != 0 || string(adminEmpty.Data.BetList) != "[]" ||
+		adminEmpty.Data.Condition.RecordCount != 0 || adminEmpty.Data.Condition.PageCount != 1 || adminEmpty.Data.Condition.PageSize != 30 {
+		t.Fatalf("admin settled-only = %s condition %+v", adminEmpty.Data.BetList, adminEmpty.Data.Condition)
+	}
+
+	detailPath := "/Monitor/GetBetList?GameIds=2001&periodNo=" + settledOnlyPeriod
+	detailBody, detailRows := call(detailPath, false)
+	requireIDs(t, realBetIDs(t, detailRows), []int64{settledOnly})
+	if detailBody.Data.Condition.RecordCount != 1 {
+		t.Fatalf("detail RecordCount = %d, want 1", detailBody.Data.Condition.RecordCount)
+	}
+	rawStatus, ok := detailRows[0]["SettleStatus"]
+	if !ok {
+		t.Fatal("GetBetList dropped SettleStatus")
+	}
+	var settleStatus int
+	if err := json.Unmarshal(rawStatus, &settleStatus); err != nil || settleStatus != 1 {
+		t.Fatalf("detail SettleStatus = %s err %v", rawStatus, err)
 	}
 }

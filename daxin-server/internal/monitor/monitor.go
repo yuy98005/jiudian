@@ -44,8 +44,10 @@ type Query struct {
 	BetMoney  decimal.Decimal
 	IsRefresh int
 	Admin     bool
-	From      time.Time
-	To        time.Time
+	// OpenOnly 只给滚单：未结且有效。GetBetList 明细不下这个条件。
+	OpenOnly bool
+	From     time.Time
+	To       time.Time
 }
 
 type GameItem struct {
@@ -365,6 +367,11 @@ func (s *Service) List(ctx context.Context, viewer Account, q Query) (*ListData,
 	if q.BetMoney.IsPositive() {
 		where = append(where, "b.total_money = ?")
 		args = append(args, q.BetMoney)
+	}
+	// 与 OpenBets 相同：settle_status 0 未结、1 已结、2 注销；bet_status 1 才是有效注。
+	// 已结和注销离开滚单。注单上没有单独的已开奖列，开奖结果落到注单时结算把 settle_status 写成 1。
+	if q.OpenOnly {
+		where = append(where, "b.settle_status = 0", "b.bet_status = 1")
 	}
 
 	var total int64

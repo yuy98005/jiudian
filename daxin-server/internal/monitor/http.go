@@ -106,6 +106,9 @@ func (h *Handler) BetList(c *gin.Context) {
 func (h *Handler) writeBetList(c *gin.Context, viewer Account, admin bool, detail bool) {
 	q := parseQuery(c)
 	q.Admin = admin
+	if !detail {
+		q.OpenOnly = true
+	}
 	data, err := h.svc.List(c.Request.Context(), viewer, q)
 	if err != nil {
 		c.JSON(http.StatusBadRequest, gin.H{"Status": 0, "Message": err.Error()})
