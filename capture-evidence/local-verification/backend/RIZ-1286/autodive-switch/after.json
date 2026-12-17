@@ -1,0 +1,258 @@
+{
+  "worktree": "/root/orca/workspaces/other-project/riz-1286-autodive-switch",
+  "server_file": "/root/orca/workspaces/other-project/riz-1286-autodive-switch/daxin-frontend/server.py",
+  "sim_file": "/root/orca/workspaces/other-project/riz-1286-autodive-switch/shared/sim.py",
+  "state_isolated": true,
+  "listen": "127.0.0.1:39239",
+  "direct": [
+    {
+      "name": "probe-008",
+      "path": "/g/SettingOddsReduce/GetSettingOddsReduce",
+      "query": {
+        "SubCompanyId": [
+          "2810526"
+        ],
+        "GameId": [
+          "2001"
+        ]
+      },
+      "sim_handled": true,
+      "summary": {
+        "status": 1,
+        "SubCompanyId": 2810526,
+        "main_ids": [],
+        "main_count": 0,
+        "detail_count": 0,
+        "subcompany_count": 18
+      }
+    },
+    {
+      "name": "page-008",
+      "path": "/SettingOddsReduce/GetSettingOddsReduce",
+      "query": {
+        "SubCompanyId": [
+          "2810526"
+        ]
+      },
+      "sim_handled": true,
+      "summary": {
+        "status": 1,
+        "SubCompanyId": 2810526,
+        "main_ids": [],
+        "main_count": 0,
+        "detail_count": 0,
+        "subcompany_count": 18
+      }
+    },
+    {
+      "name": "company-2141",
+      "path": "/SettingOddsReduce/GetSettingOddsReduce",
+      "query": {
+        "SubCompanyId": [
+          "2141"
+        ],
+        "GameId": [
+          "2001"
+        ]
+      },
+      "sim_handled": true,
+      "summary": {
+        "status": 1,
+        "SubCompanyId": 2141,
+        "main_ids": [
+          2141,
+          2141
+        ],
+        "main_count": 2,
+        "detail_count": 16,
+        "subcompany_count": 18
+      }
+    },
+    {
+      "name": "default",
+      "path": "/SettingOddsReduce/GetSettingOddsReduce",
+      "query": {},
+      "sim_handled": true,
+      "summary": {
+        "status": 1,
+        "SubCompanyId": 2141,
+        "main_ids": [
+          2141,
+          2141
+        ],
+        "main_count": 2,
+        "detail_count": 16,
+        "subcompany_count": 18
+      }
+    },
+    {
+      "name": "other-4324837",
+      "path": "/SettingOddsReduce/GetSettingOddsReduce",
+      "query": {
+        "SubCompanyId": [
+          "4324837"
+        ],
+        "GameId": [
+          "2001"
+        ]
+      },
+      "sim_handled": true,
+      "summary": {
+        "status": 1,
+        "SubCompanyId": 4324837,
+        "main_ids": [],
+        "main_count": 0,
+        "detail_count": 0,
+        "subcompany_count": 18
+      }
+    },
+    {
+      "name": "sibling-agent",
+      "path": "/SettingOddsReduce/GetSettingOddsAutoReduce",
+      "query": {
+        "SubCompanyId": [
+          "2"
+        ],
+        "GameId": [
+          "2001"
+        ]
+      },
+      "sim_handled": true,
+      "summary": {
+        "status": 1,
+        "SubCompanyId": 2,
+        "main_ids": [],
+        "main_count": 0,
+        "detail_count": 0,
+        "subcompany_count": 2
+      }
+    },
+    {
+      "name": "sibling-company",
+      "path": "/SettingOddsReduce/GetSettingOddsAutoReduce",
+      "query": {
+        "SubCompanyId": [
+          "1"
+        ],
+        "GameId": [
+          "2001"
+        ]
+      },
+      "sim_handled": true,
+      "summary": {
+        "status": 1,
+        "SubCompanyId": 1,
+        "main_ids": [],
+        "main_count": 0,
+        "detail_count": 0,
+        "subcompany_count": 2
+      }
+    }
+  ],
+  "http": [
+    {
+      "name": "probe-008",
+      "url": "http://127.0.0.1:39239/g/SettingOddsReduce/GetSettingOddsReduce?SubCompanyId=2810526&GameId=2001",
+      "http": 200,
+      "sim_handled_same_request": true,
+      "summary": {
+        "status": 1,
+        "SubCompanyId": 2810526,
+        "main_ids": [],
+        "main_count": 0,
+        "detail_count": 0,
+        "subcompany_count": 18
+      }
+    },
+    {
+      "name": "page-008",
+      "url": "http://127.0.0.1:39239/SettingOddsReduce/GetSettingOddsReduce?SubCompanyId=2810526",
+      "http": 200,
+      "sim_handled_same_request": true,
+      "summary": {
+        "status": 1,
+        "SubCompanyId": 2810526,
+        "main_ids": [],
+        "main_count": 0,
+        "detail_count": 0,
+        "subcompany_count": 18
+      }
+    },
+    {
+      "name": "company-2141",
+      "url": "http://127.0.0.1:39239/SettingOddsReduce/GetSettingOddsReduce?SubCompanyId=2141&GameId=2001",
+      "http": 200,
+      "sim_handled_same_request": true,
+      "summary": {
+        "status": 1,
+        "SubCompanyId": 2141,
+        "main_ids": [
+          2141,
+          2141
+        ],
+        "main_count": 2,
+        "detail_count": 16,
+        "subcompany_count": 18
+      }
+    },
+    {
+      "name": "default",
+      "url": "http://127.0.0.1:39239/SettingOddsReduce/GetSettingOddsReduce",
+      "http": 200,
+      "sim_handled_same_request": true,
+      "summary": {
+        "status": 1,
+        "SubCompanyId": 2141,
+        "main_ids": [
+          2141,
+          2141
+        ],
+        "main_count": 2,
+        "detail_count": 16,
+        "subcompany_count": 18
+      }
+    },
+    {
+      "name": "other-4324837",
+      "url": "http://127.0.0.1:39239/SettingOddsReduce/GetSettingOddsReduce?SubCompanyId=4324837&GameId=2001",
+      "http": 200,
+      "sim_handled_same_request": true,
+      "summary": {
+        "status": 1,
+        "SubCompanyId": 4324837,
+        "main_ids": [],
+        "main_count": 0,
+        "detail_count": 0,
+        "subcompany_count": 18
+      }
+    },
+    {
+      "name": "sibling-agent",
+      "url": "http://127.0.0.1:39239/SettingOddsReduce/GetSettingOddsAutoReduce?SubCompanyId=2&GameId=2001",
+      "http": 200,
+      "sim_handled_same_request": true,
+      "summary": {
+        "status": 1,
+        "SubCompanyId": 2,
+        "main_ids": [],
+        "main_count": 0,
+        "detail_count": 0,
+        "subcompany_count": 2
+      }
+    },
+    {
+      "name": "sibling-company",
+      "url": "http://127.0.0.1:39239/SettingOddsReduce/GetSettingOddsAutoReduce?SubCompanyId=1&GameId=2001",
+      "http": 200,
+      "sim_handled_same_request": true,
+      "summary": {
+        "status": 1,
+        "SubCompanyId": 1,
+        "main_ids": [],
+        "main_count": 0,
+        "detail_count": 0,
+        "subcompany_count": 2
+      }
+    }
+  ]
+}
