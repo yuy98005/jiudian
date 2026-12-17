@@ -8897,6 +8897,24 @@ def api_agent_personal_setting_info(query, game_id=None):
     return resp(data)
 
 
+def _admin_2001_auto_reduce_fixture(subcompany_id):
+    # Synthetic selector entries and neutral display values, not a saved odds policy.
+    companies = [{'MemberId': 1, 'Account': '公司后台'},
+                 {'MemberId': 2, 'Account': '示例一级代理'}]
+    selected = next((row['MemberId'] for row in companies if str(row['MemberId']) == str(subcompany_id)), 1)
+    return resp({
+        'SubCompanyId': selected,
+        'SubCompanys': companies,
+        'TypeDatas': [{
+            'TypeId': 1,
+            'StatusRate': {'SettingStatus': 0, 'RelativeDropMultiple': 0},
+            'Details': [{'TypeId': 1, 'NumOfPeriod': period, 'MissOutOddsReduce': 0, 'RepeatOddsReduce': 0}
+                        for period in range(1, 26)],
+        }],
+        'Details': [], 'Main': [], 'SettingOddsAutoReduce': [],
+    })
+
+
 def api_subcompany_odds_reduce(query, game_id=None):
     """降赔率设置。真实 schema：{Main:[{MarketCategoryId,HoldMoney,OddsReduce}],
     Details:[{ItemType,ItemValue,HoldMoney,OddsReduce}]}。默认种子为真实取证值，state 可覆盖。"""
@@ -11045,6 +11063,13 @@ def _handle(path, query, body, raw_body='', game_id=None, end='member'):
     safe_guard = agent_safe_guard_for_path(p, end, query, body or {})
     if safe_guard is not None:
         return safe_guard
+    if end == 'admin' and gid == 2001:
+        if p.rstrip('/') == '/SettingOddsReduce/GetSettingOddsAutoReduce':
+            selected = _case_value(query, 'SubCompanyId') or _case_value(body, 'SubCompanyId')
+            return _admin_2001_auto_reduce_fixture(selected)
+        if p.rstrip('/') == '/SettingExtra/GetExtraSetting':
+            return resp({'CompanyReportQueryLimitDays': 45, 'MiddleReportQueryLimitDays': 30,
+                         'MemberLockForNonLoginDays': 15, 'IsUseSafePassword': False})
     if p == '/Bet/GetBetData':
         return api_bet_data(query, body, gid)
     if p == '/Bet/DoBet':

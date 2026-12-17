@@ -44,6 +44,25 @@ API_PREFIXES = (
 # 但页面路径除外
 PAGE_PATHS = set(PAGE_ROUTES) | {'/App/TestSpeed', '/Member/Login', '/App/Index', '/g/App/Index', '/g/App/Status'}
 
+# 管理端登录操作员身份：桥接会话 id -> 登录账号。真实站由服务端会话渲染外壳与个人资讯，
+# 本地静态外壳/静态 mock 都没有会话身份，登录后按此表回填，未登录仍保留抓取快照。
+ADMIN_OPERATOR_SESSIONS = {}
+PERSONAL_SETTING_PATHS = ('/Member/GetPersonalSettingInfo',)
+SHELL_PAGES = ('_pages/index.html', '_pages/game_index.html')
+
+
+def admin_operator_account(cookie_header):
+    if not sim or not entry_security:
+        return ''
+    try:
+        sid = entry_security.bridge_session_id(cookie_header, 'admin')
+        if not sid or not sim.session_active(sid, 0):
+            return ''
+    except Exception:
+        return ''
+    return ADMIN_OPERATOR_SESSIONS.get(sid, '')
+
+
 GENERIC_OK = {'Status': 1, 'Data': {
     'Details': [], 'Data': [], 'MemberList': [], 'OddsData': [], 'Datas': [],
     'TotalStatData': [], 'ProxyList': [], 'DoubleDragon': [], 'DoubleDragonData': [],
@@ -89,12 +108,32 @@ class Handler(SimpleHTTPRequestHandler):
         if not os.path.exists(fp):
             self.send_error(404); return
         data = open(fp, 'rb').read()
+        account = admin_operator_account(self.headers.get('Cookie', '')) if rel in SHELL_PAGES else ''
+        if account:
+            data = re.sub(r'(?<![A-Za-z_])Account: "[^"]*"',
+                          lambda m: 'Account: "%s"' % account,
+                          data.decode('utf-8'), count=1).encode('utf-8')
         self.send_response(200)
         self.send_header('Content-Type', 'text/html; charset=utf-8')
         self.send_header('Content-Length', str(len(data)))
         self.send_header('Cache-Control', 'no-store')
         self.end_headers()
         self.wfile.write(data)
+
+    def login_account(self, parsed):
+        try:
+            plain = sim.decrypt_info((parsed.get('Info') or [''])[0])
+            return urllib.parse.unquote(plain.split(',')[0])
+        except Exception:
+            return ''
+
+    def admin_identity(self, path, obj):
+        """抓取快照不带会话身份；登录后按会话回填个人资讯账号，未登录保留原快照。"""
+        if path.rstrip('/').endswith(PERSONAL_SETTING_PATHS) and isinstance(obj.get('Data'), dict):
+            account = admin_operator_account(self.headers.get('Cookie', ''))
+            if account:
+                obj['Data']['Account'] = account
+        return obj
 
     def send_json(self, obj, bridge='', clear_bridge=False):
         data = json.dumps(obj, ensure_ascii=False).encode('utf-8')
@@ -118,6 +157,7 @@ class Handler(SimpleHTTPRequestHandler):
                 if path.rstrip('/') in ('/Member/Logout', '/g/Member/Logout'):
                     sid = entry_security.bridge_session_id(self.headers.get('Cookie', ''), 'admin')
                     if sid:
+                        ADMIN_OPERATOR_SESSIONS.pop(sid, None)
                         sim.session_revoke(sid)
                     self.send_json({'Status': 1, 'Data': ''}, clear_bridge=True)
                     return
@@ -126,12 +166,16 @@ class Handler(SimpleHTTPRequestHandler):
                 gid = self.request_game_id(query) if ref_path in ('/g/App/Index', '/g/App/Status') else None
                 r = sim.handle(path, query, parsed, raw, game_id=gid, end='admin')
                 if r is not None:
-                    # 管理端登录成功 → 签发公司/总控身份的 Go 会话桥（id=0）
+                    # 管理端登录成功 → 签发公司/总控身份的 Go 会话桥（id=0），并记住登录操作员
                     login_ok = path.rstrip('/').endswith('/Member/DoLogin') and isinstance(r, dict) and r.get('Status') == 1
                     bridge = ''
                     is_operator = r.pop('_local_operator', False) if isinstance(r, dict) else False
                     if login_ok and is_operator and os.environ.get('DAXIN_SESSION_BRIDGE_SECRET'):
-                        bridge = entry_security.issue_bridge_session(0, sim.session_create(0, 'admin'), 'admin')
+                        sid = sim.session_create(0, 'admin')
+                        bridge = entry_security.issue_bridge_session(0, sid, 'admin')
+                        account = self.login_account(parsed)
+                        if bridge and account:
+                            ADMIN_OPERATOR_SESSIONS[sid] = account
                     self.send_json(r, bridge=bridge)
                     return
             except Exception:
@@ -165,7 +209,7 @@ class Handler(SimpleHTTPRequestHandler):
         for fp in cands:
             if os.path.exists(fp):
                 try:
-                    self.send_json(json.load(open(fp, encoding='utf-8')))
+                    self.send_json(self.admin_identity(path, json.load(open(fp, encoding='utf-8'))))
                     return
                 except Exception as e:
                     self.send_json({'Status': 500, 'Data': 'mock data error: %s' % e})
