@@ -1,0 +1,45 @@
+{
+  "http_status": 200,
+  "response_json": {
+    "Data": {
+      "BetWay": 1,
+      "PeriodNo": 202612170691,
+      "BetItems": [
+        {
+          "BetId": 5644008,
+          "SerialNo": 24222443144327489,
+          "BetNo": 101201,
+          "Odds": 1.9827,
+          "BetMoney": 2,
+          "BetTime": "2026-12-17 14:22:24",
+          "Status": 1,
+          "FailStatus": 0,
+          "FailReason": "已确定",
+          "SupposeWinMoney": 1.9654,
+          "CompareNumber": "",
+          "ChildItem": null,
+          "ChildItems": null,
+          "RefBetId": 0,
+          "TargetBetId": 0,
+          "SplitSerialNo": 0,
+          "TargetBackendId": 0,
+          "TargetCompanyId": 0,
+          "FollowBetSettingId": 0,
+          "WayBetPkId": 0,
+          "WayBetMoney": 0
+        }
+      ],
+      "UseLastOdds": 0,
+      "HandicapId": 1,
+      "ThewaySettingId": 0,
+      "ThewayTypeId": 0,
+      "ThewayTypePkId": 0,
+      "ThewayTypePkIds": null,
+      "PostTicks": 0
+    },
+    "Status": 1
+  },
+  "response_text_prefix": "{\r\n  \"Data\": {\r\n  \"BetWay\": 1,\r\n  \"PeriodNo\": 202612170691,\r\n  \"BetItems\": [\r\n    {\r\n      \"BetId\": 5644008,\r\n      \"SerialNo\": 24222443144327489,\r\n      \"BetNo\": 101201,\r\n      \"Odds\": 1.9827,\r\n      \"BetMoney\": 2,\r\n      \"BetTime\": \"2026-12-17 14:22:24\",\r\n      \"Status\": 1,\r\n      \"FailStatus\": 0,\r\n      \"FailReason\": \"已确定\",\r\n      \"SupposeWinMoney\": 1.9654,\r\n      \"CompareNumber\": \"\",\r\n      \"ChildItem\": null,\r\n      \"ChildItems\": null,\r\n      \"RefBetId\": 0,\r\n      \"TargetBetId\": 0,\r\n      \"S",
+  "event_count_before": 2,
+  "event_count_after": 3
+}

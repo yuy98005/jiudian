@@ -1,0 +1,219 @@
+{
+  "game_id": 2003,
+  "contract": {
+    "name": "英国飞艇",
+    "link": "liangm",
+    "template": "/Htmls/Bet/liangm.html"
+  },
+  "status": "已实测",
+  "steps": [
+    {
+      "name": "game_frame",
+      "passed": true,
+      "samples": [
+        {
+          "gid": 0,
+          "items": 10,
+          "has_order_button": false,
+          "has_period": false,
+          "url": "https://f2.hy9635599andapple.com/(S(REDACTED))/App/Index"
+        },
+        {
+          "gid": 2003,
+          "items": 0,
+          "has_order_button": false,
+          "has_period": false,
+          "url": "https://2003f2.hy9635599andapple.com/(S(REDACTED))/App/GetLatestDrawResult?Token=REDACTED"
+        },
+        {
+          "gid": 2003,
+          "items": 54,
+          "has_order_button": true,
+          "has_period": true,
+          "url": "https://2003f2.hy9635599andapple.com/(S(REDACTED))/App/Index?Token=REDACTED"
+        }
+      ]
+    },
+    {
+      "name": "open_period",
+      "passed": true,
+      "sample": {
+        "status": true,
+        "period": "20261217172",
+        "close_time": null,
+        "item_count": 54,
+        "hash": "#!liangm%3Flink%3Dliangm"
+      }
+    },
+    {
+      "name": "selectable_item",
+      "passed": true,
+      "item": {
+        "id": "200201",
+        "text": "冠亚大|2.1982",
+        "odds": "2.1982",
+        "cls": "item "
+      }
+    },
+    {
+      "name": "balance_before_cancel",
+      "passed": true,
+      "balance": 500
+    },
+    {
+      "name": "pre_submit_cancel_ui",
+      "passed": true,
+      "detail": {
+        "passed": true,
+        "item": {
+          "id": "200201",
+          "text": "冠亚大|2.1982",
+          "odds": "2.1982",
+          "cls": "item "
+        },
+        "order_opened": true,
+        "cancel_clicked": true
+      }
+    },
+    {
+      "name": "pre_submit_no_dobet",
+      "passed": true,
+      "before": 0,
+      "after": 0
+    },
+    {
+      "name": "pre_submit_no_balance_change",
+      "passed": true,
+      "before": 500,
+      "after": 500
+    },
+    {
+      "name": "weekly_budget_guard",
+      "passed": true,
+      "committed_stake": "4",
+      "amount": "2"
+    },
+    {
+      "name": "execute_order_dialog",
+      "passed": true,
+      "text": "明细\t赔率\t下注金额\n冠亚和 冠亚大\t2.1982\t\n2\n注数：1\t总金额：2\n "
+    },
+    {
+      "name": "dobet_response",
+      "passed": true,
+      "status": 200
+    },
+    {
+      "name": "dobet_business_success",
+      "passed": true,
+      "response": {
+        "Data": {
+          "BetWay": 1,
+          "PeriodNo": 20261217172,
+          "BetItems": [
+            {
+              "BetId": 4000684,
+              "SerialNo": 24215452294327489,
+              "BetNo": 200201,
+              "Odds": 2.1982,
+              "BetMoney": 2,
+              "BetTime": "2026-12-17 14:21:54",
+              "Status": 1,
+              "FailStatus": 0,
+              "FailReason": "已确定",
+              "SupposeWinMoney": 2.3964,
+              "CompareNumber": null,
+              "ChildItem": null,
+              "ChildItems": null,
+              "RefBetId": 0,
+              "TargetBetId": 0,
+              "SplitSerialNo": 0,
+              "TargetBackendId": 0,
+              "TargetCompanyId": 0,
+              "FollowBetSettingId": 0,
+              "WayBetPkId": 0,
+              "WayBetMoney": 0
+            }
+          ],
+          "UseLastOdds": 0,
+          "HandicapId": 1,
+          "ThewaySettingId": 0,
+          "ThewayTypeId": 0,
+          "ThewayTypePkId": 0,
+          "ThewayTypePkIds": null,
+          "PostTicks": 0
+        },
+        "Status": 1
+      }
+    },
+    {
+      "name": "ledger_recorded_immediately",
+      "passed": true,
+      "bet_id": 4000684
+    },
+    {
+      "name": "balance_after_dobet",
+      "passed": true,
+      "before": 500,
+      "after": 498
+    },
+    {
+      "name": "balance_delta_matches_amount",
+      "passed": true,
+      "delta": "2",
+      "amount": "2"
+    },
+    {
+      "name": "unsettled_readback",
+      "passed": true,
+      "detail": {
+        "GameId": 2003,
+        "BetId": 4000684,
+        "PeriodNo": 20261217172,
+        "GameName": "英国飞艇",
+        "HandicapName": "A盘",
+        "BetTime": "2026-12-17 14:21:54",
+        "MarketTypeName": "冠亚和大小",
+        "BetNoFullName": null,
+        "Odds": 2.1982,
+        "OddsExtend": null,
+        "OddsStr": "2.1982",
+        "BetMoney": 2,
+        "MemberReturnWaterRate": 0.00865,
+        "MemberProfitMoney": 2.3964,
+        "MemberResultMoneyPossible": 0,
+        "BetStatus": "1",
+        "FailReason": null,
+        "IsSerial": 0,
+        "BetNo": 200201,
+        "BetNoName": "冠亚和 大",
+        "IsCancel": 0,
+        "CanCancel": false,
+        "SerialNo": 24215452294327489,
+        "IsPrint": 0,
+        "PrintTime": null,
+        "PackageCount": 0,
+        "OddsStatus": 0,
+        "EventId": 0,
+        "EventName": ""
+      }
+    },
+    {
+      "name": "accepted_bet_cannot_cancel",
+      "passed": true
+    }
+  ],
+  "pre_submit_cancel_passed": true,
+  "bet": {
+    "bet_id": 4000684,
+    "period": 20261217172,
+    "bet_no": 200201,
+    "odds": 2.1982,
+    "amount": 2,
+    "handicap_id": 1,
+    "bet_time": "2026-12-17 14:21:54",
+    "fail_reason": "已确定",
+    "handicap_name": "A盘",
+    "can_cancel": false
+  }
+}

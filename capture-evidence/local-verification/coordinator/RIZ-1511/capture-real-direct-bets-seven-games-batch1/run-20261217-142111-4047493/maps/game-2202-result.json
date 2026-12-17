@@ -1,0 +1,219 @@
+{
+  "game_id": 2202,
+  "contract": {
+    "name": "英国快乐彩",
+    "link": "liangm",
+    "template": "/Htmls/Bet/liangm.html"
+  },
+  "status": "已实测",
+  "steps": [
+    {
+      "name": "game_frame",
+      "passed": true,
+      "samples": [
+        {
+          "gid": 0,
+          "items": 10,
+          "has_order_button": false,
+          "has_period": false,
+          "url": "https://f2.hy9635599andapple.com/(S(REDACTED))/App/Index"
+        },
+        {
+          "gid": 2202,
+          "items": 0,
+          "has_order_button": false,
+          "has_period": false,
+          "url": "https://2202f2.hy9635599andapple.com/(S(REDACTED))/App/GetLatestDrawResult?Token=REDACTED"
+        },
+        {
+          "gid": 2202,
+          "items": 78,
+          "has_order_button": true,
+          "has_period": true,
+          "url": "https://2202f2.hy9635599andapple.com/(S(REDACTED))/App/Index?Token=REDACTED"
+        }
+      ]
+    },
+    {
+      "name": "open_period",
+      "passed": true,
+      "sample": {
+        "status": true,
+        "period": "20261217288",
+        "close_time": null,
+        "item_count": 78,
+        "hash": "#!liangm%3Flink%3Dliangm"
+      }
+    },
+    {
+      "name": "selectable_item",
+      "passed": true,
+      "item": {
+        "id": "400201",
+        "text": "总大|1.9826",
+        "odds": "1.9826",
+        "cls": "item "
+      }
+    },
+    {
+      "name": "balance_before_cancel",
+      "passed": true,
+      "balance": 494
+    },
+    {
+      "name": "pre_submit_cancel_ui",
+      "passed": true,
+      "detail": {
+        "passed": true,
+        "item": {
+          "id": "400201",
+          "text": "总大|1.9826",
+          "odds": "1.9826",
+          "cls": "item "
+        },
+        "order_opened": true,
+        "cancel_clicked": true
+      }
+    },
+    {
+      "name": "pre_submit_no_dobet",
+      "passed": true,
+      "before": 3,
+      "after": 3
+    },
+    {
+      "name": "pre_submit_no_balance_change",
+      "passed": true,
+      "before": 494,
+      "after": 494
+    },
+    {
+      "name": "weekly_budget_guard",
+      "passed": true,
+      "committed_stake": "10",
+      "amount": "2"
+    },
+    {
+      "name": "execute_order_dialog",
+      "passed": true,
+      "text": "明细\t赔率\t下注金额\n总数 总大\t1.9826\t\n2\n注数：1\t总金额：2\n "
+    },
+    {
+      "name": "dobet_response",
+      "passed": true,
+      "status": 200
+    },
+    {
+      "name": "dobet_business_success",
+      "passed": true,
+      "response": {
+        "Data": {
+          "BetWay": 1,
+          "PeriodNo": 20261217288,
+          "BetItems": [
+            {
+              "BetId": 2773343,
+              "SerialNo": 24223952064327489,
+              "BetNo": 400201,
+              "Odds": 1.9826,
+              "BetMoney": 2,
+              "BetTime": "2026-12-17 14:22:39",
+              "Status": 1,
+              "FailStatus": 0,
+              "FailReason": "已确定",
+              "SupposeWinMoney": 1.9652,
+              "CompareNumber": null,
+              "ChildItem": null,
+              "ChildItems": null,
+              "RefBetId": 0,
+              "TargetBetId": 0,
+              "SplitSerialNo": 0,
+              "TargetBackendId": 0,
+              "TargetCompanyId": 0,
+              "FollowBetSettingId": 0,
+              "WayBetPkId": 0,
+              "WayBetMoney": 0
+            }
+          ],
+          "UseLastOdds": 0,
+          "HandicapId": 1,
+          "ThewaySettingId": 0,
+          "ThewayTypeId": 0,
+          "ThewayTypePkId": 0,
+          "ThewayTypePkIds": null,
+          "PostTicks": 0
+        },
+        "Status": 1
+      }
+    },
+    {
+      "name": "ledger_recorded_immediately",
+      "passed": true,
+      "bet_id": 2773343
+    },
+    {
+      "name": "balance_after_dobet",
+      "passed": true,
+      "before": 494,
+      "after": 492
+    },
+    {
+      "name": "balance_delta_matches_amount",
+      "passed": true,
+      "delta": "2",
+      "amount": "2"
+    },
+    {
+      "name": "unsettled_readback",
+      "passed": true,
+      "detail": {
+        "GameId": 2202,
+        "BetId": 2773343,
+        "PeriodNo": 20261217288,
+        "GameName": "英国快乐彩",
+        "HandicapName": "A盘",
+        "BetTime": "2026-12-17 14:22:39",
+        "MarketTypeName": "总数大小",
+        "BetNoFullName": null,
+        "Odds": 1.9826,
+        "OddsExtend": null,
+        "OddsStr": "1.9826",
+        "BetMoney": 2,
+        "MemberReturnWaterRate": 0.00865,
+        "MemberProfitMoney": 1.9652,
+        "MemberResultMoneyPossible": 0,
+        "BetStatus": "1",
+        "FailReason": null,
+        "IsSerial": 0,
+        "BetNo": 400201,
+        "BetNoName": "总和 大:",
+        "IsCancel": 0,
+        "CanCancel": false,
+        "SerialNo": 24223952064327489,
+        "IsPrint": 0,
+        "PrintTime": null,
+        "PackageCount": 0,
+        "OddsStatus": 0,
+        "EventId": 0,
+        "EventName": ""
+      }
+    },
+    {
+      "name": "accepted_bet_cannot_cancel",
+      "passed": true
+    }
+  ],
+  "pre_submit_cancel_passed": true,
+  "bet": {
+    "bet_id": 2773343,
+    "period": 20261217288,
+    "bet_no": 400201,
+    "odds": 1.9826,
+    "amount": 2,
+    "handicap_id": 1,
+    "bet_time": "2026-12-17 14:22:39",
+    "fail_reason": "已确定",
+    "handicap_name": "A盘",
+    "can_cancel": false
+  }
+}

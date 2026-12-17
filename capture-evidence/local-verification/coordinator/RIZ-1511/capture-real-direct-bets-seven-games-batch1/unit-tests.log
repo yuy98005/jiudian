@@ -1,0 +1,13 @@
+test_accepted_item_requires_business_and_item_success (tests.test_riz1511_real_bet_driver.Riz1511DriverTest) ... ok
+test_contracts_cover_exactly_seven_games (tests.test_riz1511_real_bet_driver.Riz1511DriverTest) ... ok
+test_ledger_insert_is_idempotent_and_settles_same_bet (tests.test_riz1511_real_bet_driver.Riz1511DriverTest) ... ok
+test_real_history_profit_already_includes_water (tests.test_riz1511_real_bet_driver.Riz1511DriverTest) ... ok
+test_safe_store_omits_pages_and_redacts_json (tests.test_riz1511_real_bet_driver.Riz1511DriverTest) ... ok
+test_scrub_redacts_credentials_sessions_and_urls (tests.test_riz1511_real_bet_driver.Riz1511DriverTest) ... ok
+test_settlement_net_cost_uses_net_profit_when_present (tests.test_riz1511_real_bet_driver.Riz1511DriverTest) ... ok
+test_week_stake_counts_only_current_week (tests.test_riz1511_real_bet_driver.Riz1511DriverTest) ... ok
+
+----------------------------------------------------------------------
+Ran 8 tests in 0.014s
+
+OK

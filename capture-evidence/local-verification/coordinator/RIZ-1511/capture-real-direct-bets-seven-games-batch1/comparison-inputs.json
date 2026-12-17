@@ -1,0 +1,60 @@
+{
+  "issue": "RIZ-1511",
+  "targets": ["RIZ-1301", "RIZ-1302"],
+  "source_run": "capture-evidence/local-verification/coordinator/RIZ-1511/capture-real-direct-bets-seven-games-batch1/run-20261217-142111-4047493/result.json",
+  "scope": "authorized real member PC direct bets; sanitized replay inputs",
+  "base": "aa59507aec5ffd5c28015425ed0aa23d78698a8b",
+  "credential_policy": "No credential, cookie, session ID, token, raw HTML or raw response body is included. Use the authorized QA member mapping when replaying in an isolated environment; never replay against the real site.",
+  "samples": [
+    {
+      "game_id": 2003,
+      "request": {"BetWay": 1, "PeriodNo": "20261217172", "HandicapId": 1, "BetItems": [{"BetNo": 200201, "Odds": 2.1982, "BetMoney": 2}]},
+      "expected": {"Status": 1, "BetId": 4000684, "FailReason": "已确定", "HandicapName": "A盘", "CanCancel": false, "BalanceDelta": 2, "ResultStatus": "赢", "MemberResultMoney": 2.3964, "MemberWaterMoney": 0.0173, "MemberProfitMoney": 2.4137, "NetCost": -2.4137},
+      "readback": ["maps/game-2003-betdetails-after.json", "maps/game-2003-settlement-latest.json"]
+    },
+    {
+      "game_id": 2102,
+      "request": {"BetWay": 1, "PeriodNo": "20261217288", "HandicapId": 1, "BetItems": [{"BetNo": 101201, "Odds": 1.9827, "BetMoney": 2}]},
+      "expected": {"Status": 1, "BetId": 4345163, "FailReason": "已确定", "HandicapName": "A盘", "CanCancel": false, "BalanceDelta": 2, "ResultStatus": "赢", "MemberResultMoney": 1.9654, "MemberWaterMoney": 0.0173, "MemberProfitMoney": 1.9827, "NetCost": -1.9827},
+      "readback": ["maps/game-2102-betdetails-after.json", "maps/game-2102-settlement-latest.json"]
+    },
+    {
+      "game_id": 2103,
+      "request": {"BetWay": 1, "PeriodNo": "202612170691", "HandicapId": 1, "BetItems": [{"BetNo": 101201, "Odds": 1.9827, "BetMoney": 2}]},
+      "expected": {"Status": 1, "BetId": 5644008, "FailReason": "已确定", "HandicapName": "A盘", "CanCancel": false, "BalanceDelta": 2, "ResultStatus": "输", "MemberResultMoney": -2, "MemberWaterMoney": 0.0173, "MemberProfitMoney": -1.9827, "NetCost": 1.9827},
+      "readback": ["maps/game-2103-betdetails-after.json", "maps/game-2103-settlement-latest.json"]
+    },
+    {
+      "game_id": 2202,
+      "request": {"BetWay": 1, "PeriodNo": "20261217288", "HandicapId": 1, "BetItems": [{"BetNo": 400201, "Odds": 1.9826, "BetMoney": 2}]},
+      "expected": {"Status": 1, "BetId": 2773343, "FailReason": "已确定", "HandicapName": "A盘", "CanCancel": false, "BalanceDelta": 2, "ResultStatus": "赢", "MemberResultMoney": 1.9652, "MemberWaterMoney": 0.0173, "MemberProfitMoney": 1.9825, "NetCost": -1.9825},
+      "readback": ["maps/game-2202-betdetails-after.json", "maps/game-2202-settlement-latest.json"]
+    },
+    {
+      "game_id": 2203,
+      "request": {"BetWay": 1, "PeriodNo": "202612170692", "HandicapId": 1, "BetItems": [{"BetNo": 400201, "Odds": 1.9826, "BetMoney": 2}]},
+      "expected": {"Status": 1, "BetId": 4422290, "FailReason": "已确定", "HandicapName": "A盘", "CanCancel": false, "BalanceDelta": 2, "ResultStatus": "输", "MemberResultMoney": -2, "MemberWaterMoney": 0.0173, "MemberProfitMoney": -1.9827, "NetCost": 1.9827},
+      "readback": ["maps/game-2203-betdetails-after.json", "maps/game-2203-settlement-latest.json"]
+    },
+    {
+      "game_id": 2300,
+      "request": {"BetWay": 1, "PeriodNo": "20261217288", "HandicapId": 1, "BetItems": [{"BetNo": 1300201, "Odds": 1.9829, "BetMoney": 2}]},
+      "expected": {"Status": 1, "BetId": 1140312, "FailReason": "已确定", "HandicapName": "A盘", "CanCancel": false, "BalanceDelta": 2, "ResultStatus": "赢", "MemberResultMoney": 1.9658, "MemberWaterMoney": 0.017, "MemberProfitMoney": 1.9828, "NetCost": -1.9828},
+      "readback": ["maps/game-2300-betdetails-after.json", "maps/game-2300-settlement-latest.json"]
+    }
+  ],
+  "readback_path_note": "Each readback path is relative to the source_run directory.",
+  "untested": [
+    {
+      "game_id": 2301,
+      "status": "未验",
+      "reason": "The game frame loaded, but the initial page remained closed throughout the 75-second open-period wait. No DoBet was submitted and no ledger row exists.",
+      "evidence": "run-20261217-142111-4047493/maps/game-2301-result.json"
+    }
+  ],
+  "rejection_inputs": {
+    "status": "isolated_sim_passed_real_not_captured",
+    "reason": "The first two launches missed the tests directory on PYTHONPATH. The corrected isolated launch passed 9 tests. Invalid/empty payload, wrong period, stale odds and insufficient balance were verified without mutation on sim game 2001. These are not real-site rejection samples and are not promoted to seven-game real coverage.",
+    "logs": ["isolated-rejections/unittest.log", "isolated-rejections/unittest-rerun-pythonpath.log", "isolated-rejections/unittest-rerun-corrected-path.log"]
+  }
+}

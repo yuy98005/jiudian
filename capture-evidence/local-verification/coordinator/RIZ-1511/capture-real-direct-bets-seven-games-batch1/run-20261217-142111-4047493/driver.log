@@ -1,0 +1,105 @@
+PASS 2003 game_frame {"samples": [{"gid": 0, "items": 10, "has_order_button": false, "has_period": false, "url": "https://f2.hy9635599andapple.com/(S(REDACTED))/App/Index"}, {"gid": 2003, "items": 0, "has_order_button": false, "has_period": false, "url": "https://2003f2.hy9635599andapple.com/(S(REDACTED))/App/GetLatestDrawResult?Token=REDACTED"}, {"gid": 2003, "items": 54, "has_order_button": true, "has_period": true, "url": "https://2003f2.hy9635599andapple.com/(S(REDACTED))/App/Index?Token=REDACTED"}]}
+PASS 2003 open_period {"sample": {"status": true, "period": "20261217172", "close_time": null, "item_count": 54, "hash": "#!liangm%3Flink%3Dliangm"}}
+PASS 2003 selectable_item {"item": {"id": "200201", "text": "冠亚大|2.1982", "odds": "2.1982", "cls": "item "}}
+PASS 2003 balance_before_cancel {"balance": 500}
+PASS 2003 pre_submit_cancel_ui {"detail": {"passed": true, "item": {"id": "200201", "text": "冠亚大|2.1982", "odds": "2.1982", "cls": "item "}, "order_opened": true, "cancel_clicked": true}}
+PASS 2003 pre_submit_no_dobet {"before": 0, "after": 0}
+PASS 2003 pre_submit_no_balance_change {"before": 500, "after": 500}
+PASS 2003 weekly_budget_guard {"committed_stake": "4", "amount": "2"}
+PASS 2003 execute_order_dialog {"text": "明细\t赔率\t下注金额\n冠亚和 冠亚大\t2.1982\t\n2\n注数：1\t总金额：2\n "}
+PASS 2003 dobet_response {"status": 200}
+PASS 2003 dobet_business_success {"response": {"Data": {"BetWay": 1, "PeriodNo": 20261217172, "BetItems": [{"BetId": 4000684, "SerialNo": 24215452294327489, "BetNo": 200201, "Odds": 2.1982, "BetMoney": 2, "BetTime": "2026-12-17 14:21:54", "Status": 1, "FailStatus": 0, "FailReason": "已确定", "SupposeWinMoney": 2.3964, "CompareNumber": null, "ChildItem": null, "ChildItems": null, "RefBetId": 0, "TargetBetId": 0, "SplitSerialNo": 0, "TargetBackendId": 0, "TargetCompanyId": 0, "FollowBetSettingId": 0, "WayBetPkId": 0, "WayBetMoney": 0}], "UseLastOdds": 0, "HandicapId": 1, "ThewaySettingId": 0, "ThewayTypeId": 0, "ThewayTypePkId": 0, "ThewayTypePkIds": null, "PostTicks": 0}, "Status": 1}}
+PASS 2003 ledger_recorded_immediately {"bet_id": 4000684}
+PASS 2003 balance_after_dobet {"before": 500, "after": 498}
+PASS 2003 balance_delta_matches_amount {"delta": "2", "amount": "2"}
+PASS 2003 unsettled_readback {"detail": {"GameId": 2003, "BetId": 4000684, "PeriodNo": 20261217172, "GameName": "英国飞艇", "HandicapName": "A盘", "BetTime": "2026-12-17 14:21:54", "MarketTypeName": "冠亚和大小", "BetNoFullName": null, "Odds": 2.1982, "OddsExtend": null, "OddsStr": "2.1982", "BetMoney": 2, "MemberReturnWaterRate": 0.00865, "MemberProfitMoney": 2.3964, "MemberResultMoneyPossible": 0, "BetStatus": "1", "FailReason": null, "IsSerial": 0, "BetNo": 200201, "BetNoName": "冠亚和 大", "IsCancel": 0, "CanCancel": false, "SerialNo": 24215452294327489, "IsPrint": 0, "PrintTime": null, "PackageCount": 0, "OddsStatus": 0, "EventId": 0, "EventName": ""}}
+PASS 2003 accepted_bet_cannot_cancel {}
+PASS 2102 game_frame {"samples": [{"gid": 0, "items": 10, "has_order_button": false, "has_period": false, "url": "https://f2.hy9635599andapple.com/(S(REDACTED))/App/Index"}, {"gid": 2102, "items": 0, "has_order_button": false, "has_period": false, "url": "https://2102f2.hy9635599andapple.com/(S(REDACTED))/App/GetLatestDrawResult?Token=REDACTED"}, {"gid": 2102, "items": 92, "has_order_button": true, "has_period": true, "url": "https://2102f2.hy9635599andapple.com/(S(REDACTED))/App/Index?Token=REDACTED"}]}
+PASS 2102 open_period {"sample": {"status": true, "period": "20261217288", "close_time": null, "item_count": 92, "hash": "#!zhengh%3Flink%3Dzhengh"}}
+PASS 2102 selectable_item {"item": {"id": "101201", "text": "大|1.9827", "odds": "1.9827", "cls": "item "}}
+PASS 2102 balance_before_cancel {"balance": 498}
+PASS 2102 pre_submit_cancel_ui {"detail": {"passed": true, "item": {"id": "101201", "text": "大|1.9827", "odds": "1.9827", "cls": "item "}, "order_opened": true, "cancel_clicked": true}}
+PASS 2102 pre_submit_no_dobet {"before": 1, "after": 1}
+PASS 2102 pre_submit_no_balance_change {"before": 498, "after": 498}
+PASS 2102 weekly_budget_guard {"committed_stake": "6", "amount": "2"}
+PASS 2102 execute_order_dialog {"text": "明细\t赔率\t下注金额\n第一球 大\t1.9827\t\n2\n注数：1\t总金额：2\n "}
+PASS 2102 dobet_response {"status": 200}
+PASS 2102 dobet_business_success {"response": {"Data": {"BetWay": 1, "PeriodNo": 20261217288, "BetItems": [{"BetId": 4345163, "SerialNo": 24220954734327489, "BetNo": 101201, "Odds": 1.9827, "BetMoney": 2, "BetTime": "2026-12-17 14:22:09", "Status": 1, "FailStatus": 0, "FailReason": "已确定", "SupposeWinMoney": 1.9654, "CompareNumber": "", "ChildItem": null, "ChildItems": null, "RefBetId": 0, "TargetBetId": 0, "SplitSerialNo": 0, "TargetBackendId": 0, "TargetCompanyId": 0, "FollowBetSettingId": 0, "WayBetPkId": 0, "WayBetMoney": 0}], "UseLastOdds": 0, "HandicapId": 1, "ThewaySettingId": 0, "ThewayTypeId": 0, "ThewayTypePkId": 0, "ThewayTypePkIds": null, "PostTicks": 0}, "Status": 1}}
+PASS 2102 ledger_recorded_immediately {"bet_id": 4345163}
+PASS 2102 balance_after_dobet {"before": 498, "after": 496}
+PASS 2102 balance_delta_matches_amount {"delta": "2", "amount": "2"}
+PASS 2102 unsettled_readback {"detail": {"GameId": 2102, "BetId": 4345163, "PeriodNo": 20261217288, "GameName": "英国时时彩", "HandicapName": "A盘", "BetTime": "2026-12-17 14:22:09", "MarketTypeName": "第一球大小", "BetNoFullName": null, "Odds": 1.9827, "OddsExtend": null, "OddsStr": "1.9827", "BetMoney": 2, "MemberReturnWaterRate": 0.00865, "MemberProfitMoney": 1.9654, "MemberResultMoneyPossible": 0, "BetStatus": "1", "FailReason": null, "IsSerial": 0, "BetNo": 101201, "BetNoName": "第一球 大", "IsCancel": 0, "CanCancel": false, "SerialNo": 24220954734327489, "IsPrint": 0, "PrintTime": null, "PackageCount": 0, "OddsStatus": 0, "EventId": 0, "EventName": ""}}
+PASS 2102 accepted_bet_cannot_cancel {}
+PASS 2103 game_frame {"samples": [{"gid": 0, "items": 10, "has_order_button": false, "has_period": false, "url": "https://f2.hy9635599andapple.com/(S(REDACTED))/App/Index"}, {"gid": 2103, "items": 0, "has_order_button": false, "has_period": false, "url": "https://2103f2.hy9635599andapple.com/(S(REDACTED))/App/GetLatestDrawResult?Token=REDACTED"}, {"gid": 2103, "items": 92, "has_order_button": true, "has_period": true, "url": "https://2103f2.hy9635599andapple.com/(S(REDACTED))/App/Index?Token=REDACTED"}]}
+PASS 2103 open_period {"sample": {"status": true, "period": "202612170691", "close_time": null, "item_count": 92, "hash": "#!zhengh%3Flink%3Dzhengh"}}
+PASS 2103 selectable_item {"item": {"id": "101201", "text": "大|1.9827", "odds": "1.9827", "cls": "item "}}
+PASS 2103 balance_before_cancel {"balance": 496}
+PASS 2103 pre_submit_cancel_ui {"detail": {"passed": true, "item": {"id": "101201", "text": "大|1.9827", "odds": "1.9827", "cls": "item "}, "order_opened": true, "cancel_clicked": true}}
+PASS 2103 pre_submit_no_dobet {"before": 2, "after": 2}
+PASS 2103 pre_submit_no_balance_change {"before": 496, "after": 496}
+PASS 2103 weekly_budget_guard {"committed_stake": "8", "amount": "2"}
+PASS 2103 execute_order_dialog {"text": "明细\t赔率\t下注金额\n第一球 大\t1.9827\t\n2\n注数：1\t总金额：2\n "}
+PASS 2103 dobet_response {"status": 200}
+PASS 2103 dobet_business_success {"response": {"Data": {"BetWay": 1, "PeriodNo": 202612170691, "BetItems": [{"BetId": 5644008, "SerialNo": 24222443144327489, "BetNo": 101201, "Odds": 1.9827, "BetMoney": 2, "BetTime": "2026-12-17 14:22:24", "Status": 1, "FailStatus": 0, "FailReason": "已确定", "SupposeWinMoney": 1.9654, "CompareNumber": "", "ChildItem": null, "ChildItems": null, "RefBetId": 0, "TargetBetId": 0, "SplitSerialNo": 0, "TargetBackendId": 0, "TargetCompanyId": 0, "FollowBetSettingId": 0, "WayBetPkId": 0, "WayBetMoney": 0}], "UseLastOdds": 0, "HandicapId": 1, "ThewaySettingId": 0, "ThewayTypeId": 0, "ThewayTypePkId": 0, "ThewayTypePkIds": null, "PostTicks": 0}, "Status": 1}}
+PASS 2103 ledger_recorded_immediately {"bet_id": 5644008}
+PASS 2103 balance_after_dobet {"before": 496, "after": 494}
+PASS 2103 balance_delta_matches_amount {"delta": "2", "amount": "2"}
+PASS 2103 unsettled_readback {"detail": {"GameId": 2103, "BetId": 5644008, "PeriodNo": 202612170691, "GameName": "英国极速时时彩", "HandicapName": "A盘", "BetTime": "2026-12-17 14:22:24", "MarketTypeName": "第一球大小", "BetNoFullName": null, "Odds": 1.9827, "OddsExtend": null, "OddsStr": "1.9827", "BetMoney": 2, "MemberReturnWaterRate": 0.00865, "MemberProfitMoney": 1.9654, "MemberResultMoneyPossible": 0, "BetStatus": "1", "FailReason": null, "IsSerial": 0, "BetNo": 101201, "BetNoName": "第一球 大", "IsCancel": 0, "CanCancel": false, "SerialNo": 24222443144327489, "IsPrint": 0, "PrintTime": null, "PackageCount": 0, "OddsStatus": 0, "EventId": 0, "EventName": ""}}
+PASS 2103 accepted_bet_cannot_cancel {}
+PASS 2202 game_frame {"samples": [{"gid": 0, "items": 10, "has_order_button": false, "has_period": false, "url": "https://f2.hy9635599andapple.com/(S(REDACTED))/App/Index"}, {"gid": 2202, "items": 0, "has_order_button": false, "has_period": false, "url": "https://2202f2.hy9635599andapple.com/(S(REDACTED))/App/GetLatestDrawResult?Token=REDACTED"}, {"gid": 2202, "items": 78, "has_order_button": true, "has_period": true, "url": "https://2202f2.hy9635599andapple.com/(S(REDACTED))/App/Index?Token=REDACTED"}]}
+PASS 2202 open_period {"sample": {"status": true, "period": "20261217288", "close_time": null, "item_count": 78, "hash": "#!liangm%3Flink%3Dliangm"}}
+PASS 2202 selectable_item {"item": {"id": "400201", "text": "总大|1.9826", "odds": "1.9826", "cls": "item "}}
+PASS 2202 balance_before_cancel {"balance": 494}
+PASS 2202 pre_submit_cancel_ui {"detail": {"passed": true, "item": {"id": "400201", "text": "总大|1.9826", "odds": "1.9826", "cls": "item "}, "order_opened": true, "cancel_clicked": true}}
+PASS 2202 pre_submit_no_dobet {"before": 3, "after": 3}
+PASS 2202 pre_submit_no_balance_change {"before": 494, "after": 494}
+PASS 2202 weekly_budget_guard {"committed_stake": "10", "amount": "2"}
+PASS 2202 execute_order_dialog {"text": "明细\t赔率\t下注金额\n总数 总大\t1.9826\t\n2\n注数：1\t总金额：2\n "}
+PASS 2202 dobet_response {"status": 200}
+PASS 2202 dobet_business_success {"response": {"Data": {"BetWay": 1, "PeriodNo": 20261217288, "BetItems": [{"BetId": 2773343, "SerialNo": 24223952064327489, "BetNo": 400201, "Odds": 1.9826, "BetMoney": 2, "BetTime": "2026-12-17 14:22:39", "Status": 1, "FailStatus": 0, "FailReason": "已确定", "SupposeWinMoney": 1.9652, "CompareNumber": null, "ChildItem": null, "ChildItems": null, "RefBetId": 0, "TargetBetId": 0, "SplitSerialNo": 0, "TargetBackendId": 0, "TargetCompanyId": 0, "FollowBetSettingId": 0, "WayBetPkId": 0, "WayBetMoney": 0}], "UseLastOdds": 0, "HandicapId": 1, "ThewaySettingId": 0, "ThewayTypeId": 0, "ThewayTypePkId": 0, "ThewayTypePkIds": null, "PostTicks": 0}, "Status": 1}}
+PASS 2202 ledger_recorded_immediately {"bet_id": 2773343}
+PASS 2202 balance_after_dobet {"before": 494, "after": 492}
+PASS 2202 balance_delta_matches_amount {"delta": "2", "amount": "2"}
+PASS 2202 unsettled_readback {"detail": {"GameId": 2202, "BetId": 2773343, "PeriodNo": 20261217288, "GameName": "英国快乐彩", "HandicapName": "A盘", "BetTime": "2026-12-17 14:22:39", "MarketTypeName": "总数大小", "BetNoFullName": null, "Odds": 1.9826, "OddsExtend": null, "OddsStr": "1.9826", "BetMoney": 2, "MemberReturnWaterRate": 0.00865, "MemberProfitMoney": 1.9652, "MemberResultMoneyPossible": 0, "BetStatus": "1", "FailReason": null, "IsSerial": 0, "BetNo": 400201, "BetNoName": "总和 大:", "IsCancel": 0, "CanCancel": false, "SerialNo": 24223952064327489, "IsPrint": 0, "PrintTime": null, "PackageCount": 0, "OddsStatus": 0, "EventId": 0, "EventName": ""}}
+PASS 2202 accepted_bet_cannot_cancel {}
+PASS 2203 game_frame {"samples": [{"gid": 0, "items": 10, "has_order_button": false, "has_period": false, "url": "https://f2.hy9635599andapple.com/(S(REDACTED))/App/Index"}, {"gid": 2203, "items": 0, "has_order_button": false, "has_period": false, "url": "https://2203f2.hy9635599andapple.com/(S(REDACTED))/App/GetLatestDrawResult?Token=REDACTED"}, {"gid": 2203, "items": 78, "has_order_button": true, "has_period": true, "url": "https://2203f2.hy9635599andapple.com/(S(REDACTED))/App/Index?Token=REDACTED"}]}
+PASS 2203 open_period {"sample": {"status": true, "period": "202612170692", "close_time": null, "item_count": 78, "hash": "#!liangm%3Flink%3Dliangm"}}
+PASS 2203 selectable_item {"item": {"id": "400201", "text": "总大|1.9826", "odds": "1.9826", "cls": "item "}}
+PASS 2203 balance_before_cancel {"balance": 492}
+PASS 2203 pre_submit_cancel_ui {"detail": {"passed": true, "item": {"id": "400201", "text": "总大|1.9826", "odds": "1.9826", "cls": "item "}, "order_opened": true, "cancel_clicked": true}}
+PASS 2203 pre_submit_no_dobet {"before": 4, "after": 4}
+PASS 2203 pre_submit_no_balance_change {"before": 492, "after": 492}
+PASS 2203 weekly_budget_guard {"committed_stake": "12", "amount": "2"}
+PASS 2203 execute_order_dialog {"text": "明细\t赔率\t下注金额\n总数 总大\t1.9826\t\n2\n注数：1\t总金额：2\n "}
+PASS 2203 dobet_response {"status": 200}
+PASS 2203 dobet_business_success {"response": {"Data": {"BetWay": 1, "PeriodNo": 202612170692, "BetItems": [{"BetId": 4422290, "SerialNo": 24230974624327489, "BetNo": 400201, "Odds": 1.9826, "BetMoney": 2, "BetTime": "2026-12-17 14:23:09", "Status": 1, "FailStatus": 0, "FailReason": "已确定", "SupposeWinMoney": 1.9652, "CompareNumber": null, "ChildItem": null, "ChildItems": null, "RefBetId": 0, "TargetBetId": 0, "SplitSerialNo": 0, "TargetBackendId": 0, "TargetCompanyId": 0, "FollowBetSettingId": 0, "WayBetPkId": 0, "WayBetMoney": 0}], "UseLastOdds": 0, "HandicapId": 1, "ThewaySettingId": 0, "ThewayTypeId": 0, "ThewayTypePkId": 0, "ThewayTypePkIds": null, "PostTicks": 0}, "Status": 1}}
+PASS 2203 ledger_recorded_immediately {"bet_id": 4422290}
+PASS 2203 balance_after_dobet {"before": 492, "after": 490}
+PASS 2203 balance_delta_matches_amount {"delta": "2", "amount": "2"}
+PASS 2203 unsettled_readback {"detail": {"GameId": 2203, "BetId": 4422290, "PeriodNo": 202612170692, "GameName": "英国极速快乐彩", "HandicapName": "A盘", "BetTime": "2026-12-17 14:23:09", "MarketTypeName": "总数大小", "BetNoFullName": null, "Odds": 1.9826, "OddsExtend": null, "OddsStr": "1.9826", "BetMoney": 2, "MemberReturnWaterRate": 0.00865, "MemberProfitMoney": 1.9652, "MemberResultMoneyPossible": 0, "BetStatus": "1", "FailReason": null, "IsSerial": 0, "BetNo": 400201, "BetNoName": "总和 大:", "IsCancel": 0, "CanCancel": false, "SerialNo": 24230974624327489, "IsPrint": 0, "PrintTime": null, "PackageCount": 0, "OddsStatus": 0, "EventId": 0, "EventName": ""}}
+PASS 2203 accepted_bet_cannot_cancel {}
+PASS 2300 game_frame {"samples": [{"gid": 0, "items": 10, "has_order_button": false, "has_period": false, "url": "https://f2.hy9635599andapple.com/(S(REDACTED))/App/Index"}, {"gid": 2300, "items": 0, "has_order_button": false, "has_period": false, "url": "https://2300f2.hy9635599andapple.com/(S(REDACTED))/App/GetLatestDrawResult?Token=REDACTED"}, {"gid": 2300, "items": 52, "has_order_button": true, "has_period": true, "url": "https://2300f2.hy9635599andapple.com/(S(REDACTED))/App/Index?Token=REDACTED"}]}
+PASS 2300 open_period {"sample": {"status": true, "period": "20261217288", "close_time": null, "item_count": 52, "hash": "#!zhengh%3Flink%3Dzhengh"}}
+PASS 2300 selectable_item {"item": {"id": "1300201", "text": "大|1.9829", "odds": "1.9829", "cls": "item "}}
+PASS 2300 balance_before_cancel {"balance": 494}
+PASS 2300 pre_submit_cancel_ui {"detail": {"passed": true, "item": {"id": "1300201", "text": "大|1.9829", "odds": "1.9829", "cls": "item "}, "order_opened": true, "cancel_clicked": true}}
+PASS 2300 pre_submit_no_dobet {"before": 5, "after": 5}
+PASS 2300 pre_submit_no_balance_change {"before": 494, "after": 494}
+PASS 2300 weekly_budget_guard {"committed_stake": "14", "amount": "2"}
+PASS 2300 execute_order_dialog {"text": "明细\t赔率\t下注金额\n两面 大\t1.9829\t\n2\n注数：1\t总金额：2\n "}
+PASS 2300 dobet_response {"status": 200}
+PASS 2300 dobet_business_success {"response": {"Data": {"BetWay": 1, "PeriodNo": 20261217288, "BetItems": [{"BetId": 1140312, "SerialNo": 24232492934327489, "BetNo": 1300201, "Odds": 1.9829, "OddsExtend": "", "BackendOddsExtend": null, "BetMoney": 2, "BetTime": "2026-12-17 14:23:24", "Status": 1, "FailStatus": 0, "FailReason": "已确定", "SupposeWinMoney": 1.9658, "CompareNumber": null, "ChildItem": null, "ChildItems": null, "RefBetId": 0, "TargetBetId": 0, "SplitSerialNo": 0, "TargetBackendId": 0, "TargetCompanyId": 0, "FollowBetSettingId": 0, "WayBetPkId": 0, "WayBetMoney": 0}], "UseLastOdds": 0, "HandicapId": 1, "ThewaySettingId": 0, "ThewayTypeId": 0, "ThewayTypePkId": 0, "ThewayTypePkIds": null, "PostTicks": 0}, "Status": 
+PASS 2300 ledger_recorded_immediately {"bet_id": 1140312}
+PASS 2300 balance_after_dobet {"before": 494, "after": 492}
+PASS 2300 balance_delta_matches_amount {"delta": "2", "amount": "2"}
+PASS 2300 unsettled_readback {"detail": {"GameId": 2300, "BetId": 1140312, "PeriodNo": 20261217288, "GameName": "英国快三", "HandicapName": "A盘", "BetTime": "2026-12-17 14:23:24", "MarketTypeName": "大小", "BetNoFullName": null, "Odds": 1.9829, "OddsExtend": null, "OddsStr": "1.9829", "BetMoney": 2, "MemberReturnWaterRate": 0.0085, "MemberProfitMoney": 1.9658, "MemberResultMoneyPossible": 0, "BetStatus": "1", "FailReason": null, "IsSerial": 0, "BetNo": 1300201, "BetNoName": "总和 大", "IsCancel": 0, "CanCancel": false, "SerialNo": 24232492934327489, "IsPrint": 0, "PrintTime": null, "PackageCount": 0, "OddsStatus": 0, "EventId": 0, "EventName": ""}}
+PASS 2300 accepted_bet_cannot_cancel {}
+PASS 2301 game_frame {"samples": [{"gid": 0, "items": 10, "has_order_button": false, "has_period": false, "url": "https://f2.hy9635599andapple.com/(S(REDACTED))/App/Index"}, {"gid": 2301, "items": 0, "has_order_button": false, "has_period": false, "url": "https://2301f2.hy9635599andapple.com/(S(REDACTED))/App/GetLatestDrawResult?Token=REDACTED"}, {"gid": 2301, "items": 52, "has_order_button": true, "has_period": true, "url": "https://2301f2.hy9635599andapple.com/(S(REDACTED))/App/Index?Token=REDACTED"}]}
+FAIL 2301 open_period {"sample": {"status": false, "period": "202612170693", "close_time": null, "item_count": 52, "hash": "#!zhengh%3Flink%3Dzhengh"}}
+PASS 2003 history_readback {"bet_id": 4000684, "settlement": {"result_status": "赢", "member_profit": "2.4137", "member_result_money": "2.3964", "member_water_money": "0.0173", "net_cost": "-2.431"}}
+PASS 2102 history_readback {"bet_id": 4345163, "settlement": {"result_status": "赢", "member_profit": "1.9827", "member_result_money": "1.9654", "member_water_money": "0.0173", "net_cost": "-2"}}
+PASS 2103 history_readback {"bet_id": 5644008, "settlement": {"result_status": "输", "member_profit": "-1.9827", "member_result_money": "-2", "member_water_money": "0.0173", "net_cost": "1.9654"}}
+PASS 2202 history_readback {"bet_id": 2773343, "settlement": {"result_status": "赢", "member_profit": "1.9825", "member_result_money": "1.9652", "member_water_money": "0.0173", "net_cost": "-1.9998"}}
+PASS 2203 history_readback {"bet_id": 4422290, "settlement": {"result_status": "输", "member_profit": "-1.9827", "member_result_money": "-2", "member_water_money": "0.0173", "net_cost": "1.9654"}}
+PASS 2300 history_readback {"bet_id": 1140312, "settlement": {"result_status": "赢", "member_profit": "1.9828", "member_result_money": "1.9658", "member_water_money": "0.017", "net_cost": "-1.9998"}}
+RESULT {"passed": false, "exception": null, "direct_bet_passed_count": 6, "settled_count": 6, "run_dir": "capture-evidence/local-verification/coordinator/RIZ-1511/capture-real-direct-bets-seven-games-batch1/run-20261217-142111-4047493", "dobet_count": 6}

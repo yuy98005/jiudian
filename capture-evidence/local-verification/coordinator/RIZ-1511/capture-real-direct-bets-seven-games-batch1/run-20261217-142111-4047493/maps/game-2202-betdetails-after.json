@@ -1,0 +1,50 @@
+{
+  "status": 200,
+  "json": {
+    "Data": {
+      "BetDetails": [
+        {
+          "GameId": 2202,
+          "BetId": 2773343,
+          "PeriodNo": 20261217288,
+          "GameName": "英国快乐彩",
+          "HandicapName": "A盘",
+          "BetTime": "2026-12-17 14:22:39",
+          "MarketTypeName": "总数大小",
+          "BetNoFullName": null,
+          "Odds": 1.9826,
+          "OddsExtend": null,
+          "OddsStr": "1.9826",
+          "BetMoney": 2,
+          "MemberReturnWaterRate": 0.00865,
+          "MemberProfitMoney": 1.9652,
+          "MemberResultMoneyPossible": 0,
+          "BetStatus": "1",
+          "FailReason": null,
+          "IsSerial": 0,
+          "BetNo": 400201,
+          "BetNoName": "总和 大:",
+          "IsCancel": 0,
+          "CanCancel": false,
+          "SerialNo": 24223952064327489,
+          "IsPrint": 0,
+          "PrintTime": null,
+          "PackageCount": 0,
+          "OddsStatus": 0,
+          "EventId": 0,
+          "EventName": ""
+        }
+      ],
+      "TotalBetMoney": 2,
+      "TotalProfitMoney": 1.9652,
+      "TotalMemberResultMoneyPossible": 0,
+      "WaterMode": 0,
+      "IsEnablePackage": 0,
+      "PageIndex": 1,
+      "PageSize": 10,
+      "RecordCount": 1,
+      "PageCount": 1
+    },
+    "Status": 1
+  }
+}

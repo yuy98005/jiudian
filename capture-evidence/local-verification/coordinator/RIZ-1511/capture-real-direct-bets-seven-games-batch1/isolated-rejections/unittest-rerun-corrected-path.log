@@ -1,0 +1,15 @@
+test_all_supported_game_types_return_same_write_contract (test_dobet_write_flow.DoBetWriteFlowTest) ... ok
+test_child_combinations_count_toward_total_liability (test_dobet_write_flow.DoBetWriteFlowTest) ... ok
+test_h5_layout1_obj_wrapper_payload_is_accepted (test_dobet_write_flow.DoBetWriteFlowTest)
+H5 Layout_1 真实浏览器提交项带 Obj 包装；服务端必须按顶层 BetNo/Odds/BetMoney 记账。 ... ok
+test_insufficient_balance_is_item_failure_and_does_not_mutate (test_dobet_write_flow.DoBetWriteFlowTest) ... ok
+test_invalid_or_empty_payload_is_business_error_not_fake_success (test_dobet_write_flow.DoBetWriteFlowTest) ... ok
+test_real_200201_contract_values_are_exact (test_dobet_write_flow.DoBetWriteFlowTest) ... ok
+test_stale_odds_returns_item_failure_and_does_not_mutate (test_dobet_write_flow.DoBetWriteFlowTest) ... ok
+test_valid_dobet_returns_frontend_item_schema_and_mutates_balance (test_dobet_write_flow.DoBetWriteFlowTest) ... ok
+test_wrong_period_is_rejected_without_mutation (test_dobet_write_flow.DoBetWriteFlowTest) ... ok
+
+----------------------------------------------------------------------
+Ran 9 tests in 0.266s
+
+OK

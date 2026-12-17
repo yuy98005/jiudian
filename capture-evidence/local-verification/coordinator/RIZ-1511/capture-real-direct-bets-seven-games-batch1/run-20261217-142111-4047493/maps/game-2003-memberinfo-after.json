@@ -1,0 +1,20 @@
+{
+  "status": 200,
+  "json": {
+    "Data": {
+      "IsPaused": 0,
+      "Credit": 500,
+      "Balance": 498,
+      "BetMoney": 2,
+      "BetData": [
+        {
+          "BetTime": "2026-12-17 14:21:54",
+          "BetNoFullName": "冠亚和 大",
+          "Odds": 2.1982,
+          "BetMoney": 2
+        }
+      ]
+    },
+    "Status": 1
+  }
+}

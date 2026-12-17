@@ -1,0 +1,57 @@
+test_dobet_write_flow (unittest.loader._FailedTest) ... ERROR
+test_dobet_write_flow (unittest.loader._FailedTest) ... ERROR
+test_dobet_write_flow (unittest.loader._FailedTest) ... ERROR
+test_dobet_write_flow (unittest.loader._FailedTest) ... ERROR
+
+======================================================================
+ERROR: test_dobet_write_flow (unittest.loader._FailedTest)
+----------------------------------------------------------------------
+ImportError: Failed to import test module: test_dobet_write_flow
+Traceback (most recent call last):
+  File "/usr/lib/python3.10/unittest/loader.py", line 154, in loadTestsFromName
+    module = __import__(module_name)
+  File "/opt/workspaces/other-project/tests/test_dobet_write_flow.py", line 12, in <module>
+    import daxin_test_isolation  # noqa: F401
+ModuleNotFoundError: No module named 'daxin_test_isolation'
+
+
+======================================================================
+ERROR: test_dobet_write_flow (unittest.loader._FailedTest)
+----------------------------------------------------------------------
+ImportError: Failed to import test module: test_dobet_write_flow
+Traceback (most recent call last):
+  File "/usr/lib/python3.10/unittest/loader.py", line 154, in loadTestsFromName
+    module = __import__(module_name)
+  File "/opt/workspaces/other-project/tests/test_dobet_write_flow.py", line 12, in <module>
+    import daxin_test_isolation  # noqa: F401
+ModuleNotFoundError: No module named 'daxin_test_isolation'
+
+
+======================================================================
+ERROR: test_dobet_write_flow (unittest.loader._FailedTest)
+----------------------------------------------------------------------
+ImportError: Failed to import test module: test_dobet_write_flow
+Traceback (most recent call last):
+  File "/usr/lib/python3.10/unittest/loader.py", line 154, in loadTestsFromName
+    module = __import__(module_name)
+  File "/opt/workspaces/other-project/tests/test_dobet_write_flow.py", line 12, in <module>
+    import daxin_test_isolation  # noqa: F401
+ModuleNotFoundError: No module named 'daxin_test_isolation'
+
+
+======================================================================
+ERROR: test_dobet_write_flow (unittest.loader._FailedTest)
+----------------------------------------------------------------------
+ImportError: Failed to import test module: test_dobet_write_flow
+Traceback (most recent call last):
+  File "/usr/lib/python3.10/unittest/loader.py", line 154, in loadTestsFromName
+    module = __import__(module_name)
+  File "/opt/workspaces/other-project/tests/test_dobet_write_flow.py", line 12, in <module>
+    import daxin_test_isolation  # noqa: F401
+ModuleNotFoundError: No module named 'daxin_test_isolation'
+
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.001s
+
+FAILED (errors=4)

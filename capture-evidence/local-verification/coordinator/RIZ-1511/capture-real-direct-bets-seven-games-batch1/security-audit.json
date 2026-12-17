@@ -1,0 +1,27 @@
+{
+  "issue": "RIZ-1511",
+  "passed": true,
+  "text_files_scanned_before_this_report": 68,
+  "screenshots_reviewed": 13,
+  "raw_page_or_body_files": [],
+  "final_issues": [],
+  "checks": [
+    "cookieless session URL values are REDACTED",
+    "Token URL values are REDACTED",
+    "Info URL values, including RSA login payloads, are REDACTED",
+    "sensitive JSON values are redacted",
+    "no JWT or session-cookie assignment was detected",
+    "page and body directories are empty",
+    "all 13 screenshots were visually reviewed and contain no password, session URL or token"
+  ],
+  "remediation": {
+    "reason": "The login response URL contained an encrypted Info query value. Encrypted credentials are still credential material and were removed.",
+    "files": [
+      "run-20261217-141824-4045568/maps/pc-dologin-response.json",
+      "run-20261217-141824-4045568/index.jsonl",
+      "run-20261217-142111-4047493/maps/pc-dologin-response.json",
+      "run-20261217-142111-4047493/index.jsonl"
+    ],
+    "driver_regression": "unit-tests.log covers Token and Info URL redaction"
+  }
+}

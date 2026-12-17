@@ -1,0 +1,37 @@
+PASS 2003 game_frame {"samples": [{"gid": 0, "items": 10, "has_order_button": false, "has_period": false, "url": "https://f2.hy9635599andapple.com/(S(REDACTED))/App/Index"}, {"gid": 2003, "items": 0, "has_order_button": false, "has_period": false, "url": "https://2003f2.hy9635599andapple.com/(S(REDACTED))/App/GetLatestDrawResult?Token=REDACTED"}, {"gid": 2003, "items": 54, "has_order_button": true, "has_period": true, "url": "https://2003f2.hy9635599andapple.com/(S(REDACTED))/App/Index?Token=REDACTED"}]}
+PASS 2003 open_period {"sample": {"status": true, "period": "20261217172", "close_time": null, "item_count": 54, "hash": "#!liangm%3Flink%3Dliangm"}}
+PASS 2003 selectable_item {"item": {"id": "200201", "text": "冠亚大|2.1982", "odds": "2.1982", "cls": "item "}}
+PASS 2003 balance_before_cancel {"balance": 500}
+PASS 2003 pre_submit_cancel_ui {"detail": {"passed": true, "item": {"id": "200201", "text": "冠亚大|2.1982", "odds": "2.1982", "cls": "item "}, "order_opened": true, "cancel_clicked": true}}
+PASS 2003 pre_submit_no_dobet {"before": 0, "after": 0}
+PASS 2003 pre_submit_no_balance_change {"before": 500, "after": 500}
+FAIL 2003 capture_exception {"error": "TypeError('Object of type Decimal is not JSON serializable')"}
+EXCEPTION TypeError('Object of type Decimal is not JSON serializable')
+Traceback (most recent call last):
+  File "/opt/workspaces/other-project/tools/capture_real_member_direct_bets_1511.py", line 715, in <module>
+    main()
+  File "/opt/workspaces/other-project/tools/capture_real_member_direct_bets_1511.py", line 702, in main
+    store.save_json('result', result)
+  File "/opt/workspaces/other-project/tools/capture_real_member_direct_bets_1511.py", line 86, in save_json
+    fp.write_text(json.dumps(scrub(obj), ensure_ascii=False, indent=2), encoding='utf-8')
+  File "/usr/lib/python3.10/json/__init__.py", line 238, in dumps
+    **kw).encode(obj)
+  File "/usr/lib/python3.10/json/encoder.py", line 201, in encode
+    chunks = list(chunks)
+  File "/usr/lib/python3.10/json/encoder.py", line 431, in _iterencode
+    yield from _iterencode_dict(o, _current_indent_level)
+  File "/usr/lib/python3.10/json/encoder.py", line 405, in _iterencode_dict
+    yield from chunks
+  File "/usr/lib/python3.10/json/encoder.py", line 405, in _iterencode_dict
+    yield from chunks
+  File "/usr/lib/python3.10/json/encoder.py", line 405, in _iterencode_dict
+    yield from chunks
+  File "/usr/lib/python3.10/json/encoder.py", line 325, in _iterencode_list
+    yield from chunks
+  File "/usr/lib/python3.10/json/encoder.py", line 405, in _iterencode_dict
+    yield from chunks
+  File "/usr/lib/python3.10/json/encoder.py", line 438, in _iterencode
+    o = _default(o)
+  File "/usr/lib/python3.10/json/encoder.py", line 179, in default
+    raise TypeError(f'Object of type {o.__class__.__name__} '
+TypeError: Object of type Decimal is not JSON serializable

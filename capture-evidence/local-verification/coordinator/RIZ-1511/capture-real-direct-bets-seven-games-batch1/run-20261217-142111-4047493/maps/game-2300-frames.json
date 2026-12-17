@@ -1,0 +1,23 @@
+[
+  {
+    "gid": 0,
+    "items": 10,
+    "has_order_button": false,
+    "has_period": false,
+    "url": "https://f2.hy9635599andapple.com/(S(REDACTED))/App/Index"
+  },
+  {
+    "gid": 2300,
+    "items": 0,
+    "has_order_button": false,
+    "has_period": false,
+    "url": "https://2300f2.hy9635599andapple.com/(S(REDACTED))/App/GetLatestDrawResult?Token=REDACTED"
+  },
+  {
+    "gid": 2300,
+    "items": 52,
+    "has_order_button": true,
+    "has_period": true,
+    "url": "https://2300f2.hy9635599andapple.com/(S(REDACTED))/App/Index?Token=REDACTED"
+  }
+]

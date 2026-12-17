@@ -1,0 +1,25 @@
+{
+  "issue": "RIZ-1511",
+  "kind": "verification-driver accounting correction",
+  "source_run": "run-20261217-142111-4047493/result.json",
+  "original_artifacts_preserved": true,
+  "reason": "The real history contract defines MemberResultMoney as net win/loss excluding principal and water, and MemberProfitMoney as MemberResultMoney plus MemberWaterMoney. The first settlement implementation incorrectly added water a second time and labeled MemberResultMoney as payout.",
+  "correct_formula": "NetCost = -MemberProfitMoney = -(MemberResultMoney + MemberWaterMoney)",
+  "contract_reference": "docs/glossary.md",
+  "driver_tests": "unit-tests.log (8 tests passed, including a real-history fallback regression)",
+  "corrections": [
+    {"game_id": 2003, "bet_id": 4000684, "original_net_cost": -2.431, "corrected_net_cost": -2.4137, "member_result_money": 2.3964, "member_water_money": 0.0173, "member_profit_money": 2.4137},
+    {"game_id": 2102, "bet_id": 4345163, "original_net_cost": -2, "corrected_net_cost": -1.9827, "member_result_money": 1.9654, "member_water_money": 0.0173, "member_profit_money": 1.9827},
+    {"game_id": 2103, "bet_id": 5644008, "original_net_cost": 1.9654, "corrected_net_cost": 1.9827, "member_result_money": -2, "member_water_money": 0.0173, "member_profit_money": -1.9827},
+    {"game_id": 2202, "bet_id": 2773343, "original_net_cost": -1.9998, "corrected_net_cost": -1.9825, "member_result_money": 1.9652, "member_water_money": 0.0173, "member_profit_money": 1.9825},
+    {"game_id": 2203, "bet_id": 4422290, "original_net_cost": 1.9654, "corrected_net_cost": 1.9827, "member_result_money": -2, "member_water_money": 0.0173, "member_profit_money": -1.9827},
+    {"game_id": 2300, "bet_id": 1140312, "original_net_cost": -1.9998, "corrected_net_cost": -1.9828, "member_result_money": 1.9658, "member_water_money": 0.017, "member_profit_money": 1.9828}
+  ],
+  "riz1511_six_bet_net_cost": -4.3963,
+  "week_settled_net_cost_including_2001": -6.379,
+  "week_worst_case_with_pending_2002_stake": -4.379,
+  "week_stake": 16,
+  "week_budget": 30,
+  "pending": [{"game_id": 2002, "bet_id": 15298504, "stake": 2, "owner_issue": "RIZ-1541"}],
+  "ledger": "docs/daxin-map/real-bet-ledger.md"
+}
