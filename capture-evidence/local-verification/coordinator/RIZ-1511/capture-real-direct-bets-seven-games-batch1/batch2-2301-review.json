@@ -1,0 +1,65 @@
+{
+  "issue": "RIZ-1511",
+  "review": "batch2-2301-and-logout",
+  "review_passed": true,
+  "seven_game_direct_bet_acceptance_passed": false,
+  "prior_review": "review-six-games-3c29e2e.json",
+  "batch2_run": "capture-evidence/local-verification/coordinator/RIZ-1511/capture-real-direct-bets-seven-games-batch1/run-20261217-150237-4085271",
+  "batch2_result_sha256": "8c0cc5afded2c6fff968fd589b292d512869779592634171070453cf6ac80ce4",
+  "game_2301": {
+    "status": "未验",
+    "attempts": [
+      {
+        "run": "capture-evidence/local-verification/coordinator/RIZ-1511/capture-real-direct-bets-seven-games-batch1/run-20261217-142111-4047493",
+        "period": "202612170693",
+        "open": false,
+        "dobet_count": 0
+      },
+      {
+        "run": "capture-evidence/local-verification/coordinator/RIZ-1511/capture-real-direct-bets-seven-games-batch1/run-20261217-150237-4085271",
+        "period": "202612170725",
+        "open": false,
+        "dobet_count": 0
+      }
+    ],
+    "new_stake": 0,
+    "new_net_cost": 0,
+    "reason": "Two independent 75-second open-period waits remained closed. No bet, cancel, debit or settlement is claimed."
+  },
+  "logout": {
+    "http_status": 200,
+    "event": "logout_done",
+    "lock_released_after_process": true
+  },
+  "isolated_rejections": {
+    "tests": 9,
+    "passed": 9,
+    "log": "review-isolated-rejections.log",
+    "real_site_rejection_coverage": "未验"
+  },
+  "weekly_totals_unchanged": {
+    "settled_net_cost": -6.379,
+    "worst_case_with_pending_2002": -4.379,
+    "stake": 16,
+    "budget": 30
+  },
+  "security": {
+    "text_files_scanned": 10,
+    "findings": [],
+    "raw_page_or_body_files": [],
+    "screenshots": 0
+  },
+  "checks": {
+    "prior_six_game_review_passed": true,
+    "same_frozen_fact_sources": true,
+    "login_passed": true,
+    "six_passed_games_reused_without_rebet": true,
+    "2301_frame_loaded": true,
+    "2301_open_period_not_claimed": true,
+    "no_dobet_or_ledger_mutation": true,
+    "logout_http_200_and_done": true,
+    "credential_pattern_rescan": true,
+    "no_raw_page_or_body_files": true,
+    "isolated_rejections_rerun_passed": true
+  }
+}

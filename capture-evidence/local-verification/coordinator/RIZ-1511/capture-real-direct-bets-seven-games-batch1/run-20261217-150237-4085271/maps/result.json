@@ -1,0 +1,113 @@
+{
+  "issue": "RIZ-1511",
+  "execute": true,
+  "amount": "2",
+  "started_at": "2026-12-17 15:02:37",
+  "passed": false,
+  "base": "aa59507aec5ffd5c28015425ed0aa23d78698a8b",
+  "fact_sources": [
+    {
+      "commit": "e54749e65d2efd1aafa24ec382e8acb4cde02bcf",
+      "path": "docs/design/market-enum-map-riz-1496.md"
+    },
+    {
+      "commit": "cc26f4cd26350edd42ba445c30a1c6ab5c3ccb05",
+      "path": "docs/design/market-enum-map-riz-1496.md"
+    },
+    {
+      "path": "capture-evidence/real-site-survey-20261216/round2-member-pc-notes.md",
+      "sha256": "d01e91bb30cbd05cb0db979109e73423aadf611169fe41bd0f7910ba2cf2db9b"
+    },
+    {
+      "path": "docs/daxin-map/member-pc-pages.md",
+      "sha256": "2557d463d6fb16d3b9327cebcafde6a0b40a52a61fe65a55cb7d5ddbcee3838d"
+    }
+  ],
+  "run_dir": "capture-evidence/local-verification/coordinator/RIZ-1511/capture-real-direct-bets-seven-games-batch1/run-20261217-150237-4085271",
+  "games": {
+    "2003": {
+      "game_id": 2003,
+      "status": "复用既有台账",
+      "steps": []
+    },
+    "2102": {
+      "game_id": 2102,
+      "status": "复用既有台账",
+      "steps": []
+    },
+    "2103": {
+      "game_id": 2103,
+      "status": "复用既有台账",
+      "steps": []
+    },
+    "2202": {
+      "game_id": 2202,
+      "status": "复用既有台账",
+      "steps": []
+    },
+    "2203": {
+      "game_id": 2203,
+      "status": "复用既有台账",
+      "steps": []
+    },
+    "2300": {
+      "game_id": 2300,
+      "status": "复用既有台账",
+      "steps": []
+    },
+    "2301": {
+      "game_id": 2301,
+      "contract": {
+        "name": "英国极速快三",
+        "link": "zhengh",
+        "template": "/Htmls/Bet/zhengh.html"
+      },
+      "status": "未验",
+      "steps": [
+        {
+          "name": "game_frame",
+          "passed": true,
+          "samples": [
+            {
+              "gid": 0,
+              "items": 10,
+              "has_order_button": false,
+              "has_period": false,
+              "url": "https://f2.hy9635599andapple.com/(S(REDACTED))/App/Index"
+            },
+            {
+              "gid": 2301,
+              "items": 0,
+              "has_order_button": false,
+              "has_period": false,
+              "url": "https://2301f2.hy9635599andapple.com/(S(REDACTED))/App/GetLatestDrawResult?Token=REDACTED"
+            },
+            {
+              "gid": 2301,
+              "items": 52,
+              "has_order_button": true,
+              "has_period": true,
+              "url": "https://2301f2.hy9635599andapple.com/(S(REDACTED))/App/Index?Token=REDACTED"
+            }
+          ]
+        },
+        {
+          "name": "open_period",
+          "passed": false,
+          "sample": {
+            "status": false,
+            "period": "202612170725",
+            "close_time": null,
+            "item_count": 52,
+            "hash": "#!zhengh%3Flink%3Dzhengh"
+          }
+        }
+      ]
+    }
+  },
+  "dobet_events": [],
+  "login_passed": true,
+  "direct_bet_passed_count": 0,
+  "settled_count": 0,
+  "finished_at": "2026-12-17 15:04:33"
+}

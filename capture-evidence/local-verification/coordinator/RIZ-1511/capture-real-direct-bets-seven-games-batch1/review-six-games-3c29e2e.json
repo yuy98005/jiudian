@@ -1,0 +1,370 @@
+{
+  "issue": "RIZ-1511",
+  "review": "review-six-games-direct-bet-evidence-3c29e2e",
+  "commit": "3c29e2e",
+  "source_run": "capture-evidence/local-verification/coordinator/RIZ-1511/capture-real-direct-bets-seven-games-batch1/run-20261217-142111-4047493",
+  "passed": true,
+  "reviewed_games": [
+    2003,
+    2102,
+    2103,
+    2202,
+    2203,
+    2300
+  ],
+  "untested_games": [
+    2301
+  ],
+  "checks": [
+    {
+      "name": "source_run_partial_not_overclaimed",
+      "passed": true
+    },
+    {
+      "name": "comparison_targets",
+      "passed": true
+    },
+    {
+      "name": "comparison_base_matches_run",
+      "passed": true
+    },
+    {
+      "name": "fact_source_0_immutable_commit",
+      "passed": true,
+      "detail": "e54749e65d2efd1aafa24ec382e8acb4cde02bcf"
+    },
+    {
+      "name": "fact_source_1_immutable_commit",
+      "passed": true,
+      "detail": "cc26f4cd26350edd42ba445c30a1c6ab5c3ccb05"
+    },
+    {
+      "name": "fact_source_2_sha256",
+      "passed": true,
+      "detail": "capture-evidence/real-site-survey-20261216/round2-member-pc-notes.md"
+    },
+    {
+      "name": "fact_source_3_sha256",
+      "passed": true,
+      "detail": "docs/daxin-map/member-pc-pages.md"
+    },
+    {
+      "name": "2301_remains_untested_without_submission",
+      "passed": true
+    },
+    {
+      "name": "corrected_six_bet_net_cost",
+      "passed": true
+    },
+    {
+      "name": "security_audit_passed",
+      "passed": true
+    },
+    {
+      "name": "driver_offline_tests_rerun",
+      "passed": true,
+      "detail": "python3 -m unittest tests.test_riz1511_real_bet_driver -v: 8/8 OK"
+    },
+    {
+      "name": "credential_pattern_rescan",
+      "passed": true,
+      "detail": []
+    }
+  ],
+  "games": {
+    "2003": {
+      "passed": true,
+      "checks": [
+        {
+          "name": "status_and_settlement",
+          "passed": true
+        },
+        {
+          "name": "all_required_steps",
+          "passed": true
+        },
+        {
+          "name": "pre_submit_cancel_aggregate",
+          "passed": true
+        },
+        {
+          "name": "single_successful_dobet",
+          "passed": true
+        },
+        {
+          "name": "request_response_binding",
+          "passed": true
+        },
+        {
+          "name": "unsettled_readback",
+          "passed": true
+        },
+        {
+          "name": "settled_history_readback",
+          "passed": true
+        },
+        {
+          "name": "settlement_fields",
+          "passed": true
+        },
+        {
+          "name": "accounting_formula",
+          "passed": true
+        },
+        {
+          "name": "ledger_row_and_net_cost",
+          "passed": true
+        },
+        {
+          "name": "screenshots_present",
+          "passed": true
+        }
+      ]
+    },
+    "2102": {
+      "passed": true,
+      "checks": [
+        {
+          "name": "status_and_settlement",
+          "passed": true
+        },
+        {
+          "name": "all_required_steps",
+          "passed": true
+        },
+        {
+          "name": "pre_submit_cancel_aggregate",
+          "passed": true
+        },
+        {
+          "name": "single_successful_dobet",
+          "passed": true
+        },
+        {
+          "name": "request_response_binding",
+          "passed": true
+        },
+        {
+          "name": "unsettled_readback",
+          "passed": true
+        },
+        {
+          "name": "settled_history_readback",
+          "passed": true
+        },
+        {
+          "name": "settlement_fields",
+          "passed": true
+        },
+        {
+          "name": "accounting_formula",
+          "passed": true
+        },
+        {
+          "name": "ledger_row_and_net_cost",
+          "passed": true
+        },
+        {
+          "name": "screenshots_present",
+          "passed": true
+        }
+      ]
+    },
+    "2103": {
+      "passed": true,
+      "checks": [
+        {
+          "name": "status_and_settlement",
+          "passed": true
+        },
+        {
+          "name": "all_required_steps",
+          "passed": true
+        },
+        {
+          "name": "pre_submit_cancel_aggregate",
+          "passed": true
+        },
+        {
+          "name": "single_successful_dobet",
+          "passed": true
+        },
+        {
+          "name": "request_response_binding",
+          "passed": true
+        },
+        {
+          "name": "unsettled_readback",
+          "passed": true
+        },
+        {
+          "name": "settled_history_readback",
+          "passed": true
+        },
+        {
+          "name": "settlement_fields",
+          "passed": true
+        },
+        {
+          "name": "accounting_formula",
+          "passed": true
+        },
+        {
+          "name": "ledger_row_and_net_cost",
+          "passed": true
+        },
+        {
+          "name": "screenshots_present",
+          "passed": true
+        }
+      ]
+    },
+    "2202": {
+      "passed": true,
+      "checks": [
+        {
+          "name": "status_and_settlement",
+          "passed": true
+        },
+        {
+          "name": "all_required_steps",
+          "passed": true
+        },
+        {
+          "name": "pre_submit_cancel_aggregate",
+          "passed": true
+        },
+        {
+          "name": "single_successful_dobet",
+          "passed": true
+        },
+        {
+          "name": "request_response_binding",
+          "passed": true
+        },
+        {
+          "name": "unsettled_readback",
+          "passed": true
+        },
+        {
+          "name": "settled_history_readback",
+          "passed": true
+        },
+        {
+          "name": "settlement_fields",
+          "passed": true
+        },
+        {
+          "name": "accounting_formula",
+          "passed": true
+        },
+        {
+          "name": "ledger_row_and_net_cost",
+          "passed": true
+        },
+        {
+          "name": "screenshots_present",
+          "passed": true
+        }
+      ]
+    },
+    "2203": {
+      "passed": true,
+      "checks": [
+        {
+          "name": "status_and_settlement",
+          "passed": true
+        },
+        {
+          "name": "all_required_steps",
+          "passed": true
+        },
+        {
+          "name": "pre_submit_cancel_aggregate",
+          "passed": true
+        },
+        {
+          "name": "single_successful_dobet",
+          "passed": true
+        },
+        {
+          "name": "request_response_binding",
+          "passed": true
+        },
+        {
+          "name": "unsettled_readback",
+          "passed": true
+        },
+        {
+          "name": "settled_history_readback",
+          "passed": true
+        },
+        {
+          "name": "settlement_fields",
+          "passed": true
+        },
+        {
+          "name": "accounting_formula",
+          "passed": true
+        },
+        {
+          "name": "ledger_row_and_net_cost",
+          "passed": true
+        },
+        {
+          "name": "screenshots_present",
+          "passed": true
+        }
+      ]
+    },
+    "2300": {
+      "passed": true,
+      "checks": [
+        {
+          "name": "status_and_settlement",
+          "passed": true
+        },
+        {
+          "name": "all_required_steps",
+          "passed": true
+        },
+        {
+          "name": "pre_submit_cancel_aggregate",
+          "passed": true
+        },
+        {
+          "name": "single_successful_dobet",
+          "passed": true
+        },
+        {
+          "name": "request_response_binding",
+          "passed": true
+        },
+        {
+          "name": "unsettled_readback",
+          "passed": true
+        },
+        {
+          "name": "settled_history_readback",
+          "passed": true
+        },
+        {
+          "name": "settlement_fields",
+          "passed": true
+        },
+        {
+          "name": "accounting_formula",
+          "passed": true
+        },
+        {
+          "name": "ledger_row_and_net_cost",
+          "passed": true
+        },
+        {
+          "name": "screenshots_present",
+          "passed": true
+        }
+      ]
+    }
+  }
+}

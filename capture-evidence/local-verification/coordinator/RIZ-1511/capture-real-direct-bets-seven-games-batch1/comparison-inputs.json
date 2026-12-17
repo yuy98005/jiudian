@@ -48,13 +48,18 @@
     {
       "game_id": 2301,
       "status": "未验",
-      "reason": "The game frame loaded, but the initial page remained closed throughout the 75-second open-period wait. No DoBet was submitted and no ledger row exists.",
-      "evidence": "run-20261217-142111-4047493/maps/game-2301-result.json"
+      "reason": "Two independent 75-second open-period waits remained closed. No DoBet was submitted, no ledger row exists, and no cancel/debit/settlement result is claimed.",
+      "evidence": "run-20261217-142111-4047493/maps/game-2301-result.json",
+      "additional_evidence": [
+        "run-20261217-150237-4085271/maps/game-2301-result.json",
+        "batch2-2301-review.json"
+      ]
     }
   ],
   "rejection_inputs": {
     "status": "isolated_sim_passed_real_not_captured",
     "reason": "The first two launches missed the tests directory on PYTHONPATH. The corrected isolated launch passed 9 tests. Invalid/empty payload, wrong period, stale odds and insufficient balance were verified without mutation on sim game 2001. These are not real-site rejection samples and are not promoted to seven-game real coverage.",
-    "logs": ["isolated-rejections/unittest.log", "isolated-rejections/unittest-rerun-pythonpath.log", "isolated-rejections/unittest-rerun-corrected-path.log"]
+    "logs": ["isolated-rejections/unittest.log", "isolated-rejections/unittest-rerun-pythonpath.log", "isolated-rejections/unittest-rerun-corrected-path.log", "review-isolated-rejections.log"],
+    "independent_rerun": "review-isolated-rejections.log: 9/9 passed"
   }
 }
