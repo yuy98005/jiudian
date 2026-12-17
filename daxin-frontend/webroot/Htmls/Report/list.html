@@ -233,7 +233,7 @@
 		                {{if Data.ParentLevel == 0}}
 						{{if Param.reportType != 10}}
 		                <td class="hide_parent_profit">{{if item.ChildAccount == "[补货]"}} - {{else}} {{if shareAmountsUnknown}}<span class="missing-share-amount">—</span>{{else}}{{#item.ParentProfitMoneyFix | format_value_general}}{{/if}} {{/if}}</td><!--固定比例盈亏-->
-		                <td class="hide_parent_profit">{{if item.ChildAccount == "[补货]"}} - {{else}} {{if shareAmountsUnknown}}<span class="missing-share-amount">—</span>{{else}}{{#item.ParentProfitMoneyRate | format_value_general}}{{/if}} {{/if}}</td><!--后台货量占成盈亏-->                                                
+		                <td class="hide_parent_profit">{{if item.ChildAccount == "[补货]"}} - {{else}} {{if shareAmountsUnknown}}<span class="missing-share-amount">—</span>{{else}}{{#item.ParentProfitMoneyRate | format_value_general}}{{/if}} {{/if}}</td><!--后台货量占成盈亏-->
 						{{/if}}
                         {{if Param.reportType == 10}}<td>{{if shareAmountsUnknown}}<span class="missing-share-amount">—</span>{{else}}{{#item.ParentCrossHoldProfit | format_value_general}}{{/if}}</td>{{/if}}<!--跨盘货量占成盈亏-->
 		                {{/if}}
