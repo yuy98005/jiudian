@@ -1,0 +1,26 @@
+test_credentials (test_real_visual_pair_capture.VisualPair) ... ok
+test_default_omissions (test_real_visual_pair_capture.VisualPair) ... ok
+test_endpoint_lock (test_real_visual_pair_capture.VisualPair) ... ok
+test_game_only (test_real_visual_pair_capture.VisualPair) ... ok
+test_lines (test_real_visual_pair_capture.VisualPair) ... ok
+test_lock_conflict (test_real_visual_pair_capture.VisualPair) ... ok
+test_missing_or_invalid (test_real_visual_pair_capture.VisualPair) ... ok
+test_plans (test_real_visual_pair_capture.VisualPair) ... ok
+test_screenshot_guard (test_real_visual_pair_capture.VisualPair) ... ok
+test_teardown (test_real_visual_pair_capture.VisualPair) ... ERROR
+test_write_boundaries (test_real_visual_pair_capture.VisualPair) ... ok
+
+======================================================================
+ERROR: test_teardown (test_real_visual_pair_capture.VisualPair)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/root/orca/workspaces/other-project/riz-1307-visual-pair/tests/test_real_visual_pair_capture.py", line 169, in test_teardown
+    v.capture(a, {}, "FAKE_PW", dict(viewport={}, dpr=1, account="demo"), store, lambda: pw)
+  File "/root/orca/workspaces/other-project/riz-1307-visual-pair/tools/real_visual_pair_capture.py", line 279, in capture
+    viewport=meta["viewport"], device_scale_factor=a.dpr,
+AttributeError: 'types.SimpleNamespace' object has no attribute 'dpr'
+
+----------------------------------------------------------------------
+Ran 11 tests in 0.045s
+
+FAILED (errors=1)
