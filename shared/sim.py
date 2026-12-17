@@ -4513,18 +4513,24 @@ def _oddslog_handicap_belong(sub_company_id, st):
     return str(sid)
 
 
+def api_admin_operation_log_empty_page(query):
+    """管理端操盘记录在没有已取证日志时返回空分页。
+
+    停押、账号、开关盘、开奖结果、系统设定和快速调赔都走这里。
+    不合成行，避免把空分类签成真实非空。SystemSettingTypeId 只作为筛选条件，
+    空库下系统设定和快速调赔都是同一份空页。
+    """
+    return resp(_audit_page([], query or {}, 'Details'))
+
+
 def api_subcompany_adjust_odds_data(query, game_id=None):
     """systemLog/GetSubCompanyAdjustOddsData：空态 schema 有真实证据，非空行字段按前端契约推断。"""
     gid = game_id_from_sources(query, {'GameId': game_id} if game_id else None)
     date_s = str(_query_value(query or {}, 'Date', '') or '')
     period = str(_query_value(query or {}, 'Period', '') or '')
     market_type = str(_query_value(query or {}, 'MarketType', '') or '')
-    page_index = _query_int(query or {}, 'pageindex', 1)
-    try:
-        page_size = int(_query_value(query or {}, 'pagesize', 30) or 30)
-    except Exception:
-        page_size = 30
-    page_size = max(1, page_size)
+    # 下拉「全部」是空值。给出具体代理编号时排除其他代理，不把 0 当成全部。
+    sub_company = str(_query_value(query or {}, 'SubCompanyId', '') or '').strip()
     st = _state()
     rows = [dict(x) for x in (st.get('odds_adjust_logs') or []) if int(x.get('GameId') or 0) == int(gid)]
     if date_s:
@@ -4533,18 +4539,10 @@ def api_subcompany_adjust_odds_data(query, game_id=None):
         rows = [x for x in rows if str(x.get('PeriodNo') or '') == period]
     if market_type and market_type != '0':
         rows = [x for x in rows if str(x.get('MarketTypeId') or '') == market_type]
+    if sub_company:
+        rows = [x for x in rows if str(x.get('SubCompanyId') if x.get('SubCompanyId') is not None else '').strip() == sub_company]
     rows.sort(key=lambda x: (int(x.get('Id') or 0), str(x.get('CreatedTimeString') or '')), reverse=True)
-    record_count = len(rows)
-    page_count = max(1, (record_count + page_size - 1) // page_size)
-    page_index = min(page_index, page_count)
-    start = (page_index - 1) * page_size
-    return resp({
-        'Details': rows[start:start + page_size],
-        'PageIndex': page_index,
-        'PageSize': page_size,
-        'RecordCount': record_count,
-        'PageCount': page_count,
-    })
+    return resp(_audit_page(rows, query or {}, 'Details'))
 
 
 def _api_update_odds_impl(body, game_id=None):
@@ -11319,6 +11317,13 @@ def _handle(path, query, body, raw_body='', game_id=None, end='member'):
         return api_systemlog_data_periods(query or {}, gid)
     if pl == '/systemlog/getsubcompanyadjustoddsdata':
         return api_subcompany_adjust_odds_data(query or {}, gid)
+    if end == 'admin' and pl in (
+            '/systemlog/getpausechangedata',
+            '/systemlog/getaccountlog',
+            '/systemlog/getopenchangedata',
+            '/systemlog/getresultchangedata',
+            '/systemlog/getsystemsettingdata'):
+        return api_admin_operation_log_empty_page(query or {})
     if p == '/Member/GetActualHoldRate' or p == '/Member/GetActualHoldRate/':
         return api_member_get_actual_hold_rate(query)
     if p == '/Member/UpdateActualHoldRate' or p == '/Member/UpdateActualHoldRate/':
