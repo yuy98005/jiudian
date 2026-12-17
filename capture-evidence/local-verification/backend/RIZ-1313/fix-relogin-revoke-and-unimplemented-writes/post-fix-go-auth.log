@@ -1,0 +1,6 @@
+=== RUN   TestActiveBridgeSessionRequiresLiveIssuerBoundState
+--- PASS: TestActiveBridgeSessionRequiresLiveIssuerBoundState (0.00s)
+=== RUN   TestAdminBridgeKeepsCompanyIdentityWhenOneOperatorIsRevoked
+--- PASS: TestAdminBridgeKeepsCompanyIdentityWhenOneOperatorIsRevoked (0.00s)
+PASS
+ok  	daxin-server/internal/auth	0.019s

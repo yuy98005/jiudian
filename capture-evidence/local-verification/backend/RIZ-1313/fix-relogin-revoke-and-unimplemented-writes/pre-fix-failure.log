@@ -1,0 +1,17 @@
+test_agent_empty_dosavedraw_without_safe_code_stays_8 (__main__.UnlistedWriteTest) ... ok
+test_supported_business_and_s6_paths_still_succeed (__main__.UnlistedWriteTest) ... ok
+test_unknown_report_get_keeps_existing_sim_fallback (__main__.UnlistedWriteTest) ... ok
+test_unlisted_posts_are_explicit_failures_and_do_not_write_state (__main__.UnlistedWriteTest) ... FAIL
+
+======================================================================
+FAIL: test_unlisted_posts_are_explicit_failures_and_do_not_write_state (__main__.UnlistedWriteTest)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/root/orca/workspaces/other-project/riz-1313-relogin-unimplemented/tests/test_riz1313_unlisted_writes.py", line 149, in test_unlisted_posts_are_explicit_failures_and_do_not_write_state
+    self.assertNotEqual(payload, fixture.module.GENERIC_OK, (end, path, payload))
+AssertionError: {'Status': 1, 'Data': {'Details': [], 'Data': [], 'MemberList': [], 'OddsData': [], 'Datas': [], 'TotalStatData': [], 'ProxyList': [], 'DoubleDragon': [], 'DoubleDragonData': [], 'HandicapIds': [], 'SellCompanyNames': [], 'CompanyList': [], 'DataTime': '', 'IsPaused': False, 'PeriodId': 0, 'TotalSumMoney': 0, 'SumMoney': 0, 'TotalCount': 0, 'PageCount': 0}} == {'Status': 1, 'Data': {'Details': [], 'Data': [], 'MemberList': [], 'OddsData': [], 'Datas': [], 'TotalStatData': [], 'ProxyList': [], 'DoubleDragon': [], 'DoubleDragonData': [], 'HandicapIds': [], 'SellCompanyNames': [], 'CompanyList': [], 'DataTime': '', 'IsPaused': False, 'PeriodId': 0, 'TotalSumMoney': 0, 'SumMoney': 0, 'TotalCount': 0, 'PageCount': 0}} : ('admin', '/Member/NotImplemented', {'Status': 1, 'Data': {'Details': [], 'Data': [], 'MemberList': [], 'OddsData': [], 'Datas': [], 'TotalStatData': [], 'ProxyList': [], 'DoubleDragon': [], 'DoubleDragonData': [], 'HandicapIds': [], 'SellCompanyNames': [], 'CompanyList': [], 'DataTime': '', 'IsPaused': False, 'PeriodId': 0, 'TotalSumMoney': 0, 'SumMoney': 0, 'TotalCount': 0, 'PageCount': 0}})
+
+----------------------------------------------------------------------
+Ran 4 tests in 1.206s
+
+FAILED (failures=1)

@@ -1,0 +1,17 @@
+test_auto_reduce_save_validates_then_persists_after_safe_code (__main__.AgentSafeCodeF7Test) ... ok
+test_dispatch_member_setting_write_requires_safe_code (__main__.AgentSafeCodeF7Test) ... ok
+test_dispatch_member_status_write_two_stage (__main__.AgentSafeCodeF7Test) ... ok
+test_dispatch_notice_and_subcompany_families (__main__.AgentSafeCodeF7Test) ... ok
+test_dispatch_operator_write_two_stage (__main__.AgentSafeCodeF7Test) ... ok
+test_dispatch_setting_static_endpoint_guarded_before_fallback (__main__.AgentSafeCodeF7Test) ... ok
+test_guard_covers_every_gated_endpoint_uniformly (__main__.AgentSafeCodeF7Test) ... ok
+test_guard_not_applied_to_contract_ungated_endpoints (__main__.AgentSafeCodeF7Test) ... ok
+test_guard_only_applies_to_agent_end (__main__.AgentSafeCodeF7Test) ... ok
+test_skip_does_not_bypass_after_code_set (__main__.AgentSafeCodeF7Test) ... ok
+test_state_machine_eight_skip_seven_flow (__main__.AgentSafeCodeF7Test) ... ok
+test_ungated_writes_pass_without_infos (__main__.AgentSafeCodeF7Test) ... ok
+
+----------------------------------------------------------------------
+Ran 12 tests in 11.771s
+
+OK

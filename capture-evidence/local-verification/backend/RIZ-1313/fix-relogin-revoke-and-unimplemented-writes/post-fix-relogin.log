@@ -1,0 +1,9 @@
+test_same_operator_relogin_revokes_only_that_bridge (__main__.AdminDuplicateLoginRevokeTest) ... /root/orca/workspaces/other-project/riz-1313-relogin-unimplemented/daxin-frontend/server.py:110: ResourceWarning: unclosed file <_io.BufferedReader name='/root/orca/workspaces/other-project/riz-1313-relogin-unimplemented/daxin-frontend/webroot/_pages/index.html'>
+  data = open(fp, 'rb').read()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+
+----------------------------------------------------------------------
+Ran 1 test in 0.818s
+
+OK

@@ -1,0 +1,9 @@
+test_agent_empty_dosavedraw_without_safe_code_stays_8 (__main__.UnlistedWriteTest) ... ok
+test_supported_business_and_s6_paths_still_succeed (__main__.UnlistedWriteTest) ... ok
+test_unknown_report_get_keeps_existing_sim_fallback (__main__.UnlistedWriteTest) ... ok
+test_unlisted_posts_are_explicit_failures_and_do_not_write_state (__main__.UnlistedWriteTest) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.746s
+
+OK
