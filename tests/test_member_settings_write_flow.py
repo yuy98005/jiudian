@@ -6,6 +6,7 @@ import json
 import os
 import sys
 import unittest
+from unittest.mock import patch
 from pathlib import Path
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -28,6 +29,40 @@ class MemberSettingsWriteFlowTest(unittest.TestCase):
         with open(tmp, 'wb') as f:
             f.write(self._state_bytes)
         os.replace(tmp, sim.STATE_FILE)
+
+    def test_k3_personal_limits_use_current_plate_catalog_without_settings(self):
+        catalog = json.loads((Path(ROOT) / 'docs/data/game-catalog.json').read_text())
+        groups = catalog['families']['k3']['setting_groups']
+        self.assertEqual(len(groups), 28)
+        for hid, plate in [(1, 'A'), (3, 'C')]:
+            row = {'HandicapId': hid, 'ParentHandicapIds': [1, 3]}
+            with self.subTest(plate=plate), patch.object(sim, '_member_context', return_value={'row': row}):
+                data = sim.api_personal_info(2300)['Data']
+                self.assertEqual(data['HandicapIds'], [hid])
+                rows = data['LimitWaters']
+                self.assertEqual(len(rows), len(groups))
+                self.assertEqual([r['MarketTypeName'] for r in rows[:14]], [f'{n}点' for n in range(4, 18)])
+                for item, group in zip(rows, groups):
+                    self.assertEqual((item['MarketTypeId'], item['MarketTypeName'], item['MarketTypeSubName']),
+                                     (group['id'], group['name'], ''))
+                    self.assertEqual((item['OneBetMin'], item['OneBetMax'], item['OneItemMax']),
+                                     (group['one_bet_min'], group['one_bet_max'], group['one_item_max']))
+                    self.assertEqual(item['WaterSettingList'], [dict(
+                        HandicapId=hid, MarketTypeId=group['id'], MarketTypeName=plate,
+                        ReturnWaterRate=group['handicaps'][plate]['full_water'], ReturnWaterRateLimit=0)])
+
+    def test_k3_personal_limits_keep_configured_rows_and_current_water(self):
+        setting = dict(MarketTypeId=13101, OneBetMin=7, OneBetMax=111, OneItemMax=333,
+                       WaterSetting=[dict(HandicapId=1, WaterRate=.25), dict(HandicapId=3, WaterRate=1.75)])
+        for hid, rate in [(1, .25), (3, 1.75)]:
+            row = dict(HandicapId=hid, ParentHandicapIds=[1, 3],
+                       LimitWaterSettings={'2300': {'LimitWaterSetting': [setting]}})
+            with self.subTest(hid=hid), patch.object(sim, '_member_context', return_value={'row': row}):
+                item, = sim.api_personal_info(2300)['Data']['LimitWaters']
+                self.assertEqual((item['MarketTypeId'], item['OneBetMin'], item['OneBetMax'],
+                                  item['OneItemMax']), (13101, 7, 111, 333))
+                cell, = item['WaterSettingList']
+                self.assertEqual((cell['HandicapId'], cell['ReturnWaterRate']), (hid, rate))
 
     def test_quickselect_save_is_game_isolated_and_reflected_in_personal_info(self):
         r = sim.api_update_member_quickselect({'QuickSelectIds': ['1,3']}, 2001)

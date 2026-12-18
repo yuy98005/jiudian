@@ -5263,7 +5263,8 @@ def api_personal_info(game_id=None, query=None):
     data['HandicapIds'] = [hid]
     data['HandicapNames'] = _handicap_letter(hid)
     waters = from_account or (st.get('personal_info_limit_waters') or {}).get(str(cfg['GameId']))
-    if not waters and hid != 1:
+    # 2300 的 A 盘也必须用快三目录，静态 A 盘模板只含赛车玩法。
+    if not waters and (hid != 1 or cfg['GameId'] == 2300):
         groups, _ = _handicap_catalog(cfg['GameId'])
         waters = [dict(MarketTypeId=mid, MarketTypeName=g['name'], MarketTypeSubName='',
                        OneBetMin=g['one_bet_min'], OneBetMax=g['one_bet_max'],
