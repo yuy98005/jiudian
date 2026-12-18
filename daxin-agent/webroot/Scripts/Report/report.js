@@ -24,12 +24,41 @@
   var CTLedgerLargerMain = 14;
   var CTLedgerLargerDetail = 15;
 
+  // 只向本标签下一次匹配的报表渲染交接父页，不写入请求或浏览器存储。
+  var pendingLedger;
+
+  function openLedgerPage(route, data, parent) {
+    var query = $.param(data);
+    pendingLedger = parent && {
+      id: route == "detail" ? "report_detail" : "report",
+      query: query,
+      parent: parent,
+    };
+    G.util.setHash("#!report." + route + "?" + query);
+  }
+
+  function ledgerPage(report) {
+    var data = report.json.Data;
+    var param = $.extend({}, report.param);
+    param.pageindex = data.PageIndex || param.pageindex || 1;
+    param.pagesize = data.PageSize || param.pagesize || 100;
+    return { param: param, parent: report.ledgerParent };
+  }
+
   function Report(d) {
     this.d = $(d);
     this.id = d.id;
     this.json = d.json;
     this.param = this.json.Param;
     this.pagesize = null;
+    if (
+      pendingLedger &&
+      pendingLedger.id === this.id &&
+      pendingLedger.query === $.param(this.param)
+    ) {
+      this.ledgerParent = pendingLedger.parent;
+    }
+    pendingLedger = null;
   }
 
   Report.prototype.init = function () {
@@ -198,7 +227,29 @@
       _this.d.toggleClass(this.name);
     });
 
+    // 投注项模板内联 history.back()，仅在有明确父页时改走逐级返回。
+    if (this.ledgerParent) {
+      this.d
+        .find('input[name="report"][onclick]')
+        .removeAttr("onclick")
+        .addClass("fn-path-back");
+    }
     this.d.on("click", ".fn-path-back", function () {
+      var parent = _this.ledgerParent;
+      if (parent) {
+        openLedgerPage("ledger", parent.param, parent.parent);
+        return;
+      }
+      // 分类账的上页是投注项列表，明细中的账户路径不代表分类层级。
+      if (
+        _this.param.reportType == RTLedger &&
+        _this.param.childtype == CTLedgerAccountSub &&
+        _this.param.marketcategoryid > 0 &&
+        _this.param.betno > 0
+      ) {
+        history.back();
+        return;
+      }
       var link = $("a", this.parentNode);
       var hasFallback = this.hasAttribute("param");
       if (link.length || hasFallback) {
@@ -584,6 +635,12 @@
   Report.prototype.viewreport = function (t) {
     var _param = JSON.parse(t.getAttribute("param"));
     var data = $.extend({}, this.param, _param);
+    // 总账根节点不再限定下钻时的成交分支。
+    if (data.reportType == RTReport && _param.childtype == CTReportDefault) {
+      delete data.branchid;
+      delete data.branchlevel;
+      delete data.includeMissingSnapshot;
+    }
     data.pageindex = 1;
     data.pagesize = data.pagesize || 100;
     delete data.gameId;
@@ -649,13 +706,24 @@
         return false;
       }
       // 显示注单详情
-      G.util.setHash("#!report.detail?" + $.param(data));
+      var fromItems =
+        this.param.reportType == RTLedger &&
+        this.param.childtype == CTLedgerAccountDefault &&
+        this.param.marketcategoryid == data.marketcategoryid &&
+        data.marketcategoryid > 0 &&
+        this.param.betno == 0 &&
+        data.childtype == CTLedgerAccountSub;
+      openLedgerPage("detail", data, fromItems && ledgerPage(this));
     } else if (_param.ledgerlargerid > 0) {
       // 以报表格式显示大项分类明细
       G.util.setHash("#!report.larger|ledger?" + $.param(data));
     } else if (_param.marketcategoryid > 0) {
       // 继续在分类账中显示子项分类
-      G.util.setHash("#!report.ledger?" + $.param(data));
+      var fromRoot =
+        this.param.reportType == RTLedger &&
+        !(this.param.marketcategoryid > 0 || this.param.betno > 0) &&
+        data.childtype == CTLedgerAccountDefault;
+      openLedgerPage("ledger", data, fromRoot && ledgerPage(this));
     }
   };
 
@@ -863,7 +931,7 @@
   Report.prototype.get_ledger_summary_data = function (pagerdata) {
     var _this = this;
     var data = $.extend({}, _this.param, pagerdata);
-    G.util.setHash("#!report.ledger?" + $.param(data));
+    openLedgerPage("ledger", data, this.ledgerParent);
   };
 
   Report.prototype.get_myhold_summary_data = function (pagerdata) {
