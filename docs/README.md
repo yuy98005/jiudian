@@ -14,7 +14,7 @@
 | 6 | [`design/settlement-spec.md`](design/settlement-spec.md) | 下注校验、实占计算、分账公式、余额、精度、重结算、待查 Q1–Q7 | 评审 |
 | 7 | [`design/w1-data-model.md`](design/w1-data-model.md) | 数据库表设计 | 评审 |
 | 8 | [`design/api-plan.md`](design/api-plan.md) | 240 个真实接口归属到工作分块（脚本生成）；顺序为 RIZ-1298 → RIZ-1611/DX-AM22 → 统一逐接口同条件对拍 | 定稿（数据）/ 评审（归属） |
-| 9 | [`design/acceptance.md`](design/acceptance.md) | 验收标准、黄金数据与第三阶段统一同条件对拍门禁；缺样证据关联 RIZ-1299/1300/1301/1288/1303 原单评论 | 评审 |
+| 9 | [`design/acceptance.md`](design/acceptance.md) | 验收标准、黄金数据与第三阶段统一同条件对拍门禁；缺样查重索引见 [RIZ-1309 评论 b7b2323f](https://linear.app/rizhibaocuo/issue/RIZ-1309/dx-c04-产出脱敏契约清单与重放索引#comment-b7b2323f) 和 349 附件 `RIZ-1309-archive-review-20261219.csv`，差额关联 RIZ-1299/1300/1301/1288/1303 原单评论 | 评审 |
 | 10 | [`design/admin-walkthrough.md`](design/admin-walkthrough.md) | 管理端功能走查覆盖矩阵（用户亲点记录）：已测/同族推断/延后清单 | 定稿 |
 
 ## 数据（`data/`，入 git，已脱敏）
