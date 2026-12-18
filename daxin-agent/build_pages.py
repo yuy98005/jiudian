@@ -120,6 +120,55 @@ document.addEventListener('click', function (e) {
 '''
 
 
+# RIZ-1576, b5282d7a: preserve the reviewed insertion and both patch contexts.
+_NAV_END = """                                            <a href="#!followbet.list">跟投</a>
+                                        </span>
+                    </div>
+"""
+_INFO_START = """                </td>
+                <td>
+                    <div class="info">
+"""
+_PERMISSION_SCRIPT = """                    <script>
+                        // 保留服务端按层级裁剪的原始标签，切换游戏时也不能重新显示已拒绝的入口。
+                        (function () {
+                            var required = {
+                                "账户管理": "AccountView",
+                                "即时注单": "MonitoringView",
+                                "盈亏统计": "ProfitView",
+                                "报表": "ReportAward",
+                                "开奖结果": "DrawNumView",
+                                "系统设置": "SystemSettingView",
+                                "管理员": "OperatorView",
+                                "管理员组": "OperatorGroupView",
+                                "跟投": "FollowBetView"
+                            };
+                            var items = document.querySelectorAll('#nav > span.item');
+                            for (var i = 0; i < items.length; i++) {
+                                var item = items[i];
+                                var key = required[item.getAttribute('name')];
+                                if (key && Global.Privileges[key] === false) {
+                                    item.parentNode.removeChild(item);
+                                }
+                            }
+                        })();
+                    </script>
+"""
+
+
+def add_menu_permissions(html):
+    if html.count(_NAV_END) != 1 or html.count(_INFO_START) != 1:
+        raise ValueError("agent menu permission anchor missing or repeated")
+    before, _, tail = html.partition(_NAV_END)
+    gap, _, after = tail.partition(_INFO_START)
+    if gap not in ("", _PERMISSION_SCRIPT) or _INFO_START in before:
+        raise ValueError("conflicting or repeated agent menu permission block")
+    outside = before + after
+    if "Global.Privileges[" in outside or "#nav > span.item" in outside:
+        raise ValueError("unexpected agent menu permission logic outside anchor")
+    return before + _NAV_END + _PERMISSION_SCRIPT + _INFO_START + after
+
+
 def shell_extra(html):
     html = re.sub(r'var NAVIGATION_URL\s*=\s*"[^"]*"', 'var NAVIGATION_URL = ""', html)
     # ifr_result（开奖结果 iframe）和 ifr_main（游戏主 iframe）本地化
@@ -127,7 +176,7 @@ def shell_extra(html):
     html = re.sub(r'src="/\(S\(mock\)\)/Company/RedirectToGame/[^"]*"', 'src="/Company/RedirectToGame/?GameId=2001&p=2"', html)
     if '本地导航桥' not in html:
         html = re.sub(r'</body\s*>\s*</html\s*>\s*$', NAV_BRIDGE.lstrip('\n') + '</body></html>', html, flags=re.I)
-    return html
+    return add_menu_permissions(html)
 
 def game_frame_extra(html):
     # 游戏域根路径在本地挂载为 /g/
