@@ -22,16 +22,39 @@ class MemberSecurityWriteFlowD10Test(daxin_test_isolation.IsolatedSimTestCase):
         with open(tmp,'wb') as f: f.write(self._state)
         os.replace(tmp,sim.STATE_FILE)
     def test_change_password_success_and_failure_branches(self):
-        bad=sim.api_member_change_password({'Info':['nothex']})
-        self.assertEqual(bad,{'Status':2,'Data':'加密参数错误'})
-        wrong=sim.api_member_change_password({'Info':[enc('wrong,newpass123')]})
-        self.assertEqual(wrong,{'Status':2,'Data':'旧密码错误'})
-        self.assertNotIn('member_pc_password_hash',sim._state())
-        ok=sim.api_member_change_password({'Info':[enc('x,newpass123')]})
-        self.assertEqual(ok,{'Status':1,'Data':None})
-        self.assertEqual(sim._state()['member_pc_password_hash'],sim._hash_local_password('newpass123'))
-        oldnow=sim.api_member_change_password({'Info':[enc('x,otherpass')]})
-        self.assertEqual(oldnow['Status'],2)
+        import secrets
+        from unittest.mock import patch
+
+        old, new, wrong = (secrets.token_hex(6) for _ in range(3))
+        account = dict(MemberId=980001, MemberLevel=11, PasswordHash=sim._hash_local_password(old))
+        control = dict(MemberId=980002, MemberLevel=11, PasswordHash=sim._hash_local_password(wrong))
+        state = sim._state()
+        state['agent_accounts'] = [account, control]
+        sim._save_json(sim.STATE_FILE, state)
+        query = {'_local_memberid': [str(account['MemberId'])]}
+
+        def change(previous, desired, context=query):
+            body = {'Info': [enc(previous + ',' + desired)]}
+            return sim.api_member_change_password(body, context)
+
+        bad = sim.api_member_change_password({'Info': ['nothex']}, query)
+        self.assertEqual(bad['Status'], 2)
+        self.assertEqual(change(old, new, {})['Status'], 2)
+        self.assertEqual(change(old, new, {'_local_memberid': ['980003']})['Status'], 2)
+        self.assertEqual(change(wrong, new), {'Status': 2, 'Data': '旧密码错误'})
+        self.assertEqual(change(old, old)['Status'], 2)
+        with patch.object(sim, '_save_json', side_effect=OSError):
+            self.assertEqual(change(old, new)['Status'], 2)
+        with patch.object(sim, '_save_json', return_value=None):
+            self.assertEqual(change(old, new)['Status'], 2)
+        self.assertTrue(sim.state_snapshot() == state)
+        self.assertEqual(change(old, new), {'Status': 1, 'Data': None})
+        saved = sim.state_snapshot()
+        self.assertNotIn('member_pc_password_hash', saved)
+        self.assertTrue(saved['agent_accounts'][0]['PasswordHash'] == sim._hash_local_password(new))
+        self.assertTrue(saved['agent_accounts'][1] == control)
+        self.assertEqual(change(old, wrong)['Status'], 2)
+
     def test_bind_ga_otp_success_and_failure_without_mutation(self):
         base={'Google2faKey':['MOCK2FAKEY234567'],'GaOtpCode':['123456']}
         for payload in ({'Google2faKey':['BAD'],'GaOtpCode':['123456']},{'Google2faKey':['MOCK2FAKEY234567'],'GaOtpCode':['12a456']},{'Google2faKey':['MOCK2FAKEY234567'],'GaOtpCode':['']}):
