@@ -118,6 +118,30 @@
                                             <a href="#!followbet.list">跟投</a>
                                         </span>
                     </div>
+                    <script>
+                        // 保留服务端按层级裁剪的原始标签，切换游戏时也不能重新显示已拒绝的入口。
+                        (function () {
+                            var required = {
+                                "账户管理": "AccountView",
+                                "即时注单": "MonitoringView",
+                                "盈亏统计": "ProfitView",
+                                "报表": "ReportAward",
+                                "开奖结果": "DrawNumView",
+                                "系统设置": "SystemSettingView",
+                                "管理员": "OperatorView",
+                                "管理员组": "OperatorGroupView",
+                                "跟投": "FollowBetView"
+                            };
+                            var items = document.querySelectorAll('#nav > span.item');
+                            for (var i = 0; i < items.length; i++) {
+                                var item = items[i];
+                                var key = required[item.getAttribute('name')];
+                                if (key && Global.Privileges[key] === false) {
+                                    item.parentNode.removeChild(item);
+                                }
+                            }
+                        })();
+                    </script>
                 </td>
                 <td>
                     <div class="info">
