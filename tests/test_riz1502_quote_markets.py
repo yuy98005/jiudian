@@ -23,3 +23,7 @@ class QuoteMarketsTest(unittest.TestCase):
                         expected[key][number] = market['id']
         self.assertEqual(index, expected, 'Run python3 tools/build_quote_markets.py')
         self.assertEqual(index['2300']['1302200'], 13021)
+
+
+if __name__ == '__main__':
+    unittest.main()

@@ -1,5 +1,6 @@
 """Authenticated live reads fail closed without changing legacy quote sources."""
 import os
+import unittest
 from unittest.mock import patch
 
 from daxin_test_isolation import IsolatedSimTestCase
@@ -36,3 +37,7 @@ class MemberQuoteFailureTest(IsolatedSimTestCase):
         data = self.overlay(reply=dict(Status=1, Data=dict(GameId=2001, HandicapId=2, Rows=[row])))
         self.assertNotIn('QuoteUnavailable', data)
         self.assertEqual(data['OddsDatas'][0]['IsPaused'], 1)
+
+
+if __name__ == '__main__':
+    unittest.main()
