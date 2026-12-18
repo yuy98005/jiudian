@@ -186,6 +186,8 @@
             // Run after the native success handler and Vue's reactive update.
             setTimeout(function () {
                 if (generation !== applied) return;
+                // The PC loader destroys the old tab and its jQuery fields before binding the next.
+                if (bet && (desktop() !== bet || !bet.items)) return;
                 if (bet && !data.QuoteUnavailable) reconcilePC(bet, data, hadSelection);
                 if (blocked && retry && !data.QuoteUnavailable) unlock();
             }, 0);
