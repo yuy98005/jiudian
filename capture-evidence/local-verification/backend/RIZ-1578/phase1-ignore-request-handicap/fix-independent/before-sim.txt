@@ -1,0 +1,27 @@
+test_go_overlay_does_not_paint_anonymous_plate_onto_current_plate (__main__.DoBetWriteFlowTest)
+Go 没有会员上下文时按盘 1 报价。当前盘是 2 时不能把这组赔率套上来。 ... FAIL
+
+======================================================================
+FAIL: test_go_overlay_does_not_paint_anonymous_plate_onto_current_plate (__main__.DoBetWriteFlowTest)
+Go 没有会员上下文时按盘 1 报价。当前盘是 2 时不能把这组赔率套上来。
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/root/orca/workspaces/other-project/riz-1578-phase1-ignore-handicap/tests/test_dobet_write_flow.py", line 383, in test_go_overlay_does_not_paint_anonymous_plate_onto_current_plate
+    self.assertEqual((data['HandicapId'], data['HandicapIds'], data['HandicapNames'], row['Odds']),
+AssertionError: Tuples differ: (2, [2], 'B', 1.9827) != (2, [2], 'B', 1.9399)
+
+First differing element 3:
+1.9827
+1.9399
+
+- (2, [2], 'B', 1.9827)
+?                  ^^^
+
++ (2, [2], 'B', 1.9399)
+?                  ^^^
+
+
+----------------------------------------------------------------------
+Ran 1 test in 0.032s
+
+FAILED (failures=1)

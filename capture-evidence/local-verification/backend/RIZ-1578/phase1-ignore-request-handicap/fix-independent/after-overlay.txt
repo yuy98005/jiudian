@@ -1,0 +1,11 @@
+test_account_allowlist_skips_other_members (__main__.GoQuoteOverlayTest) ... ok
+test_game_allowlist_skips_other_games (__main__.GoQuoteOverlayTest) ... ok
+test_no_authority_configured_keeps_sim_quote (__main__.GoQuoteOverlayTest) ... ok
+test_page_follows_go_pause_and_close (__main__.GoQuoteOverlayTest) ... ok
+test_page_uses_go_period_and_odds (__main__.GoQuoteOverlayTest) ... ok
+test_quote_failure_is_not_silently_masked_in_strict_mode (__main__.GoQuoteOverlayTest) ... ok
+
+----------------------------------------------------------------------
+Ran 6 tests in 2.541s
+
+OK

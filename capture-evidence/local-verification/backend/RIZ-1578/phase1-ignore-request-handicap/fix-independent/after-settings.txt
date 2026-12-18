@@ -1,0 +1,15 @@
+test_binding_ip_add_delete_and_failure_cases (__main__.MemberSettingsWriteFlowTest) ... ok
+test_personal_info_handicap_water_columns_follow_handicap_id (__main__.MemberSettingsWriteFlowTest) ... ok
+test_personal_info_limit_waters_read_back_account_config (__main__.MemberSettingsWriteFlowTest) ... ok
+test_personal_info_other_game_lists_only_account_markets (__main__.MemberSettingsWriteFlowTest) ... ok
+test_personal_info_other_game_row_has_display_play_name (__main__.MemberSettingsWriteFlowTest) ... ok
+test_quickselect_invalid_ids_are_rejected_without_mutation (__main__.MemberSettingsWriteFlowTest) ... ok
+test_quickselect_save_is_game_isolated_and_reflected_in_personal_info (__main__.MemberSettingsWriteFlowTest) ... ok
+test_quickselect_selection_is_isolated_per_member (__main__.MemberSettingsWriteFlowTest) ... ok
+test_quickselect_settings_only_id_saves_without_changing_bet_catalog (__main__.MemberSettingsWriteFlowTest) ... ok
+test_quickselect_uses_game_specific_settings_override (__main__.MemberSettingsWriteFlowTest) ... ok
+
+----------------------------------------------------------------------
+Ran 10 tests in 0.123s
+
+OK

@@ -1,0 +1,29 @@
+=== RUN   TestDoBetIgnoresIllegalItemHandicap
+=== RUN   TestDoBetIgnoresIllegalItemHandicap/3/2.5
+    handicap_request_integration_test.go:307: status=0 message=投注参数错误 handicap=0 body={"Message":"投注参数错误","Status":0}
+=== RUN   TestDoBetIgnoresIllegalItemHandicap/3/"abc"
+    handicap_request_integration_test.go:307: status=0 message=投注参数错误 handicap=0 body={"Message":"投注参数错误","Status":0}
+=== RUN   TestDoBetIgnoresIllegalItemHandicap/default/2.5
+    handicap_request_integration_test.go:307: status=0 message=投注参数错误 handicap=0 body={"Message":"投注参数错误","Status":0}
+=== RUN   TestDoBetIgnoresIllegalItemHandicap/default/"abc"
+    handicap_request_integration_test.go:307: status=0 message=投注参数错误 handicap=0 body={"Message":"投注参数错误","Status":0}
+=== RUN   TestDoBetIgnoresIllegalItemHandicap/0/2.5
+    handicap_request_integration_test.go:307: status=0 message=投注参数错误 handicap=0 body={"Message":"投注参数错误","Status":0}
+=== RUN   TestDoBetIgnoresIllegalItemHandicap/0/"abc"
+    handicap_request_integration_test.go:307: status=0 message=投注参数错误 handicap=0 body={"Message":"投注参数错误","Status":0}
+=== RUN   TestDoBetIgnoresIllegalItemHandicap/10/2.5
+    handicap_request_integration_test.go:307: status=0 message=投注参数错误 handicap=0 body={"Message":"投注参数错误","Status":0}
+=== RUN   TestDoBetIgnoresIllegalItemHandicap/10/"abc"
+    handicap_request_integration_test.go:307: status=0 message=投注参数错误 handicap=0 body={"Message":"投注参数错误","Status":0}
+--- FAIL: TestDoBetIgnoresIllegalItemHandicap (0.03s)
+    --- FAIL: TestDoBetIgnoresIllegalItemHandicap/3/2.5 (0.00s)
+    --- FAIL: TestDoBetIgnoresIllegalItemHandicap/3/"abc" (0.00s)
+    --- FAIL: TestDoBetIgnoresIllegalItemHandicap/default/2.5 (0.00s)
+    --- FAIL: TestDoBetIgnoresIllegalItemHandicap/default/"abc" (0.00s)
+    --- FAIL: TestDoBetIgnoresIllegalItemHandicap/0/2.5 (0.00s)
+    --- FAIL: TestDoBetIgnoresIllegalItemHandicap/0/"abc" (0.00s)
+    --- FAIL: TestDoBetIgnoresIllegalItemHandicap/10/2.5 (0.00s)
+    --- FAIL: TestDoBetIgnoresIllegalItemHandicap/10/"abc" (0.00s)
+FAIL
+FAIL	daxin-server/internal/bet	0.051s
+FAIL

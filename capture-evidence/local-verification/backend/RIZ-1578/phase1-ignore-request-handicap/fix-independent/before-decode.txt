@@ -1,0 +1,6 @@
+=== RUN   TestPlaceItemUnmarshalIgnoresIllegalHandicap
+    handicap_decode_test.go:20: illegal handicap must not reject the item: {"BetNo":201201,"Odds":1.9227,"BetMoney":2,"HandicapId":2.5} err=handicapId 必须是整数
+--- FAIL: TestPlaceItemUnmarshalIgnoresIllegalHandicap (0.00s)
+FAIL
+FAIL	daxin-server/internal/bet	0.018s
+FAIL
