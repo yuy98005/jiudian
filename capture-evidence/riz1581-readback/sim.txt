@@ -1,0 +1,33 @@
+test_riz1581_serial
+........
+----------------------------------------------------------------------
+Ran 8 tests in 0.019s
+OK
+test_riz1326_keno_settlement
+Ran 2 tests in 0.126s
+OK
+test_bet_details_pagination
+Ran 4 tests in 0.095s
+OK
+test_bet_details_go_bridge
+.........
+----------------------------------------------------------------------
+Ran 9 tests in 5.033s
+OK
+test_2202_go_ledger_overlay
+Ran 9 tests in 4.656s
+OK
+test_settlement_history
+Ran 5 tests in 0.242s
+OK
+test_dobet_write_flow
+Ran 17 tests in 1.955s
+OK
+test_riz1329_history_fixture
+.....
+----------------------------------------------------------------------
+Ran 5 tests in 0.379s
+OK
+test_f2_finance_chain
+Ran 1 test in 0.419s
+OK

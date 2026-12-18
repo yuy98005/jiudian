@@ -1,0 +1,51 @@
+FFFE
+======================================================================
+ERROR: test_reject (__main__.SerialReadback)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "tests/test_riz1581_serial.py", line 47, in test_reject
+    self.assertEqual(sim.handle('/App/GetBetChildList', query, {})['Status'], 2)
+TypeError: 'NoneType' object is not subscriptable
+
+======================================================================
+FAIL: test_children (__main__.SerialReadback)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "tests/test_riz1581_serial.py", line 38, in test_children
+    self.assertTrue(result and result['Status'] == 1)
+AssertionError: None is not true
+
+======================================================================
+FAIL: test_history (__main__.SerialReadback)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "tests/test_riz1581_serial.py", line 34, in test_history
+    self.assertEqual((row.get('IsSerial'), row.get('BetNoName')), (1, '任选二'))
+AssertionError: Tuples differ: (None, None) != (1, '任选二')
+
+First differing element 0:
+None
+1
+
+- (None, None)
++ (1, '任选二')
+
+======================================================================
+FAIL: test_open (__main__.SerialReadback)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "tests/test_riz1581_serial.py", line 27, in test_open
+    self.assertEqual((row['BetMoney'], data['TotalBetMoney'], row['IsSerial']), (30, 30, 1))
+AssertionError: Tuples differ: (10, 10, 0) != (30, 30, 1)
+
+First differing element 0:
+10
+30
+
+- (10, 10, 0)
++ (30, 30, 1)
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.037s
+
+FAILED (failures=3, errors=1)
