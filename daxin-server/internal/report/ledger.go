@@ -136,21 +136,17 @@ func appendLedgerFooter(page, all []LedgerRow) []LedgerRow {
 	return out
 }
 
-func (s *Service) aggLedger(ctx context.Context, viewer, target Account, q Query, from, to time.Time) ([]ledgerScan, error) {
+// ledgerSQL keeps summary and item detail on the same authorized bets.
+// The projection is supplied only by the two report queries below.
+func (s *Service) ledgerSQL(ctx context.Context, viewer, target Account, q Query, from, to time.Time, projection string) (string, []any, error) {
 	legacyOK, err := s.canUseLegacyTree(ctx, viewer, target, q)
 	if err != nil {
-		return nil, err
+		return "", nil, err
 	}
 	// 占位符顺序必须与 SQL 文本一致：下级树三处、占成归属、本级层级、日期两端。
 	args := []any{target.MemberID, legacyOK && (q.BranchID <= 0 || q.mixedBranch()), target.MemberID, target.MemberID, target.Level, from, to}
-	betNoSQL := "0"
-	groupBet := ""
-	nameSQL := ledgerCategoryNameSQL
 	marketFilter := ""
 	if q.MarketCategoryID > 0 {
-		betNoSQL = "b.bet_no"
-		groupBet = ", b.bet_no"
-		nameSQL = ledgerItemNameSQL
 		marketFilter = " AND COALESCE(m.bet_market_id, b.market_type_id) = ?"
 	}
 	gameFilter := ""
@@ -176,33 +172,13 @@ WITH RECURSIVE legacy AS (
     SELECT a.member_id
     FROM accounts a JOIN legacy l ON a.parent_id = l.acc_id WHERE a.member_id <> 0 AND a.member_id <> ?
 )
-SELECT b.game_id,
-       COALESCE(m.bet_market_id, b.market_type_id) AS market_category_id,
-       %s AS bet_no,
-       %s AS category_name,
-       COUNT(b.id) AS bet_count,
-       COUNT(legacy.acc_id) AS missing_share_snapshot_count,
-       COALESCE(SUM(b.total_money), 0) AS bet_money,
-       COALESCE(SUM(b.profit_money), 0) AS member_result,
-       COALESCE(SUM(b.water_money), 0) AS member_water,
-       COALESCE(SUM(rp.hold_turnover), 0) AS parent_hold_to,
-       COALESCE(SUM(rp.profit_turnover), 0) AS parent_profit_to,
-       COALESCE(SUM(rp.profit), 0) AS parent_profit,
-       COALESCE(SUM(rp.total_profit), 0) AS parent_total_profit,
-       COALESCE(SUM(rp.commission_diff), 0) AS parent_commission,
-       COALESCE(SUM(rp.odds_diff), 0) AS parent_odds_diff,
-       COALESCE(SUM(sp.hold_rate * b.total_money / 100), 0) AS parent_hold_money,
-       COALESCE(SUM(b.total_money), 0) AS child_hold_to,
-       COALESCE(SUM(b.profit_money + b.water_money), 0) AS child_profit_to,
-       MIN(owner_level.parent_level) AS parent_level
+SELECT %s
 FROM bets b `+joinReportOwner+`
 LEFT JOIN legacy ON legacy.acc_id = b.member_id AND sp.level IS NULL AND `+missingSnapshot+`
 CROSS JOIN LATERAL (SELECT COALESCE(sp.level, ?) AS parent_level) owner_level
 LEFT JOIN bet_item_setting_map m ON m.game_id = b.game_id AND m.bet_no = b.bet_no
 LEFT JOIN bet_share_results rp ON rp.bet_id = b.id AND rp.level = sp.level
-WHERE b.created_at >= ? AND b.created_at < ? AND (sp.level IS NOT NULL OR legacy.acc_id IS NOT NULL)%s%s%s%s%s
-GROUP BY b.game_id, COALESCE(m.bet_market_id, b.market_type_id)%s
-ORDER BY 1, 2, 3`, betNoSQL, nameSQL, gameFilter, settleFilter, periodFilter, marketFilter, viewerFilter, groupBet)
+WHERE b.created_at >= ? AND b.created_at < ? AND (sp.level IS NOT NULL OR legacy.acc_id IS NOT NULL)%s%s%s%s%s`, projection, gameFilter, settleFilter, periodFilter, marketFilter, viewerFilter)
 
 	if len(q.GameIDs) > 0 {
 		args = append(args, q.GameIDs)
@@ -220,6 +196,43 @@ ORDER BY 1, 2, 3`, betNoSQL, nameSQL, gameFilter, settleFilter, periodFilter, ma
 	branchScope, branchArgs := q.reportBranchScope()
 	sql += branchScope
 	args = append(args, branchArgs...)
+
+	return sql, args, nil
+}
+
+func (s *Service) aggLedger(ctx context.Context, viewer, target Account, q Query, from, to time.Time) ([]ledgerScan, error) {
+	betNoSQL := "0"
+	groupBet := ""
+	nameSQL := ledgerCategoryNameSQL
+	if q.MarketCategoryID > 0 {
+		betNoSQL = "b.bet_no"
+		groupBet = ", b.bet_no"
+		nameSQL = ledgerItemNameSQL
+	}
+	projection := fmt.Sprintf(`b.game_id,
+       COALESCE(m.bet_market_id, b.market_type_id) AS market_category_id,
+       %s AS bet_no,
+       %s AS category_name,
+       COUNT(b.id) AS bet_count,
+       COUNT(legacy.acc_id) AS missing_share_snapshot_count,
+       COALESCE(SUM(b.total_money), 0) AS bet_money,
+       COALESCE(SUM(b.profit_money), 0) AS member_result,
+       COALESCE(SUM(b.water_money), 0) AS member_water,
+       COALESCE(SUM(rp.hold_turnover), 0) AS parent_hold_to,
+       COALESCE(SUM(rp.profit_turnover), 0) AS parent_profit_to,
+       COALESCE(SUM(rp.profit), 0) AS parent_profit,
+       COALESCE(SUM(rp.total_profit), 0) AS parent_total_profit,
+       COALESCE(SUM(rp.commission_diff), 0) AS parent_commission,
+       COALESCE(SUM(rp.odds_diff), 0) AS parent_odds_diff,
+       COALESCE(SUM(sp.hold_rate * b.total_money / 100), 0) AS parent_hold_money,
+       COALESCE(SUM(b.total_money), 0) AS child_hold_to,
+       COALESCE(SUM(b.profit_money + b.water_money), 0) AS child_profit_to,
+       MIN(owner_level.parent_level) AS parent_level`, betNoSQL, nameSQL)
+	sql, args, err := s.ledgerSQL(ctx, viewer, target, q, from, to, projection)
+	if err != nil {
+		return nil, err
+	}
+	sql += " GROUP BY b.game_id, COALESCE(m.bet_market_id, b.market_type_id)" + groupBet + " ORDER BY 1, 2, 3"
 
 	var rows []struct {
 		GameID           int             `gorm:"column:game_id"`

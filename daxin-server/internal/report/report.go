@@ -1225,10 +1225,6 @@ func (s *Service) BetDetail(ctx context.Context, viewer Account, q Query) (*BetD
 	if err := s.checkRange(ctx, target.Level, from, to); err != nil {
 		return nil, err
 	}
-	filter, scopeArgs, err := s.memberReportScope(ctx, viewer, target, q)
-	if err != nil {
-		return nil, err
-	}
 	sql := `SELECT b.id, b.member_id, b.game_id, b.period_no, b.bet_no, b.bet_no_name, b.serial_no,
 	               b.odds, b.total_money, b.water_rate, b.handicap_id, b.result_status, b.settle_status,
 	               b.water_money, b.profit_money, b.market_type_id,
@@ -1241,18 +1237,36 @@ func (s *Service) BetDetail(ctx context.Context, viewer Account, q Query) (*BetD
 	        LEFT JOIN accounts a ON a.member_id = b.member_id
 	        LEFT JOIN waybet_bets wb ON wb.bet_id = b.id ` + joinReportOwner + `
 	        LEFT JOIN bet_share_results rs ON rs.bet_id = b.id AND rs.level = sp.level
-	        WHERE b.member_id = ? AND b.created_at >= ? AND b.created_at < ?` + filter
-	args := append([]any{viewer.MemberID, target.MemberID, from, to}, scopeArgs...)
-	settleSQL, settleArg := settleStatusSQL(q.SettleStatus)
-	sql += settleSQL
-	args = append(args, settleArg)
-	if len(q.GameIDs) > 0 {
-		sql += " AND b.game_id IN ?"
-		args = append(args, q.GameIDs)
-	}
-	if q.PeriodNo != 0 {
-		sql += " AND b.period_no = ?"
-		args = append(args, strconv.FormatInt(q.PeriodNo, 10))
+	        WHERE `
+	var args []any
+	if q.ReportType == 1 && q.ChildType == ChildTypeLedgerItem && target.Level < LevelMember &&
+		len(q.GameIDs) == 1 && q.GameIDs[0] > 0 && q.MarketCategoryID > 0 && q.BetNo > 0 {
+		// The ledger owner can differ from the viewer whose results we display.
+		eligible, ledgerArgs, err := s.ledgerSQL(ctx, viewer, target, q, from, to, "b.id")
+		if err != nil {
+			return nil, err
+		}
+		sql += "b.id IN (" + eligible + " AND b.bet_no = ?)"
+		args = append([]any{viewer.MemberID}, ledgerArgs...)
+		args = append(args, q.BetNo)
+	} else {
+		filter, scopeArgs, err := s.memberReportScope(ctx, viewer, target, q)
+		if err != nil {
+			return nil, err
+		}
+		sql += `b.member_id = ? AND b.created_at >= ? AND b.created_at < ?` + filter
+		args = append([]any{viewer.MemberID, target.MemberID, from, to}, scopeArgs...)
+		settleSQL, settleArg := settleStatusSQL(q.SettleStatus)
+		sql += settleSQL
+		args = append(args, settleArg)
+		if len(q.GameIDs) > 0 {
+			sql += " AND b.game_id IN ?"
+			args = append(args, q.GameIDs)
+		}
+		if q.PeriodNo != 0 {
+			sql += " AND b.period_no = ?"
+			args = append(args, strconv.FormatInt(q.PeriodNo, 10))
+		}
 	}
 	if q.DetailGameID != nil && *q.DetailGameID > 0 {
 		sql += " AND b.game_id = ?"
