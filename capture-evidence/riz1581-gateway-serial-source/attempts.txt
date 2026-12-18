@@ -1,0 +1,29 @@
+Concurrent 2202 Go run
+error Failed to read a named property 'doc' from 'Window': Blocked a frame with origin
+error Cannot read properties of null (reading 'html')
+stage 2202 open 8
+visible refresh open
+stage 2202 0 8
+visible refresh 0
+stage 2202 1 8
+visible refresh 1
+nginx {'other sim 200': 256, 'other sim 302': 6, 'other sim 499': 2, 'place go 200': 1, 'child sim 200': 37, 'open sim 200': 5, 'package sim 200': 1, 'history sim 200': 3}
+AssertionError
+2202 Go retry on private DB after Go tests
+error Failed to read a named property 'doc' from 'Window': Blocked a frame with origin
+stage 2202 open 8
+visible refresh open
+stage 2202 0 8
+visible refresh 0
+/api/internal/member/read-source 500
+/api/internal/member/ledger/heartbeat 500
+/api/internal/member/read-source 500
+/api/internal/member/read-source 500
+/api/internal/member/read-source 500
+nginx {'other sim 200': 236, 'other sim 302': 7, 'other sim 499': 1, 'place go 200': 1, 'child sim 200': 28, 'open sim 200': 4, 'package sim 200': 1, 'history sim 200': 2, 'other sim 503': 1}
+playwright._impl._errors.TimeoutError: Locator.inner_text: Timeout 5500ms exceeded.
+sim fixture cleanup before quit command
+2202 PASS 21 popups, 189 cells, total 670 incl package, second member denied both stages, open cleared
+subprocess.TimeoutExpired: fixture timed out after 10 seconds
+2203 PASS 21 popups, 189 cells, total 670 incl package, second member denied both stages, open cleared
+subprocess.TimeoutExpired: fixture timed out after 10 seconds

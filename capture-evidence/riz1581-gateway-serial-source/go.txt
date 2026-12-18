@@ -1,0 +1,17 @@
+--- PASS: TestSerialReadback (0.29s)
+    --- PASS: TestSerialReadback/2202/431000 (0.05s)
+    --- PASS: TestSerialReadback/2202/432000 (0.03s)
+    --- PASS: TestSerialReadback/2202/433000 (0.02s)
+    --- PASS: TestSerialReadback/2202/434000 (0.02s)
+    --- PASS: TestSerialReadback/2202/435000 (0.02s)
+    --- PASS: TestSerialReadback/2202/436000 (0.02s)
+    --- PASS: TestSerialReadback/2203/431000 (0.02s)
+    --- PASS: TestSerialReadback/2203/432000 (0.02s)
+    --- PASS: TestSerialReadback/2203/433000 (0.02s)
+    --- PASS: TestSerialReadback/2203/434000 (0.02s)
+    --- PASS: TestSerialReadback/2203/435000 (0.02s)
+    --- PASS: TestSerialReadback/2203/436000 (0.02s)
+--- PASS: TestSerialTicketScope (0.06s)
+--- PASS: TestSerialLegacySnapshots (0.00s)
+PASS
+ok  	daxin-server/internal/bet	0.374s

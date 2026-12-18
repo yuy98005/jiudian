@@ -1,0 +1,11 @@
+/api/internal/member/ledger/heartbeat 200
+/api/internal/member/ledger/heartbeat 200
+/api/internal/member/ledger/heartbeat 200
+/api/internal/member/ledger/heartbeat 200
+/api/internal/member/ledger/heartbeat 200
+/Bet/DoBet 200
+/api/internal/member/ledger/open 200
+/api/internal/member/ledger/heartbeat 200
+/api/internal/member/ledger/open 200
+stage 2202 open 8
+AssertionError: ('child failed', 2)

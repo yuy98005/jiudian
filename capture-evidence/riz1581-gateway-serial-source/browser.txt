@@ -1,0 +1,316 @@
+[2202 go]
+error Failed to read a named property 'doc' from 'Window': Blocked a frame with origin
+/api/internal/member/read-source 200
+/api/internal/member/ledger/heartbeat 200
+/api/internal/member/read-source 200
+/api/internal/member/ledger/heartbeat 200
+/api/internal/member/read-source 200
+/api/internal/member/ledger/heartbeat 200
+/api/internal/member/read-source 200
+/api/internal/member/ledger/heartbeat 200
+pre-game errors 1
+/api/internal/member/ledger/heartbeat 200
+/Bet/DoBet 200
+/api/internal/member/read-source 200
+/api/internal/member/ledger/open 200
+/api/internal/member/read-source 200
+/api/internal/member/ledger/open 200
+/api/internal/member/read-source 200
+/App/GetBetChildList 200
+/api/internal/member/read-source 200
+/App/GetBetChildList 200
+locked Go rejected with matching sim ticket present
+/api/internal/member/read-source 200
+/api/internal/member/read-source 200
+/api/internal/member/read-source 200
+/api/internal/member/read-source 200
+/api/internal/member/read-source 200
+/api/internal/member/read-source 200
+/api/internal/member/read-source 200
+/App/GetBetChildList 200
+same number different groups; go -> sim -> go, both stale links refused; sim open and history PASS
+/api/internal/member/read-source 200
+/api/internal/member/ledger/heartbeat 200
+/api/internal/member/read-source 200
+/api/internal/member/ledger/open 200
+stage 2202 open 8
+/api/internal/member/read-source 200
+/App/GetBetChildList 200
+/api/internal/member/read-source 200
+/App/GetBetChildList 200
+/api/internal/member/read-source 200
+/App/GetBetChildList 200
+/api/internal/member/read-source 200
+/App/GetBetChildList 200
+/api/internal/member/read-source 200
+/App/GetBetChildList 200
+/api/internal/member/read-source 200
+/App/GetBetChildList 200
+/api/internal/member/read-source 200
+/api/internal/member/ledger/heartbeat 200
+/api/internal/member/read-source 200
+/App/GetBetChildList 200
+visible refresh open
+/api/internal/member/ledger 200
+/api/internal/member/ledger/date 200
+/api/internal/member/ledger/period 200
+/api/internal/member/read-source 200
+/api/internal/member/ledger/detail 200
+stage 2202 0 8
+/api/internal/member/read-source 200
+/App/GetBetChildList 200
+/api/internal/member/read-source 200
+/App/GetBetChildList 200
+/api/internal/member/read-source 200
+/App/GetBetChildList 200
+/api/internal/member/read-source 200
+/App/GetBetChildList 200
+/api/internal/member/read-source 200
+/App/GetBetChildList 200
+/api/internal/member/read-source 200
+/App/GetBetChildList 200
+/api/internal/member/read-source 200
+/api/internal/member/ledger/heartbeat 200
+/api/internal/member/read-source 200
+/App/GetBetChildList 200
+visible refresh 0
+/api/internal/member/read-source 200
+/api/internal/member/ledger 200
+/api/internal/member/ledger/date 200
+/api/internal/member/ledger/period 200
+/api/internal/member/read-source 200
+/api/internal/member/ledger/detail 200
+stage 2202 1 8
+/api/internal/member/read-source 200
+/App/GetBetChildList 200
+/api/internal/member/read-source 200
+/api/internal/member/ledger/heartbeat 200
+/api/internal/member/read-source 200
+/App/GetBetChildList 200
+/api/internal/member/read-source 200
+/App/GetBetChildList 200
+/api/internal/member/read-source 200
+/App/GetBetChildList 200
+/api/internal/member/read-source 200
+/App/GetBetChildList 200
+/api/internal/member/read-source 200
+/App/GetBetChildList 200
+/api/internal/member/read-source 200
+/App/GetBetChildList 200
+visible refresh 1
+/api/internal/member/read-source 200
+/api/internal/member/ledger/open 200
+2202 PASS 21 popups, 189 cells, total 640, second member denied both stages, open cleared
+nginx {'other sim 200': 242, 'other sim 302': 7, 'other sim 499': 1, 'place go 200': 1, 'child sim 200': 37, 'open sim 200': 5, 'package sim 200': 1, 'history sim 200': 3}
+
+[2203 go]
+error Failed to read a named property 'doc' from 'Window': Blocked a frame with origin
+/api/internal/member/read-source 200
+/api/internal/member/ledger/heartbeat 200
+/api/internal/member/read-source 200
+/api/internal/member/ledger/heartbeat 200
+/api/internal/member/read-source 200
+/api/internal/member/ledger/heartbeat 200
+/api/internal/member/read-source 200
+/api/internal/member/ledger/heartbeat 200
+/api/internal/member/ledger/heartbeat 200
+pre-game errors 1
+/api/internal/member/ledger/heartbeat 200
+/Bet/DoBet 200
+/api/internal/member/read-source 200
+/api/internal/member/ledger/open 200
+/api/internal/member/read-source 200
+/api/internal/member/ledger/open 200
+/api/internal/member/read-source 200
+/App/GetBetChildList 200
+/api/internal/member/read-source 200
+/App/GetBetChildList 200
+locked Go rejected with matching sim ticket present
+/api/internal/member/read-source 200
+/api/internal/member/read-source 200
+/api/internal/member/read-source 200
+/api/internal/member/read-source 200
+/api/internal/member/read-source 200
+/api/internal/member/read-source 200
+/api/internal/member/read-source 200
+/App/GetBetChildList 200
+same number different groups; go -> sim -> go, both stale links refused; sim open and history PASS
+/api/internal/member/read-source 200
+/api/internal/member/ledger/heartbeat 200
+/api/internal/member/read-source 200
+/api/internal/member/ledger/open 200
+stage 2203 open 8
+/api/internal/member/read-source 200
+/App/GetBetChildList 200
+/api/internal/member/read-source 200
+/App/GetBetChildList 200
+/api/internal/member/read-source 200
+/api/internal/member/ledger/heartbeat 200
+/api/internal/member/read-source 200
+/App/GetBetChildList 200
+/api/internal/member/read-source 200
+/App/GetBetChildList 200
+/api/internal/member/read-source 200
+/App/GetBetChildList 200
+/api/internal/member/read-source 200
+/App/GetBetChildList 200
+/api/internal/member/read-source 200
+/App/GetBetChildList 200
+/api/internal/member/read-source 200
+/api/internal/member/ledger/heartbeat 200
+visible refresh open
+/api/internal/member/read-source 200
+/api/internal/member/ledger 200
+/api/internal/member/read-source 200
+/api/internal/member/ledger 200
+/api/internal/member/ledger/date 200
+/api/internal/member/read-source 200
+/api/internal/member/ledger/heartbeat 200
+/api/internal/member/ledger/period 200
+/api/internal/member/read-source 200
+/api/internal/member/ledger/detail 200
+stage 2203 0 8
+/api/internal/member/read-source 200
+/App/GetBetChildList 200
+/api/internal/member/read-source 200
+/App/GetBetChildList 200
+/api/internal/member/read-source 200
+/api/internal/member/ledger/heartbeat 200
+/api/internal/member/read-source 200
+/App/GetBetChildList 200
+/api/internal/member/read-source 200
+/App/GetBetChildList 200
+/api/internal/member/read-source 200
+/App/GetBetChildList 200
+/api/internal/member/read-source 200
+/App/GetBetChildList 200
+/api/internal/member/read-source 200
+/api/internal/member/read-source 200
+/api/internal/member/ledger/heartbeat 200
+/App/GetBetChildList 200
+visible refresh 0
+/api/internal/member/read-source 200
+/api/internal/member/ledger 200
+/api/internal/member/ledger/date 200
+/api/internal/member/read-source 200
+/api/internal/member/ledger/heartbeat 200
+/api/internal/member/read-source 200
+/api/internal/member/ledger/period 200
+/api/internal/member/read-source 200
+/api/internal/member/ledger/detail 200
+stage 2203 1 8
+/api/internal/member/read-source 200
+/App/GetBetChildList 200
+/api/internal/member/read-source 200
+/App/GetBetChildList 200
+/api/internal/member/read-source 200
+/App/GetBetChildList 200
+/api/internal/member/read-source 200
+/App/GetBetChildList 200
+/api/internal/member/read-source 200
+/api/internal/member/ledger/heartbeat 200
+/api/internal/member/read-source 200
+/App/GetBetChildList 200
+/api/internal/member/read-source 200
+/App/GetBetChildList 200
+/api/internal/member/read-source 200
+/App/GetBetChildList 200
+/api/internal/member/read-source 200
+/api/internal/member/ledger/heartbeat 200
+visible refresh 1
+/api/internal/member/read-source 200
+/api/internal/member/ledger/open 200
+2203 PASS 21 popups, 189 cells, total 640, second member denied both stages, open cleared
+nginx {'other sim 200': 260, 'other sim 302': 7, 'other sim 499': 1, 'place go 200': 1, 'child sim 200': 37, 'open sim 200': 5, 'package sim 200': 1, 'history sim 200': 3}
+
+[2202 sim]
+error Failed to read a named property 'doc' from 'Window': Blocked a frame with origin
+/api/internal/member/read-source 200
+/api/internal/member/read-source 200
+/api/internal/member/read-source 200
+/api/internal/member/read-source 200
+pre-game errors 1
+/api/internal/member/read-source 200
+/api/internal/member/read-source 200
+stage 2202 open 9
+/api/internal/member/read-source 200
+/api/internal/member/read-source 200
+/api/internal/member/read-source 200
+/api/internal/member/read-source 200
+/api/internal/member/read-source 200
+/api/internal/member/read-source 200
+/api/internal/member/read-source 200
+/api/internal/member/read-source 200
+visible refresh open
+/api/internal/member/read-source 200
+stage 2202 0 9
+/api/internal/member/read-source 200
+/api/internal/member/read-source 200
+/api/internal/member/read-source 200
+/api/internal/member/read-source 200
+/api/internal/member/read-source 200
+/api/internal/member/read-source 200
+/api/internal/member/read-source 200
+/api/internal/member/read-source 200
+visible refresh 0
+/api/internal/member/read-source 200
+stage 2202 1 9
+/api/internal/member/read-source 200
+/api/internal/member/read-source 200
+/api/internal/member/read-source 200
+/api/internal/member/read-source 200
+/api/internal/member/read-source 200
+/api/internal/member/read-source 200
+/api/internal/member/read-source 200
+/api/internal/member/read-source 200
+visible refresh 1
+/api/internal/member/read-source 200
+/api/internal/member/read-source 200
+2202 PASS 21 popups, 189 cells, total 670 incl package, second member denied both stages, open cleared
+nginx {'other sim 200': 234, 'other sim 302': 7, 'other sim 499': 3, 'child sim 200': 28, 'open sim 200': 3, 'package sim 200': 1, 'history sim 200': 2}
+
+[2203 sim]
+error Failed to read a named property 'doc' from 'Window': Blocked a frame with origin
+/api/internal/member/read-source 200
+/api/internal/member/read-source 200
+/api/internal/member/read-source 200
+/api/internal/member/read-source 200
+pre-game errors 1
+/api/internal/member/read-source 200
+/api/internal/member/read-source 200
+stage 2203 open 9
+/api/internal/member/read-source 200
+/api/internal/member/read-source 200
+/api/internal/member/read-source 200
+/api/internal/member/read-source 200
+/api/internal/member/read-source 200
+/api/internal/member/read-source 200
+/api/internal/member/read-source 200
+/api/internal/member/read-source 200
+visible refresh open
+/api/internal/member/read-source 200
+stage 2203 0 9
+/api/internal/member/read-source 200
+/api/internal/member/read-source 200
+/api/internal/member/read-source 200
+/api/internal/member/read-source 200
+/api/internal/member/read-source 200
+/api/internal/member/read-source 200
+/api/internal/member/read-source 200
+/api/internal/member/read-source 200
+visible refresh 0
+/api/internal/member/read-source 200
+/api/internal/member/read-source 200
+stage 2203 1 9
+/api/internal/member/read-source 200
+/api/internal/member/read-source 200
+/api/internal/member/read-source 200
+/api/internal/member/read-source 200
+/api/internal/member/read-source 200
+/api/internal/member/read-source 200
+/api/internal/member/read-source 200
+/api/internal/member/read-source 200
+visible refresh 1
+/api/internal/member/read-source 200
+2203 PASS 21 popups, 189 cells, total 670 incl package, second member denied both stages, open cleared
+nginx {'other sim 200': 242, 'other sim 302': 7, 'child sim 200': 28, 'open sim 200': 3, 'package sim 200': 1, 'history sim 200': 2}
