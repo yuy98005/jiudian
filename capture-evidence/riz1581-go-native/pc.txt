@@ -1,0 +1,8 @@
+{"game": 2202, "stage": "open", "period": 20261220241, "rows": 8, "total": 640, "popups": 7, "cells": 63, "labels": ["任选二", "任选五", "任选四", "选三前组", "任选三", "任选二连组", "任选二"]}
+{"game": 2202, "stage": 0, "period": 20261220241, "rows": 8, "total": 640, "popups": 7, "cells": 63, "labels": ["任选二", "任选二连组", "任选三", "选三前组", "任选四", "任选五", "任选二"]}
+{"game": 2202, "stage": 1, "period": 20261220241, "rows": 8, "total": 640, "popups": 7, "cells": 63, "labels": ["任选二", "任选二连组", "任选三", "选三前组", "任选四", "任选五", "任选二"]}
+cross-member pending and settled denied, settled open rows 0, page errors 0
+{"game": 2203, "stage": "open", "period": 202612200594, "rows": 8, "total": 640, "popups": 7, "cells": 63, "labels": ["任选二", "任选五", "任选四", "选三前组", "任选三", "任选二连组", "任选二"]}
+{"game": 2203, "stage": 0, "period": 202612200594, "rows": 8, "total": 640, "popups": 7, "cells": 63, "labels": ["任选二", "任选二连组", "任选三", "选三前组", "任选四", "任选五", "任选二"]}
+{"game": 2203, "stage": 1, "period": 202612200594, "rows": 8, "total": 640, "popups": 7, "cells": 63, "labels": ["任选二", "任选二连组", "任选三", "选三前组", "任选四", "任选五", "任选二"]}
+cross-member pending and settled denied, settled open rows 0, page errors 0

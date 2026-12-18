@@ -1,0 +1,127 @@
+--- PASS: TestAgentWalletsBatchRead (0.01s)
+--- PASS: TestAgentWalletsRejectsBadInput (0.01s)
+--- PASS: TestManualAndWayBetSelectionNamesBeforeAndAfterSettlement (0.16s)
+--- PASS: TestConfigWriteLimitWaterThenBetEffective (0.09s)
+--- PASS: TestConfigWriteInvalidValuesRejected (0.04s)
+--- PASS: TestConfigWriteParentCapChain (0.05s)
+--- PASS: TestConfigWriteAuthorization (0.04s)
+--- PASS: TestConfigWriteResolvesMismatchedMemberIDByAccount (0.05s)
+--- PASS: TestConfigWriteParentHoldVersioning (0.07s)
+--- PASS: TestCorrectionAuditPreservesOriginalAndPreviewsProposed (0.00s)
+--- PASS: TestCorrectionAuditDeltaMatchesMemberAndReportFields (0.00s)
+--- PASS: TestCorrectionAuditSnapshotsDoNotAliasInputsOrReturnedCopies (0.00s)
+--- PASS: TestCorrectionAuditRejectsUnrelatedOrIncompleteInputs (0.00s)
+--- PASS: TestArchiveCorrectionPreview (0.02s)
+--- PASS: TestArchiveCorrectionPreviewRejectsIncompleteEvidence (0.00s)
+--- PASS: TestFollowReverseNineGames (0.00s)
+--- PASS: TestFollowAmountAndSplit (0.00s)
+--- PASS: TestFollowBetHTTPPostgresLifecycle (0.44s)
+--- PASS: TestPlaceItemUnmarshalIgnoresIllegalHandicap (0.00s)
+--- PASS: TestRequestHandicapDoesNotOverrideAccountPlate (0.07s)
+--- PASS: TestDoBetIgnoresIllegalItemHandicap (0.10s)
+--- PASS: TestPlaceRequestAcceptsOriginalNumericPeriodAndStringMoney (0.00s)
+--- PASS: TestPlaceRequestAcceptsOriginalPCStringBetNo (0.00s)
+--- PASS: TestPlaceRequestRejectsNonIntegerBetNoString (0.00s)
+--- PASS: TestPlaceRequestAcceptsStringPeriodAndNumericMoney (0.00s)
+--- PASS: TestBetBridgeRouteAcceptsOnlyMemberIssuer (0.00s)
+--- PASS: TestBusinessOpenUsesShanghaiHours (0.00s)
+--- PASS: TestBusinessDateUsesShanghaiBoundary (0.00s)
+--- PASS: TestLedgerTimeNameIncludesChineseWeekday (0.00s)
+--- PASS: TestLedgerRowBetTimeUsesShanghai (0.00s)
+--- PASS: TestMemberLedgerAggregatesByBusinessDay (0.02s)
+--- PASS: TestMemberLedgerOpenServesUnsettledAcrossDates (0.03s)
+--- PASS: TestPlaceRejectsAfterDailySettledLossReachesLimit (0.08s)
+--- PASS: TestPlaceRejectsSiblingAfterAncestorSettledShareLoss (0.07s)
+--- PASS: TestMigrationImportBetAndSettlementTakeover (0.05s)
+--- PASS: TestMigrationImportRejections (0.03s)
+--- PASS: TestMigrationImportAuth (0.01s)
+--- PASS: TestEmbeddedOddsCatalogBaseline (0.00s)
+--- SKIP: TestOfficialDrawDrillColdBacklog (0.00s)
+--- SKIP: TestOfficialDrawDrill (0.00s)
+--- SKIP: TestMemberPlateMixed (0.00s)
+--- PASS: TestConfigWriteMemberPlateAtomic (0.20s)
+--- SKIP: TestMemberPlateConcurrent (0.00s)
+--- PASS: TestQuoteMatchesPlaceDecisions (0.12s)
+--- PASS: TestReadSourceResolution (0.02s)
+--- PASS: TestReadSourceBatch (0.02s)
+--- PASS: TestReceiptWriteFailureRollsBackDebit (0.07s)
+--- SKIP: TestConcurrentConfirmationReceipt (0.00s)
+--- PASS: TestReportAggGolden (0.00s)
+--- PASS: TestResultForBetMatchesSimVectors (0.00s)
+--- PASS: TestUnsupportedSpecialMarketsAreRejected (0.00s)
+--- PASS: TestK3RepeatedArmyPayoutMultiplier (0.00s)
+--- PASS: TestHappyCombinationValidationAndSettlementRules (0.00s)
+--- PASS: TestCombinationMarketDoesNotUseBallPositionRule (0.00s)
+    serial_readback_integration_test.go:139: game=2202 no=431000 name=任选二 total=60 odds=5.8 waterRate=8.6 payout=174 water=5.16 net=119.16 historyBetNo=431000 historySerial=1
+    serial_readback_integration_test.go:139: game=2202 no=432000 name=任选二连组 total=60 odds=20.7 waterRate=8.6 payout=414 water=5.16 net=359.16 historyBetNo=432000 historySerial=1
+    serial_readback_integration_test.go:139: game=2202 no=433000 name=任选三 total=100 odds=17.3 waterRate=8.6 payout=692 water=8.6 net=600.6 historyBetNo=433000 historySerial=1
+    serial_readback_integration_test.go:139: game=2202 no=434000 name=选三前组 total=40 odds=452 waterRate=8.6 payout=4520 water=3.44 net=4483.44 historyBetNo=434000 historySerial=1
+    serial_readback_integration_test.go:139: game=2202 no=435000 name=任选四 total=150 odds=52 waterRate=8.6 payout=2600 water=12.9 net=2462.9 historyBetNo=435000 historySerial=1
+    serial_readback_integration_test.go:139: game=2202 no=436000 name=任选五 total=210 odds=201 waterRate=8.6 payout=12060 water=18.06 net=11868.06 historyBetNo=436000 historySerial=1
+    serial_readback_integration_test.go:139: game=2203 no=431000 name=任选二 total=60 odds=5.8 waterRate=8.6 payout=174 water=5.16 net=119.16 historyBetNo=431000 historySerial=1
+    serial_readback_integration_test.go:139: game=2203 no=432000 name=任选二连组 total=60 odds=20.7 waterRate=8.6 payout=414 water=5.16 net=359.16 historyBetNo=432000 historySerial=1
+    serial_readback_integration_test.go:139: game=2203 no=433000 name=任选三 total=100 odds=17.3 waterRate=8.6 payout=692 water=8.6 net=600.6 historyBetNo=433000 historySerial=1
+    serial_readback_integration_test.go:139: game=2203 no=434000 name=选三前组 total=40 odds=452 waterRate=8.6 payout=4520 water=3.44 net=4483.44 historyBetNo=434000 historySerial=1
+    serial_readback_integration_test.go:139: game=2203 no=435000 name=任选四 total=150 odds=52 waterRate=8.6 payout=2600 water=12.9 net=2462.9 historyBetNo=435000 historySerial=1
+    serial_readback_integration_test.go:139: game=2203 no=436000 name=任选五 total=210 odds=201 waterRate=8.6 payout=12060 water=18.06 net=11868.06 historyBetNo=436000 historySerial=1
+--- PASS: TestSerialReadback (0.40s)
+    --- PASS: TestSerialReadback/2202/431000 (0.06s)
+    --- PASS: TestSerialReadback/2202/432000 (0.03s)
+    --- PASS: TestSerialReadback/2202/433000 (0.04s)
+    --- PASS: TestSerialReadback/2202/434000 (0.03s)
+    --- PASS: TestSerialReadback/2202/435000 (0.02s)
+    --- PASS: TestSerialReadback/2202/436000 (0.05s)
+    --- PASS: TestSerialReadback/2203/431000 (0.03s)
+    --- PASS: TestSerialReadback/2203/432000 (0.03s)
+    --- PASS: TestSerialReadback/2203/433000 (0.02s)
+    --- PASS: TestSerialReadback/2203/434000 (0.03s)
+    --- PASS: TestSerialReadback/2203/435000 (0.03s)
+    --- PASS: TestSerialReadback/2203/436000 (0.02s)
+--- PASS: TestSerialTicketScope (0.06s)
+--- PASS: TestSerialLegacySnapshots (0.00s)
+--- PASS: TestPlaceConcurrentDeductionDoesNotOverdraw (0.12s)
+--- PASS: TestBridgeSessionMemberIDFallsBackToAccountName (0.02s)
+--- PASS: TestOddsOverrideDoesNotLeakAcrossGames (0.02s)
+--- PASS: TestPlaceDeductsBalanceAndWritesLedgerInOneFlow (0.05s)
+--- PASS: TestPlaceRejectsInvalidCombinationWithoutDeducting (0.02s)
+--- PASS: TestPlaceHappyCombinationDeductsPerCombination (0.03s)
+--- PASS: TestSettlementPaysWinAndWaterIdempotently (0.05s)
+--- PASS: TestCatalogCoversSupportedBetShareConfig (3.92s)
+--- PASS: TestPlaceRejectsWhenShareConfigMissing (0.10s)
+--- PASS: TestPlaceRejectsPausedOrDisabledAccountChain (0.13s)
+--- PASS: TestPlaceD32LossGateDoesNotStopGame (0.50s)
+--- PASS: TestPlaceAllowsLockedAncestor (0.15s)
+--- PASS: TestPlaceEnforcesItemLimitAcrossDuplicateItemsInOneRequest (0.49s)
+--- PASS: TestSettlementRejectsBetWithoutShares (0.14s)
+--- PASS: TestSettlementReconcilesSharesResultsAndLedgerIntegration (0.12s)
+--- PASS: TestDynamicOddsOverrideAndBetShares (0.05s)
+--- PASS: TestMarketControlRejectsBetsWithoutChangingOdds (0.06s)
+--- PASS: TestAdminOddsEndpointRequiresTokenAndPersistsOverride (0.01s)
+--- PASS: TestAdminOddsEndpointBatchPersistsAtomically (0.01s)
+--- PASS: TestSettleSkipsNotReadyPeriodWithoutBlockingOthers (1.34s)
+--- PASS: TestCalculateSettlementUsesBetSnapshot (0.00s)
+--- PASS: TestShareResultsGolden (0.00s)
+--- PASS: TestComputeSharesTestLine (0.00s)
+--- PASS: TestComputeSharesInvariant (0.00s)
+--- PASS: TestComputeSharesLeftoverToCompany (0.00s)
+--- PASS: TestComputeSharesBadChain (0.00s)
+--- PASS: TestTestLineEndToEnd (0.17s)
+--- PASS: TestWayBetPGHTTPFiveStrategiesLifecycle (0.56s)
+--- SKIP: TestWayBetPGConcurrentClaimAndRollback (0.01s)
+--- PASS: TestWayBetPGSettledProgressIsPerBetNo (0.39s)
+--- PASS: TestWayBetPGDelayedSettlementAndStopThreshold (0.19s)
+--- PASS: TestWayBetTemplateTargets (0.01s)
+--- PASS: TestWayBetLadderRules (0.00s)
+ok  	daxin-server/internal/bet	11.073s
+
+?   	daxin-server/cmd/audit1480fixture	[no test files]
+?   	daxin-server/cmd/server	[no test files]
+ok  	daxin-server/internal/admin	0.111s
+ok  	daxin-server/internal/auth	0.176s
+ok  	daxin-server/internal/bet	0.334s
+ok  	daxin-server/internal/config	0.140s
+ok  	daxin-server/internal/draw	0.807s
+ok  	daxin-server/internal/monitor	0.273s
+ok  	daxin-server/internal/report	0.258s
+ok  	daxin-server/internal/store	0.079s
+ok  	daxin-server/internal/ws	0.061s
