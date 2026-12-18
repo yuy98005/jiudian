@@ -225,7 +225,7 @@ class DoBetWriteFlowTest(unittest.TestCase):
         self.assertEqual(stored['BetUnitCount'], 3)
         self.assertEqual(stored['TotalBetMoney'], 30)
 
-    def test_personal_info_and_quotes_use_explicit_handicap_permissions(self):
+    def test_personal_info_keeps_authorized_handicap_columns(self):
         query, _account = self.install_handicap_member()
         info = sim.api_personal_info(2002, query)['Data']
         self.assertEqual(info['HandicapIds'], [1, 2])
@@ -234,45 +234,82 @@ class DoBetWriteFlowTest(unittest.TestCase):
         self.assertEqual([(w['HandicapId'], w['ReturnWaterRate']) for w in water_row['WaterSettingList']],
                          [(1, 0.865), (2, 3.005)])
 
+    def test_requested_handicap_keeps_current_plate_snapshot(self):
+        """会员传另一个盘号时，展示和成交仍是当前盘：授权集合的第一个。"""
+        query, account = self.install_handicap_member()
+        self.assertNotIn('member_handicap_selected', sim._state())
+
         def quote(handicap_id=None):
             q = dict(query)
             if handicap_id is not None:
-                q['handicapId'] = [str(handicap_id)]
+                q['HandicapId'] = [str(handicap_id)]
             result = sim.api_bet_data(q, {}, 2002)
             self.assertEqual(result['Status'], 1, result)
             data = result['Data']
             row = next(row for row in data['OddsDatas'] if int(row['BetNo']) == 201201)
             return data, row
 
-        a_data, a_row = quote(1)
-        b_data, b_row = quote(2)
-        self.assertEqual((a_data['HandicapId'], a_row['Odds']), (1, 1.9827))
-        self.assertEqual((b_data['HandicapId'], b_row['Odds']), (2, 1.9399))
-        self.assertEqual(b_data['HandicapIds'], [1, 2])
-        reopened_data, reopened_row = quote()
-        self.assertEqual(reopened_data['HandicapId'], 2)
-        self.assertEqual(reopened_row['Odds'], 1.9399)
-        self.assertEqual(reopened_data['PeriodNo'], b_data['PeriodNo'])
+        current, current_row = quote()
+        requested, requested_row = quote(2)
+        self.assertEqual((current['HandicapId'], current_row['Odds']), (1, 1.9827))
+        self.assertEqual((requested['HandicapId'], requested_row['Odds']), (1, 1.9827))
+        self.assertEqual(requested['HandicapIds'], [1])
+        self.assertEqual(requested['HandicapNames'], 'A')
+        self.assertNotIn('member_handicap_selected', sim._state())
+        again, again_row = quote()
+        self.assertEqual((again['HandicapId'], again_row['Odds']), (1, 1.9827))
 
-    def test_b_handicap_dobet_persists_and_member_readback_retains_b(self):
-        query, account = self.install_handicap_member()
+        junk = sim.api_bet_data(dict(query, HandicapId=['abc']), {}, 2002)
+        self.assertEqual(junk['Status'], 1, junk)
+        self.assertEqual(junk['Data']['HandicapId'], 1)
+
         result = sim.api_do_bet(self.payload(2002, [{
-            'BetNo': 201201, 'Odds': 1.9399, 'BetMoney': 2, 'HandicapId': 2,
+            'BetNo': 201201, 'Odds': 1.9827, 'BetMoney': 2, 'HandicapId': 2,
         }], handicap_id=2), game_id=2002, query=query)
         self.assertEqual(result['Status'], 1, result)
-        self.assertEqual(result['Data']['HandicapId'], 2)
-        self.assertEqual(result['Data']['BetItems'][0]['Status'], 1)
-        self.assertEqual(result['Data']['BetItems'][0]['Odds'], 1.9399)
+        self.assertEqual(result['Data']['HandicapId'], 1)
+        item = result['Data']['BetItems'][0]
+        self.assertEqual(item['Status'], 1, item)
+        self.assertEqual(item['Odds'], 1.9827)
         stored = sim._bets()[0]
         self.assertEqual(stored['Account'], account)
-        self.assertEqual(stored['HandicapId'], 2)
-        self.assertEqual(stored['Odds'], 1.9399)
+        self.assertEqual(stored['HandicapId'], 1)
+        self.assertEqual(stored['Odds'], 1.9827)
+        self.assertEqual(stored['MemberReturnWaterRate'], 0.865)
+        self.assertNotIn('member_handicap_selected', sim._state())
         detail_query = dict(query, pageindex=['1'], pagesize=['10'], gameid=['2002'], fail=['0'])
         with mock.patch.object(sim, 'settle_due_bets', lambda ts=None: None):
             detail = sim.api_bet_details(detail_query)['Data']['BetDetails'][0]
         self.assertEqual(detail['BetId'], stored['BetId'])
-        self.assertEqual(detail['HandicapName'], 'B盘')
-        self.assertEqual(detail['Odds'], 1.9399)
+        self.assertEqual(detail['HandicapName'], 'A盘')
+        self.assertEqual(detail['Odds'], 1.9827)
+
+    def test_current_plate_is_first_authorized_when_set_does_not_start_at_a(self):
+        """没有单独盘口字段时，当前盘是授权集合排序后的第一个，请求盘不能改它。"""
+        query, account = self.install_handicap_member(
+            915651, own=(2, 3), parent=(2, 3), water=(2, 3))
+        result = sim.api_bet_data(dict(query, handicapId=['3']), {}, 2002)
+        self.assertEqual(result['Status'], 1, result)
+        data = result['Data']
+        row = next(row for row in data['OddsDatas'] if int(row['BetNo']) == 201201)
+        self.assertEqual(data['HandicapId'], 2)
+        self.assertEqual(data['HandicapIds'], [2])
+        self.assertEqual(data['HandicapNames'], 'B')
+        self.assertEqual(row['Odds'], 1.9399)
+        placed = sim.api_do_bet(self.payload(2002, [{
+            'BetNo': 201201, 'Odds': 1.9399, 'BetMoney': 2, 'HandicapId': 3,
+        }], handicap_id=3), game_id=2002, query=query)
+        self.assertEqual(placed['Status'], 1, placed)
+        self.assertEqual(placed['Data']['HandicapId'], 2)
+        item = placed['Data']['BetItems'][0]
+        self.assertEqual(item['Status'], 1, item)
+        self.assertEqual(item['Odds'], 1.9399)
+        stored = sim._bets()[0]
+        self.assertEqual(stored['Account'], account)
+        self.assertEqual(stored['HandicapId'], 2)
+        self.assertEqual(stored['Odds'], 1.9399)
+        self.assertEqual(stored['MemberReturnWaterRate'], 3.005)
+        self.assertNotIn('member_handicap_selected', sim._state())
 
     def test_water_rows_do_not_grant_b_without_matching_earn_and_parent(self):
         cases = (
@@ -286,15 +323,29 @@ class DoBetWriteFlowTest(unittest.TestCase):
                     member_id, own=own, parent=parent, include_earn=include_earn)
                 info = sim.api_personal_info(2002, query)['Data']
                 self.assertEqual(info['HandicapIds'], [1])
-                rejected_quote = sim.api_bet_data(dict(query, HandicapId=['2']), {}, 2002)
-                self.assertEqual(rejected_quote['Status'], 2)
+                quoted = sim.api_bet_data(dict(query, HandicapId=['2']), {}, 2002)
+                self.assertEqual(quoted['Status'], 1, quoted)
+                self.assertEqual(quoted['Data']['HandicapId'], 1)
+                row = next(row for row in quoted['Data']['OddsDatas'] if int(row['BetNo']) == 201201)
+                self.assertEqual(row['Odds'], 1.9827)
                 before_balance = sim._member_account_row('qa_handicap_%d' % member_id)['Balance']
+                before_count = len(sim._bets())
                 result = sim.api_do_bet(self.payload(2002, [{
-                    'BetNo': 201201, 'Odds': 1.9399, 'BetMoney': 2, 'HandicapId': 2,
+                    'BetNo': 201201, 'Odds': 1.9827, 'BetMoney': 2, 'HandicapId': 2,
                 }], handicap_id=2), game_id=2002, query=query)
-                self.assertEqual(result['Status'], 2)
-                self.assertEqual(sim._bets(), [])
-                self.assertEqual(sim._member_account_row('qa_handicap_%d' % member_id)['Balance'], before_balance)
+                self.assertEqual(result['Status'], 1, result)
+                item = result['Data']['BetItems'][0]
+                self.assertEqual(item['Status'], 1, item)
+                self.assertEqual(item['Odds'], 1.9827)
+                stored = sim._bets()[0]
+                self.assertEqual(len(sim._bets()), before_count + 1)
+                self.assertEqual(stored['HandicapId'], 1)
+                self.assertEqual(stored['Odds'], 1.9827)
+                self.assertEqual(stored['MemberReturnWaterRate'], 0.865)
+                self.assertEqual(
+                    sim._member_account_row('qa_handicap_%d' % member_id)['Balance'],
+                    round(before_balance - 2, 2))
+                self.assertNotIn('member_handicap_selected', sim._state())
 
 
 if __name__ == '__main__':

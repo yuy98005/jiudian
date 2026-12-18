@@ -197,6 +197,31 @@ type PlaceOutcome struct {
 	Data    *PlaceData
 }
 
+// accountHandicapID 是账户当前盘。缺省或越界按 1，请求盘号不能改它。
+func accountHandicapID(id int) int {
+	if id < 1 || id > 9 {
+		return 1
+	}
+	return id
+}
+
+// CurrentHandicap 读取会员账户上的当前盘。没有会员或没有账户行时按缺省盘 1。
+func (s *Service) CurrentHandicap(ctx context.Context, memberID int64) (int, error) {
+	if memberID <= 0 || s == nil || s.db == nil {
+		return 1, nil
+	}
+	var account accountMoneyRow
+	err := s.db.WithContext(ctx).Select("member_id", "handicap_id").
+		Where("member_id = ?", memberID).First(&account).Error
+	if errors.Is(err, gorm.ErrRecordNotFound) {
+		return 1, nil
+	}
+	if err != nil {
+		return 0, err
+	}
+	return accountHandicapID(account.HandicapID), nil
+}
+
 func businessOpen(now time.Time) bool {
 	hour := now.In(platformLocation).Hour()
 	return hour >= 9 || hour < 4
@@ -320,11 +345,10 @@ func (s *Service) placeInTx(ctx context.Context, tx *gorm.DB, memberID int64, re
 		for _, market := range pausedMarkets {
 			marketPaused[market] = true
 		}
+		// 请求项里的 HandicapID 不能覆盖账户当前盘。不一致时仍按当前盘计价。
+		handicapID := accountHandicapID(account.HandicapID)
+		outcome.Data.HandicapID = handicapID
 		for index, item := range req.BetItems {
-			handicapID := account.HandicapID
-			if item.HandicapID >= 1 && item.HandicapID <= 9 {
-				handicapID = item.HandicapID
-			}
 			deal, exists, oddsErr := resolveDealOdds(tx, s.odds, req.GameID, item.BetNo, handicapID)
 			if oddsErr != nil {
 				return oddsErr

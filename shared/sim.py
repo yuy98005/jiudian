@@ -1009,16 +1009,11 @@ def place_bet(bet_items, account='huiyuan111', game_id=None, ts=None, handicap_i
 
     2026-12-09 真实成功响应已取证；PC/H5 均要求 `Data.BetItems[].Status/FailReason`，
     本地按真实 2001/200201 单笔契约返回逐项结果，不能返回字符串假成功。
+    请求参数 handicap_id 和注单项里的 HandicapId 不参与成交。
+    当前盘是该会员该游戏授权集合的第一个；没有配置时集合是 [1]。
     """
+    del handicap_id
     cfg = game_config(game_id)
-    if handicap_id is None and bet_items:
-        handicap_id = bet_items[0].get('HandicapId') or 1
-    try:
-        handicap_id = int(handicap_id or 1)
-    except (TypeError, ValueError):
-        return {'Status': 2, 'Data': '盘口参数错误'}
-    if handicap_id <= 0:
-        return {'Status': 2, 'Data': '盘口参数错误'}
     with _lock:
         st = _state()
         now_ts = ts or time.time()
@@ -1031,8 +1026,10 @@ def place_bet(bet_items, account='huiyuan111', game_id=None, ts=None, handicap_i
             return {'Status': 2, 'Data': '已封盘，停止投注'}
 
         member_row = _member_account_row(account)
-        if member_row and handicap_id not in _member_handicap_ids(member_row, cfg['GameId']):
-            return {'Status': 2, 'Data': '盘口未授权'}
+        allowed_handicaps = _member_handicap_ids(member_row, cfg['GameId'])
+        if not allowed_handicaps:
+            return {'Status': 2, 'Data': '当前账号无可用盘口'}
+        handicap_id = int(allowed_handicaps[0])
         odds_map, bet_data = _current_odds_map(
             cfg['GameId'], now_ts, account=account, handicap_id=handicap_id)
         bets = _bets()
@@ -1370,40 +1367,12 @@ def api_bet_data(query, body=None, game_id=None):
         return {'Status': 2, 'Data': '获取号码赔率错误'}
     member_ctx = _member_context(query)
     allowed_handicaps = _member_handicap_ids(member_ctx.get('row'), gid)
-    requested_raw = _query_value(query or {}, 'HandicapId', '')
-    if requested_raw in (None, ''):
-        requested_raw = _query_value(query or {}, 'handicapId', '')
-    if requested_raw in (None, '') and body:
-        requested_raw = _query_value(body, 'HandicapId', '')
-    if requested_raw in (None, '') and body:
-        requested_raw = _query_value(body, 'handicapId', '')
-    requested_handicap = None
-    if requested_raw not in (None, ''):
-        try:
-            requested_handicap = int(requested_raw)
-        except (TypeError, ValueError):
-            return {'Status': 2, 'Data': '盘口参数错误'}
-        if requested_handicap <= 0:
-            return {'Status': 2, 'Data': '盘口参数错误'}
-    member_key = _member_setting_key(member_ctx)
-    saved_handicaps = (st.get('member_handicap_selected') or {}).get(member_key) or {}
-    try:
-        saved_handicap = int(saved_handicaps.get(str(gid)) or 0)
-    except (TypeError, ValueError):
-        saved_handicap = 0
-    if requested_handicap is not None:
-        if requested_handicap not in allowed_handicaps:
-            return {'Status': 2, 'Data': '无此盘口权限'}
-        handicap_id = requested_handicap
-        if saved_handicap != handicap_id:
-            st.setdefault('member_handicap_selected', {}).setdefault(member_key, {})[str(gid)] = handicap_id
-            _save_json(STATE_FILE, st)
-    elif saved_handicap in allowed_handicaps:
-        handicap_id = saved_handicap
-    elif allowed_handicaps:
-        handicap_id = allowed_handicaps[0]
-    else:
+    if not allowed_handicaps:
         return {'Status': 2, 'Data': '当前账号无可用盘口'}
+    # 当前盘是授权集合的第一个。请求盘号不再生效，也不再写 member_handicap_selected。
+    # 下发给会员的集合只留这一盘，不能再当成可切换盘口。
+    handicap_id = int(allowed_handicaps[0])
+    allowed_handicaps = [handicap_id]
     rows = current_odds(info['period_no'], gid) if cfg.get('implemented') else []
     # 期号 int 型；CloseTime=距开奖、ActualCloseTime=距封盘（浮点秒）
     is_closed = info['is_closed'] or paused or not is_business_open(sim_ts)
@@ -4701,7 +4670,6 @@ def api_do_bet(body, raw='', game_id=None, query=None):
                 'BetNoFullName': it.get('BetNoFullName') or it.get('Name') or betno_name(bn),
                 'Odds': it.get('Odds', 0),
                 'BetMoney': it.get('BetMoney') if it.get('BetMoney') not in (None, '') else it.get('Money', 0),
-                'HandicapId': it.get('HandicapId') or parsed_payload.get('HandicapId') or 1,
                 'SubBetItem': it.get('SubBetItem'),
                 'ChildItem': it.get('ChildItem'),
                 'ChildItems': it.get('ChildItems'),
@@ -4712,15 +4680,6 @@ def api_do_bet(body, raw='', game_id=None, query=None):
             })
     if not items:
         return {'Status': 2, 'Data': '投注参数错误'}
-    try:
-        handicap_ids = {int(item.get('HandicapId') or 1) for item in items}
-    except (TypeError, ValueError):
-        return {'Status': 2, 'Data': '盘口参数错误'}
-    if len(handicap_ids) != 1 or next(iter(handicap_ids)) <= 0:
-        return {'Status': 2, 'Data': '盘口参数错误'}
-    handicap_id = next(iter(handicap_ids))
-    for item in items:
-        item['HandicapId'] = handicap_id
 
     submit_period = parsed_payload.get('PeriodNo')
     if submit_period in (None, ''):
@@ -4734,8 +4693,7 @@ def api_do_bet(body, raw='', game_id=None, query=None):
     member_ctx = _member_context(query)
     if member_ctx['explicit'] and not member_ctx['row']:
         return {'Status': 2, 'Data': '登录已失效，请重新登录'}
-    return place_bet(items, account=member_ctx['account'], game_id=game_id, ts=sim_ts,
-                     handicap_id=handicap_id)
+    return place_bet(items, account=member_ctx['account'], game_id=game_id, ts=sim_ts)
 
 def game_odds_rows(game_id, catalog_only=False):
     """当前游戏赔率行：优先真实 GetBetData 蓝本，避免非赛车快选回退到赛车赔率。"""

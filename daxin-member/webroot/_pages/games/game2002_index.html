@@ -149,13 +149,6 @@
                 </td>
                 <td></td>
                 <td colspan="2" class="tr">
-                    <label class="member-handicap">盘口
-                        <select id="handicapId" name="handicapId">
-                            {{each Data.HandicapIds as handicapId}}
-                            <option value="{{handicapId}}" {{if handicapId == Data.HandicapId}}selected{{/if}}>{{handicapId | format_handicap_name}}盘</option>
-                            {{/each}}
-                        </select>
-                    </label>
                     <a href="javascript:;" class="fn-refresh-bet refresh-bet">刷新</a>
                     <span class="inlineblock second" style="width:16px;"></span>秒
                     <span class="bd-sound">
