@@ -1617,19 +1617,41 @@ def betno_result(bet_no, numbers, game_id=None):
     return 'win' if betno_win(bet_no, numbers) else 'lose'
 
 
-def _keno_pick_two_results(bet, numbers, odds):
-    if str(bet.get('GameId')) not in ('2202', '2203') or str(bet.get('MarketTypeId')) != '4310':
+_KENO_SERIAL = {
+    '431000': ('任选二', 2), '432000': ('任选二连组', 2),
+    '433000': ('任选三', 3), '434000': ('选三前组', 3),
+    '435000': ('任选四', 4), '436000': ('任选五', 5),
+}
+
+
+def _keno_play(bet):
+    if (str(bet.get('GameId')) in ('2202', '2203') and not bet.get('IsPackage')
+            and not bet.get('PackageCount')):
+        return _KENO_SERIAL.get(str(bet.get('BetNo')))
+
+
+def _keno_serial_results(bet, numbers, odds):
+    play = _keno_play(bet)
+    # Retain the previous 4310 settlement for legacy rows identified only by market.
+    if not play and str(bet.get('GameId')) in ('2202', '2203') and str(bet.get('MarketTypeId')) == '4310':
+        play = _KENO_SERIAL['431000']
+    if not play:
         return None
-    drawn = set(numbers[:8]) if len(numbers) >= 8 else set()
+    balls = numbers[:8]
+    drawn = set(balls) if len(balls) == 8 else set()
     unit_stake = _to_float(bet.get('BetMoney'), 0)
     win_payout = round(unit_stake * odds, 6)
     results = []
     for group in _bet_sub_items(bet):
         try:
-            pair = {int(part) for part in group.split(',')}
+            selected = {int(part) for part in group.split(',')}
         except ValueError:
-            pair = set()
-        won = group.count(',') == 1 and len(pair) == 2 and pair <= drawn
+            selected = set()
+        won = group.count(',') + 1 == len(selected) == play[1] and selected <= drawn
+        if won and play == _KENO_SERIAL['432000']:
+            won = any(selected == {x, y} for x, y in zip(balls, balls[1:]))
+        elif won and play == _KENO_SERIAL['434000']:
+            won = selected == set(balls[:3])
         payout = win_payout if won else 0.0
         results.append({
             'ChildItem': group, 'BetMoney': unit_stake,
@@ -1713,7 +1735,7 @@ def settle_due_bets(ts=None):
             except Exception:
                 odds = 0.0
             numbers = draw_numbers(period_no, bet_game_id)
-            child_results = _keno_pick_two_results(bet, numbers, odds)
+            child_results = _keno_serial_results(bet, numbers, odds)
             if child_results is not None:
                 bet['ChildDatas'] = child_results
                 payout = round(sum(group['ResultMoney'] for group in child_results), 6)
@@ -1806,11 +1828,16 @@ def _display_water_rate(value):
     return round(rate / 100.0, 6) if rate > 0.1 else rate
 
 
+def _member_stake(row):
+    return _history_bet_money(row) if _keno_play(row) else float(row.get('BetMoney') or 0)
+
+
 def _decorate_bet_row(row):
     """补齐会员注单模板字段；不改动共享文件中的原始行。"""
     b = dict(row)
+    play = _keno_play(b)
     try:
-        money = float(b.get('BetMoney') or 0)
+        money = _member_stake(b)
     except Exception:
         money = 0.0
     try:
@@ -1831,6 +1858,9 @@ def _decorate_bet_row(row):
     b['Odds'] = odds
     b['ChildDatas'] = b.get('ChildDatas', [])
     b['MarketTypeName'] = betno_name(b.get('BetNo')).split(' ')[0]
+    if play:
+        b.update(MarketTypeName=play[0], BetNoName=play[0], BetNoFullName=play[0],
+                 IsSerial=int(bool(_bet_sub_items(b)) or str(b.get('IsSerial')) == '1'))
     b['MemberReturnWaterRate'] = b.get('MemberReturnWaterRate', 0)
     b['MemberWaterRate'] = b.get('MemberWaterRate', b['MemberReturnWaterRate'])
     b['MemberProfitMoney'] = round(profit, 4)
@@ -1941,12 +1971,12 @@ def api_member_info(game_id=None, query=None):
         return resp(dict(snapshot, IsPaused=paused))
     # Keep all money fields local on fail-soft, never mix in a cached Go wallet.
     all_bets = [b for b in _bets() if _member_bet_matches(b, member_ctx) and int(b.get('GameId') or GAME_ID) == gid]
-    latest = all_bets[:5]
+    latest = [_decorate_bet_row(row) if _keno_play(row) else row for row in all_bets[:5]]
     active = [b for b in all_bets if int(b.get('SettleStatus') or 0) == 0 and not b.get('IsCancel')]
     credit, balance = _local_wallet_values(st, member_ctx)
     return resp({
         'Credit': credit, 'Balance': balance,
-        'BetMoney': round(sum(float(b.get('BetMoney') or 0) for b in active), 2),
+        'BetMoney': round(sum(_member_stake(b) for b in active), 2),
         'IsPaused': paused,
         'BetData': [
             {'BetNoFullName': b['BetNoFullName'], 'Odds': b['Odds'],
@@ -1965,7 +1995,8 @@ def _bet_detail_api_row(raw):
         'GameName': b.get('GameName') or '',
         'HandicapName': '%s盘' % _handicap_letter(b.get('HandicapId') or 1),
         'BetTime': b.get('BetTime') or '',
-        'MarketTypeName': _type1_market_type_name(b.get('BetNo'), b.get('MarketTypeName') or ''),
+        'MarketTypeName': (b['MarketTypeName'] if _keno_play(b)
+                           else _type1_market_type_name(b.get('BetNo'), b.get('MarketTypeName') or '')),
         'BetNoFullName': None,
         'Odds': odds,
         'OddsExtend': b.get('OddsExtend'),
@@ -2037,6 +2068,73 @@ def _sim_bet_from_go_open(row, member_ctx):
         'HandicapId': int(num(row.get('HandicapId'), 1) or 1),
         'ResultStatus': row.get('ResultStatus') or '',
     }
+
+
+def api_bet_child_list(query):
+    """Return only persisted groups for one authenticated local member ticket."""
+    missing = {'Status': 2, 'Data': '未找到连码注单'}
+    keys = ('betId', 'gameId', 'periodNo')
+    values = tuple(str(_query_value(query, key)) for key in keys)
+    if '_local_memberid' not in query or not all(re.fullmatch(r'[1-9][0-9]*', x) for x in values):
+        return missing
+    ctx = _member_context(query)
+    if not ctx['row'] or not ctx['account'] or not ctx['member_id']:
+        return missing
+    # Never serve a local ticket with the same id as a Go-ledger ticket.
+    if os.environ.get('DAXIN_GO_LEDGER_BASE') and _go_wallet_eligible(ctx['account']):
+        return missing
+    for row in _bets():
+        if tuple(str(row.get(k)) for k in ('BetId', 'GameId', 'PeriodNo')) != values:
+            continue
+        if not _member_bet_matches(row, ctx):
+            continue
+        play = _keno_play(row)
+        groups = _bet_sub_items(row)
+        if (not play or not groups or row.get('IsCancel') or row.get('FailReason')
+                or str(row.get('BetStatus', 1)) != '1' or str(row.get('SettleStatus', 0)) not in ('0', '1')):
+            return missing
+        return _serial_detail(row, play, groups) or missing
+    return missing
+
+
+def _serial_detail(row, play, groups):
+    """Reject partial or inconsistent snapshots. Never synthesize missing children."""
+    name, size = play
+    stake = _to_float(row.get('BetMoney'), 0)
+    odds = _to_float(row.get('Odds'), 0)
+    total = _history_bet_money(row)
+    if not all(math.isfinite(v) and v > 0 for v in (stake, odds, total)):
+        return None
+    if not math.isclose(total, stake * len(groups), rel_tol=0, abs_tol=1e-6):
+        return None
+    pool = {}
+    children = []
+    seen = set()
+    for group in groups:
+        parts = group.split(',')
+        if len(parts) != size or not all(re.fullmatch(r'0?[1-9]|1[0-9]|20', n) for n in parts):
+            return None
+        key = frozenset(map(int, parts))
+        if len(key) != size or key in seen:
+            return None
+        seen.add(key)
+        pool.update((int(n), n) for n in parts)
+        children.append(dict(ChildItem=group, BetNoName=name, BetMoney=stake, Odds=odds))
+    if len(pool) > 10 or math.comb(len(pool), size) != len(groups):
+        return None
+    # Some older tickets only stored the groups. Prefer the original pool when present.
+    original = row.get('ChildItem')
+    if isinstance(original, list):
+        original = ','.join(map(str, original))
+    if original:
+        if not isinstance(original, str) or not re.fullmatch(r'[0-9]{1,2}(,[0-9]{1,2})+', original):
+            return None
+        if sorted(map(int, original.split(','))) != sorted(pool):
+            return None
+    return resp(dict(BetId=row['BetId'], GameId=row['GameId'], PeriodNo=row['PeriodNo'],
+                     BetNo=row['BetNo'], BetNoName=name, BetCount=len(groups),
+                     ChildItem=original or ','.join(pool[n] for n in sorted(pool)),
+                     TotalMoney=total, ChildDatas=children))
 
 
 def api_bet_details(query):
@@ -2352,7 +2450,7 @@ def api_history(query=None):
 def api_member_package_bets(query, game_id=None):
     """会员方式投/包注列表。真实空态 schema 已取证（9 游戏一致）：
     {PeriodNo,PackageCount,PageIndex,PageCount,RecordCount,Bets[],BetMoneySum,ProfitMoneySum}。
-    本地按注单文件中的连码/包注类注单如实填充；无则空态。"""
+    本地按注单文件中的包注如实填充；无则空态。"""
     rows = _bets()
     gid = int(game_id or GAME_ID)
     member_ctx = _member_context(query)
@@ -11494,6 +11592,8 @@ def _handle(path, query, body, raw_body='', game_id=None, end='member'):
         return api_followbet_change_status(body or {})
     if p == '/FollowBet/GetFollowBetLog':
         return api_followbet_log(query)
+    if end == 'member' and p.rstrip('/') == '/App/GetBetChildList':
+        return api_bet_child_list(query)
     if p == '/App/GetBetDetails':
         return api_bet_details(query)
     if p == '/App/GetHistory':

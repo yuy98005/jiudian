@@ -432,6 +432,8 @@ class Handler(SimpleHTTPRequestHandler):
                 raw = body.decode('utf-8', 'ignore') if isinstance(body, bytes) else (body or '')
                 parsed = _up.parse_qs(raw) if raw else {}
                 sim_query = dict(query)
+                # Only the authenticated session may supply the member identity.
+                sim_query.pop('_local_memberid', None)
                 mid_cookie = self.current_auth_member()
                 if mid_cookie:
                     sim_query['_local_memberid'] = [str(mid_cookie)]
