@@ -1,0 +1,14 @@
+命令（修复前，失败用例已在工作区，产品代码仍是基线）：
+
+DAXIN_RUN_DB_TESTS=1 /usr/local/go/bin/go test ./internal/bet/ -count=1 -run TestRequestHandicapDoesNotOverrideAccountPlate
+
+事务内已删除 game_odds_overrides 的 2001/201201 行，随后 resolveDealOdds 再查该行，gorm 打出 record not found。这不是断言失败。
+
+--- FAIL: TestRequestHandicapDoesNotOverrideAccountPlate (0.13s)
+    handicap_request_integration_test.go:108: token=plateA requested=2 handicap=2 odds=1.9399 want handicap=1 odds=1.9827
+FAIL
+FAIL	daxin-server/internal/bet	0.147s
+FAIL
+
+计数：通过 0，失败 1，跳过 0。
+账户当前盘是 1，请求 handicap_id=2，报价按 B 盘 1.9399 成交。

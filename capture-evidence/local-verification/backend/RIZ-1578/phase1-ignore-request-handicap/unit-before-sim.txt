@@ -1,0 +1,67 @@
+命令（修复前，失败用例已在工作区，产品代码仍是基线）：
+
+python3 tests/test_dobet_write_flow.py DoBetWriteFlowTest.test_requested_handicap_keeps_current_plate_snapshot DoBetWriteFlowTest.test_current_plate_is_first_authorized_when_set_does_not_start_at_a DoBetWriteFlowTest.test_water_rows_do_not_grant_b_without_matching_earn_and_parent
+
+test_requested_handicap_keeps_current_plate_snapshot (__main__.DoBetWriteFlowTest)
+会员传另一个盘号时，展示和成交仍是当前盘：授权集合的第一个。 ... FAIL
+test_current_plate_is_first_authorized_when_set_does_not_start_at_a (__main__.DoBetWriteFlowTest)
+没有单独盘口字段时，当前盘是授权集合排序后的第一个，请求盘不能改它。 ... FAIL
+test_water_rows_do_not_grant_b_without_matching_earn_and_parent (__main__.DoBetWriteFlowTest) ... 
+======================================================================
+FAIL: test_requested_handicap_keeps_current_plate_snapshot (__main__.DoBetWriteFlowTest)
+会员传另一个盘号时，展示和成交仍是当前盘：授权集合的第一个。
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/root/orca/workspaces/other-project/riz-1578-phase1-ignore-handicap/tests/test_dobet_write_flow.py", line 255, in test_requested_handicap_keeps_current_plate_snapshot
+    self.assertEqual((requested['HandicapId'], requested_row['Odds']), (1, 1.9827))
+AssertionError: Tuples differ: (2, 1.9399) != (1, 1.9827)
+
+First differing element 0:
+2
+1
+
+- (2, 1.9399)
++ (1, 1.9827)
+
+======================================================================
+FAIL: test_current_plate_is_first_authorized_when_set_does_not_start_at_a (__main__.DoBetWriteFlowTest)
+没有单独盘口字段时，当前盘是授权集合排序后的第一个，请求盘不能改它。
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/root/orca/workspaces/other-project/riz-1578-phase1-ignore-handicap/tests/test_dobet_write_flow.py", line 295, in test_current_plate_is_first_authorized_when_set_does_not_start_at_a
+    self.assertEqual(data['HandicapId'], 2)
+AssertionError: 3 != 2
+
+======================================================================
+FAIL: test_water_rows_do_not_grant_b_without_matching_earn_and_parent (__main__.DoBetWriteFlowTest) (member_id=915621)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/root/orca/workspaces/other-project/riz-1578-phase1-ignore-handicap/tests/test_dobet_write_flow.py", line 327, in test_water_rows_do_not_grant_b_without_matching_earn_and_parent
+    self.assertEqual(quoted['Status'], 1, quoted)
+AssertionError: 2 != 1 : {'Status': 2, 'Data': '无此盘口权限'}
+
+======================================================================
+FAIL: test_water_rows_do_not_grant_b_without_matching_earn_and_parent (__main__.DoBetWriteFlowTest) (member_id=915631)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/root/orca/workspaces/other-project/riz-1578-phase1-ignore-handicap/tests/test_dobet_write_flow.py", line 327, in test_water_rows_do_not_grant_b_without_matching_earn_and_parent
+    self.assertEqual(quoted['Status'], 1, quoted)
+AssertionError: 2 != 1 : {'Status': 2, 'Data': '无此盘口权限'}
+
+======================================================================
+FAIL: test_water_rows_do_not_grant_b_without_matching_earn_and_parent (__main__.DoBetWriteFlowTest) (member_id=915641)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/root/orca/workspaces/other-project/riz-1578-phase1-ignore-handicap/tests/test_dobet_write_flow.py", line 327, in test_water_rows_do_not_grant_b_without_matching_earn_and_parent
+    self.assertEqual(quoted['Status'], 1, quoted)
+AssertionError: 2 != 1 : {'Status': 2, 'Data': '无此盘口权限'}
+
+----------------------------------------------------------------------
+Ran 3 tests in 0.101s
+
+FAILED (failures=5)
+
+计数：通过 0，失败 5（3 个测试方法，其中第三项含 3 个子测试），跳过 0。
+修复前，授权含 A/B 时请求 HandicapId=2，GetBetData 返回盘 2、赔率 1.9399。
+授权集合是 [2, 3] 时请求盘 3，返回盘 3。
+未授权请求盘返回 Status 2「无此盘口权限」。
