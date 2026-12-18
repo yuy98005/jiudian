@@ -24,11 +24,13 @@ class WorktreePathResolutionTest(unittest.TestCase):
                 offenders.append(test.name)
         self.assertEqual(offenders, [])
 
-    def test_ignored_capture_reference_uses_owner_repository_only_as_fallback(self):
+    def test_capture_reference_stays_in_export(self):
         self.assertTrue(capture_reference.MAIN_EVIDENCE.is_absolute())
         self.assertEqual(capture_reference.evidence_path('member-pc', 'maps', 'pc-game2001-gmap.json').name,
                          'pc-game2001-gmap.json')
-        self.assertTrue(capture_reference.reference_path('daxin-agent', 'capture', 'static').is_absolute())
+        self.assertTrue(capture_reference.reference_path('member-pc').is_relative_to(ROOT))
+        with self.assertRaises(FileNotFoundError):
+            capture_reference.reference_path('..', 'capture_reference.py')
 
 
 if __name__ == '__main__':

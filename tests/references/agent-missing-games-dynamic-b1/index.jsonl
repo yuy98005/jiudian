@@ -1,0 +1,4 @@
+{"kind": "response", "status": 200, "url": "2301b1./App/Index", "body_file": "global-0.txt"}
+{"kind": "response", "status": 200, "url": "2003b1./App/Index", "body_file": "global-1.txt"}
+{"kind": "response", "status": 200, "url": "2103b1./App/Index", "body_file": "global-2.txt"}
+{"kind": "response", "status": 200, "url": "2203b1./App/Index", "body_file": "global-3.txt"}

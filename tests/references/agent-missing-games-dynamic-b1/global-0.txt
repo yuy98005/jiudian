@@ -1,0 +1,3 @@
+var Global
+GameId: 2301
+GameType: 4

@@ -1,0 +1,3 @@
+var Global
+GameId: 2003
+GameType: 1

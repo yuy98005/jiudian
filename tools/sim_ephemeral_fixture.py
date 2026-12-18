@@ -47,6 +47,8 @@ FIXTURE_DEPENDENCIES = (
     'daxin-member/mock',
 )
 FIXTURE_REQUIRED_FILES = ('docs/data/game-catalog.json',)
+SIM_RESOURCES = FIXTURE_REQUIRED_FILES + tuple(
+    f'{folder}/webroot/Htmls/net-test.html' for folder in sorted(set(SERVER_DIRS.values())))
 
 SHARED_BLOCKED = {'__pycache__', 'state.json', 'bets.json',
                   'local_rsa_private.pem', 'local_rsa_public.hex'}
@@ -74,6 +76,26 @@ def _sha256_file(path):
         for chunk in iter(lambda: fp.read(1 << 20), b''):
             digest.update(chunk)
     return digest.hexdigest()
+
+
+def verify_resources(root, required=None):
+    """Check pinned inputs even in git archive exports without .git."""
+    root = Path(root).resolve()
+    manifest = root / 'tools/fixture-sha256.json'
+    if manifest.resolve() != manifest:
+        raise RuntimeError(f'redirected resource manifest: {manifest}')
+    hashes = json.loads(manifest.read_text(encoding='utf-8'))
+    if required is None:
+        required = set(SIM_RESOURCES) | set(hashes)
+        required.update(str(p.relative_to(root)) for p in (root / 'tests/references').rglob('*')
+                        if p.is_file())
+    for name in sorted(required):
+        path = root / name
+        expected = hashes.get(name)
+        if not expected or not path.is_relative_to(root) or path.resolve() != path or not path.is_file():
+            raise RuntimeError(f'missing or redirected resource {name} from {manifest} sha256={expected}')
+        if _sha256_file(path) != expected:
+            raise RuntimeError(f'resource differs: {name} from {manifest} sha256={expected}')
 
 
 def _remove_tree(path):
@@ -169,6 +191,7 @@ def copy_dependencies(fixture_root, dependencies=FIXTURE_DEPENDENCIES,
     if missing:
         raise RuntimeError('ephemeral sim fixture is missing dependencies: %s'
                            % ', '.join(sorted(set(missing))))
+    verify_resources(root, SIM_RESOURCES)
     catalog = fixture_root / 'docs/data/game-catalog.json'
     try:
         families = json.loads(catalog.read_text(encoding='utf-8')).get('families')
@@ -299,11 +322,11 @@ def build_fixture(parent=None, prefix='sim-fixture-', keep=False):
     parent = Path(parent) if parent is not None else ISOLATED_ROOT
     parent.mkdir(parents=True, exist_ok=True)
     root = Path(tempfile.mkdtemp(prefix=prefix, dir=str(parent)))
-    info = copy_shared(root)
-    copy_dependencies(root)
-    info['root'] = root
     if not keep:
         _TEMP_ROOTS.append(root)
+    copy_dependencies(root)
+    info = copy_shared(root)
+    info['root'] = root
     return info
 
 
@@ -327,6 +350,7 @@ def prepare_end_fixture(end, fixture_root, server_dirs=None, root=None):
     root = Path(root) if root is not None else ROOT
     fixture_root = Path(fixture_root)
     fixture_root.mkdir(parents=True, exist_ok=True)
+    verify_resources(root, SIM_RESOURCES)
     shared = copy_shared(fixture_root)
     source = root / server_dirs[end]
     target = fixture_root / server_dirs[end]

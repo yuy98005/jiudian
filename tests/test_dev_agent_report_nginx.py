@@ -23,3 +23,7 @@ class DevAgentReportRoutes(unittest.TestCase):
                 for path in ('/ProfitReport/GetLedgerSummary', '/Monitor/GetBetList',
                              '/Report/Index', '/FollowBet/GetFollowBetList'):
                     self.assertNotRegex(prefix + path + suffix, location)
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -6,6 +6,7 @@ _sys.path.insert(0, _os.path.join(_os.path.dirname(_os.path.abspath(__file__))))
 import daxin_test_isolation  # noqa: F401
 import session_cookie_helper
 SESSION = session_cookie_helper.session_cookie('agent')
+import tempfile
 import hashlib
 import re
 import subprocess
@@ -198,28 +199,23 @@ class AgentGameTypeAssetsTest(unittest.TestCase):
         rows = [json.loads(x) for x in (cap / 'index.jsonl').read_text().splitlines() if x.strip()]
         checked = 0
         for row in rows:
-            if row.get('kind') != 'response' or row.get('status') != 200 or not row.get('body_file'):
+            if row.get('kind') != 'response' or row.get('status') != 200:
                 continue
             rel = urllib.parse.urlsplit(row['url']).path.lstrip('/')
             fp = ASSETS / 'type4' / rel
             if not fp.exists():
                 continue
-            raw = (cap / row['body_file']).read_bytes()
             local = fp.read_bytes()
-            if rel.endswith('.html') and raw.startswith(b'\xef\xbb\xbf'):
-                raw = raw[3:]
             # 本地仿真故意把 callSecret RSA 公钥替换为本地密钥对；资产一致性比较需排除这一合法差异。
-            orig_rsa = b'FD3BB26136C3D36E78505E3924135CC000C167DB90B98C93187178D70C6AC838388582A4B42CD9EBF92323B8B6A3AC142630EBFA7553655C4B96E03C29B8DE39F902AC7C188D1032F7227FAE7E5DC74377975B4812AA35A5F3083CEF48C84EC2686EE5D4BB5CD4EE75158188C3FFD60B53ED2D5B3C2DDA582793837E37E0F4C1A8364221CD385937A10C0A2BD0831B43D81C55DF4CA1C3799B0FD7057CFEE592BD8C6CCA57606B986D7317CCA410C39E9938D9779DC6DCAFD4FD218E51138CA73698533F3240651566E1136A03A5506EB2104D9B654D9B9871C7827A6F13D83DB931ACC93B121ACDB6617847BE11058E4DFC72B3DC61D4F2EF159E18502A21F1'
             match = re.search(rb'RSAKeyPair\("010001","","([0-9A-Fa-f]{512})"\)', local)
-            raw = raw.replace(orig_rsa, b'<LOCAL_SIM_RSA_MODULUS>')
             if match:
                 local = local.replace(match.group(1), b'<LOCAL_SIM_RSA_MODULUS>')
-            self.assertEqual(raw, local, rel)
+            self.assertEqual(row['normalized_sha256'], hashlib.sha256(local).hexdigest(), rel)
             checked += 1
         self.assertGreaterEqual(checked, 40)
 
     def test_server_dispatches_assets_by_game_type(self):
-        log = open('/opt/ops/tmp/test-agent-type-server.log', 'wb')
+        log = tempfile.TemporaryFile()
         # 仓库 server 与夹具 sim 会各写一把 gitignore 的会话密钥。干净导出上两边
         # 密钥不同，游戏页被重定向到登录页。改从夹具启动，签名与 webroot 同一套。
         proc, base = daxin_test_isolation.start_isolated_server('agent', stdout=log)

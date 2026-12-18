@@ -44,11 +44,11 @@ class MemberEntryPagesTest(unittest.TestCase):
 
 
     def test_nettest_html_matches_real_capture_byte_for_byte(self):
-        capture = data(str(reference_path('daxin-agent', 'capture', 'static', 'shell', 'Htmls', 'net-test.html')))
+        capture = evidence_path("net-test.sha256").read_text().strip()
         for dirname in ('daxin-agent', 'daxin-frontend'):
             fp = os.path.join(ROOT, dirname, 'webroot', 'Htmls', 'net-test.html')
             self.assertTrue(os.path.exists(fp), fp)
-            self.assertEqual(hashlib.sha256(data(fp)).hexdigest(), hashlib.sha256(capture).hexdigest(), dirname)
+            self.assertEqual(hashlib.sha256(data(fp)).hexdigest(), capture, dirname)
         member = data(os.path.join(MEMBER, 'webroot', 'Htmls', 'net-test.html')).decode('utf-8')
         self.assertIn('本地环境不测试外部参考站点', member)
         self.assertIn('Refer_Line: []', member)

@@ -1,0 +1,3 @@
+var Global
+GameId: 2203
+GameType: 3
