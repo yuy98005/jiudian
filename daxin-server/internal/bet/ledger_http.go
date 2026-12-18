@@ -316,6 +316,9 @@ type openBetRow struct {
 }
 
 type ledgerBetRow struct {
+	BetNo             int             `json:"BetNo"`
+	IsSerial          int             `json:"IsSerial"`
+	MarketTypeName    string          `json:"MarketTypeName,omitempty"`
 	GameID            int             `json:"GameId"`
 	BetID             uint64          `json:"BetId"`
 	BetTime           string          `json:"BetTime"`
@@ -340,9 +343,11 @@ type ledgerBetRow struct {
 }
 
 func ledgerRow(row Bet) ledgerBetRow {
+	name, serial := serialListFields(row)
 	return ledgerBetRow{
 		GameID: row.GameID, BetID: row.ID, BetTime: row.CreatedAt.In(platformLocation).Format("2006-01-02 15:04:05"),
-		PeriodNo: row.PeriodNo, BetNoName: row.BetNoName, Odds: row.Odds, HandicapID: row.HandicapID,
+		PeriodNo: row.PeriodNo, BetNo: row.BetNo, IsSerial: serial,
+		MarketTypeName: serialName(row.GameID, row.BetNo), BetNoName: name, Odds: row.Odds, HandicapID: row.HandicapID,
 		BetMoney: row.TotalMoney, MemberWaterRate: row.WaterRate.Div(decimal.NewFromInt(100)), ResultStatus: row.ResultStatus,
 		MemberProfit: row.NetProfitMoney, MemberWaterMoney: row.WaterMoney,
 		SettleStatus: int(row.SettleStatus), SerialNo: row.SerialNo,
@@ -464,14 +469,11 @@ func (h *MemberLedgerHandler) Open(c *gin.Context) {
 	}
 	out := make([]openBetRow, 0, len(rows))
 	for _, row := range rows {
-		isSerial := 0
-		if row.UnitCount > 1 || len(row.CombinationItems) > 2 {
-			isSerial = 1
-		}
+		name, isSerial := serialListFields(row)
 		out = append(out, openBetRow{
 			BetID: row.ID, GameID: row.GameID, PeriodNo: row.PeriodNo,
 			BetTime: row.CreatedAt.In(platformLocation).Format("2006-01-02 15:04:05"),
-			BetNo: row.BetNo, BetNoName: row.BetNoName, MarketTypeID: row.MarketTypeID,
+			BetNo:   row.BetNo, BetNoName: name, MarketTypeID: row.MarketTypeID,
 			Odds: row.Odds, BetMoney: row.BetMoney, TotalMoney: row.TotalMoney,
 			UnitCount: row.UnitCount, MemberReturnWaterRate: row.WaterRate,
 			HandicapID: row.HandicapID, SerialNo: row.SerialNo, IsSerial: isSerial,
@@ -506,7 +508,7 @@ func (h *MemberLedgerHandler) Heartbeat(c *gin.Context) {
 		if err := valid.Where("settle_status = 0").Select("COALESCE(SUM(total_money), 0)").Row().Scan(&open); err != nil {
 			return err
 		}
-		return valid.Select("bet_no_name, odds, total_money, created_at").
+		return valid.Select("game_id, bet_no, bet_no_name, odds, total_money, created_at").
 			Order("created_at DESC, id DESC").Limit(5).Find(&recent).Error
 	}, &sql.TxOptions{Isolation: sql.LevelRepeatableRead, ReadOnly: true})
 	if errors.Is(err, gorm.ErrRecordNotFound) {
@@ -519,6 +521,9 @@ func (h *MemberLedgerHandler) Heartbeat(c *gin.Context) {
 	}
 	rows := make([]gin.H, 0, len(recent))
 	for _, row := range recent {
+		if name := serialName(row.GameID, row.BetNo); name != "" {
+			row.BetNoName = name
+		}
 		rows = append(rows, gin.H{
 			"BetNoFullName": row.BetNoName, "Odds": row.Odds, "BetMoney": row.TotalMoney,
 			"BetTime": row.CreatedAt.In(platformLocation).Format("2006-01-02 15:04:05"),

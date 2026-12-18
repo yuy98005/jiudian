@@ -45,9 +45,16 @@ func (h *Handler) accountIDByName(c *gin.Context, name string) (int64, bool) {
 }
 
 func (h *Handler) memberID(c *gin.Context) (int64, bool) {
+	id, _, ok := h.memberIdentity(c)
+	return id, ok
+}
+
+// Keep the signed name for reads that also bind the account in the ticket query.
+func (h *Handler) memberIdentity(c *gin.Context) (int64, string, bool) {
 	header := c.GetHeader("Authorization")
 	if strings.HasPrefix(header, "Bearer ") {
-		return h.auth.ParseToken(strings.TrimPrefix(header, "Bearer "))
+		id, ok := h.auth.ParseToken(strings.TrimPrefix(header, "Bearer "))
+		return id, "", ok
 	}
 	// 前端零改造桥接：Python 仿真登录成功后签发 HMAC cookie，Go 校验签名而不是裸 member_id。
 	// cookie 的 id 是 sim/真实站口径，可能与本地库 member_id 不同；与报表/监控一样按账号名兜底。
@@ -70,20 +77,20 @@ func (h *Handler) memberID(c *gin.Context) (int64, bool) {
 		}
 		if valid {
 			if !valid || memberID <= 0 {
-				return 0, false
+				return 0, "", false
 			}
 			if h.accountExists(c, memberID) {
-				return memberID, true
+				return memberID, name, true
 			}
 			if name != "" {
 				if mapped, found := h.accountIDByName(c, name); found {
-					return mapped, true
+					return mapped, name, true
 				}
 			}
-			return 0, false
+			return 0, "", false
 		}
 	}
-	return 0, false
+	return 0, "", false
 }
 
 func firstNonEmpty(values ...string) string {
@@ -166,7 +173,16 @@ func (h *Handler) History(c *gin.Context) {
 		c.JSON(http.StatusInternalServerError, gin.H{"Status": 0, "Message": "注单查询错误"})
 		return
 	}
-	c.JSON(http.StatusOK, gin.H{"Status": 1, "Data": rows})
+	type historyRow struct {
+		Bet
+		IsSerial int `json:"IsSerial"`
+	}
+	out := make([]historyRow, len(rows))
+	for i, row := range rows {
+		row.BetNoName, out[i].IsSerial = serialListFields(row)
+		out[i].Bet = row
+	}
+	c.JSON(http.StatusOK, gin.H{"Status": 1, "Data": out})
 }
 
 // currentHandicap 忽略查询里的盘号，只读账户当前盘。
@@ -219,6 +235,7 @@ func (h *Handler) RegisterRoutes(r *gin.Engine) {
 	g := r.Group("/api/bet")
 	g.POST("/do", h.DoBet)
 	g.GET("/history", h.History)
+	r.GET("/App/GetBetChildList", h.BetChildList)
 	g.GET("/quote", h.Quote)
 	g.GET("/quotes", h.Quotes)
 	// 原站 PC/H5 路径兼容；真正零改造上线还需外层游戏域注入 gameId。

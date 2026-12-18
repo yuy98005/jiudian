@@ -451,6 +451,9 @@ func (s *Service) placeInTx(ctx context.Context, tx *gorm.DB, memberID int64, re
 				return chainErr
 			}
 			betNoName := item.BetNoFullName
+			if name := serialName(req.GameID, item.BetNo); name != "" {
+				betNoName = name
+			}
 			if !automatic && !isCombo && strings.TrimSpace(betNoName) == "" {
 				family, _ := draw.GameType(req.GameID)
 				// Reuse the order labels used by WayBet for known racing and K3 selections.
