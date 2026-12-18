@@ -1,0 +1,13 @@
+{
+ "before": {
+  "state": "d2772bfde2db198b1e01bc4de8646c3b79c5f8b9f092597d43beee4489769157",
+  "bets": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+  "config": "7d79af00bd10708debdd58e2b2e09b93ee5711da58661d7d0e817dbfe6c2e6f1"
+ },
+ "after": {
+  "state": "b5d2fa5abb0e557bf3cea836a9e0e88dc909c7b478fb506fbbf2b08065395e8c",
+  "bets": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+  "config": "7d79af00bd10708debdd58e2b2e09b93ee5711da58661d7d0e817dbfe6c2e6f1"
+ },
+ "interfaces": "lo               UNKNOWN        00:00:00:00:00:00 <LOOPBACK,UP,LOWER_UP> "
+}

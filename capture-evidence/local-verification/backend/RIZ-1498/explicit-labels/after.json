@@ -1,0 +1,1643 @@
+{
+  "commit": "006a9ec6c82b57cabd870478a56346b1490e45a3",
+  "tree": "69e9b270ba6fbc856b451a8b06a7a3fa4d871006",
+  "interfaces": [
+    [
+      1,
+      "lo"
+    ]
+  ],
+  "isolated": true,
+  "sim_sha256": "25fa98ae54bd559d38af92199c2e3b459862c0f010181b653c3f60a4a829e0cb",
+  "bets_unchanged": true,
+  "results": {
+    "A": {
+      "raw": {
+        "Account": "qa981491",
+        "GameType": 4,
+        "HandicapIds": [
+          1
+        ],
+        "HandicapNames": "A",
+        "LimitWaters": [
+          {
+            "MarketTypeId": 13101,
+            "MarketTypeName": "4点",
+            "MarketTypeSubName": "",
+            "OneBetMin": 2,
+            "OneBetMax": 2000,
+            "OneItemMax": 20000,
+            "WaterRowSpanCount": 0,
+            "WaterSettingList": [
+              {
+                "HandicapId": 1,
+                "MarketTypeId": 13101,
+                "ReturnWaterRate": 0.85,
+                "ReturnWaterRateLimit": 0,
+                "MarketTypeName": "A"
+              }
+            ]
+          },
+          {
+            "MarketTypeId": 13102,
+            "MarketTypeName": "5点",
+            "MarketTypeSubName": "",
+            "OneBetMin": 2,
+            "OneBetMax": 2000,
+            "OneItemMax": 20000,
+            "WaterRowSpanCount": 0,
+            "WaterSettingList": [
+              {
+                "HandicapId": 1,
+                "MarketTypeId": 13102,
+                "ReturnWaterRate": 0.85,
+                "ReturnWaterRateLimit": 0,
+                "MarketTypeName": "A"
+              }
+            ]
+          },
+          {
+            "MarketTypeId": 13103,
+            "MarketTypeName": "6点",
+            "MarketTypeSubName": "",
+            "OneBetMin": 2,
+            "OneBetMax": 2000,
+            "OneItemMax": 20000,
+            "WaterRowSpanCount": 0,
+            "WaterSettingList": [
+              {
+                "HandicapId": 1,
+                "MarketTypeId": 13103,
+                "ReturnWaterRate": 0.85,
+                "ReturnWaterRateLimit": 0,
+                "MarketTypeName": "A"
+              }
+            ]
+          },
+          {
+            "MarketTypeId": 13104,
+            "MarketTypeName": "7点",
+            "MarketTypeSubName": "",
+            "OneBetMin": 2,
+            "OneBetMax": 2000,
+            "OneItemMax": 20000,
+            "WaterRowSpanCount": 0,
+            "WaterSettingList": [
+              {
+                "HandicapId": 1,
+                "MarketTypeId": 13104,
+                "ReturnWaterRate": 0.85,
+                "ReturnWaterRateLimit": 0,
+                "MarketTypeName": "A"
+              }
+            ]
+          },
+          {
+            "MarketTypeId": 13105,
+            "MarketTypeName": "8点",
+            "MarketTypeSubName": "",
+            "OneBetMin": 2,
+            "OneBetMax": 2000,
+            "OneItemMax": 20000,
+            "WaterRowSpanCount": 0,
+            "WaterSettingList": [
+              {
+                "HandicapId": 1,
+                "MarketTypeId": 13105,
+                "ReturnWaterRate": 0.85,
+                "ReturnWaterRateLimit": 0,
+                "MarketTypeName": "A"
+              }
+            ]
+          },
+          {
+            "MarketTypeId": 13106,
+            "MarketTypeName": "9点",
+            "MarketTypeSubName": "",
+            "OneBetMin": 2,
+            "OneBetMax": 2000,
+            "OneItemMax": 20000,
+            "WaterRowSpanCount": 0,
+            "WaterSettingList": [
+              {
+                "HandicapId": 1,
+                "MarketTypeId": 13106,
+                "ReturnWaterRate": 0.85,
+                "ReturnWaterRateLimit": 0,
+                "MarketTypeName": "A"
+              }
+            ]
+          },
+          {
+            "MarketTypeId": 13107,
+            "MarketTypeName": "10点",
+            "MarketTypeSubName": "",
+            "OneBetMin": 2,
+            "OneBetMax": 2000,
+            "OneItemMax": 20000,
+            "WaterRowSpanCount": 0,
+            "WaterSettingList": [
+              {
+                "HandicapId": 1,
+                "MarketTypeId": 13107,
+                "ReturnWaterRate": 0.85,
+                "ReturnWaterRateLimit": 0,
+                "MarketTypeName": "A"
+              }
+            ]
+          },
+          {
+            "MarketTypeId": 13108,
+            "MarketTypeName": "11点",
+            "MarketTypeSubName": "",
+            "OneBetMin": 2,
+            "OneBetMax": 2000,
+            "OneItemMax": 20000,
+            "WaterRowSpanCount": 0,
+            "WaterSettingList": [
+              {
+                "HandicapId": 1,
+                "MarketTypeId": 13108,
+                "ReturnWaterRate": 0.85,
+                "ReturnWaterRateLimit": 0,
+                "MarketTypeName": "A"
+              }
+            ]
+          },
+          {
+            "MarketTypeId": 13109,
+            "MarketTypeName": "12点",
+            "MarketTypeSubName": "",
+            "OneBetMin": 2,
+            "OneBetMax": 2000,
+            "OneItemMax": 20000,
+            "WaterRowSpanCount": 0,
+            "WaterSettingList": [
+              {
+                "HandicapId": 1,
+                "MarketTypeId": 13109,
+                "ReturnWaterRate": 0.85,
+                "ReturnWaterRateLimit": 0,
+                "MarketTypeName": "A"
+              }
+            ]
+          },
+          {
+            "MarketTypeId": 13110,
+            "MarketTypeName": "13点",
+            "MarketTypeSubName": "",
+            "OneBetMin": 2,
+            "OneBetMax": 2000,
+            "OneItemMax": 20000,
+            "WaterRowSpanCount": 0,
+            "WaterSettingList": [
+              {
+                "HandicapId": 1,
+                "MarketTypeId": 13110,
+                "ReturnWaterRate": 0.85,
+                "ReturnWaterRateLimit": 0,
+                "MarketTypeName": "A"
+              }
+            ]
+          },
+          {
+            "MarketTypeId": 13111,
+            "MarketTypeName": "14点",
+            "MarketTypeSubName": "",
+            "OneBetMin": 2,
+            "OneBetMax": 2000,
+            "OneItemMax": 20000,
+            "WaterRowSpanCount": 0,
+            "WaterSettingList": [
+              {
+                "HandicapId": 1,
+                "MarketTypeId": 13111,
+                "ReturnWaterRate": 0.85,
+                "ReturnWaterRateLimit": 0,
+                "MarketTypeName": "A"
+              }
+            ]
+          },
+          {
+            "MarketTypeId": 13112,
+            "MarketTypeName": "15点",
+            "MarketTypeSubName": "",
+            "OneBetMin": 2,
+            "OneBetMax": 2000,
+            "OneItemMax": 20000,
+            "WaterRowSpanCount": 0,
+            "WaterSettingList": [
+              {
+                "HandicapId": 1,
+                "MarketTypeId": 13112,
+                "ReturnWaterRate": 0.85,
+                "ReturnWaterRateLimit": 0,
+                "MarketTypeName": "A"
+              }
+            ]
+          },
+          {
+            "MarketTypeId": 13113,
+            "MarketTypeName": "16点",
+            "MarketTypeSubName": "",
+            "OneBetMin": 2,
+            "OneBetMax": 2000,
+            "OneItemMax": 20000,
+            "WaterRowSpanCount": 0,
+            "WaterSettingList": [
+              {
+                "HandicapId": 1,
+                "MarketTypeId": 13113,
+                "ReturnWaterRate": 0.85,
+                "ReturnWaterRateLimit": 0,
+                "MarketTypeName": "A"
+              }
+            ]
+          },
+          {
+            "MarketTypeId": 13114,
+            "MarketTypeName": "17点",
+            "MarketTypeSubName": "",
+            "OneBetMin": 2,
+            "OneBetMax": 2000,
+            "OneItemMax": 20000,
+            "WaterRowSpanCount": 0,
+            "WaterSettingList": [
+              {
+                "HandicapId": 1,
+                "MarketTypeId": 13114,
+                "ReturnWaterRate": 0.85,
+                "ReturnWaterRateLimit": 0,
+                "MarketTypeName": "A"
+              }
+            ]
+          },
+          {
+            "MarketTypeId": 13115,
+            "MarketTypeName": "三军1/鱼",
+            "MarketTypeSubName": "",
+            "OneBetMin": 2,
+            "OneBetMax": 20000,
+            "OneItemMax": 100000,
+            "WaterRowSpanCount": 0,
+            "WaterSettingList": [
+              {
+                "HandicapId": 1,
+                "MarketTypeId": 13115,
+                "ReturnWaterRate": 0.85,
+                "ReturnWaterRateLimit": 0,
+                "MarketTypeName": "A"
+              }
+            ]
+          },
+          {
+            "MarketTypeId": 13116,
+            "MarketTypeName": "三军2/虾",
+            "MarketTypeSubName": "",
+            "OneBetMin": 2,
+            "OneBetMax": 20000,
+            "OneItemMax": 100000,
+            "WaterRowSpanCount": 0,
+            "WaterSettingList": [
+              {
+                "HandicapId": 1,
+                "MarketTypeId": 13116,
+                "ReturnWaterRate": 0.85,
+                "ReturnWaterRateLimit": 0,
+                "MarketTypeName": "A"
+              }
+            ]
+          },
+          {
+            "MarketTypeId": 13117,
+            "MarketTypeName": "三军3/葫芦",
+            "MarketTypeSubName": "",
+            "OneBetMin": 2,
+            "OneBetMax": 20000,
+            "OneItemMax": 100000,
+            "WaterRowSpanCount": 0,
+            "WaterSettingList": [
+              {
+                "HandicapId": 1,
+                "MarketTypeId": 13117,
+                "ReturnWaterRate": 0.85,
+                "ReturnWaterRateLimit": 0,
+                "MarketTypeName": "A"
+              }
+            ]
+          },
+          {
+            "MarketTypeId": 13118,
+            "MarketTypeName": "三军4/金钱",
+            "MarketTypeSubName": "",
+            "OneBetMin": 2,
+            "OneBetMax": 20000,
+            "OneItemMax": 100000,
+            "WaterRowSpanCount": 0,
+            "WaterSettingList": [
+              {
+                "HandicapId": 1,
+                "MarketTypeId": 13118,
+                "ReturnWaterRate": 0.85,
+                "ReturnWaterRateLimit": 0,
+                "MarketTypeName": "A"
+              }
+            ]
+          },
+          {
+            "MarketTypeId": 13119,
+            "MarketTypeName": "三军5/蟹",
+            "MarketTypeSubName": "",
+            "OneBetMin": 2,
+            "OneBetMax": 20000,
+            "OneItemMax": 100000,
+            "WaterRowSpanCount": 0,
+            "WaterSettingList": [
+              {
+                "HandicapId": 1,
+                "MarketTypeId": 13119,
+                "ReturnWaterRate": 0.85,
+                "ReturnWaterRateLimit": 0,
+                "MarketTypeName": "A"
+              }
+            ]
+          },
+          {
+            "MarketTypeId": 13120,
+            "MarketTypeName": "三军6/鸡",
+            "MarketTypeSubName": "",
+            "OneBetMin": 2,
+            "OneBetMax": 20000,
+            "OneItemMax": 100000,
+            "WaterRowSpanCount": 0,
+            "WaterSettingList": [
+              {
+                "HandicapId": 1,
+                "MarketTypeId": 13120,
+                "ReturnWaterRate": 0.85,
+                "ReturnWaterRateLimit": 0,
+                "MarketTypeName": "A"
+              }
+            ]
+          },
+          {
+            "MarketTypeId": 13123,
+            "MarketTypeName": "长牌",
+            "MarketTypeSubName": "",
+            "OneBetMin": 2,
+            "OneBetMax": 5000,
+            "OneItemMax": 30000,
+            "WaterRowSpanCount": 0,
+            "WaterSettingList": [
+              {
+                "HandicapId": 1,
+                "MarketTypeId": 13123,
+                "ReturnWaterRate": 0.85,
+                "ReturnWaterRateLimit": 0,
+                "MarketTypeName": "A"
+              }
+            ]
+          },
+          {
+            "MarketTypeId": 13124,
+            "MarketTypeName": "短牌",
+            "MarketTypeSubName": "",
+            "OneBetMin": 2,
+            "OneBetMax": 5000,
+            "OneItemMax": 30000,
+            "WaterRowSpanCount": 0,
+            "WaterSettingList": [
+              {
+                "HandicapId": 1,
+                "MarketTypeId": 13124,
+                "ReturnWaterRate": 0.85,
+                "ReturnWaterRateLimit": 0,
+                "MarketTypeName": "A"
+              }
+            ]
+          },
+          {
+            "MarketTypeId": 13125,
+            "MarketTypeName": "总和大",
+            "MarketTypeSubName": "",
+            "OneBetMin": 2,
+            "OneBetMax": 50000,
+            "OneItemMax": 100000,
+            "WaterRowSpanCount": 0,
+            "WaterSettingList": [
+              {
+                "HandicapId": 1,
+                "MarketTypeId": 13125,
+                "ReturnWaterRate": 0.85,
+                "ReturnWaterRateLimit": 0,
+                "MarketTypeName": "A"
+              }
+            ]
+          },
+          {
+            "MarketTypeId": 13126,
+            "MarketTypeName": "总和小",
+            "MarketTypeSubName": "",
+            "OneBetMin": 2,
+            "OneBetMax": 50000,
+            "OneItemMax": 100000,
+            "WaterRowSpanCount": 0,
+            "WaterSettingList": [
+              {
+                "HandicapId": 1,
+                "MarketTypeId": 13126,
+                "ReturnWaterRate": 0.85,
+                "ReturnWaterRateLimit": 0,
+                "MarketTypeName": "A"
+              }
+            ]
+          },
+          {
+            "MarketTypeId": 13127,
+            "MarketTypeName": "总和单",
+            "MarketTypeSubName": "",
+            "OneBetMin": 2,
+            "OneBetMax": 50000,
+            "OneItemMax": 100000,
+            "WaterRowSpanCount": 0,
+            "WaterSettingList": [
+              {
+                "HandicapId": 1,
+                "MarketTypeId": 13127,
+                "ReturnWaterRate": 0.85,
+                "ReturnWaterRateLimit": 0,
+                "MarketTypeName": "A"
+              }
+            ]
+          },
+          {
+            "MarketTypeId": 13128,
+            "MarketTypeName": "总和双",
+            "MarketTypeSubName": "",
+            "OneBetMin": 2,
+            "OneBetMax": 50000,
+            "OneItemMax": 100000,
+            "WaterRowSpanCount": 0,
+            "WaterSettingList": [
+              {
+                "HandicapId": 1,
+                "MarketTypeId": 13128,
+                "ReturnWaterRate": 0.85,
+                "ReturnWaterRateLimit": 0,
+                "MarketTypeName": "A"
+              }
+            ]
+          },
+          {
+            "MarketTypeId": 13129,
+            "MarketTypeName": "全骰",
+            "MarketTypeSubName": "",
+            "OneBetMin": 2,
+            "OneBetMax": 500,
+            "OneItemMax": 5000,
+            "WaterRowSpanCount": 0,
+            "WaterSettingList": [
+              {
+                "HandicapId": 1,
+                "MarketTypeId": 13129,
+                "ReturnWaterRate": 0.85,
+                "ReturnWaterRateLimit": 0,
+                "MarketTypeName": "A"
+              }
+            ]
+          },
+          {
+            "MarketTypeId": 13130,
+            "MarketTypeName": "围骰",
+            "MarketTypeSubName": "",
+            "OneBetMin": 2,
+            "OneBetMax": 500,
+            "OneItemMax": 5000,
+            "WaterRowSpanCount": 0,
+            "WaterSettingList": [
+              {
+                "HandicapId": 1,
+                "MarketTypeId": 13130,
+                "ReturnWaterRate": 0.85,
+                "ReturnWaterRateLimit": 0,
+                "MarketTypeName": "A"
+              }
+            ]
+          }
+        ],
+        "Status": 1
+      },
+      "rows": 28,
+      "racing": [],
+      "point_labels": 14,
+      "exact_ids": [],
+      "exact_point_ids": 0,
+      "errors": []
+    },
+    "C": {
+      "raw": {
+        "Account": "qa981492",
+        "GameType": 4,
+        "HandicapIds": [
+          3
+        ],
+        "HandicapNames": "C",
+        "LimitWaters": [
+          {
+            "MarketTypeId": 13101,
+            "MarketTypeName": "4点",
+            "MarketTypeSubName": "",
+            "OneBetMin": 2,
+            "OneBetMax": 2000,
+            "OneItemMax": 20000,
+            "WaterRowSpanCount": 0,
+            "WaterSettingList": [
+              {
+                "HandicapId": 3,
+                "MarketTypeId": 13101,
+                "ReturnWaterRate": 3.85,
+                "ReturnWaterRateLimit": 0,
+                "MarketTypeName": "C"
+              }
+            ]
+          },
+          {
+            "MarketTypeId": 13102,
+            "MarketTypeName": "5点",
+            "MarketTypeSubName": "",
+            "OneBetMin": 2,
+            "OneBetMax": 2000,
+            "OneItemMax": 20000,
+            "WaterRowSpanCount": 0,
+            "WaterSettingList": [
+              {
+                "HandicapId": 3,
+                "MarketTypeId": 13102,
+                "ReturnWaterRate": 3.85,
+                "ReturnWaterRateLimit": 0,
+                "MarketTypeName": "C"
+              }
+            ]
+          },
+          {
+            "MarketTypeId": 13103,
+            "MarketTypeName": "6点",
+            "MarketTypeSubName": "",
+            "OneBetMin": 2,
+            "OneBetMax": 2000,
+            "OneItemMax": 20000,
+            "WaterRowSpanCount": 0,
+            "WaterSettingList": [
+              {
+                "HandicapId": 3,
+                "MarketTypeId": 13103,
+                "ReturnWaterRate": 3.85,
+                "ReturnWaterRateLimit": 0,
+                "MarketTypeName": "C"
+              }
+            ]
+          },
+          {
+            "MarketTypeId": 13104,
+            "MarketTypeName": "7点",
+            "MarketTypeSubName": "",
+            "OneBetMin": 2,
+            "OneBetMax": 2000,
+            "OneItemMax": 20000,
+            "WaterRowSpanCount": 0,
+            "WaterSettingList": [
+              {
+                "HandicapId": 3,
+                "MarketTypeId": 13104,
+                "ReturnWaterRate": 3.85,
+                "ReturnWaterRateLimit": 0,
+                "MarketTypeName": "C"
+              }
+            ]
+          },
+          {
+            "MarketTypeId": 13105,
+            "MarketTypeName": "8点",
+            "MarketTypeSubName": "",
+            "OneBetMin": 2,
+            "OneBetMax": 2000,
+            "OneItemMax": 20000,
+            "WaterRowSpanCount": 0,
+            "WaterSettingList": [
+              {
+                "HandicapId": 3,
+                "MarketTypeId": 13105,
+                "ReturnWaterRate": 3.85,
+                "ReturnWaterRateLimit": 0,
+                "MarketTypeName": "C"
+              }
+            ]
+          },
+          {
+            "MarketTypeId": 13106,
+            "MarketTypeName": "9点",
+            "MarketTypeSubName": "",
+            "OneBetMin": 2,
+            "OneBetMax": 2000,
+            "OneItemMax": 20000,
+            "WaterRowSpanCount": 0,
+            "WaterSettingList": [
+              {
+                "HandicapId": 3,
+                "MarketTypeId": 13106,
+                "ReturnWaterRate": 3.85,
+                "ReturnWaterRateLimit": 0,
+                "MarketTypeName": "C"
+              }
+            ]
+          },
+          {
+            "MarketTypeId": 13107,
+            "MarketTypeName": "10点",
+            "MarketTypeSubName": "",
+            "OneBetMin": 2,
+            "OneBetMax": 2000,
+            "OneItemMax": 20000,
+            "WaterRowSpanCount": 0,
+            "WaterSettingList": [
+              {
+                "HandicapId": 3,
+                "MarketTypeId": 13107,
+                "ReturnWaterRate": 3.85,
+                "ReturnWaterRateLimit": 0,
+                "MarketTypeName": "C"
+              }
+            ]
+          },
+          {
+            "MarketTypeId": 13108,
+            "MarketTypeName": "11点",
+            "MarketTypeSubName": "",
+            "OneBetMin": 2,
+            "OneBetMax": 2000,
+            "OneItemMax": 20000,
+            "WaterRowSpanCount": 0,
+            "WaterSettingList": [
+              {
+                "HandicapId": 3,
+                "MarketTypeId": 13108,
+                "ReturnWaterRate": 3.85,
+                "ReturnWaterRateLimit": 0,
+                "MarketTypeName": "C"
+              }
+            ]
+          },
+          {
+            "MarketTypeId": 13109,
+            "MarketTypeName": "12点",
+            "MarketTypeSubName": "",
+            "OneBetMin": 2,
+            "OneBetMax": 2000,
+            "OneItemMax": 20000,
+            "WaterRowSpanCount": 0,
+            "WaterSettingList": [
+              {
+                "HandicapId": 3,
+                "MarketTypeId": 13109,
+                "ReturnWaterRate": 3.85,
+                "ReturnWaterRateLimit": 0,
+                "MarketTypeName": "C"
+              }
+            ]
+          },
+          {
+            "MarketTypeId": 13110,
+            "MarketTypeName": "13点",
+            "MarketTypeSubName": "",
+            "OneBetMin": 2,
+            "OneBetMax": 2000,
+            "OneItemMax": 20000,
+            "WaterRowSpanCount": 0,
+            "WaterSettingList": [
+              {
+                "HandicapId": 3,
+                "MarketTypeId": 13110,
+                "ReturnWaterRate": 3.85,
+                "ReturnWaterRateLimit": 0,
+                "MarketTypeName": "C"
+              }
+            ]
+          },
+          {
+            "MarketTypeId": 13111,
+            "MarketTypeName": "14点",
+            "MarketTypeSubName": "",
+            "OneBetMin": 2,
+            "OneBetMax": 2000,
+            "OneItemMax": 20000,
+            "WaterRowSpanCount": 0,
+            "WaterSettingList": [
+              {
+                "HandicapId": 3,
+                "MarketTypeId": 13111,
+                "ReturnWaterRate": 3.85,
+                "ReturnWaterRateLimit": 0,
+                "MarketTypeName": "C"
+              }
+            ]
+          },
+          {
+            "MarketTypeId": 13112,
+            "MarketTypeName": "15点",
+            "MarketTypeSubName": "",
+            "OneBetMin": 2,
+            "OneBetMax": 2000,
+            "OneItemMax": 20000,
+            "WaterRowSpanCount": 0,
+            "WaterSettingList": [
+              {
+                "HandicapId": 3,
+                "MarketTypeId": 13112,
+                "ReturnWaterRate": 3.85,
+                "ReturnWaterRateLimit": 0,
+                "MarketTypeName": "C"
+              }
+            ]
+          },
+          {
+            "MarketTypeId": 13113,
+            "MarketTypeName": "16点",
+            "MarketTypeSubName": "",
+            "OneBetMin": 2,
+            "OneBetMax": 2000,
+            "OneItemMax": 20000,
+            "WaterRowSpanCount": 0,
+            "WaterSettingList": [
+              {
+                "HandicapId": 3,
+                "MarketTypeId": 13113,
+                "ReturnWaterRate": 3.85,
+                "ReturnWaterRateLimit": 0,
+                "MarketTypeName": "C"
+              }
+            ]
+          },
+          {
+            "MarketTypeId": 13114,
+            "MarketTypeName": "17点",
+            "MarketTypeSubName": "",
+            "OneBetMin": 2,
+            "OneBetMax": 2000,
+            "OneItemMax": 20000,
+            "WaterRowSpanCount": 0,
+            "WaterSettingList": [
+              {
+                "HandicapId": 3,
+                "MarketTypeId": 13114,
+                "ReturnWaterRate": 3.85,
+                "ReturnWaterRateLimit": 0,
+                "MarketTypeName": "C"
+              }
+            ]
+          },
+          {
+            "MarketTypeId": 13115,
+            "MarketTypeName": "三军1/鱼",
+            "MarketTypeSubName": "",
+            "OneBetMin": 2,
+            "OneBetMax": 20000,
+            "OneItemMax": 100000,
+            "WaterRowSpanCount": 0,
+            "WaterSettingList": [
+              {
+                "HandicapId": 3,
+                "MarketTypeId": 13115,
+                "ReturnWaterRate": 3.85,
+                "ReturnWaterRateLimit": 0,
+                "MarketTypeName": "C"
+              }
+            ]
+          },
+          {
+            "MarketTypeId": 13116,
+            "MarketTypeName": "三军2/虾",
+            "MarketTypeSubName": "",
+            "OneBetMin": 2,
+            "OneBetMax": 20000,
+            "OneItemMax": 100000,
+            "WaterRowSpanCount": 0,
+            "WaterSettingList": [
+              {
+                "HandicapId": 3,
+                "MarketTypeId": 13116,
+                "ReturnWaterRate": 3.85,
+                "ReturnWaterRateLimit": 0,
+                "MarketTypeName": "C"
+              }
+            ]
+          },
+          {
+            "MarketTypeId": 13117,
+            "MarketTypeName": "三军3/葫芦",
+            "MarketTypeSubName": "",
+            "OneBetMin": 2,
+            "OneBetMax": 20000,
+            "OneItemMax": 100000,
+            "WaterRowSpanCount": 0,
+            "WaterSettingList": [
+              {
+                "HandicapId": 3,
+                "MarketTypeId": 13117,
+                "ReturnWaterRate": 3.85,
+                "ReturnWaterRateLimit": 0,
+                "MarketTypeName": "C"
+              }
+            ]
+          },
+          {
+            "MarketTypeId": 13118,
+            "MarketTypeName": "三军4/金钱",
+            "MarketTypeSubName": "",
+            "OneBetMin": 2,
+            "OneBetMax": 20000,
+            "OneItemMax": 100000,
+            "WaterRowSpanCount": 0,
+            "WaterSettingList": [
+              {
+                "HandicapId": 3,
+                "MarketTypeId": 13118,
+                "ReturnWaterRate": 3.85,
+                "ReturnWaterRateLimit": 0,
+                "MarketTypeName": "C"
+              }
+            ]
+          },
+          {
+            "MarketTypeId": 13119,
+            "MarketTypeName": "三军5/蟹",
+            "MarketTypeSubName": "",
+            "OneBetMin": 2,
+            "OneBetMax": 20000,
+            "OneItemMax": 100000,
+            "WaterRowSpanCount": 0,
+            "WaterSettingList": [
+              {
+                "HandicapId": 3,
+                "MarketTypeId": 13119,
+                "ReturnWaterRate": 3.85,
+                "ReturnWaterRateLimit": 0,
+                "MarketTypeName": "C"
+              }
+            ]
+          },
+          {
+            "MarketTypeId": 13120,
+            "MarketTypeName": "三军6/鸡",
+            "MarketTypeSubName": "",
+            "OneBetMin": 2,
+            "OneBetMax": 20000,
+            "OneItemMax": 100000,
+            "WaterRowSpanCount": 0,
+            "WaterSettingList": [
+              {
+                "HandicapId": 3,
+                "MarketTypeId": 13120,
+                "ReturnWaterRate": 3.85,
+                "ReturnWaterRateLimit": 0,
+                "MarketTypeName": "C"
+              }
+            ]
+          },
+          {
+            "MarketTypeId": 13123,
+            "MarketTypeName": "长牌",
+            "MarketTypeSubName": "",
+            "OneBetMin": 2,
+            "OneBetMax": 5000,
+            "OneItemMax": 30000,
+            "WaterRowSpanCount": 0,
+            "WaterSettingList": [
+              {
+                "HandicapId": 3,
+                "MarketTypeId": 13123,
+                "ReturnWaterRate": 3.85,
+                "ReturnWaterRateLimit": 0,
+                "MarketTypeName": "C"
+              }
+            ]
+          },
+          {
+            "MarketTypeId": 13124,
+            "MarketTypeName": "短牌",
+            "MarketTypeSubName": "",
+            "OneBetMin": 2,
+            "OneBetMax": 5000,
+            "OneItemMax": 30000,
+            "WaterRowSpanCount": 0,
+            "WaterSettingList": [
+              {
+                "HandicapId": 3,
+                "MarketTypeId": 13124,
+                "ReturnWaterRate": 3.85,
+                "ReturnWaterRateLimit": 0,
+                "MarketTypeName": "C"
+              }
+            ]
+          },
+          {
+            "MarketTypeId": 13125,
+            "MarketTypeName": "总和大",
+            "MarketTypeSubName": "",
+            "OneBetMin": 2,
+            "OneBetMax": 50000,
+            "OneItemMax": 100000,
+            "WaterRowSpanCount": 0,
+            "WaterSettingList": [
+              {
+                "HandicapId": 3,
+                "MarketTypeId": 13125,
+                "ReturnWaterRate": 3.85,
+                "ReturnWaterRateLimit": 0,
+                "MarketTypeName": "C"
+              }
+            ]
+          },
+          {
+            "MarketTypeId": 13126,
+            "MarketTypeName": "总和小",
+            "MarketTypeSubName": "",
+            "OneBetMin": 2,
+            "OneBetMax": 50000,
+            "OneItemMax": 100000,
+            "WaterRowSpanCount": 0,
+            "WaterSettingList": [
+              {
+                "HandicapId": 3,
+                "MarketTypeId": 13126,
+                "ReturnWaterRate": 3.85,
+                "ReturnWaterRateLimit": 0,
+                "MarketTypeName": "C"
+              }
+            ]
+          },
+          {
+            "MarketTypeId": 13127,
+            "MarketTypeName": "总和单",
+            "MarketTypeSubName": "",
+            "OneBetMin": 2,
+            "OneBetMax": 50000,
+            "OneItemMax": 100000,
+            "WaterRowSpanCount": 0,
+            "WaterSettingList": [
+              {
+                "HandicapId": 3,
+                "MarketTypeId": 13127,
+                "ReturnWaterRate": 3.85,
+                "ReturnWaterRateLimit": 0,
+                "MarketTypeName": "C"
+              }
+            ]
+          },
+          {
+            "MarketTypeId": 13128,
+            "MarketTypeName": "总和双",
+            "MarketTypeSubName": "",
+            "OneBetMin": 2,
+            "OneBetMax": 50000,
+            "OneItemMax": 100000,
+            "WaterRowSpanCount": 0,
+            "WaterSettingList": [
+              {
+                "HandicapId": 3,
+                "MarketTypeId": 13128,
+                "ReturnWaterRate": 3.85,
+                "ReturnWaterRateLimit": 0,
+                "MarketTypeName": "C"
+              }
+            ]
+          },
+          {
+            "MarketTypeId": 13129,
+            "MarketTypeName": "全骰",
+            "MarketTypeSubName": "",
+            "OneBetMin": 2,
+            "OneBetMax": 500,
+            "OneItemMax": 5000,
+            "WaterRowSpanCount": 0,
+            "WaterSettingList": [
+              {
+                "HandicapId": 3,
+                "MarketTypeId": 13129,
+                "ReturnWaterRate": 3.85,
+                "ReturnWaterRateLimit": 0,
+                "MarketTypeName": "C"
+              }
+            ]
+          },
+          {
+            "MarketTypeId": 13130,
+            "MarketTypeName": "围骰",
+            "MarketTypeSubName": "",
+            "OneBetMin": 2,
+            "OneBetMax": 500,
+            "OneItemMax": 5000,
+            "WaterRowSpanCount": 0,
+            "WaterSettingList": [
+              {
+                "HandicapId": 3,
+                "MarketTypeId": 13130,
+                "ReturnWaterRate": 3.85,
+                "ReturnWaterRateLimit": 0,
+                "MarketTypeName": "C"
+              }
+            ]
+          }
+        ],
+        "Status": 1
+      },
+      "rows": 28,
+      "racing": [],
+      "point_labels": 14,
+      "exact_ids": [
+        13101,
+        13102,
+        13103,
+        13104,
+        13105,
+        13106,
+        13107,
+        13108,
+        13109,
+        13110,
+        13111,
+        13112,
+        13113,
+        13114,
+        13115,
+        13116,
+        13117,
+        13118,
+        13119,
+        13120,
+        13123,
+        13124,
+        13125,
+        13126,
+        13127,
+        13128,
+        13129,
+        13130
+      ],
+      "exact_point_ids": 14,
+      "errors": []
+    },
+    "C_override": {
+      "raw": {
+        "Account": "qa981492",
+        "GameType": 4,
+        "HandicapIds": [
+          3
+        ],
+        "HandicapNames": "C",
+        "LimitWaters": [
+          {
+            "MarketTypeId": 13101,
+            "MarketTypeName": "4点",
+            "MarketTypeSubName": "",
+            "OneBetMin": 7,
+            "OneBetMax": 13101,
+            "OneItemMax": 43101,
+            "WaterSettingList": [
+              {
+                "HandicapId": 3,
+                "MarketTypeId": 13101,
+                "MarketTypeName": "C",
+                "ReturnWaterRate": 1.75,
+                "ReturnWaterRateLimit": 0
+              }
+            ],
+            "WaterRowSpanCount": 0
+          },
+          {
+            "MarketTypeId": 13102,
+            "MarketTypeName": "5点",
+            "MarketTypeSubName": "",
+            "OneBetMin": 7,
+            "OneBetMax": 13102,
+            "OneItemMax": 43102,
+            "WaterSettingList": [
+              {
+                "HandicapId": 3,
+                "MarketTypeId": 13102,
+                "MarketTypeName": "C",
+                "ReturnWaterRate": 1.75,
+                "ReturnWaterRateLimit": 0
+              }
+            ],
+            "WaterRowSpanCount": 0
+          },
+          {
+            "MarketTypeId": 13103,
+            "MarketTypeName": "6点",
+            "MarketTypeSubName": "",
+            "OneBetMin": 7,
+            "OneBetMax": 13103,
+            "OneItemMax": 43103,
+            "WaterSettingList": [
+              {
+                "HandicapId": 3,
+                "MarketTypeId": 13103,
+                "MarketTypeName": "C",
+                "ReturnWaterRate": 1.75,
+                "ReturnWaterRateLimit": 0
+              }
+            ],
+            "WaterRowSpanCount": 0
+          },
+          {
+            "MarketTypeId": 13104,
+            "MarketTypeName": "7点",
+            "MarketTypeSubName": "",
+            "OneBetMin": 7,
+            "OneBetMax": 13104,
+            "OneItemMax": 43104,
+            "WaterSettingList": [
+              {
+                "HandicapId": 3,
+                "MarketTypeId": 13104,
+                "MarketTypeName": "C",
+                "ReturnWaterRate": 1.75,
+                "ReturnWaterRateLimit": 0
+              }
+            ],
+            "WaterRowSpanCount": 0
+          },
+          {
+            "MarketTypeId": 13105,
+            "MarketTypeName": "8点",
+            "MarketTypeSubName": "",
+            "OneBetMin": 7,
+            "OneBetMax": 13105,
+            "OneItemMax": 43105,
+            "WaterSettingList": [
+              {
+                "HandicapId": 3,
+                "MarketTypeId": 13105,
+                "MarketTypeName": "C",
+                "ReturnWaterRate": 1.75,
+                "ReturnWaterRateLimit": 0
+              }
+            ],
+            "WaterRowSpanCount": 0
+          },
+          {
+            "MarketTypeId": 13106,
+            "MarketTypeName": "9点",
+            "MarketTypeSubName": "",
+            "OneBetMin": 7,
+            "OneBetMax": 13106,
+            "OneItemMax": 43106,
+            "WaterSettingList": [
+              {
+                "HandicapId": 3,
+                "MarketTypeId": 13106,
+                "MarketTypeName": "C",
+                "ReturnWaterRate": 1.75,
+                "ReturnWaterRateLimit": 0
+              }
+            ],
+            "WaterRowSpanCount": 0
+          },
+          {
+            "MarketTypeId": 13107,
+            "MarketTypeName": "10点",
+            "MarketTypeSubName": "",
+            "OneBetMin": 7,
+            "OneBetMax": 13107,
+            "OneItemMax": 43107,
+            "WaterSettingList": [
+              {
+                "HandicapId": 3,
+                "MarketTypeId": 13107,
+                "MarketTypeName": "C",
+                "ReturnWaterRate": 1.75,
+                "ReturnWaterRateLimit": 0
+              }
+            ],
+            "WaterRowSpanCount": 0
+          },
+          {
+            "MarketTypeId": 13108,
+            "MarketTypeName": "11点",
+            "MarketTypeSubName": "",
+            "OneBetMin": 7,
+            "OneBetMax": 13108,
+            "OneItemMax": 43108,
+            "WaterSettingList": [
+              {
+                "HandicapId": 3,
+                "MarketTypeId": 13108,
+                "MarketTypeName": "C",
+                "ReturnWaterRate": 1.75,
+                "ReturnWaterRateLimit": 0
+              }
+            ],
+            "WaterRowSpanCount": 0
+          },
+          {
+            "MarketTypeId": 13109,
+            "MarketTypeName": "12点",
+            "MarketTypeSubName": "",
+            "OneBetMin": 7,
+            "OneBetMax": 13109,
+            "OneItemMax": 43109,
+            "WaterSettingList": [
+              {
+                "HandicapId": 3,
+                "MarketTypeId": 13109,
+                "MarketTypeName": "C",
+                "ReturnWaterRate": 1.75,
+                "ReturnWaterRateLimit": 0
+              }
+            ],
+            "WaterRowSpanCount": 0
+          },
+          {
+            "MarketTypeId": 13110,
+            "MarketTypeName": "13点",
+            "MarketTypeSubName": "",
+            "OneBetMin": 7,
+            "OneBetMax": 13110,
+            "OneItemMax": 43110,
+            "WaterSettingList": [
+              {
+                "HandicapId": 3,
+                "MarketTypeId": 13110,
+                "MarketTypeName": "C",
+                "ReturnWaterRate": 1.75,
+                "ReturnWaterRateLimit": 0
+              }
+            ],
+            "WaterRowSpanCount": 0
+          },
+          {
+            "MarketTypeId": 13111,
+            "MarketTypeName": "14点",
+            "MarketTypeSubName": "",
+            "OneBetMin": 7,
+            "OneBetMax": 13111,
+            "OneItemMax": 43111,
+            "WaterSettingList": [
+              {
+                "HandicapId": 3,
+                "MarketTypeId": 13111,
+                "MarketTypeName": "C",
+                "ReturnWaterRate": 1.75,
+                "ReturnWaterRateLimit": 0
+              }
+            ],
+            "WaterRowSpanCount": 0
+          },
+          {
+            "MarketTypeId": 13112,
+            "MarketTypeName": "15点",
+            "MarketTypeSubName": "",
+            "OneBetMin": 7,
+            "OneBetMax": 13112,
+            "OneItemMax": 43112,
+            "WaterSettingList": [
+              {
+                "HandicapId": 3,
+                "MarketTypeId": 13112,
+                "MarketTypeName": "C",
+                "ReturnWaterRate": 1.75,
+                "ReturnWaterRateLimit": 0
+              }
+            ],
+            "WaterRowSpanCount": 0
+          },
+          {
+            "MarketTypeId": 13113,
+            "MarketTypeName": "16点",
+            "MarketTypeSubName": "",
+            "OneBetMin": 7,
+            "OneBetMax": 13113,
+            "OneItemMax": 43113,
+            "WaterSettingList": [
+              {
+                "HandicapId": 3,
+                "MarketTypeId": 13113,
+                "MarketTypeName": "C",
+                "ReturnWaterRate": 1.75,
+                "ReturnWaterRateLimit": 0
+              }
+            ],
+            "WaterRowSpanCount": 0
+          },
+          {
+            "MarketTypeId": 13114,
+            "MarketTypeName": "17点",
+            "MarketTypeSubName": "",
+            "OneBetMin": 7,
+            "OneBetMax": 13114,
+            "OneItemMax": 43114,
+            "WaterSettingList": [
+              {
+                "HandicapId": 3,
+                "MarketTypeId": 13114,
+                "MarketTypeName": "C",
+                "ReturnWaterRate": 1.75,
+                "ReturnWaterRateLimit": 0
+              }
+            ],
+            "WaterRowSpanCount": 0
+          },
+          {
+            "MarketTypeId": 13115,
+            "MarketTypeName": "13115",
+            "MarketTypeSubName": "",
+            "OneBetMin": 7,
+            "OneBetMax": 13115,
+            "OneItemMax": 43115,
+            "WaterSettingList": [
+              {
+                "HandicapId": 3,
+                "MarketTypeId": 13115,
+                "MarketTypeName": "C",
+                "ReturnWaterRate": 1.75,
+                "ReturnWaterRateLimit": 0
+              }
+            ],
+            "WaterRowSpanCount": 0
+          },
+          {
+            "MarketTypeId": 13116,
+            "MarketTypeName": "13116",
+            "MarketTypeSubName": "",
+            "OneBetMin": 7,
+            "OneBetMax": 13116,
+            "OneItemMax": 43116,
+            "WaterSettingList": [
+              {
+                "HandicapId": 3,
+                "MarketTypeId": 13116,
+                "MarketTypeName": "C",
+                "ReturnWaterRate": 1.75,
+                "ReturnWaterRateLimit": 0
+              }
+            ],
+            "WaterRowSpanCount": 0
+          },
+          {
+            "MarketTypeId": 13117,
+            "MarketTypeName": "13117",
+            "MarketTypeSubName": "",
+            "OneBetMin": 7,
+            "OneBetMax": 13117,
+            "OneItemMax": 43117,
+            "WaterSettingList": [
+              {
+                "HandicapId": 3,
+                "MarketTypeId": 13117,
+                "MarketTypeName": "C",
+                "ReturnWaterRate": 1.75,
+                "ReturnWaterRateLimit": 0
+              }
+            ],
+            "WaterRowSpanCount": 0
+          },
+          {
+            "MarketTypeId": 13118,
+            "MarketTypeName": "13118",
+            "MarketTypeSubName": "",
+            "OneBetMin": 7,
+            "OneBetMax": 13118,
+            "OneItemMax": 43118,
+            "WaterSettingList": [
+              {
+                "HandicapId": 3,
+                "MarketTypeId": 13118,
+                "MarketTypeName": "C",
+                "ReturnWaterRate": 1.75,
+                "ReturnWaterRateLimit": 0
+              }
+            ],
+            "WaterRowSpanCount": 0
+          },
+          {
+            "MarketTypeId": 13119,
+            "MarketTypeName": "13119",
+            "MarketTypeSubName": "",
+            "OneBetMin": 7,
+            "OneBetMax": 13119,
+            "OneItemMax": 43119,
+            "WaterSettingList": [
+              {
+                "HandicapId": 3,
+                "MarketTypeId": 13119,
+                "MarketTypeName": "C",
+                "ReturnWaterRate": 1.75,
+                "ReturnWaterRateLimit": 0
+              }
+            ],
+            "WaterRowSpanCount": 0
+          },
+          {
+            "MarketTypeId": 13120,
+            "MarketTypeName": "13120",
+            "MarketTypeSubName": "",
+            "OneBetMin": 7,
+            "OneBetMax": 13120,
+            "OneItemMax": 43120,
+            "WaterSettingList": [
+              {
+                "HandicapId": 3,
+                "MarketTypeId": 13120,
+                "MarketTypeName": "C",
+                "ReturnWaterRate": 1.75,
+                "ReturnWaterRateLimit": 0
+              }
+            ],
+            "WaterRowSpanCount": 0
+          },
+          {
+            "MarketTypeId": 13123,
+            "MarketTypeName": "13123",
+            "MarketTypeSubName": "",
+            "OneBetMin": 7,
+            "OneBetMax": 13123,
+            "OneItemMax": 43123,
+            "WaterSettingList": [
+              {
+                "HandicapId": 3,
+                "MarketTypeId": 13123,
+                "MarketTypeName": "C",
+                "ReturnWaterRate": 1.75,
+                "ReturnWaterRateLimit": 0
+              }
+            ],
+            "WaterRowSpanCount": 0
+          },
+          {
+            "MarketTypeId": 13124,
+            "MarketTypeName": "13124",
+            "MarketTypeSubName": "",
+            "OneBetMin": 7,
+            "OneBetMax": 13124,
+            "OneItemMax": 43124,
+            "WaterSettingList": [
+              {
+                "HandicapId": 3,
+                "MarketTypeId": 13124,
+                "MarketTypeName": "C",
+                "ReturnWaterRate": 1.75,
+                "ReturnWaterRateLimit": 0
+              }
+            ],
+            "WaterRowSpanCount": 0
+          },
+          {
+            "MarketTypeId": 13125,
+            "MarketTypeName": "13125",
+            "MarketTypeSubName": "",
+            "OneBetMin": 7,
+            "OneBetMax": 13125,
+            "OneItemMax": 43125,
+            "WaterSettingList": [
+              {
+                "HandicapId": 3,
+                "MarketTypeId": 13125,
+                "MarketTypeName": "C",
+                "ReturnWaterRate": 1.75,
+                "ReturnWaterRateLimit": 0
+              }
+            ],
+            "WaterRowSpanCount": 0
+          },
+          {
+            "MarketTypeId": 13126,
+            "MarketTypeName": "13126",
+            "MarketTypeSubName": "",
+            "OneBetMin": 7,
+            "OneBetMax": 13126,
+            "OneItemMax": 43126,
+            "WaterSettingList": [
+              {
+                "HandicapId": 3,
+                "MarketTypeId": 13126,
+                "MarketTypeName": "C",
+                "ReturnWaterRate": 1.75,
+                "ReturnWaterRateLimit": 0
+              }
+            ],
+            "WaterRowSpanCount": 0
+          },
+          {
+            "MarketTypeId": 13127,
+            "MarketTypeName": "13127",
+            "MarketTypeSubName": "",
+            "OneBetMin": 7,
+            "OneBetMax": 13127,
+            "OneItemMax": 43127,
+            "WaterSettingList": [
+              {
+                "HandicapId": 3,
+                "MarketTypeId": 13127,
+                "MarketTypeName": "C",
+                "ReturnWaterRate": 1.75,
+                "ReturnWaterRateLimit": 0
+              }
+            ],
+            "WaterRowSpanCount": 0
+          },
+          {
+            "MarketTypeId": 13128,
+            "MarketTypeName": "13128",
+            "MarketTypeSubName": "",
+            "OneBetMin": 7,
+            "OneBetMax": 13128,
+            "OneItemMax": 43128,
+            "WaterSettingList": [
+              {
+                "HandicapId": 3,
+                "MarketTypeId": 13128,
+                "MarketTypeName": "C",
+                "ReturnWaterRate": 1.75,
+                "ReturnWaterRateLimit": 0
+              }
+            ],
+            "WaterRowSpanCount": 0
+          },
+          {
+            "MarketTypeId": 13129,
+            "MarketTypeName": "13129",
+            "MarketTypeSubName": "",
+            "OneBetMin": 7,
+            "OneBetMax": 13129,
+            "OneItemMax": 43129,
+            "WaterSettingList": [
+              {
+                "HandicapId": 3,
+                "MarketTypeId": 13129,
+                "MarketTypeName": "C",
+                "ReturnWaterRate": 1.75,
+                "ReturnWaterRateLimit": 0
+              }
+            ],
+            "WaterRowSpanCount": 0
+          },
+          {
+            "MarketTypeId": 13130,
+            "MarketTypeName": "13130",
+            "MarketTypeSubName": "",
+            "OneBetMin": 7,
+            "OneBetMax": 13130,
+            "OneItemMax": 43130,
+            "WaterSettingList": [
+              {
+                "HandicapId": 3,
+                "MarketTypeId": 13130,
+                "MarketTypeName": "C",
+                "ReturnWaterRate": 1.75,
+                "ReturnWaterRateLimit": 0
+              }
+            ],
+            "WaterRowSpanCount": 0
+          }
+        ],
+        "Status": 1
+      },
+      "rows": 28,
+      "racing": [],
+      "point_labels": 14,
+      "exact_ids": [
+        13101,
+        13102,
+        13103,
+        13104,
+        13105,
+        13106,
+        13107,
+        13108,
+        13109,
+        13110,
+        13111,
+        13112,
+        13113,
+        13114,
+        13115,
+        13116,
+        13117,
+        13118,
+        13119,
+        13120,
+        13123,
+        13124,
+        13125,
+        13126,
+        13127,
+        13128,
+        13129,
+        13130
+      ],
+      "exact_point_ids": 14,
+      "errors": []
+    }
+  },
+  "failed_cases": []
+}

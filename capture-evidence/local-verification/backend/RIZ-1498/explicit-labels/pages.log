@@ -1,0 +1,57 @@
+P11info /(S(redacted))/App/GetPersonalInfo?_=1797594945180 28 0
+P10info /(S(redacted))/App/GetPersonalInfo?_=1797594945069 28 0
+2300 0 28
+2300 0 28
+----------------------------------------
+Exception occurred during processing of request from ('127.0.0.1', 44526)
+Traceback (most recent call last):
+  File "/usr/lib/python3.10/socketserver.py", line 683, in process_request_thread
+    self.finish_request(request, client_address)
+  File "/usr/lib/python3.10/socketserver.py", line 360, in finish_request
+    self.RequestHandlerClass(request, client_address, self)
+  File "/tmp/tmp.bgR4J01k6q/daxin-member/server.py", line 123, in __init__
+    super().__init__(*a, directory=ROOT, **kw)
+  File "/usr/lib/python3.10/http/server.py", line 668, in __init__
+    super().__init__(*args, **kwargs)
+  File "/usr/lib/python3.10/socketserver.py", line 747, in __init__
+    self.handle()
+  File "/usr/lib/python3.10/http/server.py", line 433, in handle
+    self.handle_one_request()
+  File "/usr/lib/python3.10/http/server.py", line 421, in handle_one_request
+    method()
+  File "/tmp/tmp.bgR4J01k6q/daxin-member/server.py", line 754, in do_GET
+    self.route('GET')
+  File "/tmp/tmp.bgR4J01k6q/daxin-member/server.py", line 749, in route
+    super().do_GET()
+  File "/usr/lib/python3.10/http/server.py", line 675, in do_GET
+    self.copyfile(f, self.wfile)
+  File "/usr/lib/python3.10/http/server.py", line 875, in copyfile
+    shutil.copyfileobj(source, outputfile)
+  File "/usr/lib/python3.10/shutil.py", line 198, in copyfileobj
+    fdst_write(buf)
+  File "/usr/lib/python3.10/socketserver.py", line 826, in write
+    self._sock.sendall(b)
+BrokenPipeError: [Errno 32] Broken pipe
+----------------------------------------
+P11info /(S(redacted))/App/GetPersonalInfo?_=1797594948946 28 0
+2300 0 28
+H11info /(S(redacted))/App/GetPersonalInfo 28 0
+2300 0 28
+H10info /(S(redacted))/App/GetPersonalInfo 28 0
+2300 0 28
+H21info /(S(redacted))/App/GetPersonalInfo 28 0
+2300 0 28
+['member_sessions']
+[]
+[]
+[]
+H11info /(S(redacted))/App/GetPersonalInfo 28 0
+2300 0 28
+H20info /(S(redacted))/App/GetPersonalInfo 28 0
+2300 0 28
+H21info /(S(redacted))/App/GetPersonalInfo 28 0
+2300 0 28
+['member_sessions']
+[]
+[]
+[]

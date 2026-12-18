@@ -1,0 +1,70 @@
+test_explicit_point_labels_only_for_2300 (test_member_settings_write_flow.MemberSettingsWriteFlowTest) ...
+======================================================================
+FAIL: test_explicit_point_labels_only_for_2300 (test_member_settings_write_flow.MemberSettingsWriteFlowTest) (gid=2300)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/tmp.7bUUTpd199/tests/test_member_settings_write_flow.py", line 79, in test_explicit_point_labels_only_for_2300
+    self.assertEqual([r['MarketTypeName'] for r in rows], points + ['13115', '13130', '99999', '点数'])
+AssertionError: Lists differ: ['13101', '13102', '13103', '13104', '13105[111 chars]'点数'] != ['4点', '5点', '6点', '7点', '8点', '9点', '10点',[77 chars]'点数']
+
+First differing element 0:
+'13101'
+'4点'
+
+- ['13101',
++ ['4点',
++  '5点',
++  '6点',
++  '7点',
++  '8点',
++  '9点',
+-  '13102',
+?    -- ^
+
++  '10点',
+?     ^
+
+-  '13103',
+?    - ^^
+
++  '11点',
+?     ^
+
+-  '13104',
+-  '13105',
+-  '13106',
+-  '13107',
+-  '13108',
+-  '13109',
+-  '13110',
+-  '13111',
+-  '13112',
+?    ---
+
++  '12点',
+?     +
+
+-  '13113',
+?     ^^^
+
++  '13点',
+?     ^
+
+-  '13114',
+?    ---
+
++  '14点',
+?     +
+
++  '15点',
++  '16点',
++  '17点',
+   '13115',
+   '13130',
+   '99999',
+   '点数']
+
+----------------------------------------------------------------------
+Ran 1 test in 0.032s
+
+FAILED (failures=1)

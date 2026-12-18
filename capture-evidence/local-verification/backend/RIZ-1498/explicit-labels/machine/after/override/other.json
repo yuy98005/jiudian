@@ -1,0 +1,6432 @@
+{
+ "981491-2001": {
+  "Account": "qa981491",
+  "GameType": 1,
+  "HandicapIds": [
+   1
+  ],
+  "HandicapNames": "A",
+  "LimitWaters": [
+   {
+    "MarketTypeId": 21001,
+    "MarketTypeName": "冠亚,3～10单码",
+    "MarketTypeSubName": "",
+    "OneBetMin": 2,
+    "OneBetMax": 50000,
+    "OneItemMax": 300000,
+    "WaterSettingList": [
+     {
+      "HandicapId": 1,
+      "MarketTypeId": 21001,
+      "MarketTypeName": "A",
+      "ReturnWaterRate": 0.865,
+      "ReturnWaterRateLimit": 0
+     }
+    ],
+    "WaterRowSpanCount": 0
+   },
+   {
+    "MarketTypeId": 21002,
+    "MarketTypeName": "1～10两面",
+    "MarketTypeSubName": "",
+    "OneBetMin": 13,
+    "OneBetMax": 357,
+    "OneItemMax": 469,
+    "WaterSettingList": [
+     {
+      "HandicapId": 1,
+      "MarketTypeId": 21002,
+      "MarketTypeName": "A",
+      "ReturnWaterRate": 0.55,
+      "ReturnWaterRateLimit": 0
+     }
+    ],
+    "WaterRowSpanCount": 0
+   },
+   {
+    "MarketTypeId": 21003,
+    "MarketTypeName": "1～5龙虎",
+    "MarketTypeSubName": "",
+    "OneBetMin": 2,
+    "OneBetMax": 100000,
+    "OneItemMax": 1000000,
+    "WaterSettingList": [
+     {
+      "HandicapId": 1,
+      "MarketTypeId": 21003,
+      "MarketTypeName": "A",
+      "ReturnWaterRate": 0.865,
+      "ReturnWaterRateLimit": 0
+     }
+    ],
+    "WaterRowSpanCount": 0
+   },
+   {
+    "MarketTypeId": 21004,
+    "MarketTypeName": "冠亚和",
+    "MarketTypeSubName": "大",
+    "OneBetMin": 2,
+    "OneBetMax": 100000,
+    "OneItemMax": 1000000,
+    "WaterSettingList": [
+     {
+      "HandicapId": 1,
+      "MarketTypeId": 21004,
+      "MarketTypeName": "A",
+      "ReturnWaterRate": 0.865,
+      "ReturnWaterRateLimit": 0
+     }
+    ],
+    "WaterRowSpanCount": 0
+   },
+   {
+    "MarketTypeId": 21005,
+    "MarketTypeName": "冠亚和",
+    "MarketTypeSubName": "小",
+    "OneBetMin": 2,
+    "OneBetMax": 100000,
+    "OneItemMax": 1000000,
+    "WaterSettingList": [
+     {
+      "HandicapId": 1,
+      "MarketTypeId": 21005,
+      "MarketTypeName": "A",
+      "ReturnWaterRate": 0.865,
+      "ReturnWaterRateLimit": 0
+     }
+    ],
+    "WaterRowSpanCount": 0
+   },
+   {
+    "MarketTypeId": 21006,
+    "MarketTypeName": "冠亚和",
+    "MarketTypeSubName": "单",
+    "OneBetMin": 2,
+    "OneBetMax": 100000,
+    "OneItemMax": 1000000,
+    "WaterSettingList": [
+     {
+      "HandicapId": 1,
+      "MarketTypeId": 21006,
+      "MarketTypeName": "A",
+      "ReturnWaterRate": 0.865,
+      "ReturnWaterRateLimit": 0
+     }
+    ],
+    "WaterRowSpanCount": 0
+   },
+   {
+    "MarketTypeId": 21007,
+    "MarketTypeName": "冠亚和",
+    "MarketTypeSubName": "双",
+    "OneBetMin": 2,
+    "OneBetMax": 100000,
+    "OneItemMax": 1000000,
+    "WaterSettingList": [
+     {
+      "HandicapId": 1,
+      "MarketTypeId": 21007,
+      "MarketTypeName": "A",
+      "ReturnWaterRate": 0.865,
+      "ReturnWaterRateLimit": 0
+     }
+    ],
+    "WaterRowSpanCount": 0
+   },
+   {
+    "MarketTypeId": 21008,
+    "MarketTypeName": "冠亚和",
+    "MarketTypeSubName": "3/4/18/19",
+    "OneBetMin": 2,
+    "OneBetMax": 5000,
+    "OneItemMax": 20000,
+    "WaterSettingList": [
+     {
+      "HandicapId": 1,
+      "MarketTypeId": 21008,
+      "MarketTypeName": "A",
+      "ReturnWaterRate": 0.865,
+      "ReturnWaterRateLimit": 0
+     }
+    ],
+    "WaterRowSpanCount": 0
+   },
+   {
+    "MarketTypeId": 21009,
+    "MarketTypeName": "冠亚和",
+    "MarketTypeSubName": "5/6/16/17",
+    "OneBetMin": 2,
+    "OneBetMax": 5000,
+    "OneItemMax": 20000,
+    "WaterSettingList": [
+     {
+      "HandicapId": 1,
+      "MarketTypeId": 21009,
+      "MarketTypeName": "A",
+      "ReturnWaterRate": 0.865,
+      "ReturnWaterRateLimit": 0
+     }
+    ],
+    "WaterRowSpanCount": 0
+   },
+   {
+    "MarketTypeId": 21010,
+    "MarketTypeName": "冠亚和",
+    "MarketTypeSubName": "7/8/14/15",
+    "OneBetMin": 2,
+    "OneBetMax": 5000,
+    "OneItemMax": 20000,
+    "WaterSettingList": [
+     {
+      "HandicapId": 1,
+      "MarketTypeId": 21010,
+      "MarketTypeName": "A",
+      "ReturnWaterRate": 0.865,
+      "ReturnWaterRateLimit": 0
+     }
+    ],
+    "WaterRowSpanCount": 0
+   },
+   {
+    "MarketTypeId": 21011,
+    "MarketTypeName": "冠亚和",
+    "MarketTypeSubName": "9/10/12/13",
+    "OneBetMin": 2,
+    "OneBetMax": 5000,
+    "OneItemMax": 20000,
+    "WaterSettingList": [
+     {
+      "HandicapId": 1,
+      "MarketTypeId": 21011,
+      "MarketTypeName": "A",
+      "ReturnWaterRate": 0.865,
+      "ReturnWaterRateLimit": 0
+     }
+    ],
+    "WaterRowSpanCount": 0
+   },
+   {
+    "MarketTypeId": 21012,
+    "MarketTypeName": "冠亚和",
+    "MarketTypeSubName": "11",
+    "OneBetMin": 2,
+    "OneBetMax": 5000,
+    "OneItemMax": 20000,
+    "WaterSettingList": [
+     {
+      "HandicapId": 1,
+      "MarketTypeId": 21012,
+      "MarketTypeName": "A",
+      "ReturnWaterRate": 0.865,
+      "ReturnWaterRateLimit": 0
+     }
+    ],
+    "WaterRowSpanCount": 0
+   }
+  ],
+  "MemberQuickSelectList": [
+   {
+    "QuickSelectId": 75,
+    "Name": "10名特码-大",
+    "IsSelected": false
+   },
+   {
+    "QuickSelectId": 23021,
+    "Name": "长龙>=2 追同",
+    "IsSelected": true
+   },
+   {
+    "QuickSelectId": 22032,
+    "Name": "6-10名单双追反",
+    "IsSelected": false
+   },
+   {
+    "QuickSelectId": 22031,
+    "Name": "6-10名单双追同",
+    "IsSelected": false
+   },
+   {
+    "QuickSelectId": 22022,
+    "Name": "6-10名大小追反",
+    "IsSelected": false
+   },
+   {
+    "QuickSelectId": 22021,
+    "Name": "6-10名大小追同",
+    "IsSelected": false
+   },
+   {
+    "QuickSelectId": 21032,
+    "Name": "1-5名单双追反",
+    "IsSelected": false
+   },
+   {
+    "QuickSelectId": 21031,
+    "Name": "1-5名单双追同",
+    "IsSelected": false
+   },
+   {
+    "QuickSelectId": 21022,
+    "Name": "1-5名大小追反",
+    "IsSelected": false
+   },
+   {
+    "QuickSelectId": 21021,
+    "Name": "1-5名大小追同",
+    "IsSelected": false
+   },
+   {
+    "QuickSelectId": 76,
+    "Name": "10名特码-小",
+    "IsSelected": false
+   },
+   {
+    "QuickSelectId": 23022,
+    "Name": "长龙>=2 追反",
+    "IsSelected": true
+   },
+   {
+    "QuickSelectId": 74,
+    "Name": "10名特码-双",
+    "IsSelected": false
+   },
+   {
+    "QuickSelectId": 73,
+    "Name": "10名特码-单",
+    "IsSelected": false
+   },
+   {
+    "QuickSelectId": 72,
+    "Name": "9名特码-小",
+    "IsSelected": false
+   },
+   {
+    "QuickSelectId": 71,
+    "Name": "9名特码-大",
+    "IsSelected": false
+   },
+   {
+    "QuickSelectId": 70,
+    "Name": "9名特码-双",
+    "IsSelected": false
+   },
+   {
+    "QuickSelectId": 69,
+    "Name": "9名特码-单",
+    "IsSelected": false
+   },
+   {
+    "QuickSelectId": 68,
+    "Name": "8名特码-小",
+    "IsSelected": false
+   },
+   {
+    "QuickSelectId": 1,
+    "Name": "冠, 亚+冠亚和-小",
+    "IsSelected": true
+   },
+   {
+    "QuickSelectId": 66,
+    "Name": "8名特码-双",
+    "IsSelected": false
+   },
+   {
+    "QuickSelectId": 23072,
+    "Name": "长龙>=7 追反",
+    "IsSelected": false
+   },
+   {
+    "QuickSelectId": 24232,
+    "Name": "6-10名上期热门单双-追反",
+    "IsSelected": false
+   },
+   {
+    "QuickSelectId": 24231,
+    "Name": "6-10名上期热门单双-追同",
+    "IsSelected": false
+   },
+   {
+    "QuickSelectId": 24222,
+    "Name": "6-10名上期热门大小-追反",
+    "IsSelected": false
+   },
+   {
+    "QuickSelectId": 24221,
+    "Name": "6-10名上期热门大小-追同",
+    "IsSelected": false
+   },
+   {
+    "QuickSelectId": 24132,
+    "Name": "1-5名上期热门单双-追反",
+    "IsSelected": false
+   },
+   {
+    "QuickSelectId": 24131,
+    "Name": "1-5名上期热门单双-追同",
+    "IsSelected": false
+   },
+   {
+    "QuickSelectId": 24122,
+    "Name": "1-5名上期热门大小-追反",
+    "IsSelected": false
+   },
+   {
+    "QuickSelectId": 24121,
+    "Name": "1-5名上期热门大小-追同",
+    "IsSelected": false
+   },
+   {
+    "QuickSelectId": 23082,
+    "Name": "长龙>=8 追反",
+    "IsSelected": false
+   },
+   {
+    "QuickSelectId": 23081,
+    "Name": "长龙>=8 追同",
+    "IsSelected": false
+   },
+   {
+    "QuickSelectId": 67,
+    "Name": "8名特码-大",
+    "IsSelected": false
+   },
+   {
+    "QuickSelectId": 23071,
+    "Name": "长龙>=7 追同",
+    "IsSelected": false
+   },
+   {
+    "QuickSelectId": 23062,
+    "Name": "长龙>=6 追反",
+    "IsSelected": false
+   },
+   {
+    "QuickSelectId": 23061,
+    "Name": "长龙>=6 追同",
+    "IsSelected": false
+   },
+   {
+    "QuickSelectId": 23052,
+    "Name": "长龙>=5 追反",
+    "IsSelected": false
+   },
+   {
+    "QuickSelectId": 23051,
+    "Name": "长龙>=5 追同",
+    "IsSelected": false
+   },
+   {
+    "QuickSelectId": 23042,
+    "Name": "长龙>=4 追反",
+    "IsSelected": false
+   },
+   {
+    "QuickSelectId": 23041,
+    "Name": "长龙>=4 追同",
+    "IsSelected": false
+   },
+   {
+    "QuickSelectId": 23032,
+    "Name": "长龙>=3 追反",
+    "IsSelected": false
+   },
+   {
+    "QuickSelectId": 23031,
+    "Name": "长龙>=3 追同",
+    "IsSelected": false
+   },
+   {
+    "QuickSelectId": 12,
+    "Name": "6-10名大",
+    "IsSelected": true
+   },
+   {
+    "QuickSelectId": 45,
+    "Name": "3名特码-单",
+    "IsSelected": false
+   },
+   {
+    "QuickSelectId": 44,
+    "Name": "2名特码-小",
+    "IsSelected": false
+   },
+   {
+    "QuickSelectId": 43,
+    "Name": "2名特码-大",
+    "IsSelected": false
+   },
+   {
+    "QuickSelectId": 42,
+    "Name": "2名特码-双",
+    "IsSelected": false
+   },
+   {
+    "QuickSelectId": 41,
+    "Name": "2名特码-单",
+    "IsSelected": false
+   },
+   {
+    "QuickSelectId": 40,
+    "Name": "1名特码-小",
+    "IsSelected": false
+   },
+   {
+    "QuickSelectId": 39,
+    "Name": "1名特码-大",
+    "IsSelected": false
+   },
+   {
+    "QuickSelectId": 38,
+    "Name": "1名特码-双",
+    "IsSelected": false
+   },
+   {
+    "QuickSelectId": 37,
+    "Name": "1名特码-单",
+    "IsSelected": false
+   },
+   {
+    "QuickSelectId": 14,
+    "Name": "6-10名双",
+    "IsSelected": true
+   },
+   {
+    "QuickSelectId": 13,
+    "Name": "6-10名单",
+    "IsSelected": true
+   },
+   {
+    "QuickSelectId": 64,
+    "Name": "7名特码-小",
+    "IsSelected": false
+   },
+   {
+    "QuickSelectId": 11,
+    "Name": "6-10名小",
+    "IsSelected": true
+   },
+   {
+    "QuickSelectId": 10,
+    "Name": "1-5名虎",
+    "IsSelected": true
+   },
+   {
+    "QuickSelectId": 9,
+    "Name": "1-5名龙",
+    "IsSelected": true
+   },
+   {
+    "QuickSelectId": 8,
+    "Name": "1-5名双",
+    "IsSelected": true
+   },
+   {
+    "QuickSelectId": 7,
+    "Name": "1-5名单",
+    "IsSelected": true
+   },
+   {
+    "QuickSelectId": 6,
+    "Name": "1-5名大",
+    "IsSelected": true
+   },
+   {
+    "QuickSelectId": 5,
+    "Name": "1-5名小",
+    "IsSelected": true
+   },
+   {
+    "QuickSelectId": 4,
+    "Name": "冠, 亚+冠亚和-双",
+    "IsSelected": true
+   },
+   {
+    "QuickSelectId": 3,
+    "Name": "冠, 亚+冠亚和-单",
+    "IsSelected": true
+   },
+   {
+    "QuickSelectId": 2,
+    "Name": "冠, 亚+冠亚和-大",
+    "IsSelected": true
+   },
+   {
+    "QuickSelectId": 53,
+    "Name": "5名特码-单",
+    "IsSelected": false
+   },
+   {
+    "QuickSelectId": 65,
+    "Name": "8名特码-单",
+    "IsSelected": false
+   },
+   {
+    "QuickSelectId": 63,
+    "Name": "7名特码-大",
+    "IsSelected": false
+   },
+   {
+    "QuickSelectId": 62,
+    "Name": "7名特码-双",
+    "IsSelected": false
+   },
+   {
+    "QuickSelectId": 61,
+    "Name": "7名特码-单",
+    "IsSelected": false
+   },
+   {
+    "QuickSelectId": 60,
+    "Name": "6名特码-小",
+    "IsSelected": false
+   },
+   {
+    "QuickSelectId": 59,
+    "Name": "6名特码-大",
+    "IsSelected": false
+   },
+   {
+    "QuickSelectId": 58,
+    "Name": "6名特码-双",
+    "IsSelected": false
+   },
+   {
+    "QuickSelectId": 57,
+    "Name": "6名特码-单",
+    "IsSelected": false
+   },
+   {
+    "QuickSelectId": 56,
+    "Name": "5名特码-小",
+    "IsSelected": false
+   },
+   {
+    "QuickSelectId": 55,
+    "Name": "5名特码-大",
+    "IsSelected": false
+   },
+   {
+    "QuickSelectId": 54,
+    "Name": "5名特码-双",
+    "IsSelected": false
+   },
+   {
+    "QuickSelectId": 52,
+    "Name": "4名特码-小",
+    "IsSelected": false
+   },
+   {
+    "QuickSelectId": 51,
+    "Name": "4名特码-大",
+    "IsSelected": false
+   },
+   {
+    "QuickSelectId": 50,
+    "Name": "4名特码-双",
+    "IsSelected": false
+   },
+   {
+    "QuickSelectId": 49,
+    "Name": "4名特码-单",
+    "IsSelected": false
+   },
+   {
+    "QuickSelectId": 48,
+    "Name": "3名特码-小",
+    "IsSelected": false
+   },
+   {
+    "QuickSelectId": 47,
+    "Name": "3名特码-大",
+    "IsSelected": false
+   },
+   {
+    "QuickSelectId": 46,
+    "Name": "3名特码-双",
+    "IsSelected": false
+   },
+   {
+    "QuickSelectId": 22132,
+    "Name": "1-10名单双追反",
+    "IsSelected": false
+   },
+   {
+    "QuickSelectId": 22121,
+    "Name": "1-10名大小追同",
+    "IsSelected": false
+   },
+   {
+    "QuickSelectId": 22122,
+    "Name": "1-10名大小追反",
+    "IsSelected": false
+   },
+   {
+    "QuickSelectId": 22131,
+    "Name": "1-10名单双追同",
+    "IsSelected": false
+   }
+  ]
+ },
+ "981491-2002": {
+  "Account": "qa981491",
+  "GameType": 1,
+  "HandicapIds": [
+   1
+  ],
+  "HandicapNames": "A",
+  "LimitWaters": [
+   {
+    "MarketTypeId": 21001,
+    "MarketTypeName": "冠亚,3～10单码",
+    "MarketTypeSubName": "",
+    "OneBetMin": 2,
+    "OneBetMax": 50000,
+    "OneItemMax": 300000,
+    "WaterSettingList": [
+     {
+      "HandicapId": 1,
+      "MarketTypeId": 21001,
+      "MarketTypeName": "A",
+      "ReturnWaterRate": 0.865,
+      "ReturnWaterRateLimit": 0
+     }
+    ],
+    "WaterRowSpanCount": 0
+   },
+   {
+    "MarketTypeId": 21002,
+    "MarketTypeName": "1～10两面",
+    "MarketTypeSubName": "",
+    "OneBetMin": 2,
+    "OneBetMax": 100000,
+    "OneItemMax": 1000000,
+    "WaterSettingList": [
+     {
+      "HandicapId": 1,
+      "MarketTypeId": 21002,
+      "MarketTypeName": "A",
+      "ReturnWaterRate": 0.865,
+      "ReturnWaterRateLimit": 0
+     }
+    ],
+    "WaterRowSpanCount": 0
+   },
+   {
+    "MarketTypeId": 21003,
+    "MarketTypeName": "1～5龙虎",
+    "MarketTypeSubName": "",
+    "OneBetMin": 2,
+    "OneBetMax": 100000,
+    "OneItemMax": 1000000,
+    "WaterSettingList": [
+     {
+      "HandicapId": 1,
+      "MarketTypeId": 21003,
+      "MarketTypeName": "A",
+      "ReturnWaterRate": 0.865,
+      "ReturnWaterRateLimit": 0
+     }
+    ],
+    "WaterRowSpanCount": 0
+   },
+   {
+    "MarketTypeId": 21004,
+    "MarketTypeName": "冠亚和",
+    "MarketTypeSubName": "大",
+    "OneBetMin": 2,
+    "OneBetMax": 100000,
+    "OneItemMax": 1000000,
+    "WaterSettingList": [
+     {
+      "HandicapId": 1,
+      "MarketTypeId": 21004,
+      "MarketTypeName": "A",
+      "ReturnWaterRate": 0.865,
+      "ReturnWaterRateLimit": 0
+     }
+    ],
+    "WaterRowSpanCount": 0
+   },
+   {
+    "MarketTypeId": 21005,
+    "MarketTypeName": "冠亚和",
+    "MarketTypeSubName": "小",
+    "OneBetMin": 2,
+    "OneBetMax": 100000,
+    "OneItemMax": 1000000,
+    "WaterSettingList": [
+     {
+      "HandicapId": 1,
+      "MarketTypeId": 21005,
+      "MarketTypeName": "A",
+      "ReturnWaterRate": 0.865,
+      "ReturnWaterRateLimit": 0
+     }
+    ],
+    "WaterRowSpanCount": 0
+   },
+   {
+    "MarketTypeId": 21006,
+    "MarketTypeName": "冠亚和",
+    "MarketTypeSubName": "单",
+    "OneBetMin": 2,
+    "OneBetMax": 100000,
+    "OneItemMax": 1000000,
+    "WaterSettingList": [
+     {
+      "HandicapId": 1,
+      "MarketTypeId": 21006,
+      "MarketTypeName": "A",
+      "ReturnWaterRate": 0.865,
+      "ReturnWaterRateLimit": 0
+     }
+    ],
+    "WaterRowSpanCount": 0
+   },
+   {
+    "MarketTypeId": 21007,
+    "MarketTypeName": "冠亚和",
+    "MarketTypeSubName": "双",
+    "OneBetMin": 2,
+    "OneBetMax": 100000,
+    "OneItemMax": 1000000,
+    "WaterSettingList": [
+     {
+      "HandicapId": 1,
+      "MarketTypeId": 21007,
+      "MarketTypeName": "A",
+      "ReturnWaterRate": 0.865,
+      "ReturnWaterRateLimit": 0
+     }
+    ],
+    "WaterRowSpanCount": 0
+   },
+   {
+    "MarketTypeId": 21008,
+    "MarketTypeName": "冠亚和",
+    "MarketTypeSubName": "3/4/18/19",
+    "OneBetMin": 2,
+    "OneBetMax": 5000,
+    "OneItemMax": 20000,
+    "WaterSettingList": [
+     {
+      "HandicapId": 1,
+      "MarketTypeId": 21008,
+      "MarketTypeName": "A",
+      "ReturnWaterRate": 0.865,
+      "ReturnWaterRateLimit": 0
+     }
+    ],
+    "WaterRowSpanCount": 0
+   },
+   {
+    "MarketTypeId": 21009,
+    "MarketTypeName": "冠亚和",
+    "MarketTypeSubName": "5/6/16/17",
+    "OneBetMin": 2,
+    "OneBetMax": 5000,
+    "OneItemMax": 20000,
+    "WaterSettingList": [
+     {
+      "HandicapId": 1,
+      "MarketTypeId": 21009,
+      "MarketTypeName": "A",
+      "ReturnWaterRate": 0.865,
+      "ReturnWaterRateLimit": 0
+     }
+    ],
+    "WaterRowSpanCount": 0
+   },
+   {
+    "MarketTypeId": 21010,
+    "MarketTypeName": "冠亚和",
+    "MarketTypeSubName": "7/8/14/15",
+    "OneBetMin": 2,
+    "OneBetMax": 5000,
+    "OneItemMax": 20000,
+    "WaterSettingList": [
+     {
+      "HandicapId": 1,
+      "MarketTypeId": 21010,
+      "MarketTypeName": "A",
+      "ReturnWaterRate": 0.865,
+      "ReturnWaterRateLimit": 0
+     }
+    ],
+    "WaterRowSpanCount": 0
+   },
+   {
+    "MarketTypeId": 21011,
+    "MarketTypeName": "冠亚和",
+    "MarketTypeSubName": "9/10/12/13",
+    "OneBetMin": 2,
+    "OneBetMax": 5000,
+    "OneItemMax": 20000,
+    "WaterSettingList": [
+     {
+      "HandicapId": 1,
+      "MarketTypeId": 21011,
+      "MarketTypeName": "A",
+      "ReturnWaterRate": 0.865,
+      "ReturnWaterRateLimit": 0
+     }
+    ],
+    "WaterRowSpanCount": 0
+   },
+   {
+    "MarketTypeId": 21012,
+    "MarketTypeName": "冠亚和",
+    "MarketTypeSubName": "11",
+    "OneBetMin": 2,
+    "OneBetMax": 5000,
+    "OneItemMax": 20000,
+    "WaterSettingList": [
+     {
+      "HandicapId": 1,
+      "MarketTypeId": 21012,
+      "MarketTypeName": "A",
+      "ReturnWaterRate": 0.865,
+      "ReturnWaterRateLimit": 0
+     }
+    ],
+    "WaterRowSpanCount": 0
+   }
+  ],
+  "MemberQuickSelectList": [
+   {
+    "QuickSelectId": 1,
+    "Name": "冠, 亚+冠亚和-小",
+    "IsSelected": false,
+    "IsDefault": 1,
+    "IsFixedNo": 1,
+    "SortNo": 0
+   },
+   {
+    "QuickSelectId": 2,
+    "Name": "冠, 亚+冠亚和-大",
+    "IsSelected": false,
+    "IsDefault": 1,
+    "IsFixedNo": 1,
+    "SortNo": 0
+   },
+   {
+    "QuickSelectId": 3,
+    "Name": "冠, 亚+冠亚和-单",
+    "IsSelected": false,
+    "IsDefault": 1,
+    "IsFixedNo": 1,
+    "SortNo": 0
+   },
+   {
+    "QuickSelectId": 4,
+    "Name": "冠, 亚+冠亚和-双",
+    "IsSelected": false,
+    "IsDefault": 1,
+    "IsFixedNo": 1,
+    "SortNo": 0
+   },
+   {
+    "QuickSelectId": 5,
+    "Name": "1-5名小",
+    "IsSelected": false,
+    "IsDefault": 1,
+    "IsFixedNo": 1,
+    "SortNo": 0
+   },
+   {
+    "QuickSelectId": 6,
+    "Name": "1-5名大",
+    "IsSelected": false,
+    "IsDefault": 1,
+    "IsFixedNo": 1,
+    "SortNo": 0
+   },
+   {
+    "QuickSelectId": 7,
+    "Name": "1-5名单",
+    "IsSelected": false,
+    "IsDefault": 1,
+    "IsFixedNo": 1,
+    "SortNo": 0
+   },
+   {
+    "QuickSelectId": 8,
+    "Name": "1-5名双",
+    "IsSelected": false,
+    "IsDefault": 1,
+    "IsFixedNo": 1,
+    "SortNo": 0
+   },
+   {
+    "QuickSelectId": 9,
+    "Name": "1-5名龙",
+    "IsSelected": false,
+    "IsDefault": 1,
+    "IsFixedNo": 1,
+    "SortNo": 0
+   },
+   {
+    "QuickSelectId": 10,
+    "Name": "1-5名虎",
+    "IsSelected": false,
+    "IsDefault": 1,
+    "IsFixedNo": 1,
+    "SortNo": 0
+   },
+   {
+    "QuickSelectId": 11,
+    "Name": "6-10名小",
+    "IsSelected": false,
+    "IsDefault": 1,
+    "IsFixedNo": 1,
+    "SortNo": 0
+   },
+   {
+    "QuickSelectId": 12,
+    "Name": "6-10名大",
+    "IsSelected": false,
+    "IsDefault": 1,
+    "IsFixedNo": 1,
+    "SortNo": 0
+   },
+   {
+    "QuickSelectId": 13,
+    "Name": "6-10名单",
+    "IsSelected": false,
+    "IsDefault": 1,
+    "IsFixedNo": 1,
+    "SortNo": 0
+   },
+   {
+    "QuickSelectId": 14,
+    "Name": "6-10名双",
+    "IsSelected": false,
+    "IsDefault": 1,
+    "IsFixedNo": 1,
+    "SortNo": 0
+   },
+   {
+    "QuickSelectId": 23021,
+    "Name": "长龙>=2 追同",
+    "IsSelected": false,
+    "IsDefault": 1,
+    "IsFixedNo": 0,
+    "SortNo": 0
+   },
+   {
+    "QuickSelectId": 23022,
+    "Name": "长龙>=2 追反",
+    "IsSelected": false,
+    "IsDefault": 1,
+    "IsFixedNo": 0,
+    "SortNo": 0
+   }
+  ]
+ },
+ "981491-2003": {
+  "Account": "qa981491",
+  "GameType": 1,
+  "HandicapIds": [
+   1
+  ],
+  "HandicapNames": "A",
+  "LimitWaters": [
+   {
+    "MarketTypeId": 21001,
+    "MarketTypeName": "冠亚,3～10单码",
+    "MarketTypeSubName": "",
+    "OneBetMin": 2,
+    "OneBetMax": 50000,
+    "OneItemMax": 300000,
+    "WaterSettingList": [
+     {
+      "HandicapId": 1,
+      "MarketTypeId": 21001,
+      "MarketTypeName": "A",
+      "ReturnWaterRate": 0.865,
+      "ReturnWaterRateLimit": 0
+     }
+    ],
+    "WaterRowSpanCount": 0
+   },
+   {
+    "MarketTypeId": 21002,
+    "MarketTypeName": "1～10两面",
+    "MarketTypeSubName": "",
+    "OneBetMin": 2,
+    "OneBetMax": 100000,
+    "OneItemMax": 1000000,
+    "WaterSettingList": [
+     {
+      "HandicapId": 1,
+      "MarketTypeId": 21002,
+      "MarketTypeName": "A",
+      "ReturnWaterRate": 0.865,
+      "ReturnWaterRateLimit": 0
+     }
+    ],
+    "WaterRowSpanCount": 0
+   },
+   {
+    "MarketTypeId": 21003,
+    "MarketTypeName": "1～5龙虎",
+    "MarketTypeSubName": "",
+    "OneBetMin": 2,
+    "OneBetMax": 100000,
+    "OneItemMax": 1000000,
+    "WaterSettingList": [
+     {
+      "HandicapId": 1,
+      "MarketTypeId": 21003,
+      "MarketTypeName": "A",
+      "ReturnWaterRate": 0.865,
+      "ReturnWaterRateLimit": 0
+     }
+    ],
+    "WaterRowSpanCount": 0
+   },
+   {
+    "MarketTypeId": 21004,
+    "MarketTypeName": "冠亚和",
+    "MarketTypeSubName": "大",
+    "OneBetMin": 2,
+    "OneBetMax": 100000,
+    "OneItemMax": 1000000,
+    "WaterSettingList": [
+     {
+      "HandicapId": 1,
+      "MarketTypeId": 21004,
+      "MarketTypeName": "A",
+      "ReturnWaterRate": 0.865,
+      "ReturnWaterRateLimit": 0
+     }
+    ],
+    "WaterRowSpanCount": 0
+   },
+   {
+    "MarketTypeId": 21005,
+    "MarketTypeName": "冠亚和",
+    "MarketTypeSubName": "小",
+    "OneBetMin": 2,
+    "OneBetMax": 100000,
+    "OneItemMax": 1000000,
+    "WaterSettingList": [
+     {
+      "HandicapId": 1,
+      "MarketTypeId": 21005,
+      "MarketTypeName": "A",
+      "ReturnWaterRate": 0.865,
+      "ReturnWaterRateLimit": 0
+     }
+    ],
+    "WaterRowSpanCount": 0
+   },
+   {
+    "MarketTypeId": 21006,
+    "MarketTypeName": "冠亚和",
+    "MarketTypeSubName": "单",
+    "OneBetMin": 2,
+    "OneBetMax": 100000,
+    "OneItemMax": 1000000,
+    "WaterSettingList": [
+     {
+      "HandicapId": 1,
+      "MarketTypeId": 21006,
+      "MarketTypeName": "A",
+      "ReturnWaterRate": 0.865,
+      "ReturnWaterRateLimit": 0
+     }
+    ],
+    "WaterRowSpanCount": 0
+   },
+   {
+    "MarketTypeId": 21007,
+    "MarketTypeName": "冠亚和",
+    "MarketTypeSubName": "双",
+    "OneBetMin": 2,
+    "OneBetMax": 100000,
+    "OneItemMax": 1000000,
+    "WaterSettingList": [
+     {
+      "HandicapId": 1,
+      "MarketTypeId": 21007,
+      "MarketTypeName": "A",
+      "ReturnWaterRate": 0.865,
+      "ReturnWaterRateLimit": 0
+     }
+    ],
+    "WaterRowSpanCount": 0
+   },
+   {
+    "MarketTypeId": 21008,
+    "MarketTypeName": "冠亚和",
+    "MarketTypeSubName": "3/4/18/19",
+    "OneBetMin": 2,
+    "OneBetMax": 5000,
+    "OneItemMax": 20000,
+    "WaterSettingList": [
+     {
+      "HandicapId": 1,
+      "MarketTypeId": 21008,
+      "MarketTypeName": "A",
+      "ReturnWaterRate": 0.865,
+      "ReturnWaterRateLimit": 0
+     }
+    ],
+    "WaterRowSpanCount": 0
+   },
+   {
+    "MarketTypeId": 21009,
+    "MarketTypeName": "冠亚和",
+    "MarketTypeSubName": "5/6/16/17",
+    "OneBetMin": 2,
+    "OneBetMax": 5000,
+    "OneItemMax": 20000,
+    "WaterSettingList": [
+     {
+      "HandicapId": 1,
+      "MarketTypeId": 21009,
+      "MarketTypeName": "A",
+      "ReturnWaterRate": 0.865,
+      "ReturnWaterRateLimit": 0
+     }
+    ],
+    "WaterRowSpanCount": 0
+   },
+   {
+    "MarketTypeId": 21010,
+    "MarketTypeName": "冠亚和",
+    "MarketTypeSubName": "7/8/14/15",
+    "OneBetMin": 2,
+    "OneBetMax": 5000,
+    "OneItemMax": 20000,
+    "WaterSettingList": [
+     {
+      "HandicapId": 1,
+      "MarketTypeId": 21010,
+      "MarketTypeName": "A",
+      "ReturnWaterRate": 0.865,
+      "ReturnWaterRateLimit": 0
+     }
+    ],
+    "WaterRowSpanCount": 0
+   },
+   {
+    "MarketTypeId": 21011,
+    "MarketTypeName": "冠亚和",
+    "MarketTypeSubName": "9/10/12/13",
+    "OneBetMin": 2,
+    "OneBetMax": 5000,
+    "OneItemMax": 20000,
+    "WaterSettingList": [
+     {
+      "HandicapId": 1,
+      "MarketTypeId": 21011,
+      "MarketTypeName": "A",
+      "ReturnWaterRate": 0.865,
+      "ReturnWaterRateLimit": 0
+     }
+    ],
+    "WaterRowSpanCount": 0
+   },
+   {
+    "MarketTypeId": 21012,
+    "MarketTypeName": "冠亚和",
+    "MarketTypeSubName": "11",
+    "OneBetMin": 2,
+    "OneBetMax": 5000,
+    "OneItemMax": 20000,
+    "WaterSettingList": [
+     {
+      "HandicapId": 1,
+      "MarketTypeId": 21012,
+      "MarketTypeName": "A",
+      "ReturnWaterRate": 0.865,
+      "ReturnWaterRateLimit": 0
+     }
+    ],
+    "WaterRowSpanCount": 0
+   }
+  ],
+  "MemberQuickSelectList": [
+   {
+    "QuickSelectId": 1,
+    "Name": "冠, 亚+冠亚和-小",
+    "IsSelected": false,
+    "IsDefault": 1,
+    "IsFixedNo": 1,
+    "SortNo": 0
+   },
+   {
+    "QuickSelectId": 2,
+    "Name": "冠, 亚+冠亚和-大",
+    "IsSelected": false,
+    "IsDefault": 1,
+    "IsFixedNo": 1,
+    "SortNo": 0
+   },
+   {
+    "QuickSelectId": 3,
+    "Name": "冠, 亚+冠亚和-单",
+    "IsSelected": false,
+    "IsDefault": 1,
+    "IsFixedNo": 1,
+    "SortNo": 0
+   },
+   {
+    "QuickSelectId": 4,
+    "Name": "冠, 亚+冠亚和-双",
+    "IsSelected": false,
+    "IsDefault": 1,
+    "IsFixedNo": 1,
+    "SortNo": 0
+   },
+   {
+    "QuickSelectId": 5,
+    "Name": "1-5名小",
+    "IsSelected": false,
+    "IsDefault": 1,
+    "IsFixedNo": 1,
+    "SortNo": 0
+   },
+   {
+    "QuickSelectId": 6,
+    "Name": "1-5名大",
+    "IsSelected": false,
+    "IsDefault": 1,
+    "IsFixedNo": 1,
+    "SortNo": 0
+   },
+   {
+    "QuickSelectId": 7,
+    "Name": "1-5名单",
+    "IsSelected": false,
+    "IsDefault": 1,
+    "IsFixedNo": 1,
+    "SortNo": 0
+   },
+   {
+    "QuickSelectId": 8,
+    "Name": "1-5名双",
+    "IsSelected": false,
+    "IsDefault": 1,
+    "IsFixedNo": 1,
+    "SortNo": 0
+   },
+   {
+    "QuickSelectId": 9,
+    "Name": "1-5名龙",
+    "IsSelected": false,
+    "IsDefault": 1,
+    "IsFixedNo": 1,
+    "SortNo": 0
+   },
+   {
+    "QuickSelectId": 10,
+    "Name": "1-5名虎",
+    "IsSelected": false,
+    "IsDefault": 1,
+    "IsFixedNo": 1,
+    "SortNo": 0
+   },
+   {
+    "QuickSelectId": 11,
+    "Name": "6-10名小",
+    "IsSelected": false,
+    "IsDefault": 1,
+    "IsFixedNo": 1,
+    "SortNo": 0
+   },
+   {
+    "QuickSelectId": 12,
+    "Name": "6-10名大",
+    "IsSelected": false,
+    "IsDefault": 1,
+    "IsFixedNo": 1,
+    "SortNo": 0
+   },
+   {
+    "QuickSelectId": 13,
+    "Name": "6-10名单",
+    "IsSelected": false,
+    "IsDefault": 1,
+    "IsFixedNo": 1,
+    "SortNo": 0
+   },
+   {
+    "QuickSelectId": 14,
+    "Name": "6-10名双",
+    "IsSelected": false,
+    "IsDefault": 1,
+    "IsFixedNo": 1,
+    "SortNo": 0
+   },
+   {
+    "QuickSelectId": 23021,
+    "Name": "长龙>=2 追同",
+    "IsSelected": false,
+    "IsDefault": 1,
+    "IsFixedNo": 0,
+    "SortNo": 0
+   },
+   {
+    "QuickSelectId": 23022,
+    "Name": "长龙>=2 追反",
+    "IsSelected": false,
+    "IsDefault": 1,
+    "IsFixedNo": 0,
+    "SortNo": 0
+   }
+  ]
+ },
+ "981491-2102": {
+  "Account": "qa981491",
+  "GameType": 2,
+  "HandicapIds": [
+   1
+  ],
+  "HandicapNames": "A",
+  "LimitWaters": [
+   {
+    "MarketTypeId": 21001,
+    "MarketTypeName": "冠亚,3～10单码",
+    "MarketTypeSubName": "",
+    "OneBetMin": 2,
+    "OneBetMax": 50000,
+    "OneItemMax": 300000,
+    "WaterSettingList": [
+     {
+      "HandicapId": 1,
+      "MarketTypeId": 21001,
+      "MarketTypeName": "A",
+      "ReturnWaterRate": 0.865,
+      "ReturnWaterRateLimit": 0
+     }
+    ],
+    "WaterRowSpanCount": 0
+   },
+   {
+    "MarketTypeId": 21002,
+    "MarketTypeName": "1～10两面",
+    "MarketTypeSubName": "",
+    "OneBetMin": 2,
+    "OneBetMax": 100000,
+    "OneItemMax": 1000000,
+    "WaterSettingList": [
+     {
+      "HandicapId": 1,
+      "MarketTypeId": 21002,
+      "MarketTypeName": "A",
+      "ReturnWaterRate": 0.865,
+      "ReturnWaterRateLimit": 0
+     }
+    ],
+    "WaterRowSpanCount": 0
+   },
+   {
+    "MarketTypeId": 21003,
+    "MarketTypeName": "1～5龙虎",
+    "MarketTypeSubName": "",
+    "OneBetMin": 2,
+    "OneBetMax": 100000,
+    "OneItemMax": 1000000,
+    "WaterSettingList": [
+     {
+      "HandicapId": 1,
+      "MarketTypeId": 21003,
+      "MarketTypeName": "A",
+      "ReturnWaterRate": 0.865,
+      "ReturnWaterRateLimit": 0
+     }
+    ],
+    "WaterRowSpanCount": 0
+   },
+   {
+    "MarketTypeId": 21004,
+    "MarketTypeName": "冠亚和",
+    "MarketTypeSubName": "大",
+    "OneBetMin": 2,
+    "OneBetMax": 100000,
+    "OneItemMax": 1000000,
+    "WaterSettingList": [
+     {
+      "HandicapId": 1,
+      "MarketTypeId": 21004,
+      "MarketTypeName": "A",
+      "ReturnWaterRate": 0.865,
+      "ReturnWaterRateLimit": 0
+     }
+    ],
+    "WaterRowSpanCount": 0
+   },
+   {
+    "MarketTypeId": 21005,
+    "MarketTypeName": "冠亚和",
+    "MarketTypeSubName": "小",
+    "OneBetMin": 2,
+    "OneBetMax": 100000,
+    "OneItemMax": 1000000,
+    "WaterSettingList": [
+     {
+      "HandicapId": 1,
+      "MarketTypeId": 21005,
+      "MarketTypeName": "A",
+      "ReturnWaterRate": 0.865,
+      "ReturnWaterRateLimit": 0
+     }
+    ],
+    "WaterRowSpanCount": 0
+   },
+   {
+    "MarketTypeId": 21006,
+    "MarketTypeName": "冠亚和",
+    "MarketTypeSubName": "单",
+    "OneBetMin": 2,
+    "OneBetMax": 100000,
+    "OneItemMax": 1000000,
+    "WaterSettingList": [
+     {
+      "HandicapId": 1,
+      "MarketTypeId": 21006,
+      "MarketTypeName": "A",
+      "ReturnWaterRate": 0.865,
+      "ReturnWaterRateLimit": 0
+     }
+    ],
+    "WaterRowSpanCount": 0
+   },
+   {
+    "MarketTypeId": 21007,
+    "MarketTypeName": "冠亚和",
+    "MarketTypeSubName": "双",
+    "OneBetMin": 2,
+    "OneBetMax": 100000,
+    "OneItemMax": 1000000,
+    "WaterSettingList": [
+     {
+      "HandicapId": 1,
+      "MarketTypeId": 21007,
+      "MarketTypeName": "A",
+      "ReturnWaterRate": 0.865,
+      "ReturnWaterRateLimit": 0
+     }
+    ],
+    "WaterRowSpanCount": 0
+   },
+   {
+    "MarketTypeId": 21008,
+    "MarketTypeName": "冠亚和",
+    "MarketTypeSubName": "3/4/18/19",
+    "OneBetMin": 2,
+    "OneBetMax": 5000,
+    "OneItemMax": 20000,
+    "WaterSettingList": [
+     {
+      "HandicapId": 1,
+      "MarketTypeId": 21008,
+      "MarketTypeName": "A",
+      "ReturnWaterRate": 0.865,
+      "ReturnWaterRateLimit": 0
+     }
+    ],
+    "WaterRowSpanCount": 0
+   },
+   {
+    "MarketTypeId": 21009,
+    "MarketTypeName": "冠亚和",
+    "MarketTypeSubName": "5/6/16/17",
+    "OneBetMin": 2,
+    "OneBetMax": 5000,
+    "OneItemMax": 20000,
+    "WaterSettingList": [
+     {
+      "HandicapId": 1,
+      "MarketTypeId": 21009,
+      "MarketTypeName": "A",
+      "ReturnWaterRate": 0.865,
+      "ReturnWaterRateLimit": 0
+     }
+    ],
+    "WaterRowSpanCount": 0
+   },
+   {
+    "MarketTypeId": 21010,
+    "MarketTypeName": "冠亚和",
+    "MarketTypeSubName": "7/8/14/15",
+    "OneBetMin": 2,
+    "OneBetMax": 5000,
+    "OneItemMax": 20000,
+    "WaterSettingList": [
+     {
+      "HandicapId": 1,
+      "MarketTypeId": 21010,
+      "MarketTypeName": "A",
+      "ReturnWaterRate": 0.865,
+      "ReturnWaterRateLimit": 0
+     }
+    ],
+    "WaterRowSpanCount": 0
+   },
+   {
+    "MarketTypeId": 21011,
+    "MarketTypeName": "冠亚和",
+    "MarketTypeSubName": "9/10/12/13",
+    "OneBetMin": 2,
+    "OneBetMax": 5000,
+    "OneItemMax": 20000,
+    "WaterSettingList": [
+     {
+      "HandicapId": 1,
+      "MarketTypeId": 21011,
+      "MarketTypeName": "A",
+      "ReturnWaterRate": 0.865,
+      "ReturnWaterRateLimit": 0
+     }
+    ],
+    "WaterRowSpanCount": 0
+   },
+   {
+    "MarketTypeId": 21012,
+    "MarketTypeName": "冠亚和",
+    "MarketTypeSubName": "11",
+    "OneBetMin": 2,
+    "OneBetMax": 5000,
+    "OneItemMax": 20000,
+    "WaterSettingList": [
+     {
+      "HandicapId": 1,
+      "MarketTypeId": 21012,
+      "MarketTypeName": "A",
+      "ReturnWaterRate": 0.865,
+      "ReturnWaterRateLimit": 0
+     }
+    ],
+    "WaterRowSpanCount": 0
+   }
+  ],
+  "MemberQuickSelectList": [
+   {
+    "QuickSelectId": 1,
+    "Name": "1-5球大",
+    "IsSelected": false,
+    "IsDefault": 1,
+    "IsFixedNo": 1,
+    "SortNo": 0
+   },
+   {
+    "QuickSelectId": 2,
+    "Name": "1-5球小",
+    "IsSelected": false,
+    "IsDefault": 1,
+    "IsFixedNo": 1,
+    "SortNo": 0
+   },
+   {
+    "QuickSelectId": 3,
+    "Name": "1-5球单",
+    "IsSelected": false,
+    "IsDefault": 1,
+    "IsFixedNo": 1,
+    "SortNo": 0
+   },
+   {
+    "QuickSelectId": 4,
+    "Name": "1-5球双",
+    "IsSelected": false,
+    "IsDefault": 1,
+    "IsFixedNo": 1,
+    "SortNo": 0
+   },
+   {
+    "QuickSelectId": 11021,
+    "Name": "1-5球大小追同",
+    "IsSelected": false,
+    "IsDefault": 1,
+    "IsFixedNo": 0,
+    "SortNo": 0
+   },
+   {
+    "QuickSelectId": 11022,
+    "Name": "1-5球大小追反",
+    "IsSelected": false,
+    "IsDefault": 1,
+    "IsFixedNo": 0,
+    "SortNo": 0
+   },
+   {
+    "QuickSelectId": 11031,
+    "Name": "1-5球单双追同",
+    "IsSelected": false,
+    "IsDefault": 1,
+    "IsFixedNo": 0,
+    "SortNo": 0
+   },
+   {
+    "QuickSelectId": 11032,
+    "Name": "1-5球单双追反",
+    "IsSelected": false,
+    "IsDefault": 1,
+    "IsFixedNo": 0,
+    "SortNo": 0
+   },
+   {
+    "QuickSelectId": 13021,
+    "Name": "长龙>=2 追同",
+    "IsSelected": false,
+    "IsDefault": 1,
+    "IsFixedNo": 0,
+    "SortNo": 0
+   },
+   {
+    "QuickSelectId": 13022,
+    "Name": "长龙>=2 追反",
+    "IsSelected": false,
+    "IsDefault": 1,
+    "IsFixedNo": 0,
+    "SortNo": 0
+   }
+  ]
+ },
+ "981491-2103": {
+  "Account": "qa981491",
+  "GameType": 2,
+  "HandicapIds": [
+   1
+  ],
+  "HandicapNames": "A",
+  "LimitWaters": [
+   {
+    "MarketTypeId": 21001,
+    "MarketTypeName": "冠亚,3～10单码",
+    "MarketTypeSubName": "",
+    "OneBetMin": 2,
+    "OneBetMax": 50000,
+    "OneItemMax": 300000,
+    "WaterSettingList": [
+     {
+      "HandicapId": 1,
+      "MarketTypeId": 21001,
+      "MarketTypeName": "A",
+      "ReturnWaterRate": 0.865,
+      "ReturnWaterRateLimit": 0
+     }
+    ],
+    "WaterRowSpanCount": 0
+   },
+   {
+    "MarketTypeId": 21002,
+    "MarketTypeName": "1～10两面",
+    "MarketTypeSubName": "",
+    "OneBetMin": 2,
+    "OneBetMax": 100000,
+    "OneItemMax": 1000000,
+    "WaterSettingList": [
+     {
+      "HandicapId": 1,
+      "MarketTypeId": 21002,
+      "MarketTypeName": "A",
+      "ReturnWaterRate": 0.865,
+      "ReturnWaterRateLimit": 0
+     }
+    ],
+    "WaterRowSpanCount": 0
+   },
+   {
+    "MarketTypeId": 21003,
+    "MarketTypeName": "1～5龙虎",
+    "MarketTypeSubName": "",
+    "OneBetMin": 2,
+    "OneBetMax": 100000,
+    "OneItemMax": 1000000,
+    "WaterSettingList": [
+     {
+      "HandicapId": 1,
+      "MarketTypeId": 21003,
+      "MarketTypeName": "A",
+      "ReturnWaterRate": 0.865,
+      "ReturnWaterRateLimit": 0
+     }
+    ],
+    "WaterRowSpanCount": 0
+   },
+   {
+    "MarketTypeId": 21004,
+    "MarketTypeName": "冠亚和",
+    "MarketTypeSubName": "大",
+    "OneBetMin": 2,
+    "OneBetMax": 100000,
+    "OneItemMax": 1000000,
+    "WaterSettingList": [
+     {
+      "HandicapId": 1,
+      "MarketTypeId": 21004,
+      "MarketTypeName": "A",
+      "ReturnWaterRate": 0.865,
+      "ReturnWaterRateLimit": 0
+     }
+    ],
+    "WaterRowSpanCount": 0
+   },
+   {
+    "MarketTypeId": 21005,
+    "MarketTypeName": "冠亚和",
+    "MarketTypeSubName": "小",
+    "OneBetMin": 2,
+    "OneBetMax": 100000,
+    "OneItemMax": 1000000,
+    "WaterSettingList": [
+     {
+      "HandicapId": 1,
+      "MarketTypeId": 21005,
+      "MarketTypeName": "A",
+      "ReturnWaterRate": 0.865,
+      "ReturnWaterRateLimit": 0
+     }
+    ],
+    "WaterRowSpanCount": 0
+   },
+   {
+    "MarketTypeId": 21006,
+    "MarketTypeName": "冠亚和",
+    "MarketTypeSubName": "单",
+    "OneBetMin": 2,
+    "OneBetMax": 100000,
+    "OneItemMax": 1000000,
+    "WaterSettingList": [
+     {
+      "HandicapId": 1,
+      "MarketTypeId": 21006,
+      "MarketTypeName": "A",
+      "ReturnWaterRate": 0.865,
+      "ReturnWaterRateLimit": 0
+     }
+    ],
+    "WaterRowSpanCount": 0
+   },
+   {
+    "MarketTypeId": 21007,
+    "MarketTypeName": "冠亚和",
+    "MarketTypeSubName": "双",
+    "OneBetMin": 2,
+    "OneBetMax": 100000,
+    "OneItemMax": 1000000,
+    "WaterSettingList": [
+     {
+      "HandicapId": 1,
+      "MarketTypeId": 21007,
+      "MarketTypeName": "A",
+      "ReturnWaterRate": 0.865,
+      "ReturnWaterRateLimit": 0
+     }
+    ],
+    "WaterRowSpanCount": 0
+   },
+   {
+    "MarketTypeId": 21008,
+    "MarketTypeName": "冠亚和",
+    "MarketTypeSubName": "3/4/18/19",
+    "OneBetMin": 2,
+    "OneBetMax": 5000,
+    "OneItemMax": 20000,
+    "WaterSettingList": [
+     {
+      "HandicapId": 1,
+      "MarketTypeId": 21008,
+      "MarketTypeName": "A",
+      "ReturnWaterRate": 0.865,
+      "ReturnWaterRateLimit": 0
+     }
+    ],
+    "WaterRowSpanCount": 0
+   },
+   {
+    "MarketTypeId": 21009,
+    "MarketTypeName": "冠亚和",
+    "MarketTypeSubName": "5/6/16/17",
+    "OneBetMin": 2,
+    "OneBetMax": 5000,
+    "OneItemMax": 20000,
+    "WaterSettingList": [
+     {
+      "HandicapId": 1,
+      "MarketTypeId": 21009,
+      "MarketTypeName": "A",
+      "ReturnWaterRate": 0.865,
+      "ReturnWaterRateLimit": 0
+     }
+    ],
+    "WaterRowSpanCount": 0
+   },
+   {
+    "MarketTypeId": 21010,
+    "MarketTypeName": "冠亚和",
+    "MarketTypeSubName": "7/8/14/15",
+    "OneBetMin": 2,
+    "OneBetMax": 5000,
+    "OneItemMax": 20000,
+    "WaterSettingList": [
+     {
+      "HandicapId": 1,
+      "MarketTypeId": 21010,
+      "MarketTypeName": "A",
+      "ReturnWaterRate": 0.865,
+      "ReturnWaterRateLimit": 0
+     }
+    ],
+    "WaterRowSpanCount": 0
+   },
+   {
+    "MarketTypeId": 21011,
+    "MarketTypeName": "冠亚和",
+    "MarketTypeSubName": "9/10/12/13",
+    "OneBetMin": 2,
+    "OneBetMax": 5000,
+    "OneItemMax": 20000,
+    "WaterSettingList": [
+     {
+      "HandicapId": 1,
+      "MarketTypeId": 21011,
+      "MarketTypeName": "A",
+      "ReturnWaterRate": 0.865,
+      "ReturnWaterRateLimit": 0
+     }
+    ],
+    "WaterRowSpanCount": 0
+   },
+   {
+    "MarketTypeId": 21012,
+    "MarketTypeName": "冠亚和",
+    "MarketTypeSubName": "11",
+    "OneBetMin": 2,
+    "OneBetMax": 5000,
+    "OneItemMax": 20000,
+    "WaterSettingList": [
+     {
+      "HandicapId": 1,
+      "MarketTypeId": 21012,
+      "MarketTypeName": "A",
+      "ReturnWaterRate": 0.865,
+      "ReturnWaterRateLimit": 0
+     }
+    ],
+    "WaterRowSpanCount": 0
+   }
+  ],
+  "MemberQuickSelectList": [
+   {
+    "QuickSelectId": 1,
+    "Name": "1-5球大",
+    "IsSelected": false,
+    "IsDefault": 1,
+    "IsFixedNo": 1,
+    "SortNo": 0
+   },
+   {
+    "QuickSelectId": 2,
+    "Name": "1-5球小",
+    "IsSelected": false,
+    "IsDefault": 1,
+    "IsFixedNo": 1,
+    "SortNo": 0
+   },
+   {
+    "QuickSelectId": 3,
+    "Name": "1-5球单",
+    "IsSelected": false,
+    "IsDefault": 1,
+    "IsFixedNo": 1,
+    "SortNo": 0
+   },
+   {
+    "QuickSelectId": 4,
+    "Name": "1-5球双",
+    "IsSelected": false,
+    "IsDefault": 1,
+    "IsFixedNo": 1,
+    "SortNo": 0
+   },
+   {
+    "QuickSelectId": 11021,
+    "Name": "1-5球大小追同",
+    "IsSelected": false,
+    "IsDefault": 1,
+    "IsFixedNo": 0,
+    "SortNo": 0
+   },
+   {
+    "QuickSelectId": 11022,
+    "Name": "1-5球大小追反",
+    "IsSelected": false,
+    "IsDefault": 1,
+    "IsFixedNo": 0,
+    "SortNo": 0
+   },
+   {
+    "QuickSelectId": 11031,
+    "Name": "1-5球单双追同",
+    "IsSelected": false,
+    "IsDefault": 1,
+    "IsFixedNo": 0,
+    "SortNo": 0
+   },
+   {
+    "QuickSelectId": 11032,
+    "Name": "1-5球单双追反",
+    "IsSelected": false,
+    "IsDefault": 1,
+    "IsFixedNo": 0,
+    "SortNo": 0
+   },
+   {
+    "QuickSelectId": 13021,
+    "Name": "长龙>=2 追同",
+    "IsSelected": false,
+    "IsDefault": 1,
+    "IsFixedNo": 0,
+    "SortNo": 0
+   },
+   {
+    "QuickSelectId": 13022,
+    "Name": "长龙>=2 追反",
+    "IsSelected": false,
+    "IsDefault": 1,
+    "IsFixedNo": 0,
+    "SortNo": 0
+   }
+  ]
+ },
+ "981491-2202": {
+  "Account": "qa981491",
+  "GameType": 3,
+  "HandicapIds": [
+   1
+  ],
+  "HandicapNames": "A",
+  "LimitWaters": [
+   {
+    "MarketTypeId": 21001,
+    "MarketTypeName": "冠亚,3～10单码",
+    "MarketTypeSubName": "",
+    "OneBetMin": 2,
+    "OneBetMax": 50000,
+    "OneItemMax": 300000,
+    "WaterSettingList": [
+     {
+      "HandicapId": 1,
+      "MarketTypeId": 21001,
+      "MarketTypeName": "A",
+      "ReturnWaterRate": 0.865,
+      "ReturnWaterRateLimit": 0
+     }
+    ],
+    "WaterRowSpanCount": 0
+   },
+   {
+    "MarketTypeId": 21002,
+    "MarketTypeName": "1～10两面",
+    "MarketTypeSubName": "",
+    "OneBetMin": 2,
+    "OneBetMax": 100000,
+    "OneItemMax": 1000000,
+    "WaterSettingList": [
+     {
+      "HandicapId": 1,
+      "MarketTypeId": 21002,
+      "MarketTypeName": "A",
+      "ReturnWaterRate": 0.865,
+      "ReturnWaterRateLimit": 0
+     }
+    ],
+    "WaterRowSpanCount": 0
+   },
+   {
+    "MarketTypeId": 21003,
+    "MarketTypeName": "1～5龙虎",
+    "MarketTypeSubName": "",
+    "OneBetMin": 2,
+    "OneBetMax": 100000,
+    "OneItemMax": 1000000,
+    "WaterSettingList": [
+     {
+      "HandicapId": 1,
+      "MarketTypeId": 21003,
+      "MarketTypeName": "A",
+      "ReturnWaterRate": 0.865,
+      "ReturnWaterRateLimit": 0
+     }
+    ],
+    "WaterRowSpanCount": 0
+   },
+   {
+    "MarketTypeId": 21004,
+    "MarketTypeName": "冠亚和",
+    "MarketTypeSubName": "大",
+    "OneBetMin": 2,
+    "OneBetMax": 100000,
+    "OneItemMax": 1000000,
+    "WaterSettingList": [
+     {
+      "HandicapId": 1,
+      "MarketTypeId": 21004,
+      "MarketTypeName": "A",
+      "ReturnWaterRate": 0.865,
+      "ReturnWaterRateLimit": 0
+     }
+    ],
+    "WaterRowSpanCount": 0
+   },
+   {
+    "MarketTypeId": 21005,
+    "MarketTypeName": "冠亚和",
+    "MarketTypeSubName": "小",
+    "OneBetMin": 2,
+    "OneBetMax": 100000,
+    "OneItemMax": 1000000,
+    "WaterSettingList": [
+     {
+      "HandicapId": 1,
+      "MarketTypeId": 21005,
+      "MarketTypeName": "A",
+      "ReturnWaterRate": 0.865,
+      "ReturnWaterRateLimit": 0
+     }
+    ],
+    "WaterRowSpanCount": 0
+   },
+   {
+    "MarketTypeId": 21006,
+    "MarketTypeName": "冠亚和",
+    "MarketTypeSubName": "单",
+    "OneBetMin": 2,
+    "OneBetMax": 100000,
+    "OneItemMax": 1000000,
+    "WaterSettingList": [
+     {
+      "HandicapId": 1,
+      "MarketTypeId": 21006,
+      "MarketTypeName": "A",
+      "ReturnWaterRate": 0.865,
+      "ReturnWaterRateLimit": 0
+     }
+    ],
+    "WaterRowSpanCount": 0
+   },
+   {
+    "MarketTypeId": 21007,
+    "MarketTypeName": "冠亚和",
+    "MarketTypeSubName": "双",
+    "OneBetMin": 2,
+    "OneBetMax": 100000,
+    "OneItemMax": 1000000,
+    "WaterSettingList": [
+     {
+      "HandicapId": 1,
+      "MarketTypeId": 21007,
+      "MarketTypeName": "A",
+      "ReturnWaterRate": 0.865,
+      "ReturnWaterRateLimit": 0
+     }
+    ],
+    "WaterRowSpanCount": 0
+   },
+   {
+    "MarketTypeId": 21008,
+    "MarketTypeName": "冠亚和",
+    "MarketTypeSubName": "3/4/18/19",
+    "OneBetMin": 2,
+    "OneBetMax": 5000,
+    "OneItemMax": 20000,
+    "WaterSettingList": [
+     {
+      "HandicapId": 1,
+      "MarketTypeId": 21008,
+      "MarketTypeName": "A",
+      "ReturnWaterRate": 0.865,
+      "ReturnWaterRateLimit": 0
+     }
+    ],
+    "WaterRowSpanCount": 0
+   },
+   {
+    "MarketTypeId": 21009,
+    "MarketTypeName": "冠亚和",
+    "MarketTypeSubName": "5/6/16/17",
+    "OneBetMin": 2,
+    "OneBetMax": 5000,
+    "OneItemMax": 20000,
+    "WaterSettingList": [
+     {
+      "HandicapId": 1,
+      "MarketTypeId": 21009,
+      "MarketTypeName": "A",
+      "ReturnWaterRate": 0.865,
+      "ReturnWaterRateLimit": 0
+     }
+    ],
+    "WaterRowSpanCount": 0
+   },
+   {
+    "MarketTypeId": 21010,
+    "MarketTypeName": "冠亚和",
+    "MarketTypeSubName": "7/8/14/15",
+    "OneBetMin": 2,
+    "OneBetMax": 5000,
+    "OneItemMax": 20000,
+    "WaterSettingList": [
+     {
+      "HandicapId": 1,
+      "MarketTypeId": 21010,
+      "MarketTypeName": "A",
+      "ReturnWaterRate": 0.865,
+      "ReturnWaterRateLimit": 0
+     }
+    ],
+    "WaterRowSpanCount": 0
+   },
+   {
+    "MarketTypeId": 21011,
+    "MarketTypeName": "冠亚和",
+    "MarketTypeSubName": "9/10/12/13",
+    "OneBetMin": 2,
+    "OneBetMax": 5000,
+    "OneItemMax": 20000,
+    "WaterSettingList": [
+     {
+      "HandicapId": 1,
+      "MarketTypeId": 21011,
+      "MarketTypeName": "A",
+      "ReturnWaterRate": 0.865,
+      "ReturnWaterRateLimit": 0
+     }
+    ],
+    "WaterRowSpanCount": 0
+   },
+   {
+    "MarketTypeId": 21012,
+    "MarketTypeName": "冠亚和",
+    "MarketTypeSubName": "11",
+    "OneBetMin": 2,
+    "OneBetMax": 5000,
+    "OneItemMax": 20000,
+    "WaterSettingList": [
+     {
+      "HandicapId": 1,
+      "MarketTypeId": 21012,
+      "MarketTypeName": "A",
+      "ReturnWaterRate": 0.865,
+      "ReturnWaterRateLimit": 0
+     }
+    ],
+    "WaterRowSpanCount": 0
+   }
+  ],
+  "MemberQuickSelectList": [
+   {
+    "QuickSelectId": 1,
+    "Name": "1-8球大",
+    "IsSelected": false,
+    "IsDefault": 1,
+    "IsFixedNo": 1,
+    "SortNo": 0
+   },
+   {
+    "QuickSelectId": 2,
+    "Name": "1-8球小",
+    "IsSelected": false,
+    "IsDefault": 1,
+    "IsFixedNo": 1,
+    "SortNo": 0
+   },
+   {
+    "QuickSelectId": 3,
+    "Name": "1-8球单",
+    "IsSelected": false,
+    "IsDefault": 1,
+    "IsFixedNo": 1,
+    "SortNo": 0
+   },
+   {
+    "QuickSelectId": 4,
+    "Name": "1-8球双",
+    "IsSelected": false,
+    "IsDefault": 1,
+    "IsFixedNo": 1,
+    "SortNo": 0
+   },
+   {
+    "QuickSelectId": 5,
+    "Name": "1-8球尾大",
+    "IsSelected": false,
+    "IsDefault": 1,
+    "IsFixedNo": 1,
+    "SortNo": 0
+   },
+   {
+    "QuickSelectId": 6,
+    "Name": "1-8球尾小",
+    "IsSelected": false,
+    "IsDefault": 1,
+    "IsFixedNo": 1,
+    "SortNo": 0
+   },
+   {
+    "QuickSelectId": 7,
+    "Name": "1-8球合单",
+    "IsSelected": false,
+    "IsDefault": 1,
+    "IsFixedNo": 1,
+    "SortNo": 0
+   },
+   {
+    "QuickSelectId": 8,
+    "Name": "1-8球合双",
+    "IsSelected": false,
+    "IsDefault": 1,
+    "IsFixedNo": 1,
+    "SortNo": 0
+   },
+   {
+    "QuickSelectId": 9,
+    "Name": "1-4球龙",
+    "IsSelected": false,
+    "IsDefault": 1,
+    "IsFixedNo": 1,
+    "SortNo": 0
+   },
+   {
+    "QuickSelectId": 10,
+    "Name": "1-4球虎",
+    "IsSelected": false,
+    "IsDefault": 1,
+    "IsFixedNo": 1,
+    "SortNo": 0
+   },
+   {
+    "QuickSelectId": 41021,
+    "Name": "1-8球大小追同",
+    "IsSelected": false,
+    "IsDefault": 1,
+    "IsFixedNo": 0,
+    "SortNo": 0
+   },
+   {
+    "QuickSelectId": 41022,
+    "Name": "1-8球大小追反",
+    "IsSelected": false,
+    "IsDefault": 1,
+    "IsFixedNo": 0,
+    "SortNo": 0
+   },
+   {
+    "QuickSelectId": 41031,
+    "Name": "1-8球单双追同",
+    "IsSelected": false,
+    "IsDefault": 1,
+    "IsFixedNo": 0,
+    "SortNo": 0
+   },
+   {
+    "QuickSelectId": 41032,
+    "Name": "1-8球单双追反",
+    "IsSelected": false,
+    "IsDefault": 1,
+    "IsFixedNo": 0,
+    "SortNo": 0
+   },
+   {
+    "QuickSelectId": 41061,
+    "Name": "1-8球尾大小追同",
+    "IsSelected": false,
+    "IsDefault": 1,
+    "IsFixedNo": 0,
+    "SortNo": 0
+   },
+   {
+    "QuickSelectId": 41062,
+    "Name": "1-8球尾大小追反",
+    "IsSelected": false,
+    "IsDefault": 1,
+    "IsFixedNo": 0,
+    "SortNo": 0
+   },
+   {
+    "QuickSelectId": 41071,
+    "Name": "1-8球合单双追同",
+    "IsSelected": false,
+    "IsDefault": 1,
+    "IsFixedNo": 0,
+    "SortNo": 0
+   },
+   {
+    "QuickSelectId": 41072,
+    "Name": "1-8球合单双追反",
+    "IsSelected": false,
+    "IsDefault": 1,
+    "IsFixedNo": 0,
+    "SortNo": 0
+   },
+   {
+    "QuickSelectId": 43021,
+    "Name": "长龙>=2 追同",
+    "IsSelected": false,
+    "IsDefault": 1,
+    "IsFixedNo": 0,
+    "SortNo": 0
+   },
+   {
+    "QuickSelectId": 43022,
+    "Name": "长龙>=2 追反",
+    "IsSelected": false,
+    "IsDefault": 1,
+    "IsFixedNo": 0,
+    "SortNo": 0
+   }
+  ]
+ },
+ "981491-2203": {
+  "Account": "qa981491",
+  "GameType": 3,
+  "HandicapIds": [
+   1
+  ],
+  "HandicapNames": "A",
+  "LimitWaters": [
+   {
+    "MarketTypeId": 21001,
+    "MarketTypeName": "冠亚,3～10单码",
+    "MarketTypeSubName": "",
+    "OneBetMin": 2,
+    "OneBetMax": 50000,
+    "OneItemMax": 300000,
+    "WaterSettingList": [
+     {
+      "HandicapId": 1,
+      "MarketTypeId": 21001,
+      "MarketTypeName": "A",
+      "ReturnWaterRate": 0.865,
+      "ReturnWaterRateLimit": 0
+     }
+    ],
+    "WaterRowSpanCount": 0
+   },
+   {
+    "MarketTypeId": 21002,
+    "MarketTypeName": "1～10两面",
+    "MarketTypeSubName": "",
+    "OneBetMin": 2,
+    "OneBetMax": 100000,
+    "OneItemMax": 1000000,
+    "WaterSettingList": [
+     {
+      "HandicapId": 1,
+      "MarketTypeId": 21002,
+      "MarketTypeName": "A",
+      "ReturnWaterRate": 0.865,
+      "ReturnWaterRateLimit": 0
+     }
+    ],
+    "WaterRowSpanCount": 0
+   },
+   {
+    "MarketTypeId": 21003,
+    "MarketTypeName": "1～5龙虎",
+    "MarketTypeSubName": "",
+    "OneBetMin": 2,
+    "OneBetMax": 100000,
+    "OneItemMax": 1000000,
+    "WaterSettingList": [
+     {
+      "HandicapId": 1,
+      "MarketTypeId": 21003,
+      "MarketTypeName": "A",
+      "ReturnWaterRate": 0.865,
+      "ReturnWaterRateLimit": 0
+     }
+    ],
+    "WaterRowSpanCount": 0
+   },
+   {
+    "MarketTypeId": 21004,
+    "MarketTypeName": "冠亚和",
+    "MarketTypeSubName": "大",
+    "OneBetMin": 2,
+    "OneBetMax": 100000,
+    "OneItemMax": 1000000,
+    "WaterSettingList": [
+     {
+      "HandicapId": 1,
+      "MarketTypeId": 21004,
+      "MarketTypeName": "A",
+      "ReturnWaterRate": 0.865,
+      "ReturnWaterRateLimit": 0
+     }
+    ],
+    "WaterRowSpanCount": 0
+   },
+   {
+    "MarketTypeId": 21005,
+    "MarketTypeName": "冠亚和",
+    "MarketTypeSubName": "小",
+    "OneBetMin": 2,
+    "OneBetMax": 100000,
+    "OneItemMax": 1000000,
+    "WaterSettingList": [
+     {
+      "HandicapId": 1,
+      "MarketTypeId": 21005,
+      "MarketTypeName": "A",
+      "ReturnWaterRate": 0.865,
+      "ReturnWaterRateLimit": 0
+     }
+    ],
+    "WaterRowSpanCount": 0
+   },
+   {
+    "MarketTypeId": 21006,
+    "MarketTypeName": "冠亚和",
+    "MarketTypeSubName": "单",
+    "OneBetMin": 2,
+    "OneBetMax": 100000,
+    "OneItemMax": 1000000,
+    "WaterSettingList": [
+     {
+      "HandicapId": 1,
+      "MarketTypeId": 21006,
+      "MarketTypeName": "A",
+      "ReturnWaterRate": 0.865,
+      "ReturnWaterRateLimit": 0
+     }
+    ],
+    "WaterRowSpanCount": 0
+   },
+   {
+    "MarketTypeId": 21007,
+    "MarketTypeName": "冠亚和",
+    "MarketTypeSubName": "双",
+    "OneBetMin": 2,
+    "OneBetMax": 100000,
+    "OneItemMax": 1000000,
+    "WaterSettingList": [
+     {
+      "HandicapId": 1,
+      "MarketTypeId": 21007,
+      "MarketTypeName": "A",
+      "ReturnWaterRate": 0.865,
+      "ReturnWaterRateLimit": 0
+     }
+    ],
+    "WaterRowSpanCount": 0
+   },
+   {
+    "MarketTypeId": 21008,
+    "MarketTypeName": "冠亚和",
+    "MarketTypeSubName": "3/4/18/19",
+    "OneBetMin": 2,
+    "OneBetMax": 5000,
+    "OneItemMax": 20000,
+    "WaterSettingList": [
+     {
+      "HandicapId": 1,
+      "MarketTypeId": 21008,
+      "MarketTypeName": "A",
+      "ReturnWaterRate": 0.865,
+      "ReturnWaterRateLimit": 0
+     }
+    ],
+    "WaterRowSpanCount": 0
+   },
+   {
+    "MarketTypeId": 21009,
+    "MarketTypeName": "冠亚和",
+    "MarketTypeSubName": "5/6/16/17",
+    "OneBetMin": 2,
+    "OneBetMax": 5000,
+    "OneItemMax": 20000,
+    "WaterSettingList": [
+     {
+      "HandicapId": 1,
+      "MarketTypeId": 21009,
+      "MarketTypeName": "A",
+      "ReturnWaterRate": 0.865,
+      "ReturnWaterRateLimit": 0
+     }
+    ],
+    "WaterRowSpanCount": 0
+   },
+   {
+    "MarketTypeId": 21010,
+    "MarketTypeName": "冠亚和",
+    "MarketTypeSubName": "7/8/14/15",
+    "OneBetMin": 2,
+    "OneBetMax": 5000,
+    "OneItemMax": 20000,
+    "WaterSettingList": [
+     {
+      "HandicapId": 1,
+      "MarketTypeId": 21010,
+      "MarketTypeName": "A",
+      "ReturnWaterRate": 0.865,
+      "ReturnWaterRateLimit": 0
+     }
+    ],
+    "WaterRowSpanCount": 0
+   },
+   {
+    "MarketTypeId": 21011,
+    "MarketTypeName": "冠亚和",
+    "MarketTypeSubName": "9/10/12/13",
+    "OneBetMin": 2,
+    "OneBetMax": 5000,
+    "OneItemMax": 20000,
+    "WaterSettingList": [
+     {
+      "HandicapId": 1,
+      "MarketTypeId": 21011,
+      "MarketTypeName": "A",
+      "ReturnWaterRate": 0.865,
+      "ReturnWaterRateLimit": 0
+     }
+    ],
+    "WaterRowSpanCount": 0
+   },
+   {
+    "MarketTypeId": 21012,
+    "MarketTypeName": "冠亚和",
+    "MarketTypeSubName": "11",
+    "OneBetMin": 2,
+    "OneBetMax": 5000,
+    "OneItemMax": 20000,
+    "WaterSettingList": [
+     {
+      "HandicapId": 1,
+      "MarketTypeId": 21012,
+      "MarketTypeName": "A",
+      "ReturnWaterRate": 0.865,
+      "ReturnWaterRateLimit": 0
+     }
+    ],
+    "WaterRowSpanCount": 0
+   }
+  ],
+  "MemberQuickSelectList": [
+   {
+    "QuickSelectId": 1,
+    "Name": "1-8球大",
+    "IsSelected": false,
+    "IsDefault": 1,
+    "IsFixedNo": 1,
+    "SortNo": 0
+   },
+   {
+    "QuickSelectId": 2,
+    "Name": "1-8球小",
+    "IsSelected": false,
+    "IsDefault": 1,
+    "IsFixedNo": 1,
+    "SortNo": 0
+   },
+   {
+    "QuickSelectId": 3,
+    "Name": "1-8球单",
+    "IsSelected": false,
+    "IsDefault": 1,
+    "IsFixedNo": 1,
+    "SortNo": 0
+   },
+   {
+    "QuickSelectId": 4,
+    "Name": "1-8球双",
+    "IsSelected": false,
+    "IsDefault": 1,
+    "IsFixedNo": 1,
+    "SortNo": 0
+   },
+   {
+    "QuickSelectId": 5,
+    "Name": "1-8球尾大",
+    "IsSelected": false,
+    "IsDefault": 1,
+    "IsFixedNo": 1,
+    "SortNo": 0
+   },
+   {
+    "QuickSelectId": 6,
+    "Name": "1-8球尾小",
+    "IsSelected": false,
+    "IsDefault": 1,
+    "IsFixedNo": 1,
+    "SortNo": 0
+   },
+   {
+    "QuickSelectId": 7,
+    "Name": "1-8球合单",
+    "IsSelected": false,
+    "IsDefault": 1,
+    "IsFixedNo": 1,
+    "SortNo": 0
+   },
+   {
+    "QuickSelectId": 8,
+    "Name": "1-8球合双",
+    "IsSelected": false,
+    "IsDefault": 1,
+    "IsFixedNo": 1,
+    "SortNo": 0
+   },
+   {
+    "QuickSelectId": 9,
+    "Name": "1-4球龙",
+    "IsSelected": false,
+    "IsDefault": 1,
+    "IsFixedNo": 1,
+    "SortNo": 0
+   },
+   {
+    "QuickSelectId": 10,
+    "Name": "1-4球虎",
+    "IsSelected": false,
+    "IsDefault": 1,
+    "IsFixedNo": 1,
+    "SortNo": 0
+   },
+   {
+    "QuickSelectId": 41021,
+    "Name": "1-8球大小追同",
+    "IsSelected": false,
+    "IsDefault": 1,
+    "IsFixedNo": 0,
+    "SortNo": 0
+   },
+   {
+    "QuickSelectId": 41022,
+    "Name": "1-8球大小追反",
+    "IsSelected": false,
+    "IsDefault": 1,
+    "IsFixedNo": 0,
+    "SortNo": 0
+   },
+   {
+    "QuickSelectId": 41031,
+    "Name": "1-8球单双追同",
+    "IsSelected": false,
+    "IsDefault": 1,
+    "IsFixedNo": 0,
+    "SortNo": 0
+   },
+   {
+    "QuickSelectId": 41032,
+    "Name": "1-8球单双追反",
+    "IsSelected": false,
+    "IsDefault": 1,
+    "IsFixedNo": 0,
+    "SortNo": 0
+   },
+   {
+    "QuickSelectId": 41061,
+    "Name": "1-8球尾大小追同",
+    "IsSelected": false,
+    "IsDefault": 1,
+    "IsFixedNo": 0,
+    "SortNo": 0
+   },
+   {
+    "QuickSelectId": 41062,
+    "Name": "1-8球尾大小追反",
+    "IsSelected": false,
+    "IsDefault": 1,
+    "IsFixedNo": 0,
+    "SortNo": 0
+   },
+   {
+    "QuickSelectId": 41071,
+    "Name": "1-8球合单双追同",
+    "IsSelected": false,
+    "IsDefault": 1,
+    "IsFixedNo": 0,
+    "SortNo": 0
+   },
+   {
+    "QuickSelectId": 41072,
+    "Name": "1-8球合单双追反",
+    "IsSelected": false,
+    "IsDefault": 1,
+    "IsFixedNo": 0,
+    "SortNo": 0
+   },
+   {
+    "QuickSelectId": 43021,
+    "Name": "长龙>=2 追同",
+    "IsSelected": false,
+    "IsDefault": 1,
+    "IsFixedNo": 0,
+    "SortNo": 0
+   },
+   {
+    "QuickSelectId": 43022,
+    "Name": "长龙>=2 追反",
+    "IsSelected": false,
+    "IsDefault": 1,
+    "IsFixedNo": 0,
+    "SortNo": 0
+   }
+  ]
+ },
+ "981491-2301": {
+  "Account": "qa981491",
+  "GameType": 4,
+  "HandicapIds": [
+   1
+  ],
+  "HandicapNames": "A",
+  "LimitWaters": [
+   {
+    "MarketTypeId": 21001,
+    "MarketTypeName": "冠亚,3～10单码",
+    "MarketTypeSubName": "",
+    "OneBetMin": 2,
+    "OneBetMax": 50000,
+    "OneItemMax": 300000,
+    "WaterSettingList": [
+     {
+      "HandicapId": 1,
+      "MarketTypeId": 21001,
+      "MarketTypeName": "A",
+      "ReturnWaterRate": 0.865,
+      "ReturnWaterRateLimit": 0
+     }
+    ],
+    "WaterRowSpanCount": 0
+   },
+   {
+    "MarketTypeId": 21002,
+    "MarketTypeName": "1～10两面",
+    "MarketTypeSubName": "",
+    "OneBetMin": 2,
+    "OneBetMax": 100000,
+    "OneItemMax": 1000000,
+    "WaterSettingList": [
+     {
+      "HandicapId": 1,
+      "MarketTypeId": 21002,
+      "MarketTypeName": "A",
+      "ReturnWaterRate": 0.865,
+      "ReturnWaterRateLimit": 0
+     }
+    ],
+    "WaterRowSpanCount": 0
+   },
+   {
+    "MarketTypeId": 21003,
+    "MarketTypeName": "1～5龙虎",
+    "MarketTypeSubName": "",
+    "OneBetMin": 2,
+    "OneBetMax": 100000,
+    "OneItemMax": 1000000,
+    "WaterSettingList": [
+     {
+      "HandicapId": 1,
+      "MarketTypeId": 21003,
+      "MarketTypeName": "A",
+      "ReturnWaterRate": 0.865,
+      "ReturnWaterRateLimit": 0
+     }
+    ],
+    "WaterRowSpanCount": 0
+   },
+   {
+    "MarketTypeId": 21004,
+    "MarketTypeName": "冠亚和",
+    "MarketTypeSubName": "大",
+    "OneBetMin": 2,
+    "OneBetMax": 100000,
+    "OneItemMax": 1000000,
+    "WaterSettingList": [
+     {
+      "HandicapId": 1,
+      "MarketTypeId": 21004,
+      "MarketTypeName": "A",
+      "ReturnWaterRate": 0.865,
+      "ReturnWaterRateLimit": 0
+     }
+    ],
+    "WaterRowSpanCount": 0
+   },
+   {
+    "MarketTypeId": 21005,
+    "MarketTypeName": "冠亚和",
+    "MarketTypeSubName": "小",
+    "OneBetMin": 2,
+    "OneBetMax": 100000,
+    "OneItemMax": 1000000,
+    "WaterSettingList": [
+     {
+      "HandicapId": 1,
+      "MarketTypeId": 21005,
+      "MarketTypeName": "A",
+      "ReturnWaterRate": 0.865,
+      "ReturnWaterRateLimit": 0
+     }
+    ],
+    "WaterRowSpanCount": 0
+   },
+   {
+    "MarketTypeId": 21006,
+    "MarketTypeName": "冠亚和",
+    "MarketTypeSubName": "单",
+    "OneBetMin": 2,
+    "OneBetMax": 100000,
+    "OneItemMax": 1000000,
+    "WaterSettingList": [
+     {
+      "HandicapId": 1,
+      "MarketTypeId": 21006,
+      "MarketTypeName": "A",
+      "ReturnWaterRate": 0.865,
+      "ReturnWaterRateLimit": 0
+     }
+    ],
+    "WaterRowSpanCount": 0
+   },
+   {
+    "MarketTypeId": 21007,
+    "MarketTypeName": "冠亚和",
+    "MarketTypeSubName": "双",
+    "OneBetMin": 2,
+    "OneBetMax": 100000,
+    "OneItemMax": 1000000,
+    "WaterSettingList": [
+     {
+      "HandicapId": 1,
+      "MarketTypeId": 21007,
+      "MarketTypeName": "A",
+      "ReturnWaterRate": 0.865,
+      "ReturnWaterRateLimit": 0
+     }
+    ],
+    "WaterRowSpanCount": 0
+   },
+   {
+    "MarketTypeId": 21008,
+    "MarketTypeName": "冠亚和",
+    "MarketTypeSubName": "3/4/18/19",
+    "OneBetMin": 2,
+    "OneBetMax": 5000,
+    "OneItemMax": 20000,
+    "WaterSettingList": [
+     {
+      "HandicapId": 1,
+      "MarketTypeId": 21008,
+      "MarketTypeName": "A",
+      "ReturnWaterRate": 0.865,
+      "ReturnWaterRateLimit": 0
+     }
+    ],
+    "WaterRowSpanCount": 0
+   },
+   {
+    "MarketTypeId": 21009,
+    "MarketTypeName": "冠亚和",
+    "MarketTypeSubName": "5/6/16/17",
+    "OneBetMin": 2,
+    "OneBetMax": 5000,
+    "OneItemMax": 20000,
+    "WaterSettingList": [
+     {
+      "HandicapId": 1,
+      "MarketTypeId": 21009,
+      "MarketTypeName": "A",
+      "ReturnWaterRate": 0.865,
+      "ReturnWaterRateLimit": 0
+     }
+    ],
+    "WaterRowSpanCount": 0
+   },
+   {
+    "MarketTypeId": 21010,
+    "MarketTypeName": "冠亚和",
+    "MarketTypeSubName": "7/8/14/15",
+    "OneBetMin": 2,
+    "OneBetMax": 5000,
+    "OneItemMax": 20000,
+    "WaterSettingList": [
+     {
+      "HandicapId": 1,
+      "MarketTypeId": 21010,
+      "MarketTypeName": "A",
+      "ReturnWaterRate": 0.865,
+      "ReturnWaterRateLimit": 0
+     }
+    ],
+    "WaterRowSpanCount": 0
+   },
+   {
+    "MarketTypeId": 21011,
+    "MarketTypeName": "冠亚和",
+    "MarketTypeSubName": "9/10/12/13",
+    "OneBetMin": 2,
+    "OneBetMax": 5000,
+    "OneItemMax": 20000,
+    "WaterSettingList": [
+     {
+      "HandicapId": 1,
+      "MarketTypeId": 21011,
+      "MarketTypeName": "A",
+      "ReturnWaterRate": 0.865,
+      "ReturnWaterRateLimit": 0
+     }
+    ],
+    "WaterRowSpanCount": 0
+   },
+   {
+    "MarketTypeId": 21012,
+    "MarketTypeName": "冠亚和",
+    "MarketTypeSubName": "11",
+    "OneBetMin": 2,
+    "OneBetMax": 5000,
+    "OneItemMax": 20000,
+    "WaterSettingList": [
+     {
+      "HandicapId": 1,
+      "MarketTypeId": 21012,
+      "MarketTypeName": "A",
+      "ReturnWaterRate": 0.865,
+      "ReturnWaterRateLimit": 0
+     }
+    ],
+    "WaterRowSpanCount": 0
+   }
+  ],
+  "MemberQuickSelectList": []
+ },
+ "981492-2001": {
+  "Account": "qa981492",
+  "GameType": 1,
+  "HandicapIds": [
+   3
+  ],
+  "HandicapNames": "C",
+  "LimitWaters": [
+   {
+    "MarketTypeId": 21001,
+    "MarketTypeName": "冠亚,3～10单码",
+    "MarketTypeSubName": "",
+    "OneBetMin": 2,
+    "OneBetMax": 50000,
+    "OneItemMax": 300000,
+    "WaterSettingList": [
+     {
+      "HandicapId": 3,
+      "MarketTypeId": 21001,
+      "ReturnWaterRate": 3.865,
+      "ReturnWaterRateLimit": 0,
+      "MarketTypeName": "C"
+     }
+    ],
+    "WaterRowSpanCount": 0
+   },
+   {
+    "MarketTypeId": 21002,
+    "MarketTypeName": "1～10两面",
+    "MarketTypeSubName": "",
+    "OneBetMin": 14,
+    "OneBetMax": 358,
+    "OneItemMax": 470,
+    "WaterSettingList": [
+     {
+      "HandicapId": 3,
+      "MarketTypeId": 21002,
+      "MarketTypeName": "C",
+      "ReturnWaterRate": 1.75,
+      "ReturnWaterRateLimit": 0
+     }
+    ],
+    "WaterRowSpanCount": 0
+   },
+   {
+    "MarketTypeId": 21003,
+    "MarketTypeName": "1～5龙虎",
+    "MarketTypeSubName": "",
+    "OneBetMin": 2,
+    "OneBetMax": 100000,
+    "OneItemMax": 1000000,
+    "WaterSettingList": [
+     {
+      "HandicapId": 3,
+      "MarketTypeId": 21003,
+      "ReturnWaterRate": 3.865,
+      "ReturnWaterRateLimit": 0,
+      "MarketTypeName": "C"
+     }
+    ],
+    "WaterRowSpanCount": 0
+   },
+   {
+    "MarketTypeId": 21004,
+    "MarketTypeName": "冠亚和",
+    "MarketTypeSubName": "大",
+    "OneBetMin": 2,
+    "OneBetMax": 100000,
+    "OneItemMax": 1000000,
+    "WaterSettingList": [
+     {
+      "HandicapId": 3,
+      "MarketTypeId": 21004,
+      "ReturnWaterRate": 3.865,
+      "ReturnWaterRateLimit": 0,
+      "MarketTypeName": "C"
+     }
+    ],
+    "WaterRowSpanCount": 0
+   },
+   {
+    "MarketTypeId": 21005,
+    "MarketTypeName": "冠亚和",
+    "MarketTypeSubName": "小",
+    "OneBetMin": 2,
+    "OneBetMax": 100000,
+    "OneItemMax": 1000000,
+    "WaterSettingList": [
+     {
+      "HandicapId": 3,
+      "MarketTypeId": 21005,
+      "ReturnWaterRate": 3.865,
+      "ReturnWaterRateLimit": 0,
+      "MarketTypeName": "C"
+     }
+    ],
+    "WaterRowSpanCount": 0
+   },
+   {
+    "MarketTypeId": 21006,
+    "MarketTypeName": "冠亚和",
+    "MarketTypeSubName": "单",
+    "OneBetMin": 2,
+    "OneBetMax": 100000,
+    "OneItemMax": 1000000,
+    "WaterSettingList": [
+     {
+      "HandicapId": 3,
+      "MarketTypeId": 21006,
+      "ReturnWaterRate": 3.865,
+      "ReturnWaterRateLimit": 0,
+      "MarketTypeName": "C"
+     }
+    ],
+    "WaterRowSpanCount": 0
+   },
+   {
+    "MarketTypeId": 21007,
+    "MarketTypeName": "冠亚和",
+    "MarketTypeSubName": "双",
+    "OneBetMin": 2,
+    "OneBetMax": 100000,
+    "OneItemMax": 1000000,
+    "WaterSettingList": [
+     {
+      "HandicapId": 3,
+      "MarketTypeId": 21007,
+      "ReturnWaterRate": 3.865,
+      "ReturnWaterRateLimit": 0,
+      "MarketTypeName": "C"
+     }
+    ],
+    "WaterRowSpanCount": 0
+   },
+   {
+    "MarketTypeId": 21008,
+    "MarketTypeName": "冠亚和",
+    "MarketTypeSubName": "3/4/18/19",
+    "OneBetMin": 2,
+    "OneBetMax": 5000,
+    "OneItemMax": 20000,
+    "WaterSettingList": [
+     {
+      "HandicapId": 3,
+      "MarketTypeId": 21008,
+      "ReturnWaterRate": 3.865,
+      "ReturnWaterRateLimit": 0,
+      "MarketTypeName": "C"
+     }
+    ],
+    "WaterRowSpanCount": 0
+   },
+   {
+    "MarketTypeId": 21009,
+    "MarketTypeName": "冠亚和",
+    "MarketTypeSubName": "5/6/16/17",
+    "OneBetMin": 2,
+    "OneBetMax": 5000,
+    "OneItemMax": 20000,
+    "WaterSettingList": [
+     {
+      "HandicapId": 3,
+      "MarketTypeId": 21009,
+      "ReturnWaterRate": 3.865,
+      "ReturnWaterRateLimit": 0,
+      "MarketTypeName": "C"
+     }
+    ],
+    "WaterRowSpanCount": 0
+   },
+   {
+    "MarketTypeId": 21010,
+    "MarketTypeName": "冠亚和",
+    "MarketTypeSubName": "7/8/14/15",
+    "OneBetMin": 2,
+    "OneBetMax": 5000,
+    "OneItemMax": 20000,
+    "WaterSettingList": [
+     {
+      "HandicapId": 3,
+      "MarketTypeId": 21010,
+      "ReturnWaterRate": 3.865,
+      "ReturnWaterRateLimit": 0,
+      "MarketTypeName": "C"
+     }
+    ],
+    "WaterRowSpanCount": 0
+   },
+   {
+    "MarketTypeId": 21011,
+    "MarketTypeName": "冠亚和",
+    "MarketTypeSubName": "9/10/12/13",
+    "OneBetMin": 2,
+    "OneBetMax": 5000,
+    "OneItemMax": 20000,
+    "WaterSettingList": [
+     {
+      "HandicapId": 3,
+      "MarketTypeId": 21011,
+      "ReturnWaterRate": 3.865,
+      "ReturnWaterRateLimit": 0,
+      "MarketTypeName": "C"
+     }
+    ],
+    "WaterRowSpanCount": 0
+   },
+   {
+    "MarketTypeId": 21012,
+    "MarketTypeName": "冠亚和",
+    "MarketTypeSubName": "11",
+    "OneBetMin": 2,
+    "OneBetMax": 5000,
+    "OneItemMax": 20000,
+    "WaterSettingList": [
+     {
+      "HandicapId": 3,
+      "MarketTypeId": 21012,
+      "ReturnWaterRate": 3.865,
+      "ReturnWaterRateLimit": 0,
+      "MarketTypeName": "C"
+     }
+    ],
+    "WaterRowSpanCount": 0
+   }
+  ],
+  "MemberQuickSelectList": [
+   {
+    "QuickSelectId": 75,
+    "Name": "10名特码-大",
+    "IsSelected": true
+   },
+   {
+    "QuickSelectId": 23021,
+    "Name": "长龙>=2 追同",
+    "IsSelected": false
+   },
+   {
+    "QuickSelectId": 22032,
+    "Name": "6-10名单双追反",
+    "IsSelected": false
+   },
+   {
+    "QuickSelectId": 22031,
+    "Name": "6-10名单双追同",
+    "IsSelected": false
+   },
+   {
+    "QuickSelectId": 22022,
+    "Name": "6-10名大小追反",
+    "IsSelected": false
+   },
+   {
+    "QuickSelectId": 22021,
+    "Name": "6-10名大小追同",
+    "IsSelected": false
+   },
+   {
+    "QuickSelectId": 21032,
+    "Name": "1-5名单双追反",
+    "IsSelected": false
+   },
+   {
+    "QuickSelectId": 21031,
+    "Name": "1-5名单双追同",
+    "IsSelected": false
+   },
+   {
+    "QuickSelectId": 21022,
+    "Name": "1-5名大小追反",
+    "IsSelected": false
+   },
+   {
+    "QuickSelectId": 21021,
+    "Name": "1-5名大小追同",
+    "IsSelected": false
+   },
+   {
+    "QuickSelectId": 76,
+    "Name": "10名特码-小",
+    "IsSelected": false
+   },
+   {
+    "QuickSelectId": 23022,
+    "Name": "长龙>=2 追反",
+    "IsSelected": false
+   },
+   {
+    "QuickSelectId": 74,
+    "Name": "10名特码-双",
+    "IsSelected": false
+   },
+   {
+    "QuickSelectId": 73,
+    "Name": "10名特码-单",
+    "IsSelected": false
+   },
+   {
+    "QuickSelectId": 72,
+    "Name": "9名特码-小",
+    "IsSelected": false
+   },
+   {
+    "QuickSelectId": 71,
+    "Name": "9名特码-大",
+    "IsSelected": false
+   },
+   {
+    "QuickSelectId": 70,
+    "Name": "9名特码-双",
+    "IsSelected": false
+   },
+   {
+    "QuickSelectId": 69,
+    "Name": "9名特码-单",
+    "IsSelected": false
+   },
+   {
+    "QuickSelectId": 68,
+    "Name": "8名特码-小",
+    "IsSelected": false
+   },
+   {
+    "QuickSelectId": 1,
+    "Name": "冠, 亚+冠亚和-小",
+    "IsSelected": false
+   },
+   {
+    "QuickSelectId": 66,
+    "Name": "8名特码-双",
+    "IsSelected": false
+   },
+   {
+    "QuickSelectId": 23072,
+    "Name": "长龙>=7 追反",
+    "IsSelected": false
+   },
+   {
+    "QuickSelectId": 24232,
+    "Name": "6-10名上期热门单双-追反",
+    "IsSelected": false
+   },
+   {
+    "QuickSelectId": 24231,
+    "Name": "6-10名上期热门单双-追同",
+    "IsSelected": false
+   },
+   {
+    "QuickSelectId": 24222,
+    "Name": "6-10名上期热门大小-追反",
+    "IsSelected": false
+   },
+   {
+    "QuickSelectId": 24221,
+    "Name": "6-10名上期热门大小-追同",
+    "IsSelected": false
+   },
+   {
+    "QuickSelectId": 24132,
+    "Name": "1-5名上期热门单双-追反",
+    "IsSelected": false
+   },
+   {
+    "QuickSelectId": 24131,
+    "Name": "1-5名上期热门单双-追同",
+    "IsSelected": false
+   },
+   {
+    "QuickSelectId": 24122,
+    "Name": "1-5名上期热门大小-追反",
+    "IsSelected": false
+   },
+   {
+    "QuickSelectId": 24121,
+    "Name": "1-5名上期热门大小-追同",
+    "IsSelected": false
+   },
+   {
+    "QuickSelectId": 23082,
+    "Name": "长龙>=8 追反",
+    "IsSelected": false
+   },
+   {
+    "QuickSelectId": 23081,
+    "Name": "长龙>=8 追同",
+    "IsSelected": false
+   },
+   {
+    "QuickSelectId": 67,
+    "Name": "8名特码-大",
+    "IsSelected": false
+   },
+   {
+    "QuickSelectId": 23071,
+    "Name": "长龙>=7 追同",
+    "IsSelected": false
+   },
+   {
+    "QuickSelectId": 23062,
+    "Name": "长龙>=6 追反",
+    "IsSelected": false
+   },
+   {
+    "QuickSelectId": 23061,
+    "Name": "长龙>=6 追同",
+    "IsSelected": false
+   },
+   {
+    "QuickSelectId": 23052,
+    "Name": "长龙>=5 追反",
+    "IsSelected": false
+   },
+   {
+    "QuickSelectId": 23051,
+    "Name": "长龙>=5 追同",
+    "IsSelected": false
+   },
+   {
+    "QuickSelectId": 23042,
+    "Name": "长龙>=4 追反",
+    "IsSelected": false
+   },
+   {
+    "QuickSelectId": 23041,
+    "Name": "长龙>=4 追同",
+    "IsSelected": false
+   },
+   {
+    "QuickSelectId": 23032,
+    "Name": "长龙>=3 追反",
+    "IsSelected": false
+   },
+   {
+    "QuickSelectId": 23031,
+    "Name": "长龙>=3 追同",
+    "IsSelected": false
+   },
+   {
+    "QuickSelectId": 12,
+    "Name": "6-10名大",
+    "IsSelected": true
+   },
+   {
+    "QuickSelectId": 45,
+    "Name": "3名特码-单",
+    "IsSelected": false
+   },
+   {
+    "QuickSelectId": 44,
+    "Name": "2名特码-小",
+    "IsSelected": false
+   },
+   {
+    "QuickSelectId": 43,
+    "Name": "2名特码-大",
+    "IsSelected": false
+   },
+   {
+    "QuickSelectId": 42,
+    "Name": "2名特码-双",
+    "IsSelected": false
+   },
+   {
+    "QuickSelectId": 41,
+    "Name": "2名特码-单",
+    "IsSelected": false
+   },
+   {
+    "QuickSelectId": 40,
+    "Name": "1名特码-小",
+    "IsSelected": false
+   },
+   {
+    "QuickSelectId": 39,
+    "Name": "1名特码-大",
+    "IsSelected": false
+   },
+   {
+    "QuickSelectId": 38,
+    "Name": "1名特码-双",
+    "IsSelected": false
+   },
+   {
+    "QuickSelectId": 37,
+    "Name": "1名特码-单",
+    "IsSelected": false
+   },
+   {
+    "QuickSelectId": 14,
+    "Name": "6-10名双",
+    "IsSelected": false
+   },
+   {
+    "QuickSelectId": 13,
+    "Name": "6-10名单",
+    "IsSelected": false
+   },
+   {
+    "QuickSelectId": 64,
+    "Name": "7名特码-小",
+    "IsSelected": false
+   },
+   {
+    "QuickSelectId": 11,
+    "Name": "6-10名小",
+    "IsSelected": false
+   },
+   {
+    "QuickSelectId": 10,
+    "Name": "1-5名虎",
+    "IsSelected": false
+   },
+   {
+    "QuickSelectId": 9,
+    "Name": "1-5名龙",
+    "IsSelected": false
+   },
+   {
+    "QuickSelectId": 8,
+    "Name": "1-5名双",
+    "IsSelected": false
+   },
+   {
+    "QuickSelectId": 7,
+    "Name": "1-5名单",
+    "IsSelected": false
+   },
+   {
+    "QuickSelectId": 6,
+    "Name": "1-5名大",
+    "IsSelected": false
+   },
+   {
+    "QuickSelectId": 5,
+    "Name": "1-5名小",
+    "IsSelected": false
+   },
+   {
+    "QuickSelectId": 4,
+    "Name": "冠, 亚+冠亚和-双",
+    "IsSelected": false
+   },
+   {
+    "QuickSelectId": 3,
+    "Name": "冠, 亚+冠亚和-单",
+    "IsSelected": false
+   },
+   {
+    "QuickSelectId": 2,
+    "Name": "冠, 亚+冠亚和-大",
+    "IsSelected": false
+   },
+   {
+    "QuickSelectId": 53,
+    "Name": "5名特码-单",
+    "IsSelected": false
+   },
+   {
+    "QuickSelectId": 65,
+    "Name": "8名特码-单",
+    "IsSelected": false
+   },
+   {
+    "QuickSelectId": 63,
+    "Name": "7名特码-大",
+    "IsSelected": false
+   },
+   {
+    "QuickSelectId": 62,
+    "Name": "7名特码-双",
+    "IsSelected": false
+   },
+   {
+    "QuickSelectId": 61,
+    "Name": "7名特码-单",
+    "IsSelected": false
+   },
+   {
+    "QuickSelectId": 60,
+    "Name": "6名特码-小",
+    "IsSelected": false
+   },
+   {
+    "QuickSelectId": 59,
+    "Name": "6名特码-大",
+    "IsSelected": false
+   },
+   {
+    "QuickSelectId": 58,
+    "Name": "6名特码-双",
+    "IsSelected": false
+   },
+   {
+    "QuickSelectId": 57,
+    "Name": "6名特码-单",
+    "IsSelected": false
+   },
+   {
+    "QuickSelectId": 56,
+    "Name": "5名特码-小",
+    "IsSelected": false
+   },
+   {
+    "QuickSelectId": 55,
+    "Name": "5名特码-大",
+    "IsSelected": false
+   },
+   {
+    "QuickSelectId": 54,
+    "Name": "5名特码-双",
+    "IsSelected": false
+   },
+   {
+    "QuickSelectId": 52,
+    "Name": "4名特码-小",
+    "IsSelected": false
+   },
+   {
+    "QuickSelectId": 51,
+    "Name": "4名特码-大",
+    "IsSelected": false
+   },
+   {
+    "QuickSelectId": 50,
+    "Name": "4名特码-双",
+    "IsSelected": false
+   },
+   {
+    "QuickSelectId": 49,
+    "Name": "4名特码-单",
+    "IsSelected": false
+   },
+   {
+    "QuickSelectId": 48,
+    "Name": "3名特码-小",
+    "IsSelected": false
+   },
+   {
+    "QuickSelectId": 47,
+    "Name": "3名特码-大",
+    "IsSelected": false
+   },
+   {
+    "QuickSelectId": 46,
+    "Name": "3名特码-双",
+    "IsSelected": false
+   },
+   {
+    "QuickSelectId": 22132,
+    "Name": "1-10名单双追反",
+    "IsSelected": false
+   },
+   {
+    "QuickSelectId": 22121,
+    "Name": "1-10名大小追同",
+    "IsSelected": false
+   },
+   {
+    "QuickSelectId": 22122,
+    "Name": "1-10名大小追反",
+    "IsSelected": false
+   },
+   {
+    "QuickSelectId": 22131,
+    "Name": "1-10名单双追同",
+    "IsSelected": false
+   }
+  ]
+ },
+ "981492-2002": {
+  "Account": "qa981492",
+  "GameType": 1,
+  "HandicapIds": [
+   3
+  ],
+  "HandicapNames": "C",
+  "LimitWaters": [
+   {
+    "MarketTypeId": 21001,
+    "MarketTypeName": "冠亚,3～10单码",
+    "MarketTypeSubName": "",
+    "OneBetMin": 2,
+    "OneBetMax": 50000,
+    "OneItemMax": 300000,
+    "WaterRowSpanCount": 0,
+    "WaterSettingList": [
+     {
+      "HandicapId": 3,
+      "MarketTypeId": 21001,
+      "ReturnWaterRate": 3.865,
+      "ReturnWaterRateLimit": 0,
+      "MarketTypeName": "C"
+     }
+    ]
+   },
+   {
+    "MarketTypeId": 21002,
+    "MarketTypeName": "1～10两面",
+    "MarketTypeSubName": "",
+    "OneBetMin": 2,
+    "OneBetMax": 100000,
+    "OneItemMax": 1000000,
+    "WaterRowSpanCount": 0,
+    "WaterSettingList": [
+     {
+      "HandicapId": 3,
+      "MarketTypeId": 21002,
+      "ReturnWaterRate": 3.865,
+      "ReturnWaterRateLimit": 0,
+      "MarketTypeName": "C"
+     }
+    ]
+   },
+   {
+    "MarketTypeId": 21003,
+    "MarketTypeName": "1～5龙虎",
+    "MarketTypeSubName": "",
+    "OneBetMin": 2,
+    "OneBetMax": 100000,
+    "OneItemMax": 1000000,
+    "WaterRowSpanCount": 0,
+    "WaterSettingList": [
+     {
+      "HandicapId": 3,
+      "MarketTypeId": 21003,
+      "ReturnWaterRate": 3.865,
+      "ReturnWaterRateLimit": 0,
+      "MarketTypeName": "C"
+     }
+    ]
+   },
+   {
+    "MarketTypeId": 21004,
+    "MarketTypeName": "冠亚和 大",
+    "MarketTypeSubName": "",
+    "OneBetMin": 2,
+    "OneBetMax": 100000,
+    "OneItemMax": 1000000,
+    "WaterRowSpanCount": 0,
+    "WaterSettingList": [
+     {
+      "HandicapId": 3,
+      "MarketTypeId": 21004,
+      "ReturnWaterRate": 3.865,
+      "ReturnWaterRateLimit": 0,
+      "MarketTypeName": "C"
+     }
+    ]
+   },
+   {
+    "MarketTypeId": 21005,
+    "MarketTypeName": "冠亚和 小",
+    "MarketTypeSubName": "",
+    "OneBetMin": 2,
+    "OneBetMax": 100000,
+    "OneItemMax": 1000000,
+    "WaterRowSpanCount": 0,
+    "WaterSettingList": [
+     {
+      "HandicapId": 3,
+      "MarketTypeId": 21005,
+      "ReturnWaterRate": 3.865,
+      "ReturnWaterRateLimit": 0,
+      "MarketTypeName": "C"
+     }
+    ]
+   },
+   {
+    "MarketTypeId": 21006,
+    "MarketTypeName": "冠亚和 单",
+    "MarketTypeSubName": "",
+    "OneBetMin": 2,
+    "OneBetMax": 100000,
+    "OneItemMax": 1000000,
+    "WaterRowSpanCount": 0,
+    "WaterSettingList": [
+     {
+      "HandicapId": 3,
+      "MarketTypeId": 21006,
+      "ReturnWaterRate": 3.865,
+      "ReturnWaterRateLimit": 0,
+      "MarketTypeName": "C"
+     }
+    ]
+   },
+   {
+    "MarketTypeId": 21007,
+    "MarketTypeName": "冠亚和 双",
+    "MarketTypeSubName": "",
+    "OneBetMin": 2,
+    "OneBetMax": 100000,
+    "OneItemMax": 1000000,
+    "WaterRowSpanCount": 0,
+    "WaterSettingList": [
+     {
+      "HandicapId": 3,
+      "MarketTypeId": 21007,
+      "ReturnWaterRate": 3.865,
+      "ReturnWaterRateLimit": 0,
+      "MarketTypeName": "C"
+     }
+    ]
+   },
+   {
+    "MarketTypeId": 21008,
+    "MarketTypeName": "冠亚和 3/4/18/19",
+    "MarketTypeSubName": "",
+    "OneBetMin": 2,
+    "OneBetMax": 5000,
+    "OneItemMax": 20000,
+    "WaterRowSpanCount": 0,
+    "WaterSettingList": [
+     {
+      "HandicapId": 3,
+      "MarketTypeId": 21008,
+      "ReturnWaterRate": 3.865,
+      "ReturnWaterRateLimit": 0,
+      "MarketTypeName": "C"
+     }
+    ]
+   },
+   {
+    "MarketTypeId": 21009,
+    "MarketTypeName": "冠亚和 5/6/16/17",
+    "MarketTypeSubName": "",
+    "OneBetMin": 2,
+    "OneBetMax": 5000,
+    "OneItemMax": 20000,
+    "WaterRowSpanCount": 0,
+    "WaterSettingList": [
+     {
+      "HandicapId": 3,
+      "MarketTypeId": 21009,
+      "ReturnWaterRate": 3.865,
+      "ReturnWaterRateLimit": 0,
+      "MarketTypeName": "C"
+     }
+    ]
+   },
+   {
+    "MarketTypeId": 21010,
+    "MarketTypeName": "冠亚和 7/8/14/15",
+    "MarketTypeSubName": "",
+    "OneBetMin": 2,
+    "OneBetMax": 5000,
+    "OneItemMax": 20000,
+    "WaterRowSpanCount": 0,
+    "WaterSettingList": [
+     {
+      "HandicapId": 3,
+      "MarketTypeId": 21010,
+      "ReturnWaterRate": 3.865,
+      "ReturnWaterRateLimit": 0,
+      "MarketTypeName": "C"
+     }
+    ]
+   },
+   {
+    "MarketTypeId": 21011,
+    "MarketTypeName": "冠亚和 9/10/12/13",
+    "MarketTypeSubName": "",
+    "OneBetMin": 2,
+    "OneBetMax": 5000,
+    "OneItemMax": 20000,
+    "WaterRowSpanCount": 0,
+    "WaterSettingList": [
+     {
+      "HandicapId": 3,
+      "MarketTypeId": 21011,
+      "ReturnWaterRate": 3.865,
+      "ReturnWaterRateLimit": 0,
+      "MarketTypeName": "C"
+     }
+    ]
+   },
+   {
+    "MarketTypeId": 21012,
+    "MarketTypeName": "冠亚和 11",
+    "MarketTypeSubName": "",
+    "OneBetMin": 2,
+    "OneBetMax": 5000,
+    "OneItemMax": 20000,
+    "WaterRowSpanCount": 0,
+    "WaterSettingList": [
+     {
+      "HandicapId": 3,
+      "MarketTypeId": 21012,
+      "ReturnWaterRate": 3.865,
+      "ReturnWaterRateLimit": 0,
+      "MarketTypeName": "C"
+     }
+    ]
+   }
+  ],
+  "MemberQuickSelectList": [
+   {
+    "QuickSelectId": 1,
+    "Name": "冠, 亚+冠亚和-小",
+    "IsSelected": false,
+    "IsDefault": 1,
+    "IsFixedNo": 1,
+    "SortNo": 0
+   },
+   {
+    "QuickSelectId": 2,
+    "Name": "冠, 亚+冠亚和-大",
+    "IsSelected": false,
+    "IsDefault": 1,
+    "IsFixedNo": 1,
+    "SortNo": 0
+   },
+   {
+    "QuickSelectId": 3,
+    "Name": "冠, 亚+冠亚和-单",
+    "IsSelected": false,
+    "IsDefault": 1,
+    "IsFixedNo": 1,
+    "SortNo": 0
+   },
+   {
+    "QuickSelectId": 4,
+    "Name": "冠, 亚+冠亚和-双",
+    "IsSelected": false,
+    "IsDefault": 1,
+    "IsFixedNo": 1,
+    "SortNo": 0
+   },
+   {
+    "QuickSelectId": 5,
+    "Name": "1-5名小",
+    "IsSelected": false,
+    "IsDefault": 1,
+    "IsFixedNo": 1,
+    "SortNo": 0
+   },
+   {
+    "QuickSelectId": 6,
+    "Name": "1-5名大",
+    "IsSelected": false,
+    "IsDefault": 1,
+    "IsFixedNo": 1,
+    "SortNo": 0
+   },
+   {
+    "QuickSelectId": 7,
+    "Name": "1-5名单",
+    "IsSelected": false,
+    "IsDefault": 1,
+    "IsFixedNo": 1,
+    "SortNo": 0
+   },
+   {
+    "QuickSelectId": 8,
+    "Name": "1-5名双",
+    "IsSelected": false,
+    "IsDefault": 1,
+    "IsFixedNo": 1,
+    "SortNo": 0
+   },
+   {
+    "QuickSelectId": 9,
+    "Name": "1-5名龙",
+    "IsSelected": false,
+    "IsDefault": 1,
+    "IsFixedNo": 1,
+    "SortNo": 0
+   },
+   {
+    "QuickSelectId": 10,
+    "Name": "1-5名虎",
+    "IsSelected": false,
+    "IsDefault": 1,
+    "IsFixedNo": 1,
+    "SortNo": 0
+   },
+   {
+    "QuickSelectId": 11,
+    "Name": "6-10名小",
+    "IsSelected": false,
+    "IsDefault": 1,
+    "IsFixedNo": 1,
+    "SortNo": 0
+   },
+   {
+    "QuickSelectId": 12,
+    "Name": "6-10名大",
+    "IsSelected": false,
+    "IsDefault": 1,
+    "IsFixedNo": 1,
+    "SortNo": 0
+   },
+   {
+    "QuickSelectId": 13,
+    "Name": "6-10名单",
+    "IsSelected": false,
+    "IsDefault": 1,
+    "IsFixedNo": 1,
+    "SortNo": 0
+   },
+   {
+    "QuickSelectId": 14,
+    "Name": "6-10名双",
+    "IsSelected": false,
+    "IsDefault": 1,
+    "IsFixedNo": 1,
+    "SortNo": 0
+   },
+   {
+    "QuickSelectId": 23021,
+    "Name": "长龙>=2 追同",
+    "IsSelected": false,
+    "IsDefault": 1,
+    "IsFixedNo": 0,
+    "SortNo": 0
+   },
+   {
+    "QuickSelectId": 23022,
+    "Name": "长龙>=2 追反",
+    "IsSelected": false,
+    "IsDefault": 1,
+    "IsFixedNo": 0,
+    "SortNo": 0
+   }
+  ]
+ },
+ "981492-2003": {
+  "Account": "qa981492",
+  "GameType": 1,
+  "HandicapIds": [
+   3
+  ],
+  "HandicapNames": "C",
+  "LimitWaters": [
+   {
+    "MarketTypeId": 21001,
+    "MarketTypeName": "冠亚,3～10单码",
+    "MarketTypeSubName": "",
+    "OneBetMin": 2,
+    "OneBetMax": 50000,
+    "OneItemMax": 300000,
+    "WaterRowSpanCount": 0,
+    "WaterSettingList": [
+     {
+      "HandicapId": 3,
+      "MarketTypeId": 21001,
+      "ReturnWaterRate": 3.865,
+      "ReturnWaterRateLimit": 0,
+      "MarketTypeName": "C"
+     }
+    ]
+   },
+   {
+    "MarketTypeId": 21002,
+    "MarketTypeName": "1～10两面",
+    "MarketTypeSubName": "",
+    "OneBetMin": 2,
+    "OneBetMax": 100000,
+    "OneItemMax": 1000000,
+    "WaterRowSpanCount": 0,
+    "WaterSettingList": [
+     {
+      "HandicapId": 3,
+      "MarketTypeId": 21002,
+      "ReturnWaterRate": 3.865,
+      "ReturnWaterRateLimit": 0,
+      "MarketTypeName": "C"
+     }
+    ]
+   },
+   {
+    "MarketTypeId": 21003,
+    "MarketTypeName": "1～5龙虎",
+    "MarketTypeSubName": "",
+    "OneBetMin": 2,
+    "OneBetMax": 100000,
+    "OneItemMax": 1000000,
+    "WaterRowSpanCount": 0,
+    "WaterSettingList": [
+     {
+      "HandicapId": 3,
+      "MarketTypeId": 21003,
+      "ReturnWaterRate": 3.865,
+      "ReturnWaterRateLimit": 0,
+      "MarketTypeName": "C"
+     }
+    ]
+   },
+   {
+    "MarketTypeId": 21004,
+    "MarketTypeName": "冠亚和 大",
+    "MarketTypeSubName": "",
+    "OneBetMin": 2,
+    "OneBetMax": 100000,
+    "OneItemMax": 1000000,
+    "WaterRowSpanCount": 0,
+    "WaterSettingList": [
+     {
+      "HandicapId": 3,
+      "MarketTypeId": 21004,
+      "ReturnWaterRate": 3.865,
+      "ReturnWaterRateLimit": 0,
+      "MarketTypeName": "C"
+     }
+    ]
+   },
+   {
+    "MarketTypeId": 21005,
+    "MarketTypeName": "冠亚和 小",
+    "MarketTypeSubName": "",
+    "OneBetMin": 2,
+    "OneBetMax": 100000,
+    "OneItemMax": 1000000,
+    "WaterRowSpanCount": 0,
+    "WaterSettingList": [
+     {
+      "HandicapId": 3,
+      "MarketTypeId": 21005,
+      "ReturnWaterRate": 3.865,
+      "ReturnWaterRateLimit": 0,
+      "MarketTypeName": "C"
+     }
+    ]
+   },
+   {
+    "MarketTypeId": 21006,
+    "MarketTypeName": "冠亚和 单",
+    "MarketTypeSubName": "",
+    "OneBetMin": 2,
+    "OneBetMax": 100000,
+    "OneItemMax": 1000000,
+    "WaterRowSpanCount": 0,
+    "WaterSettingList": [
+     {
+      "HandicapId": 3,
+      "MarketTypeId": 21006,
+      "ReturnWaterRate": 3.865,
+      "ReturnWaterRateLimit": 0,
+      "MarketTypeName": "C"
+     }
+    ]
+   },
+   {
+    "MarketTypeId": 21007,
+    "MarketTypeName": "冠亚和 双",
+    "MarketTypeSubName": "",
+    "OneBetMin": 2,
+    "OneBetMax": 100000,
+    "OneItemMax": 1000000,
+    "WaterRowSpanCount": 0,
+    "WaterSettingList": [
+     {
+      "HandicapId": 3,
+      "MarketTypeId": 21007,
+      "ReturnWaterRate": 3.865,
+      "ReturnWaterRateLimit": 0,
+      "MarketTypeName": "C"
+     }
+    ]
+   },
+   {
+    "MarketTypeId": 21008,
+    "MarketTypeName": "冠亚和 3/4/18/19",
+    "MarketTypeSubName": "",
+    "OneBetMin": 2,
+    "OneBetMax": 5000,
+    "OneItemMax": 20000,
+    "WaterRowSpanCount": 0,
+    "WaterSettingList": [
+     {
+      "HandicapId": 3,
+      "MarketTypeId": 21008,
+      "ReturnWaterRate": 3.865,
+      "ReturnWaterRateLimit": 0,
+      "MarketTypeName": "C"
+     }
+    ]
+   },
+   {
+    "MarketTypeId": 21009,
+    "MarketTypeName": "冠亚和 5/6/16/17",
+    "MarketTypeSubName": "",
+    "OneBetMin": 2,
+    "OneBetMax": 5000,
+    "OneItemMax": 20000,
+    "WaterRowSpanCount": 0,
+    "WaterSettingList": [
+     {
+      "HandicapId": 3,
+      "MarketTypeId": 21009,
+      "ReturnWaterRate": 3.865,
+      "ReturnWaterRateLimit": 0,
+      "MarketTypeName": "C"
+     }
+    ]
+   },
+   {
+    "MarketTypeId": 21010,
+    "MarketTypeName": "冠亚和 7/8/14/15",
+    "MarketTypeSubName": "",
+    "OneBetMin": 2,
+    "OneBetMax": 5000,
+    "OneItemMax": 20000,
+    "WaterRowSpanCount": 0,
+    "WaterSettingList": [
+     {
+      "HandicapId": 3,
+      "MarketTypeId": 21010,
+      "ReturnWaterRate": 3.865,
+      "ReturnWaterRateLimit": 0,
+      "MarketTypeName": "C"
+     }
+    ]
+   },
+   {
+    "MarketTypeId": 21011,
+    "MarketTypeName": "冠亚和 9/10/12/13",
+    "MarketTypeSubName": "",
+    "OneBetMin": 2,
+    "OneBetMax": 5000,
+    "OneItemMax": 20000,
+    "WaterRowSpanCount": 0,
+    "WaterSettingList": [
+     {
+      "HandicapId": 3,
+      "MarketTypeId": 21011,
+      "ReturnWaterRate": 3.865,
+      "ReturnWaterRateLimit": 0,
+      "MarketTypeName": "C"
+     }
+    ]
+   },
+   {
+    "MarketTypeId": 21012,
+    "MarketTypeName": "冠亚和 11",
+    "MarketTypeSubName": "",
+    "OneBetMin": 2,
+    "OneBetMax": 5000,
+    "OneItemMax": 20000,
+    "WaterRowSpanCount": 0,
+    "WaterSettingList": [
+     {
+      "HandicapId": 3,
+      "MarketTypeId": 21012,
+      "ReturnWaterRate": 3.865,
+      "ReturnWaterRateLimit": 0,
+      "MarketTypeName": "C"
+     }
+    ]
+   }
+  ],
+  "MemberQuickSelectList": [
+   {
+    "QuickSelectId": 1,
+    "Name": "冠, 亚+冠亚和-小",
+    "IsSelected": false,
+    "IsDefault": 1,
+    "IsFixedNo": 1,
+    "SortNo": 0
+   },
+   {
+    "QuickSelectId": 2,
+    "Name": "冠, 亚+冠亚和-大",
+    "IsSelected": false,
+    "IsDefault": 1,
+    "IsFixedNo": 1,
+    "SortNo": 0
+   },
+   {
+    "QuickSelectId": 3,
+    "Name": "冠, 亚+冠亚和-单",
+    "IsSelected": false,
+    "IsDefault": 1,
+    "IsFixedNo": 1,
+    "SortNo": 0
+   },
+   {
+    "QuickSelectId": 4,
+    "Name": "冠, 亚+冠亚和-双",
+    "IsSelected": false,
+    "IsDefault": 1,
+    "IsFixedNo": 1,
+    "SortNo": 0
+   },
+   {
+    "QuickSelectId": 5,
+    "Name": "1-5名小",
+    "IsSelected": false,
+    "IsDefault": 1,
+    "IsFixedNo": 1,
+    "SortNo": 0
+   },
+   {
+    "QuickSelectId": 6,
+    "Name": "1-5名大",
+    "IsSelected": false,
+    "IsDefault": 1,
+    "IsFixedNo": 1,
+    "SortNo": 0
+   },
+   {
+    "QuickSelectId": 7,
+    "Name": "1-5名单",
+    "IsSelected": false,
+    "IsDefault": 1,
+    "IsFixedNo": 1,
+    "SortNo": 0
+   },
+   {
+    "QuickSelectId": 8,
+    "Name": "1-5名双",
+    "IsSelected": false,
+    "IsDefault": 1,
+    "IsFixedNo": 1,
+    "SortNo": 0
+   },
+   {
+    "QuickSelectId": 9,
+    "Name": "1-5名龙",
+    "IsSelected": false,
+    "IsDefault": 1,
+    "IsFixedNo": 1,
+    "SortNo": 0
+   },
+   {
+    "QuickSelectId": 10,
+    "Name": "1-5名虎",
+    "IsSelected": false,
+    "IsDefault": 1,
+    "IsFixedNo": 1,
+    "SortNo": 0
+   },
+   {
+    "QuickSelectId": 11,
+    "Name": "6-10名小",
+    "IsSelected": false,
+    "IsDefault": 1,
+    "IsFixedNo": 1,
+    "SortNo": 0
+   },
+   {
+    "QuickSelectId": 12,
+    "Name": "6-10名大",
+    "IsSelected": false,
+    "IsDefault": 1,
+    "IsFixedNo": 1,
+    "SortNo": 0
+   },
+   {
+    "QuickSelectId": 13,
+    "Name": "6-10名单",
+    "IsSelected": false,
+    "IsDefault": 1,
+    "IsFixedNo": 1,
+    "SortNo": 0
+   },
+   {
+    "QuickSelectId": 14,
+    "Name": "6-10名双",
+    "IsSelected": false,
+    "IsDefault": 1,
+    "IsFixedNo": 1,
+    "SortNo": 0
+   },
+   {
+    "QuickSelectId": 23021,
+    "Name": "长龙>=2 追同",
+    "IsSelected": false,
+    "IsDefault": 1,
+    "IsFixedNo": 0,
+    "SortNo": 0
+   },
+   {
+    "QuickSelectId": 23022,
+    "Name": "长龙>=2 追反",
+    "IsSelected": false,
+    "IsDefault": 1,
+    "IsFixedNo": 0,
+    "SortNo": 0
+   }
+  ]
+ },
+ "981492-2102": {
+  "Account": "qa981492",
+  "GameType": 2,
+  "HandicapIds": [
+   3
+  ],
+  "HandicapNames": "C",
+  "LimitWaters": [
+   {
+    "MarketTypeId": 11001,
+    "MarketTypeName": "1～5单码",
+    "MarketTypeSubName": "",
+    "OneBetMin": 2,
+    "OneBetMax": 50000,
+    "OneItemMax": 100000,
+    "WaterRowSpanCount": 0,
+    "WaterSettingList": [
+     {
+      "HandicapId": 3,
+      "MarketTypeId": 11001,
+      "ReturnWaterRate": 3.865,
+      "ReturnWaterRateLimit": 0,
+      "MarketTypeName": "C"
+     }
+    ]
+   },
+   {
+    "MarketTypeId": 11002,
+    "MarketTypeName": "两面盘",
+    "MarketTypeSubName": "",
+    "OneBetMin": 2,
+    "OneBetMax": 100000,
+    "OneItemMax": 500000,
+    "WaterRowSpanCount": 0,
+    "WaterSettingList": [
+     {
+      "HandicapId": 3,
+      "MarketTypeId": 11002,
+      "ReturnWaterRate": 3.865,
+      "ReturnWaterRateLimit": 0,
+      "MarketTypeName": "C"
+     }
+    ]
+   },
+   {
+    "MarketTypeId": 11003,
+    "MarketTypeName": "龙虎",
+    "MarketTypeSubName": "",
+    "OneBetMin": 2,
+    "OneBetMax": 100000,
+    "OneItemMax": 500000,
+    "WaterRowSpanCount": 0,
+    "WaterSettingList": [
+     {
+      "HandicapId": 3,
+      "MarketTypeId": 11003,
+      "ReturnWaterRate": 3.865,
+      "ReturnWaterRateLimit": 0,
+      "MarketTypeName": "C"
+     }
+    ]
+   },
+   {
+    "MarketTypeId": 11004,
+    "MarketTypeName": "和",
+    "MarketTypeSubName": "",
+    "OneBetMin": 2,
+    "OneBetMax": 100000,
+    "OneItemMax": 500000,
+    "WaterRowSpanCount": 0,
+    "WaterSettingList": [
+     {
+      "HandicapId": 3,
+      "MarketTypeId": 11004,
+      "ReturnWaterRate": 3.865,
+      "ReturnWaterRateLimit": 0,
+      "MarketTypeName": "C"
+     }
+    ]
+   },
+   {
+    "MarketTypeId": 11005,
+    "MarketTypeName": "豹子",
+    "MarketTypeSubName": "",
+    "OneBetMin": 2,
+    "OneBetMax": 2000,
+    "OneItemMax": 4000,
+    "WaterRowSpanCount": 0,
+    "WaterSettingList": [
+     {
+      "HandicapId": 3,
+      "MarketTypeId": 11005,
+      "ReturnWaterRate": 3.865,
+      "ReturnWaterRateLimit": 0,
+      "MarketTypeName": "C"
+     }
+    ]
+   },
+   {
+    "MarketTypeId": 11006,
+    "MarketTypeName": "顺子",
+    "MarketTypeSubName": "",
+    "OneBetMin": 2,
+    "OneBetMax": 2000,
+    "OneItemMax": 4000,
+    "WaterRowSpanCount": 0,
+    "WaterSettingList": [
+     {
+      "HandicapId": 3,
+      "MarketTypeId": 11006,
+      "ReturnWaterRate": 3.865,
+      "ReturnWaterRateLimit": 0,
+      "MarketTypeName": "C"
+     }
+    ]
+   },
+   {
+    "MarketTypeId": 11007,
+    "MarketTypeName": "对子",
+    "MarketTypeSubName": "",
+    "OneBetMin": 2,
+    "OneBetMax": 2000,
+    "OneItemMax": 4000,
+    "WaterRowSpanCount": 0,
+    "WaterSettingList": [
+     {
+      "HandicapId": 3,
+      "MarketTypeId": 11007,
+      "ReturnWaterRate": 3.865,
+      "ReturnWaterRateLimit": 0,
+      "MarketTypeName": "C"
+     }
+    ]
+   },
+   {
+    "MarketTypeId": 11008,
+    "MarketTypeName": "半顺",
+    "MarketTypeSubName": "",
+    "OneBetMin": 2,
+    "OneBetMax": 2000,
+    "OneItemMax": 4000,
+    "WaterRowSpanCount": 0,
+    "WaterSettingList": [
+     {
+      "HandicapId": 3,
+      "MarketTypeId": 11008,
+      "ReturnWaterRate": 3.865,
+      "ReturnWaterRateLimit": 0,
+      "MarketTypeName": "C"
+     }
+    ]
+   },
+   {
+    "MarketTypeId": 11009,
+    "MarketTypeName": "杂六",
+    "MarketTypeSubName": "",
+    "OneBetMin": 2,
+    "OneBetMax": 2000,
+    "OneItemMax": 4000,
+    "WaterRowSpanCount": 0,
+    "WaterSettingList": [
+     {
+      "HandicapId": 3,
+      "MarketTypeId": 11009,
+      "ReturnWaterRate": 3.865,
+      "ReturnWaterRateLimit": 0,
+      "MarketTypeName": "C"
+     }
+    ]
+   }
+  ],
+  "MemberQuickSelectList": [
+   {
+    "QuickSelectId": 1,
+    "Name": "1-5球大",
+    "IsSelected": false,
+    "IsDefault": 1,
+    "IsFixedNo": 1,
+    "SortNo": 0
+   },
+   {
+    "QuickSelectId": 2,
+    "Name": "1-5球小",
+    "IsSelected": false,
+    "IsDefault": 1,
+    "IsFixedNo": 1,
+    "SortNo": 0
+   },
+   {
+    "QuickSelectId": 3,
+    "Name": "1-5球单",
+    "IsSelected": false,
+    "IsDefault": 1,
+    "IsFixedNo": 1,
+    "SortNo": 0
+   },
+   {
+    "QuickSelectId": 4,
+    "Name": "1-5球双",
+    "IsSelected": false,
+    "IsDefault": 1,
+    "IsFixedNo": 1,
+    "SortNo": 0
+   },
+   {
+    "QuickSelectId": 11021,
+    "Name": "1-5球大小追同",
+    "IsSelected": false,
+    "IsDefault": 1,
+    "IsFixedNo": 0,
+    "SortNo": 0
+   },
+   {
+    "QuickSelectId": 11022,
+    "Name": "1-5球大小追反",
+    "IsSelected": false,
+    "IsDefault": 1,
+    "IsFixedNo": 0,
+    "SortNo": 0
+   },
+   {
+    "QuickSelectId": 11031,
+    "Name": "1-5球单双追同",
+    "IsSelected": false,
+    "IsDefault": 1,
+    "IsFixedNo": 0,
+    "SortNo": 0
+   },
+   {
+    "QuickSelectId": 11032,
+    "Name": "1-5球单双追反",
+    "IsSelected": false,
+    "IsDefault": 1,
+    "IsFixedNo": 0,
+    "SortNo": 0
+   },
+   {
+    "QuickSelectId": 13021,
+    "Name": "长龙>=2 追同",
+    "IsSelected": false,
+    "IsDefault": 1,
+    "IsFixedNo": 0,
+    "SortNo": 0
+   },
+   {
+    "QuickSelectId": 13022,
+    "Name": "长龙>=2 追反",
+    "IsSelected": false,
+    "IsDefault": 1,
+    "IsFixedNo": 0,
+    "SortNo": 0
+   }
+  ]
+ },
+ "981492-2103": {
+  "Account": "qa981492",
+  "GameType": 2,
+  "HandicapIds": [
+   3
+  ],
+  "HandicapNames": "C",
+  "LimitWaters": [
+   {
+    "MarketTypeId": 11001,
+    "MarketTypeName": "1～5单码",
+    "MarketTypeSubName": "",
+    "OneBetMin": 2,
+    "OneBetMax": 50000,
+    "OneItemMax": 100000,
+    "WaterRowSpanCount": 0,
+    "WaterSettingList": [
+     {
+      "HandicapId": 3,
+      "MarketTypeId": 11001,
+      "ReturnWaterRate": 3.865,
+      "ReturnWaterRateLimit": 0,
+      "MarketTypeName": "C"
+     }
+    ]
+   },
+   {
+    "MarketTypeId": 11002,
+    "MarketTypeName": "两面盘",
+    "MarketTypeSubName": "",
+    "OneBetMin": 2,
+    "OneBetMax": 100000,
+    "OneItemMax": 500000,
+    "WaterRowSpanCount": 0,
+    "WaterSettingList": [
+     {
+      "HandicapId": 3,
+      "MarketTypeId": 11002,
+      "ReturnWaterRate": 3.865,
+      "ReturnWaterRateLimit": 0,
+      "MarketTypeName": "C"
+     }
+    ]
+   },
+   {
+    "MarketTypeId": 11003,
+    "MarketTypeName": "龙虎",
+    "MarketTypeSubName": "",
+    "OneBetMin": 2,
+    "OneBetMax": 100000,
+    "OneItemMax": 500000,
+    "WaterRowSpanCount": 0,
+    "WaterSettingList": [
+     {
+      "HandicapId": 3,
+      "MarketTypeId": 11003,
+      "ReturnWaterRate": 3.865,
+      "ReturnWaterRateLimit": 0,
+      "MarketTypeName": "C"
+     }
+    ]
+   },
+   {
+    "MarketTypeId": 11004,
+    "MarketTypeName": "和",
+    "MarketTypeSubName": "",
+    "OneBetMin": 2,
+    "OneBetMax": 100000,
+    "OneItemMax": 500000,
+    "WaterRowSpanCount": 0,
+    "WaterSettingList": [
+     {
+      "HandicapId": 3,
+      "MarketTypeId": 11004,
+      "ReturnWaterRate": 3.865,
+      "ReturnWaterRateLimit": 0,
+      "MarketTypeName": "C"
+     }
+    ]
+   },
+   {
+    "MarketTypeId": 11005,
+    "MarketTypeName": "豹子",
+    "MarketTypeSubName": "",
+    "OneBetMin": 2,
+    "OneBetMax": 2000,
+    "OneItemMax": 4000,
+    "WaterRowSpanCount": 0,
+    "WaterSettingList": [
+     {
+      "HandicapId": 3,
+      "MarketTypeId": 11005,
+      "ReturnWaterRate": 3.865,
+      "ReturnWaterRateLimit": 0,
+      "MarketTypeName": "C"
+     }
+    ]
+   },
+   {
+    "MarketTypeId": 11006,
+    "MarketTypeName": "顺子",
+    "MarketTypeSubName": "",
+    "OneBetMin": 2,
+    "OneBetMax": 2000,
+    "OneItemMax": 4000,
+    "WaterRowSpanCount": 0,
+    "WaterSettingList": [
+     {
+      "HandicapId": 3,
+      "MarketTypeId": 11006,
+      "ReturnWaterRate": 3.865,
+      "ReturnWaterRateLimit": 0,
+      "MarketTypeName": "C"
+     }
+    ]
+   },
+   {
+    "MarketTypeId": 11007,
+    "MarketTypeName": "对子",
+    "MarketTypeSubName": "",
+    "OneBetMin": 2,
+    "OneBetMax": 2000,
+    "OneItemMax": 4000,
+    "WaterRowSpanCount": 0,
+    "WaterSettingList": [
+     {
+      "HandicapId": 3,
+      "MarketTypeId": 11007,
+      "ReturnWaterRate": 3.865,
+      "ReturnWaterRateLimit": 0,
+      "MarketTypeName": "C"
+     }
+    ]
+   },
+   {
+    "MarketTypeId": 11008,
+    "MarketTypeName": "半顺",
+    "MarketTypeSubName": "",
+    "OneBetMin": 2,
+    "OneBetMax": 2000,
+    "OneItemMax": 4000,
+    "WaterRowSpanCount": 0,
+    "WaterSettingList": [
+     {
+      "HandicapId": 3,
+      "MarketTypeId": 11008,
+      "ReturnWaterRate": 3.865,
+      "ReturnWaterRateLimit": 0,
+      "MarketTypeName": "C"
+     }
+    ]
+   },
+   {
+    "MarketTypeId": 11009,
+    "MarketTypeName": "杂六",
+    "MarketTypeSubName": "",
+    "OneBetMin": 2,
+    "OneBetMax": 2000,
+    "OneItemMax": 4000,
+    "WaterRowSpanCount": 0,
+    "WaterSettingList": [
+     {
+      "HandicapId": 3,
+      "MarketTypeId": 11009,
+      "ReturnWaterRate": 3.865,
+      "ReturnWaterRateLimit": 0,
+      "MarketTypeName": "C"
+     }
+    ]
+   }
+  ],
+  "MemberQuickSelectList": [
+   {
+    "QuickSelectId": 1,
+    "Name": "1-5球大",
+    "IsSelected": false,
+    "IsDefault": 1,
+    "IsFixedNo": 1,
+    "SortNo": 0
+   },
+   {
+    "QuickSelectId": 2,
+    "Name": "1-5球小",
+    "IsSelected": false,
+    "IsDefault": 1,
+    "IsFixedNo": 1,
+    "SortNo": 0
+   },
+   {
+    "QuickSelectId": 3,
+    "Name": "1-5球单",
+    "IsSelected": false,
+    "IsDefault": 1,
+    "IsFixedNo": 1,
+    "SortNo": 0
+   },
+   {
+    "QuickSelectId": 4,
+    "Name": "1-5球双",
+    "IsSelected": false,
+    "IsDefault": 1,
+    "IsFixedNo": 1,
+    "SortNo": 0
+   },
+   {
+    "QuickSelectId": 11021,
+    "Name": "1-5球大小追同",
+    "IsSelected": false,
+    "IsDefault": 1,
+    "IsFixedNo": 0,
+    "SortNo": 0
+   },
+   {
+    "QuickSelectId": 11022,
+    "Name": "1-5球大小追反",
+    "IsSelected": false,
+    "IsDefault": 1,
+    "IsFixedNo": 0,
+    "SortNo": 0
+   },
+   {
+    "QuickSelectId": 11031,
+    "Name": "1-5球单双追同",
+    "IsSelected": false,
+    "IsDefault": 1,
+    "IsFixedNo": 0,
+    "SortNo": 0
+   },
+   {
+    "QuickSelectId": 11032,
+    "Name": "1-5球单双追反",
+    "IsSelected": false,
+    "IsDefault": 1,
+    "IsFixedNo": 0,
+    "SortNo": 0
+   },
+   {
+    "QuickSelectId": 13021,
+    "Name": "长龙>=2 追同",
+    "IsSelected": false,
+    "IsDefault": 1,
+    "IsFixedNo": 0,
+    "SortNo": 0
+   },
+   {
+    "QuickSelectId": 13022,
+    "Name": "长龙>=2 追反",
+    "IsSelected": false,
+    "IsDefault": 1,
+    "IsFixedNo": 0,
+    "SortNo": 0
+   }
+  ]
+ },
+ "981492-2202": {
+  "Account": "qa981492",
+  "GameType": 3,
+  "HandicapIds": [
+   3
+  ],
+  "HandicapNames": "C",
+  "LimitWaters": [
+   {
+    "MarketTypeId": 41001,
+    "MarketTypeName": "1~8单码",
+    "MarketTypeSubName": "",
+    "OneBetMin": 2,
+    "OneBetMax": 50000,
+    "OneItemMax": 200000,
+    "WaterRowSpanCount": 0,
+    "WaterSettingList": [
+     {
+      "HandicapId": 3,
+      "MarketTypeId": 41001,
+      "ReturnWaterRate": 3.865,
+      "ReturnWaterRateLimit": 0,
+      "MarketTypeName": "C"
+     }
+    ]
+   },
+   {
+    "MarketTypeId": 41002,
+    "MarketTypeName": "正码",
+    "MarketTypeSubName": "",
+    "OneBetMin": 2,
+    "OneBetMax": 10000,
+    "OneItemMax": 50000,
+    "WaterRowSpanCount": 0,
+    "WaterSettingList": [
+     {
+      "HandicapId": 3,
+      "MarketTypeId": 41002,
+      "ReturnWaterRate": 3.865,
+      "ReturnWaterRateLimit": 0,
+      "MarketTypeName": "C"
+     }
+    ]
+   },
+   {
+    "MarketTypeId": 41003,
+    "MarketTypeName": "1~8两面",
+    "MarketTypeSubName": "",
+    "OneBetMin": 2,
+    "OneBetMax": 100000,
+    "OneItemMax": 300000,
+    "WaterRowSpanCount": 0,
+    "WaterSettingList": [
+     {
+      "HandicapId": 3,
+      "MarketTypeId": 41003,
+      "ReturnWaterRate": 3.865,
+      "ReturnWaterRateLimit": 0,
+      "MarketTypeName": "C"
+     }
+    ]
+   },
+   {
+    "MarketTypeId": 41004,
+    "MarketTypeName": "总和 大",
+    "MarketTypeSubName": "",
+    "OneBetMin": 2,
+    "OneBetMax": 20000,
+    "OneItemMax": 100000,
+    "WaterRowSpanCount": 0,
+    "WaterSettingList": [
+     {
+      "HandicapId": 3,
+      "MarketTypeId": 41004,
+      "ReturnWaterRate": 3.865,
+      "ReturnWaterRateLimit": 0,
+      "MarketTypeName": "C"
+     }
+    ]
+   },
+   {
+    "MarketTypeId": 41005,
+    "MarketTypeName": "总和 小",
+    "MarketTypeSubName": "",
+    "OneBetMin": 2,
+    "OneBetMax": 20000,
+    "OneItemMax": 100000,
+    "WaterRowSpanCount": 0,
+    "WaterSettingList": [
+     {
+      "HandicapId": 3,
+      "MarketTypeId": 41005,
+      "ReturnWaterRate": 3.865,
+      "ReturnWaterRateLimit": 0,
+      "MarketTypeName": "C"
+     }
+    ]
+   },
+   {
+    "MarketTypeId": 41006,
+    "MarketTypeName": "总和 单",
+    "MarketTypeSubName": "",
+    "OneBetMin": 2,
+    "OneBetMax": 20000,
+    "OneItemMax": 100000,
+    "WaterRowSpanCount": 0,
+    "WaterSettingList": [
+     {
+      "HandicapId": 3,
+      "MarketTypeId": 41006,
+      "ReturnWaterRate": 3.865,
+      "ReturnWaterRateLimit": 0,
+      "MarketTypeName": "C"
+     }
+    ]
+   },
+   {
+    "MarketTypeId": 41007,
+    "MarketTypeName": "总和 双",
+    "MarketTypeSubName": "",
+    "OneBetMin": 2,
+    "OneBetMax": 20000,
+    "OneItemMax": 100000,
+    "WaterRowSpanCount": 0,
+    "WaterSettingList": [
+     {
+      "HandicapId": 3,
+      "MarketTypeId": 41007,
+      "ReturnWaterRate": 3.865,
+      "ReturnWaterRateLimit": 0,
+      "MarketTypeName": "C"
+     }
+    ]
+   },
+   {
+    "MarketTypeId": 41008,
+    "MarketTypeName": "总和 尾数大",
+    "MarketTypeSubName": "",
+    "OneBetMin": 2,
+    "OneBetMax": 20000,
+    "OneItemMax": 100000,
+    "WaterRowSpanCount": 0,
+    "WaterSettingList": [
+     {
+      "HandicapId": 3,
+      "MarketTypeId": 41008,
+      "ReturnWaterRate": 3.865,
+      "ReturnWaterRateLimit": 0,
+      "MarketTypeName": "C"
+     }
+    ]
+   },
+   {
+    "MarketTypeId": 41009,
+    "MarketTypeName": "总和 尾数小",
+    "MarketTypeSubName": "",
+    "OneBetMin": 2,
+    "OneBetMax": 20000,
+    "OneItemMax": 100000,
+    "WaterRowSpanCount": 0,
+    "WaterSettingList": [
+     {
+      "HandicapId": 3,
+      "MarketTypeId": 41009,
+      "ReturnWaterRate": 3.865,
+      "ReturnWaterRateLimit": 0,
+      "MarketTypeName": "C"
+     }
+    ]
+   },
+   {
+    "MarketTypeId": 41010,
+    "MarketTypeName": "1~8中发白 中 发",
+    "MarketTypeSubName": "",
+    "OneBetMin": 2,
+    "OneBetMax": 5000,
+    "OneItemMax": 10000,
+    "WaterRowSpanCount": 0,
+    "WaterSettingList": [
+     {
+      "HandicapId": 3,
+      "MarketTypeId": 41010,
+      "ReturnWaterRate": 3.865,
+      "ReturnWaterRateLimit": 0,
+      "MarketTypeName": "C"
+     }
+    ]
+   },
+   {
+    "MarketTypeId": 41011,
+    "MarketTypeName": "1~8中发白 白",
+    "MarketTypeSubName": "",
+    "OneBetMin": 2,
+    "OneBetMax": 5000,
+    "OneItemMax": 10000,
+    "WaterRowSpanCount": 0,
+    "WaterSettingList": [
+     {
+      "HandicapId": 3,
+      "MarketTypeId": 41011,
+      "ReturnWaterRate": 3.865,
+      "ReturnWaterRateLimit": 0,
+      "MarketTypeName": "C"
+     }
+    ]
+   },
+   {
+    "MarketTypeId": 41012,
+    "MarketTypeName": "1~8方位",
+    "MarketTypeSubName": "",
+    "OneBetMin": 2,
+    "OneBetMax": 5000,
+    "OneItemMax": 10000,
+    "WaterRowSpanCount": 0,
+    "WaterSettingList": [
+     {
+      "HandicapId": 3,
+      "MarketTypeId": 41012,
+      "ReturnWaterRate": 3.865,
+      "ReturnWaterRateLimit": 0,
+      "MarketTypeName": "C"
+     }
+    ]
+   },
+   {
+    "MarketTypeId": 41013,
+    "MarketTypeName": "1~4龙虎",
+    "MarketTypeSubName": "",
+    "OneBetMin": 2,
+    "OneBetMax": 5000,
+    "OneItemMax": 10000,
+    "WaterRowSpanCount": 0,
+    "WaterSettingList": [
+     {
+      "HandicapId": 3,
+      "MarketTypeId": 41013,
+      "ReturnWaterRate": 3.865,
+      "ReturnWaterRateLimit": 0,
+      "MarketTypeName": "C"
+     }
+    ]
+   },
+   {
+    "MarketTypeId": 41014,
+    "MarketTypeName": "任选二",
+    "MarketTypeSubName": "",
+    "OneBetMin": 2,
+    "OneBetMax": 1000,
+    "OneItemMax": 2000,
+    "WaterRowSpanCount": 0,
+    "WaterSettingList": [
+     {
+      "HandicapId": 3,
+      "MarketTypeId": 41014,
+      "ReturnWaterRate": 8.6,
+      "ReturnWaterRateLimit": 0,
+      "MarketTypeName": "C"
+     }
+    ]
+   },
+   {
+    "MarketTypeId": 41015,
+    "MarketTypeName": "任选二组",
+    "MarketTypeSubName": "",
+    "OneBetMin": 2,
+    "OneBetMax": 1000,
+    "OneItemMax": 2000,
+    "WaterRowSpanCount": 0,
+    "WaterSettingList": [
+     {
+      "HandicapId": 3,
+      "MarketTypeId": 41015,
+      "ReturnWaterRate": 8.6,
+      "ReturnWaterRateLimit": 0,
+      "MarketTypeName": "C"
+     }
+    ]
+   },
+   {
+    "MarketTypeId": 41016,
+    "MarketTypeName": "任选三",
+    "MarketTypeSubName": "",
+    "OneBetMin": 2,
+    "OneBetMax": 1000,
+    "OneItemMax": 2000,
+    "WaterRowSpanCount": 0,
+    "WaterSettingList": [
+     {
+      "HandicapId": 3,
+      "MarketTypeId": 41016,
+      "ReturnWaterRate": 8.6,
+      "ReturnWaterRateLimit": 0,
+      "MarketTypeName": "C"
+     }
+    ]
+   },
+   {
+    "MarketTypeId": 41017,
+    "MarketTypeName": "任选三组",
+    "MarketTypeSubName": "",
+    "OneBetMin": 2,
+    "OneBetMax": 1000,
+    "OneItemMax": 2000,
+    "WaterRowSpanCount": 0,
+    "WaterSettingList": [
+     {
+      "HandicapId": 3,
+      "MarketTypeId": 41017,
+      "ReturnWaterRate": 8.6,
+      "ReturnWaterRateLimit": 0,
+      "MarketTypeName": "C"
+     }
+    ]
+   },
+   {
+    "MarketTypeId": 41018,
+    "MarketTypeName": "任选四",
+    "MarketTypeSubName": "",
+    "OneBetMin": 2,
+    "OneBetMax": 1000,
+    "OneItemMax": 2000,
+    "WaterRowSpanCount": 0,
+    "WaterSettingList": [
+     {
+      "HandicapId": 3,
+      "MarketTypeId": 41018,
+      "ReturnWaterRate": 8.6,
+      "ReturnWaterRateLimit": 0,
+      "MarketTypeName": "C"
+     }
+    ]
+   },
+   {
+    "MarketTypeId": 41019,
+    "MarketTypeName": "任选五",
+    "MarketTypeSubName": "",
+    "OneBetMin": 2,
+    "OneBetMax": 1000,
+    "OneItemMax": 2000,
+    "WaterRowSpanCount": 0,
+    "WaterSettingList": [
+     {
+      "HandicapId": 3,
+      "MarketTypeId": 41019,
+      "ReturnWaterRate": 8.6,
+      "ReturnWaterRateLimit": 0,
+      "MarketTypeName": "C"
+     }
+    ]
+   }
+  ],
+  "MemberQuickSelectList": [
+   {
+    "QuickSelectId": 1,
+    "Name": "1-8球大",
+    "IsSelected": false,
+    "IsDefault": 1,
+    "IsFixedNo": 1,
+    "SortNo": 0
+   },
+   {
+    "QuickSelectId": 2,
+    "Name": "1-8球小",
+    "IsSelected": false,
+    "IsDefault": 1,
+    "IsFixedNo": 1,
+    "SortNo": 0
+   },
+   {
+    "QuickSelectId": 3,
+    "Name": "1-8球单",
+    "IsSelected": false,
+    "IsDefault": 1,
+    "IsFixedNo": 1,
+    "SortNo": 0
+   },
+   {
+    "QuickSelectId": 4,
+    "Name": "1-8球双",
+    "IsSelected": false,
+    "IsDefault": 1,
+    "IsFixedNo": 1,
+    "SortNo": 0
+   },
+   {
+    "QuickSelectId": 5,
+    "Name": "1-8球尾大",
+    "IsSelected": false,
+    "IsDefault": 1,
+    "IsFixedNo": 1,
+    "SortNo": 0
+   },
+   {
+    "QuickSelectId": 6,
+    "Name": "1-8球尾小",
+    "IsSelected": false,
+    "IsDefault": 1,
+    "IsFixedNo": 1,
+    "SortNo": 0
+   },
+   {
+    "QuickSelectId": 7,
+    "Name": "1-8球合单",
+    "IsSelected": false,
+    "IsDefault": 1,
+    "IsFixedNo": 1,
+    "SortNo": 0
+   },
+   {
+    "QuickSelectId": 8,
+    "Name": "1-8球合双",
+    "IsSelected": false,
+    "IsDefault": 1,
+    "IsFixedNo": 1,
+    "SortNo": 0
+   },
+   {
+    "QuickSelectId": 9,
+    "Name": "1-4球龙",
+    "IsSelected": false,
+    "IsDefault": 1,
+    "IsFixedNo": 1,
+    "SortNo": 0
+   },
+   {
+    "QuickSelectId": 10,
+    "Name": "1-4球虎",
+    "IsSelected": false,
+    "IsDefault": 1,
+    "IsFixedNo": 1,
+    "SortNo": 0
+   },
+   {
+    "QuickSelectId": 41021,
+    "Name": "1-8球大小追同",
+    "IsSelected": false,
+    "IsDefault": 1,
+    "IsFixedNo": 0,
+    "SortNo": 0
+   },
+   {
+    "QuickSelectId": 41022,
+    "Name": "1-8球大小追反",
+    "IsSelected": false,
+    "IsDefault": 1,
+    "IsFixedNo": 0,
+    "SortNo": 0
+   },
+   {
+    "QuickSelectId": 41031,
+    "Name": "1-8球单双追同",
+    "IsSelected": false,
+    "IsDefault": 1,
+    "IsFixedNo": 0,
+    "SortNo": 0
+   },
+   {
+    "QuickSelectId": 41032,
+    "Name": "1-8球单双追反",
+    "IsSelected": false,
+    "IsDefault": 1,
+    "IsFixedNo": 0,
+    "SortNo": 0
+   },
+   {
+    "QuickSelectId": 41061,
+    "Name": "1-8球尾大小追同",
+    "IsSelected": false,
+    "IsDefault": 1,
+    "IsFixedNo": 0,
+    "SortNo": 0
+   },
+   {
+    "QuickSelectId": 41062,
+    "Name": "1-8球尾大小追反",
+    "IsSelected": false,
+    "IsDefault": 1,
+    "IsFixedNo": 0,
+    "SortNo": 0
+   },
+   {
+    "QuickSelectId": 41071,
+    "Name": "1-8球合单双追同",
+    "IsSelected": false,
+    "IsDefault": 1,
+    "IsFixedNo": 0,
+    "SortNo": 0
+   },
+   {
+    "QuickSelectId": 41072,
+    "Name": "1-8球合单双追反",
+    "IsSelected": false,
+    "IsDefault": 1,
+    "IsFixedNo": 0,
+    "SortNo": 0
+   },
+   {
+    "QuickSelectId": 43021,
+    "Name": "长龙>=2 追同",
+    "IsSelected": false,
+    "IsDefault": 1,
+    "IsFixedNo": 0,
+    "SortNo": 0
+   },
+   {
+    "QuickSelectId": 43022,
+    "Name": "长龙>=2 追反",
+    "IsSelected": false,
+    "IsDefault": 1,
+    "IsFixedNo": 0,
+    "SortNo": 0
+   }
+  ]
+ },
+ "981492-2203": {
+  "Account": "qa981492",
+  "GameType": 3,
+  "HandicapIds": [
+   3
+  ],
+  "HandicapNames": "C",
+  "LimitWaters": [
+   {
+    "MarketTypeId": 41001,
+    "MarketTypeName": "1~8单码",
+    "MarketTypeSubName": "",
+    "OneBetMin": 2,
+    "OneBetMax": 50000,
+    "OneItemMax": 200000,
+    "WaterRowSpanCount": 0,
+    "WaterSettingList": [
+     {
+      "HandicapId": 3,
+      "MarketTypeId": 41001,
+      "ReturnWaterRate": 3.865,
+      "ReturnWaterRateLimit": 0,
+      "MarketTypeName": "C"
+     }
+    ]
+   },
+   {
+    "MarketTypeId": 41002,
+    "MarketTypeName": "正码",
+    "MarketTypeSubName": "",
+    "OneBetMin": 2,
+    "OneBetMax": 10000,
+    "OneItemMax": 50000,
+    "WaterRowSpanCount": 0,
+    "WaterSettingList": [
+     {
+      "HandicapId": 3,
+      "MarketTypeId": 41002,
+      "ReturnWaterRate": 3.865,
+      "ReturnWaterRateLimit": 0,
+      "MarketTypeName": "C"
+     }
+    ]
+   },
+   {
+    "MarketTypeId": 41003,
+    "MarketTypeName": "1~8两面",
+    "MarketTypeSubName": "",
+    "OneBetMin": 2,
+    "OneBetMax": 100000,
+    "OneItemMax": 300000,
+    "WaterRowSpanCount": 0,
+    "WaterSettingList": [
+     {
+      "HandicapId": 3,
+      "MarketTypeId": 41003,
+      "ReturnWaterRate": 3.865,
+      "ReturnWaterRateLimit": 0,
+      "MarketTypeName": "C"
+     }
+    ]
+   },
+   {
+    "MarketTypeId": 41004,
+    "MarketTypeName": "总和 大",
+    "MarketTypeSubName": "",
+    "OneBetMin": 2,
+    "OneBetMax": 20000,
+    "OneItemMax": 100000,
+    "WaterRowSpanCount": 0,
+    "WaterSettingList": [
+     {
+      "HandicapId": 3,
+      "MarketTypeId": 41004,
+      "ReturnWaterRate": 3.865,
+      "ReturnWaterRateLimit": 0,
+      "MarketTypeName": "C"
+     }
+    ]
+   },
+   {
+    "MarketTypeId": 41005,
+    "MarketTypeName": "总和 小",
+    "MarketTypeSubName": "",
+    "OneBetMin": 2,
+    "OneBetMax": 20000,
+    "OneItemMax": 100000,
+    "WaterRowSpanCount": 0,
+    "WaterSettingList": [
+     {
+      "HandicapId": 3,
+      "MarketTypeId": 41005,
+      "ReturnWaterRate": 3.865,
+      "ReturnWaterRateLimit": 0,
+      "MarketTypeName": "C"
+     }
+    ]
+   },
+   {
+    "MarketTypeId": 41006,
+    "MarketTypeName": "总和 单",
+    "MarketTypeSubName": "",
+    "OneBetMin": 2,
+    "OneBetMax": 20000,
+    "OneItemMax": 100000,
+    "WaterRowSpanCount": 0,
+    "WaterSettingList": [
+     {
+      "HandicapId": 3,
+      "MarketTypeId": 41006,
+      "ReturnWaterRate": 3.865,
+      "ReturnWaterRateLimit": 0,
+      "MarketTypeName": "C"
+     }
+    ]
+   },
+   {
+    "MarketTypeId": 41007,
+    "MarketTypeName": "总和 双",
+    "MarketTypeSubName": "",
+    "OneBetMin": 2,
+    "OneBetMax": 20000,
+    "OneItemMax": 100000,
+    "WaterRowSpanCount": 0,
+    "WaterSettingList": [
+     {
+      "HandicapId": 3,
+      "MarketTypeId": 41007,
+      "ReturnWaterRate": 3.865,
+      "ReturnWaterRateLimit": 0,
+      "MarketTypeName": "C"
+     }
+    ]
+   },
+   {
+    "MarketTypeId": 41008,
+    "MarketTypeName": "总和 尾数大",
+    "MarketTypeSubName": "",
+    "OneBetMin": 2,
+    "OneBetMax": 20000,
+    "OneItemMax": 100000,
+    "WaterRowSpanCount": 0,
+    "WaterSettingList": [
+     {
+      "HandicapId": 3,
+      "MarketTypeId": 41008,
+      "ReturnWaterRate": 3.865,
+      "ReturnWaterRateLimit": 0,
+      "MarketTypeName": "C"
+     }
+    ]
+   },
+   {
+    "MarketTypeId": 41009,
+    "MarketTypeName": "总和 尾数小",
+    "MarketTypeSubName": "",
+    "OneBetMin": 2,
+    "OneBetMax": 20000,
+    "OneItemMax": 100000,
+    "WaterRowSpanCount": 0,
+    "WaterSettingList": [
+     {
+      "HandicapId": 3,
+      "MarketTypeId": 41009,
+      "ReturnWaterRate": 3.865,
+      "ReturnWaterRateLimit": 0,
+      "MarketTypeName": "C"
+     }
+    ]
+   },
+   {
+    "MarketTypeId": 41010,
+    "MarketTypeName": "1~8中发白 中 发",
+    "MarketTypeSubName": "",
+    "OneBetMin": 2,
+    "OneBetMax": 5000,
+    "OneItemMax": 10000,
+    "WaterRowSpanCount": 0,
+    "WaterSettingList": [
+     {
+      "HandicapId": 3,
+      "MarketTypeId": 41010,
+      "ReturnWaterRate": 3.865,
+      "ReturnWaterRateLimit": 0,
+      "MarketTypeName": "C"
+     }
+    ]
+   },
+   {
+    "MarketTypeId": 41011,
+    "MarketTypeName": "1~8中发白 白",
+    "MarketTypeSubName": "",
+    "OneBetMin": 2,
+    "OneBetMax": 5000,
+    "OneItemMax": 10000,
+    "WaterRowSpanCount": 0,
+    "WaterSettingList": [
+     {
+      "HandicapId": 3,
+      "MarketTypeId": 41011,
+      "ReturnWaterRate": 3.865,
+      "ReturnWaterRateLimit": 0,
+      "MarketTypeName": "C"
+     }
+    ]
+   },
+   {
+    "MarketTypeId": 41012,
+    "MarketTypeName": "1~8方位",
+    "MarketTypeSubName": "",
+    "OneBetMin": 2,
+    "OneBetMax": 5000,
+    "OneItemMax": 10000,
+    "WaterRowSpanCount": 0,
+    "WaterSettingList": [
+     {
+      "HandicapId": 3,
+      "MarketTypeId": 41012,
+      "ReturnWaterRate": 3.865,
+      "ReturnWaterRateLimit": 0,
+      "MarketTypeName": "C"
+     }
+    ]
+   },
+   {
+    "MarketTypeId": 41013,
+    "MarketTypeName": "1~4龙虎",
+    "MarketTypeSubName": "",
+    "OneBetMin": 2,
+    "OneBetMax": 5000,
+    "OneItemMax": 10000,
+    "WaterRowSpanCount": 0,
+    "WaterSettingList": [
+     {
+      "HandicapId": 3,
+      "MarketTypeId": 41013,
+      "ReturnWaterRate": 3.865,
+      "ReturnWaterRateLimit": 0,
+      "MarketTypeName": "C"
+     }
+    ]
+   },
+   {
+    "MarketTypeId": 41014,
+    "MarketTypeName": "任选二",
+    "MarketTypeSubName": "",
+    "OneBetMin": 2,
+    "OneBetMax": 1000,
+    "OneItemMax": 2000,
+    "WaterRowSpanCount": 0,
+    "WaterSettingList": [
+     {
+      "HandicapId": 3,
+      "MarketTypeId": 41014,
+      "ReturnWaterRate": 8.6,
+      "ReturnWaterRateLimit": 0,
+      "MarketTypeName": "C"
+     }
+    ]
+   },
+   {
+    "MarketTypeId": 41015,
+    "MarketTypeName": "任选二组",
+    "MarketTypeSubName": "",
+    "OneBetMin": 2,
+    "OneBetMax": 1000,
+    "OneItemMax": 2000,
+    "WaterRowSpanCount": 0,
+    "WaterSettingList": [
+     {
+      "HandicapId": 3,
+      "MarketTypeId": 41015,
+      "ReturnWaterRate": 8.6,
+      "ReturnWaterRateLimit": 0,
+      "MarketTypeName": "C"
+     }
+    ]
+   },
+   {
+    "MarketTypeId": 41016,
+    "MarketTypeName": "任选三",
+    "MarketTypeSubName": "",
+    "OneBetMin": 2,
+    "OneBetMax": 1000,
+    "OneItemMax": 2000,
+    "WaterRowSpanCount": 0,
+    "WaterSettingList": [
+     {
+      "HandicapId": 3,
+      "MarketTypeId": 41016,
+      "ReturnWaterRate": 8.6,
+      "ReturnWaterRateLimit": 0,
+      "MarketTypeName": "C"
+     }
+    ]
+   },
+   {
+    "MarketTypeId": 41017,
+    "MarketTypeName": "任选三组",
+    "MarketTypeSubName": "",
+    "OneBetMin": 2,
+    "OneBetMax": 1000,
+    "OneItemMax": 2000,
+    "WaterRowSpanCount": 0,
+    "WaterSettingList": [
+     {
+      "HandicapId": 3,
+      "MarketTypeId": 41017,
+      "ReturnWaterRate": 8.6,
+      "ReturnWaterRateLimit": 0,
+      "MarketTypeName": "C"
+     }
+    ]
+   },
+   {
+    "MarketTypeId": 41018,
+    "MarketTypeName": "任选四",
+    "MarketTypeSubName": "",
+    "OneBetMin": 2,
+    "OneBetMax": 1000,
+    "OneItemMax": 2000,
+    "WaterRowSpanCount": 0,
+    "WaterSettingList": [
+     {
+      "HandicapId": 3,
+      "MarketTypeId": 41018,
+      "ReturnWaterRate": 8.6,
+      "ReturnWaterRateLimit": 0,
+      "MarketTypeName": "C"
+     }
+    ]
+   },
+   {
+    "MarketTypeId": 41019,
+    "MarketTypeName": "任选五",
+    "MarketTypeSubName": "",
+    "OneBetMin": 2,
+    "OneBetMax": 1000,
+    "OneItemMax": 2000,
+    "WaterRowSpanCount": 0,
+    "WaterSettingList": [
+     {
+      "HandicapId": 3,
+      "MarketTypeId": 41019,
+      "ReturnWaterRate": 8.6,
+      "ReturnWaterRateLimit": 0,
+      "MarketTypeName": "C"
+     }
+    ]
+   }
+  ],
+  "MemberQuickSelectList": [
+   {
+    "QuickSelectId": 1,
+    "Name": "1-8球大",
+    "IsSelected": false,
+    "IsDefault": 1,
+    "IsFixedNo": 1,
+    "SortNo": 0
+   },
+   {
+    "QuickSelectId": 2,
+    "Name": "1-8球小",
+    "IsSelected": false,
+    "IsDefault": 1,
+    "IsFixedNo": 1,
+    "SortNo": 0
+   },
+   {
+    "QuickSelectId": 3,
+    "Name": "1-8球单",
+    "IsSelected": false,
+    "IsDefault": 1,
+    "IsFixedNo": 1,
+    "SortNo": 0
+   },
+   {
+    "QuickSelectId": 4,
+    "Name": "1-8球双",
+    "IsSelected": false,
+    "IsDefault": 1,
+    "IsFixedNo": 1,
+    "SortNo": 0
+   },
+   {
+    "QuickSelectId": 5,
+    "Name": "1-8球尾大",
+    "IsSelected": false,
+    "IsDefault": 1,
+    "IsFixedNo": 1,
+    "SortNo": 0
+   },
+   {
+    "QuickSelectId": 6,
+    "Name": "1-8球尾小",
+    "IsSelected": false,
+    "IsDefault": 1,
+    "IsFixedNo": 1,
+    "SortNo": 0
+   },
+   {
+    "QuickSelectId": 7,
+    "Name": "1-8球合单",
+    "IsSelected": false,
+    "IsDefault": 1,
+    "IsFixedNo": 1,
+    "SortNo": 0
+   },
+   {
+    "QuickSelectId": 8,
+    "Name": "1-8球合双",
+    "IsSelected": false,
+    "IsDefault": 1,
+    "IsFixedNo": 1,
+    "SortNo": 0
+   },
+   {
+    "QuickSelectId": 9,
+    "Name": "1-4球龙",
+    "IsSelected": false,
+    "IsDefault": 1,
+    "IsFixedNo": 1,
+    "SortNo": 0
+   },
+   {
+    "QuickSelectId": 10,
+    "Name": "1-4球虎",
+    "IsSelected": false,
+    "IsDefault": 1,
+    "IsFixedNo": 1,
+    "SortNo": 0
+   },
+   {
+    "QuickSelectId": 41021,
+    "Name": "1-8球大小追同",
+    "IsSelected": false,
+    "IsDefault": 1,
+    "IsFixedNo": 0,
+    "SortNo": 0
+   },
+   {
+    "QuickSelectId": 41022,
+    "Name": "1-8球大小追反",
+    "IsSelected": false,
+    "IsDefault": 1,
+    "IsFixedNo": 0,
+    "SortNo": 0
+   },
+   {
+    "QuickSelectId": 41031,
+    "Name": "1-8球单双追同",
+    "IsSelected": false,
+    "IsDefault": 1,
+    "IsFixedNo": 0,
+    "SortNo": 0
+   },
+   {
+    "QuickSelectId": 41032,
+    "Name": "1-8球单双追反",
+    "IsSelected": false,
+    "IsDefault": 1,
+    "IsFixedNo": 0,
+    "SortNo": 0
+   },
+   {
+    "QuickSelectId": 41061,
+    "Name": "1-8球尾大小追同",
+    "IsSelected": false,
+    "IsDefault": 1,
+    "IsFixedNo": 0,
+    "SortNo": 0
+   },
+   {
+    "QuickSelectId": 41062,
+    "Name": "1-8球尾大小追反",
+    "IsSelected": false,
+    "IsDefault": 1,
+    "IsFixedNo": 0,
+    "SortNo": 0
+   },
+   {
+    "QuickSelectId": 41071,
+    "Name": "1-8球合单双追同",
+    "IsSelected": false,
+    "IsDefault": 1,
+    "IsFixedNo": 0,
+    "SortNo": 0
+   },
+   {
+    "QuickSelectId": 41072,
+    "Name": "1-8球合单双追反",
+    "IsSelected": false,
+    "IsDefault": 1,
+    "IsFixedNo": 0,
+    "SortNo": 0
+   },
+   {
+    "QuickSelectId": 43021,
+    "Name": "长龙>=2 追同",
+    "IsSelected": false,
+    "IsDefault": 1,
+    "IsFixedNo": 0,
+    "SortNo": 0
+   },
+   {
+    "QuickSelectId": 43022,
+    "Name": "长龙>=2 追反",
+    "IsSelected": false,
+    "IsDefault": 1,
+    "IsFixedNo": 0,
+    "SortNo": 0
+   }
+  ]
+ },
+ "981492-2301": {
+  "Account": "qa981492",
+  "GameType": 4,
+  "HandicapIds": [
+   3
+  ],
+  "HandicapNames": "C",
+  "LimitWaters": [
+   {
+    "MarketTypeId": 13101,
+    "MarketTypeName": "4点",
+    "MarketTypeSubName": "",
+    "OneBetMin": 2,
+    "OneBetMax": 2000,
+    "OneItemMax": 20000,
+    "WaterRowSpanCount": 0,
+    "WaterSettingList": [
+     {
+      "HandicapId": 3,
+      "MarketTypeId": 13101,
+      "ReturnWaterRate": 3.85,
+      "ReturnWaterRateLimit": 0,
+      "MarketTypeName": "C"
+     }
+    ]
+   },
+   {
+    "MarketTypeId": 13102,
+    "MarketTypeName": "5点",
+    "MarketTypeSubName": "",
+    "OneBetMin": 2,
+    "OneBetMax": 2000,
+    "OneItemMax": 20000,
+    "WaterRowSpanCount": 0,
+    "WaterSettingList": [
+     {
+      "HandicapId": 3,
+      "MarketTypeId": 13102,
+      "ReturnWaterRate": 3.85,
+      "ReturnWaterRateLimit": 0,
+      "MarketTypeName": "C"
+     }
+    ]
+   },
+   {
+    "MarketTypeId": 13103,
+    "MarketTypeName": "6点",
+    "MarketTypeSubName": "",
+    "OneBetMin": 2,
+    "OneBetMax": 2000,
+    "OneItemMax": 20000,
+    "WaterRowSpanCount": 0,
+    "WaterSettingList": [
+     {
+      "HandicapId": 3,
+      "MarketTypeId": 13103,
+      "ReturnWaterRate": 3.85,
+      "ReturnWaterRateLimit": 0,
+      "MarketTypeName": "C"
+     }
+    ]
+   },
+   {
+    "MarketTypeId": 13104,
+    "MarketTypeName": "7点",
+    "MarketTypeSubName": "",
+    "OneBetMin": 2,
+    "OneBetMax": 2000,
+    "OneItemMax": 20000,
+    "WaterRowSpanCount": 0,
+    "WaterSettingList": [
+     {
+      "HandicapId": 3,
+      "MarketTypeId": 13104,
+      "ReturnWaterRate": 3.85,
+      "ReturnWaterRateLimit": 0,
+      "MarketTypeName": "C"
+     }
+    ]
+   },
+   {
+    "MarketTypeId": 13105,
+    "MarketTypeName": "8点",
+    "MarketTypeSubName": "",
+    "OneBetMin": 2,
+    "OneBetMax": 2000,
+    "OneItemMax": 20000,
+    "WaterRowSpanCount": 0,
+    "WaterSettingList": [
+     {
+      "HandicapId": 3,
+      "MarketTypeId": 13105,
+      "ReturnWaterRate": 3.85,
+      "ReturnWaterRateLimit": 0,
+      "MarketTypeName": "C"
+     }
+    ]
+   },
+   {
+    "MarketTypeId": 13106,
+    "MarketTypeName": "9点",
+    "MarketTypeSubName": "",
+    "OneBetMin": 2,
+    "OneBetMax": 2000,
+    "OneItemMax": 20000,
+    "WaterRowSpanCount": 0,
+    "WaterSettingList": [
+     {
+      "HandicapId": 3,
+      "MarketTypeId": 13106,
+      "ReturnWaterRate": 3.85,
+      "ReturnWaterRateLimit": 0,
+      "MarketTypeName": "C"
+     }
+    ]
+   },
+   {
+    "MarketTypeId": 13107,
+    "MarketTypeName": "10点",
+    "MarketTypeSubName": "",
+    "OneBetMin": 2,
+    "OneBetMax": 2000,
+    "OneItemMax": 20000,
+    "WaterRowSpanCount": 0,
+    "WaterSettingList": [
+     {
+      "HandicapId": 3,
+      "MarketTypeId": 13107,
+      "ReturnWaterRate": 3.85,
+      "ReturnWaterRateLimit": 0,
+      "MarketTypeName": "C"
+     }
+    ]
+   },
+   {
+    "MarketTypeId": 13108,
+    "MarketTypeName": "11点",
+    "MarketTypeSubName": "",
+    "OneBetMin": 2,
+    "OneBetMax": 2000,
+    "OneItemMax": 20000,
+    "WaterRowSpanCount": 0,
+    "WaterSettingList": [
+     {
+      "HandicapId": 3,
+      "MarketTypeId": 13108,
+      "ReturnWaterRate": 3.85,
+      "ReturnWaterRateLimit": 0,
+      "MarketTypeName": "C"
+     }
+    ]
+   },
+   {
+    "MarketTypeId": 13109,
+    "MarketTypeName": "12点",
+    "MarketTypeSubName": "",
+    "OneBetMin": 2,
+    "OneBetMax": 2000,
+    "OneItemMax": 20000,
+    "WaterRowSpanCount": 0,
+    "WaterSettingList": [
+     {
+      "HandicapId": 3,
+      "MarketTypeId": 13109,
+      "ReturnWaterRate": 3.85,
+      "ReturnWaterRateLimit": 0,
+      "MarketTypeName": "C"
+     }
+    ]
+   },
+   {
+    "MarketTypeId": 13110,
+    "MarketTypeName": "13点",
+    "MarketTypeSubName": "",
+    "OneBetMin": 2,
+    "OneBetMax": 2000,
+    "OneItemMax": 20000,
+    "WaterRowSpanCount": 0,
+    "WaterSettingList": [
+     {
+      "HandicapId": 3,
+      "MarketTypeId": 13110,
+      "ReturnWaterRate": 3.85,
+      "ReturnWaterRateLimit": 0,
+      "MarketTypeName": "C"
+     }
+    ]
+   },
+   {
+    "MarketTypeId": 13111,
+    "MarketTypeName": "14点",
+    "MarketTypeSubName": "",
+    "OneBetMin": 2,
+    "OneBetMax": 2000,
+    "OneItemMax": 20000,
+    "WaterRowSpanCount": 0,
+    "WaterSettingList": [
+     {
+      "HandicapId": 3,
+      "MarketTypeId": 13111,
+      "ReturnWaterRate": 3.85,
+      "ReturnWaterRateLimit": 0,
+      "MarketTypeName": "C"
+     }
+    ]
+   },
+   {
+    "MarketTypeId": 13112,
+    "MarketTypeName": "15点",
+    "MarketTypeSubName": "",
+    "OneBetMin": 2,
+    "OneBetMax": 2000,
+    "OneItemMax": 20000,
+    "WaterRowSpanCount": 0,
+    "WaterSettingList": [
+     {
+      "HandicapId": 3,
+      "MarketTypeId": 13112,
+      "ReturnWaterRate": 3.85,
+      "ReturnWaterRateLimit": 0,
+      "MarketTypeName": "C"
+     }
+    ]
+   },
+   {
+    "MarketTypeId": 13113,
+    "MarketTypeName": "16点",
+    "MarketTypeSubName": "",
+    "OneBetMin": 2,
+    "OneBetMax": 2000,
+    "OneItemMax": 20000,
+    "WaterRowSpanCount": 0,
+    "WaterSettingList": [
+     {
+      "HandicapId": 3,
+      "MarketTypeId": 13113,
+      "ReturnWaterRate": 3.85,
+      "ReturnWaterRateLimit": 0,
+      "MarketTypeName": "C"
+     }
+    ]
+   },
+   {
+    "MarketTypeId": 13114,
+    "MarketTypeName": "17点",
+    "MarketTypeSubName": "",
+    "OneBetMin": 2,
+    "OneBetMax": 2000,
+    "OneItemMax": 20000,
+    "WaterRowSpanCount": 0,
+    "WaterSettingList": [
+     {
+      "HandicapId": 3,
+      "MarketTypeId": 13114,
+      "ReturnWaterRate": 3.85,
+      "ReturnWaterRateLimit": 0,
+      "MarketTypeName": "C"
+     }
+    ]
+   },
+   {
+    "MarketTypeId": 13115,
+    "MarketTypeName": "三军1/鱼",
+    "MarketTypeSubName": "",
+    "OneBetMin": 2,
+    "OneBetMax": 20000,
+    "OneItemMax": 100000,
+    "WaterRowSpanCount": 0,
+    "WaterSettingList": [
+     {
+      "HandicapId": 3,
+      "MarketTypeId": 13115,
+      "ReturnWaterRate": 3.85,
+      "ReturnWaterRateLimit": 0,
+      "MarketTypeName": "C"
+     }
+    ]
+   },
+   {
+    "MarketTypeId": 13116,
+    "MarketTypeName": "三军2/虾",
+    "MarketTypeSubName": "",
+    "OneBetMin": 2,
+    "OneBetMax": 20000,
+    "OneItemMax": 100000,
+    "WaterRowSpanCount": 0,
+    "WaterSettingList": [
+     {
+      "HandicapId": 3,
+      "MarketTypeId": 13116,
+      "ReturnWaterRate": 3.85,
+      "ReturnWaterRateLimit": 0,
+      "MarketTypeName": "C"
+     }
+    ]
+   },
+   {
+    "MarketTypeId": 13117,
+    "MarketTypeName": "三军3/葫芦",
+    "MarketTypeSubName": "",
+    "OneBetMin": 2,
+    "OneBetMax": 20000,
+    "OneItemMax": 100000,
+    "WaterRowSpanCount": 0,
+    "WaterSettingList": [
+     {
+      "HandicapId": 3,
+      "MarketTypeId": 13117,
+      "ReturnWaterRate": 3.85,
+      "ReturnWaterRateLimit": 0,
+      "MarketTypeName": "C"
+     }
+    ]
+   },
+   {
+    "MarketTypeId": 13118,
+    "MarketTypeName": "三军4/金钱",
+    "MarketTypeSubName": "",
+    "OneBetMin": 2,
+    "OneBetMax": 20000,
+    "OneItemMax": 100000,
+    "WaterRowSpanCount": 0,
+    "WaterSettingList": [
+     {
+      "HandicapId": 3,
+      "MarketTypeId": 13118,
+      "ReturnWaterRate": 3.85,
+      "ReturnWaterRateLimit": 0,
+      "MarketTypeName": "C"
+     }
+    ]
+   },
+   {
+    "MarketTypeId": 13119,
+    "MarketTypeName": "三军5/蟹",
+    "MarketTypeSubName": "",
+    "OneBetMin": 2,
+    "OneBetMax": 20000,
+    "OneItemMax": 100000,
+    "WaterRowSpanCount": 0,
+    "WaterSettingList": [
+     {
+      "HandicapId": 3,
+      "MarketTypeId": 13119,
+      "ReturnWaterRate": 3.85,
+      "ReturnWaterRateLimit": 0,
+      "MarketTypeName": "C"
+     }
+    ]
+   },
+   {
+    "MarketTypeId": 13120,
+    "MarketTypeName": "三军6/鸡",
+    "MarketTypeSubName": "",
+    "OneBetMin": 2,
+    "OneBetMax": 20000,
+    "OneItemMax": 100000,
+    "WaterRowSpanCount": 0,
+    "WaterSettingList": [
+     {
+      "HandicapId": 3,
+      "MarketTypeId": 13120,
+      "ReturnWaterRate": 3.85,
+      "ReturnWaterRateLimit": 0,
+      "MarketTypeName": "C"
+     }
+    ]
+   },
+   {
+    "MarketTypeId": 13123,
+    "MarketTypeName": "长牌",
+    "MarketTypeSubName": "",
+    "OneBetMin": 2,
+    "OneBetMax": 5000,
+    "OneItemMax": 30000,
+    "WaterRowSpanCount": 0,
+    "WaterSettingList": [
+     {
+      "HandicapId": 3,
+      "MarketTypeId": 13123,
+      "ReturnWaterRate": 3.85,
+      "ReturnWaterRateLimit": 0,
+      "MarketTypeName": "C"
+     }
+    ]
+   },
+   {
+    "MarketTypeId": 13124,
+    "MarketTypeName": "短牌",
+    "MarketTypeSubName": "",
+    "OneBetMin": 2,
+    "OneBetMax": 5000,
+    "OneItemMax": 30000,
+    "WaterRowSpanCount": 0,
+    "WaterSettingList": [
+     {
+      "HandicapId": 3,
+      "MarketTypeId": 13124,
+      "ReturnWaterRate": 3.85,
+      "ReturnWaterRateLimit": 0,
+      "MarketTypeName": "C"
+     }
+    ]
+   },
+   {
+    "MarketTypeId": 13125,
+    "MarketTypeName": "总和大",
+    "MarketTypeSubName": "",
+    "OneBetMin": 2,
+    "OneBetMax": 50000,
+    "OneItemMax": 100000,
+    "WaterRowSpanCount": 0,
+    "WaterSettingList": [
+     {
+      "HandicapId": 3,
+      "MarketTypeId": 13125,
+      "ReturnWaterRate": 3.85,
+      "ReturnWaterRateLimit": 0,
+      "MarketTypeName": "C"
+     }
+    ]
+   },
+   {
+    "MarketTypeId": 13126,
+    "MarketTypeName": "总和小",
+    "MarketTypeSubName": "",
+    "OneBetMin": 2,
+    "OneBetMax": 50000,
+    "OneItemMax": 100000,
+    "WaterRowSpanCount": 0,
+    "WaterSettingList": [
+     {
+      "HandicapId": 3,
+      "MarketTypeId": 13126,
+      "ReturnWaterRate": 3.85,
+      "ReturnWaterRateLimit": 0,
+      "MarketTypeName": "C"
+     }
+    ]
+   },
+   {
+    "MarketTypeId": 13127,
+    "MarketTypeName": "总和单",
+    "MarketTypeSubName": "",
+    "OneBetMin": 2,
+    "OneBetMax": 50000,
+    "OneItemMax": 100000,
+    "WaterRowSpanCount": 0,
+    "WaterSettingList": [
+     {
+      "HandicapId": 3,
+      "MarketTypeId": 13127,
+      "ReturnWaterRate": 3.85,
+      "ReturnWaterRateLimit": 0,
+      "MarketTypeName": "C"
+     }
+    ]
+   },
+   {
+    "MarketTypeId": 13128,
+    "MarketTypeName": "总和双",
+    "MarketTypeSubName": "",
+    "OneBetMin": 2,
+    "OneBetMax": 50000,
+    "OneItemMax": 100000,
+    "WaterRowSpanCount": 0,
+    "WaterSettingList": [
+     {
+      "HandicapId": 3,
+      "MarketTypeId": 13128,
+      "ReturnWaterRate": 3.85,
+      "ReturnWaterRateLimit": 0,
+      "MarketTypeName": "C"
+     }
+    ]
+   },
+   {
+    "MarketTypeId": 13129,
+    "MarketTypeName": "全骰",
+    "MarketTypeSubName": "",
+    "OneBetMin": 2,
+    "OneBetMax": 500,
+    "OneItemMax": 5000,
+    "WaterRowSpanCount": 0,
+    "WaterSettingList": [
+     {
+      "HandicapId": 3,
+      "MarketTypeId": 13129,
+      "ReturnWaterRate": 3.85,
+      "ReturnWaterRateLimit": 0,
+      "MarketTypeName": "C"
+     }
+    ]
+   },
+   {
+    "MarketTypeId": 13130,
+    "MarketTypeName": "围骰",
+    "MarketTypeSubName": "",
+    "OneBetMin": 2,
+    "OneBetMax": 500,
+    "OneItemMax": 5000,
+    "WaterRowSpanCount": 0,
+    "WaterSettingList": [
+     {
+      "HandicapId": 3,
+      "MarketTypeId": 13130,
+      "ReturnWaterRate": 3.85,
+      "ReturnWaterRateLimit": 0,
+      "MarketTypeName": "C"
+     }
+    ]
+   }
+  ],
+  "MemberQuickSelectList": []
+ }
+}

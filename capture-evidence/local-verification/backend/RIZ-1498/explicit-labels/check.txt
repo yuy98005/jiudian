@@ -1,0 +1,29 @@
+Only 14 explicit MarketTypeName changes across all probe raw fields
+before function A 28 exact / 14 point IDs / 14/14 Chinese points
+before function C 28 exact / 14 point IDs / 14/14 Chinese points
+before function C_override 28 exact / 14 point IDs / 0/14 Chinese points RED
+before P10 A 28 exact / 14 point IDs / 14/14 Chinese points DOM matches
+before P11 C 28 exact / 14 point IDs / 14/14 Chinese points DOM matches
+before H10 A 28 exact / 14 point IDs / 14/14 Chinese points DOM matches
+before H11 C 28 exact / 14 point IDs / 14/14 Chinese points DOM matches
+before H20 A 28 exact / 14 point IDs / 14/14 Chinese points DOM matches
+before H21 C 28 exact / 14 point IDs / 14/14 Chinese points DOM matches
+original 92 network records, config and bets unchanged, 16 comparison reads equal
+before H11 C_override 28 exact / 14 point IDs / 0/14 Chinese points RED DOM matches
+before H21 C_override 28 exact / 14 point IDs / 0/14 Chinese points RED DOM matches
+before P11 C_override 28 exact / 14 point IDs / 0/14 Chinese points RED DOM matches
+override 43 network records, config and bets unchanged, 16 comparison reads equal
+after function A 28 exact / 14 point IDs / 14/14 Chinese points
+after function C 28 exact / 14 point IDs / 14/14 Chinese points
+after function C_override 28 exact / 14 point IDs / 14/14 Chinese points
+after P10 A 28 exact / 14 point IDs / 14/14 Chinese points DOM matches
+after P11 C 28 exact / 14 point IDs / 14/14 Chinese points DOM matches
+after H10 A 28 exact / 14 point IDs / 14/14 Chinese points DOM matches
+after H11 C 28 exact / 14 point IDs / 14/14 Chinese points DOM matches
+after H20 A 28 exact / 14 point IDs / 14/14 Chinese points DOM matches
+after H21 C 28 exact / 14 point IDs / 14/14 Chinese points DOM matches
+original 85 network records, config and bets unchanged, 16 comparison reads equal
+after H11 C_override 28 exact / 14 point IDs / 14/14 Chinese points DOM matches
+after H21 C_override 28 exact / 14 point IDs / 14/14 Chinese points DOM matches
+after P11 C_override 28 exact / 14 point IDs / 14/14 Chinese points DOM matches
+override 43 network records, config and bets unchanged, 16 comparison reads equal

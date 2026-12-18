@@ -1,0 +1,115 @@
+{
+ "agent_accounts": [
+  {
+   "MemberId": 4327489,
+   "MemberLevel": 2,
+   "Account": "qaParent"
+  },
+  {
+   "MemberId": 981491,
+   "MemberLevel": 11,
+   "ParentId": 4327489,
+   "Account": "qa981491",
+   "CustomAccount": "qa981491",
+   "Nickname": "test1",
+   "Credit": 41,
+   "Balance": 41,
+   "MoneyType": 1,
+   "HandicapId": 1,
+   "ParentHandicapIds": [
+    1,
+    3
+   ],
+   "Handicaps": "A",
+   "ReturnWaterDone": true,
+   "OtpDone": true,
+   "AgreementDone": true,
+   "CustomDone": true,
+   "LimitWaterSettings": {
+    "2001": {
+     "LimitWaterSetting": [
+      {
+       "MarketTypeId": 21002,
+       "OneBetMin": 13,
+       "OneBetMax": 357,
+       "OneItemMax": 469,
+       "WaterSetting": [
+        {
+         "HandicapId": 1,
+         "WaterRate": 0.55
+        }
+       ]
+      }
+     ]
+    }
+   }
+  },
+  {
+   "MemberId": 981492,
+   "MemberLevel": 11,
+   "ParentId": 4327489,
+   "Account": "qa981492",
+   "CustomAccount": "qa981492",
+   "Nickname": "test3",
+   "Credit": 41,
+   "Balance": 41,
+   "MoneyType": 1,
+   "HandicapId": 3,
+   "ParentHandicapIds": [
+    1,
+    3
+   ],
+   "Handicaps": "C",
+   "ReturnWaterDone": true,
+   "OtpDone": true,
+   "AgreementDone": true,
+   "CustomDone": true,
+   "LimitWaterSettings": {
+    "2001": {
+     "LimitWaterSetting": [
+      {
+       "MarketTypeId": 21002,
+       "OneBetMin": 14,
+       "OneBetMax": 358,
+       "OneItemMax": 470,
+       "WaterSetting": [
+        {
+         "HandicapId": 3,
+         "WaterRate": 1.75
+        }
+       ]
+      }
+     ]
+    }
+   }
+  }
+ ],
+ "quickselect_enabled": {
+  "member:981491": {
+   "2001": [
+    "23021",
+    "23022",
+    "1",
+    "2",
+    "3",
+    "4",
+    "5",
+    "6",
+    "7",
+    "8",
+    "9",
+    "10",
+    "11",
+    "12",
+    "13",
+    "14"
+   ]
+  },
+  "member:981492": {
+   "2001": [
+    "75",
+    "12"
+   ]
+  }
+ }
+}

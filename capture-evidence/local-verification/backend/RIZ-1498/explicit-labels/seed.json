@@ -1,0 +1,18 @@
+{
+  "agent_accounts": [
+    {
+      "MemberId": 981491,
+      "MemberLevel": 11,
+      "Account": "qa981491",
+      "HandicapId": 1,
+      "Handicaps": "A"
+    },
+    {
+      "MemberId": 981492,
+      "MemberLevel": 11,
+      "Account": "qa981492",
+      "HandicapId": 3,
+      "Handicaps": "C"
+    }
+  ]
+}

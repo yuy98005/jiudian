@@ -1,0 +1,721 @@
+{
+ "method": "GET",
+ "path": "/(S(redacted))/App/GetPersonalInfo",
+ "status": 200,
+ "Status": 1,
+ "GameType": 4,
+ "Account": "qa981492",
+ "HandicapIds": [
+  3
+ ],
+ "HandicapNames": "C",
+ "LimitWaters": [
+  {
+   "MarketTypeId": 13101,
+   "MarketTypeName": "13101",
+   "MarketTypeSubName": "",
+   "OneBetMin": 7,
+   "OneBetMax": 13101,
+   "OneItemMax": 43101,
+   "WaterSettingList": [
+    {
+     "HandicapId": 3,
+     "MarketTypeId": 13101,
+     "MarketTypeName": "C",
+     "ReturnWaterRate": 1.75,
+     "ReturnWaterRateLimit": 0
+    }
+   ],
+   "WaterRowSpanCount": 0
+  },
+  {
+   "MarketTypeId": 13102,
+   "MarketTypeName": "13102",
+   "MarketTypeSubName": "",
+   "OneBetMin": 7,
+   "OneBetMax": 13102,
+   "OneItemMax": 43102,
+   "WaterSettingList": [
+    {
+     "HandicapId": 3,
+     "MarketTypeId": 13102,
+     "MarketTypeName": "C",
+     "ReturnWaterRate": 1.75,
+     "ReturnWaterRateLimit": 0
+    }
+   ],
+   "WaterRowSpanCount": 0
+  },
+  {
+   "MarketTypeId": 13103,
+   "MarketTypeName": "13103",
+   "MarketTypeSubName": "",
+   "OneBetMin": 7,
+   "OneBetMax": 13103,
+   "OneItemMax": 43103,
+   "WaterSettingList": [
+    {
+     "HandicapId": 3,
+     "MarketTypeId": 13103,
+     "MarketTypeName": "C",
+     "ReturnWaterRate": 1.75,
+     "ReturnWaterRateLimit": 0
+    }
+   ],
+   "WaterRowSpanCount": 0
+  },
+  {
+   "MarketTypeId": 13104,
+   "MarketTypeName": "13104",
+   "MarketTypeSubName": "",
+   "OneBetMin": 7,
+   "OneBetMax": 13104,
+   "OneItemMax": 43104,
+   "WaterSettingList": [
+    {
+     "HandicapId": 3,
+     "MarketTypeId": 13104,
+     "MarketTypeName": "C",
+     "ReturnWaterRate": 1.75,
+     "ReturnWaterRateLimit": 0
+    }
+   ],
+   "WaterRowSpanCount": 0
+  },
+  {
+   "MarketTypeId": 13105,
+   "MarketTypeName": "13105",
+   "MarketTypeSubName": "",
+   "OneBetMin": 7,
+   "OneBetMax": 13105,
+   "OneItemMax": 43105,
+   "WaterSettingList": [
+    {
+     "HandicapId": 3,
+     "MarketTypeId": 13105,
+     "MarketTypeName": "C",
+     "ReturnWaterRate": 1.75,
+     "ReturnWaterRateLimit": 0
+    }
+   ],
+   "WaterRowSpanCount": 0
+  },
+  {
+   "MarketTypeId": 13106,
+   "MarketTypeName": "13106",
+   "MarketTypeSubName": "",
+   "OneBetMin": 7,
+   "OneBetMax": 13106,
+   "OneItemMax": 43106,
+   "WaterSettingList": [
+    {
+     "HandicapId": 3,
+     "MarketTypeId": 13106,
+     "MarketTypeName": "C",
+     "ReturnWaterRate": 1.75,
+     "ReturnWaterRateLimit": 0
+    }
+   ],
+   "WaterRowSpanCount": 0
+  },
+  {
+   "MarketTypeId": 13107,
+   "MarketTypeName": "13107",
+   "MarketTypeSubName": "",
+   "OneBetMin": 7,
+   "OneBetMax": 13107,
+   "OneItemMax": 43107,
+   "WaterSettingList": [
+    {
+     "HandicapId": 3,
+     "MarketTypeId": 13107,
+     "MarketTypeName": "C",
+     "ReturnWaterRate": 1.75,
+     "ReturnWaterRateLimit": 0
+    }
+   ],
+   "WaterRowSpanCount": 0
+  },
+  {
+   "MarketTypeId": 13108,
+   "MarketTypeName": "13108",
+   "MarketTypeSubName": "",
+   "OneBetMin": 7,
+   "OneBetMax": 13108,
+   "OneItemMax": 43108,
+   "WaterSettingList": [
+    {
+     "HandicapId": 3,
+     "MarketTypeId": 13108,
+     "MarketTypeName": "C",
+     "ReturnWaterRate": 1.75,
+     "ReturnWaterRateLimit": 0
+    }
+   ],
+   "WaterRowSpanCount": 0
+  },
+  {
+   "MarketTypeId": 13109,
+   "MarketTypeName": "13109",
+   "MarketTypeSubName": "",
+   "OneBetMin": 7,
+   "OneBetMax": 13109,
+   "OneItemMax": 43109,
+   "WaterSettingList": [
+    {
+     "HandicapId": 3,
+     "MarketTypeId": 13109,
+     "MarketTypeName": "C",
+     "ReturnWaterRate": 1.75,
+     "ReturnWaterRateLimit": 0
+    }
+   ],
+   "WaterRowSpanCount": 0
+  },
+  {
+   "MarketTypeId": 13110,
+   "MarketTypeName": "13110",
+   "MarketTypeSubName": "",
+   "OneBetMin": 7,
+   "OneBetMax": 13110,
+   "OneItemMax": 43110,
+   "WaterSettingList": [
+    {
+     "HandicapId": 3,
+     "MarketTypeId": 13110,
+     "MarketTypeName": "C",
+     "ReturnWaterRate": 1.75,
+     "ReturnWaterRateLimit": 0
+    }
+   ],
+   "WaterRowSpanCount": 0
+  },
+  {
+   "MarketTypeId": 13111,
+   "MarketTypeName": "13111",
+   "MarketTypeSubName": "",
+   "OneBetMin": 7,
+   "OneBetMax": 13111,
+   "OneItemMax": 43111,
+   "WaterSettingList": [
+    {
+     "HandicapId": 3,
+     "MarketTypeId": 13111,
+     "MarketTypeName": "C",
+     "ReturnWaterRate": 1.75,
+     "ReturnWaterRateLimit": 0
+    }
+   ],
+   "WaterRowSpanCount": 0
+  },
+  {
+   "MarketTypeId": 13112,
+   "MarketTypeName": "13112",
+   "MarketTypeSubName": "",
+   "OneBetMin": 7,
+   "OneBetMax": 13112,
+   "OneItemMax": 43112,
+   "WaterSettingList": [
+    {
+     "HandicapId": 3,
+     "MarketTypeId": 13112,
+     "MarketTypeName": "C",
+     "ReturnWaterRate": 1.75,
+     "ReturnWaterRateLimit": 0
+    }
+   ],
+   "WaterRowSpanCount": 0
+  },
+  {
+   "MarketTypeId": 13113,
+   "MarketTypeName": "13113",
+   "MarketTypeSubName": "",
+   "OneBetMin": 7,
+   "OneBetMax": 13113,
+   "OneItemMax": 43113,
+   "WaterSettingList": [
+    {
+     "HandicapId": 3,
+     "MarketTypeId": 13113,
+     "MarketTypeName": "C",
+     "ReturnWaterRate": 1.75,
+     "ReturnWaterRateLimit": 0
+    }
+   ],
+   "WaterRowSpanCount": 0
+  },
+  {
+   "MarketTypeId": 13114,
+   "MarketTypeName": "13114",
+   "MarketTypeSubName": "",
+   "OneBetMin": 7,
+   "OneBetMax": 13114,
+   "OneItemMax": 43114,
+   "WaterSettingList": [
+    {
+     "HandicapId": 3,
+     "MarketTypeId": 13114,
+     "MarketTypeName": "C",
+     "ReturnWaterRate": 1.75,
+     "ReturnWaterRateLimit": 0
+    }
+   ],
+   "WaterRowSpanCount": 0
+  },
+  {
+   "MarketTypeId": 13115,
+   "MarketTypeName": "13115",
+   "MarketTypeSubName": "",
+   "OneBetMin": 7,
+   "OneBetMax": 13115,
+   "OneItemMax": 43115,
+   "WaterSettingList": [
+    {
+     "HandicapId": 3,
+     "MarketTypeId": 13115,
+     "MarketTypeName": "C",
+     "ReturnWaterRate": 1.75,
+     "ReturnWaterRateLimit": 0
+    }
+   ],
+   "WaterRowSpanCount": 0
+  },
+  {
+   "MarketTypeId": 13116,
+   "MarketTypeName": "13116",
+   "MarketTypeSubName": "",
+   "OneBetMin": 7,
+   "OneBetMax": 13116,
+   "OneItemMax": 43116,
+   "WaterSettingList": [
+    {
+     "HandicapId": 3,
+     "MarketTypeId": 13116,
+     "MarketTypeName": "C",
+     "ReturnWaterRate": 1.75,
+     "ReturnWaterRateLimit": 0
+    }
+   ],
+   "WaterRowSpanCount": 0
+  },
+  {
+   "MarketTypeId": 13117,
+   "MarketTypeName": "13117",
+   "MarketTypeSubName": "",
+   "OneBetMin": 7,
+   "OneBetMax": 13117,
+   "OneItemMax": 43117,
+   "WaterSettingList": [
+    {
+     "HandicapId": 3,
+     "MarketTypeId": 13117,
+     "MarketTypeName": "C",
+     "ReturnWaterRate": 1.75,
+     "ReturnWaterRateLimit": 0
+    }
+   ],
+   "WaterRowSpanCount": 0
+  },
+  {
+   "MarketTypeId": 13118,
+   "MarketTypeName": "13118",
+   "MarketTypeSubName": "",
+   "OneBetMin": 7,
+   "OneBetMax": 13118,
+   "OneItemMax": 43118,
+   "WaterSettingList": [
+    {
+     "HandicapId": 3,
+     "MarketTypeId": 13118,
+     "MarketTypeName": "C",
+     "ReturnWaterRate": 1.75,
+     "ReturnWaterRateLimit": 0
+    }
+   ],
+   "WaterRowSpanCount": 0
+  },
+  {
+   "MarketTypeId": 13119,
+   "MarketTypeName": "13119",
+   "MarketTypeSubName": "",
+   "OneBetMin": 7,
+   "OneBetMax": 13119,
+   "OneItemMax": 43119,
+   "WaterSettingList": [
+    {
+     "HandicapId": 3,
+     "MarketTypeId": 13119,
+     "MarketTypeName": "C",
+     "ReturnWaterRate": 1.75,
+     "ReturnWaterRateLimit": 0
+    }
+   ],
+   "WaterRowSpanCount": 0
+  },
+  {
+   "MarketTypeId": 13120,
+   "MarketTypeName": "13120",
+   "MarketTypeSubName": "",
+   "OneBetMin": 7,
+   "OneBetMax": 13120,
+   "OneItemMax": 43120,
+   "WaterSettingList": [
+    {
+     "HandicapId": 3,
+     "MarketTypeId": 13120,
+     "MarketTypeName": "C",
+     "ReturnWaterRate": 1.75,
+     "ReturnWaterRateLimit": 0
+    }
+   ],
+   "WaterRowSpanCount": 0
+  },
+  {
+   "MarketTypeId": 13123,
+   "MarketTypeName": "13123",
+   "MarketTypeSubName": "",
+   "OneBetMin": 7,
+   "OneBetMax": 13123,
+   "OneItemMax": 43123,
+   "WaterSettingList": [
+    {
+     "HandicapId": 3,
+     "MarketTypeId": 13123,
+     "MarketTypeName": "C",
+     "ReturnWaterRate": 1.75,
+     "ReturnWaterRateLimit": 0
+    }
+   ],
+   "WaterRowSpanCount": 0
+  },
+  {
+   "MarketTypeId": 13124,
+   "MarketTypeName": "13124",
+   "MarketTypeSubName": "",
+   "OneBetMin": 7,
+   "OneBetMax": 13124,
+   "OneItemMax": 43124,
+   "WaterSettingList": [
+    {
+     "HandicapId": 3,
+     "MarketTypeId": 13124,
+     "MarketTypeName": "C",
+     "ReturnWaterRate": 1.75,
+     "ReturnWaterRateLimit": 0
+    }
+   ],
+   "WaterRowSpanCount": 0
+  },
+  {
+   "MarketTypeId": 13125,
+   "MarketTypeName": "13125",
+   "MarketTypeSubName": "",
+   "OneBetMin": 7,
+   "OneBetMax": 13125,
+   "OneItemMax": 43125,
+   "WaterSettingList": [
+    {
+     "HandicapId": 3,
+     "MarketTypeId": 13125,
+     "MarketTypeName": "C",
+     "ReturnWaterRate": 1.75,
+     "ReturnWaterRateLimit": 0
+    }
+   ],
+   "WaterRowSpanCount": 0
+  },
+  {
+   "MarketTypeId": 13126,
+   "MarketTypeName": "13126",
+   "MarketTypeSubName": "",
+   "OneBetMin": 7,
+   "OneBetMax": 13126,
+   "OneItemMax": 43126,
+   "WaterSettingList": [
+    {
+     "HandicapId": 3,
+     "MarketTypeId": 13126,
+     "MarketTypeName": "C",
+     "ReturnWaterRate": 1.75,
+     "ReturnWaterRateLimit": 0
+    }
+   ],
+   "WaterRowSpanCount": 0
+  },
+  {
+   "MarketTypeId": 13127,
+   "MarketTypeName": "13127",
+   "MarketTypeSubName": "",
+   "OneBetMin": 7,
+   "OneBetMax": 13127,
+   "OneItemMax": 43127,
+   "WaterSettingList": [
+    {
+     "HandicapId": 3,
+     "MarketTypeId": 13127,
+     "MarketTypeName": "C",
+     "ReturnWaterRate": 1.75,
+     "ReturnWaterRateLimit": 0
+    }
+   ],
+   "WaterRowSpanCount": 0
+  },
+  {
+   "MarketTypeId": 13128,
+   "MarketTypeName": "13128",
+   "MarketTypeSubName": "",
+   "OneBetMin": 7,
+   "OneBetMax": 13128,
+   "OneItemMax": 43128,
+   "WaterSettingList": [
+    {
+     "HandicapId": 3,
+     "MarketTypeId": 13128,
+     "MarketTypeName": "C",
+     "ReturnWaterRate": 1.75,
+     "ReturnWaterRateLimit": 0
+    }
+   ],
+   "WaterRowSpanCount": 0
+  },
+  {
+   "MarketTypeId": 13129,
+   "MarketTypeName": "13129",
+   "MarketTypeSubName": "",
+   "OneBetMin": 7,
+   "OneBetMax": 13129,
+   "OneItemMax": 43129,
+   "WaterSettingList": [
+    {
+     "HandicapId": 3,
+     "MarketTypeId": 13129,
+     "MarketTypeName": "C",
+     "ReturnWaterRate": 1.75,
+     "ReturnWaterRateLimit": 0
+    }
+   ],
+   "WaterRowSpanCount": 0
+  },
+  {
+   "MarketTypeId": 13130,
+   "MarketTypeName": "13130",
+   "MarketTypeSubName": "",
+   "OneBetMin": 7,
+   "OneBetMax": 13130,
+   "OneItemMax": 43130,
+   "WaterSettingList": [
+    {
+     "HandicapId": 3,
+     "MarketTypeId": 13130,
+     "MarketTypeName": "C",
+     "ReturnWaterRate": 1.75,
+     "ReturnWaterRateLimit": 0
+    }
+   ],
+   "WaterRowSpanCount": 0
+  }
+ ],
+ "MemberQuickSelectList": [],
+ "game": 2300,
+ "layout": "Layout_2",
+ "body": "\n账号：\nqa981492\n名称：\ntest3\n信用额度：\n41 (余额:41)\n状态：\n启用\n盘口：\nC\n投注限制\n13101\n单注最低\n7\n单注最高\n13101\n单项最高\n43101\n退水(%)\n1.75\n13102\n单注最低\n7\n单注最高\n13102\n单项最高\n43102\n退水(%)\n1.75\n13103\n单注最低\n7\n单注最高\n13103\n单项最高\n43103\n退水(%)\n1.75\n13104\n单注最低\n7\n单注最高\n13104\n单项最高\n43104\n退水(%)\n1.75\n13105\n单注最低\n7\n单注最高\n13105\n单项最高\n43105\n退水(%)\n1.75\n13106\n单注最低\n7\n单注最高\n13106\n单项最高\n43106\n退水(%)\n1.75\n13107\n单注最低\n7\n单注最高\n13107\n单项最高\n43107\n退水(%)\n1.75\n13108\n单注最低\n7\n单注最高\n13108\n单项最高\n43108\n退水(%)\n1.75\n13109\n单注最低\n7\n单注最高\n13109\n单项最高\n43109\n退水(%)\n1.75\n13110\n单注最低\n7\n单注最高\n13110\n单项最高\n43110\n退水(%)\n1.75\n13111\n单注最低\n7\n单注最高\n13111\n单项最高\n43111\n退水(%)\n1.75\n13112\n单注最低\n7\n单注最高\n13112\n单项最高\n43112\n退水(%)\n1.75\n13113\n单注最低\n7\n单注最高\n13113\n单项最高\n43113\n退水(%)\n1.75\n13114\n单注最低\n7\n单注最高\n13114\n单项最高\n43114\n退水(%)\n1.75\n13115\n单注最低\n7\n单注最高\n13115\n单项最高\n43115\n退水(%)\n1.75\n13116\n单注最低\n7\n单注最高\n13116\n单项最高\n43116\n退水(%)\n1.75\n13117\n单注最低\n7\n单注最高\n13117\n单项最高\n43117\n退水(%)\n1.75\n13118\n单注最低\n7\n单注最高\n13118\n单项最高\n43118\n退水(%)\n1.75\n13119\n单注最低\n7\n单注最高\n13119\n单项最高\n43119\n退水(%)\n1.75\n13120\n单注最低\n7\n单注最高\n13120\n单项最高\n43120\n退水(%)\n1.75\n13123\n单注最低\n7\n单注最高\n13123\n单项最高\n43123\n退水(%)\n1.75\n13124\n单注最低\n7\n单注最高\n13124\n单项最高\n43124\n退水(%)\n1.75\n13125\n单注最低\n7\n单注最高\n13125\n单项最高\n43125\n退水(%)\n1.75\n13126\n单注最低\n7\n单注最高\n13126\n单项最高\n43126\n退水(%)\n1.75\n13127\n单注最低\n7\n单注最高\n13127\n单项最高\n43127\n退水(%)\n1.75\n13128\n单注最低\n7\n单注最高\n13128\n单项最高\n43128\n退水(%)\n1.75\n13129\n单注最低\n7\n单注最高\n13129\n单项最高\n43129\n退水(%)\n1.75\n13130\n单注最低\n7\n单注最高\n13130\n单项最高\n43130\n退水(%)\n1.75",
+ "options": [],
+ "rows": [
+  [
+   "13101",
+   "7",
+   "13101",
+   "43101",
+   "1.75"
+  ],
+  [
+   "13102",
+   "7",
+   "13102",
+   "43102",
+   "1.75"
+  ],
+  [
+   "13103",
+   "7",
+   "13103",
+   "43103",
+   "1.75"
+  ],
+  [
+   "13104",
+   "7",
+   "13104",
+   "43104",
+   "1.75"
+  ],
+  [
+   "13105",
+   "7",
+   "13105",
+   "43105",
+   "1.75"
+  ],
+  [
+   "13106",
+   "7",
+   "13106",
+   "43106",
+   "1.75"
+  ],
+  [
+   "13107",
+   "7",
+   "13107",
+   "43107",
+   "1.75"
+  ],
+  [
+   "13108",
+   "7",
+   "13108",
+   "43108",
+   "1.75"
+  ],
+  [
+   "13109",
+   "7",
+   "13109",
+   "43109",
+   "1.75"
+  ],
+  [
+   "13110",
+   "7",
+   "13110",
+   "43110",
+   "1.75"
+  ],
+  [
+   "13111",
+   "7",
+   "13111",
+   "43111",
+   "1.75"
+  ],
+  [
+   "13112",
+   "7",
+   "13112",
+   "43112",
+   "1.75"
+  ],
+  [
+   "13113",
+   "7",
+   "13113",
+   "43113",
+   "1.75"
+  ],
+  [
+   "13114",
+   "7",
+   "13114",
+   "43114",
+   "1.75"
+  ],
+  [
+   "13115",
+   "7",
+   "13115",
+   "43115",
+   "1.75"
+  ],
+  [
+   "13116",
+   "7",
+   "13116",
+   "43116",
+   "1.75"
+  ],
+  [
+   "13117",
+   "7",
+   "13117",
+   "43117",
+   "1.75"
+  ],
+  [
+   "13118",
+   "7",
+   "13118",
+   "43118",
+   "1.75"
+  ],
+  [
+   "13119",
+   "7",
+   "13119",
+   "43119",
+   "1.75"
+  ],
+  [
+   "13120",
+   "7",
+   "13120",
+   "43120",
+   "1.75"
+  ],
+  [
+   "13123",
+   "7",
+   "13123",
+   "43123",
+   "1.75"
+  ],
+  [
+   "13124",
+   "7",
+   "13124",
+   "43124",
+   "1.75"
+  ],
+  [
+   "13125",
+   "7",
+   "13125",
+   "43125",
+   "1.75"
+  ],
+  [
+   "13126",
+   "7",
+   "13126",
+   "43126",
+   "1.75"
+  ],
+  [
+   "13127",
+   "7",
+   "13127",
+   "43127",
+   "1.75"
+  ],
+  [
+   "13128",
+   "7",
+   "13128",
+   "43128",
+   "1.75"
+  ],
+  [
+   "13129",
+   "7",
+   "13129",
+   "43129",
+   "1.75"
+  ],
+  [
+   "13130",
+   "7",
+   "13130",
+   "43130",
+   "1.75"
+  ]
+ ]
+}

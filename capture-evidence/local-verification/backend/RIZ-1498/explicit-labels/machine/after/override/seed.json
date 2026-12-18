@@ -1,0 +1,567 @@
+{
+ "agent_accounts": [
+  {
+   "MemberId": 4327489,
+   "MemberLevel": 2,
+   "Account": "qaParent"
+  },
+  {
+   "MemberId": 981491,
+   "MemberLevel": 11,
+   "ParentId": 4327489,
+   "Account": "qa981491",
+   "CustomAccount": "qa981491",
+   "Nickname": "test1",
+   "Credit": 41,
+   "Balance": 41,
+   "MoneyType": 1,
+   "HandicapId": 1,
+   "ParentHandicapIds": [
+    1,
+    3
+   ],
+   "Handicaps": "A",
+   "ReturnWaterDone": true,
+   "OtpDone": true,
+   "AgreementDone": true,
+   "CustomDone": true,
+   "LimitWaterSettings": {
+    "2001": {
+     "LimitWaterSetting": [
+      {
+       "MarketTypeId": 21002,
+       "OneBetMin": 13,
+       "OneBetMax": 357,
+       "OneItemMax": 469,
+       "WaterSetting": [
+        {
+         "HandicapId": 1,
+         "WaterRate": 0.55
+        }
+       ]
+      }
+     ]
+    }
+   }
+  },
+  {
+   "MemberId": 981492,
+   "MemberLevel": 11,
+   "ParentId": 4327489,
+   "Account": "qa981492",
+   "CustomAccount": "qa981492",
+   "Nickname": "test3",
+   "Credit": 41,
+   "Balance": 41,
+   "MoneyType": 1,
+   "HandicapId": 3,
+   "ParentHandicapIds": [
+    1,
+    3
+   ],
+   "Handicaps": "C",
+   "ReturnWaterDone": true,
+   "OtpDone": true,
+   "AgreementDone": true,
+   "CustomDone": true,
+   "LimitWaterSettings": {
+    "2001": {
+     "LimitWaterSetting": [
+      {
+       "MarketTypeId": 21002,
+       "OneBetMin": 14,
+       "OneBetMax": 358,
+       "OneItemMax": 470,
+       "WaterSetting": [
+        {
+         "HandicapId": 3,
+         "WaterRate": 1.75
+        }
+       ]
+      }
+     ]
+    },
+    "2300": {
+     "LimitWaterSetting": [
+      {
+       "MarketTypeId": 13101,
+       "OneBetMin": 7,
+       "OneBetMax": 13101,
+       "OneItemMax": 43101,
+       "WaterSetting": [
+        {
+         "HandicapId": 1,
+         "WaterRate": 0.25
+        },
+        {
+         "HandicapId": 3,
+         "WaterRate": 1.75
+        }
+       ]
+      },
+      {
+       "MarketTypeId": 13102,
+       "OneBetMin": 7,
+       "OneBetMax": 13102,
+       "OneItemMax": 43102,
+       "WaterSetting": [
+        {
+         "HandicapId": 1,
+         "WaterRate": 0.25
+        },
+        {
+         "HandicapId": 3,
+         "WaterRate": 1.75
+        }
+       ]
+      },
+      {
+       "MarketTypeId": 13103,
+       "OneBetMin": 7,
+       "OneBetMax": 13103,
+       "OneItemMax": 43103,
+       "WaterSetting": [
+        {
+         "HandicapId": 1,
+         "WaterRate": 0.25
+        },
+        {
+         "HandicapId": 3,
+         "WaterRate": 1.75
+        }
+       ]
+      },
+      {
+       "MarketTypeId": 13104,
+       "OneBetMin": 7,
+       "OneBetMax": 13104,
+       "OneItemMax": 43104,
+       "WaterSetting": [
+        {
+         "HandicapId": 1,
+         "WaterRate": 0.25
+        },
+        {
+         "HandicapId": 3,
+         "WaterRate": 1.75
+        }
+       ]
+      },
+      {
+       "MarketTypeId": 13105,
+       "OneBetMin": 7,
+       "OneBetMax": 13105,
+       "OneItemMax": 43105,
+       "WaterSetting": [
+        {
+         "HandicapId": 1,
+         "WaterRate": 0.25
+        },
+        {
+         "HandicapId": 3,
+         "WaterRate": 1.75
+        }
+       ]
+      },
+      {
+       "MarketTypeId": 13106,
+       "OneBetMin": 7,
+       "OneBetMax": 13106,
+       "OneItemMax": 43106,
+       "WaterSetting": [
+        {
+         "HandicapId": 1,
+         "WaterRate": 0.25
+        },
+        {
+         "HandicapId": 3,
+         "WaterRate": 1.75
+        }
+       ]
+      },
+      {
+       "MarketTypeId": 13107,
+       "OneBetMin": 7,
+       "OneBetMax": 13107,
+       "OneItemMax": 43107,
+       "WaterSetting": [
+        {
+         "HandicapId": 1,
+         "WaterRate": 0.25
+        },
+        {
+         "HandicapId": 3,
+         "WaterRate": 1.75
+        }
+       ]
+      },
+      {
+       "MarketTypeId": 13108,
+       "OneBetMin": 7,
+       "OneBetMax": 13108,
+       "OneItemMax": 43108,
+       "WaterSetting": [
+        {
+         "HandicapId": 1,
+         "WaterRate": 0.25
+        },
+        {
+         "HandicapId": 3,
+         "WaterRate": 1.75
+        }
+       ]
+      },
+      {
+       "MarketTypeId": 13109,
+       "OneBetMin": 7,
+       "OneBetMax": 13109,
+       "OneItemMax": 43109,
+       "WaterSetting": [
+        {
+         "HandicapId": 1,
+         "WaterRate": 0.25
+        },
+        {
+         "HandicapId": 3,
+         "WaterRate": 1.75
+        }
+       ]
+      },
+      {
+       "MarketTypeId": 13110,
+       "OneBetMin": 7,
+       "OneBetMax": 13110,
+       "OneItemMax": 43110,
+       "WaterSetting": [
+        {
+         "HandicapId": 1,
+         "WaterRate": 0.25
+        },
+        {
+         "HandicapId": 3,
+         "WaterRate": 1.75
+        }
+       ]
+      },
+      {
+       "MarketTypeId": 13111,
+       "OneBetMin": 7,
+       "OneBetMax": 13111,
+       "OneItemMax": 43111,
+       "WaterSetting": [
+        {
+         "HandicapId": 1,
+         "WaterRate": 0.25
+        },
+        {
+         "HandicapId": 3,
+         "WaterRate": 1.75
+        }
+       ]
+      },
+      {
+       "MarketTypeId": 13112,
+       "OneBetMin": 7,
+       "OneBetMax": 13112,
+       "OneItemMax": 43112,
+       "WaterSetting": [
+        {
+         "HandicapId": 1,
+         "WaterRate": 0.25
+        },
+        {
+         "HandicapId": 3,
+         "WaterRate": 1.75
+        }
+       ]
+      },
+      {
+       "MarketTypeId": 13113,
+       "OneBetMin": 7,
+       "OneBetMax": 13113,
+       "OneItemMax": 43113,
+       "WaterSetting": [
+        {
+         "HandicapId": 1,
+         "WaterRate": 0.25
+        },
+        {
+         "HandicapId": 3,
+         "WaterRate": 1.75
+        }
+       ]
+      },
+      {
+       "MarketTypeId": 13114,
+       "OneBetMin": 7,
+       "OneBetMax": 13114,
+       "OneItemMax": 43114,
+       "WaterSetting": [
+        {
+         "HandicapId": 1,
+         "WaterRate": 0.25
+        },
+        {
+         "HandicapId": 3,
+         "WaterRate": 1.75
+        }
+       ]
+      },
+      {
+       "MarketTypeId": 13115,
+       "OneBetMin": 7,
+       "OneBetMax": 13115,
+       "OneItemMax": 43115,
+       "WaterSetting": [
+        {
+         "HandicapId": 1,
+         "WaterRate": 0.25
+        },
+        {
+         "HandicapId": 3,
+         "WaterRate": 1.75
+        }
+       ]
+      },
+      {
+       "MarketTypeId": 13116,
+       "OneBetMin": 7,
+       "OneBetMax": 13116,
+       "OneItemMax": 43116,
+       "WaterSetting": [
+        {
+         "HandicapId": 1,
+         "WaterRate": 0.25
+        },
+        {
+         "HandicapId": 3,
+         "WaterRate": 1.75
+        }
+       ]
+      },
+      {
+       "MarketTypeId": 13117,
+       "OneBetMin": 7,
+       "OneBetMax": 13117,
+       "OneItemMax": 43117,
+       "WaterSetting": [
+        {
+         "HandicapId": 1,
+         "WaterRate": 0.25
+        },
+        {
+         "HandicapId": 3,
+         "WaterRate": 1.75
+        }
+       ]
+      },
+      {
+       "MarketTypeId": 13118,
+       "OneBetMin": 7,
+       "OneBetMax": 13118,
+       "OneItemMax": 43118,
+       "WaterSetting": [
+        {
+         "HandicapId": 1,
+         "WaterRate": 0.25
+        },
+        {
+         "HandicapId": 3,
+         "WaterRate": 1.75
+        }
+       ]
+      },
+      {
+       "MarketTypeId": 13119,
+       "OneBetMin": 7,
+       "OneBetMax": 13119,
+       "OneItemMax": 43119,
+       "WaterSetting": [
+        {
+         "HandicapId": 1,
+         "WaterRate": 0.25
+        },
+        {
+         "HandicapId": 3,
+         "WaterRate": 1.75
+        }
+       ]
+      },
+      {
+       "MarketTypeId": 13120,
+       "OneBetMin": 7,
+       "OneBetMax": 13120,
+       "OneItemMax": 43120,
+       "WaterSetting": [
+        {
+         "HandicapId": 1,
+         "WaterRate": 0.25
+        },
+        {
+         "HandicapId": 3,
+         "WaterRate": 1.75
+        }
+       ]
+      },
+      {
+       "MarketTypeId": 13123,
+       "OneBetMin": 7,
+       "OneBetMax": 13123,
+       "OneItemMax": 43123,
+       "WaterSetting": [
+        {
+         "HandicapId": 1,
+         "WaterRate": 0.25
+        },
+        {
+         "HandicapId": 3,
+         "WaterRate": 1.75
+        }
+       ]
+      },
+      {
+       "MarketTypeId": 13124,
+       "OneBetMin": 7,
+       "OneBetMax": 13124,
+       "OneItemMax": 43124,
+       "WaterSetting": [
+        {
+         "HandicapId": 1,
+         "WaterRate": 0.25
+        },
+        {
+         "HandicapId": 3,
+         "WaterRate": 1.75
+        }
+       ]
+      },
+      {
+       "MarketTypeId": 13125,
+       "OneBetMin": 7,
+       "OneBetMax": 13125,
+       "OneItemMax": 43125,
+       "WaterSetting": [
+        {
+         "HandicapId": 1,
+         "WaterRate": 0.25
+        },
+        {
+         "HandicapId": 3,
+         "WaterRate": 1.75
+        }
+       ]
+      },
+      {
+       "MarketTypeId": 13126,
+       "OneBetMin": 7,
+       "OneBetMax": 13126,
+       "OneItemMax": 43126,
+       "WaterSetting": [
+        {
+         "HandicapId": 1,
+         "WaterRate": 0.25
+        },
+        {
+         "HandicapId": 3,
+         "WaterRate": 1.75
+        }
+       ]
+      },
+      {
+       "MarketTypeId": 13127,
+       "OneBetMin": 7,
+       "OneBetMax": 13127,
+       "OneItemMax": 43127,
+       "WaterSetting": [
+        {
+         "HandicapId": 1,
+         "WaterRate": 0.25
+        },
+        {
+         "HandicapId": 3,
+         "WaterRate": 1.75
+        }
+       ]
+      },
+      {
+       "MarketTypeId": 13128,
+       "OneBetMin": 7,
+       "OneBetMax": 13128,
+       "OneItemMax": 43128,
+       "WaterSetting": [
+        {
+         "HandicapId": 1,
+         "WaterRate": 0.25
+        },
+        {
+         "HandicapId": 3,
+         "WaterRate": 1.75
+        }
+       ]
+      },
+      {
+       "MarketTypeId": 13129,
+       "OneBetMin": 7,
+       "OneBetMax": 13129,
+       "OneItemMax": 43129,
+       "WaterSetting": [
+        {
+         "HandicapId": 1,
+         "WaterRate": 0.25
+        },
+        {
+         "HandicapId": 3,
+         "WaterRate": 1.75
+        }
+       ]
+      },
+      {
+       "MarketTypeId": 13130,
+       "OneBetMin": 7,
+       "OneBetMax": 13130,
+       "OneItemMax": 43130,
+       "WaterSetting": [
+        {
+         "HandicapId": 1,
+         "WaterRate": 0.25
+        },
+        {
+         "HandicapId": 3,
+         "WaterRate": 1.75
+        }
+       ]
+      }
+     ]
+    }
+   }
+  }
+ ],
+ "quickselect_enabled": {
+  "member:981491": {
+   "2001": [
+    "23021",
+    "23022",
+    "1",
+    "2",
+    "3",
+    "4",
+    "5",
+    "6",
+    "7",
+    "8",
+    "9",
+    "10",
+    "11",
+    "12",
+    "13",
+    "14"
+   ]
+  },
+  "member:981492": {
+   "2001": [
+    "75",
+    "12"
+   ]
+  }
+ }
+}

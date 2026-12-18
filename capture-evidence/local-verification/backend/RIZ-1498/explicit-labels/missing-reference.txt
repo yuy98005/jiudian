@@ -1,0 +1,53 @@
+test_binding_ip_add_delete_and_failure_cases (test_member_settings_write_flow.MemberSettingsWriteFlowTest) ... ok
+test_explicit_point_labels_only_for_2300 (test_member_settings_write_flow.MemberSettingsWriteFlowTest) ... ok
+test_k3_personal_limits_keep_configured_rows_and_current_water (test_member_settings_write_flow.MemberSettingsWriteFlowTest) ... ok
+test_k3_personal_limits_use_current_plate_catalog_without_settings (test_member_settings_write_flow.MemberSettingsWriteFlowTest) ... ok
+test_personal_info_handicap_water_columns_follow_handicap_id (test_member_settings_write_flow.MemberSettingsWriteFlowTest) ... ok
+test_personal_info_limit_waters_read_back_account_config (test_member_settings_write_flow.MemberSettingsWriteFlowTest) ... ok
+test_personal_info_other_game_lists_only_account_markets (test_member_settings_write_flow.MemberSettingsWriteFlowTest) ... ok
+test_personal_info_other_game_row_has_display_play_name (test_member_settings_write_flow.MemberSettingsWriteFlowTest) ... ok
+test_quickselect_invalid_ids_are_rejected_without_mutation (test_member_settings_write_flow.MemberSettingsWriteFlowTest) ... ok
+test_quickselect_save_is_game_isolated_and_reflected_in_personal_info (test_member_settings_write_flow.MemberSettingsWriteFlowTest) ... ok
+test_quickselect_selection_is_isolated_per_member (test_member_settings_write_flow.MemberSettingsWriteFlowTest) ... ok
+test_quickselect_settings_only_id_saves_without_changing_bet_catalog (test_member_settings_write_flow.MemberSettingsWriteFlowTest) ... ok
+test_quickselect_uses_game_specific_settings_override (test_member_settings_write_flow.MemberSettingsWriteFlowTest) ... ok
+test_order_template_isolated_by_game_type (test_member_quickselect_templates.MemberQuickselectTemplateTest) ... ok
+test_quick_set_template_shared_and_present (test_member_quickselect_templates.MemberQuickselectTemplateTest) ... ok
+test_quickselect_ssc_and_happy8_not_empty (test_member_quickselect_templates.MemberQuickselectTemplateTest) ... ok
+test_quickselect_type4_empty_and_update_persists (test_member_quickselect_templates.MemberQuickselectTemplateTest) ... ok
+test_bet_persisted_with_canonical_identity (test_member_data_unity.MemberDataUnityTest) ... ok
+test_bet_visible_in_details (test_member_data_unity.MemberDataUnityTest) ... ok
+test_details_row_schema_real_aligned (test_member_data_unity.MemberDataUnityTest) ... ok
+test_details_top_schema_real_aligned (test_member_data_unity.MemberDataUnityTest) ... ok
+test_member_info_reflects_bet (test_member_data_unity.MemberDataUnityTest) ... ok
+test_history_summary_period_and_detail_are_scoped_to_session_member (test_member_data_unity.MemberSessionContextTest) ... ok
+test_session_dobet_and_bet_details_use_cookie_identity (test_member_data_unity.MemberSessionContextTest) ... ok
+test_session_member_info_and_personal_info_use_cookie_identity (test_member_data_unity.MemberSessionContextTest) ... ok
+test_five_views_exact_rows_markettypes_and_blueprint_odds (test_member_2001_playtypes.Member2001PlaytypeDataTest) ... ok
+test_quickselect_fixed_1_to_14_exact_contract (test_member_2001_playtypes.Member2001PlaytypeDataTest) ... ok
+test_quickselect_long_dragon_follow_same_and_reverse (test_member_2001_playtypes.Member2001PlaytypeDataTest) ... ok
+test_static_quickselect_map_has_no_nonexistent_or_malformed_ids (test_member_2001_playtypes.Member2001PlaytypeDataTest) ... ok
+test_type1_quickselect_catalog_is_real_16_items (test_member_2001_playtypes.Member2001PlaytypeDataTest) ... ok
+test_nine_real_rule_files_installed_and_distinct (test_member_game_rules.MemberGameRulesTest) ... ok
+test_server_dispatches_rules_by_referer_game_id (test_member_game_rules.MemberGameRulesTest) ... ok
+test_agent_entry_pages_use_agent_capture_versions (test_member_entry_pages.MemberEntryPagesTest) ... ok
+test_entry_three_pages_not_byte_identical_to_agent (test_member_entry_pages.MemberEntryPagesTest) ... ok
+test_frontend_assets_are_isolated_under_e (test_member_entry_pages.MemberEntryPagesTest) ... ok
+test_login_uses_member_shell_skin_and_versions (test_member_entry_pages.MemberEntryPagesTest) ... ok
+test_nettest_html_matches_real_capture_byte_for_byte (test_member_entry_pages.MemberEntryPagesTest) ... ERROR
+test_required_entry_assets_exist (test_member_entry_pages.MemberEntryPagesTest) ... ok
+
+======================================================================
+ERROR: test_nettest_html_matches_real_capture_byte_for_byte (test_member_entry_pages.MemberEntryPagesTest)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/tmp.WaRg8sdutQ/tests/test_member_entry_pages.py", line 47, in test_nettest_html_matches_real_capture_byte_for_byte
+    capture = data(str(reference_path('daxin-agent', 'capture', 'static', 'shell', 'Htmls', 'net-test.html')))
+  File "/tmp/tmp.WaRg8sdutQ/tests/test_member_entry_pages.py", line 15, in data
+    with open(path, 'rb') as f:
+FileNotFoundError: [Errno 2] No such file or directory: '/tmp/tmp.WaRg8sdutQ/daxin-agent/capture/static/shell/Htmls/net-test.html'
+
+----------------------------------------------------------------------
+Ran 38 tests in 1.395s
+
+FAILED (errors=1)
