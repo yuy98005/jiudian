@@ -1,0 +1,26 @@
+===== tests/test_riz1580_quickselect_id_case.py before fix rc=1 =====
+test_missing_or_invalid_id_stays_empty (__main__.QuickSelectIdCaseTest) ... ok
+test_only_quickselect_id_matches_lowercase_when_open (__main__.QuickSelectIdCaseTest) ... FAIL
+
+======================================================================
+FAIL: test_only_quickselect_id_matches_lowercase_when_open (__main__.QuickSelectIdCaseTest)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/root/orca/workspaces/other-project/riz-1580-quickselect-case/tests/test_riz1580_quickselect_id_case.py", line 71, in test_only_quickselect_id_matches_lowercase_when_open
+    self.assertEqual(self._rows(query), lower, query)
+AssertionError: Lists differ: [] != [{'MarketTypeId': 2002, 'BetNo': 200202, '[169 chars]: 0}]
+
+Second list contains 3 additional elements.
+First extra element 0:
+{'MarketTypeId': 2002, 'BetNo': 200202, 'Odds': 1.7817, 'IsPaused': 0}
+
+- []
++ [{'BetNo': 200202, 'IsPaused': 0, 'MarketTypeId': 2002, 'Odds': 1.7817},
++  {'BetNo': 201202, 'IsPaused': 0, 'MarketTypeId': 2012, 'Odds': 1.9827},
++  {'BetNo': 202202, 'IsPaused': 0, 'MarketTypeId': 2022, 'Odds': 1.9827}] : {'QuickSelectId': '1'}
+
+----------------------------------------------------------------------
+Ran 2 tests in 0.012s
+
+FAILED (failures=1)
+skipped=0

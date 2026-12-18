@@ -1,0 +1,43 @@
+===== tests/test_riz1580_quickselect_id_case.py rc=0 =====
+test_missing_or_invalid_id_stays_empty (__main__.QuickSelectIdCaseTest) ... ok
+test_only_quickselect_id_matches_lowercase_when_open (__main__.QuickSelectIdCaseTest) ... ok
+
+----------------------------------------------------------------------
+Ran 2 tests in 0.013s
+
+OK
+
+===== tests/test_member_2001_playtypes.py rc=0 =====
+test_five_views_exact_rows_markettypes_and_blueprint_odds (__main__.Member2001PlaytypeDataTest) ... ok
+test_quickselect_fixed_1_to_14_exact_contract (__main__.Member2001PlaytypeDataTest) ... ok
+test_quickselect_long_dragon_follow_same_and_reverse (__main__.Member2001PlaytypeDataTest) ... ok
+test_static_quickselect_map_has_no_nonexistent_or_malformed_ids (__main__.Member2001PlaytypeDataTest) ... ok
+test_type1_quickselect_catalog_is_real_16_items (__main__.Member2001PlaytypeDataTest) ... ok
+
+----------------------------------------------------------------------
+Ran 5 tests in 0.388s
+
+OK
+
+===== tests/test_member_quickselect_templates.py rc=0 =====
+test_order_template_isolated_by_game_type (__main__.MemberQuickselectTemplateTest) ... ok
+test_quick_set_template_shared_and_present (__main__.MemberQuickselectTemplateTest) ... ok
+test_quickselect_ssc_and_happy8_not_empty (__main__.MemberQuickselectTemplateTest) ... ok
+test_quickselect_type4_empty_and_update_persists (__main__.MemberQuickselectTemplateTest) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.013s
+
+OK
+
+===== tests/test_member_2001_browser_verifier.py rc=0 =====
+test_dom_row_query_excludes_guany_empty_placeholders_and_uses_page_screenshot (__main__.Member2001BrowserVerifierTest) ... ok
+test_dynamic_reverse_mapping_flips_two_side_tail (__main__.Member2001BrowserVerifierTest) ... ok
+test_response_body_is_hydrated_outside_playwright_event_callback (__main__.Member2001BrowserVerifierTest) ... ok
+test_static_quickselect_map_matches_verifier_fixed_contract (__main__.Member2001BrowserVerifierTest) ... ok
+test_tab_and_quickselect_contract_constants (__main__.Member2001BrowserVerifierTest) ... ok
+
+----------------------------------------------------------------------
+Ran 5 tests in 0.001s
+
+OK
