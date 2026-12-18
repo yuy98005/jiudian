@@ -1,0 +1,33 @@
+1-1/1item /Report/GetReportBetDetail?gameIds=2001&start=2026-12-17&end=2026-12-17&startDate=2026-12-17&endDate=2026-12-17&periodNo=20990101001&pageindex=1&pagesize=1&reportType=1&settleStatus=1&marketcategoryid=2011&childtype=12&betno=201101&ledgerlargerid=0
+decoded {"StartDate":"2026-12-17","EndDate":"2026-12-17","PeriodNo":20990101001,"ReportType":1,"SettleStatus":1,"GameIDs":[2001],"DetailGameID":null,"PageIndex":1,"PageSize":1,"ParentID":0,"BranchID":0,"BranchLevel":0,"ChildType":12,"ChildLevel":0,"Admin":false,"MarketCategoryID":2011,"BetNo":201101,"IncludeMissingSnapshot":false} viewer=4330041 target=4330041
+WHERE b.member_id = ? AND b.created_at >= ? AND b.created_at < ? AND b.settle_status = ? AND b.game_id IN ? AND b.period_no = ? ORDER BY b.created_at DESC, b.id DESC args=[4330041 4330041 2026-12-17 04:00:00 +0800 CST 2026-12-18 04:00:00 +0800 CST 1 [2001] 20990101001]
+joins n=5 ids=[1552001 1552002 1552003 1552004 1552005]
+member n=0 ids=[]
+start n=0 ids=[]
+end n=0 ids=[]
+scope n=0 ids=[]
+state n=0 ids=[]
+games n=0 ids=[]
+period n=0 ids=[]
+1-1/2item /Report/GetReportBetDetail?gameIds=2001&start=2026-12-17&end=2026-12-17&startDate=2026-12-17&endDate=2026-12-17&periodNo=20990101001&pageindex=1&pagesize=1&reportType=1&settleStatus=1&marketcategoryid=2012&childtype=12&betno=201201&ledgerlargerid=0
+decoded {"StartDate":"2026-12-17","EndDate":"2026-12-17","PeriodNo":20990101001,"ReportType":1,"SettleStatus":1,"GameIDs":[2001],"DetailGameID":null,"PageIndex":1,"PageSize":1,"ParentID":0,"BranchID":0,"BranchLevel":0,"ChildType":12,"ChildLevel":0,"Admin":false,"MarketCategoryID":2012,"BetNo":201201,"IncludeMissingSnapshot":false} viewer=4330041 target=4330041
+WHERE b.member_id = ? AND b.created_at >= ? AND b.created_at < ? AND b.settle_status = ? AND b.game_id IN ? AND b.period_no = ? ORDER BY b.created_at DESC, b.id DESC args=[4330041 4330041 2026-12-17 04:00:00 +0800 CST 2026-12-18 04:00:00 +0800 CST 1 [2001] 20990101001]
+joins n=5 ids=[1552001 1552002 1552003 1552004 1552005]
+member n=0 ids=[]
+start n=0 ids=[]
+end n=0 ids=[]
+scope n=0 ids=[]
+state n=0 ids=[]
+games n=0 ids=[]
+period n=0 ids=[]
+1-0/1item /Report/GetReportBetDetail?gameIds=2001&start=2026-12-17&end=2026-12-17&startDate=2026-12-17&endDate=2026-12-17&periodNo=20990101001&pageindex=1&pagesize=1&reportType=1&settleStatus=0&marketcategoryid=2011&childtype=12&betno=201101&ledgerlargerid=0
+decoded {"StartDate":"2026-12-17","EndDate":"2026-12-17","PeriodNo":20990101001,"ReportType":1,"SettleStatus":0,"GameIDs":[2001],"DetailGameID":null,"PageIndex":1,"PageSize":1,"ParentID":0,"BranchID":0,"BranchLevel":0,"ChildType":12,"ChildLevel":0,"Admin":false,"MarketCategoryID":2011,"BetNo":201101,"IncludeMissingSnapshot":false} viewer=4330041 target=4330041
+WHERE b.member_id = ? AND b.created_at >= ? AND b.created_at < ? AND b.settle_status = ? AND b.game_id IN ? AND b.period_no = ? ORDER BY b.created_at DESC, b.id DESC args=[4330041 4330041 2026-12-17 04:00:00 +0800 CST 2026-12-18 04:00:00 +0800 CST 0 [2001] 20990101001]
+joins n=5 ids=[1552001 1552002 1552003 1552004 1552005]
+member n=0 ids=[]
+start n=0 ids=[]
+end n=0 ids=[]
+scope n=0 ids=[]
+state n=0 ids=[]
+games n=0 ids=[]
+period n=0 ids=[]
