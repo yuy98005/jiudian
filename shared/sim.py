@@ -9871,7 +9871,32 @@ def _limit_water_cells(item):
     return cells
 
 
-def _agent_limit_water_rows(data, row, gid):
+LIMIT_WATER_VIEW = '/g/Htmls/Account/account_returnwater.html'
+
+
+def render_limit_water_view(data):
+    """登录态普通行模板，首开和切换游戏重绘共用。保留公开文件及快捷行。"""
+    page = data.decode('utf-8')
+    head, marker, rest = page.partition('id="tpl_limitwater">')
+    body, end, tail = rest.partition('</script>')
+    if not marker or not end:
+        return data
+    for field, count in (('OneBetMax', 2), ('OneItemMax', 1)):
+        bound = 'setting.Parent' + field
+        attr = ' max="{{' + bound + '}}"'
+        value = re.escape('{{setting.' + field + '}}') + r'(\s+)\{\{/if\}\}'
+        if body.count(attr) != count:
+            return data
+        flag = bound + 'Unlimited'
+        body = body.replace(attr, '{{if !' + flag + '}}' + attr + '{{/if}}')
+        label = '{{if ' + flag + '}}<small>上级不限</small>{{/if}}'
+        body, matches = re.subn(value, r'\g<0>\1' + label, body)
+        if matches != 1:
+            return data
+    return (head + marker + body + end + tail).encode('utf-8')
+
+
+def _agent_limit_water_rows(data, row, gid, *, agent_view=False):
     """按同游戏、组、玩法和盘口重建表单。只读直接父，不反写或裁剪存量。"""
     group = data['BalanceGroup']
     saved = _limit_water_markets(row, gid, group)
@@ -9892,6 +9917,8 @@ def _agent_limit_water_rows(data, row, gid):
         item.setdefault('WaterRowSpanCount', 0)
         for field in ('OneBetMin', 'OneBetMax', 'OneItemMax'):
             bound = 'Parent' + field
+            if agent_view:
+                item.pop(bound + 'Unlimited', None)  # 展示标记只由直接父计算。
             limit = cap.get(field)
             valid, number = _strict_config_number(limit)
             if valid and (field == 'OneBetMin' or number > 0):
@@ -9899,8 +9926,12 @@ def _agent_limit_water_rows(data, row, gid):
                 if own.get(field) in (None, ''):
                     item[field] = limit
             else:
-                # 父上限为零表示不限，不能把它写成表单 max=0。
-                item[bound] = template.get(bound, item.get(bound))
+                # 直接父显式零额表示不限。子级初值仍取模板，缺失或无效的父值沿用原回退。
+                if agent_view and valid and number == 0:
+                    item[bound] = 0
+                    item[bound + 'Unlimited'] = True
+                else:
+                    item[bound] = template.get(bound, item.get(bound))
                 if own.get(field) in (None, ''):
                     item[field] = template.get(field)
 
@@ -9924,7 +9955,7 @@ def _agent_limit_water_rows(data, row, gid):
     return result
 
 
-def api_agent_member_quick_limit_water(query):
+def api_agent_member_quick_limit_water(query, *, agent_view=False):
     data = _agent_returnwater_template()
     try: mid = int(_query_value(query, 'memberid', _query_value(query, 'MemberId', '0')) or 0)
     except Exception: mid = 0
@@ -9937,7 +9968,7 @@ def api_agent_member_quick_limit_water(query):
     gid = game_id_from_sources(query)
     data['GameId'] = gid
     data['GameType'] = game_config(gid)['GameType']
-    data['LimitWaterSetting'] = _agent_limit_water_rows(data, row, gid)
+    data['LimitWaterSetting'] = _agent_limit_water_rows(data, row, gid, agent_view=agent_view)
     if int(row.get('MemberLevel') or 0) == 11:
         hid, pool = _member_plate(row)
         if not _go_config_sync_blocked():
@@ -9948,8 +9979,8 @@ def api_agent_member_quick_limit_water(query):
     return resp(data)
 
 
-def api_agent_limit_water_setting(query):
-    response = api_agent_member_quick_limit_water(query)
+def api_agent_limit_water_setting(query, *, agent_view=False):
+    response = api_agent_member_quick_limit_water(query, agent_view=agent_view)
     if response is None:
         return {'Status': 2, 'Data': '账号不存在'}
     data = response['Data']
@@ -9957,8 +9988,13 @@ def api_agent_limit_water_setting(query):
     result = {'MemberId': mid, 'GameId': gid, 'CompetitionId': 0,
               'LimitWaterSetting': data.get('LimitWaterSetting') or [],
               'EarnWaterHandicap': data.get('EarnWaterHandicap') or []}
+    # changeGame 单独重绘 tpl_limitwater，缺少分组会整列跳过退水及其上限。
     if 'PlateVersion' in data:
         result['PlateVersion'] = data['PlateVersion']
+    if agent_view:
+        for key in ('BalanceGroup', 'WaterStep', 'IsCanNotModifyWater', 'GameType'):
+            if key in data:
+                result[key] = data[key]
     return resp(result)
 
 
@@ -11773,9 +11809,9 @@ def _handle(path, query, body, raw_body='', game_id=None, end='member', *, quote
     if p == '/Member/Logout' or p == '/Member/Logout/':
         return api_agent_logout(query, body or {})
     if p == '/Member/GetMemberQuickLimitWater':
-        return api_agent_member_quick_limit_water(query)
+        return api_agent_member_quick_limit_water(query, agent_view=end == 'agent')
     if p == '/Member/GetLimitWaterSetting':
-        return api_agent_limit_water_setting(query)
+        return api_agent_limit_water_setting(query, agent_view=end == 'agent')
     if p.rstrip('/') == '/Member/UpdateMemberLimitWater':
         if end == 'agent':
             return api_agent_update_member_limit_water(body or {}, query or {})

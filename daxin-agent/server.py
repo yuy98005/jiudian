@@ -252,7 +252,7 @@ class Handler(SimpleHTTPRequestHandler):
             return typed
         return None
 
-    def send_file_bytes(self, fp):
+    def send_file_bytes(self, fp, *, limit_water=False):
         ext = os.path.splitext(fp)[1].lower()
         ctype = {
             '.js': 'application/javascript; charset=utf-8',
@@ -262,6 +262,10 @@ class Handler(SimpleHTTPRequestHandler):
             '.gif': 'image/gif', '.svg': 'image/svg+xml',
         }.get(ext, 'application/octet-stream')
         data = open(fp, 'rb').read()
+        if limit_water:
+            member = self.current_auth_member()
+            if member and sim.session_account_row(member, 'agent') is not None:
+                data = sim.render_limit_water_view(data)
         if len(data) == 934:
             import hashlib
             if hashlib.sha256(data).hexdigest() == '80336972220ab12c30531bf3c2141dd7f03c4a39d3a342136cd735a6a0e19da1':
@@ -589,6 +593,9 @@ class Handler(SimpleHTTPRequestHandler):
                 effective = '/g' + path
             if effective.startswith('/g/'):
                 typed = self.game_asset_path(effective)
+                if sim and effective == sim.LIMIT_WATER_VIEW:
+                    self.send_file_bytes(typed or os.path.join(ROOT, effective.lstrip('/')), limit_water=True)
+                    return
                 if typed:
                     self.send_file_bytes(typed)
                     return
