@@ -59,7 +59,8 @@
                 <td colspan="15" class="tc">暂无数据!</td>
             </tr>
             {{else}}
-            {{each Data.BetDetails as item i}}
+            {{each Data.BetDetails as raw i}}
+            {{var item = lianmaRow(raw)}}
         <tr class="{{if item.IsCancel == 1}}cancel{{/if}} {{if item.OddsStatus}}bg-yellow {{/if}}" {{if item.PackageCount>0}} packagecount="{{item.PackageCount}}" {{/if}} serialno="{{item.SerialNo}}" periodno="{{item.PeriodNo}}" gameid="{{item.GameId}}" isprint="{{item.IsPrint}}">
             <td>
                 {{if item.IsCancel == 1}}<del>{{/if}}
@@ -85,7 +86,10 @@
                 {{/if}}
             </td>
             <td class="{{if item.PackageCount > 0}} openPackageDetail {{/if}}">
-                {{if item.OddsStr != null}}
+                {{if item.CanViewLianma}}
+                <a href="#" class="blue fn-lianma-detail" data-betno="{{item.BetNo}}"
+                   data-betid="{{item.BetId}}" data-gameid="{{item.GameId}}" data-periodno="{{item.PeriodNo}}">{{item.BetNoName}}</a>@<span class="bold red">{{item.OddsStr != null ? item.OddsStr : item.Odds}}</span>
+                {{else if item.OddsStr != null}}
                     {{if item.IsCancel == 1}}
                         <del><span class="blue">{{item.BetNoName}} </span>@<span class="bold red">{{item.OddsStr}}</span></del>
                     {{else}}
@@ -254,6 +258,7 @@
                         ({{item.Odds}})<br />
                         <span class="red">{{item.BetMoney.toFixed1(3)}}</span>
                     </td>
+                    {{if i % 5 == 4 || i == Data.ChildDatas.length - 1}}</tr>{{/if}}
                     {{/each}}
             </table>
         </div>

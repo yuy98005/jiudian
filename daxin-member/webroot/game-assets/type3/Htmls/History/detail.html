@@ -57,7 +57,8 @@
                 <td colspan="15" class="tc">暂无数据!</td>
             </tr>
             {{else}}
-            {{each List as item i}}
+            {{each List as raw i}}
+            {{var item = lianmaRow(raw)}}
             {{var profitmoney = Param.SettleStatus == 0? item.MemberResultMoneyPossible: item.MemberProfitMoney}}
             <tr class="{{if item.OddsStatus}} bg-yellow {{/if}} {{if !item.GameId}}name{{/if}}{{if item.IsCancel == 1}}cancel{{/if}}" periodno="{{item.PeriodNo}}" gameid="{{item.GameId}}">
             {{if i < List.length - 2}}
@@ -75,7 +76,10 @@
                 {{isCompetition ? item.EventName :item.PeriodNo}}
             </td>
             <td class="{{if item.PackageCount > 0}} openPackageDetail {{/if}}">
-                {{if item.IsSerial == 1}}
+                {{if item.CanViewLianma}}
+                <a href="#" class="blue fn-lianma-detail" data-betno="{{item.BetNo}}"
+                   data-betid="{{item.BetId}}" data-gameid="{{item.GameId}}" data-periodno="{{item.PeriodNo}}">{{item.BetNoName}}</a>@<span class="bold red">{{item.OddsStr != null ? item.OddsStr : item.Odds}}</span>
+                {{else if item.IsSerial == 1 && !item.Lianma}}
                 {{if item.OddsStr != null}}
                 <a href="javascript:///" class="blue fn-view-serial" name="betId={{item.BetId}}&gameId={{item.GameId}}&periodNo={{item.PeriodNo}}">{{item.BetNoName}}</a>@<span class="bold red">{{item.OddsStr}}</span>
                 {{else}}
@@ -148,6 +152,7 @@
                         {{/if}}
                         <span class="red">{{item.BetMoney}}</span>
                     </td>
+                    {{if i % 5 == 4 || i == Data.ChildDatas.length - 1}}</tr>{{/if}}
                     {{/each}}
             </table>
         </div>
