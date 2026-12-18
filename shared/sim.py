@@ -1264,7 +1264,25 @@ def _quote_response_handicap(quote):
         return 0
 
 
-def _go_quote_overlay(gid, data, sim_ts, account=None, handicap_id=1):
+def _member_quotes(base, gid, bridge):
+    # 与连码明细相同，只向配置的服务发送桥接 cookie，不经代理或重定向。
+    target = urllib.parse.urlsplit(base)
+    if target.scheme not in ('http', 'https') or not target.hostname:
+        raise ValueError('invalid quote base')
+    client = http.client.HTTPSConnection if target.scheme == 'https' else http.client.HTTPConnection
+    conn = client(target.hostname, target.port, timeout=2)
+    try:
+        path = target.path.rstrip('/') + '/api/bet/quotes?game_id=%d' % int(gid)
+        conn.request('GET', path, headers={'Cookie': 'daxin_go_session=' + bridge})
+        response = conn.getresponse()
+        if response.status != 200:
+            raise ValueError('quote request failed')
+        return json.load(response)
+    finally:
+        conn.close()
+
+
+def _go_quote_overlay(gid, data, sim_ts, account=None, handicap_id=1, *, bridge=None):
     """隔离环境把下注页的期号/赔率/停押叠加为 Go 权威报价。
 
     DAXIN_GO_QUOTE_BASE 指向 Go 后端时启用；请求失败默认保留原数据，
@@ -1294,23 +1312,28 @@ def _go_quote_overlay(gid, data, sim_ts, account=None, handicap_id=1):
             return data
     want = int(handicap_id or 1)
     key = (base, int(gid), int(sim_ts or 0), want, str(account or ''))
-    cached = _GO_QUOTE_CACHE.get(key)
+    # 每次由 Go 核验会员当前盘，避免复用匿名或已失效会话的报价。
+    cached = None if bridge else _GO_QUOTE_CACHE.get(key)
     now = time.time()
     if cached and now - cached[0] < 2 and _quote_response_handicap(cached[1]) == want:
         quote = cached[1]
     else:
-        if key in _GO_QUOTE_CACHE:
+        if not bridge and key in _GO_QUOTE_CACHE:
             _GO_QUOTE_CACHE.pop(key, None)
         try:
-            url = '%s/api/bet/quotes?game_id=%d&handicap_id=%d' % (base, int(gid), want)
-            with urllib.request.urlopen(url, timeout=2) as response:
-                payload = json.loads(response.read().decode('utf-8'))
+            if bridge:
+                payload = _member_quotes(base, gid, bridge)
+            else:
+                url = '%s/api/bet/quotes?game_id=%d&handicap_id=%d' % (base, int(gid), want)
+                with urllib.request.urlopen(url, timeout=2) as response:
+                    payload = json.loads(response.read().decode('utf-8'))
             if not isinstance(payload, dict) or payload.get('Status') != 1:
                 raise ValueError('quote status not ok')
             quote = payload.get('Data') or {}
             if _quote_response_handicap(quote) != want:
                 return data
-            _GO_QUOTE_CACHE[key] = (now, quote)
+            if not bridge:
+                _GO_QUOTE_CACHE[key] = (now, quote)
         except Exception:
             if os.environ.get('DAXIN_GO_QUOTE_STRICT') == '1':
                 raise
@@ -1328,7 +1351,7 @@ def _go_quote_overlay(gid, data, sim_ts, account=None, handicap_id=1):
             continue
         if q:
             row['Odds'] = float(q.get('Odds') or 0)
-            row['IsPaused'] = int(q.get('IsPaused') or 0)
+            row['IsPaused'] = int(row.get('IsPaused') or q.get('IsPaused') or 0)
     try:
         if quote.get('PeriodNo'):
             data['PeriodNo'] = int(quote['PeriodNo'])
@@ -1345,7 +1368,7 @@ def _go_quote_overlay(gid, data, sim_ts, account=None, handicap_id=1):
     return data
 
 
-def api_bet_data(query, body=None, game_id=None):
+def api_bet_data(query, body=None, game_id=None, *, quote_bridge=None):
     """会员端核心：Bet/GetBetData —— 字段对齐真实站结构；游戏上下文由本地游戏域传入。"""
     gid = game_id_from_sources(query, body, {'GameId': game_id} if game_id else None)
     cfg = game_config(gid)
@@ -1432,7 +1455,7 @@ def api_bet_data(query, body=None, game_id=None):
         if isinstance(data.get('OddsDatas'), list):
             for row in data['OddsDatas']:
                 row['IsPaused'] = int(is_closed or str(row.get('MarketTypeId')) in paused_markets)
-        return resp(_go_quote_overlay(gid, data, sim_ts, member_ctx.get('account'), handicap_id))
+        return resp(_go_quote_overlay(gid, data, sim_ts, member_ctx.get('account'), handicap_id, bridge=quote_bridge))
     if mt_filter:
         rows = [r for r in rows if r['MarketTypeId'] in mt_filter]
     rows = _apply_handicap_odds(rows, gid, handicap_id)
@@ -1467,7 +1490,7 @@ def api_bet_data(query, body=None, game_id=None):
         'EnabledStatus': 0 if is_closed else 1,
         'IsPaused': 1 if (is_closed or account_paused) else 0,
     }
-    return resp(_go_quote_overlay(gid, data, sim_ts, member_ctx.get('account'), handicap_id))
+    return resp(_go_quote_overlay(gid, data, sim_ts, member_ctx.get('account'), handicap_id, bridge=quote_bridge))
 
 def _query_value(query, name, default=''):
     v = query.get(name) or query.get(name.lower()) or query.get(name.capitalize()) or default
@@ -11498,17 +11521,17 @@ def api_profit_contribution(query):
                  'PageIndex': 1, 'PageSize': 100, 'PageCount': 1 if out else 0, 'RecordCount': len(groups)})
 
 # ---------- 路由 ----------
-def handle(path, query, body, raw_body='', game_id=None, end='member'):
+def handle(path, query, body, raw_body='', game_id=None, end='member', *, quote_bridge=None):
     # Scope comes from the server, never query parameters; reset even on errors
     # so threaded requests and nested dispatch cannot leak a company catalog.
     token = _OPERATOR_END.set('admin' if end == 'admin' else 'agent')
     try:
-        return _handle(path, query, body, raw_body, game_id, end)
+        return _handle(path, query, body, raw_body, game_id, end, quote_bridge=quote_bridge)
     finally:
         _OPERATOR_END.reset(token)
 
 
-def _handle(path, query, body, raw_body='', game_id=None, end='member'):
+def _handle(path, query, body, raw_body='', game_id=None, end='member', *, quote_bridge=None):
     """返回 dict 则由此引擎接管；返回 None 回退静态 mock。path 不含 session 前缀与 /g。"""
     p = path
     if p.startswith('/g/'):
@@ -11528,7 +11551,7 @@ def _handle(path, query, body, raw_body='', game_id=None, end='member'):
             return resp({'CompanyReportQueryLimitDays': 45, 'MiddleReportQueryLimitDays': 30,
                          'MemberLockForNonLoginDays': 15, 'IsUseSafePassword': False})
     if p == '/Bet/GetBetData':
-        return api_bet_data(query, body, gid)
+        return api_bet_data(query, body, gid, quote_bridge=quote_bridge)
     if p == '/Bet/DoBet':
         return api_do_bet(body or {}, raw_body, gid, query)
     if p == '/Member/GetQuickSelectBetOddsData':

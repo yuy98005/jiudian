@@ -452,17 +452,22 @@ class Handler(SimpleHTTPRequestHandler):
                         # A valid cookieless session may read sim, but cannot authorize Go.
                         sim_query['_local_sessionid'] = [self._url_sid]
                         sid_cookie = ''
-                if serial_path == '/App/GetBetChildList' and sid_cookie and mid_cookie:
+                quote_bridge = None
+                if serial_path in ('/App/GetBetChildList', '/Bet/GetBetData') and sid_cookie and mid_cookie:
                     cookies = self.headers.get('Cookie', '')
                     bridges = [v.strip().partition('=')[2] for v in cookies.split(';')
                                if v.strip().partition('=')[0] == 'daxin_go_session']
                     if (len(bridges) == 1
                             and entry_security.bridge_session_id(cookies, 'member') == sid_cookie):
-                        sim_query['_serial_bridge'] = bridges
+                        if serial_path == '/App/GetBetChildList':
+                            sim_query['_serial_bridge'] = bridges
+                        elif sim.session_active(sid_cookie, mid_cookie):
+                            quote_bridge = bridges[0]
                 sim_query['_client_ip'] = [self.client_address[0]]
                 if self.headers.get('X-Forwarded-For') or self.headers.get('X-Real-IP'):
                     sim_query['_proxied'] = ['1']
-                r = sim.handle(path, sim_query, parsed, raw, game_id=self.request_game_id(query), end='member')
+                r = sim.handle(path, sim_query, parsed, raw, game_id=self.request_game_id(query), end='member',
+                               quote_bridge=quote_bridge)
                 if r is not None:
                     member_cookie = None
                     if isinstance(r, dict):
