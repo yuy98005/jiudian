@@ -1,0 +1,8 @@
+=== RUN   TestConfigWriteMemberPlateMixed
+AssertionError: 1 != 3
+partial {'Status': 2, 'Data': '退水限额写穿 Go 失败，本地未保存：Go 拒绝 HTTP 400 {"Message":"写入失败：玩法 21002 退水须整盘提交：矩阵 9 格实收 2 格","Status":0}'}
+full {'Status': 1, 'Data': None}
+sim 3 Go {'BetWay': 1, 'PeriodNo': 20260105001, 'BetItems': [{'BetId': 1, 'SerialNo': 17975897858650001, 'BetNo': 201201, 'Odds': 1.9827, 'BetMoney': 2, 'TotalBetMoney': 2, 'BetTime': '2026-01-05 10:00:00', 'Status': 1, 'FailStatus': 0, 'FailReason': '已确定', 'SupposeWinMoney': 1.9654, 'CompareNumber': None, 'ChildItem': None, 'ChildItems': None, 'RefBetId': 0, 'TargetBetId': 0, 'SplitSerialNo': 0, 'TargetBackendId': 0, 'TargetCompanyId': 0, 'FollowBetSettingId': 0, 'WayBetPkId': 0, 'WayBetMoney': 0}], 'UseLastOdds': 0, 'HandicapId': 1, 'ThewaySettingId': 0, 'ThewayTypeId': 0, 'ThewayTypePkId': 0, 'ThewayTypePkIds': None, 'PostTicks': 0}
+plate_mixed_test.go:33: 2002 1 1.9827 0.865
+--- FAIL: TestConfigWriteMemberPlateMixed (2.39s)
+FAIL	daxin-server/internal/bet	2.494s

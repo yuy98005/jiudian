@@ -1,0 +1,60 @@
+游戏 下注项 账户盘 sim赔率 Go报价
+PG 快照行按注单 ID 排序，列为游戏、盘、赔率、退水百分数。每组先普通再带请求 B。
+
+=== RUN   TestMemberPlateMixed
+    plate_mixed_test.go:63: test_missing_pointer_reconciliation (__main__.Legacy) ... ok
+        test_save (__main__.Mixed) ... ok
+
+        ----------------------------------------------------------------------
+        Ran 2 tests in 2.215s
+
+        OK
+        missing pointer [5,3]: sim=3, migration=1, reconciliation required
+        partial {'Status': 2, 'Data': '退水限额写穿 Go 失败，本地未保存，请核对或重试原请求：Go 拒绝 HTTP 400 写入失败：盘口同步：玩法 21002 缺盘口 2 旧格'}
+        2001 201201 1 1.9827 1.9827
+        2002 201201 1 1.9827 1.9827
+        2103 100201 1 1.9827 1.9827
+        2202 400201 1 1.9826 1.9826
+        2300 1300104 1 49.38 49.38
+        2001 201201 3 1.9227 1.9227
+        2002 201201 3 1.9227 1.9227
+        2103 100201 3 1.9227 1.9227
+        2202 400201 3 1.9226 1.9226
+        2300 1300104 3 47.22 47.22
+        2001 201201 1 1.9827 1.9827
+        2002 201201 1 1.9827 1.9827
+        2103 100201 1 1.9827 1.9827
+        2202 400201 1 1.9826 1.9826
+        2300 1300104 1 49.38 49.38
+
+    plate_mixed_test.go:84: 2001 1 1.9827 0.865
+    plate_mixed_test.go:84: 2001 1 1.9827 0.865
+    plate_mixed_test.go:84: 2002 1 1.9827 0.865
+    plate_mixed_test.go:84: 2002 1 1.9827 0.865
+    plate_mixed_test.go:84: 2103 1 1.9827 0.865
+    plate_mixed_test.go:84: 2103 1 1.9827 0.865
+    plate_mixed_test.go:84: 2202 1 1.9826 0.865
+    plate_mixed_test.go:84: 2202 1 1.9826 0.865
+    plate_mixed_test.go:84: 2300 1 49.38 0.85
+    plate_mixed_test.go:84: 2300 1 49.38 0.85
+    plate_mixed_test.go:84: 2001 3 1.9227 3.865
+    plate_mixed_test.go:84: 2001 3 1.9227 3.865
+    plate_mixed_test.go:84: 2002 3 1.9227 3.333
+    plate_mixed_test.go:84: 2002 3 1.9227 3.333
+    plate_mixed_test.go:84: 2103 3 1.9227 3.865
+    plate_mixed_test.go:84: 2103 3 1.9227 3.865
+    plate_mixed_test.go:84: 2202 3 1.9226 3.865
+    plate_mixed_test.go:84: 2202 3 1.9226 3.865
+    plate_mixed_test.go:84: 2300 3 47.22 3.85
+    plate_mixed_test.go:84: 2300 3 47.22 3.85
+    plate_mixed_test.go:84: 2001 1 1.9827 0.865
+    plate_mixed_test.go:84: 2001 1 1.9827 0.865
+    plate_mixed_test.go:84: 2002 1 1.9827 0.865
+    plate_mixed_test.go:84: 2002 1 1.9827 0.865
+    plate_mixed_test.go:84: 2103 1 1.9827 0.865
+    plate_mixed_test.go:84: 2103 1 1.9827 0.865
+    plate_mixed_test.go:84: 2202 1 1.9826 0.865
+    plate_mixed_test.go:84: 2202 1 1.9826 0.865
+    plate_mixed_test.go:84: 2300 1 49.38 0.85
+    plate_mixed_test.go:84: 2300 1 49.38 0.85
+--- PASS: TestMemberPlateMixed (3.86s)
