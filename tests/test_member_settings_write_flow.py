@@ -64,6 +64,25 @@ class MemberSettingsWriteFlowTest(unittest.TestCase):
                 cell, = item['WaterSettingList']
                 self.assertEqual((cell['HandicapId'], cell['ReturnWaterRate']), (hid, rate))
 
+    def test_explicit_point_labels_only_for_2300(self):
+        ids = [*range(13101, 13115), 13115, 13130, 99999, 13001]
+        settings = [dict(MarketTypeId=i, OneBetMin=7, OneBetMax=i, OneItemMax=i + 30000,
+                         WaterSetting=[dict(HandicapId=1, WaterRate=.25), dict(HandicapId=3, WaterRate=1.75)])
+                    for i in ids]
+        for gid in (2300, 2301):
+            row = dict(HandicapId=3, ParentHandicapIds=[1, 3],
+                       LimitWaterSettings={str(gid): {'LimitWaterSetting': settings}})
+            with self.subTest(gid=gid), patch.object(sim, '_member_context', return_value={'row': row}):
+                rows = sim.api_personal_info(gid)['Data']['LimitWaters']
+                self.assertEqual([r['MarketTypeId'] for r in rows], ids)
+                points = [f'{n}点' for n in range(4, 18)] if gid == 2300 else list(map(str, ids[:14]))
+                self.assertEqual([r['MarketTypeName'] for r in rows], points + ['13115', '13130', '99999', '点数'])
+                for r, mid in zip(rows, ids):
+                    self.assertEqual((r['OneBetMin'], r['OneBetMax'], r['OneItemMax']), (7, mid, mid + 30000))
+                    self.assertEqual(r['WaterSettingList'], [dict(
+                        HandicapId=3, MarketTypeId=mid, MarketTypeName='C',
+                        ReturnWaterRate=1.75, ReturnWaterRateLimit=0)])
+
     def test_quickselect_save_is_game_isolated_and_reflected_in_personal_info(self):
         r = sim.api_update_member_quickselect({'QuickSelectIds': ['1,3']}, 2001)
         self.assertEqual(r, {'Status': 1, 'Data': '保存成功'})

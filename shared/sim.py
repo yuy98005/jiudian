@@ -5232,6 +5232,10 @@ def _limit_water_market_names_for_game(gid):
         except Exception:
             continue
     names.update(_limit_water_market_names())
+    if gid == 2300:
+        # 日志目录只有点数类别 13001，显式限额使用快三设置组的细项 ID。
+        groups, _ = _handicap_catalog(gid)
+        names.update({mid: group['name'] for mid, group in groups.items() if 13101 <= mid <= 13114})
     return names
 
 
