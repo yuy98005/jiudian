@@ -1260,11 +1260,21 @@ def _sim_manages_account(account):
         return True
 
 
+def _quote_response_handicap(quote):
+    try:
+        return int((quote or {}).get('HandicapId') or 0)
+    except (TypeError, ValueError):
+        return 0
+
+
 def _go_quote_overlay(gid, data, sim_ts, account=None, handicap_id=1):
     """隔离环境把下注页的期号/赔率/停押叠加为 Go 权威报价。
 
     DAXIN_GO_QUOTE_BASE 指向 Go 后端时启用；请求失败默认保留原数据，
     设置 DAXIN_GO_QUOTE_STRICT=1 则直接抛错，避免静默回落掩盖分叉。
+    Go 没有独立 GetBetData。这里仍走 /api/bet/quotes。
+    盘号来自调用方已经解析的会员当前盘，不使用匿名缺省盘。
+    响应盘号对不上当前盘时保留 sim 赔率，并且不写入这一盘的缓存。
     """
     import urllib.request
     base = os.environ.get('DAXIN_GO_QUOTE_BASE', '').rstrip('/')
@@ -1285,19 +1295,24 @@ def _go_quote_overlay(gid, data, sim_ts, account=None, handicap_id=1):
                 return data
         except ValueError:
             return data
-    key = (base, int(gid), int(sim_ts or 0), int(handicap_id or 1))
+    want = int(handicap_id or 1)
+    key = (base, int(gid), int(sim_ts or 0), want, str(account or ''))
     cached = _GO_QUOTE_CACHE.get(key)
     now = time.time()
-    if cached and now - cached[0] < 2:
+    if cached and now - cached[0] < 2 and _quote_response_handicap(cached[1]) == want:
         quote = cached[1]
     else:
+        if key in _GO_QUOTE_CACHE:
+            _GO_QUOTE_CACHE.pop(key, None)
         try:
-            url = '%s/api/bet/quotes?game_id=%d&handicap_id=%d' % (base, int(gid), int(handicap_id or 1))
+            url = '%s/api/bet/quotes?game_id=%d&handicap_id=%d' % (base, int(gid), want)
             with urllib.request.urlopen(url, timeout=2) as response:
                 payload = json.loads(response.read().decode('utf-8'))
             if not isinstance(payload, dict) or payload.get('Status') != 1:
                 raise ValueError('quote status not ok')
             quote = payload.get('Data') or {}
+            if _quote_response_handicap(quote) != want:
+                return data
             _GO_QUOTE_CACHE[key] = (now, quote)
         except Exception:
             if os.environ.get('DAXIN_GO_QUOTE_STRICT') == '1':

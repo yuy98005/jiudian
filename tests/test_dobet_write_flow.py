@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """会员 PC/H5 下注写操作契约回归。"""
+import io
 import json
 import os
 import sys
@@ -346,6 +347,77 @@ class DoBetWriteFlowTest(unittest.TestCase):
                     sim._member_account_row('qa_handicap_%d' % member_id)['Balance'],
                     round(before_balance - 2, 2))
                 self.assertNotIn('member_handicap_selected', sim._state())
+
+    def test_go_overlay_does_not_paint_anonymous_plate_onto_current_plate(self):
+        """Go 没有会员上下文时按盘 1 报价。当前盘是 2 时不能把这组赔率套上来。"""
+        query, _account = self.install_handicap_member(
+            member_id=915661, own=(3, 2), parent=(3, 2), water=(3, 2))
+        seen = []
+
+        def offline(url, timeout=2):
+            seen.append(url if isinstance(url, str) else getattr(url, 'full_url', str(url)))
+            text = url if isinstance(url, str) else ''
+            if '/api/bet/quotes' in text:
+                body = {
+                    'Status': 1,
+                    'Data': {
+                        'HandicapId': 1,
+                        'PeriodNo': 20260105001,
+                        'Rows': [{'BetNo': 201201, 'Odds': 1.9827, 'IsPaused': 0}],
+                    },
+                }
+            else:
+                body = {'Status': 0}
+            return io.BytesIO(json.dumps(body).encode())
+
+        sim._GO_QUOTE_CACHE.clear()
+        with mock.patch.dict(os.environ, {
+            'DAXIN_GO_QUOTE_BASE': 'http://offline.invalid',
+            'DAXIN_GO_QUOTE_STRICT': '1',
+        }), mock.patch('urllib.request.urlopen', offline):
+            data = sim.api_bet_data(query, {}, 2002)['Data']
+        self.assertTrue(any(
+            item == 'http://offline.invalid/api/bet/quotes?game_id=2002&handicap_id=2'
+            for item in seen), seen)
+        row = next(item for item in data['OddsDatas'] if int(item['BetNo']) == 201201)
+        self.assertEqual((data['HandicapId'], data['HandicapIds'], data['HandicapNames'], row['Odds']),
+                         (2, [2], 'B', 1.9399))
+        self.assertFalse(any(
+            sim._quote_response_handicap(value[1]) == 1
+            for value in sim._GO_QUOTE_CACHE.values()
+        ))
+        seen.clear()
+        with mock.patch.dict(os.environ, {
+            'DAXIN_GO_QUOTE_BASE': 'http://offline.invalid',
+            'DAXIN_GO_QUOTE_STRICT': '1',
+        }), mock.patch('urllib.request.urlopen', offline):
+            again = sim.api_bet_data(query, {}, 2002)['Data']
+        self.assertEqual(sum('/api/bet/quotes' in item for item in seen), 1, seen)
+        again_row = next(item for item in again['OddsDatas'] if int(item['BetNo']) == 201201)
+        self.assertEqual(again_row['Odds'], 1.9399)
+
+        def matching(url, timeout=2):
+            text = url if isinstance(url, str) else ''
+            if '/api/bet/quotes' in text:
+                body = {
+                    'Status': 1,
+                    'Data': {
+                        'HandicapId': 2,
+                        'Rows': [{'BetNo': 201201, 'Odds': 1.5, 'IsPaused': 0}],
+                    },
+                }
+            else:
+                body = {'Status': 0}
+            return io.BytesIO(json.dumps(body).encode())
+
+        sim._GO_QUOTE_CACHE.clear()
+        with mock.patch.dict(os.environ, {
+            'DAXIN_GO_QUOTE_BASE': 'http://offline.invalid',
+            'DAXIN_GO_QUOTE_STRICT': '1',
+        }), mock.patch('urllib.request.urlopen', matching):
+            matched = sim.api_bet_data(query, {}, 2002)['Data']
+        matched_row = next(item for item in matched['OddsDatas'] if int(item['BetNo']) == 201201)
+        self.assertEqual((matched['HandicapId'], matched_row['Odds']), (2, 1.5))
 
 
 if __name__ == '__main__':

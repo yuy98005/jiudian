@@ -105,7 +105,6 @@ func (item *PlaceItem) UnmarshalJSON(data []byte) error {
 		ChildItem     json.RawMessage `json:"childItem,omitempty"`
 		ChildItems    json.RawMessage `json:"childItems,omitempty"`
 		SubBetItem    json.RawMessage `json:"subBetItem,omitempty"`
-		HandicapID    json.RawMessage `json:"handicapId,omitempty"`
 	}
 	if err := json.Unmarshal(data, &wire); err != nil {
 		return err
@@ -114,10 +113,7 @@ func (item *PlaceItem) UnmarshalJSON(data []byte) error {
 	if err != nil {
 		return err
 	}
-	handicapID, err := jsonInteger(wire.HandicapID, "handicapId")
-	if err != nil {
-		return err
-	}
+	// 请求盘号不参与成交。非法类型、非法值都在这里丢掉，不能让解码失败变成「投注参数错误」。
 	item.BetNo = betNo
 	item.BetNoFullName = wire.BetNoFullName
 	item.Odds = wire.Odds
@@ -125,7 +121,7 @@ func (item *PlaceItem) UnmarshalJSON(data []byte) error {
 	item.ChildItem = wire.ChildItem
 	item.ChildItems = wire.ChildItems
 	item.SubBetItem = wire.SubBetItem
-	item.HandicapID = handicapID
+	item.HandicapID = 0
 	return nil
 }
 

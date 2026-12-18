@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"net/http"
 	"net/http/httptest"
+	"strings"
 	"testing"
 
 	"daxin-server/internal/draw"
@@ -175,5 +176,144 @@ func TestRequestHandicapDoesNotOverrideAccountPlate(t *testing.T) {
 	}
 	if byMember[memberC].HandicapID != 3 || !byMember[memberC].Odds.Equal(odds3) || !byMember[memberC].WaterRate.Equal(water3) {
 		t.Fatalf("C bet handicap=%d odds=%s water=%s", byMember[memberC].HandicapID, byMember[memberC].Odds, byMember[memberC].WaterRate)
+	}
+}
+
+// TestDoBetIgnoresIllegalItemHandicap 覆盖复验的 8 例：账户盘 3、缺省、0、10，
+// 注单项 HandicapId 为 2.5 或 "abc" 时不能在进 Place 前被解码拒绝。
+func TestDoBetIgnoresIllegalItemHandicap(t *testing.T) {
+	db := betIntegrationDB(t)
+	tx := db.Begin()
+	defer tx.Rollback()
+	gin.SetMode(gin.TestMode)
+
+	const game, betNo = 2002, 201201
+	group, err := lookupSettingGroup(tx, game, betNo)
+	if err != nil || group == nil {
+		t.Fatalf("setting group: %+v err=%v", group, err)
+	}
+	if err := tx.Exec(`DELETE FROM game_odds_overrides WHERE game_id = ? AND bet_no = ?`, game, betNo).Error; err != nil {
+		t.Fatal(err)
+	}
+	plateOdds := func(handicapID int) decimal.Decimal {
+		t.Helper()
+		row, err := loadMatrixRow(tx, game, group.SettingMarketID, handicapID)
+		if err != nil || row == nil {
+			t.Fatalf("matrix handicap %d: %+v err=%v", handicapID, row, err)
+		}
+		return row.AOdds.Add(row.Gap)
+	}
+	odds1 := plateOdds(1)
+	odds3 := plateOdds(3)
+	water1 := decimal.RequireFromString("0.111")
+	water2 := decimal.RequireFromString("2.222")
+	water3 := decimal.RequireFromString("3.333")
+	periodNo := "20260105001"
+	svc := newTestBetService(t, tx, &fakeDrawProvider{period: &draw.Period{GameID: game, PeriodNo: periodNo}})
+
+	type accountCase struct {
+		name  string
+		set   *int
+		want  int
+		odds  decimal.Decimal
+		water decimal.Decimal
+	}
+	three := 3
+	zero := 0
+	ten := 10
+	cases := []accountCase{
+		{name: "3", set: &three, want: 3, odds: odds3, water: water3},
+		{name: "default", want: 1, odds: odds1, water: water1},
+		{name: "0", set: &zero, want: 1, odds: odds1, water: water1},
+		{name: "10", set: &ten, want: 1, odds: odds1, water: water1},
+	}
+	tokens := map[string]int64{}
+	for _, item := range cases {
+		memberID := createBetTestAccount(t, tx, "500")
+		if item.set != nil {
+			if err := tx.Model(&accountMoneyRow{}).Where("member_id = ?", memberID).
+				Update("handicap_id", *item.set).Error; err != nil {
+				t.Fatal(err)
+			}
+		}
+		for _, water := range []struct {
+			handicap int
+			rate     decimal.Decimal
+		}{{1, water1}, {2, water2}, {3, water3}} {
+			if err := tx.Exec(`INSERT INTO account_water (member_id, game_id, setting_market_id, handicap_id, water_rate)
+				VALUES (?, ?, ?, ?, ?)`, memberID, game, group.SettingMarketID, water.handicap, water.rate).Error; err != nil {
+				t.Fatal(err)
+			}
+		}
+		tokens[item.name] = memberID
+	}
+	router := gin.New()
+	NewHandler(svc, followTestAuth{
+		"plate3": tokens["3"], "plateDefault": tokens["default"],
+		"plate0": tokens["0"], "plate10": tokens["10"],
+	}).RegisterRoutes(router)
+	tokenOf := map[string]string{"3": "plate3", "default": "plateDefault", "0": "plate0", "10": "plate10"}
+	call := func(token, body string) (int, []byte) {
+		t.Helper()
+		req := httptest.NewRequest(http.MethodPost, "/api/bet/do", strings.NewReader(body))
+		req.Header.Set("Content-Type", "application/json")
+		req.Header.Set("Authorization", "Bearer "+token)
+		rec := httptest.NewRecorder()
+		router.ServeHTTP(rec, req)
+		return rec.Code, rec.Body.Bytes()
+	}
+	controlBody := fmt.Sprintf(`{"GameId":%d,"PeriodNo":"%s","BetItems":[{"BetNo":"abc","Odds":%s,"BetMoney":2,"HandicapId":1}]}`,
+		game, periodNo, odds1.String())
+	_, controlRaw := call("plateDefault", controlBody)
+	var control struct {
+		Status  int
+		Message string
+	}
+	if err := json.Unmarshal(controlRaw, &control); err != nil || control.Status != 0 || control.Message != "投注参数错误" {
+		t.Fatalf("bad betNo must stay rejected: %s", controlRaw)
+	}
+	moneyBody := fmt.Sprintf(`{"GameId":%d,"PeriodNo":"%s","BetItems":[{"BetNo":%d,"Odds":%s,"BetMoney":"abc","HandicapId":1}]}`,
+		game, periodNo, betNo, odds1.String())
+	_, moneyRaw := call("plateDefault", moneyBody)
+	control = struct {
+		Status  int
+		Message string
+	}{}
+	if err := json.Unmarshal(moneyRaw, &control); err != nil || control.Status != 0 || control.Message != "投注参数错误" {
+		t.Fatalf("bad bet money must stay rejected: %s", moneyRaw)
+	}
+
+	for _, item := range cases {
+		for _, rawHandicap := range []string{"2.5", `"abc"`} {
+			item := item
+			rawHandicap := rawHandicap
+			t.Run(item.name+"/"+rawHandicap, func(t *testing.T) {
+				body := fmt.Sprintf(`{"GameId":%d,"PeriodNo":"%s","BetItems":[{"BetNo":%d,"Odds":%s,"BetMoney":2,"HandicapId":%s}]}`,
+					game, periodNo, betNo, item.odds.String(), rawHandicap)
+				_, raw := call(tokenOf[item.name], body)
+				var out struct {
+					Status  int
+					Message string
+					Data    struct {
+						HandicapID int `json:"HandicapId"`
+						BetItems   []PlaceItemResult
+					}
+				}
+				if err := json.Unmarshal(raw, &out); err != nil {
+					t.Fatal(err)
+				}
+				if out.Status != 1 || out.Data.HandicapID != item.want || len(out.Data.BetItems) != 1 ||
+					out.Data.BetItems[0].Status != 1 || !out.Data.BetItems[0].Odds.Equal(item.odds) {
+					t.Fatalf("status=%d message=%s handicap=%d body=%s", out.Status, out.Message, out.Data.HandicapID, raw)
+				}
+				var stored Bet
+				if err := tx.Where("member_id = ? AND id = ?", tokens[item.name], out.Data.BetItems[0].BetID).First(&stored).Error; err != nil {
+					t.Fatal(err)
+				}
+				if stored.HandicapID != item.want || !stored.Odds.Equal(item.odds) || !stored.WaterRate.Equal(item.water) {
+					t.Fatalf("stored handicap=%d odds=%s water=%s", stored.HandicapID, stored.Odds, stored.WaterRate)
+				}
+			})
+		}
 	}
 }
