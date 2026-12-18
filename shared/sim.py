@@ -5468,14 +5468,41 @@ def api_ga_qrcode():
     return resp({'QrCodeUrl': '/captcha.png', 'ManualEntryKey': 'MOCK2FAKEY234567'})
 
 
-def api_member_change_password(body):
-    """会员 PC 修改密码本地闭环；真实写成功/失败文案未取证，错误文案为本地推断。"""
+def api_member_change_password(body, query=None, *, end='member'):
+    """会员 PC 和 H5 共用登录账号记录；管理端保留原有独立模拟行为。"""
     try:
         oldpwd, newpwd = _split_secret_info(_case_value(body or {}, 'Info', 'info'), 2)
     except Exception:
         return {'Status': 2, 'Data': '加密参数错误'}
     if not newpwd or len(newpwd) < 6:
         return {'Status': 2, 'Data': '新密码格式错误'}
+    if end == 'admin':
+        return _admin_change_password_legacy(oldpwd, newpwd)
+
+    mid = _query_value(query or {}, '_local_memberid', '')
+    with _lock:
+        state = state_snapshot()
+        row = session_account_row(mid, 'member', snapshot=state)
+        if row is None:
+            return {'Status': 2, 'Data': '账号不存在'}
+        if row.get('PasswordHash') != _hash_local_password(oldpwd):
+            return {'Status': 2, 'Data': '旧密码错误'}
+        if oldpwd == newpwd:
+            return {'Status': 2, 'Data': '新密码不应与旧密码相同！'}
+        new_hash = _hash_local_password(newpwd)
+        row['PasswordHash'] = new_hash
+        row['UpdatedTime'] = time.strftime('%Y-%m-%d %H:%M:%S')
+        try:
+            _save_json(STATE_FILE, state)
+        except OSError:
+            return {'Status': 2, 'Data': '密码保存失败'}
+        saved = session_account_row(mid, 'member', snapshot=state_snapshot())
+        if not saved or saved.get('PasswordHash') != new_hash:
+            return {'Status': 2, 'Data': '密码保存失败'}
+    return {'Status': 1, 'Data': None}
+
+
+def _admin_change_password_legacy(oldpwd, newpwd):
     st = _state()
     old_hash = st.get('member_pc_password_hash') or _hash_local_password('x')
     if old_hash != _hash_local_password(oldpwd):
@@ -11596,7 +11623,7 @@ def _handle(path, query, body, raw_body='', game_id=None, end='member', *, quote
     if p == '/Member/ChangePassword':
         if end == 'agent':
             return api_agent_change_password(body or {}, query)
-        return api_member_change_password(body or {})
+        return api_member_change_password(body or {}, query, end=end)
     if p == '/Member/BindGaOtpCode':
         return api_member_bind_ga_otp(body or {})
     if end == 'agent' and p == '/Member/GetMemberSecurityInfo':
