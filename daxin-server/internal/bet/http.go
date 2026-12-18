@@ -5,6 +5,7 @@ import (
 	"net/http"
 	"strconv"
 	"strings"
+	"sync"
 
 	"github.com/gin-gonic/gin"
 )
@@ -185,25 +186,43 @@ func (h *Handler) History(c *gin.Context) {
 	c.JSON(http.StatusOK, gin.H{"Status": 1, "Data": out})
 }
 
-// currentHandicap 忽略查询里的盘号，只读账户当前盘。
-func (h *Handler) currentHandicap(c *gin.Context) (int, bool) {
-	memberID, _ := h.memberID(c)
+// Resolve the account plate without consulting request parameters. Only check
+// policy on a confirmed missing configuration, at most once per page.
+func (h *Handler) currentQuoteScope(c *gin.Context, gameID int) (quoteScope, bool) {
+	memberID, name, valid := h.memberIdentity(c)
 	handicapID, err := h.service.CurrentHandicap(c.Request.Context(), memberID)
 	if err != nil {
 		c.JSON(http.StatusInternalServerError, gin.H{"Status": 0, "Message": "报价查询错误"})
-		return 0, false
+		return quoteScope{}, false
 	}
-	return handicapID, true
+	scope := quoteScope{handicapID: handicapID}
+	_, checksIssuer := h.auth.(interface {
+		ParseBridgeFor(string, string, ...string) (int64, string, bool)
+	})
+	if valid && checksIssuer && name != "" && len(c.Request.CookiesNamed("daxin_go_session")) == 1 {
+		scope.goSource = sync.OnceValue(func() bool {
+			db := h.service.db.WithContext(c.Request.Context())
+			var account accountMoneyRow
+			if err := db.Select("account", "custom_account", "handicap_id").
+				Where("member_id = ? AND (account = ? OR custom_account = ?)", memberID, name, name).
+				First(&account).Error; err != nil || account.HandicapID != handicapID {
+				return false
+			}
+			decision, err := NewReadSourceHandler(db, "").Resolve(name, gameID)
+			return err == nil && decision.Source == "go"
+		})
+	}
+	return scope, true
 }
 
 // Quotes 返回整局下注页的权威期号、赔率和停押状态。
 func (h *Handler) Quotes(c *gin.Context) {
 	gameID := parseGameID(c, 0)
-	handicapID, ok := h.currentHandicap(c)
+	scope, ok := h.currentQuoteScope(c, gameID)
 	if !ok {
 		return
 	}
-	data, err := h.service.Quotes(c.Request.Context(), gameID, handicapID)
+	data, err := h.service.quotes(c.Request.Context(), gameID, scope)
 	if err != nil {
 		c.JSON(http.StatusBadRequest, gin.H{"Status": 0, "Message": "报价查询错误"})
 		return
@@ -215,11 +234,11 @@ func (h *Handler) Quotes(c *gin.Context) {
 func (h *Handler) Quote(c *gin.Context) {
 	gameID := parseGameID(c, 0)
 	betNo, _ := strconv.Atoi(firstNonEmpty(c.Query("bet_no"), c.Query("betNo"), c.Query("BetNo")))
-	handicapID, ok := h.currentHandicap(c)
+	scope, ok := h.currentQuoteScope(c, gameID)
 	if !ok {
 		return
 	}
-	outcome, err := h.service.Quote(c.Request.Context(), gameID, betNo, handicapID)
+	outcome, err := h.service.quote(c.Request.Context(), gameID, betNo, scope)
 	if err != nil {
 		c.JSON(http.StatusInternalServerError, gin.H{"Status": 0, "Message": "报价查询错误"})
 		return

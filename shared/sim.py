@@ -1282,14 +1282,23 @@ def _member_quotes(base, gid, bridge):
         conn.close()
 
 
+def _unavailable_member_quote(data):
+    # Failed batch read: no price in this view is authoritative. Preserve row
+    # order for the polling clients and distinguish this from a closed market.
+    data['QuoteUnavailable'] = True
+    for row in data.get('OddsDatas') or []:
+        row.update(Odds=0, IsPaused=1)
+    return data
+
+
 def _go_quote_overlay(gid, data, sim_ts, account=None, handicap_id=1, *, bridge=None):
     """隔离环境把下注页的期号/赔率/停押叠加为 Go 权威报价。
 
     DAXIN_GO_QUOTE_BASE 指向 Go 后端时启用；请求失败默认保留原数据，
-    设置 DAXIN_GO_QUOTE_STRICT=1 则直接抛错，避免静默回落掩盖分叉。
+    已验证桥且明确 go 的读取失败单独标记；其他链路维持原严格模式。
     Go 没有独立 GetBetData。这里仍走 /api/bet/quotes。
     盘号来自调用方已经解析的会员当前盘，不使用匿名缺省盘。
-    响应盘号对不上当前盘时保留 sim 赔率，并且不写入这一盘的缓存。
+    盘号不符时受信 go 显示重试，其他路径保留原行为，不写入该盘缓存。
     """
     import urllib.request
     base = os.environ.get('DAXIN_GO_QUOTE_BASE', '').rstrip('/')
@@ -1310,6 +1319,7 @@ def _go_quote_overlay(gid, data, sim_ts, account=None, handicap_id=1, *, bridge=
                 return data
         except ValueError:
             return data
+    live_member = bool(bridge and account and decision == 'go')
     want = int(handicap_id or 1)
     key = (base, int(gid), int(sim_ts or 0), want, str(account or ''))
     # 每次由 Go 核验会员当前盘，避免复用匿名或已失效会话的报价。
@@ -1331,10 +1341,23 @@ def _go_quote_overlay(gid, data, sim_ts, account=None, handicap_id=1, *, bridge=
                 raise ValueError('quote status not ok')
             quote = payload.get('Data') or {}
             if _quote_response_handicap(quote) != want:
-                return data
+                return _unavailable_member_quote(data) if live_member else data
+            if live_member:
+                if int(quote.get('GameId')) != int(gid):
+                    raise ValueError('wrong game')
+                # An incomplete batch must not expose fallback prices from sim.
+                received = {int(r['BetNo']): r for r in quote['Rows']}
+                for item in data.get('OddsDatas') or []:
+                    row = received[int(item['BetNo'])]
+                    if (int(row['MarketTypeId']) != int(item['MarketTypeId'])
+                            or not 0 < float(row['Odds']) < float('inf')
+                            or row['IsPaused'] not in (0, 1)):
+                        raise ValueError('invalid member quote')
             if not bridge:
                 _GO_QUOTE_CACHE[key] = (now, quote)
         except Exception:
+            if live_member:
+                return _unavailable_member_quote(data)
             if os.environ.get('DAXIN_GO_QUOTE_STRICT') == '1':
                 raise
             return data
@@ -1431,6 +1454,7 @@ def api_bet_data(query, body=None, game_id=None, *, quote_bridge=None):
                     order.append(bn)
                 merged[bn] = dict(row)
             odds_rows = [merged[bn] for bn in order]
+        odds_rows = list(_catalog_market_rows(gid, odds_rows))
         if mt_filter:
             odds_rows = [r for r in odds_rows if int(r.get('MarketTypeId', 0)) in mt_filter]
         data['OddsDatas'] = _apply_handicap_odds(odds_rows, gid, handicap_id)
@@ -1456,6 +1480,7 @@ def api_bet_data(query, body=None, game_id=None, *, quote_bridge=None):
             for row in data['OddsDatas']:
                 row['IsPaused'] = int(is_closed or str(row.get('MarketTypeId')) in paused_markets)
         return resp(_go_quote_overlay(gid, data, sim_ts, member_ctx.get('account'), handicap_id, bridge=quote_bridge))
+    rows = list(_catalog_market_rows(gid, rows))
     if mt_filter:
         rows = [r for r in rows if r['MarketTypeId'] in mt_filter]
     rows = _apply_handicap_odds(rows, gid, handicap_id)

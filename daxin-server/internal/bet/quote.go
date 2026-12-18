@@ -11,6 +11,17 @@ import (
 	"gorm.io/gorm"
 )
 
+// Only a verified member bridge can opt into the DB read policy.
+// Legacy service callers and anonymous quotes retain the baseline fallback.
+type quoteScope struct {
+	handicapID int
+	goSource   func() bool
+}
+
+func (q quoteScope) pauseMissing(gameID, betNo int, configured bool) bool {
+	return !configured && q.goSource != nil && IsSupportedBet(gameID, betNo) && q.goSource()
+}
+
 // QuoteData 是下注页可读的权威报价：期号、成交赔率、停押与封盘状态。
 // 与 Place 使用同一批判定函数，避免展示赔率与接单赔率来自不同来源。
 type QuoteData struct {
@@ -36,6 +47,11 @@ type QuoteOutcome struct {
 }
 
 func (s *Service) Quote(ctx context.Context, gameID, betNo, handicapID int) (*QuoteOutcome, error) {
+	return s.quote(ctx, gameID, betNo, quoteScope{handicapID: handicapID})
+}
+
+func (s *Service) quote(ctx context.Context, gameID, betNo int, scope quoteScope) (*QuoteOutcome, error) {
+	handicapID := scope.handicapID
 	if gameID == 0 || betNo == 0 {
 		return &QuoteOutcome{Status: 2, Message: "投注参数错误"}, nil
 	}
@@ -46,6 +62,10 @@ func (s *Service) Quote(ctx context.Context, gameID, betNo, handicapID int) (*Qu
 	if err != nil {
 		return &QuoteOutcome{Status: 2, Message: "游戏参数错误"}, nil
 	}
+	marketID, member := s.odds.quoteMarkets[gameID][betNo]
+	if !member {
+		return &QuoteOutcome{Status: 2, Message: "投注项不存在"}, nil
+	}
 	deal, exists, err := resolveDealOdds(s.db.WithContext(ctx), s.odds, gameID, betNo, handicapID)
 	if err != nil {
 		return nil, err
@@ -53,6 +73,7 @@ func (s *Service) Quote(ctx context.Context, gameID, betNo, handicapID int) (*Qu
 	if !exists || deal == nil {
 		return &QuoteOutcome{Status: 2, Message: "投注项不存在"}, nil
 	}
+	deal.MarketTypeID = marketID
 	var control draw.GameControl
 	controlErr := s.db.WithContext(ctx).Where("game_id = ?", gameID).First(&control).Error
 	if controlErr != nil && !errors.Is(controlErr, gorm.ErrRecordNotFound) {
@@ -70,6 +91,9 @@ func (s *Service) Quote(ctx context.Context, gameID, betNo, handicapID int) (*Qu
 		}
 	}
 	now := s.now()
+	if scope.pauseMissing(gameID, betNo, deal.Group != nil && deal.Matrix != nil) {
+		deal.IsPaused = 1
+	}
 	reason := ""
 	switch {
 	case !IsSupportedBet(gameID, betNo):
@@ -126,6 +150,11 @@ type QuotesData struct {
 // Quotes 批量返回与 Place 同源的期号、成交赔率和停押状态。
 // 用四次批量查询代替逐项解析，避免整页报价产生数百次数据库往返。
 func (s *Service) Quotes(ctx context.Context, gameID, handicapID int) (*QuotesData, error) {
+	return s.quotes(ctx, gameID, quoteScope{handicapID: handicapID})
+}
+
+func (s *Service) quotes(ctx context.Context, gameID int, scope quoteScope) (*QuotesData, error) {
+	handicapID := scope.handicapID
 	gameType, ok := draw.GameType(gameID)
 	if !ok {
 		return nil, errors.New("未知游戏")
@@ -182,8 +211,15 @@ func (s *Service) Quotes(ctx context.Context, gameID, handicapID int) (*QuotesDa
 	base := s.odds.Rows(gameType)
 	rows := make([]QuoteRow, 0, len(base))
 	for _, item := range base {
+		marketID, member := s.odds.quoteMarkets[gameID][item.BetNo]
+		if !member {
+			continue
+		}
+		item.MarketTypeID = marketID
 		odds := item.Odds
-		if matrix, ok := matrixBySetting[settingByBet[item.BetNo]]; ok {
+		setting, mapped := settingByBet[item.BetNo]
+		matrix, hasCell := matrixBySetting[setting]
+		if hasCell {
 			odds = matrix.AOdds.Add(matrix.Gap)
 		}
 		isPaused := item.IsPaused
@@ -191,7 +227,8 @@ func (s *Service) Quotes(ctx context.Context, gameID, handicapID int) (*QuotesDa
 			odds = override.Odds
 			isPaused = int(override.IsPaused)
 		}
-		if paused[item.MarketTypeID] {
+		// Apply after overrides: an absolute price cannot supply missing limits or shares.
+		if paused[item.MarketTypeID] || scope.pauseMissing(gameID, item.BetNo, mapped && hasCell) {
 			isPaused = 1
 		}
 		if !open || period.IsClosed || gameClosed {
