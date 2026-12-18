@@ -14,6 +14,7 @@
 - 产物是后续页面映射/样式修复的事实源，不用猜测。
 """
 import argparse, hashlib, json, os, re, time, urllib.parse
+import sys
 from pathlib import Path
 from playwright.sync_api import sync_playwright
 
@@ -1017,7 +1018,7 @@ def capture_member_pc(page, store, skip_shell_nav=False, start_game=None):
 
     for g in games:
         gid=g['id']
-        print('开始游戏', gid, flush=True)
+        _write_line('开始游戏', gid)
         try:
             page.eval_on_selector('#lottery_list .item[domain][id="%s"],#lottery_list .item[domain][gameid="%s"]'%(gid,gid), 'e=>window.jQuery?window.jQuery(e).click():e.click()')
         except Exception as e:
@@ -1027,7 +1028,7 @@ def capture_member_pc(page, store, skip_shell_nav=False, start_game=None):
         fr=find_game_frame(page,gid)
         store.emit(kind='game_open', game=gid, frame_url=fr.url if fr else None)
         if not fr:
-            print('游戏未找到 iframe', gid, flush=True)
+            _write_line('游戏未找到 iframe', gid)
             continue
         frame_dump(page, store, 'pc-game%s-open'%gid)
         store.shot(page, 'pc-game%s-open'%gid)
@@ -1037,7 +1038,7 @@ def capture_member_pc(page, store, skip_shell_nav=False, start_game=None):
             gm={}
         store.save_json('pc-game%s-gmap'%gid, gm)
         for pos,key in enumerate(sorted(gm.keys()),1):
-            print('游戏', gid, '模块', pos, '/', len(gm), key, flush=True)
+            _write_line('游戏', gid, '模块', pos, '/', len(gm), key)
             fr=find_game_frame(page,gid)
             if not fr:
                 # 有些代理模块会让 iframe 替换/脱离；重新点击游戏菜单重建，而不是沿用旧引用。
@@ -1051,7 +1052,7 @@ def capture_member_pc(page, store, skip_shell_nav=False, start_game=None):
                 store.emit(kind='nav_error', game=gid, hash=key, error='game frame lost')
                 continue
             navigate_hash_in_frame(fr, store, page, gid, key)
-        print('完成游戏', gid, flush=True)
+        _write_line('完成游戏', gid)
 
 def capture_member_h5(page, store):
     # H5 深扫：外层 Vue 负责游戏切换；内层游戏也是 Vue，逐 route 导航。
@@ -1064,13 +1065,13 @@ def capture_member_h5(page, store):
         games=[]
         store.emit(kind='h5_error', where='read_outer_games', error=repr(e)[:160])
     store.save_json('h5-outer-games', games)
-    print('H5 游戏数', len(games), flush=True)
+    _write_line('H5 游戏数', len(games))
 
     wanted=['/bet','/info','/waybet','/quickselect','/weekstat','/doubledragons','/unsettle','/settle','/result','/rule']
 
     for g in games:
         gid=str(g.get('GameId'))
-        print('H5 开始游戏', gid, g.get('GameName'), flush=True)
+        _write_line('H5 开始游戏', gid, g.get('GameName'))
         try:
             page.evaluate('g => window.Vue.instance.change_game(g)', g)
         except Exception as e:
@@ -1080,7 +1081,7 @@ def capture_member_h5(page, store):
         fr=next((f for f in page.frames if f.name=='ifr_main'), None)
         store.emit(kind='h5_game_open', game=gid, frame_url=fr.url if fr else None)
         if not fr:
-            print('H5 游戏 iframe 未找到', gid, flush=True)
+            _write_line('H5 游戏 iframe 未找到', gid)
             continue
         frame_dump(page, store, 'h5-game%s-open'%gid)
         store.shot(page, 'h5-game%s-open'%gid)
@@ -1090,7 +1091,7 @@ def capture_member_h5(page, store):
             routes=[]
             store.emit(kind='h5_error', where='read_routes', game=gid, error=repr(e)[:160])
         store.save_json('h5-game%s-routes'%gid, routes)
-        print('H5', gid, '路由数', len(routes), flush=True)
+        _write_line('H5', gid, '路由数', len(routes))
 
         try:
             fr.evaluate("() => window.Vue.instance.$router.push({path:'/bet'}).catch(()=>{})")
@@ -1101,7 +1102,7 @@ def capture_member_h5(page, store):
         store.save_json('h5-game%s-playtypes'%gid, playtypes)
         for pt in playtypes:
             label=pt.get('text') or str(pt.get('idx'))
-            print('H5', gid, '玩法', label, flush=True)
+            _write_line('H5', gid, '玩法', label)
             try:
                 fr.eval_on_selector_all('.playtype .item', '(els,idx)=>{const e=els[idx];if(e)e.click()}', pt['idx'])
                 fr.wait_for_timeout(1300)
@@ -1111,7 +1112,7 @@ def capture_member_h5(page, store):
                 store.emit(kind='h5_error', where='playtype', game=gid, playtype=label, error=repr(e)[:160])
 
         for path in wanted:
-            print('H5', gid, '路由', path, flush=True)
+            _write_line('H5', gid, '路由', path)
             try:
                 fr.evaluate('p => window.Vue.instance.$router.push({path:p}).catch(()=>{})', path)
                 fr.wait_for_timeout(1600)
@@ -1119,7 +1120,7 @@ def capture_member_h5(page, store):
                 store.emit(kind='h5_route', game=gid, path=path, frame_url=fr.url)
             except Exception as e:
                 store.emit(kind='h5_error', where='route', game=gid, path=path, error=repr(e)[:160])
-        print('H5 完成游戏', gid, flush=True)
+        _write_line('H5 完成游戏', gid)
 
 
 def capture_agent_pc(page, store, skip_shell_nav=False, start_game=None, only_game=None, structure_only=False, human_scan=False, start_module=None, only_modules=None):
@@ -1136,7 +1137,7 @@ def capture_agent_pc(page, store, skip_shell_nav=False, start_game=None, only_ga
         label=n.get('text') or n.get('name') or ('nav%d'%i)
         if '退出' in label or '客服' in label or (n.get('href') or '').startswith('http'):
             continue
-        print('代理顶部菜单', label, flush=True)
+        _write_line('代理顶部菜单', label)
         try:
             page.eval_on_selector_all('#nav a', '(as,idx)=>{const e=as[idx];if(window.jQuery)window.jQuery(e).click();else e.click()}', i)
             page.wait_for_timeout(2400)
@@ -1161,7 +1162,7 @@ def capture_agent_pc(page, store, skip_shell_nav=False, start_game=None, only_ga
     elif start_game:
         games=[g for g in games if int(g['id'])>=int(start_game)]
     store.save_json('agent-games', games)
-    print('代理游戏数', len(games), flush=True)
+    _write_line('代理游戏数', len(games))
 
     fetcher = r"""async (items) => {
       const out=[];
@@ -1195,7 +1196,7 @@ def capture_agent_pc(page, store, skip_shell_nav=False, start_game=None, only_ga
 
     for g in games:
         gid=g['id']
-        print('代理开始游戏', gid, flush=True)
+        _write_line('代理开始游戏', gid)
         try:
             page.eval_on_selector('#lottery_list .item[domain][id="%s"],#lottery_list .item[domain][gameid="%s"]'%(gid,gid), 'e=>window.jQuery?window.jQuery(e).click():e.click()')
         except Exception as e:
@@ -1204,7 +1205,7 @@ def capture_agent_pc(page, store, skip_shell_nav=False, start_game=None, only_ga
         fr=wait_game_frame(page,gid,timeout_ms=22000)
         store.emit(kind='game_open', game=gid, frame_url=fr.url if fr else None)
         if not fr:
-            print('代理游戏 frame 未找到', gid, flush=True)
+            _write_line('代理游戏 frame 未找到', gid)
             continue
         frame_dump(page, store, 'agent-game%s-open'%gid)
         store.shot(page, 'agent-game%s-open'%gid)
@@ -1218,7 +1219,7 @@ def capture_agent_pc(page, store, skip_shell_nav=False, start_game=None, only_ga
         for key in sorted(gm.keys()):
             v=gm[key] or {}
             items.append({'key':key,'html':v.get('html'),'json':v.get('json'),'param':v.get('param')})
-        print('代理游戏', gid, '模块数', len(items), flush=True)
+        _write_line('代理游戏', gid, '模块数', len(items))
         if structure_only: items=[]
         if only_modules:
             wanted=set(str(only_modules).split(','))
@@ -1232,9 +1233,9 @@ def capture_agent_pc(page, store, skip_shell_nav=False, start_game=None, only_ga
             for it in items:
                 key=it['key']
                 if key=='setting.blank':
-                    print('代理游戏', gid, '跳过容器页', key, flush=True)
+                    _write_line('代理游戏', gid, '跳过容器页', key)
                     continue
-                print('代理游戏', gid, '逐页打开', key, flush=True)
+                _write_line('代理游戏', gid, '逐页打开', key)
                 try:
                     fr=wait_game_frame(page,gid,timeout_ms=8000) or fr
                     fr.evaluate('k => window.G && G.util && G.util.setHash("#!"+k)', key)
@@ -1259,11 +1260,11 @@ def capture_agent_pc(page, store, skip_shell_nav=False, start_game=None, only_ga
                     page.wait_for_timeout(2500)
                     continue
             store.save_json('agent-game%s-module-fetch'%gid, results)
-            print('代理完成游戏', gid, flush=True)
+            _write_line('代理完成游戏', gid)
             continue
         for pos in range(0,len(items),6):
             batch=items[pos:pos+6]
-            print('代理游戏', gid, '读取模块', pos+1, '-', pos+len(batch), flush=True)
+            _write_line('代理游戏', gid, '读取模块', pos+1, '-', pos+len(batch))
             try:
                 fr=wait_game_frame(page,gid,timeout_ms=6000) or fr
                 part=fr.evaluate(fetcher, batch)
@@ -1273,7 +1274,7 @@ def capture_agent_pc(page, store, skip_shell_nav=False, start_game=None, only_ga
                 store.emit(kind='game_error', game=gid, where='fetch_batch', start=pos+1, error=repr(e)[:160])
             page.wait_for_timeout(800)
         store.save_json('agent-game%s-module-fetch'%gid, results)
-        print('代理完成游戏', gid, flush=True)
+        _write_line('代理完成游戏', gid)
 
 
 def logout(page, store, timeout_ms=12000):
@@ -1315,12 +1316,86 @@ def logout(page, store, timeout_ms=12000):
     return result
 
 def daxin_heartbeat():
-    import threading,time
-    def hb():
-        while True:
-            print("取证进行中...",flush=True)
-            time.sleep(5)
-    threading.Thread(target=hb,daemon=True).start()
+    """Compatibility hook for visual-pair lock tests. No writer or thread."""
+
+
+class _OutputFailure(RuntimeError):
+    """A failed stdout operation must never become a business abort record."""
+
+
+def _write_line(*parts):
+    line = ' '.join(map(str, parts)) + '\n'
+    try:
+        if sys.stdout.write(line) == len(line):
+            sys.stdout.flush()
+            return
+    except KeyboardInterrupt:
+        raise
+    except BaseException:
+        # Even SystemExit(0) from a writer is a failed output operation.
+        pass
+    # Outside the handler: never chain an exception containing output data.
+    raise _OutputFailure('capture stdout failed') from None
+
+
+class _CaptureScope:
+    """Keep an escaping capture error primary even when teardown also fails."""
+
+    def __init__(self, manager, stage):
+        self.manager = manager
+        self.stage = stage
+
+    def __enter__(self):
+        return self.manager.__enter__()
+
+    def __exit__(self, kind, primary, tb):
+        if primary is None:
+            return self.manager.__exit__(kind, primary, tb)
+        try:
+            self.manager.__exit__(kind, primary, tb)
+        except BaseException as secondary:
+            category = ('stdout' if isinstance(secondary, _OutputFailure) else
+                        'io' if isinstance(secondary, OSError) else
+                        'interrupt' if isinstance(secondary, KeyboardInterrupt) else 'other')
+            try:
+                os.write(2, f'capture secondary {self.stage} {category}\n'.encode('ascii'))
+            except BaseException:
+                pass  # A broken diagnostic sink cannot decide the exit status.
+        else:
+            return False
+        if isinstance(primary, SystemExit) and primary.code in (None, 0):
+            raise RuntimeError('capture teardown failed') from None
+        return False  # Let the with statement re-raise the original traceback.
+
+
+def _logout_if_needed(page, store):
+    if store.session.get('shell_entered') and page is not None \
+            and not store.session.get('logged_out'):
+        logout(page, store)
+
+
+class _Cleanup:
+    """One action per scope so the next exit sees the first failure."""
+
+    def __init__(self, *, best_effort=False):
+        self.action = None
+        self.best_effort = best_effort
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, kind, primary, tb):
+        if self.action is None:
+            return
+        try:
+            self.action()
+        except _OutputFailure:
+            raise
+        except Exception:
+            # Preserve ordinary close tolerance only on a clean exit.
+            if primary is not None or not self.best_effort:
+                raise
+
 
 def validate_overrides(entry, secret_file, account):
     """Offline fixtures may point the harness at loopback; real targets cannot be overridden.
@@ -1369,54 +1444,59 @@ def main(argv=None, *, root=None):
     if args.start_module:
         modules.append(args.start_module)
     scopes = [dict(scope, sensitive_module=m) for m in modules] or [scope]
+    capture_pending = False
     try:
-        with legacy_scopes('real-evidence', scopes, root):
-            return _run_capture(args, entry)
+        with _CaptureScope(legacy_scopes('real-evidence', scopes, root), 'lock'):
+            capture_pending = True
+            result = _run_capture(args, entry)
+            # Only normal return confirms the final JSON line was flushed.
+            capture_pending = False
+            return result
+    except SystemExit as exc:
+        if capture_pending and exc.code in (None, 0):
+            raise RuntimeError('capture exited before summary') from None
+        raise
     except RealSiteLockBusy:
         return 3
 
 
 def _run_capture(args, entry):
-    daxin_heartbeat()
     outdir=Path(args.out)
     if outdir.exists() and not args.append:
         import shutil; shutil.rmtree(outdir)
     store=EvidenceStore(outdir)
-    with sync_playwright() as p:
-        browser=ctx=page=None
+    with _CaptureScope(sync_playwright(), 'runner') as p, \
+            _CaptureScope(_Cleanup(best_effort=True), 'browser') as close_browser, \
+            _CaptureScope(_Cleanup(best_effort=True), 'context') as close_context, \
+            _CaptureScope(_Cleanup(), 'session') as end_session:
         try:
             browser,ctx,page=login_flow(
                 p,store,args.end,args.platform,account_override=args.account,
                 entry=entry,
                 secret_file=Path(args.secret_file) if args.secret_file else None)
+            close_browser.action = lambda: browser.close() if browser else None
+            close_context.action = lambda: ctx.close() if ctx else None
+            end_session.action = lambda: _logout_if_needed(page, store)
             store.emit(kind='login_state', logged_in=True, url=page.url)
             if args.platform=='pc':
                 (capture_agent_pc(page,store,skip_shell_nav=args.skip_shell_nav,start_game=args.start_game,only_game=args.only_game,structure_only=args.structure_only,human_scan=args.human_scan,start_module=args.start_module,only_modules=args.only_modules) if args.end=='agent' else capture_member_pc(page,store,skip_shell_nav=args.skip_shell_nav,start_game=args.start_game))
             else:
                 capture_member_h5(page,store)
+        except _OutputFailure:
+            raise
         except EntryIpLocked as e:
             store.emit(kind='fatal_abort', reason='ip_locked', error=str(e))
-            print('入口 IP 已锁定，已终止，不重试', flush=True)
+            _write_line('入口 IP 已锁定，已终止，不重试')
         except (EntrySubmitFailed, LoginAborted) as e:
             state=getattr(e,'state','login_aborted')
             store.emit(kind='fatal_abort', reason=state, error=str(e))
-            print('登录中止：%s，已登出，不重试' % state, flush=True)
+            _write_line('登录中止：%s，已登出，不重试' % state)
         except Exception as e:
             store.emit(kind='fatal_abort', reason='exception', error=repr(e)[:240])
-        finally:
-            # 只要可能已进 shell，就尽量退出；中断/异常也走这里。登录页未进入时不重复提交。
-            if store.session.get('shell_entered') and page is not None \
-                    and not store.session.get('logged_out'):
-                logout(page,store)
-            try:
-                if ctx: ctx.close()
-                if browser: browser.close()
-            except Exception:
-                pass
     store.emit(kind='done',responses=store.count)
     store.index_fp.close()
     stats=store.finalize()
-    print(json.dumps({'out':str(outdir),'responses':store.count,
+    _write_line(json.dumps({'out':str(outdir),'responses':store.count,
                       'redaction':stats,'state':store.session.get('state')},
                      ensure_ascii=False))
 
