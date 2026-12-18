@@ -34,7 +34,18 @@ class _StubGoHandler(BaseHTTPRequestHandler):
         self.send_response(_StubGoHandler.response_code)
         self.send_header('Content-Type', 'application/json')
         self.end_headers()
-        self.wfile.write(_StubGoHandler.response_body)
+        data = json.loads(raw)
+        change = data.get('plate')
+        if change and self.response_code == 200 and self.response_body == b'{"Status":1}':
+            for item in data['items']:
+                rates = {w['handicapId']: w['waterRate'] for w in item['water']}
+                item['water'] = [{'handicapId': h, 'waterRate': rates.get(h, 0)} for h in range(1, 10)]
+            data.update(requestId=change['requestId'], memberId=data['memberId'] or 123,
+                        version=change['expectedVersion']+1, handicapId=change['handicapId'],
+                        confirmed=change['confirm'])
+            self.wfile.write(json.dumps({'Status': 1, 'Data': data}).encode())
+        else:
+            self.wfile.write(_StubGoHandler.response_body)
 
     def log_message(self, *args):
         pass
@@ -51,6 +62,7 @@ class ConfigWriteThroughTest(unittest.TestCase):
     @classmethod
     def tearDownClass(cls):
         cls.server.shutdown()
+        cls.server.server_close()
 
     def setUp(self):
         self.state0 = copy.deepcopy(sim._state())
@@ -88,7 +100,7 @@ class ConfigWriteThroughTest(unittest.TestCase):
     def test_limit_water_write_through_success(self):
         result = sim.api_agent_update_member_limit_water(body(self._limit_water_payload()))
         self.assertEqual(result, {'Status': 1, 'Data': None})
-        self.assertEqual(len(_StubGoHandler.requests), 1)
+        self.assertEqual([r['body']['plate']['confirm'] for r in _StubGoHandler.requests], [False, True])
         req = _StubGoHandler.requests[0]
         self.assertEqual(req['path'], '/api/manage/member/limit-water')
         self.assertEqual(req['token'], 'stub-token')
@@ -101,6 +113,17 @@ class ConfigWriteThroughTest(unittest.TestCase):
         self.assertEqual(item['water'], [{'handicapId': 3, 'waterRate': 1.5}])
         row = sim._agent_account_find(self.member['MemberId'])
         self.assertIn('2001', row.get('LimitWaterSettings') or {})
+
+    def test_member_plate_rejects_bad_receipts_and_stale_form(self):
+        before = sim._agent_account_find(self.member['MemberId'])
+        stale = dict(self._limit_water_payload(), PlateVersion=99)
+        self.assertEqual(sim.api_agent_update_member_limit_water(body(stale))['Status'], 2)
+        self.assertFalse(_StubGoHandler.requests)
+        for response in (b'{"Status":0}', b'{"Status":1,"Data":{}}', b'[]'):
+            _StubGoHandler.response_body = response
+            result = sim.api_agent_update_member_limit_water(body(self._limit_water_payload()))
+            self.assertEqual(result['Status'], 2)
+            self.assertEqual(sim._agent_account_find(self.member['MemberId']), before)
 
     def test_limit_water_go_failure_blocks_local_save(self):
         _StubGoHandler.response_code = 500
@@ -167,7 +190,7 @@ class ConfigWriteThroughTest(unittest.TestCase):
                     result = sim.handle(path, query, body(dict(data, MemberId=target)), end=end)
                     self.assertEqual(result['Status'], 1, result)
             self.assertEqual([r['body']['account'] for r in _StubGoHandler.requests],
-                             ['cw-child', 'cw-sibling'])
+                             ['cw-child', 'cw-child', 'cw-sibling'] if 'LimitWater' in path else ['cw-child', 'cw-sibling'])
 
 
 class LimitWaterMergeTest(unittest.TestCase):
@@ -283,6 +306,7 @@ class StrictValidationTest(unittest.TestCase):
     @classmethod
     def tearDownClass(cls):
         cls.server.shutdown()
+        cls.server.server_close()
 
     def setUp(self):
         self.state0 = copy.deepcopy(sim._state())

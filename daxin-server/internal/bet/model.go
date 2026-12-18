@@ -48,6 +48,7 @@ type Bet struct {
 func (Bet) TableName() string { return "bets" }
 
 type accountMoneyRow struct {
+	PlatePending  bool            `gorm:"column:plate_pending"`
 	MemberID      int64           `gorm:"column:member_id;primaryKey"`
 	Account       string          `gorm:"column:account"`
 	Balance       decimal.Decimal `gorm:"column:balance"`

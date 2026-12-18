@@ -198,16 +198,19 @@ type limitWaterItem struct {
 	Water           []limitWaterWaterItem `json:"water"`
 }
 
+type limitWaterRequest struct {
+	Plate    *plateChange     `json:"plate"`
+	MemberID int64            `json:"memberId"`
+	Account  string           `json:"account"`
+	GameID   int              `json:"gameId"`
+	Actor    string           `json:"actor"`
+	Items    []limitWaterItem `json:"items"`
+}
+
 // UpsertLimitWater POST /api/manage/member/limit-water。
 // 单事务写入 account_bet_limit（按玩法）+ account_water（盘口逐格）；写库后下一次下注即时生效。
 func (h *ConfigWriteHandler) UpsertLimitWater(c *gin.Context) {
-	var body struct {
-		MemberID int64            `json:"memberId"`
-		Account  string           `json:"account"`
-		GameID   int              `json:"gameId"`
-		Actor    string           `json:"actor"`
-		Items    []limitWaterItem `json:"items"`
-	}
+	var body limitWaterRequest
 	if err := c.ShouldBindJSON(&body); err != nil {
 		h.configFail(c, http.StatusBadRequest, "退水限额参数错误")
 		return
@@ -253,8 +256,9 @@ func (h *ConfigWriteHandler) UpsertLimitWater(c *gin.Context) {
 	if !ok {
 		return
 	}
+	var result *plateResult
 	err := h.db.WithContext(c).Transaction(func(tx *gorm.DB) error {
-		target, err := loadTargetAccount(tx, resolvedTarget.MemberID)
+		target, err := loadTargetAccount(tx.Clauses(clause.Locking{Strength: "UPDATE"}), resolvedTarget.MemberID)
 		if err != nil {
 			return err
 		}
@@ -264,6 +268,16 @@ func (h *ConfigWriteHandler) UpsertLimitWater(c *gin.Context) {
 		if target.MemberLevel < 2 || target.MemberLevel > 11 {
 			return fmt.Errorf("目标账户层级不可配置")
 		}
+		var hash string
+		if body.Plate != nil {
+			result, hash, err = body.beginPlate(tx, target, actor)
+			if err != nil || result != nil {
+				return err
+			}
+		} else if target.PlatePending {
+			return fmt.Errorf("盘口同步：等待确认")
+		}
+		seen := map[int]bool{}
 		known, err := gameKnown(tx, body.GameID)
 		if err != nil {
 			return err
@@ -288,6 +302,15 @@ func (h *ConfigWriteHandler) UpsertLimitWater(c *gin.Context) {
 			if err := tx.Model(&OddsMatrix{}).Where("game_id = ? AND setting_market_id = ?", body.GameID, item.SettingMarketID).
 				Pluck("handicap_id", &matrixHandicaps).Error; err != nil {
 				return err
+			}
+			if body.Plate != nil {
+				if seen[item.SettingMarketID] || len(matrixHandicaps) != 9 {
+					return fmt.Errorf("盘口同步：重复玩法或矩阵不完整")
+				}
+				seen[item.SettingMarketID] = true
+				if err := mergePlateCells(tx, target.MemberID, body.GameID, body.Plate.Handicap, item); err != nil {
+					return err
+				}
 			}
 			submitted := map[int]bool{}
 			for _, w := range item.Water {
@@ -338,6 +361,9 @@ func (h *ConfigWriteHandler) UpsertLimitWater(c *gin.Context) {
 				if err != nil {
 					return err
 				}
+				if body.Plate != nil && (w.WaterRate.IsNegative() || w.WaterRate.GreaterThan(cell.FullWater)) {
+					return fmt.Errorf("盘口同步：退水超出矩阵")
+				}
 				if w.WaterRate.GreaterThan(pWater) {
 					return fmt.Errorf("玩法 %d 盘口 %d 退水率超过上级同格 %s", item.SettingMarketID, w.HandicapID, pWater)
 				}
@@ -345,25 +371,39 @@ func (h *ConfigWriteHandler) UpsertLimitWater(c *gin.Context) {
 					MemberID: target.MemberID, GameID: body.GameID,
 					SettingMarketID: item.SettingMarketID, HandicapID: w.HandicapID, WaterRate: w.WaterRate,
 				}
-				if err := tx.Clauses(clause.OnConflict{
+				conflict := clause.OnConflict{
 					Columns:   []clause.Column{{Name: "member_id"}, {Name: "game_id"}, {Name: "setting_market_id"}, {Name: "handicap_id"}},
 					DoUpdates: clause.AssignmentColumns([]string{"water_rate", "updated_at"}),
-				}).Create(&waterRow).Error; err != nil {
+				}
+				if body.Plate != nil && w.HandicapID != body.Plate.Handicap {
+					// Existing hidden cells are read-only, including their update timestamps.
+					conflict.DoUpdates = nil
+					conflict.DoNothing = true
+				}
+				if err := tx.Clauses(conflict).Create(&waterRow).Error; err != nil {
 					return err
 				}
 			}
+		}
+		if body.Plate != nil {
+			result, err = body.finishPlate(tx, target, hash)
+			return err
 		}
 		return nil
 	})
 	if err != nil {
 		status := http.StatusInternalServerError
 		msg := err.Error()
-		if strings.Contains(msg, "不存在") || strings.Contains(msg, "未配置") || strings.Contains(msg, "不可配置") ||
+		if strings.HasPrefix(msg, "盘口同步") || strings.Contains(msg, "不存在") || strings.Contains(msg, "未配置") || strings.Contains(msg, "不可配置") ||
 			strings.Contains(msg, "无赔率矩阵") || strings.Contains(msg, "低于上级") || strings.Contains(msg, "超过上级") ||
 			strings.Contains(msg, "整盘") {
 			status = http.StatusBadRequest
 		}
 		h.configFail(c, status, "写入失败："+msg)
+		return
+	}
+	if result != nil {
+		c.JSON(http.StatusOK, gin.H{"Status": 1, "Data": result})
 		return
 	}
 	c.JSON(http.StatusOK, gin.H{"Status": 1, "Data": gin.H{"memberId": resolvedTarget.MemberID, "gameId": body.GameID, "items": len(body.Items), "actor": actor}})

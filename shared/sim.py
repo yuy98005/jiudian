@@ -4027,7 +4027,7 @@ def _strict_config_int(value):
         f = float(value)
     except Exception:
         return False, 0
-    if f != int(f):
+    if not math.isfinite(f) or f != int(f):
         return False, 0
     return True, int(f)
 
@@ -4331,7 +4331,71 @@ def _go_recycle_sync(row):
     return True, True, '', data
 
 
-def _go_limit_water_sync(member_id, game_id, payload):
+def _plate_post(body, confirm=False):
+    """同键重发。只有匹配本次请求的完整业务回执才允许继续。"""
+    change = body['plate']
+    request = dict(body, plate=dict(change, confirm=confirm))
+    for _ in range(2):
+        ok, obj, err = _go_config_post_json('/api/manage/member/limit-water', request)
+        if isinstance(obj, dict) and obj.get('Status') == 0:
+            return None, err or 'Go 拒绝盘口同步'
+        if not ok or not isinstance(obj, dict) or obj.get('Status') != 1:
+            continue
+        try:
+            result = obj['Data']
+            if (result['account'] != body['account'] or result['gameId'] != body['gameId']
+                    or result['memberId'] <= 0 or body['memberId'] not in (0, result['memberId'])
+                    or result['requestId'] != change['requestId']
+                    or result['version'] != change['expectedVersion'] + 1
+                    or result['handicapId'] != change['handicapId']
+                    or (confirm and result['confirmed'] is not True)
+                    or len(result['items']) != len(body['items'])):
+                raise ValueError
+            grids = []
+            for sent, saved in zip(body['items'], result['items']):
+                if (saved['settingMarketId'] != sent['settingMarketId']
+                        or any(float(saved[k]) != sent[k] for k in ('oneBetMin', 'oneBetMax', 'oneItemMax'))):
+                    raise ValueError
+                cells = saved['water']
+                if [w['handicapId'] for w in cells] != list(range(1, 10)):
+                    raise ValueError
+                grid = []
+                for cell in cells:
+                    valid, rate = _strict_config_number(cell['waterRate'])
+                    if not valid or rate < 0:
+                        raise ValueError
+                    grid.append({'HandicapId': cell['handicapId'], 'WaterRate': rate,
+                                 'MarketTypeId': saved['settingMarketId']})
+                hid = change['handicapId']
+                if grid[hid-1]['WaterRate'] != next(w['waterRate'] for w in sent['water'] if w['handicapId'] == hid):
+                    raise ValueError
+                grids.append(grid)
+            return grids, ''
+        except (ValueError, TypeError, KeyError, StopIteration, OverflowError):
+            err = '盘口回执不一致'
+    return None, err or '盘口回执未确认'
+
+
+def _sync_member_plate(body, payload, row, operator):
+    hid = payload['EarnWaterHandicap'][0]['HandicapIds'][0]
+    body['plate'] = {
+        'handicapId': hid, 'allowed': _member_plate(row)[1],
+        'operator': operator.get('Account', ''), 'operatorId': _account_go_member_id(operator),
+        'expectedVersion': row.get('PlateVersion', 0),
+    }
+    # 落盘前失败时，原始账户及旧格不变，相同提交可重建同一个请求键。
+    body['plate']['requestId'] = hashlib.sha256(json.dumps(body, sort_keys=True).encode()).hexdigest()
+    grids, err = _plate_post(body)
+    if not grids:
+        return True, False, err
+    for market, grid in zip(payload['LimitWaterSetting'], grids):
+        market['WaterSetting'] = grid
+    row['PlateVersion'] = body['plate']['expectedVersion'] + 1
+    row['PlateConfirmation'] = body
+    return True, True, ''
+
+
+def _go_limit_water_sync(member_id, game_id, payload, member=None, operator=None):
     """退水/限额写穿。返回 (attempted, ok, errmsg)：attempted=False 表示按设计跳过（QA 隔离/开关关闭）。
 
     Go-first 语义：调用方在 attempted 且失败时必须中止本地保存并返回错误，不得静默降级。
@@ -4373,6 +4437,8 @@ def _go_limit_water_sync(member_id, game_id, payload):
         })
     account_row = _agent_account_find(member_id) or {}
     body = {'memberId': _account_go_member_id(account_row), 'account': str(account_row.get('Account') or ''), 'gameId': int(game_id), 'actor': 'agent-sim', 'items': items}
+    if member is not None:
+        return _sync_member_plate(body, payload, member, operator)
     ok, err = _go_config_post('/api/manage/member/limit-water', body)
     return True, ok, err
 
@@ -5349,15 +5415,16 @@ def _audit_rows_from_state(st, key):
     return rows if isinstance(rows, list) else []
 
 
-def _audit_append(key, row, cap=1000):
+def _audit_append(key, row, cap=1000, state=None):
     """追加一条审计日志（新行在前），只记录业务字段，不记录密码/安全码。"""
-    st = _state()
+    st = state if state is not None else _state()
     rows = list(_audit_rows_from_state(st, key))
     row = dict(row)
     row['Id'] = max([int(x.get('Id') or 0) for x in rows] + [0]) + 1
     rows.insert(0, row)
     st[key] = rows[:cap]
-    _save_json(STATE_FILE, st)
+    if state is None:
+        _save_json(STATE_FILE, st)
     return dict(row)
 
 
@@ -5448,7 +5515,7 @@ def _audit_actor():
         return ('zzkk688888', 2)
 
 
-def _append_member_manage_log(member_id, description, before='', after='', game_id=None, operator=None):
+def _append_member_manage_log(member_id, description, before='', after='', game_id=None, operator=None, state=None):
     try:
         mid = int(member_id or 0)
     except Exception:
@@ -5467,7 +5534,7 @@ def _append_member_manage_log(member_id, description, before='', after='', game_
         'CreatedIp': '',
         'CreatedTime': _audit_now(),
     }
-    return _audit_append('member_manage_logs', row)
+    return _audit_append('member_manage_logs', row, state=state)
 
 
 def _append_system_notice_log(operation, update_item, before_value='', after_value=''):
@@ -9510,6 +9577,8 @@ def api_agent_member_quick_limit_water(query):
         if isinstance(saved.get('LimitWaterSetting'), list): data['LimitWaterSetting'] = saved['LimitWaterSetting']
     if int(row.get('MemberLevel') or 0) == 11:
         hid, pool = _member_plate(row)
+        if not _go_config_sync_blocked():
+            data['PlateVersion'] = row.get('PlateVersion', 0)
         for earn in data['EarnWaterHandicap']:
             if earn.get('BalanceGroup') == 1:
                 earn.update(HandicapIds=[hid], ParentHandicapIds=pool, IsMemberMultiHandicap=False)
@@ -9538,9 +9607,12 @@ def api_agent_limit_water_setting(query):
     gid = game_id_from_sources(query)
     if int(row.get('MemberLevel') or 0) == 11:
         data = api_agent_member_quick_limit_water(query)['Data']
-    return resp({'MemberId': mid, 'GameId': gid, 'CompetitionId': 0,
-                 'LimitWaterSetting': data.get('LimitWaterSetting') or [],
-                 'EarnWaterHandicap': data.get('EarnWaterHandicap') or []})
+    result = {'MemberId': mid, 'GameId': gid, 'CompetitionId': 0,
+              'LimitWaterSetting': data.get('LimitWaterSetting') or [],
+              'EarnWaterHandicap': data.get('EarnWaterHandicap') or []}
+    if 'PlateVersion' in data:
+        result['PlateVersion'] = data['PlateVersion']
+    return resp(result)
 
 
 def _limit_water_log_num(v):
@@ -9597,23 +9669,23 @@ def _limit_water_market_label(item, names):
     return market
 
 
-def _limit_water_summary_value(payload, names):
+def _limit_water_summary_value(payload, names, hid=1):
     parts = []
     for item in (payload or {}).get('LimitWaterSetting') or []:
         market = _limit_water_market_label(item, names)
         waters = item.get('WaterSetting') or item.get('WaterSettingList') or []
         chosen = None
         for w in waters:
-            if str(w.get('HandicapId') or '') == '1':
+            if str(w.get('HandicapId') or '') == str(hid):
                 chosen = w; break
-        if chosen is None and waters:
+        if chosen is None and waters and hid == 1:
             chosen = waters[0]
         rate = _limit_water_rate_text((chosen or {}).get('WaterRate', (chosen or {}).get('ReturnWaterRate', '')))
         parts.append(u'%s[%s%%]' % (market, rate))
     return u'\r\n'.join(parts) + (u'\r\n' if parts else '')
 
 
-def _append_limit_water_manage_logs(row, gid, payload, previous_payload):
+def _append_limit_water_manage_logs(row, gid, payload, previous_payload, state=None):
     names = _limit_water_market_names()
     old_rows = {}
     for old in ((previous_payload or {}).get('LimitWaterSetting') or []):
@@ -9630,11 +9702,12 @@ def _append_limit_water_manage_logs(row, gid, payload, previous_payload):
         desc = u'修改投注限制 - [%s] %s' % (game_config(gid)['GameName'], market)
         before = _limit_water_log_value(old_rows.get(mtid)) if previous_payload else ''
         after = _limit_water_log_value(item)
-        _append_member_manage_log(row.get('MemberId'), desc, before, after, game_id=gid)
-    before_water = _limit_water_summary_value(previous_payload, names) if previous_payload else ''
-    after_water = _limit_water_summary_value(payload, names)
-    _append_member_manage_log(row.get('MemberId'), u'修改退水设定 - [%s] A盘' % game_config(gid)['GameName'],
-                              before_water, after_water, game_id=gid)
+        _append_member_manage_log(row.get('MemberId'), desc, before, after, game_id=gid, state=state)
+    hid = row.get('HandicapId', 1) if int(row.get('MemberLevel') or 0) == 11 else 1
+    before_water = _limit_water_summary_value(previous_payload, names, hid) if previous_payload else ''
+    after_water = _limit_water_summary_value(payload, names, hid)
+    _append_member_manage_log(row.get('MemberId'), u'修改退水设定 - [%s] %s盘' % (game_config(gid)['GameName'], _handicap_letter(hid)),
+                              before_water, after_water, game_id=gid, state=state)
 
 
 def _merge_limit_water_payload(previous_payload, payload):
@@ -9728,22 +9801,45 @@ def _prepare_member_plate(row, previous, payload):
     hid = selected[0]
     earn.update(BalanceGroup=1, HandicapIds=[hid], ParentHandicapIds=pool, IsMemberMultiHandicap=False)
     old = {int(m['MarketTypeId']): m for m in (previous or {}).get('LimitWaterSetting') or []}
+    seen = set()
     for market in payload['LimitWaterSetting']:
-        # 只允许修改选中格。旧档缺失时可用首次提交的整盘初始化。
+        mtid = int(market['MarketTypeId'])
+        if mtid in seen:
+            return None
+        seen.add(mtid)
+        # 浏览器只能改选中格。隐藏格只取本地旧档，Go 已有同格时以 Go 为准。
         cells = market['WaterSetting']
         incoming = {int(w['HandicapId']): w for w in cells}
         if len(incoming) != len(cells) or hid not in incoming or not set(incoming) <= set(range(1, 10)):
             return None
-        incoming[hid].setdefault('WaterRate', incoming[hid].get('ReturnWaterRate'))
-        prior = old.get(int(market['MarketTypeId']), {}).get('WaterSetting') or []
-        if prior:
-            merged = {int(w['HandicapId']): w for w in prior}
-            merged[hid] = incoming[hid]
-            market['WaterSetting'] = list(merged.values())
+        chosen = incoming[hid]
+        archived = old.get(mtid, {})
+        prior = archived.get('WaterSetting') or archived.get('WaterSettingList') or []
+        merged = {int(w['HandicapId']): w for w in prior}
+        if len(merged) != len(prior):
+            return None
+        merged[hid] = {'HandicapId': hid, 'MarketTypeId': mtid,
+                       'WaterRate': chosen.get('WaterRate', chosen.get('ReturnWaterRate'))}
+        market.pop('WaterSettingList', None)
+        market['WaterSetting'] = list(merged.values())
     return hid
 
 
 def api_agent_update_member_limit_water(body, query=None):
+    with _lock:
+        try:
+            if _go_config_sync_blocked():
+                return _update_limit_water(body, query)
+            # 管理、代理 sim 可在不同进程读写同一 state。锁独立文件，避免原子替换换掉锁。
+            import fcntl
+            with open(STATE_FILE + '.plate.lock', 'a') as lock:
+                fcntl.flock(lock, fcntl.LOCK_EX)
+                return _update_limit_water(body, query)
+        except OSError:
+            return {'Status': 2, 'Data': '本地落盘失败，Go 可能已提交，请重试原请求'}
+
+
+def _update_limit_water(body, query):
     payload, err = _agent_parse_data(body)
     if err: return {'Status': 2, 'Data': err}
     if query is not None and not _agent_config_target_allowed(query, payload.get('MemberId')):
@@ -9780,12 +9876,32 @@ def api_agent_update_member_limit_water(body, query=None):
         previous_payload = row['LimitWaterSettings'][str(gid)]
     hid = None
     if int(row.get('MemberLevel') or 0) == 11:
-        hid = _prepare_member_plate(row, previous_payload, payload)
+        submission = hashlib.sha256(json.dumps(payload, sort_keys=True).encode()).hexdigest()
+        pending = row.get('PlateConfirmation')
+        if pending:
+            if _go_config_sync_blocked() or not _plate_post(pending, confirm=True)[0]:
+                return {'Status': 2, 'Data': '上次盘口保存待确认'}
+            row.pop('PlateConfirmation')
+            _agent_account_replace(row)
+            if row.get('PlateSubmission') == submission:
+                return {'Status': 1, 'Data': None}
+        if 'PlateVersion' in payload and payload['PlateVersion'] != row.get('PlateVersion', 0):
+            return {'Status': 2, 'Data': '盘口已变更，请刷新'}
+        try:
+            hid = _prepare_member_plate(row, previous_payload, payload)
+        except (KeyError, TypeError, ValueError, OverflowError, AttributeError):
+            return {'Status': 2, 'Data': '旧档或提交盘口格式错误'}
         if not hid:
             return {'Status': 2, 'Data': '高频彩会员须指定一个有效盘口及对应退水格(UMLW16)'}
-    attempted, sync_ok, sync_err = _go_limit_water_sync(payload.get('MemberId'), gid, payload)
+    operator = {}
+    if hid and query is not None:
+        operator = _agent_account_find(_query_value(query, '_local_memberid', 0))
+        if not operator or not operator.get('Account'):
+            return {'Status': 2, 'Data': '操作员映射缺失'}
+    attempted, sync_ok, sync_err = _go_limit_water_sync(
+        payload.get('MemberId'), gid, payload, row if hid else None, operator)
     if attempted and not sync_ok:
-        return {'Status': 2, 'Data': u'退水限额写穿 Go 失败，本地未保存：%s' % sync_err}
+        return {'Status': 2, 'Data': u'退水限额写穿 Go 失败，本地未保存，请核对或重试原请求：%s' % sync_err}
     row.setdefault('LimitWaterSettings', {})[str(gid)] = _merge_limit_water_payload(previous_payload, payload)
     if hid:
         row['HandicapId'] = hid
@@ -9798,8 +9914,25 @@ def api_agent_update_member_limit_water(body, query=None):
                     earn['HandicapIds'] = [hid]
     row['ReturnWaterDone'] = True
     row['UpdatedTime'] = time.strftime('%Y-%m-%d %H:%M:%S')
-    _agent_account_replace(row)
-    _append_limit_water_manage_logs(row, gid, payload, previous_payload)
+    if hid and attempted:
+        row['PlateSubmission'] = submission
+        # 账户、版本、待确认请求及审计日志通过同一次文件替换保存。
+        state = _state()
+        accounts = state['agent_accounts']
+        index = next(i for i, x in enumerate(accounts) if x['MemberId'] == row['MemberId'])
+        for key in ('PlateSubmission', 'PlateConfirmation', 'PlateVersion', 'HandicapId',
+                    'ParentHandicapIds', 'LimitWaterSettings', 'UpdatedTime', 'ReturnWaterDone'):
+            accounts[index][key] = row[key]
+        _append_limit_water_manage_logs(row, gid, payload, previous_payload, state)
+        _save_json(STATE_FILE, state)
+        if not _plate_post(row['PlateConfirmation'], confirm=True)[0]:
+            return {'Status': 2, 'Data': '本地已保存，Go 盘口待确认，请重试'}
+        current = _agent_account_find(row['MemberId'])
+        current.pop('PlateConfirmation', None)
+        _agent_account_replace(current)
+    else:
+        _agent_account_replace(row)
+        _append_limit_water_manage_logs(row, gid, payload, previous_payload)
     return {'Status': 1, 'Data': None}
 
 

@@ -288,6 +288,10 @@ func (s *Service) placeInTx(ctx context.Context, tx *gorm.DB, memberID int64, re
 			Where("member_id = ?", memberID).First(&account).Error; err != nil {
 			return err
 		}
+		if account.PlatePending {
+			outcome.Status, outcome.Message, outcome.Data = 2, "盘口同步中，请稍后再试", nil
+			return nil
+		}
 		periodNow, err := s.draw.CurrentPeriod(ctx, req.GameID)
 		if err != nil {
 			return err
