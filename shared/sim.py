@@ -4872,7 +4872,10 @@ def quickselect_betnos(qid, game_id):
 def api_quickselect(query, game_id=None):
     """快选 → 投注项列表（真实结构：{Data:{BetNoOddsData:[{MarketTypeId,BetNo,Odds,IsPaused}]},Status:1}）"""
     gid = game_id_from_sources(query, {'GameId': game_id} if game_id else None)
-    qv = query.get('quickSelectId') or query.get('quickSelectId[]') or ''
+    # H5 布局 B 的请求键是 QuickSelectId；PC 与既有调用仍用 quickSelectId。
+    # 缺值或非整数保持空数组，不回退到任意一项。
+    qv = (query.get('quickSelectId') or query.get('quickSelectId[]')
+          or query.get('QuickSelectId') or query.get('QuickSelectId[]') or '')
     if isinstance(qv, list):
         qv = qv[0] if qv else ''
     qid = str(qv).strip()
