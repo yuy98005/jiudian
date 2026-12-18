@@ -9819,6 +9819,99 @@ def _agent_returnwater_template():
     return data
 
 
+def _limit_water_markets(row, gid, group):
+    """旧档可缺组号。显式分组不匹配时不能用作本组的值或约束。"""
+    settings = (row or {}).get('LimitWaterSettings')
+    saved = settings.get(str(gid)) if isinstance(settings, dict) else None
+    if not isinstance(saved, dict):
+        return {}
+    if str(saved.get('BalanceGroup', group)) != str(group):
+        return {}
+    groups = {str(x['BalanceGroup']) for x in saved.get('EarnWaterHandicap') or []
+              if isinstance(x, dict) and x.get('BalanceGroup') is not None}
+    if groups and str(group) not in groups:
+        return {}
+    result = {}
+    for item in saved.get('LimitWaterSetting') or []:
+        if not isinstance(item, dict) or str(item.get('BalanceGroup', group)) != str(group):
+            continue
+        ok, market = _strict_config_int(item.get('MarketTypeId'))
+        if ok and market > 0:
+            result[market] = item
+    return result
+
+
+def _limit_water_cells(item):
+    # 旧展示行和精简写入行可以并存，逐格采用写入值，0 是有效退水。
+    cells = {}
+    for field in ('WaterSettingList', 'WaterSetting'):
+        for cell in item.get(field) or []:
+            if not isinstance(cell, dict):
+                continue
+            ok, hid = _strict_config_int(cell.get('HandicapId'))
+            if not ok or hid <= 0:
+                continue
+            merged = cells.setdefault(hid, {})
+            merged.update({k: v for k, v in cell.items() if k != 'WaterRate' and v is not None})
+            rate = cell.get('WaterRate')
+            if rate not in (None, ''):
+                merged['ReturnWaterRate'] = rate
+    return cells
+
+
+def _agent_limit_water_rows(data, row, gid):
+    """按同游戏、组、玩法和盘口重建表单。只读直接父，不反写或裁剪存量。"""
+    group = data['BalanceGroup']
+    saved = _limit_water_markets(row, gid, group)
+    parent = _agent_account_find(row['ParentId']) if row.get('ParentId') else None
+    caps = _limit_water_markets(parent, gid, group)
+    templates = {int(m['MarketTypeId']): m for m in data['LimitWaterSetting']}
+    names = _limit_water_market_names_for_game(gid) if saved.keys() - templates.keys() else {}
+    result = []
+    # 沿用已保存玩法的顺序，追加模板中未提交的玩法。
+    for market in dict.fromkeys([*saved, *templates]):
+        template = templates.get(market, {})
+        own = saved.get(market, {})
+        cap = caps.get(market, {})
+        item = dict(template, **own)
+        item['MarketTypeId'] = market
+        item.setdefault('MarketTypeName', names.get(market) or str(market))
+        item.setdefault('MarketTypeSubName', '')
+        item.setdefault('WaterRowSpanCount', 0)
+        for field in ('OneBetMin', 'OneBetMax', 'OneItemMax'):
+            bound = 'Parent' + field
+            limit = cap.get(field)
+            valid, number = _strict_config_number(limit)
+            if valid and (field == 'OneBetMin' or number > 0):
+                item[bound] = limit
+                if own.get(field) in (None, ''):
+                    item[field] = limit
+            else:
+                # 父上限为零表示不限，不能把它写成表单 max=0。
+                item[bound] = template.get(bound, item.get(bound))
+                if own.get(field) in (None, ''):
+                    item[field] = template.get(field)
+
+        cells = _limit_water_cells(template)
+        own_cells = _limit_water_cells(own)
+        cap_cells = _limit_water_cells(cap)
+        for hid in sorted(cells.keys() | own_cells.keys()):
+            cell = cells.setdefault(hid, {})
+            current = own_cells.get(hid, {})
+            limit = cap_cells.get(hid, {}).get('ReturnWaterRate')
+            has_parent_rate = _strict_config_number(limit)[0]
+            if not has_parent_rate:
+                limit = cell.get('ReturnWaterRateLimit', current.get('ReturnWaterRateLimit'))
+            cell.update(current)
+            cell.update(HandicapId=hid, MarketTypeId=market, ReturnWaterRateLimit=limit)
+            cell.setdefault('MarketTypeName', '')
+            if current.get('ReturnWaterRate') in (None, '') and has_parent_rate:
+                cell['ReturnWaterRate'] = limit
+        item['WaterSettingList'] = [cells[hid] for hid in sorted(cells)]
+        result.append(item)
+    return result
+
+
 def api_agent_member_quick_limit_water(query):
     data = _agent_returnwater_template()
     try: mid = int(_query_value(query, 'memberid', _query_value(query, 'MemberId', '0')) or 0)
@@ -9832,11 +9925,7 @@ def api_agent_member_quick_limit_water(query):
     gid = game_id_from_sources(query)
     data['GameId'] = gid
     data['GameType'] = game_config(gid)['GameType']
-    templates = {int(m['MarketTypeId']): m for m in data['LimitWaterSetting']}
-    # 已完成初始化后，优先回显本地保存的退水；未完成则给真实默认模板。
-    if isinstance(row.get('LimitWaterSettings'), dict) and str(gid) in row['LimitWaterSettings']:
-        saved = row['LimitWaterSettings'][str(gid)]
-        if isinstance(saved.get('LimitWaterSetting'), list): data['LimitWaterSetting'] = saved['LimitWaterSetting']
+    data['LimitWaterSetting'] = _agent_limit_water_rows(data, row, gid)
     if int(row.get('MemberLevel') or 0) == 11:
         hid, pool = _member_plate(row)
         if not _go_config_sync_blocked():
@@ -9844,31 +9933,15 @@ def api_agent_member_quick_limit_water(query):
         for earn in data['EarnWaterHandicap']:
             if earn.get('BalanceGroup') == 1:
                 earn.update(HandicapIds=[hid], ParentHandicapIds=pool, IsMemberMultiHandicap=False)
-        for item in data['LimitWaterSetting']:
-            if not item.get('WaterSetting'):
-                continue
-            # 页面只提交可见格。回显时保留模板的隐藏列、玩法名和输入上限。
-            template = templates.get(int(item['MarketTypeId']), {})
-            for key, value in template.items():
-                item.setdefault(key, value)
-            cells = {int(w['HandicapId']): w for w in template.get('WaterSettingList', [])}
-            for w in item['WaterSetting']:
-                key = int(w['HandicapId'])
-                cell = cells.setdefault(key, {'HandicapId': key, 'MarketTypeId': item['MarketTypeId']})
-                cell['ReturnWaterRate'] = w.get('WaterRate', w.get('ReturnWaterRate'))
-            item['WaterSettingList'] = list(cells.values())
     return resp(data)
 
 
 def api_agent_limit_water_setting(query):
-    data = _agent_returnwater_template()
-    try: mid = int(_query_value(query, 'MemberId', _query_value(query, 'memberid', '0')) or 0)
-    except Exception: mid = 0
-    row = _agent_account_find(mid)
-    if not row: return {'Status': 2, 'Data': '账号不存在'}
-    gid = game_id_from_sources(query)
-    if int(row.get('MemberLevel') or 0) == 11:
-        data = api_agent_member_quick_limit_water(query)['Data']
+    response = api_agent_member_quick_limit_water(query)
+    if response is None:
+        return {'Status': 2, 'Data': '账号不存在'}
+    data = response['Data']
+    mid, gid = data['MemberId'], data['GameId']
     result = {'MemberId': mid, 'GameId': gid, 'CompetitionId': 0,
               'LimitWaterSetting': data.get('LimitWaterSetting') or [],
               'EarnWaterHandicap': data.get('EarnWaterHandicap') or []}
