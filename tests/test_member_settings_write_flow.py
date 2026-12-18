@@ -128,7 +128,7 @@ class MemberSettingsWriteFlowTest(unittest.TestCase):
                      'WaterSetting': [{'HandicapId': i, 'WaterRate': rate}
                                       for i, rate in enumerate((0.5, 1.25, 1.5), 1)]}]
         payload = {'MemberId': 914981, 'GameId': 2001, 'LimitWaterSetting': settings,
-                   'EarnWaterHandicap': [{'HandicapIds': [1, 2, 3], 'ParentHandicapIds': [1, 2, 3]}]}
+                   'EarnWaterHandicap': [{'HandicapIds': [3], 'ParentHandicapIds': [1, 2, 3]}]}
         query = {'_local_memberid': 914980, 'GameId': 2001, 'MemberId': 914981}
         self.assertEqual(sim.api_agent_update_member_limit_water({'Data': json.dumps(payload)}, query)['Status'], 1)
 
@@ -136,9 +136,9 @@ class MemberSettingsWriteFlowTest(unittest.TestCase):
         row = next(x for x in info['LimitWaters'] if int(x['MarketTypeId']) == 21002)
         self.assertEqual([row['OneBetMin'], row['OneBetMax'], row['OneItemMax']], [7, 123, 234])
         self.assertEqual([(w['HandicapId'], w['ReturnWaterRate']) for w in row['WaterSettingList']],
-                         [(1, 0.5), (2, 1.25), (3, 1.5)])
-        self.assertEqual(info['HandicapIds'], [1, 2, 3])
-        self.assertEqual(info['HandicapNames'], 'A,B,C')
+                         [(3, 1.5)])
+        self.assertEqual(info['HandicapIds'], [3])
+        self.assertEqual(info['HandicapNames'], 'C')
 
         other = sim.api_personal_info(2001, {'_local_memberid': '914982'})['Data']
         untouched = next(x for x in other['LimitWaters'] if int(x['MarketTypeId']) == 21002)
@@ -154,7 +154,7 @@ class MemberSettingsWriteFlowTest(unittest.TestCase):
              'CustomAccount': 'qa_other_a', 'MoneyType': 1},
         ])
         sim._save_json(sim.STATE_FILE, st)
-        payload = {'MemberId': 914991, 'GameId': 2102, 'LimitWaterSetting': [{
+        payload = {'MemberId': 914991, 'GameId': 2102, 'EarnWaterHandicap': [{'HandicapIds': [1]}], 'LimitWaterSetting': [{
             'MarketTypeId': 1101, 'OneBetMin': 5, 'OneBetMax': 55, 'OneItemMax': 555,
             'WaterSetting': [{'HandicapId': 1, 'WaterRate': 0.7}]}]}
         query = {'_local_memberid': 914990, 'GameId': 2102, 'MemberId': 914991}
@@ -173,22 +173,22 @@ class MemberSettingsWriteFlowTest(unittest.TestCase):
              'CustomAccount': 'qa_order_a', 'MoneyType': 1},
         ])
         sim._save_json(sim.STATE_FILE, st)
-        # 代理端接受完整三盘但保存顺序为 C/A/B；会员表头固定 A/B/C，行内退水必须按盘口号对齐
+        # 代理端接受完整三盘但保存顺序为 C/A/B；会员只显示 C 格
         settings = [{'MarketTypeId': 21002, 'OneBetMin': 7, 'OneBetMax': 123, 'OneItemMax': 234,
                      'WaterSetting': [{'HandicapId': 3, 'WaterRate': 1.75},
                                       {'HandicapId': 1, 'WaterRate': 0.55},
                                       {'HandicapId': 2, 'WaterRate': 1.15}]}]
         payload = {'MemberId': 914996, 'GameId': 2001, 'LimitWaterSetting': settings,
-                   'EarnWaterHandicap': [{'HandicapIds': [1, 2, 3], 'ParentHandicapIds': [1, 2, 3]}]}
+                   'EarnWaterHandicap': [{'HandicapIds': [3], 'ParentHandicapIds': [1, 2, 3]}]}
         query = {'_local_memberid': 914995, 'GameId': 2001, 'MemberId': 914996}
         self.assertEqual(sim.api_agent_update_member_limit_water({'Data': json.dumps(payload)}, query)['Status'], 1)
 
         info = sim.api_personal_info(2001, {'_local_memberid': '914996'})['Data']
-        self.assertEqual(info['HandicapIds'], [1, 2, 3])
-        self.assertEqual(info['HandicapNames'], 'A,B,C')
+        self.assertEqual(info['HandicapIds'], [3])
+        self.assertEqual(info['HandicapNames'], 'C')
         row = next(x for x in info['LimitWaters'] if int(x['MarketTypeId']) == 21002)
         self.assertEqual([(w['HandicapId'], w['ReturnWaterRate']) for w in row['WaterSettingList']],
-                         [(1, 0.55), (2, 1.15), (3, 1.75)])
+                         [(3, 1.75)])
 
     def test_personal_info_other_game_row_has_display_play_name(self):
         st = sim._state()
@@ -198,7 +198,7 @@ class MemberSettingsWriteFlowTest(unittest.TestCase):
              'CustomAccount': 'qa_name_a', 'MoneyType': 1},
         ])
         sim._save_json(sim.STATE_FILE, st)
-        payload = {'MemberId': 914998, 'GameId': 2102, 'LimitWaterSetting': [{
+        payload = {'MemberId': 914998, 'GameId': 2102, 'EarnWaterHandicap': [{'HandicapIds': [1]}], 'LimitWaterSetting': [{
             'MarketTypeId': 1002, 'OneBetMin': 19, 'OneBetMax': 579, 'OneItemMax': 689,
             'WaterSetting': [{'HandicapId': 1, 'WaterRate': 0.65}]}]}
         query = {'_local_memberid': 914997, 'GameId': 2102, 'MemberId': 914998}

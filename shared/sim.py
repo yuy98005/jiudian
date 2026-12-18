@@ -584,50 +584,28 @@ def current_odds(period_no=None, game_id=None):
     return out
 
 
-@lru_cache(maxsize=1)
-def _racing_handicap_gaps():
-    path = os.path.normpath(os.path.join(BASE, '..', 'docs', 'data', 'game-catalog.json'))
-    catalog = _load_json(path, {}) or {}
-    racing = (catalog.get('families') or {}).get('racing') or {}
-    game_ids = {int(row.get('id') or 0) for row in racing.get('games') or []}
-    gaps = {}
-    for market in racing.get('setting_groups') or []:
-        try:
-            market_id = int(market.get('id') or 0)
-        except (TypeError, ValueError):
-            continue
-        for letter, setting in (market.get('handicaps') or {}).items():
-            try:
-                handicap_id = ord(str(letter).upper()) - 64
-                gap = float((setting or {}).get('gap'))
-            except (TypeError, ValueError):
-                continue
-            if 1 <= handicap_id <= 26:
-                gaps.setdefault(market_id, {})[handicap_id] = gap
-    for market in racing.get('bet_markets') or []:
-        try:
-            market_id = int(market.get('id') or 0)
-        except (TypeError, ValueError):
-            continue
-        group_ids = {int(item.get('setting_group') or 0) for item in market.get('items') or []
-                     if isinstance(item, dict) and item.get('setting_group')}
-        for group_id in group_ids:
-            if group_id in gaps:
-                gaps[market_id] = dict(gaps[group_id])
-    return game_ids, gaps
+@lru_cache(maxsize=9)
+def _handicap_catalog(game_id):
+    for family in _game_catalog_families().values():
+        if any(game['id'] == game_id for game in family['games']):
+            groups = {group['id']: group for group in family['setting_groups']}
+            by_number = {item['bet_no']: item['setting_group']
+                         for market in family['bet_markets'] for item in market['items']}
+            return groups, by_number
+    return {}, {}
 
 
 def _apply_handicap_odds(rows, game_id, handicap_id):
     if int(handicap_id) == 1:
         return rows
-    game_ids, gaps = _racing_handicap_gaps()
-    if int(game_id) not in game_ids:
-        return rows
+    groups, by_number = _handicap_catalog(int(game_id))
+    letter = _handicap_letter(handicap_id)
     out = []
     for row in rows:
         item = dict(row)
         try:
-            gap = gaps.get(int(item.get('MarketTypeId') or 0), {}).get(int(handicap_id))
+            group = groups.get(by_number.get(int(item.get('BetNo') or 0)), {})
+            gap = group.get('handicaps', {}).get(letter, {}).get('gap')
             if gap is not None:
                 item['Odds'] = round(float(item.get('Odds') or 0) + gap, 4)
         except (TypeError, ValueError):
@@ -969,13 +947,27 @@ def _finance_bet_water_rate(bet):
     return _finance_default_member_water_rate()
 
 
-def _bet_finance_snapshot(member_row, game_id, market_type, handicap=None):
+def _bet_finance_snapshot(member_row, game_id, market_type, handicap=None, setting_id=None):
     """下注时固化层级占成/退水参数，避免后续改配置污染历史注单。"""
     out = {}
     if not member_row:
         return out
     chain = _finance_chain_rows(member_row)
-    member_rate = _finance_limit_water_rate_percent(member_row, game_id, market_type, handicap)
+    member_rate = None
+    if member_row.get('HandicapId') and setting_id:
+        # 换盘后其它游戏可能只有旧盘格。新注不能借用旧盘或其它玩法的退水。
+        settings = (member_row.get('LimitWaterSettings') or {}).get(str(game_id)) or {}
+        markets = {int(m['MarketTypeId']): m for m in settings.get('LimitWaterSetting') or []}
+        market = markets.get(setting_id) or markets.get(market_type) or {}
+        cell = next((w for w in market.get('WaterSetting') or []
+                     if int(w['HandicapId']) == handicap), None)
+        if cell:
+            member_rate = _finance_float(cell.get('WaterRate', cell.get('ReturnWaterRate')), 0.0)
+        else:
+            groups, _ = _handicap_catalog(game_id)
+            member_rate = groups[setting_id]['handicaps'][_handicap_letter(handicap)]['full_water']
+    else:
+        member_rate = _finance_limit_water_rate_percent(member_row, game_id, market_type, handicap)
     if member_rate is None:
         member_rate = _finance_default_member_water_rate()
         if str((member_row or {}).get('Account') or '').lower() == 'huiyuan111' and not member_rate:
@@ -1107,7 +1099,9 @@ def place_bet(bet_items, account='huiyuan111', game_id=None, ts=None, handicap_i
                 available = round(available - effective_money, 2)
                 total_money = round(total_money + effective_money, 2)
                 market_type = int((current or {}).get('MarketTypeId') or 0)
-                finance_snapshot = _bet_finance_snapshot(member_row, cfg['GameId'], market_type, handicap_id)
+                _, by_number = _handicap_catalog(cfg['GameId'])
+                setting_id = by_number.get(int(out['BetNo']))
+                finance_snapshot = _bet_finance_snapshot(member_row, cfg['GameId'], market_type, handicap_id, setting_id)
                 bet_row = {
                     'BetId': max_id, 'SerialNo': serial_no, 'GameId': cfg['GameId'], 'GameName': cfg['GameName'],
                     'EventName': cfg['GameName'], 'HandicapName': info['period_no'] + '期',
@@ -1384,8 +1378,7 @@ def api_bet_data(query, body=None, game_id=None):
     allowed_handicaps = _member_handicap_ids(member_ctx.get('row'), gid)
     if not allowed_handicaps:
         return {'Status': 2, 'Data': '当前账号无可用盘口'}
-    # 当前盘是授权集合的第一个。请求盘号不再生效，也不再写 member_handicap_selected。
-    # 下发给会员的集合只留这一盘，不能再当成可切换盘口。
+    # 高频彩当前盘由上级指定，忽略会员请求盘号。
     handicap_id = int(allowed_handicaps[0])
     allowed_handicaps = [handicap_id]
     rows = current_odds(info['period_no'], gid) if cfg.get('implemented') else []
@@ -4945,46 +4938,36 @@ def _handicap_letter(handicap_id):
     return chr(64 + n) if 1 <= n <= 26 else str(n)
 
 
-def _member_handicap_ids(row, gid):
-    settings = ((row or {}).get('LimitWaterSettings') or {}).get(str(gid))
-    if not isinstance(settings, dict):
-        return [1]
-    configured = [x for x in settings.get('LimitWaterSetting') or [] if isinstance(x, dict)]
-    if not configured:
-        return [1]
+def _plate_ids(values):
+    if not isinstance(values, list):
+        return []
+    return [int(v) for v in values if len(str(v)) == 1 and str(v) in '123456789']
 
-    def ids(value):
-        if not isinstance(value, (list, tuple, set)):
-            return set()
-        out = set()
-        for item in value:
-            try:
-                number = int(item)
-            except (TypeError, ValueError):
-                continue
-            if number > 0:
-                out.add(number)
-        return out
 
-    water_ids = {
-        hid
-        for item in configured
-        for hid in ids([w.get('HandicapId') for w in item.get('WaterSetting') or [] if isinstance(w, dict)])
-    }
-    earn_rows = settings.get('EarnWaterHandicap')
-    if not isinstance(earn_rows, list) or not earn_rows:
-        return [1] if 1 in water_ids else []
-    allowed = set()
-    for earn in earn_rows:
-        if not isinstance(earn, dict):
+def _member_plate(row):
+    """高频彩共用账户指针。旧档按游戏号顺序取首个有效配置。"""
+    row = row or {}
+    selected = _plate_ids([row.get('HandicapId')])
+    pool = _plate_ids(row.get('ParentHandicapIds'))
+    if selected and pool:
+        return selected[0], pool
+    for _, settings in sorted((row.get('LimitWaterSettings') or {}).items(), key=lambda pair: str(pair[0])):
+        if not isinstance(settings, dict):
             continue
-        own = ids(earn.get('HandicapIds'))
-        if earn.get('ParentHandicapIds') is None:
-            parent = {1} if 1 in own else set()
-        else:
-            parent = ids(earn.get('ParentHandicapIds'))
-        allowed.update(own & parent & water_ids)
-    return sorted(allowed)
+        for earn in settings.get('EarnWaterHandicap') or []:
+            if not isinstance(earn, dict) or str(earn.get('BalanceGroup', 1)) != '1':
+                continue
+            pool = pool or _plate_ids(earn.get('ParentHandicapIds'))
+            if not selected:
+                own = _plate_ids(earn.get('HandicapIds'))
+                selected = sorted(set(own).intersection(pool or [1]))
+        if pool and selected:
+            break
+    return (selected or [1])[0], pool or list(range(1, 10))
+
+
+def _member_handicap_ids(row, gid):
+    return [_member_plate(row)[0]]
 
 
 def _limit_water_market_names_for_game(gid):
@@ -5073,15 +5056,24 @@ def _personal_info_limit_waters_from_account(row, gid, base_rows):
     for mtid, item in by_market.items():
         if mtid not in seen:
             out.append(_member_limit_water_row({}, item, names))
-    handicaps = _member_handicap_ids(row, gid)
-    allowed = set(handicaps)
-    for row in out:
-        row['WaterSettingList'] = [w for w in row.get('WaterSettingList') or []
-                                   if int(w.get('HandicapId') or 0) in allowed]
-        for w in row.get('WaterSettingList') or []:
-            if not w.get('MarketTypeName'):
-                w['MarketTypeName'] = _handicap_letter(w.get('HandicapId'))
-    return out, handicaps
+    return out
+
+
+def _current_plate_waters(rows, gid, hid):
+    groups, _ = _handicap_catalog(gid)
+    letter = _handicap_letter(hid)
+    # 未单独配置的游戏没有当前盘模板时，从本游戏对应的满水格取默认值。
+    for item in rows:
+        mtid = int(item.get('MarketTypeId') or 0)
+        cell = next((w for w in item.get('WaterSettingList') or []
+                     if int(w.get('HandicapId') or 0) == hid), None)
+        if cell is None:
+            setting = groups.get(mtid, {}).get('handicaps', {}).get(letter)
+            if setting:
+                cell = {'HandicapId': hid, 'MarketTypeId': mtid,
+                        'ReturnWaterRate': setting['full_water'], 'ReturnWaterRateLimit': 0}
+        item['WaterSettingList'] = [dict(cell, MarketTypeName=letter)] if cell else []
+    return rows
 
 
 def api_personal_info(game_id=None, query=None):
@@ -5103,16 +5095,16 @@ def api_personal_info(game_id=None, query=None):
     data['GameType'] = cfg.get('GameType', data.get('GameType', 1))
     data['BindIp'] = st.get('binding_ips', [])
     from_account = _personal_info_limit_waters_from_account(row, cfg['GameId'], data.get('LimitWaters') or [])
-    if from_account:
-        data['LimitWaters'], handicaps = from_account
-        data['HandicapIds'] = handicaps
-        data['HandicapNames'] = ','.join(_handicap_letter(h) for h in handicaps)
-    else:
-        data['HandicapIds'] = [1]
-        data['HandicapNames'] = 'A'
-        lw = (st.get('personal_info_limit_waters') or {}).get(str(cfg['GameId']))
-        if isinstance(lw, list) and lw:
-            data['LimitWaters'] = lw
+    hid = _member_handicap_ids(row, cfg['GameId'])[0]
+    data['HandicapIds'] = [hid]
+    data['HandicapNames'] = _handicap_letter(hid)
+    waters = from_account or (st.get('personal_info_limit_waters') or {}).get(str(cfg['GameId']))
+    if not waters and hid != 1:
+        groups, _ = _handicap_catalog(cfg['GameId'])
+        waters = [dict(MarketTypeId=mid, MarketTypeName=g['name'], MarketTypeSubName='',
+                       OneBetMin=g['one_bet_min'], OneBetMax=g['one_bet_max'],
+                       OneItemMax=g['one_item_max'], WaterRowSpanCount=0) for mid, g in groups.items()]
+    data['LimitWaters'] = _current_plate_waters(waters or data.get('LimitWaters') or [], cfg['GameId'], hid)
     catalog = _quickselect_settings_catalog(st, cfg['GameId'], data)
     enabled = set(_member_quickselect_selected(st, _member_setting_key(member_ctx), cfg['GameId']))
     for row in catalog:
@@ -9491,7 +9483,11 @@ def api_agent_update_member_setting(body, query=None):
 def _agent_returnwater_template():
     fp = os.path.join(BASE, '..', 'daxin-agent', 'mock', 'data', 'Member', 'GetMemberQuickLimitWater.json')
     x = _load_json(fp, {})
-    return json.loads(json.dumps(x.get('Data') or {}, ensure_ascii=False))
+    data = json.loads(json.dumps(x.get('Data') or {}, ensure_ascii=False))
+    # 非会员沿用原有多选默认值。
+    for earn in data.get('EarnWaterHandicap') or []:
+        earn['HandicapIds'] = list(earn['ParentHandicapIds'])
+    return data
 
 
 def api_agent_member_quick_limit_water(query):
@@ -9507,10 +9503,29 @@ def api_agent_member_quick_limit_water(query):
     gid = game_id_from_sources(query)
     data['GameId'] = gid
     data['GameType'] = game_config(gid)['GameType']
+    templates = {int(m['MarketTypeId']): m for m in data['LimitWaterSetting']}
     # 已完成初始化后，优先回显本地保存的退水；未完成则给真实默认模板。
     if isinstance(row.get('LimitWaterSettings'), dict) and str(gid) in row['LimitWaterSettings']:
         saved = row['LimitWaterSettings'][str(gid)]
         if isinstance(saved.get('LimitWaterSetting'), list): data['LimitWaterSetting'] = saved['LimitWaterSetting']
+    if int(row.get('MemberLevel') or 0) == 11:
+        hid, pool = _member_plate(row)
+        for earn in data['EarnWaterHandicap']:
+            if earn.get('BalanceGroup') == 1:
+                earn.update(HandicapIds=[hid], ParentHandicapIds=pool, IsMemberMultiHandicap=False)
+        for item in data['LimitWaterSetting']:
+            if not item.get('WaterSetting'):
+                continue
+            # 页面只提交可见格。回显时保留模板的隐藏列、玩法名和输入上限。
+            template = templates.get(int(item['MarketTypeId']), {})
+            for key, value in template.items():
+                item.setdefault(key, value)
+            cells = {int(w['HandicapId']): w for w in template.get('WaterSettingList', [])}
+            for w in item['WaterSetting']:
+                key = int(w['HandicapId'])
+                cell = cells.setdefault(key, {'HandicapId': key, 'MarketTypeId': item['MarketTypeId']})
+                cell['ReturnWaterRate'] = w.get('WaterRate', w.get('ReturnWaterRate'))
+            item['WaterSettingList'] = list(cells.values())
     return resp(data)
 
 
@@ -9518,8 +9533,11 @@ def api_agent_limit_water_setting(query):
     data = _agent_returnwater_template()
     try: mid = int(_query_value(query, 'MemberId', _query_value(query, 'memberid', '0')) or 0)
     except Exception: mid = 0
-    if not _agent_account_find(mid): return {'Status': 2, 'Data': '账号不存在'}
+    row = _agent_account_find(mid)
+    if not row: return {'Status': 2, 'Data': '账号不存在'}
     gid = game_id_from_sources(query)
+    if int(row.get('MemberLevel') or 0) == 11:
+        data = api_agent_member_quick_limit_water(query)['Data']
     return resp({'MemberId': mid, 'GameId': gid, 'CompetitionId': 0,
                  'LimitWaterSetting': data.get('LimitWaterSetting') or [],
                  'EarnWaterHandicap': data.get('EarnWaterHandicap') or []})
@@ -9694,6 +9712,37 @@ def _merge_hold_setting(previous_rows, submitted_rows):
     return out
 
 
+def _prepare_member_plate(row, previous, payload):
+    earns = payload.get('EarnWaterHandicap')
+    if not isinstance(earns, list) or len(earns) != 1 or not isinstance(earns[0], dict):
+        return None
+    earn = earns[0]
+    ids = earn.get('HandicapIds')
+    _, pool = _member_plate(row)
+    if str(earn.get('BalanceGroup', 1)) != '1' or not isinstance(ids, list) or len(ids) != 1:
+        return None
+    selected = _plate_ids(ids)
+    if not selected or selected[0] not in pool or (
+            'ParentHandicapIds' in earn and selected[0] not in _plate_ids(earn['ParentHandicapIds'])):
+        return None
+    hid = selected[0]
+    earn.update(BalanceGroup=1, HandicapIds=[hid], ParentHandicapIds=pool, IsMemberMultiHandicap=False)
+    old = {int(m['MarketTypeId']): m for m in (previous or {}).get('LimitWaterSetting') or []}
+    for market in payload['LimitWaterSetting']:
+        # 只允许修改选中格。旧档缺失时可用首次提交的整盘初始化。
+        cells = market['WaterSetting']
+        incoming = {int(w['HandicapId']): w for w in cells}
+        if len(incoming) != len(cells) or hid not in incoming or not set(incoming) <= set(range(1, 10)):
+            return None
+        incoming[hid].setdefault('WaterRate', incoming[hid].get('ReturnWaterRate'))
+        prior = old.get(int(market['MarketTypeId']), {}).get('WaterSetting') or []
+        if prior:
+            merged = {int(w['HandicapId']): w for w in prior}
+            merged[hid] = incoming[hid]
+            market['WaterSetting'] = list(merged.values())
+    return hid
+
+
 def api_agent_update_member_limit_water(body, query=None):
     payload, err = _agent_parse_data(body)
     if err: return {'Status': 2, 'Data': err}
@@ -9729,10 +9778,24 @@ def api_agent_update_member_limit_water(body, query=None):
     previous_payload = None
     if isinstance(row.get('LimitWaterSettings'), dict) and str(gid) in row.get('LimitWaterSettings'):
         previous_payload = row['LimitWaterSettings'][str(gid)]
+    hid = None
+    if int(row.get('MemberLevel') or 0) == 11:
+        hid = _prepare_member_plate(row, previous_payload, payload)
+        if not hid:
+            return {'Status': 2, 'Data': '高频彩会员须指定一个有效盘口及对应退水格(UMLW16)'}
     attempted, sync_ok, sync_err = _go_limit_water_sync(payload.get('MemberId'), gid, payload)
     if attempted and not sync_ok:
         return {'Status': 2, 'Data': u'退水限额写穿 Go 失败，本地未保存：%s' % sync_err}
     row.setdefault('LimitWaterSettings', {})[str(gid)] = _merge_limit_water_payload(previous_payload, payload)
+    if hid:
+        row['HandicapId'] = hid
+        row['ParentHandicapIds'] = payload['EarnWaterHandicap'][0]['ParentHandicapIds']
+        for saved in row['LimitWaterSettings'].values():
+            if not isinstance(saved, dict):
+                continue
+            for earn in saved.get('EarnWaterHandicap') or []:
+                if isinstance(earn, dict) and str(earn.get('BalanceGroup', 1)) == '1':
+                    earn['HandicapIds'] = [hid]
     row['ReturnWaterDone'] = True
     row['UpdatedTime'] = time.strftime('%Y-%m-%d %H:%M:%S')
     _agent_account_replace(row)

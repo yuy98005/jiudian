@@ -44,7 +44,7 @@ class F4AccountStatusEffectsTest(unittest.TestCase):
         payload={'MemberId':str(mid),'GameId':'2001','LimitWaterSetting':[
             {'MarketTypeId':21001,'OneBetMin':'2','OneBetMax':'50000','OneItemMax':'300000',
              'WaterSetting':[{'HandicapId':'1','MarketTypeId':'21001','WaterRate':'0.865'}]}
-        ],'EarnWaterHandicap':[],'SyncLimitWaterGameIds':[]}
+        ],'EarnWaterHandicap':[{'HandicapIds':[1]}],'SyncLimitWaterGameIds':[]}
         r=sim.api_agent_update_member_limit_water(data_payload(payload))
         self.assertEqual(r['Status'],1,r)
 

@@ -77,6 +77,7 @@ class ConfigWriteThroughTest(unittest.TestCase):
     def _limit_water_payload(self):
         return {
             'MemberId': self.member['MemberId'], 'GameId': 2001,
+            'EarnWaterHandicap': [{'HandicapIds': [3]}],
             'LimitWaterSetting': [{
                 'MarketTypeId': 21002, 'MarketTypeName': '1~10两面',
                 'OneBetMin': 5, 'OneBetMax': 100, 'OneItemMax': 150,
@@ -186,6 +187,7 @@ class LimitWaterMergeTest(unittest.TestCase):
     def _payload(self, mtid, rate):
         return {
             'MemberId': self.member['MemberId'], 'GameId': 2001,
+            'EarnWaterHandicap': [{'HandicapIds': [3]}],
             'LimitWaterSetting': [{
                 'MarketTypeId': mtid, 'MarketTypeName': 'm%d' % mtid,
                 'OneBetMin': 5, 'OneBetMax': 100, 'OneItemMax': 150,
@@ -314,6 +316,7 @@ class StrictValidationTest(unittest.TestCase):
     def _limit_water_payload(self):
         return {
             'MemberId': self.member['MemberId'], 'GameId': 2001,
+            'EarnWaterHandicap': [{'HandicapIds': [3]}],
             'LimitWaterSetting': [{
                 'MarketTypeId': 21002, 'MarketTypeName': '1~10两面',
                 'OneBetMin': 1, 'OneBetMax': 100, 'OneItemMax': 500,

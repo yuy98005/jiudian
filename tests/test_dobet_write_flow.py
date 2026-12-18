@@ -226,14 +226,107 @@ class DoBetWriteFlowTest(unittest.TestCase):
         self.assertEqual(stored['BetUnitCount'], 3)
         self.assertEqual(stored['TotalBetMoney'], 30)
 
-    def test_personal_info_keeps_authorized_handicap_columns(self):
+    def test_personal_info_shows_one_legacy_handicap(self):
         query, _account = self.install_handicap_member()
         info = sim.api_personal_info(2002, query)['Data']
-        self.assertEqual(info['HandicapIds'], [1, 2])
-        self.assertEqual(info['HandicapNames'], 'A,B')
+        self.assertEqual(info['HandicapIds'], [1])
+        self.assertEqual(info['HandicapNames'], 'A')
         water_row = next(row for row in info['LimitWaters'] if int(row['MarketTypeId']) == 21002)
         self.assertEqual([(w['HandicapId'], w['ReturnWaterRate']) for w in water_row['WaterSettingList']],
-                         [(1, 0.865), (2, 3.005)])
+                         [(1, 0.865)])
+
+    def test_member_rejects_missing_multiple_or_invalid_plates(self):
+        self.install_handicap_member()
+        before = sim._agent_account_find(915621)
+        for ids in ([], [1, 2], [1, 1], [0], [10], [3], [True], '1'):
+            with self.subTest(ids=ids):
+                payload = dict(before['LimitWaterSettings']['2002'], MemberId=915621,
+                               GameId=2002, EarnWaterHandicap=[{'HandicapIds': ids}])
+                result = sim.api_agent_update_member_limit_water({'Data': json.dumps(payload)})
+                self.assertEqual(result['Status'], 2)
+                self.assertEqual(sim._agent_account_find(915621), before)
+
+    def test_agent_choices_remain_multiple_and_member_defaults_to_a(self):
+        query, _ = self.install_handicap_member(include_earn=False)
+        self.assertEqual(sim.api_personal_info(2001, query)['Data']['HandicapIds'], [1])
+        for mid, expected in ((915620, list(range(1, 10))), (915621, [1])):
+            page = sim.api_agent_member_quick_limit_water({'MemberId': mid})['Data']
+            self.assertEqual(page['EarnWaterHandicap'][0]['HandicapIds'], expected)
+        payload = {'MemberId': 915620, 'GameId': 2002,
+                   'EarnWaterHandicap': [{'HandicapIds': [1, 2]}],
+                   'LimitWaterSetting': [{'MarketTypeId': 21002, 'WaterSetting': [
+                       {'HandicapId': 1, 'WaterRate': 0.5}, {'HandicapId': 2, 'WaterRate': 1.5}]}]}
+        self.assertEqual(sim.api_agent_update_member_limit_water({'Data': json.dumps(payload)})['Status'], 1)
+        saved = sim._agent_account_find(915620)['LimitWaterSettings']['2002']
+        self.assertEqual(saved['EarnWaterHandicap'][0]['HandicapIds'], [1, 2])
+
+    def test_agent_plate_round_trip(self):
+        pool = list(range(1, 10))
+        query, _ = self.install_handicap_member(own=[1], parent=pool, water=pool)
+        agent = {'MemberId': ['915621'], 'GameId': ['2002']}
+        base = {}
+
+        def check(hid, rate, odds):
+            for gid in (2001, 2002, 2103, 2202, 2300):
+                page = sim.api_agent_member_quick_limit_water(dict(agent, GameId=[str(gid)]))['Data']
+                earn = page['EarnWaterHandicap'][0]
+                self.assertEqual(earn['HandicapIds'], [hid])
+                self.assertEqual(earn['ParentHandicapIds'], pool)
+                self.assertFalse(earn['IsMemberMultiHandicap'])
+                if gid == 2002:
+                    cells = page['LimitWaterSetting'][0]['WaterSettingList']
+                    self.assertEqual([w['HandicapId'] for w in cells], pool)
+                    self.assertEqual(cells[hid - 1]['ReturnWaterRate'], rate)
+                info = sim.api_personal_info(gid, query)['Data']
+                self.assertEqual((info['HandicapIds'], info['HandicapNames']), ([hid], chr(64+hid)))
+                for row in info['LimitWaters']:
+                    self.assertEqual([w['HandicapId'] for w in row['WaterSettingList']], [hid])
+                data = sim.api_bet_data(dict(query, HandicapId=['2']), {}, gid)['Data']
+                self.assertEqual(data['HandicapIds'], [hid])
+                groups, mapping = sim._handicap_catalog(gid)
+                sample = next(r for r in data['OddsDatas'] if int(r['BetNo']) in mapping)
+                group = groups[mapping[int(sample['BetNo'])]]
+                if gid not in base:
+                    base[gid] = float(sample['Odds'])
+                gap = group['handicaps'][chr(64 + hid)]['gap']
+                self.assertEqual(float(sample['Odds']), round(base[gid] + gap, 4))
+            info = sim.api_personal_info(2002, query)['Data']
+            self.assertEqual(info['LimitWaters'][0]['WaterSettingList'][0]['ReturnWaterRate'], rate)
+            data = sim.api_bet_data(query, {}, 2002)['Data']
+            self.assertEqual(next(r['Odds'] for r in data['OddsDatas'] if int(r['BetNo']) == 201201), odds)
+
+        def save(hid, cells):
+            payload = {'MemberId': 915621, 'GameId': 2002,
+                       'EarnWaterHandicap': [{'BalanceGroup': 1, 'HandicapIds': [str(hid)]}],
+                       'LimitWaterSetting': [{'MarketTypeId': 21002, 'WaterSetting': cells}]}
+            result = sim.api_agent_update_member_limit_water({'Data': json.dumps(payload)})
+            self.assertEqual(result['Status'], 1, result)
+
+        check(1, 0.865, 1.9827)
+        save(3, [{'HandicapId': 3, 'WaterRate': 3.333}])
+        check(3, 3.333, 1.9227)
+        member = sim._agent_account_find(915621)
+        self.assertEqual(member['HandicapId'], 3)
+        # 另一游戏未单设退水时，新注取 C 满水，不取 A 的格子。
+        snapshot = sim._bet_finance_snapshot(member, 2001, 2012, 3, 21002)
+        self.assertEqual(snapshot['MemberReturnWaterRate'], 3.865)
+        placed = sim.api_do_bet(self.payload(2002, [{
+            'BetNo': 201201, 'Odds': 1.9227, 'BetMoney': 2, 'HandicapId': 2,
+        }], handicap_id=2), game_id=2002, query=query)
+        self.assertEqual(placed['Data']['BetItems'][0]['Status'], 1, placed)
+        stored = sim._bets()[0]
+        self.assertEqual((stored['HandicapId'], stored['Odds'], stored['MemberReturnWaterRate']),
+                         (3, 1.9227, 3.333))
+        save(1, [{'HandicapId': h, 'WaterRate': 0.865} for h in pool])
+        self.assertEqual(sim._bets()[0], stored)
+        check(1, 0.865, 1.9827)
+        after = sim._bets()[0]
+        for key in ('HandicapId', 'Odds', 'MemberReturnWaterRate'):
+            self.assertEqual(after[key], stored[key])
+        saved = sim._agent_account_find(915621)['LimitWaterSettings']['2002']
+        cells = saved['LimitWaterSetting'][0]['WaterSetting']
+        self.assertEqual({w['HandicapId']: w['WaterRate'] for w in cells},
+                         {h: {1: 0.865, 3: 3.333}.get(h, 3.005) for h in pool})
 
     def test_requested_handicap_keeps_current_plate_snapshot(self):
         """会员传另一个盘号时，展示和成交仍是当前盘：授权集合的第一个。"""
@@ -285,10 +378,10 @@ class DoBetWriteFlowTest(unittest.TestCase):
         self.assertEqual(detail['HandicapName'], 'A盘')
         self.assertEqual(detail['Odds'], 1.9827)
 
-    def test_current_plate_is_first_authorized_when_set_does_not_start_at_a(self):
-        """没有单独盘口字段时，当前盘是授权集合排序后的第一个，请求盘不能改它。"""
+    def test_agent_assigned_b_ignores_requested_c(self):
+        """旧档上级已单选 B，会员请求 C 不改变当前盘。"""
         query, account = self.install_handicap_member(
-            915651, own=(2, 3), parent=(2, 3), water=(2, 3))
+            915651, own=(2,), parent=(2, 3), water=(2, 3))
         result = sim.api_bet_data(dict(query, handicapId=['3']), {}, 2002)
         self.assertEqual(result['Status'], 1, result)
         data = result['Data']
@@ -351,7 +444,7 @@ class DoBetWriteFlowTest(unittest.TestCase):
     def test_go_overlay_does_not_paint_anonymous_plate_onto_current_plate(self):
         """Go 没有会员上下文时按盘 1 报价。当前盘是 2 时不能把这组赔率套上来。"""
         query, _account = self.install_handicap_member(
-            member_id=915661, own=(3, 2), parent=(3, 2), water=(3, 2))
+            member_id=915661, own=(2,), parent=(3, 2), water=(3, 2))
         seen = []
 
         def offline(url, timeout=2):

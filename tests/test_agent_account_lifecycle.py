@@ -245,7 +245,7 @@ class AgentAccountLifecycleTest(unittest.TestCase):
         created=sim.handle('/Member/CreateMember',{},body,game_id=2001,end='agent')
         self.assertEqual(created['Status'],1,created)
         mid=int(created['Data'])
-        rw={'MemberId':str(mid),'GameId':'2001','LimitWaterSetting':[{'MarketTypeId':21001,'OneBetMin':'2','OneBetMax':'50000','OneItemMax':'300000','WaterSetting':[{'HandicapId':'1','MarketTypeId':'21001','WaterRate':'0.865'}]}], 'EarnWaterHandicap':[], 'SyncLimitWaterGameIds':[]}
+        rw={'MemberId':str(mid),'GameId':'2001','LimitWaterSetting':[{'MarketTypeId':21001,'OneBetMin':'2','OneBetMax':'50000','OneItemMax':'300000','WaterSetting':[{'HandicapId':'1','MarketTypeId':'21001','WaterRate':'0.865'}]}], 'EarnWaterHandicap':[{'HandicapIds':[1]}], 'SyncLimitWaterGameIds':[]}
         rwbody=data_payload(rw)
         query={'_local_memberid':['4327465']}
         missing=sim.handle('/Member/UpdateMemberLimitWater',query,rwbody,game_id=2001,end='agent')

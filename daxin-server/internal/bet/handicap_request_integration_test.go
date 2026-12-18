@@ -177,6 +177,44 @@ func TestRequestHandicapDoesNotOverrideAccountPlate(t *testing.T) {
 	if byMember[memberC].HandicapID != 3 || !byMember[memberC].Odds.Equal(odds3) || !byMember[memberC].WaterRate.Equal(water3) {
 		t.Fatalf("C bet handicap=%d odds=%s water=%s", byMember[memberC].HandicapID, byMember[memberC].Odds, byMember[memberC].WaterRate)
 	}
+	// Phase 2 exercises the account pointer directly. The sim bridge is separate.
+	if err := tx.Exec(`INSERT INTO account_water (member_id, game_id, setting_market_id, handicap_id, water_rate)
+		SELECT ?, ?, ?, h, h * 0.1 FROM generate_series(4,9) AS h`, memberA, game, group.SettingMarketID).Error; err != nil {
+		t.Fatal(err)
+	}
+	archive := func() string {
+		t.Helper()
+		var values string
+		if err := tx.Raw(`SELECT string_agg(concat_ws('/', handicap_id, water_rate, gap, full_water), ',' ORDER BY handicap_id)
+			FROM account_water JOIN odds_matrix USING(game_id, setting_market_id, handicap_id)
+			WHERE member_id = ? AND game_id = ? AND setting_market_id = ?`, memberA, game, group.SettingMarketID).Scan(&values).Error; err != nil {
+			t.Fatal(err)
+		}
+		return values
+	}
+	before := archive()
+	for _, h := range []int{3, 1} {
+		if err := tx.Model(&accountMoneyRow{}).Where("member_id = ?", memberA).Update("handicap_id", h).Error; err != nil {
+			t.Fatal(err)
+		}
+		odds, _ := plate(h)
+		place(memberA, odds, h)
+	}
+	var history []Bet
+	if err := tx.Where("member_id = ?", memberA).Order("id").Find(&history).Error; err != nil {
+		t.Fatal(err)
+	}
+	if len(history) != 3 || len(strings.Split(before, ",")) != 9 || archive() != before {
+		t.Fatalf("history=%d water/matrix before=%s after=%s", len(history), before, archive())
+	}
+	for i, h := range []int{1, 3, 1} {
+		odds, _ := plate(h)
+		want := []decimal.Decimal{water1, water3, water1}[i]
+		if history[i].HandicapID != h || !history[i].Odds.Equal(odds) || !history[i].WaterRate.Equal(want) {
+			t.Fatalf("unexpected snapshot at %d", i)
+		}
+	}
+
 }
 
 // TestDoBetIgnoresIllegalItemHandicap 覆盖复验的 8 例：账户盘 3、缺省、0、10，

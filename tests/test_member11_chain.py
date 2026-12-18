@@ -43,7 +43,7 @@ class Member11ChainTest(unittest.TestCase):
         return int(r['Data'])
 
     def finish_init(self,mid):
-        rw={'MemberId':str(mid),'GameId':'2001','LimitWaterSetting':[{'MarketTypeId':21001,'OneBetMin':'2','OneBetMax':'50000','OneItemMax':'300000','WaterSetting':[{'HandicapId':'1','MarketTypeId':'21001','WaterRate':'0.865'}]}], 'EarnWaterHandicap':[], 'SyncLimitWaterGameIds':[]}
+        rw={'MemberId':str(mid),'GameId':'2001','LimitWaterSetting':[{'MarketTypeId':21001,'OneBetMin':'2','OneBetMax':'50000','OneItemMax':'300000','WaterSetting':[{'HandicapId':'1','MarketTypeId':'21001','WaterRate':'0.865'}]}], 'EarnWaterHandicap':[{'HandicapIds':[1]}], 'SyncLimitWaterGameIds':[]}
         self.assertEqual(sim.api_agent_update_member_limit_water(dp(rw)),{'Status':1,'Data':None})
         self.assertEqual(sim.api_agent_skip_otp(),{'Status':1,'Data':None})
         r=sim.api_agent_set_custom_account({'Info':enc('dmz7200001,newpw123,pw123456')})
