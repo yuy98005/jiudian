@@ -45,7 +45,7 @@ class AgentC6AuditLogsTest(unittest.TestCase):
             f.write(self._state_bytes)
         os.replace(tmp, sim.STATE_FILE)
 
-    def create_member(self, account='c6u72000001', level='3'):
+    def create_member(self, account='c6u72000001', level='3', query=None):
         if any(str(x.get('Account') or '') == account or str(x.get('CustomAccount') or '') == account for x in sim._agent_account_rows()):
             account = (account[:6] + str(int(time.time() * 1000))[-6:])[:12]
         payload = {
@@ -55,19 +55,51 @@ class AgentC6AuditLogsTest(unittest.TestCase):
             'CompetitionSetting': [], 'IsParentHoldSell': True, 'IsMultipleBet': True,
             'HoldSetting': [{'GameId': gid, 'HoldRate': '0'} for gid in sim.GAME_CONFIGS],
         }
-        r = sim.api_agent_create_member(data_payload(payload))
+        r = sim.api_agent_create_member(data_payload(payload), query)
         self.assertEqual(r['Status'], 1, r)
         mid = int(r['Data'])
         self.created_accounts[mid] = account
         return mid
 
-    def finish_returnwater(self, mid):
+    def finish_returnwater(self, mid, query=None):
         payload = {'MemberId': str(mid), 'GameId': '2001', 'LimitWaterSetting': [
             {'MarketTypeId': 21001, 'OneBetMin': '2', 'OneBetMax': '50000', 'OneItemMax': '300000',
              'WaterSetting': [{'HandicapId': str(h), 'MarketTypeId': '21001', 'WaterRate': '0.865'} for h in range(1, 10)]}
         ], 'EarnWaterHandicap': [{'BalanceGroup': 1, 'CompetitionId': '', 'ParentEarnWater': '0', 'HandicapIds': ['1']}],
            'SyncLimitWaterGameIds': [], 'CompetitionId': None, 'IsDefaultSource': False}
-        self.assertEqual(sim.api_agent_update_member_limit_water(data_payload(payload)), {'Status': 1, 'Data': None})
+        self.assertEqual(sim.api_agent_update_member_limit_water(data_payload(payload), query), {'Status': 1, 'Data': None})
+
+    def test_parent_and_child_manage_actors_and_status_subjects(self):
+        root = sim._agent_account_find(4327465)
+        parent = self.create_member('c6parent', query={'_local_memberid': [str(root['MemberId'])]})
+        logs = sim._state()['member_manage_logs']
+        self.assertEqual({(r['OperatorAccount'], r['OperatorLevel']) for r in logs},
+                         {(root['Account'], 2)})
+        query = {'_local_memberid': [str(parent)]}
+        for level, subject in [('4', '代理'), ('11', '会员')]:
+            mid = self.create_member('c6child' + level, level, query)
+            self.finish_returnwater(mid, query)
+            body = {'MemberId': [str(mid)], 'GameId': ['2001']}
+            actions = [('IsDisabled', '停用' + subject, '启用' + subject),
+                       ('IsPaused', '停押' + subject, '恢复停押'),
+                       ('IsLocked', '锁定' + subject, '解除锁定')]
+            for field, enable, resume in actions:
+                for value, expected in [(True, enable), (False, resume)]:
+                    result = sim.api_agent_member_status_write(body, field, value, query)
+                    self.assertEqual(result['Status'], 1)
+                    self.assertEqual(sim._state()['member_manage_logs'][0]['Description'], expected)
+            logs = [r for r in sim._state()['member_manage_logs'] if r['MemberId'] == mid]
+            self.assertEqual(len(logs), 1 + len(sim.GAME_CONFIGS) + 2 + 6)
+            self.assertEqual(logs[-1]['Description'], '新增' + subject)
+            self.assertEqual({(r['OperatorAccount'], r['OperatorLevel']) for r in logs},
+                             {(self.created_accounts[parent], 3)})
+
+    def test_missing_actor_does_not_default_to_first_agent(self):
+        mid = self.create_member()
+        self.assertEqual(sim._agent_manage_actor({}), ('', -1))
+        for row in sim._state()['member_manage_logs']:
+            self.assertEqual((row['MemberId'], row['OperatorAccount'], row['OperatorLevel']),
+                             (mid, '', -1))
 
     def test_empty_log_endpoints_have_frontend_pagination_schema(self):
         denied = sim.handle('/SystemLog/GetNoticeLogs', {}, {}, game_id=2001)
@@ -127,7 +159,7 @@ class AgentC6AuditLogsTest(unittest.TestCase):
         data = sim.handle('/Member/GetManageLog', {'memberid': [str(mid)], 'gameid': ['2001']}, {}, game_id=2001)['Data']
         self.assertGreaterEqual(data['RecordCount'], 5)
         descriptions = [x['Description'] for x in data['Details']]
-        for expected in (u'新增代理', u'修改投注限制 - [英国赛车] 冠亚,3～10单码', u'修改密码', u'修改会员额度', u'锁定会员', u'解除锁定'):
+        for expected in (u'新增代理', u'修改投注限制 - [英国赛车] 冠亚,3～10单码', u'修改密码', u'修改会员额度', u'锁定代理', u'解除锁定'):
             self.assertIn(expected, descriptions)
         public_keys = {'Description', 'BeforeDescription', 'AfterDescription', 'OperatorAccount',
                        'OperatorLevel', 'CreatedIp', 'CreatedTime'}

@@ -5777,6 +5777,17 @@ def _audit_actor():
         return ('zzkk688888', 2)
 
 
+def _agent_manage_actor(query):
+    # _local_memberid 由代理 server 的已认证主体注入。账号与层级只取服务端行。
+    # 无主体时显式留空，-1 让 membermanage 模板不显示层级，不走默认 L2。
+    mid = _query_value(query or {}, '_local_memberid', '')
+    actor = session_account_row(mid, 'agent') if mid else None
+    if not actor or not actor.get('Account'):
+        return '', -1
+    level = actor.get('MemberLevel')
+    return actor['Account'], int(level) if level is not None else -1
+
+
 def _append_member_manage_log(member_id, description, before='', after='', game_id=None, operator=None, state=None):
     try:
         mid = int(member_id or 0)
@@ -9632,8 +9643,9 @@ def api_agent_create_member(body, query=None):
                     pass
                 break
     _agent_account_save(rows)
+    actor = _agent_manage_actor(query)
     desc = u'新增会员' if level == 11 else u'新增代理'
-    _append_member_manage_log(mid, desc, u'--', u'新建(名称:%s)' % (row.get('Nickname') or ''))
+    _append_member_manage_log(mid, desc, u'--', u'新建(名称:%s)' % (row.get('Nickname') or ''), operator=actor)
     # 真实 2026-12-09 Level11 开户证据：开户同时按游戏写占成比例日志。
     hold_rows = row.get('HoldSetting') if isinstance(row.get('HoldSetting'), list) else []
     hold_map = {}
@@ -9645,7 +9657,7 @@ def api_agent_create_member(body, query=None):
     for gid in sorted(GAME_CONFIGS):
         rate = hold_map.get(gid, 0)
         _append_member_manage_log(mid, u'修改占成设定 - [%s] 占成比例' % GAME_CONFIGS[gid]['GameName'],
-                                  '', u'%s%%' % rate, game_id=gid)
+                                  '', u'%s%%' % rate, game_id=gid, operator=actor)
     return {'Status': 1, 'Data': str(mid)}
 
 
@@ -10020,7 +10032,7 @@ def _limit_water_summary_value(payload, names, hid=1):
     return u'\r\n'.join(parts) + (u'\r\n' if parts else '')
 
 
-def _append_limit_water_manage_logs(row, gid, payload, previous_payload, state=None):
+def _append_limit_water_manage_logs(row, gid, payload, previous_payload, actor, state=None):
     names = _limit_water_market_names()
     old_rows = {}
     for old in ((previous_payload or {}).get('LimitWaterSetting') or []):
@@ -10037,12 +10049,12 @@ def _append_limit_water_manage_logs(row, gid, payload, previous_payload, state=N
         desc = u'修改投注限制 - [%s] %s' % (game_config(gid)['GameName'], market)
         before = _limit_water_log_value(old_rows.get(mtid)) if previous_payload else ''
         after = _limit_water_log_value(item)
-        _append_member_manage_log(row.get('MemberId'), desc, before, after, game_id=gid, state=state)
+        _append_member_manage_log(row.get('MemberId'), desc, before, after, game_id=gid, operator=actor, state=state)
     hid = row.get('HandicapId', 1) if int(row.get('MemberLevel') or 0) == 11 else 1
     before_water = _limit_water_summary_value(previous_payload, names, hid) if previous_payload else ''
     after_water = _limit_water_summary_value(payload, names, hid)
     _append_member_manage_log(row.get('MemberId'), u'修改退水设定 - [%s] %s盘' % (game_config(gid)['GameName'], _handicap_letter(hid)),
-                              before_water, after_water, game_id=gid, state=state)
+                              before_water, after_water, game_id=gid, operator=actor, state=state)
 
 
 def _merge_limit_water_payload(previous_payload, payload):
@@ -10249,6 +10261,7 @@ def _update_limit_water(body, query):
                     earn['HandicapIds'] = [hid]
     row['ReturnWaterDone'] = True
     row['UpdatedTime'] = time.strftime('%Y-%m-%d %H:%M:%S')
+    actor = _agent_manage_actor(query)
     if hid and attempted:
         row['PlateSubmission'] = submission
         # 账户、版本、待确认请求及审计日志通过同一次文件替换保存。
@@ -10258,7 +10271,7 @@ def _update_limit_water(body, query):
         for key in ('PlateSubmission', 'PlateConfirmation', 'PlateVersion', 'HandicapId',
                     'ParentHandicapIds', 'LimitWaterSettings', 'UpdatedTime', 'ReturnWaterDone'):
             accounts[index][key] = row[key]
-        _append_limit_water_manage_logs(row, gid, payload, previous_payload, state)
+        _append_limit_water_manage_logs(row, gid, payload, previous_payload, actor, state)
         _save_json(STATE_FILE, state)
         if not _plate_post(row['PlateConfirmation'], confirm=True)[0]:
             return {'Status': 2, 'Data': '本地已保存，Go 盘口待确认，请重试'}
@@ -10267,7 +10280,7 @@ def _update_limit_water(body, query):
         _agent_account_replace(current)
     else:
         _agent_account_replace(row)
-        _append_limit_water_manage_logs(row, gid, payload, previous_payload)
+        _append_limit_water_manage_logs(row, gid, payload, previous_payload, actor)
     return {'Status': 1, 'Data': None}
 
 
@@ -10541,7 +10554,7 @@ def api_agent_delete_member(query, body):
     return {'Status': 1, 'Data': None}
 
 
-def api_agent_member_status_write(body, field, value):
+def api_agent_member_status_write(body, field, value, query=None):
     """代理账号状态写操作。真实前端直接表单提交 MemberId/GameId/InfoS，成功响应 Data:null,Status:1。"""
     mid = _case_value(body or {}, 'MemberId', 'memberid')
     row = _agent_account_find(mid)
@@ -10554,17 +10567,19 @@ def api_agent_member_status_write(body, field, value):
     row[field] = bool(value)
     row['UpdatedTime'] = time.strftime('%Y-%m-%d %H:%M:%S')
     _agent_account_replace(row)
+    subject = '会员' if int(row['MemberLevel']) == 11 else '代理'
     status_names = {
-        ('IsLocked', True): (u'锁定会员', u'正常', u'锁定'),
+        ('IsLocked', True): ('锁定' + subject, u'正常', u'锁定'),
         ('IsLocked', False): (u'解除锁定', u'锁定', u'正常'),
-        ('IsPaused', True): (u'停押会员', u'正常', u'停押'),
+        ('IsPaused', True): ('停押' + subject, u'正常', u'停押'),
         ('IsPaused', False): (u'恢复停押', u'停押', u'正常'),
-        ('IsDisabled', True): (u'停用会员', u'启用', u'停用'),
-        ('IsDisabled', False): (u'启用会员', u'停用', u'启用'),
+        ('IsDisabled', True): ('停用' + subject, u'启用', u'停用'),
+        ('IsDisabled', False): ('启用' + subject, u'停用', u'启用'),
     }
     desc, before_s, after_s = status_names.get((field, bool(value)), (u'修改会员状态', str(before_value), str(bool(value))))
     gid = _case_value(body or {}, 'GameId', 'gameid') or 0
-    _append_member_manage_log(row.get('MemberId'), desc, before_s, after_s, game_id=gid)
+    _append_member_manage_log(row.get('MemberId'), desc, before_s, after_s, game_id=gid,
+                              operator=_agent_manage_actor(query))
     return {'Status': 1, 'Data': None}
 
 
@@ -11767,18 +11782,19 @@ def _handle(path, query, body, raw_body='', game_id=None, end='member', *, quote
         if end == 'admin':
             return api_agent_update_member_limit_water(body or {})
         return {'Status': 2, 'Data': '不支持此操作'}
+    actor_query = query if end == 'agent' else None
     if p in ('/Member/LockMember', '/Member/LockMember/'):
-        return _agent_safe_wrapped(query, body or {}, lambda: api_agent_member_status_write(body or {}, 'IsLocked', True))
+        return _agent_safe_wrapped(query, body or {}, lambda: api_agent_member_status_write(body or {}, 'IsLocked', True, actor_query))
     if p in ('/Member/ResumeLockedMember', '/Member/ResumeLockedMember/'):
-        return _agent_safe_wrapped(query, body or {}, lambda: api_agent_member_status_write(body or {}, 'IsLocked', False))
+        return _agent_safe_wrapped(query, body or {}, lambda: api_agent_member_status_write(body or {}, 'IsLocked', False, actor_query))
     if p in ('/Member/PauseMember', '/Member/PauseMember/'):
-        return _agent_safe_wrapped(query, body or {}, lambda: api_agent_member_status_write(body or {}, 'IsPaused', True))
+        return _agent_safe_wrapped(query, body or {}, lambda: api_agent_member_status_write(body or {}, 'IsPaused', True, actor_query))
     if p in ('/Member/ResumePausedMember', '/Member/ResumePausedMember/'):
-        return _agent_safe_wrapped(query, body or {}, lambda: api_agent_member_status_write(body or {}, 'IsPaused', False))
+        return _agent_safe_wrapped(query, body or {}, lambda: api_agent_member_status_write(body or {}, 'IsPaused', False, actor_query))
     if p in ('/Member/DisableMember', '/Member/DisableMember/'):
-        return _agent_safe_wrapped(query, body or {}, lambda: api_agent_member_status_write(body or {}, 'IsDisabled', True))
+        return _agent_safe_wrapped(query, body or {}, lambda: api_agent_member_status_write(body or {}, 'IsDisabled', True, actor_query))
     if p in ('/Member/ResumeDisabledMember', '/Member/ResumeDisabledMember/'):
-        return _agent_safe_wrapped(query, body or {}, lambda: api_agent_member_status_write(body or {}, 'IsDisabled', False))
+        return _agent_safe_wrapped(query, body or {}, lambda: api_agent_member_status_write(body or {}, 'IsDisabled', False, actor_query))
     if p == '/Member/GetSaveDraw':
         return api_agent_get_save_draw(query or {})
     if p in ('/Member/DoSaveDraw', '/Member/DoSaveDraw/') and end == 'agent':
