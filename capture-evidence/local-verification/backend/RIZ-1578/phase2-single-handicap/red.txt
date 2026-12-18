@@ -1,0 +1,103 @@
+test_agent_plate_round_trip (test_dobet_write_flow.DoBetWriteFlowTest) ... FAIL
+test_personal_info_shows_one_legacy_handicap (test_dobet_write_flow.DoBetWriteFlowTest) ... FAIL
+test_member_rejects_missing_multiple_or_invalid_plates (test_dobet_write_flow.DoBetWriteFlowTest) ...
+======================================================================
+FAIL: test_agent_plate_round_trip (test_dobet_write_flow.DoBetWriteFlowTest)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/root/orca/workspaces/other-project/riz-1578-phase2-single-handicap/tests/test_dobet_write_flow.py", line 278, in test_agent_plate_round_trip
+    check(1, 0.865, 1.9827)
+  File "/root/orca/workspaces/other-project/riz-1578-phase2-single-handicap/tests/test_dobet_write_flow.py", line 257, in check
+    self.assertEqual(earn['HandicapIds'], [hid])
+AssertionError: Lists differ: [1, 2, 3, 4, 5, 6, 7, 8, 9] != [1]
+
+First list contains 8 additional elements.
+First extra element 1:
+2
+
+- [1, 2, 3, 4, 5, 6, 7, 8, 9]
++ [1]
+
+======================================================================
+FAIL: test_personal_info_shows_one_legacy_handicap (test_dobet_write_flow.DoBetWriteFlowTest)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/root/orca/workspaces/other-project/riz-1578-phase2-single-handicap/tests/test_dobet_write_flow.py", line 232, in test_personal_info_shows_one_legacy_handicap
+    self.assertEqual(info['HandicapIds'], [1])
+AssertionError: Lists differ: [1, 2] != [1]
+
+First list contains 1 additional elements.
+First extra element 1:
+2
+
+- [1, 2]
++ [1]
+
+======================================================================
+FAIL: test_member_rejects_missing_multiple_or_invalid_plates (test_dobet_write_flow.DoBetWriteFlowTest) (ids=[])
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/root/orca/workspaces/other-project/riz-1578-phase2-single-handicap/tests/test_dobet_write_flow.py", line 246, in test_member_rejects_missing_multiple_or_invalid_plates
+    self.assertEqual(result['Status'], 2)
+AssertionError: 1 != 2
+
+======================================================================
+FAIL: test_member_rejects_missing_multiple_or_invalid_plates (test_dobet_write_flow.DoBetWriteFlowTest) (ids=[1, 2])
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/root/orca/workspaces/other-project/riz-1578-phase2-single-handicap/tests/test_dobet_write_flow.py", line 246, in test_member_rejects_missing_multiple_or_invalid_plates
+    self.assertEqual(result['Status'], 2)
+AssertionError: 1 != 2
+
+======================================================================
+FAIL: test_member_rejects_missing_multiple_or_invalid_plates (test_dobet_write_flow.DoBetWriteFlowTest) (ids=[1, 1])
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/root/orca/workspaces/other-project/riz-1578-phase2-single-handicap/tests/test_dobet_write_flow.py", line 246, in test_member_rejects_missing_multiple_or_invalid_plates
+    self.assertEqual(result['Status'], 2)
+AssertionError: 1 != 2
+
+======================================================================
+FAIL: test_member_rejects_missing_multiple_or_invalid_plates (test_dobet_write_flow.DoBetWriteFlowTest) (ids=[0])
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/root/orca/workspaces/other-project/riz-1578-phase2-single-handicap/tests/test_dobet_write_flow.py", line 246, in test_member_rejects_missing_multiple_or_invalid_plates
+    self.assertEqual(result['Status'], 2)
+AssertionError: 1 != 2
+
+======================================================================
+FAIL: test_member_rejects_missing_multiple_or_invalid_plates (test_dobet_write_flow.DoBetWriteFlowTest) (ids=[10])
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/root/orca/workspaces/other-project/riz-1578-phase2-single-handicap/tests/test_dobet_write_flow.py", line 246, in test_member_rejects_missing_multiple_or_invalid_plates
+    self.assertEqual(result['Status'], 2)
+AssertionError: 1 != 2
+
+======================================================================
+FAIL: test_member_rejects_missing_multiple_or_invalid_plates (test_dobet_write_flow.DoBetWriteFlowTest) (ids=[3])
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/root/orca/workspaces/other-project/riz-1578-phase2-single-handicap/tests/test_dobet_write_flow.py", line 246, in test_member_rejects_missing_multiple_or_invalid_plates
+    self.assertEqual(result['Status'], 2)
+AssertionError: 1 != 2
+
+======================================================================
+FAIL: test_member_rejects_missing_multiple_or_invalid_plates (test_dobet_write_flow.DoBetWriteFlowTest) (ids=[True])
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/root/orca/workspaces/other-project/riz-1578-phase2-single-handicap/tests/test_dobet_write_flow.py", line 246, in test_member_rejects_missing_multiple_or_invalid_plates
+    self.assertEqual(result['Status'], 2)
+AssertionError: 1 != 2
+
+======================================================================
+FAIL: test_member_rejects_missing_multiple_or_invalid_plates (test_dobet_write_flow.DoBetWriteFlowTest) (ids='1')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/root/orca/workspaces/other-project/riz-1578-phase2-single-handicap/tests/test_dobet_write_flow.py", line 246, in test_member_rejects_missing_multiple_or_invalid_plates
+    self.assertEqual(result['Status'], 2)
+AssertionError: 1 != 2
+
+----------------------------------------------------------------------
+Ran 3 tests in 0.048s
+
+FAILED (failures=10)
