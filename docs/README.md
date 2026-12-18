@@ -8,13 +8,13 @@
 |---|---|---|---|
 | 1 | [`business-model.md`](business-model.md) | 业务总纲：层级、账户、九游戏、盘口赔率退水、占成、结算公式、报表、风控、运营、用户决策、待确认 | 定稿（随取证更新） |
 | 2 | [`glossary.md`](glossary.md) | 术语表：页面叫法 / 接口字段 / 统一叫法 | 评审 |
-| 3 | [`decisions.md`](decisions.md) | 用户拍板记录 D01–D22 | 定稿（只追加） |
+| 3 | [`decisions.md`](decisions.md) | 用户拍板记录 D01–D23 | 定稿（只追加） |
 | 4 | [`design/alignment-plan.md`](design/alignment-plan.md) / [`roadmap.md`](roadmap.md) | 当前执行顺序 / 后端工作分块与里程碑 | 执行 / 评审 |
 | 5 | [`design/game-catalog.md`](design/game-catalog.md) | 九游戏目录（脚本生成）：设置玩法组、下注玩法映射、九盘赔率/退水、限额、期号 | 定稿（数据来自真实站） |
 | 6 | [`design/settlement-spec.md`](design/settlement-spec.md) | 下注校验、实占计算、分账公式、余额、精度、重结算、待查 Q1–Q7 | 评审 |
 | 7 | [`design/w1-data-model.md`](design/w1-data-model.md) | 数据库表设计 | 评审 |
-| 8 | [`design/api-plan.md`](design/api-plan.md) | 240 个真实接口归属到工作分块（脚本生成） | 定稿（数据）/ 评审（归属） |
-| 9 | [`design/acceptance.md`](design/acceptance.md) | 验收标准与黄金数据 | 评审 |
+| 8 | [`design/api-plan.md`](design/api-plan.md) | 240 个真实接口归属到工作分块（脚本生成）；顺序为 RIZ-1298 → RIZ-1611/DX-AM22 → 统一逐接口同条件对拍 | 定稿（数据）/ 评审（归属） |
+| 9 | [`design/acceptance.md`](design/acceptance.md) | 验收标准、黄金数据与第三阶段统一同条件对拍门禁；缺样证据关联 RIZ-1299/1300/1301/1288/1303 原单评论 | 评审 |
 | 10 | [`design/admin-walkthrough.md`](design/admin-walkthrough.md) | 管理端功能走查覆盖矩阵（用户亲点记录）：已测/同族推断/延后清单 | 定稿 |
 
 ## 数据（`data/`，入 git，已脱敏）
