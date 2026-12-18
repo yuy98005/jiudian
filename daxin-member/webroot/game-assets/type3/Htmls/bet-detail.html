@@ -87,7 +87,7 @@
             </td>
             <td class="{{if item.PackageCount > 0}} openPackageDetail {{/if}}">
                 {{if item.CanViewLianma}}
-                <a href="#" class="blue fn-lianma-detail" data-betno="{{item.BetNo}}"
+                <a href="#" class="blue fn-lianma-detail" data-source="{{item.SerialSource}}" data-betno="{{item.BetNo}}"
                    data-betid="{{item.BetId}}" data-gameid="{{item.GameId}}" data-periodno="{{item.PeriodNo}}">{{item.BetNoName}}</a>@<span class="bold red">{{item.OddsStr != null ? item.OddsStr : item.Odds}}</span>
                 {{else if item.OddsStr != null}}
                     {{if item.IsCancel == 1}}

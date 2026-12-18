@@ -7,6 +7,9 @@
 """
 import json, os, time, random, threading, datetime, hashlib, re, ipaddress, io
 import math
+import hmac
+import http.client
+import urllib.parse
 from contextvars import ContextVar
 from functools import lru_cache
 try:
@@ -2022,12 +2025,73 @@ def _bet_detail_api_row(raw):
     }
 
 
-def _go_open_bet_rows(account, game_id, fail):
+# A row can outlive a read-source change. Bind its actual origin and the
+# policy that selected it, independently for every page/tab. Restart expires rows.
+_SERIAL_KEY = os.urandom(32)
+_SERIAL_FIELDS = ('BetId', 'GameId', 'PeriodNo')
+
+
+def _serial_policy(account):
+    if not os.environ.get('DAXIN_GO_LEDGER_BASE'):
+        return 'local'
+    try:
+        decision = _go_read_source(account, 0, require_current=True)
+    except Exception as exc:
+        if os.environ.get('DAXIN_GO_READ_STRICT') == '1':
+            raise MemberLedgerUnavailable('read source unavailable') from exc
+        return 'unknown'
+    return decision or ('go' if _go_wallet_eligible(account) else 'sim')
+
+
+def _serial_mac(query, ctx, values, stamp):
+    binding = [stamp, _query_value(query, '_local_sessionid'), ctx['member_id'],
+               ctx['account'], os.environ.get('DAXIN_GO_LEDGER_BASE', ''), *values]
+    return hmac.digest(_SERIAL_KEY, json.dumps(binding).encode(), 'sha256').hex()
+
+
+def _serial_rows(rows, query, ctx, policy, origin):
+    if not _query_value(query, '_local_sessionid'):
+        return
+    stamp = '%s.%s.%d' % (policy, origin, time.time() + 300)
+    for row in rows:
+        if str(row.get('IsSerial')) == '1' and _keno_play(row):
+            values = tuple(str(row.get(k)) for k in _SERIAL_FIELDS)
+            row['SerialSource'] = stamp + '.' + _serial_mac(query, ctx, values, stamp)
+
+
+def _go_serial_children(query, values):
+    # No ambient proxy, redirects, admin credential, or unrelated cookies.
+    bridge = _query_value(query, '_serial_bridge')
+    if not bridge:
+        return None
+    base = urllib.parse.urlsplit(os.environ['DAXIN_GO_LEDGER_BASE'])
+    if base.scheme not in ('http', 'https') or not base.hostname:
+        return None
+    client = http.client.HTTPSConnection if base.scheme == 'https' else http.client.HTTPConnection
+    conn = client(base.hostname, base.port, timeout=2)
+    try:
+        path = base.path.rstrip('/') + '/App/GetBetChildList?'
+        params = urllib.parse.urlencode(dict(zip(('betId', 'gameId', 'periodNo'), values)))
+        conn.request('GET', path + params, headers={'Cookie': 'daxin_go_session=' + bridge})
+        response = conn.getresponse()
+        if response.status == 200:
+            result = json.load(response)
+            if not isinstance(result, dict):
+                return None
+            data = result.get('Data')
+            if (result.get('Status') == 1 and isinstance(data, dict)
+                    and tuple(str(data.get(k)) for k in _SERIAL_FIELDS) == values):
+                return result
+    finally:
+        conn.close()
+
+
+def _go_open_bet_rows(account, game_id, fail, policy):
     """下注状况的 Go 桥：view=open 未结仓 / view=failed 失败撤销；None 表示未桥接。"""
     params = {'view': 'failed' if fail == '1' else 'open'}
     if game_id and game_id != '0':
         params['game_id'] = game_id
-    data = _go_ledger_query('open', params, account)
+    data = _go_ledger_query('open', params, account, policy)
     if data is None:
         return None
     rows = data.get('Rows')
@@ -2071,18 +2135,31 @@ def _sim_bet_from_go_open(row, member_ctx):
 
 
 def api_bet_child_list(query):
-    """Return only persisted groups for one authenticated local member ticket."""
-    missing = {'Status': 2, 'Data': '未找到连码注单'}
+    missing = {'Status': 2, 'Data': '无法获取玩法明细，请刷新列表'}
     keys = ('betId', 'gameId', 'periodNo')
+    if any(len(query.get(key, [])) != 1 for key in keys):
+        return missing
     values = tuple(str(_query_value(query, key)) for key in keys)
-    if '_local_memberid' not in query or not all(re.fullmatch(r'[1-9][0-9]*', x) for x in values):
+    if '_local_memberid' not in query or not all(re.fullmatch(r'[1-9][0-9]{0,31}', x) for x in values):
         return missing
     ctx = _member_context(query)
     if not ctx['row'] or not ctx['account'] or not ctx['member_id']:
         return missing
-    # Never serve a local ticket with the same id as a Go-ledger ticket.
-    if os.environ.get('DAXIN_GO_LEDGER_BASE') and _go_wallet_eligible(ctx['account']):
-        return missing
+    # Legacy three-key reads remain unambiguous only in standalone sim.
+    if 'serialSource' in query or os.environ.get('DAXIN_GO_LEDGER_BASE'):
+        try:
+            token, = query.get('serialSource', [])
+            policy, origin, expiry, mac = token.split('.')
+            if (policy == 'unknown' or not _query_value(query, '_local_sessionid')
+                    or not hmac.compare_digest(mac, _serial_mac(query, ctx, values, token.rsplit('.', 1)[0]))
+                    or int(expiry) <= time.time() or policy != _serial_policy(ctx['account'])):
+                return missing
+            if origin == 'go':
+                return _go_serial_children(query, values) or missing
+            if origin != 'sim':
+                return missing
+        except (ValueError, TypeError, OSError, http.client.HTTPException, MemberLedgerUnavailable):
+            return missing
     for row in _bets():
         if tuple(str(row.get(k)) for k in ('BetId', 'GameId', 'PeriodNo')) != values:
             continue
@@ -2144,7 +2221,8 @@ def api_bet_details(query):
     fail = str(_query_value(query, 'fail', '0'))
     game_id = str(_query_value(query, 'gameid', ''))
     member_ctx = _member_context(query)
-    go_rows = _go_open_bet_rows(member_ctx.get('account'), game_id, fail)
+    policy = _serial_policy(member_ctx['account'])
+    go_rows = _go_open_bet_rows(member_ctx['account'], game_id, fail, policy)
     if go_rows is not None:
         bets = [_sim_bet_from_go_open(r, member_ctx) for r in go_rows]
         # 防御性过滤：即使 Go 行异常也不许已结算单进入未结仓视图。
@@ -2175,6 +2253,7 @@ def api_bet_details(query):
     start = (page_index - 1) * page_size
     page_rows = bets[start:start + page_size]
     total_money = round(sum(float(b.get('BetMoney') or 0) for b in bets), 2)
+    _serial_rows(page_rows, query, member_ctx, policy, 'go' if go_rows is not None else 'sim')
     return resp({
         'BetDetails': page_rows,
         'TotalBetMoney': _json_money(total_money),
@@ -2567,13 +2646,14 @@ def _wallet_overlay_rows(rows):
     return out
 
 
-def _go_ledger_query(path, params, account):
+def _go_ledger_query(path, params, account, policy=None):
     """按 Go 账本下钻接口取数据；未配置或失败返回 None（严格模式抛错）。"""
     import urllib.request
     base = os.environ.get('DAXIN_GO_LEDGER_BASE', '').rstrip('/')
     if not base or not account:
         return None
-    if not _go_wallet_eligible(account):
+    eligible = _go_wallet_eligible(account) if policy is None else policy == 'go'
+    if not eligible:
         return None
     query = {'account': account}
     query.update({k: v for k, v in params.items() if v not in (None, '')})
@@ -2675,11 +2755,14 @@ def api_bet_period_summary(query):
 def api_bet_date_detail(query):
     """账户历史-注单明细；DataList 末尾按模板约定追加小计/总计两行。"""
     date = str(_query_value(query, 'date', time.strftime('%Y-%m-%d')))
+    ctx = _member_context(query)
+    policy = _serial_policy(ctx['account'])
     payload = _go_ledger_query('detail', _ledger_params(query, {
         'period': str(_query_value(query, 'period', '')),
         'win_lose': str(_query_value(query, 'WinLoseStatus', _query_value(query, 'winlosestatus', ''))),
-    }), _member_context(query).get('account'))
+    }), ctx['account'], policy)
     if payload is not None:
+        _serial_rows(payload.get('DataList') or [], query, ctx, policy, 'go')
         return resp(payload)
     game_id = str(_query_value(query, 'gameid', ''))
     period_no = str(_query_value(query, 'period', ''))
@@ -2715,6 +2798,7 @@ def api_bet_date_detail(query):
             'IsCancel': False, 'PackageCount': 0,
         }
 
+    _serial_rows(page_rows, query, ctx, policy, 'sim')
     if page_rows:
         page_rows.append(aggregate(page_items))
         page_rows.append(aggregate(rows))

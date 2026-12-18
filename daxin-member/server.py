@@ -434,6 +434,8 @@ class Handler(SimpleHTTPRequestHandler):
                 sim_query = dict(query)
                 # Only the authenticated session may supply the member identity.
                 sim_query.pop('_local_memberid', None)
+                sim_query.pop('_local_sessionid', None)
+                sim_query.pop('_serial_bridge', None)
                 mid_cookie = self.current_auth_member()
                 if mid_cookie:
                     sim_query['_local_memberid'] = [str(mid_cookie)]
@@ -444,6 +446,19 @@ class Handler(SimpleHTTPRequestHandler):
                         sim.session_revoke(bridge_sid)
                 if sid_cookie:
                     sim_query['_local_sessionid'] = [sid_cookie]
+                serial_path = p0.removeprefix('/g')
+                if serial_path in ('/App/GetBetChildList', '/App/GetBetDetails', '/Member/GetBetDateDetail'):
+                    if mid_cookie and not sim.session_active(sid_cookie, mid_cookie):
+                        # A valid cookieless session may read sim, but cannot authorize Go.
+                        sim_query['_local_sessionid'] = [self._url_sid]
+                        sid_cookie = ''
+                if serial_path == '/App/GetBetChildList' and sid_cookie and mid_cookie:
+                    cookies = self.headers.get('Cookie', '')
+                    bridges = [v.strip().partition('=')[2] for v in cookies.split(';')
+                               if v.strip().partition('=')[0] == 'daxin_go_session']
+                    if (len(bridges) == 1
+                            and entry_security.bridge_session_id(cookies, 'member') == sid_cookie):
+                        sim_query['_serial_bridge'] = bridges
                 sim_query['_client_ip'] = [self.client_address[0]]
                 if self.headers.get('X-Forwarded-For') or self.headers.get('X-Real-IP'):
                     sim_query['_proxied'] = ['1']
@@ -462,6 +477,9 @@ class Handler(SimpleHTTPRequestHandler):
                 return
             except Exception:
                 pass
+        if p0.removeprefix('/g') in ('/App/GetBetChildList', '/App/GetBetDetails', '/Member/GetBetDateDetail'):
+            self.send_json({'Status': 2, 'Data': '请刷新列表'})
+            return
         if p0.removeprefix('/g') in PC_GAME_SORT_PATHS:
             self.send_json({'Status': 2, 'Data': '操作失败'})
             return
@@ -532,7 +550,8 @@ class Handler(SimpleHTTPRequestHandler):
         if _m_sid:
             self._url_sid = _m_sid.group(1)
         path = re.sub(r'^(?:/\(S\([^)]*\)\))+', '', path) or '/'
-        query = urllib.parse.parse_qs(urllib.parse.urlsplit(self.path).query)
+        child = path.rstrip('/').removeprefix('/g') == '/App/GetBetChildList'
+        query = urllib.parse.parse_qs(urllib.parse.urlsplit(self.path).query, keep_blank_values=child)
 
         # 登录守卫：无有效会话访问受保护页面跳登录页，API 跳回入口页
         # （真实站无会话请求 API 时返回入口安全码页 HTML，302 到 / 为其近似语义）。

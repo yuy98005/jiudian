@@ -71,11 +71,12 @@
             return pending === target && $.contains(document, target);
         }
         function error() {
-            if (current()) $.alert("无法获取完整的玩法明细，请稍后重试。");
+            if (current()) $.alert("无法获取完整的玩法明细，请刷新列表后重试。");
         }
         $.ajax({
             url: window.SESSIONID + "/App/GetBetChildList",
             data: {
+                serialSource: link.attr("data-source"),
                 betId: link.attr("data-betid"),
                 gameId: link.attr("data-gameid"),
                 periodNo: link.attr("data-periodno")
