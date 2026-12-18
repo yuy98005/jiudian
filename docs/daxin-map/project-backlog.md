@@ -47,7 +47,7 @@
 |---|---|
 | [RIZ-1299](https://linear.app/rizhibaocuo/issue/RIZ-1299/dx-c01-接口取证账户树权限与设置#comment-1be841da) | 已复用公司操作员全量、停用、关键词命中和登录日志摘要；仍缺获准公司角色在操作员列表用不存在关键词触发成功空结果（`GET /Operator/GetOperatorList`，HTTP 200、`Status=1`、`RecordCount=0`）。等待真实站只读窗口。 |
 | [RIZ-1300](https://linear.app/rizhibaocuo/issue/RIZ-1300/dx-c02-接口取证报表监控与开奖#comment-ad2f226b) | 已复用 2001 监控首屏/刷新、历史报表下钻和开奖接口证据；仍缺授权树有注时 `GET /Monitor/GetBetList` 真实非空详情、2001 D–I 盘可见缺口及 2301 同角色同盘同期 Init/Refresh、开奖页面同条件配对。等待真实站窗口。 |
-| [RIZ-1301](https://linear.app/rizhibaocuo/issue/RIZ-1301/dx-c03-接口取证会员-pch5历史与方式投#comment-54023e77) | 复用 PC 六款受理、未结/历史回读和取消无写证据；2301 成交与真实拒绝分支沿 RIZ-1511。仍缺既有同注的 H5 历史回读配对（实际方法/路径、日期/期号/状态、序号、注数金额及可见结算字段，与 PC/代理同注键对照）；H5 方式投成功/拒绝差额先待核，不列补拍。等待真实站只读窗口。 |
+| [RIZ-1301](https://linear.app/rizhibaocuo/issue/RIZ-1301/dx-c03-接口取证会员-pch5历史与方式投#comment-54023e77) | 复用 PC 六款受理、未结/历史回读和取消无写证据；2301 成交与真实拒绝分支沿 RIZ-1511。仍缺既有同注的 H5 历史回读配对（实际方法/路径、日期/期号/状态、序号、注数金额及可见结算字段，与 PC/代理同注键对照）。[补记 f27a11ab](https://linear.app/rizhibaocuo/issue/RIZ-1301#comment-f27a11ab)：复用已关 RIZ-1579 的 PC 同源写读、`GetDoubleDetail` 成功及 H5 真实空列表；另只登记 H5 现存授权「跟上期两面」方案详情的成功只读缺样，H5 写入/拒绝继续待核，不为补样触发真实写。等待真实站只读窗口。 |
 | [RIZ-1288](https://linear.app/rizhibaocuo/issue/RIZ-1288/dx-u03-管理端盈亏开奖和操盘记录对齐#comment-fdd26839) | 复用本地 2001 首轮 22 步、空态/操盘分页和 2300 明细；仍缺管理端获准公司角色 2001 当期非空盈亏列表及可见合计、2001 实际可见补仓明细的打开/返回、同日同期操盘公司与一级代理筛选对照。等待真实站只读窗口。 |
 | [RIZ-1303](https://linear.app/rizhibaocuo/issue/RIZ-1303/dx-d02-对拍逐注结算分账与分层报表#comment-b1e192bd) | 复用既有赢家受理、余额扣款和已结会员页证据；仍缺同注逐笔流水（含本派彩字段与可追溯结后余额）、同一授权树代理可见的该注未结滚单/结后明细，以及可取得时未结两种 `reportType` 上缴字段。等待真实站只读窗口。 |
 
