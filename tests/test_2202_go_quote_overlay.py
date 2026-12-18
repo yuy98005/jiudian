@@ -3,11 +3,15 @@
 import json
 import os
 import threading
+import secrets
+import urllib.request
+from unittest.mock import patch
 import unittest
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 import daxin_test_isolation
 import sim
+import entry_security
 
 
 class QuoteStub(BaseHTTPRequestHandler):
@@ -15,6 +19,7 @@ class QuoteStub(BaseHTTPRequestHandler):
 
     def do_GET(self):
         assert self.path.startswith('/api/bet/quotes?game_id=2202'), self.path
+        self.server.cookie_ok = self.headers.get('Cookie') == getattr(self.server, 'expected', None)
         body = json.dumps(self.payload).encode()
         self.send_response(200)
         self.send_header('Content-Type', 'application/json')
@@ -51,10 +56,46 @@ class GoQuoteOverlayTest(daxin_test_isolation.IsolatedSimTestCase):
         sim._GO_QUOTE_CACHE.clear()
 
     def page(self):
-        body = sim.api_bet_data({}, game_id=2202)
+        body = sim.api_bet_data({'_sim_ts': '1797573610'}, game_id=2202)
         data = body.get('Data') or body
         row = next(r for r in data['OddsDatas'] if int(r['BetNo']) == 431000)
         return data, row
+
+    def test_member_page_binds_bridge_to_live_session(self):
+        with patch.dict(os.environ, DAXIN_SESSION_BRIDGE_SECRET=secrets.token_hex(32)):
+            self.addCleanup(sim._save_json, sim.STATE_FILE, sim._state())
+            rows = sim._agent_account_rows()
+            mid = sim._member_account_row('huiyuan1111')['MemberId']
+            row = next(r for r in rows if r['MemberId'] == mid)
+            row.update(HandicapId=2, ParentHandicapIds=[1, 2])
+            sim._agent_account_save(rows)
+            sid = sim.session_create(mid, 'member')
+            member = 'daxin_agent_memberid=' + entry_security.issue_member_session(mid, sid)
+            bridge = 'daxin_go_session=' + entry_security.issue_bridge_session(mid, sid, 'member', row['Account'])
+            self.server.expected = bridge
+            proc, base = daxin_test_isolation.start_isolated_server('member')
+            self.addCleanup(proc.wait)
+            self.addCleanup(proc.terminate)
+            url = base + '/g/Bet/GetBetData?GameId=2202&HandicapId=1&MarketTypeIds=%5B4310%5D'
+
+            def page(cookie):
+                self.server.cookie_ok = None
+                req = urllib.request.Request(url, headers={'Cookie': cookie})
+                with urllib.request.urlopen(req, timeout=5) as response:
+                    data = json.load(response)['Data']
+                self.assertEqual(data['HandicapId'], 2)
+                self.assertEqual({int(r['MarketTypeId']) for r in data['OddsDatas']}, {4310})
+                return next(r for r in data['OddsDatas'] if int(r['BetNo']) == 431000)
+
+            self.quote(HandicapId=2, odds='7.1234', paused=1)
+            valid = member + '; ' + bridge
+            item = page(valid + '; unrelated=x')
+            self.assertTrue(self.server.cookie_ok)
+            self.assertEqual((item['Odds'], item['IsPaused']), (7.1234, 1))
+            self.quote(HandicapId=1, odds='7.1234')
+            for cookie in (member, valid + '; ' + bridge, valid):
+                self.assertNotEqual(page(cookie)['Odds'], 7.1234)
+                self.assertEqual(self.server.cookie_ok, cookie == valid)
 
     def test_page_uses_go_period_and_odds(self):
         self.quote()

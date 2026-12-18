@@ -223,7 +223,31 @@ class Handler(SimpleHTTPRequestHandler):
     @staticmethod
     def with_submit_key(data):
         return re.sub(br'(<script\b[^>]*src="[^"]*/jquery\.js[^"]*"></script>)',
-                      br'\1<script src="/Scripts/submit-key.js"></script>', data, count=1)
+                      br'\1<script src="/Scripts/submit-key.js"></script><script src="/Scripts/quote-retry.js"></script>', data, count=1)
+
+    @staticmethod
+    def with_market_slots(data, gid):
+        if not sim:
+            return data
+        bp = sim.game_blueprint(gid, 'GetBetData') or {}
+        slots = {int(r['BetNo']): int(r['MarketTypeId'])
+                 for r in bp.get('Data', {}).get('OddsDatas', [])}
+        members = sim._catalog_market_by_betno(int(gid))
+        if not slots:
+            return data
+        targets = {}
+        for number, slot in slots.items():
+            if number in members:
+                markets = targets.setdefault(slot, [])
+                if members[number] not in markets:
+                    markets.append(members[number])
+        # The maps contain integers only. Keep the stock bundles and their
+        # layout-specific order, and scope the projection to this game iframe.
+        tag = ('<script src="/Scripts/member-markets.js" '
+               "data-game='%s' data-slots='%s' data-targets='%s' data-members='%s'></script>" %
+               (int(gid), json.dumps(slots), json.dumps(targets), json.dumps(members))).encode()
+        anchor = b'<script src="/Scripts/submit-key.js"></script>'
+        return data.replace(anchor, anchor + tag, 1)
 
     def send_h5_game(self, game_id):
         try:
@@ -248,7 +272,7 @@ class Handler(SimpleHTTPRequestHandler):
                 data = html.encode('utf-8')
             except Exception:
                 pass
-        data = self.with_submit_key(data)
+        data = self.with_market_slots(self.with_submit_key(data), gid)
         self.send_response(200)
         self.send_header('Content-Type', 'text/html; charset=utf-8')
         self.send_header('Content-Length', str(len(data)))
@@ -277,7 +301,7 @@ class Handler(SimpleHTTPRequestHandler):
             html = re.sub(r'GameType:\s*1', 'GameType: %s' % cfg['GameType'], html, count=1)
         data = html.encode('utf-8')
         if rel == '_pages/game_index.html' or rel.startswith('_pages/games/'):
-            data = self.with_submit_key(data)
+            data = self.with_market_slots(self.with_submit_key(data), game_id)
         self.send_response(200)
         self.send_header('Content-Type', 'text/html; charset=utf-8')
         self.send_header('Content-Length', str(len(data)))
@@ -452,17 +476,22 @@ class Handler(SimpleHTTPRequestHandler):
                         # A valid cookieless session may read sim, but cannot authorize Go.
                         sim_query['_local_sessionid'] = [self._url_sid]
                         sid_cookie = ''
-                if serial_path == '/App/GetBetChildList' and sid_cookie and mid_cookie:
+                quote_bridge = None
+                if serial_path in ('/App/GetBetChildList', '/Bet/GetBetData') and sid_cookie and mid_cookie:
                     cookies = self.headers.get('Cookie', '')
                     bridges = [v.strip().partition('=')[2] for v in cookies.split(';')
                                if v.strip().partition('=')[0] == 'daxin_go_session']
                     if (len(bridges) == 1
                             and entry_security.bridge_session_id(cookies, 'member') == sid_cookie):
-                        sim_query['_serial_bridge'] = bridges
+                        if serial_path == '/App/GetBetChildList':
+                            sim_query['_serial_bridge'] = bridges
+                        elif sim.session_active(sid_cookie, mid_cookie):
+                            quote_bridge = bridges[0]
                 sim_query['_client_ip'] = [self.client_address[0]]
                 if self.headers.get('X-Forwarded-For') or self.headers.get('X-Real-IP'):
                     sim_query['_proxied'] = ['1']
-                r = sim.handle(path, sim_query, parsed, raw, game_id=self.request_game_id(query), end='member')
+                r = sim.handle(path, sim_query, parsed, raw, game_id=self.request_game_id(query), end='member',
+                               quote_bridge=quote_bridge)
                 if r is not None:
                     member_cookie = None
                     if isinstance(r, dict):
