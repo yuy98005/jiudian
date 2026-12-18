@@ -13,6 +13,7 @@ import sim
 class Stub(BaseHTTPRequestHandler):
     source = 'go'
     quote_odds = 6.8
+    include_handicap = True
     balance = 88.5
 
     def do_GET(self):
@@ -26,6 +27,8 @@ class Stub(BaseHTTPRequestHandler):
                                           'GameClosed': False, 'BusinessOpen': True,
                                           'Rows': [{'BetNo': 431000, 'MarketTypeId': 4310,
                                                     'Odds': Stub.quote_odds, 'IsPaused': 0}]}}
+            if Stub.include_handicap:
+                body['Data']['HandicapId'] = 1
         elif path.endswith('/member/ledger/heartbeat'):
             body = {'Status': 1, 'Data': {'Balance': Stub.balance, 'Credit': 500,
                                          'BetMoney': 0, 'BetData': []}}
@@ -83,6 +86,14 @@ class ReadSourceDbModeTest(daxin_test_isolation.IsolatedSimTestCase):
         Stub.source = 'go'
         row, info = self.page()
         self.assertEqual((float(row['Odds']), info['Balance']), (6.8, 88.5))
+
+    def test_missing_quote_handicap_keeps_sim_odds(self):
+        Stub.source = 'go'
+        self.addCleanup(setattr, Stub, 'include_handicap', Stub.include_handicap)
+        Stub.include_handicap = False
+        row, info = self.page()
+        self.assertEqual((float(row['Odds']), info['Balance']), (5.8, 88.5))
+        self.assertFalse(sim._GO_QUOTE_CACHE)
 
     def test_policy_sim_keeps_sim_values(self):
         Stub.source = 'sim'
