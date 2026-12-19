@@ -20,6 +20,7 @@
             </div>
         {{/if}}
         {{var LowerLevel = Data.ChildLevel}}
+        {{var settledMember = Param.settleStatus == 1 && (Param.reportType == '0' || Param.reportType == '3') && Param.childtype == 6 && (!Param.childlevel || Param.childlevel == 11)}}
         <table class="t-1 tr">
             <thead>
                 <tr class="bg1">
@@ -56,7 +57,12 @@
                     <td>{{#item.BetCount | format_value_general}}{{if item.MissingShareSnapshotCount > 0}}<span>（缺分账快照：{{item.MissingShareSnapshotCount}}）</span>{{/if}}</td>
                     <td>{{#item.BetMoney | format_value_general}}</td>
                     <td>{{#item.MemberResultMoney | format_value_general}}</td>
+                    {{if settledMember}}
+                    {{var water = format_mathround(item.MemberWaterMoney, 2).split('.')}}
+                    <td>{{if item.MemberWaterMoney < 0}}<span class="red">{{/if}}{{water[0]}}.{{((water[1] || '') + '00').slice(0, 2)}}{{if item.MemberWaterMoney < 0}}</span>{{/if}}</td>
+                    {{else}}
                     <td>{{#item.MemberWaterMoney | format_value_general}}</td>
+                    {{/if}}
                     <td>{{#item.MemberProfitMoney | format_value_general}}</td>
                 </tr>
                 {{/each}}
