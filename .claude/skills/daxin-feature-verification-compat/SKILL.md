@@ -1,5 +1,5 @@
 ---
-name: daxin-feature-verification
+name: daxin-feature-verification-compat
 description: 大信功能地图与验证入口。用于查功能和工单、规划本地验收、复用证据和登记对拍缺口。
 ---
 

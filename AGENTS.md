@@ -28,7 +28,7 @@
 | 数据库 | PostgreSQL `daxin` 库（本机），`sudo -u postgres psql -d daxin` |
 | 凭据 | `/opt/ops/secrets/daxin.env`（真实站密码）+ `daxin-go-runtime.env`（DB密码/AdminToken/Bridge/DrawProxy）**只读键名不读值进对话** |
 | Go 工具链 | 系统 `/usr/bin/go` 是 1.18 太旧；**用 `/usr/local/go/bin/go`（1.27.5）**；`go.mod` 版本 `1.23`（向后兼容） |
-| 角色调度台 | `python3 tools/devin_dispatcher.py --host 127.0.0.1 --port 18765`（必须在会话内运行）；公网入口 `https://devin-dispatch.hq888888.cc`，nginx 模板 `deploy/nginx/devin-dispatcher.conf`，Basic Auth 用户 `devin`、密码=调度台令牌（同时作为应用登录）；令牌 `/opt/ops/secrets/devin-dispatcher.token`，配置 `/opt/ops/devin-dispatcher/roles.json`，日志 `/opt/ops/devin-dispatcher/logs/`；只调度既有角色会话，busy 自动跳过。无人值守权限在本机 `.devin/config.local.json`：放行必要 Linear 写、git add/commit 和常用只读命令，禁止 push/reset/rm |
+| 角色调度 | Orca「大信调度」与 [现役角色入口](docs/roles/README.md)，按原工单、当前阶段和资源窗口派工 |
 
 ## 三、常用命令
 
@@ -78,7 +78,7 @@ python3 tools/verify_qa_go_sync_isolation.py
 python3 tools/run_test_gate.py --lanes sim,go,browser
 ```
 
-## 四、架构真相（nginx 路由矩阵，2026-12-10 现状）
+## 四、架构历史快照（2026-12-10）
 
 | 域 | 路径 | 后端 | 说明 |
 |---|---|---|---|
@@ -96,7 +96,7 @@ python3 tools/run_test_gate.py --lanes sim,go,browser
 （`_go_odds_sync`，2026-12-11 验收 `capture-evidence/backend-odds-write-through/result.json`）。
 QA 隔离 sim 不写穿 Go；写穿失败会静默降级，上线前仍需补偿/告警。
 
-## 五、Go 后端现状（2026-12-10）
+## 五、Go 后端历史快照（2026-12-10）
 
 已有：auth（JWT+bcrypt）、draw（official+history backfill）、bet（单事务扣款/快照/连码结算）、
 settlement（会员派彩/退水、各级分账）、主报表与下钻、监控读接口、odds admin、game_controls、admin accounts 只读、WS 推送。
@@ -119,9 +119,9 @@ settlement（会员派彩/退水、各级分账）、主报表与下钻、监控
 
 ## 七、红线与纪律
 
-1. 管理端真实站**严格只读**；代理/会员授权树可完整操作。**真实下注自主预算（2026-12-11 用户批准）**：每周净成本 ≤ 30 元内自主决定不用逐笔请示（净成本=注额−派彩，自然周重置）；单笔只用最低注额、只在授权树 QA 会员账号；**逐笔记账 `docs/daxin-map/real-bet-ledger.md`**（下注即记，结算补盈亏）；周预算用尽或累计净成本逼近 200 元硬顶→停手请示；不追注、不连扫、非取证目的禁注。当前已用约 4 元
+1. 管理端真实站**严格只读**；代理/会员授权树可完整操作。**真实下注自主预算（2026-12-11 用户批准）**：每周净成本 ≤ 30 元内自主决定不用逐笔请示（净成本=注额−派彩，自然周重置）；单笔只用最低注额、只在授权树 QA 会员账号；**逐笔记账 `docs/daxin-map/real-bet-ledger.md`**（下注即记，结算补盈亏）；周预算用尽或累计净成本逼近 200 元硬顶→停手请示；不追注、不连扫、非取证目的禁注。本周实际用量查当周逐笔台账
 2. 凭据不落盘/日志/笔记/截图；从 `/opt/ops/secrets/daxin.env` 读
-3. 真实站取证：低频单会话、抓完登出。**管理端无头登录已验证可行（2026-12-11）**——真正的卡点是入口页 kkf2258.net 的百度验证码风控（测速 token 出不来），不是登录本身。模式：**全自动化**——tokened 登录 URL 已存 secrets `DAXIN_ADMIN_LOGIN_URL`（token 按用户判断长期有效且登出后可复用，2026-12-11 二次登录实测通过），`capture_real_admin_h1.py` 无参数即可无头直入、只读抓取、自动登出。凭据同文件保护（token 只开登录页，进门仍需密码）。**万一失效**：脚本按纪律不重试直接退出→请用户重发一条 URL 更新该键即可。验证码是平台风控，**不得自动破解**
+3. 真实站取证使用 Orca 内置有头浏览器，按正常页面快照、点击、输入、等待和截图操作，沿已批准窗口低频单会话执行。工具缺口先报实际卡点和最小替代，由调度核原授权与必要性。账号、线路、会话和锁在开窗时核实。
 4. 改 sim 后重启对应 server；改 build 源必须重新 build + 跑 `test_build_idempotent`
 5. **回归通过 ≠ 验收完成**；python 95/95 是 sim 测试，Go 冒烟覆盖另算；证据必须落盘 `capture-evidence/`
 6. 测试用 `tools/local_sim_harness.py` 隔离 state（备份/恢复 shared/state.json+bets.json）

@@ -10,7 +10,7 @@
 | 编辑器 | 仓库入口 |
 | --- | --- |
 | Codex、Cursor、Devin | `.agents/skills/daxin-feature-verification/SKILL.md` |
-| Claude Code | `CLAUDE.md` 导入 `AGENTS.md`，`.claude/skills/daxin-feature-verification/SKILL.md` 转到通用技能 |
+| Claude Code | `CLAUDE.md` 导入 `AGENTS.md`，`.claude/skills/daxin-feature-verification-compat/SKILL.md` 转到通用技能 |
 | 其他编辑器 | 从此页或 `AGENTS.md` 打开技能文件 |
 
 项目目录兼容说明见 [Codex](https://developers.openai.com/api/reference/cli)、[Cursor](https://cursor.com/docs/skills)、[Devin](https://docs.devin.ai/product-guides/skills) 和 [Claude Code](https://code.claude.com/docs/en/skills)。

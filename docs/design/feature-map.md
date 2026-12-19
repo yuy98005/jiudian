@@ -18,7 +18,7 @@
 | [2.2、2.17](#agent) 代理下级详情 | 代理账户列表打开指定下级，查看占成和赔率差，再返回列表 | 显示契约字段，回到原筛选和分页，兄弟分支可见性按角色验证 | [RIZ-1544](https://linear.app/rizhibaocuo/issue/RIZ-1544) |
 | [2.25](#fn-2-25) 代理报表下钻 | 代理从总账、占成或分类账打开逐注，再用页面返回两级；直达另验 | 原账户、日期、期号、页码和本注金额一起核对。原生 Back 和页面按钮各留结果 | [RIZ-1547 已有核验](https://linear.app/rizhibaocuo/issue/RIZ-1547#comment-3d3cd86d) · [RIZ-1300 缺样](https://linear.app/rizhibaocuo/issue/RIZ-1300#comment-ad2f226b) |
 | [2.3](#fn-2-3)、[3.2](#fn-3-2)、[4.11](#fn-4-11) 游戏切换 | 从当前玩法切换赛车、时时彩，再切回，按端记录换游戏前后 | 玩法、期号、菜单与页面落点属于当前游戏，切回无上一游戏状态残留 | [RIZ-1296](https://linear.app/rizhibaocuo/issue/RIZ-1296) · [代理驱动](../../tools/verify_agent_game_switch_business.py) · [H5 WebKit 驱动](../../tools/verify_member_h5_webkit_game_switch.py) |
-| [2.23](#fn-2-23)、[3.5](#fn-3-5) 巡检期切换和非空明细 | 从即时注单打开预置非空明细，观察刷新、换期前后和切盘 | 玩法、注单标识和金额同源；换期前保留 B，重新初始化及后续轮询按工单核回 A | [RIZ-1297](https://linear.app/rizhibaocuo/issue/RIZ-1297) · [RIZ-1300 缺样](https://linear.app/rizhibaocuo/issue/RIZ-1300#comment-ad2f226b) |
+| [2.23](#fn-2-23)、[3.5](#fn-3-5) 换期与非空明细 | 从即时注单打开预置非空明细，观察刷新、换期前后和切盘 | 玩法、注单标识和金额同源；换期前保留 B，重新初始化及后续轮询按工单核回 A | [RIZ-1297](https://linear.app/rizhibaocuo/issue/RIZ-1297) · [RIZ-1300 缺样](https://linear.app/rizhibaocuo/issue/RIZ-1300#comment-ad2f226b) |
 | [3.8、3.9、3.20](#member-pc) 会员 PC 历史注单 | 会员打开历史与下注状况，按日期、游戏或期号下钻，在窄屏操作返回和错误态 | 页面可读、键盘焦点可追踪、返回条件保留，逐模板和实际 Tab 单列 | [RIZ-1298](https://linear.app/rizhibaocuo/issue/RIZ-1298) · [本地历史驱动](../../tools/verify_member_pc_history_families.py) |
 | [4.2、4.3、4.10](#member-h5) H5 双布局窄屏 | 布局 A、B 进入玩法、内联注单及返回，分别验证有证据和邻界视口 | 控件文字可读且不挤压操作，交互可达。桌面视口结果记录宽度；手机模拟器记录平台及版本 | [RIZ-1298](https://linear.app/rizhibaocuo/issue/RIZ-1298) · [RIZ-1503 WebKit 基线](https://linear.app/rizhibaocuo/issue/RIZ-1503#comment-8e10fb25) · [RIZ-1610 设备待验](https://linear.app/rizhibaocuo/issue/RIZ-1610) |
 | [4.15](#fn-4-15) H5 方式投 | H5 从正常页面打开既存方案详情 | 成功详情的方案状态和明细同方案对应。空列表与非空详情分别记证 | [RIZ-1301 同源归档与 H5 缺样](https://linear.app/rizhibaocuo/issue/RIZ-1301#comment-f27a11ab) |
@@ -27,18 +27,31 @@
 
 ## 证据如何回填
 
-每条记录尽量包含功能编号、工单、版本或树、端、角色、布局或浏览器、夹具或同样本标识、动作、预期、观察结果、证据链接和剩余缺口。接口第三阶段补方法、路径和成功、空态、拒绝的明确结果。涉及资金与权限时按原工单独立复核。
+每条验收记录包含功能编号、工单、版本或树、端、角色、布局或浏览器、夹具或同样本标识、动作、预期、观察结果、证据链接和剩余缺口。第二阶段登记接口的方法、路径和成功、空态、拒绝结果，第三阶段记录同条件对拍结果。涉及资金与权限时按原工单独立复核。
 
 - **本地通过**用于该版本和该场景。记录夹具、读源与驱动。**历史归档**记录原端、角色和样本条件。**原站补证**沿获准窗口对缺口取证。
 - **产品差异**保留第一条失败及应有结果。**环境阻塞**记缺的设备、依赖或夹具与负责线。**未验**按未做的具体步骤保留。
 - 有历史夹具或驱动时，先重复使用能覆盖同一条件的部分。需新增时，让它能在隔离环境起跑、产出可读证据并清退。
 - 新功能编号和残余归属先回填牵头功能映射，再同步此入口索引。验收证据先落原工单；可复用路径或驱动变化时更新上表。
 
+### 索引同步
+
+本页完整索引由 [同步工具](../../tools/sync_feature_map.py) 从牵头功能映射提取编号、名称和工单。来源文件由维护者显式指定，工具保留用户路径和验收说明。快照摘要只对应这三个索引字段；验收结论仍查原工单。
+
+在有牵头事实映射的工作区运行下列命令。发现差异后去掉 `--check` 同步，再核差异。新检出环境向牵头维护者取得当前事实映射或查询原工单。
+
+```bash
+python3 tools/sync_feature_map.py --source docs/design/functional-map-20261216.md --check
+```
+
 验证路径和证据结构参考 Lauren Tan 的 pstack 开放指南。 [功能地图示例](https://github.com/cursor/plugins/blob/main/pstack/skills/create-verification-skill/references/feature-map-example/README.md) · [验证与交付指南](https://github.com/cursor/plugins/blob/main/pstack/docs/guide/06-verify-and-ship.md)
 
 ## 完整功能索引
 
 [管理端](#admin) · [代理端](#agent) · [会员 PC](#member-pc) · [会员 H5](#member-h5) · [跨端链路](#shared)
+
+<!-- feature-index:start -->
+<!-- feature-index:count=120 sha256=db72a66ecdf820b063d8036300ba4ad0ed4d6292fffd77a7c7cc1cd940e2a686 -->
 
 <a id="admin"></a>
 
@@ -204,3 +217,5 @@
 | <a id="fn-5-20"></a>5.20 | 规模 | [RIZ-1493](https://linear.app/rizhibaocuo/issue/RIZ-1493) |
 | <a id="fn-5-21"></a>5.21 | 同注全链与读源 | [RIZ-1315](https://linear.app/rizhibaocuo/issue/RIZ-1315)、[RIZ-1409](https://linear.app/rizhibaocuo/issue/RIZ-1409)、[RIZ-1302](https://linear.app/rizhibaocuo/issue/RIZ-1302)、[RIZ-1303](https://linear.app/rizhibaocuo/issue/RIZ-1303)、[RIZ-1304](https://linear.app/rizhibaocuo/issue/RIZ-1304)、[RIZ-1543](https://linear.app/rizhibaocuo/issue/RIZ-1543)、[RIZ-1547](https://linear.app/rizhibaocuo/issue/RIZ-1547)、[RIZ-1553](https://linear.app/rizhibaocuo/issue/RIZ-1553) |
 | <a id="fn-5-22"></a>5.22 | 资源、会话和外联 | [RIZ-1307](https://linear.app/rizhibaocuo/issue/RIZ-1307)、[RIZ-1335](https://linear.app/rizhibaocuo/issue/RIZ-1335)、[RIZ-1338](https://linear.app/rizhibaocuo/issue/RIZ-1338)、[RIZ-1509](https://linear.app/rizhibaocuo/issue/RIZ-1509)、[RIZ-1510](https://linear.app/rizhibaocuo/issue/RIZ-1510) |
+
+<!-- feature-index:end -->
