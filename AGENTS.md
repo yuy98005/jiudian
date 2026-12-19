@@ -1,17 +1,12 @@
 # 大信项目操作手册（持久知识，先读这份）
 
-> 本文件是**操作层事实源**：环境、命令、红线、架构真相、已知陷阱。
-> 当前顺序看 `docs/design/alignment-plan.md`（先前端、再接口取证、后对拍）；细项看 `docs/daxin-map/project-backlog.md`；过程流水账在 `PROJECT-NOTES.md`（只查证用）。
-> 账号/权限/取证纪律看 `.devin/skills/daxin-accounts/SKILL.md`。
+> 当前流程以 [D23 对齐计划](docs/design/alignment-plan.md) 为准，四端前端与本地验收、接口实现与自测、统一对拍依次进行。业务规则见 [业务总纲](docs/business-model.md)，任务范围见 [项目待办](docs/daxin-map/project-backlog.md) 和原 Linear 工单。
 
-## 〇、角色会话入口（最高优先级）
+## 〇、项目技能与派工入口
 
-**用户开 8 个会话当 8 个角色用。会话开头只会收到一个角色名**（如「测试员1」「前端技术2」「后端员」「运维」）。
-收到角色名后你必须**立即调用 `daxin-roles` skill**（它在 available_skills 里），按里面的派遣协议执行：
-读角色卡 → 3 行内确认身份 → 立刻用工具开工 → Linear 领单改 In Progress。
-**禁止反问、禁止只复述不行动。**
-
-变体叫法都能认：测试员1=测试1=管理端测试，前端技术1=前端1，以此类推。
+- 功能定位、验收和缺样登记从 [功能地图](docs/design/feature-map.md) 出发，按 [大信功能验证技能](.agents/skills/daxin-feature-verification/SKILL.md) 工作。各编辑器使用同一套项目规则。
+- 角色与在途执行以[当前角色入口](docs/roles/README.md)、Orca 大信调度和原工单为准。角色称呼用于定位责任线，执行以当前派单、项目阶段和窗口为准。未约定下一棒时由责任线回报调度。
+- 下文环境和历史命令用于查询和已获准的工作。实际跑测前核环境、冻结版本、当前任务和资源占用。真实站补样按已查重的原单另排。
 
 ---
 

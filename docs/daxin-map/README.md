@@ -1,5 +1,7 @@
 # docs/daxin-map 文档目录
 
+按用户路径和功能编号查找时，先读 [大信功能地图](../design/feature-map.md)。
+
 > **项目总入口在根目录 `README.md`（START HERE），先读它。**
 
 本目录文档分两类（详见根 README 文档地图）：

@@ -3,6 +3,18 @@
 > 规则：**业务规则只认 `business-model.md`；数据只认 `data/`；冲突时以这两处为准，其他文档跟着改。**
 > 状态：定稿 = 用户确认过；评审 = 写好待用户过目；草稿 = 还在补。
 
+## 功能地图与编辑器入口
+
+从 [大信功能地图](design/feature-map.md) 查端、用户路径和证据，以 [通用技能](../.agents/skills/daxin-feature-verification/SKILL.md) 走本地验收、接口查重和统一对拍流程。编辑器打开仓库根目录。技能列表未显示时，从 [AGENTS.md](../AGENTS.md) 直接打开同一份技能。
+
+| 编辑器 | 仓库入口 |
+| --- | --- |
+| Codex、Cursor、Devin | `.agents/skills/daxin-feature-verification/SKILL.md` |
+| Claude Code | `CLAUDE.md` 导入 `AGENTS.md`，`.claude/skills/daxin-feature-verification/SKILL.md` 转到通用技能 |
+| 其他编辑器 | 从此页或 `AGENTS.md` 打开技能文件 |
+
+项目目录兼容说明见 [Codex](https://developers.openai.com/api/reference/cli)、[Cursor](https://cursor.com/docs/skills)、[Devin](https://docs.devin.ai/product-guides/skills) 和 [Claude Code](https://code.claude.com/docs/en/skills)。
+
 ## 阅读顺序
 | # | 文档 | 内容 | 状态 |
 |---|---|---|---|
@@ -30,7 +42,7 @@
 - 证据附录（取证过程）：`daxin-map/admin-backend-rules-20261210.md`、`per-game-backend-settings.md`、`business-semantics-from-frontend.md`、`finance-model-evidence.md`、`period-parameter-matrix.md`
 - 前端验收：`daxin-map/frontend-click-acceptance.md`、`daxin-map/project-backlog.md`（UI/QA 细项）
 - 公告可见范围与 H5/PC 公告读取口径：`daxin-map/riz1491-announcement-visibility-contracts.md`
-- 当前执行工单：[首批 2001 前端对齐与岗位排班](work-orders/DX-01-frontend-alignment.md)
+- 当前阶段和原工单入口见 [对齐计划](design/alignment-plan.md) 与 [现役角色线](roles/README.md)。首批 2001 排班保存在 [历史工单](work-orders/DX-01-frontend-alignment.md)。
 - 历史归档（不作状态依据）：`work-orders/WO-*`、`daxin-map/work-tickets*.md`、`tickets*/`、`audit-report*.md`、`master-gap-list.md`、`gap-register.md`、`alignment-checklist.md` 等
 - 操作手册：根目录 `AGENTS.md`；账号纪律：`.devin/skills/daxin-accounts/SKILL.md`
 
