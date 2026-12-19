@@ -119,12 +119,13 @@
 
 <script type="text/html" id="tpl_period">
     <option value="0">全部</option>
-    {{if !Data.Periods}}
+    {{var periods = Status === 1 && Data.Periods === null ? [] : Data.Periods}}
+    {{if !periods}}
         {{each Data as item i}}
         <option value="{{item.Period}}">{{item.EventName}}</option>
         {{/each}}
     {{else}}
-        {{each Data.Periods as item i}}
+        {{each periods as item i}}
         <option value="{{item}}">{{item}}{{Param.Data.gameId}}</option>
         {{/each}}
     {{/if}}
