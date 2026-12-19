@@ -1,5 +1,5 @@
 {
- "note": "三端全部真实接口：api-contract 140 + 真实抓包/前端补充；write 为按路径动词推断（contract 来源为已核对值）",
+ "note": "三端240条候选路径：api-contract 140 + 真实抓包/前端补充。ends和write是历史声明，write部分按路径动词推断，不能作为请求是否有副作用的判据，也不代表成功样本、完整范围或已实现。实际方法、读写语义、适用角色和业务分支须按原始报文及原单核实；元数据核收沿RIZ-1309。",
  "endpoints": [
   {
    "endpoint": "/App/GetBetChildList",

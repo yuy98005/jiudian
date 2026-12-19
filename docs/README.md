@@ -7,13 +7,15 @@
 
 从 [大信功能地图](design/feature-map.md) 查端、用户路径和证据，以 [通用技能](../.agents/skills/daxin-feature-verification/SKILL.md) 走本地验收、接口查重和统一对拍流程。编辑器打开仓库根目录。技能列表未显示时，从 [AGENTS.md](../AGENTS.md) 直接打开同一份技能。
 
+[详细功能映射](design/functional-map-20261216.md)维护事实与归属，已纳入仓库；导航索引从它生成。[追溯审查](design/project-traceability-audit-20261219.md)记录工单完整性、依赖、技能和文档冲突的核对范围。[补拍前置](design/interface-capture-readiness.md)列最新样本差额。
+
 | 编辑器 | 仓库入口 |
 | --- | --- |
 | Codex、Cursor、Devin | `.agents/skills/daxin-feature-verification/SKILL.md` |
 | Claude Code | `CLAUDE.md` 导入 `AGENTS.md`，`.claude/skills/daxin-feature-verification-compat/SKILL.md` 转到通用技能 |
 | 其他编辑器 | 从此页或 `AGENTS.md` 打开技能文件 |
 
-项目目录兼容说明见 [Codex](https://developers.openai.com/api/reference/cli)、[Cursor](https://cursor.com/docs/skills)、[Devin](https://docs.devin.ai/product-guides/skills) 和 [Claude Code](https://code.claude.com/docs/en/skills)。
+项目目录兼容说明见 [Codex](https://developers.openai.com/api/reference/cli)、[Cursor](https://cursor.com/docs/skills)、[Devin](https://docs.devin.ai/product-guides/skills) 和 [Claude Code](https://code.claude.com/docs/en/skills)。这里确认仓库入口和链接可读；各编辑器实际加载及执行仍需在对应会话核实，文件存在不算现场已生效。
 
 项目按 [业务块与 E2E 交付](design/delivery-workflow.md) 逐块梳理，先核游戏进入、切换与返回。范围与结论沿原工单回填。
 

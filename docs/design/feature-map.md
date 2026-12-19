@@ -1,6 +1,6 @@
 # 大信功能地图
 
-这是仓库内的功能入口索引，覆盖管理端、代理端、会员 PC、会员 H5 和跨端链路共 120 项。编号沿用主工作区的牵头功能映射 `docs/design/functional-map-20261216.md`，原表维护事实、历史证据和详细缺口。本页的工单列用于定位，单项是否完成以原工单验收及其证据为准。
+这是仓库内的功能入口索引，覆盖管理端、代理端、会员 PC、会员 H5 和跨端链路共 122 项。编号沿用[详细功能映射](functional-map-20261216.md)，原表维护事实、历史证据和详细缺口。12-19在原120项后补入已有关联工单的开奖纠错、迁移与模块切换两项。本页的工单列用于定位，单项是否完成以原工单验收及其证据为准。
 
 - 当前项目顺序按 [D23 与对齐计划](alignment-plan.md) 执行。四端先完成本地前端与验收，再由 [RIZ-1611](https://linear.app/rizhibaocuo/issue/RIZ-1611) 接接口实现与自测，最后统一对拍。
 - 复用接口证据，先查 [RIZ-1309 缺样索引](https://linear.app/rizhibaocuo/issue/RIZ-1309#comment-b7b2323f)、[接口补拍前置清单](interface-capture-readiness.md) 和 [接口归属](api-plan.md)。同端、同角色、同场景的已有样本直接引用。确认缺样后回填原单，等另排原站窗口。
@@ -40,7 +40,7 @@
 
 本页完整索引由 [同步工具](../../tools/sync_feature_map.py) 从牵头功能映射提取编号、名称和工单。来源文件由维护者显式指定，工具保留用户路径和验收说明。快照摘要只对应这三个索引字段；验收结论仍查原工单。
 
-在有牵头事实映射的工作区运行下列命令。发现差异后去掉 `--check` 同步，再核差异。新检出环境向牵头维护者取得当前事实映射或查询原工单。
+详细映射随仓库保存，新检出环境也可运行下列命令。发现差异后去掉 `--check` 同步，再核差异。原始证据不随代码克隆，需要时从原工单或受控证据目录取得。
 
 ```bash
 python3 tools/sync_feature_map.py --source docs/design/functional-map-20261216.md --check
@@ -53,7 +53,7 @@ python3 tools/sync_feature_map.py --source docs/design/functional-map-20261216.m
 [管理端](#admin) · [代理端](#agent) · [会员 PC](#member-pc) · [会员 H5](#member-h5) · [跨端链路](#shared)
 
 <!-- feature-index:start -->
-<!-- feature-index:count=120 sha256=db72a66ecdf820b063d8036300ba4ad0ed4d6292fffd77a7c7cc1cd940e2a686 -->
+<!-- feature-index:count=122 sha256=5bd45bdac3181ac8fe63c3012919e2a1262871f28c4389bd4ce8440d125d61dd -->
 
 <a id="admin"></a>
 
@@ -191,7 +191,7 @@ python3 tools/sync_feature_map.py --source docs/design/functional-map-20261216.m
 
 <a id="shared"></a>
 
-### 跨端链路（22 项）
+### 跨端链路（24 项）
 
 按同角色、同条件和共同业务键选取证据，留存各端入口和读源。
 
@@ -212,12 +212,14 @@ python3 tools/sync_feature_map.py --source docs/design/functional-map-20261216.m
 | <a id="fn-5-13"></a>5.13 | 枚举三类编号 | [RIZ-1496](https://linear.app/rizhibaocuo/issue/RIZ-1496)、[RIZ-1502](https://linear.app/rizhibaocuo/issue/RIZ-1502) |
 | <a id="fn-5-14"></a>5.14 | 角色能力开关 | [RIZ-1488](https://linear.app/rizhibaocuo/issue/RIZ-1488) |
 | <a id="fn-5-15"></a>5.15 | 隐藏/保留游戏 ID | [RIZ-1496](https://linear.app/rizhibaocuo/issue/RIZ-1496) |
-| <a id="fn-5-16"></a>5.16 | 真实成交、取消与错误证据 | [RIZ-1511](https://linear.app/rizhibaocuo/issue/RIZ-1511)、[RIZ-1541](https://linear.app/rizhibaocuo/issue/RIZ-1541)、[RIZ-1543](https://linear.app/rizhibaocuo/issue/RIZ-1543) |
+| <a id="fn-5-16"></a>5.16 | 真实成交、取消与错误证据 | [RIZ-1511](https://linear.app/rizhibaocuo/issue/RIZ-1511)、[RIZ-1541](https://linear.app/rizhibaocuo/issue/RIZ-1541)、[RIZ-1543](https://linear.app/rizhibaocuo/issue/RIZ-1543)、[RIZ-1301](https://linear.app/rizhibaocuo/issue/RIZ-1301) |
 | <a id="fn-5-17"></a>5.17 | 在线客服 | [RIZ-1509](https://linear.app/rizhibaocuo/issue/RIZ-1509) |
 | <a id="fn-5-18"></a>5.18 | 网络测速 | [RIZ-1509](https://linear.app/rizhibaocuo/issue/RIZ-1509) |
 | <a id="fn-5-19"></a>5.19 | 快选/限制 | [RIZ-1498](https://linear.app/rizhibaocuo/issue/RIZ-1498)、[RIZ-1322](https://linear.app/rizhibaocuo/issue/RIZ-1322)、[RIZ-1542](https://linear.app/rizhibaocuo/issue/RIZ-1542) |
-| <a id="fn-5-20"></a>5.20 | 规模 | [RIZ-1493](https://linear.app/rizhibaocuo/issue/RIZ-1493) |
+| <a id="fn-5-20"></a>5.20 | 规模 | [RIZ-1493](https://linear.app/rizhibaocuo/issue/RIZ-1493)、[RIZ-1608](https://linear.app/rizhibaocuo/issue/RIZ-1608) |
 | <a id="fn-5-21"></a>5.21 | 同注全链与读源 | [RIZ-1315](https://linear.app/rizhibaocuo/issue/RIZ-1315)、[RIZ-1409](https://linear.app/rizhibaocuo/issue/RIZ-1409)、[RIZ-1302](https://linear.app/rizhibaocuo/issue/RIZ-1302)、[RIZ-1303](https://linear.app/rizhibaocuo/issue/RIZ-1303)、[RIZ-1304](https://linear.app/rizhibaocuo/issue/RIZ-1304)、[RIZ-1543](https://linear.app/rizhibaocuo/issue/RIZ-1543)、[RIZ-1547](https://linear.app/rizhibaocuo/issue/RIZ-1547)、[RIZ-1553](https://linear.app/rizhibaocuo/issue/RIZ-1553) |
 | <a id="fn-5-22"></a>5.22 | 资源、会话和外联 | [RIZ-1307](https://linear.app/rizhibaocuo/issue/RIZ-1307)、[RIZ-1335](https://linear.app/rizhibaocuo/issue/RIZ-1335)、[RIZ-1338](https://linear.app/rizhibaocuo/issue/RIZ-1338)、[RIZ-1509](https://linear.app/rizhibaocuo/issue/RIZ-1509)、[RIZ-1510](https://linear.app/rizhibaocuo/issue/RIZ-1510) |
+| <a id="fn-5-23"></a>5.23 | 官方开奖、漏期与已结纠错 | [RIZ-1312](https://linear.app/rizhibaocuo/issue/RIZ-1312)、[RIZ-1323](https://linear.app/rizhibaocuo/issue/RIZ-1323)、[RIZ-1324](https://linear.app/rizhibaocuo/issue/RIZ-1324) |
+| <a id="fn-5-24"></a>5.24 | 迁移、模块切换与回退 | [RIZ-1314](https://linear.app/rizhibaocuo/issue/RIZ-1314)、[RIZ-1305](https://linear.app/rizhibaocuo/issue/RIZ-1305)、[RIZ-1313](https://linear.app/rizhibaocuo/issue/RIZ-1313)、[RIZ-1306](https://linear.app/rizhibaocuo/issue/RIZ-1306) |
 
 <!-- feature-index:end -->
