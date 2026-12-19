@@ -3,7 +3,7 @@
 """docs/daxin-map/api-contract.json → docs/design/api-plan.md：每个真实接口归到 Go 工作分块（脚本生成，勿手改映射表以外内容）。"""
 import json,collections,re
 from pathlib import Path
-ROOT=Path('/opt/workspaces/other-project'); d=json.load(open(ROOT/'docs/data/api-endpoints.json'))
+ROOT=Path(__file__).resolve().parents[1]; d=json.load(open(ROOT/'docs/data/api-endpoints.json'))
 GO=set()
 for f in (ROOT/'daxin-server/internal').rglob('*.go'):
     if f.name.endswith('_test.go'): continue
@@ -29,15 +29,15 @@ by=collections.defaultdict(list)
 for e in d['endpoints']:
     m,w=cls(e['endpoint']); by[(w,m)].append(e)
 L=['# 接口清单与归属（脚本生成）','','> 来源：`docs/data/api-endpoints.json`（api-contract 140 个 + 真实抓包/前端补充 100 个）。生成：`tools/render_api_plan.py`。',
-   '> 原则：Go 按真实接口的路径、参数、字段原样实现，前端不改。"Go 已有"= 当前 daxin-server 已注册该路径。','',
-   f"共 {len(d['endpoints'])} 个，其中写操作 {sum(1 for e in d['endpoints'] if e['write'])} 个；Go 已有 {sum(1 for e in d['endpoints'] if e['endpoint'] in GO)} 个。",'',
+   '> 原则：Go 按真实接口的路径、参数、字段原样实现，前端不改。粗体表示该路径在本次源码静态扫描中出现，实际注册、实现、自测及验收进度按原工单核实。','',
+   f"共 {len(d['endpoints'])} 个，其中写操作 {sum(1 for e in d['endpoints'] if e['write'])} 个；源码静态路径命中 {sum(1 for e in d['endpoints'] if e['endpoint'] in GO)} 个。",'',
    '| 分块 | 模块 | 接口数(写) | 端 | 接口 |','|---|---|---|---|---|']
 order=['W1/W6','W2','W3/W7','W4','W5','W6','W7','已有/W7','W10','后期','?']
 for key in sorted(by,key=lambda k:(order.index(k[0]) if k[0] in order else 99,k[1])):
     es=by[key]; ends=sorted({x for e in es for x in e['ends']}) or ['?']
     names=', '.join(('**'+e['endpoint']+'**' if e['endpoint'] in GO else e['endpoint'])+('✎' if e['write'] else '') for e in sorted(es,key=lambda e:e['endpoint']))
     L.append(f"| {key[0]} | {key[1]} | {len(es)}({sum(1 for e in es if e['write'])}) | {'/'.join(ends)} | {names} |")
-L+=['','✎ = 写操作；**粗体** = Go 已注册。','','补充：契约底账之外，Go 另有自有接口 `/api/auth/*`、`/api/bet/*`、`/api/draw/*`、`/api/admin/*`（内部/联调用）。']
+L+=['','✎ = 写操作；**粗体** = 源码静态路径命中。接口进度与阶段出口见 [阶段交付与验收](delivery-workflow.md)。','','补充：契约底账之外，Go 另有自有接口 `/api/auth/*`、`/api/bet/*`、`/api/draw/*`、`/api/admin/*`（内部/联调用）。']
 (ROOT/'docs/design/api-plan.md').write_text('\n'.join(L)+'\n',encoding='utf-8')
 print(len(L)); print('\n'.join(L[5:9]))
 for k,v in by.items():
