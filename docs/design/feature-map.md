@@ -3,7 +3,7 @@
 这是仓库内的功能入口索引，覆盖管理端、代理端、会员 PC、会员 H5 和跨端链路共 120 项。编号沿用主工作区的牵头功能映射 `docs/design/functional-map-20261216.md`，原表维护事实、历史证据和详细缺口。本页的工单列用于定位，单项是否完成以原工单验收及其证据为准。
 
 - 当前项目顺序按 [D23 与对齐计划](alignment-plan.md) 执行。四端先完成本地前端与验收，再由 [RIZ-1611](https://linear.app/rizhibaocuo/issue/RIZ-1611) 接接口实现与自测，最后统一对拍。
-- 复用接口证据，先查 [RIZ-1309 缺样索引](https://linear.app/rizhibaocuo/issue/RIZ-1309#comment-b7b2323f) 和 [接口归属](api-plan.md)。同端、同角色、同场景的已有样本直接引用。确认缺样后回填原单，等另排原站窗口。
+- 复用接口证据，先查 [RIZ-1309 缺样索引](https://linear.app/rizhibaocuo/issue/RIZ-1309#comment-b7b2323f)、[接口补拍前置清单](interface-capture-readiness.md) 和 [接口归属](api-plan.md)。同端、同角色、同场景的已有样本直接引用。确认缺样后回填原单，等另排原站窗口。
 - 新交付按 [验收标准](acceptance.md) 留证。生产取证、合成页面、Go 私库、桌面移动视口和手机模拟器的结论各自记录。
 
 先按 [业务块与第一块审查范围](delivery-workflow.md#按业务块逐块推进) 选择整条用户路径，再按下表查既有证据。
