@@ -15,7 +15,7 @@
 
 项目目录兼容说明见 [Codex](https://developers.openai.com/api/reference/cli)、[Cursor](https://cursor.com/docs/skills)、[Devin](https://docs.devin.ai/product-guides/skills) 和 [Claude Code](https://code.claude.com/docs/en/skills)。
 
-项目推进查 [阶段交付与验收](design/delivery-workflow.md)，范围与结论沿原工单回填。
+项目按 [业务块与 E2E 交付](design/delivery-workflow.md) 逐块梳理，先核游戏进入、切换与返回。范围与结论沿原工单回填。
 
 ## 阅读顺序
 | # | 文档 | 内容 | 状态 |
