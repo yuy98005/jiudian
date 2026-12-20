@@ -64,6 +64,80 @@ def admin_operator_account(cookie_header):
     return ADMIN_OPERATOR_SESSIONS.get(sid, '')
 
 
+# Global.Privileges 快照键按会话有效权限回填；权限目录 id → #nav 菜单选择器
+# （目录 CategoryName 即菜单名：47 调赔记录=快照中改名的操盘记录，53/54/55/60 为个人中心子项）。
+_FLAG_TO_CATALOG = {
+    'AccountView': 44, 'AccountUpdate': 44, 'AccountLog': 44,
+    'MonitoringView': 45, 'MonitoringUpdate': 45, 'MonitoringQuickOdds': 45, 'MonitoringSell': 45,
+    'ProfitView': 46,
+    'ReportAward': 48, 'ReportAwardDetail': 48,
+    'DrawNumView': 49, 'DrawNumUpdate': 49,
+    'SystemSettingView': 50, 'SystemSettingUpdate': 50,
+    'OperatorView': 51, 'OperatorUpdate': 51, 'OperatorLog': 51,
+    'OperatorGroupView': 52, 'OperatorGroupUpdate': 52,
+    'FollowBetView': 56, 'FollowBetUpdate': 56,
+}
+_CATALOG_MENU = [
+    (44, 'span[name="账户管理"]'), (45, 'span[name="即时注单"]'),
+    (46, 'span[name="盈亏统计"]'), (47, 'span[name="操盘记录"]'),
+    (48, 'span[name="报表"]'), (49, 'span[name="开奖结果"]'),
+    (50, 'span[name="系统设置"]'), (51, 'span[name="管理员"]'),
+    (52, 'span[name="管理员组"]'), (56, 'span[name="跟投"]'),
+    (53, 'a[name="info"]'), (54, 'a[name="rule"]'),
+    (55, 'a[href="#!password"]'), (60, 'a[name="securityInfo"]'),
+]
+
+
+def _shell_privilege_ids(account):
+    """会话有效权限目录 id：覆盖夹具按位映回目录；操作员会话取所属组集合；
+    无受限上下文返回 None（不裁剪）。须在 _OPERATOR_END=admin 上下文内调用。"""
+    st = sim._state()
+    override = st.get(sim._operator_state_key('operator_current_privileges')) or {}
+    if isinstance(override, dict) and override:
+        return set(pid for k, pid in _FLAG_TO_CATALOG.items() if override.get(k))
+    row = sim._operator_account_by_login(account) if account else None
+    if row:
+        return sim._operator_group_privilege_id_set(
+            sim._operator_group_find(row.get('GroupId') or 0) or {})
+    return None
+
+
+def _patch_shell_privileges(page, account):
+    """受限会话外壳：Global.Privileges 回填有效权限位，RESTRICTED_MENUS 交给
+    header 菜单渲染层在每次重排后压制。send_html 在 API 派发外运行，
+    _OPERATOR_END 默认 agent，须显式置 admin 让 sim 读 company_* 键。"""
+    if not sim:
+        return page
+    token = sim._OPERATOR_END.set('admin')
+    try:
+        row = sim._operator_account_by_login(account) if account else None
+        mid = int(row.get('MemberId') or 0) if row else 0
+        query = {'_local_memberid': [str(mid)]} if mid else {}
+        cur = sim._operator_privileges_current(query)
+
+        def merge(m):
+            orig = {k: v == 'true' for k, v in
+                    re.findall(r'(\w+):\s*(true|false)', m.group(0))}
+            merged = {k: bool(cur.get(k, True)) for k in orig}
+            if merged == orig:
+                return m.group(0)
+            return 'Privileges: ' + json.dumps(merged, ensure_ascii=True)
+
+        page = re.sub(r'(?<![A-Za-z_])Privileges: \{[^{}]*\}', merge, page, count=1)
+        ids = _shell_privilege_ids(account)
+        if ids is None:
+            return page
+        hidden = [sel for pid, sel in _CATALOG_MENU if pid not in ids]
+        if not ({53, 54, 55, 60} & ids):
+            hidden.append('span[name="个人中心"]')
+        return page.replace(
+            'Global.TOKEN = "";',
+            'Global.RESTRICTED_MENUS = %s;\n    Global.TOKEN = "";'
+            % json.dumps(hidden, ensure_ascii=True), 1)
+    finally:
+        sim._OPERATOR_END.reset(token)
+
+
 GENERIC_OK = {'Status': 1, 'Data': {
     'Details': [], 'Data': [], 'MemberList': [], 'OddsData': [], 'Datas': [],
     'TotalStatData': [], 'ProxyList': [], 'DoubleDragon': [], 'DoubleDragonData': [],
@@ -119,6 +193,8 @@ class Handler(SimpleHTTPRequestHandler):
             # 顶栏可见身份与 Global.Account 同源：快照把登录名硬编码在 info 区。
             page = page.replace('cat6666&nbsp;<span>公司</span>',
                                 '%s&nbsp;<span>公司</span>' % html.escape(account), 1)
+            if rel == '_pages/index.html':
+                page = _patch_shell_privileges(page, account)
             data = page.encode('utf-8')
         self.send_response(200)
         self.send_header('Content-Type', 'text/html; charset=utf-8')

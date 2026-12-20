@@ -953,6 +953,11 @@
                 $("#nav span[name=" + key + "]")[value ? "show" : "hide"]();
             });
 
+            // 受限会话的权限裁剪压过游戏上下文显隐（外壳按会话注入 RESTRICTED_MENUS）。
+            $.each(Global.RESTRICTED_MENUS || [], function (i, sel) {
+                $("#nav " + sel).hide();
+            });
+
         },
         no_such_function: function (element) {
             var function_name = "";
