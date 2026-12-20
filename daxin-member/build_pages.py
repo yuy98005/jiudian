@@ -77,6 +77,8 @@ def shell_extra(html):
     # ifr_result（开奖结果 iframe）和 ifr_main（游戏主 iframe）本地化
     html = re.sub(r'src="/\(S\(mock\)\)/App/GetLatest[^"]*"', 'src="/g/App/Status"', html)
     html = re.sub(r'src="/\(S\(mock\)\)/Company/RedirectToGame/[^"]*"', 'src="/Company/RedirectToGame/?GameId=2001&p=2"', html)
+    # Empty NAVIGATION_URL keeps logout on the same-origin /Member/Login fallback.
+    html = re.sub(r'var NAVIGATION_URL\s*=\s*"[^"]*";', 'var NAVIGATION_URL = "";', html, count=1)
     return html
 
 def _png_chunk(kind, data):
