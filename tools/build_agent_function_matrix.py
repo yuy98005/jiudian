@@ -1,9 +1,11 @@
 #!/usr/bin/env python3
 import json,collections
 from pathlib import Path
-ROOT=Path('/opt/workspaces/other-project'); OUT=ROOT/'docs/daxin-map'
+ROOT=Path(__file__).resolve().parents[1]; OUT=ROOT/'docs/daxin-map'
 GAME_TYPES={2001:1,2002:1,2003:1,2102:2,2103:2,2202:3,2203:3,2300:4,2301:4}
 def main():
+ from precheck_guard import require_guard
+ require_guard()
  gaps=json.loads((OUT/'gap-register.json').read_text(encoding='utf-8'))['rows']
  wm=json.loads((OUT/'write-endpoint-matrix.json').read_text(encoding='utf-8'))
  pages=[]

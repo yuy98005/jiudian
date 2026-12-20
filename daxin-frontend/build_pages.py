@@ -7,9 +7,11 @@
 import re
 from pathlib import Path
 
-MIRROR = Path('/opt/workspaces/other-project/daxin-static/site/pages')
-GAME_FRAME = Path('/opt/workspaces/other-project/daxin-admin/capture/grab3/raw-html/frame2_App_Index.html')
-OUT = Path('/opt/workspaces/other-project/daxin-frontend/webroot')
+ROOT = Path(__file__).resolve().parents[1]
+
+MIRROR = ROOT / 'daxin-static/site/pages'
+GAME_FRAME = ROOT / 'daxin-admin/capture/grab3/raw-html/frame2_App_Index.html'
+OUT = ROOT / 'daxin-frontend/webroot'
 PAGES = OUT / '_pages'
 
 HOST_MAP = [
@@ -163,6 +165,10 @@ def build(src, dst):
     print('built', dst.relative_to(OUT))
 
 def main():
+    import sys
+    sys.path.insert(0, str(ROOT / "tools"))
+    from precheck_guard import require_guard
+    require_guard()
     build(MIRROR / '01-entry.html', PAGES / 'entry.html')
     build(MIRROR / '02-testspeed.html', PAGES / 'testspeed.html')
     build(MIRROR / '03-login.html', PAGES / 'login.html')

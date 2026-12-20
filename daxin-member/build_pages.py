@@ -3,9 +3,10 @@
 import re
 from pathlib import Path
 
-CAP = Path('/opt/workspaces/other-project/daxin-member/capture')
-PAGES = Path('/opt/workspaces/other-project/daxin-member/webroot/_pages')
-PAGES.mkdir(parents=True, exist_ok=True)
+ROOT = Path(__file__).resolve().parents[1]
+
+CAP = ROOT / 'daxin-member/capture'
+PAGES = ROOT / 'daxin-member/webroot/_pages'
 
 def _find_div_end(html, start):
     """从 <div 起点扫描配对结束位置；用于清除抓取时固化进 DOM 的运行时 overlay。"""
@@ -106,7 +107,7 @@ def _write_png(path, width, height, pixel_func):
 def ensure_history_assets():
     """账户历史状态按钮 49x21 背景图：真实抓取缺失，本地生成近似样式。"""
     import math
-    img_dir = Path('/opt/workspaces/other-project/daxin-member/webroot/Images/Default')
+    img_dir = ROOT / 'daxin-member/webroot/Images/Default'
     img_dir.mkdir(parents=True, exist_ok=True)
     specs = {
         'history.png': ((244, 244, 244, 255), (255, 255, 255, 255), (155, 155, 155, 255)),
@@ -174,7 +175,7 @@ def sync_entry_assets():
     """同步入口公开静态资源；它们是会员端独立前端资源，不借代理端。"""
     import shutil
     srcbase = CAP / 'grab3/static/entry'
-    dstbase = Path('/opt/workspaces/other-project/daxin-member/webroot/e')
+    dstbase = ROOT / 'daxin-member/webroot/e'
     for rel in ['Scripts/TestSpeedAI.js', 'Scripts/App/Libs/jquery.js', 'Styles/ai_frontend.css']:
         src = srcbase / rel
         if src.exists():
@@ -190,7 +191,7 @@ def sync_entry_assets():
             print('synced entry asset', rel, dst.stat().st_size)
     shell_css = CAP / 'grab3/static/shell/Styles/ai.css'
     if shell_css.exists():
-        dst = Path('/opt/workspaces/other-project/daxin-member/webroot/Styles/ai.css')
+        dst = ROOT / 'daxin-member/webroot/Styles/ai.css'
         dst.parent.mkdir(parents=True, exist_ok=True)
         shutil.copy2(shell_css, dst)
         print('synced shell asset Styles/ai.css', dst.stat().st_size)
@@ -207,6 +208,11 @@ def agreement_extra(html):
     return re.sub(r'var NAVIGATION_URL\s*=\s*"[^"]*";', 'var NAVIGATION_URL = "";', html, count=1)
 
 def main():
+    import sys
+    sys.path.insert(0, str(ROOT / "tools"))
+    from precheck_guard import require_guard
+    require_guard()
+    PAGES.mkdir(parents=True, exist_ok=True)
     ensure_history_assets()
     build(CAP / 'frame0-dom.html', PAGES / 'index.html', shell_extra)
     build(CAP / 'frame1-dom.html', PAGES / 'game_status.html', game_status_extra)

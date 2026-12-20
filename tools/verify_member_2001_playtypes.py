@@ -19,7 +19,6 @@ from playwright.sync_api import sync_playwright
 import local_sim_harness  # noqa: F401
 ROOT = local_sim_harness.ROOT
 OUTDIR = ROOT / 'capture-evidence/local-verification/member-2001-playtypes'
-OUTDIR.mkdir(parents=True, exist_ok=True)
 BASE = local_sim_harness.base_url('member')
 GAME_ID = 2001
 
@@ -826,6 +825,7 @@ def summarize(result):
 
 
 def main():
+    OUTDIR.mkdir(parents=True, exist_ok=True)
     result = {'game_id': GAME_ID, 'base': BASE, 'started_at': time.strftime('%Y-%m-%d %H:%M:%S'), 'tabs': [], 'passed': False}
     browser = None
     with sync_playwright() as p:

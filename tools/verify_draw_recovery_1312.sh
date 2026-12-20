@@ -1,6 +1,10 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
+if [[ ${1:-} == isolated-go-tests ]]; then
+    /usr/bin/python3 -IB -c 'import sys; sys.path.insert(0, "/"); import guard; guard.require_guard("official", "go")'
+fi
+
 root="$(cd "$(dirname "$0")/.." && pwd)"
 pg="$(pg_config --bindir)"
 go="${GO_BIN:-/usr/local/go/bin/go}"
@@ -77,6 +81,7 @@ if [[ "${1:-}" == isolated-go-tests ]]; then
     cache="$(env -u DAXIN_DATABASE_URL "$go" env GOCACHE)"
     modules="$(env -u DAXIN_DATABASE_URL "$go" env GOMODCACHE)"
     env -i PATH="$PATH" HOME="$work" GOCACHE="$cache" GOMODCACHE="$modules" GOPROXY=off GOTOOLCHAIN=local \
+        TZ=Asia/Shanghai GOMAXPROCS=2 \
         DAXIN_RUN_DB_TESTS=1 DAXIN_DATABASE_URL="$DAXIN_DATABASE_URL" \
         DAXIN_DRAW_SOURCE=local timeout --kill-after=5s 200s "$go" test -p 1 -json -count=1 ./internal/...
     exit

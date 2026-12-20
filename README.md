@@ -79,7 +79,7 @@
 - **端口**：管理 18082 / 代理 18083 / 会员 18084（公网 34.85.24.102 同端口）
 - **重启**：改 sim 后重启对应 server；`member` 必须 `PORT=18084` 启动；重启后 `/proc/<pid>/cwd` + `ss -ltnp` 验证
 - **build**：改 build 源后必须重新 build + 跑 `test_build_idempotent`
-- **回归**：`python3 tools/run_full_regression.py`（可加 `--jobs 8` 并行）；发布验收另核对跳过项和隔离数据库结果
+- **回归**按[预检入口](tests/precheck-resources.md)使用已冻结的五个参数下发 full。发布验收另核对跳过项和隔离数据库结果。
 - **测试隔离**：用 `tests/daxin_test_isolation.py` / `tools/local_sim_harness.py`
 - **QA 槽位冲突**：看到 `QA groupN is busy` 先等待当前门禁结束，不要删除锁文件；排查、恢复和并行复验见[路由图的浏览器门禁小节](docs/design/routing-map.md)。
 - **核心代码**：三端 `server.py` + `shared/sim.py`（业务蓝本 8400 行）+ `shared/game-blueprints/`

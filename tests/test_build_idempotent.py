@@ -4,6 +4,7 @@
 import hashlib
 import importlib.util
 import pathlib
+import sys
 import unittest
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
@@ -18,6 +19,9 @@ def load_module(name, fp):
 
 class BuildIdempotentTest(unittest.TestCase):
     def capture_build(self, subdir):
+        sys.path.insert(0, str(ROOT / 'tools'))
+        from precheck_guard import require_guard
+        require_guard()
         base = ROOT / subdir
         bp = load_module('bp_' + subdir.replace('-', '_'), base / 'build_pages.py')
         writes = []

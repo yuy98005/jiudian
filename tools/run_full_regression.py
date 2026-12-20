@@ -17,7 +17,7 @@ import time
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-OUTDIR = ROOT / 'capture-evidence' / 'local-verification' / 'full-regression'
+OUTDIR = ROOT / '.precheck-logs' / 'full-regression'
 
 
 def clean_env():
@@ -66,6 +66,9 @@ def silent_unittest_files(tests):
 
 
 def main():
+    sys.path.insert(0, str(ROOT / 'tools'))
+    from precheck_guard import require_guard
+    require_guard()
     ap = argparse.ArgumentParser()
     ap.add_argument('--jobs', type=int, default=1, help='并行 worker 数；1 为串行')
     ap.add_argument('--timeout', type=int, default=180, help='单测试超时秒数')
