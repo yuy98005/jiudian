@@ -1391,7 +1391,7 @@ def _go_quote_overlay(gid, data, sim_ts, account=None, handicap_id=1, *, bridge=
     return data
 
 
-def api_bet_data(query, body=None, game_id=None, *, quote_bridge=None):
+def api_bet_data(query, body=None, game_id=None, *, quote_bridge=None, end='member'):
     """会员端核心：Bet/GetBetData —— 字段对齐真实站结构；游戏上下文由本地游戏域传入。"""
     gid = game_id_from_sources(query, body, {'GameId': game_id} if game_id else None)
     cfg = game_config(gid)
@@ -1479,6 +1479,7 @@ def api_bet_data(query, body=None, game_id=None, *, quote_bridge=None):
         if isinstance(data.get('OddsDatas'), list):
             for row in data['OddsDatas']:
                 row['IsPaused'] = int(is_closed or str(row.get('MarketTypeId')) in paused_markets)
+        _apply_member_saved_board_quickselects(data, gid, query, end=end)
         return resp(_go_quote_overlay(gid, data, sim_ts, member_ctx.get('account'), handicap_id, bridge=quote_bridge))
     rows = list(_catalog_market_rows(gid, rows))
     if mt_filter:
@@ -1515,6 +1516,7 @@ def api_bet_data(query, body=None, game_id=None, *, quote_bridge=None):
         'EnabledStatus': 0 if is_closed else 1,
         'IsPaused': 1 if (is_closed or account_paused) else 0,
     }
+    _apply_member_saved_board_quickselects(data, gid, query, end=end)
     return resp(_go_quote_overlay(gid, data, sim_ts, member_ctx.get('account'), handicap_id, bridge=quote_bridge))
 
 def _query_value(query, name, default=''):
@@ -5196,6 +5198,39 @@ def _member_quickselect_selected(st, key, gid):
         return list(mine.get(str(gid)) or [])
     legacy = saved.get(str(gid))
     return list(legacy) if isinstance(legacy, list) else []
+
+
+def _apply_member_saved_board_quickselects(data, gid, query=None, end='member'):
+    """盘面快选跟随会员已保存且非空的勾选。
+
+    只在会员端、且请求带有已认证会员身份时过滤。管理端与代理端保持蓝图默认列表。
+    无显式会员身份时不回落默认会员。无本人记录或空保存时保持蓝图默认列表。
+    只保留当前盘面目录里仍被勾选的项，不把个人资讯里的目录外项目补进盘面。
+    """
+    if str(end or '') != 'member':
+        return data
+    if not isinstance(data, dict):
+        return data
+    rows = data.get('QuickSelects')
+    if not isinstance(rows, list) or not rows:
+        return data
+    ctx = _member_context(query)
+    try:
+        member_id = int(ctx.get('member_id') or 0)
+    except Exception:
+        member_id = 0
+    if not ctx.get('explicit') or not ctx.get('row') or not member_id:
+        return data
+    saved = _member_quickselect_selected(
+        _state(), _member_setting_key(ctx), gid)
+    if not saved:
+        return data
+    enabled = {str(x) for x in saved}
+    data['QuickSelects'] = [
+        row for row in rows
+        if str((row or {}).get('QuickSelectId')) in enabled
+    ]
+    return data
 
 
 def api_update_member_quickselect(body, game_id=None, query=None):
@@ -11731,7 +11766,7 @@ def _handle(path, query, body, raw_body='', game_id=None, end='member', *, quote
             return resp({'CompanyReportQueryLimitDays': 45, 'MiddleReportQueryLimitDays': 30,
                          'MemberLockForNonLoginDays': 15, 'IsUseSafePassword': False})
     if p == '/Bet/GetBetData':
-        return api_bet_data(query, body, gid, quote_bridge=quote_bridge)
+        return api_bet_data(query, body, gid, quote_bridge=quote_bridge, end=end)
     if p == '/Bet/DoBet':
         return api_do_bet(body or {}, raw_body, gid, query)
     if p == '/Member/GetQuickSelectBetOddsData':
