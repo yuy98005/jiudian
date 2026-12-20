@@ -22,6 +22,18 @@
             $(":checkbox", $("#bd_permission_" + type)).prop("checked", (this.name == 1));
         });
 
+        this.d.on("click", ".fn-back", function () {
+            // 来源列表的查询态随链接进入 Param：按 rtn_* 还原原页，无态则按原 history.back。
+            var param = _this.json.Param || {};
+            if (param.rtn_pageindex || param.rtn_pagesize || param.rtn_keyword) {
+                G.util.setHash("#!operator_group?pageindex=" + (param.rtn_pageindex || "1")
+                    + "&pagesize=" + (param.rtn_pagesize || "")
+                    + "&keyword=" + encodeURIComponent(param.rtn_keyword || ""));
+            } else {
+                history.back();
+            }
+        });
+
         // 切換遊戲重新拿權限
         doc.bind("pageready", function (e, url) {
             _this.getPermission();

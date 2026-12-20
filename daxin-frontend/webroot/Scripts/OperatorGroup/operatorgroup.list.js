@@ -20,6 +20,15 @@
         var _this = this;
 
         this.form = $("form", this.d);
+        // 详情返回带回的查询态（Param 来自 hash 参数）：表单与分页控件同步到原页。
+        var param = this.json.Param || {};
+        if (param.keyword) {
+            this.form[0].keyword.value = param.keyword;
+        }
+        this.form[0].pageindex.value = this.json.Data.PageIndex || 1;
+        if (param.pagesize) {
+            this.form[0].pagesize.value = param.pagesize;
+        }
         this.form.validate({
             submitHandler: function () {
                 _this.form[0].pageindex.value = 1;
@@ -34,6 +43,7 @@
 
         this.pager = $("#pager").pagination({
             data: {
+                pageIndex: this.json.Data.PageIndex,
                 pageCount: this.json.Data.PageCount,
                 recordCount: this.json.Data.RecordCount
             },
@@ -45,6 +55,15 @@
         });
 
         UpdateSplitMark();
+        _this.stamp_return_state();
+    };
+
+    // 列表→组详情往返页态：详情链接携带当前查询态，返回时按 rtn_* 还原。
+    OperatorGroupList.prototype.stamp_return_state = function () {
+        var rtn = this.form.serialize().replace(/(^|&)([^=&]+)=/g, "$1rtn_$2=");
+        this.d.find('a[href^="#!operator_group.edit"]').each(function () {
+            this.setAttribute("href", this.getAttribute("href") + "&" + rtn);
+        });
     };
 
     OperatorGroupList.prototype.do_remove = function (t) {
@@ -92,6 +111,7 @@
             },
             renderSuccess: function (x) {
                 UpdateSplitMark();
+                _this.stamp_return_state();
             }
         });
     };
