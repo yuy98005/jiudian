@@ -41,6 +41,7 @@
                         </thead>
                         <tbody class="hover">
                             {{each Data.Main as item i}}
+                            {{if item}}
                             <tr data-marketcategoryid>
                                 <th class="name">
                                     {{item.MarketCategoryId | format_marketcategory_name}}
@@ -69,6 +70,7 @@
                                 <td><span>{{item.OddsMin}}</span></td>                                
                                 {{/if}}
                             </tr>
+                            {{/if}}
                             {{/each}}
                         </tbody>
                     </table>
