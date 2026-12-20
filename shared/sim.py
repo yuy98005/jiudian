@@ -8979,7 +8979,8 @@ def _session_store_rows(st):
 
 
 def _admin_operator_session_key(st, login_name):
-    """公司操作员的会话键。桥接 id 仍是 0，不能拿操作员 MemberId 当主体。"""
+    """公司操作员的会话键。桥接 id 仍是 0，不能拿操作员 MemberId 当主体。
+    操作员可用原始 Account 或自定义登录别名进入；会话键一律归一到原始 Account。"""
     typed = str(login_name or '').strip()
     if not typed:
         return ''
@@ -8987,7 +8988,8 @@ def _admin_operator_session_key(st, login_name):
     rows = st.get('company_operators') or []
     if isinstance(rows, list):
         for row in rows:
-            if str(row.get('Account') or '').strip().lower() == wanted:
+            if wanted in (str(row.get('Account') or '').strip().lower(),
+                          str(row.get('CustomAccount') or '').strip().lower()):
                 canonical = str(row.get('Account') or '').strip()
                 return canonical or typed
     return typed
@@ -10638,9 +10640,11 @@ def _agent_first_pending_custom():
 
 
 def _operator_account_by_login(account):
+    """操作员登录名识别：原始 Account 或自定义登录别名（CustomAccount）都可进。"""
     account = str(account or '').lower()
     for row in _operator_rows():
-        if str(row.get('Account') or '').lower() == account:
+        if account and account in (str(row.get('Account') or '').lower(),
+                                   str(row.get('CustomAccount') or '').lower()):
             return row
     return None
 
