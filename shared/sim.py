@@ -8204,6 +8204,10 @@ def api_operator_group_list(query):
     if not _operator_privilege_allowed('OperatorGroupView', query):
         return _operator_denied()
     rows = [{'GroupId': x.get('GroupId'), 'GroupName': x.get('GroupName'), 'UpdatedTime': x.get('UpdatedTime')} for x in _operator_group_rows()]
+    # 与 api_operator_list 同口径：keyword 按名称包含匹配（大小写不敏感），先筛后分页。
+    keyword = str(_query_value(query, 'keyword', '') or '').strip().lower()
+    if keyword:
+        rows = [x for x in rows if keyword in str(x.get('GroupName') or '').lower()]
     try: page_size = max(1, int(_query_value(query, 'pagesize', '30') or 30))
     except Exception: page_size = 30
     try: page_index = max(1, int(_query_value(query, 'pageindex', '1') or 1))
