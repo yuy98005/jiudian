@@ -249,7 +249,7 @@
 </script>
 
 <script type="text/html" id="tpl_subcomplay_list">
-    {{if !Data.Company.length}}
+    {{if !Data.Company || typeof Data.Company.splice != 'function' || !Data.Company.length}}
     <tr>
         <td colspan="10" class="tc">暂无数据!</td>
     </tr>
