@@ -115,6 +115,38 @@ class OperatorEndCatalogTest(unittest.TestCase):
         self.assertIn(all_rows[0], match['Data'])
         self.assertEqual(self.read('agent', keyword=[all_rows[0]['Account']])['RecordCount'], 0)
 
+    def test_company_group_keyword_filters_before_pagination(self):
+        names = (['kwgrp-1-%02d' % i for i in range(35)]
+                 + ['kwgrp-a-%s%s' % (chr(97 + i // 26), chr(97 + i % 26)) for i in range(35)])
+        st = sim._state()
+        st['company_operator_groups'] = [
+            {'GroupId': 800000 + i, 'GroupName': name, 'UpdatedTime': '2026-12-20 00:00:00',
+             'PrivilegeId': []}
+            for i, name in enumerate(names)]
+        sim._save_json(sim.STATE_FILE, st)
+
+        def page(**query):
+            return sim.handle('/Operator/GetOperatorGroupList', query, {}, end='admin')['Data']
+
+        first = page(keyword=['1'], pageindex=['1'], pagesize=['30'])
+        self.assertEqual((first['RecordCount'], first['PageCount'], first['PageIndex'],
+                          len(first['Data'])), (35, 2, 1, 30))
+        self.assertEqual([r['GroupName'] for r in first['Data']], names[:30])
+        second = page(keyword=['1'], pageindex=['2'], pagesize=['30'])
+        self.assertEqual((second['RecordCount'], second['PageIndex'], len(second['Data'])),
+                         (35, 2, 5))
+        self.assertTrue(all('1' in r['GroupName'] for r in first['Data'] + second['Data']))
+        upper = page(keyword=['KWGRP-1'], pagesize=['100'])
+        self.assertEqual(upper['RecordCount'], 35)
+        miss = page(keyword=['no-such-group'], pagesize=['30'])
+        self.assertEqual((miss['RecordCount'], miss['PageCount'], miss['Data']), (0, 1, []))
+        cleared = page(keyword=[''], pageindex=['3'], pagesize=['30'])
+        self.assertEqual((cleared['RecordCount'], len(cleared['Data'])), (70, 10))
+        # 代理端同函数同口径：过滤作用于各自的组目录。
+        agent = sim.handle('/Operator/GetOperatorGroupList', {'keyword': ['no-such-group']},
+                           {}, end='agent')['Data']
+        self.assertEqual(agent['RecordCount'], 0)
+
     def test_request_scope_is_reset_after_exception_and_parallel_reads(self):
         self.read('admin')
         self.read('agent')
