@@ -111,6 +111,25 @@ def render_pc_game_sort(html, preferences):
                         f'src="/Company/RedirectToGame/?GameId={active}&p=2"', 1)
 
 
+def render_member_shell_account(html, account):
+    """Replace captured demo shell account with the authenticated original Account."""
+    account = str(account or '').strip()
+    if not account:
+        return html
+    escaped = html_lib.escape(account, quote=True)
+    html = html.replace(
+        '账户：<span class="bold">huiyuan111</span>',
+        '账户：<span class="bold">%s</span>' % escaped,
+        1,
+    )
+    html = html.replace(
+        'huiyuan111 <span id="member_sts"',
+        '%s <span id="member_sts"' % escaped,
+        1,
+    )
+    return html
+
+
 class Handler(SimpleHTTPRequestHandler):
     # 禁死一切外发：连接/图片/iframe 仅限同源，内联脚本与 eval 放行（前端框架需要）
     CSP = "default-src 'self' 'unsafe-inline' 'unsafe-eval' data: blob:; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://ajax.aspnetcdn.com https://www.hinet.net https://www.baidu.com; connect-src 'self' data: blob:; img-src 'self' data: blob: https://www.baidu.com https://www.hinet.net; frame-src 'self'; child-src 'self'; frame-ancestors 'self'"
@@ -202,6 +221,17 @@ class Handler(SimpleHTTPRequestHandler):
                     html = re.sub(r'Global\.TOKEN\s*=\s*"[^"]*"',
                                   'Global.TOKEN = "%s"' % sim.h5_session_token(mid), html, count=1)
                 data = html.encode('utf-8')
+            except Exception:
+                pass
+        if rel in ('_pages/index.html', '_pages/h5/index.html') and sim:
+            try:
+                html = data.decode('utf-8')
+                mid = self.current_auth_member()
+                row = sim.session_account_row(mid, 'member') if mid else None
+                account = ''
+                if row:
+                    account = str(row.get('Account') or row.get('CustomAccount') or '').strip()
+                data = render_member_shell_account(html, account).encode('utf-8')
             except Exception:
                 pass
         self.send_response(200)
