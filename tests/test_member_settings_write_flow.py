@@ -112,19 +112,34 @@ class MemberSettingsWriteFlowTest(unittest.TestCase):
             self.assertEqual(r, {'Status': 2, 'Data': '参数错误'}, (gid, value))
         self.assertEqual((sim._state().get('quickselect_enabled') or {}), before)
 
+    def _explicit_member_query(self, member_id=None):
+        if member_id is None:
+            ctx = sim._member_context(None)
+            member_id = ctx.get('member_id')
+        self.assertTrue(member_id)
+        return {'_local_memberid': [str(member_id)]}
+
+    def _board_quickselect_ids(self, query, end='member'):
+        payload = sim.handle('/Bet/GetBetData', query, {}, game_id=2001, end=end)
+        return [row['QuickSelectId'] for row in payload['Data']['QuickSelects']]
+
     def test_quickselect_settings_only_id_saves_without_changing_bet_catalog(self):
+        query = self._explicit_member_query()
+
         def bet_ids():
-            return [row['QuickSelectId'] for row in sim.api_bet_data({}, {}, 2001)['Data']['QuickSelects']]
+            return self._board_quickselect_ids(query)
 
         before = bet_ids()
         self.assertEqual(len(before), 16)
         self.assertNotIn(75, before)
-        result = sim.api_update_member_quickselect({'QuickSelectIds': '1,75'}, 2001)
+        result = sim.api_update_member_quickselect({'QuickSelectIds': '1,75'}, 2001, query)
         self.assertEqual(result['Status'], 1)
-        catalog = sim.api_personal_info(2001)['Data']['MemberQuickSelectList']
+        catalog = sim.api_personal_info(2001, query)['Data']['MemberQuickSelectList']
         self.assertEqual(len(catalog), 88)
         self.assertEqual({row['QuickSelectId'] for row in catalog if row['IsSelected']}, {1, 75})
-        self.assertEqual(bet_ids(), before)
+        # 目录外项目仍不进入盘面；盘面只保留已保存且属于原盘面目录的项。
+        self.assertEqual(bet_ids(), [1])
+        self.assertNotIn(75, bet_ids())
 
         st = sim._state()
         st['credit_reset_day'] = '2000-01-01'
@@ -132,8 +147,55 @@ class MemberSettingsWriteFlowTest(unittest.TestCase):
         state = Path(sim.STATE_FILE)
         snapshot = state.read_bytes()
         for gid, ids in ((2001, '75,2147483647'), (2102, '75')):
-            self.assertEqual(sim.api_update_member_quickselect({'QuickSelectIds': ids}, gid)['Status'], 2)
+            self.assertEqual(sim.api_update_member_quickselect({'QuickSelectIds': ids}, gid, query)['Status'], 2)
             self.assertEqual(state.read_bytes(), snapshot)
+
+    def test_board_quickselects_follow_saved_selection_and_keep_empty_default(self):
+        query = self._explicit_member_query()
+
+        def bet_ids():
+            return [str(x) for x in self._board_quickselect_ids(query)]
+
+        original = [str(x) for x in list(range(1, 15)) + [23021, 23022]]
+        self.assertEqual(bet_ids(), original)
+        changed = [item for item in original if item != '1']
+        self.assertEqual(sim.api_update_member_quickselect(
+            {'QuickSelectIds': ','.join(changed)}, 2001, query)['Status'], 1)
+        self.assertEqual(bet_ids(), changed)
+        self.assertNotIn('1', bet_ids())
+        self.assertEqual(sim.api_update_member_quickselect(
+            {'QuickSelectIds': ','.join(original)}, 2001, query)['Status'], 1)
+        self.assertEqual(bet_ids(), original)
+        self.assertEqual(sim.api_update_member_quickselect(
+            {'QuickSelectIds': ''}, 2001, query)['Status'], 1)
+        info = sim.api_personal_info(2001, query)['Data']['MemberQuickSelectList']
+        self.assertFalse(any(row.get('IsSelected') for row in info))
+        self.assertEqual(bet_ids(), original)
+
+    def test_admin_and_agent_bet_data_keep_blueprint_when_member_saved_quickselect(self):
+        query = self._explicit_member_query()
+        original = [str(x) for x in list(range(1, 15)) + [23021, 23022]]
+        changed = [item for item in original if item != '1']
+        self.assertEqual(sim.api_update_member_quickselect(
+            {'QuickSelectIds': ','.join(changed)}, 2001, query)['Status'], 1)
+        self.assertEqual([str(x) for x in self._board_quickselect_ids(query)], changed)
+
+        admin_ids = [str(x) for x in self._board_quickselect_ids({}, end='admin')]
+        self.assertEqual(admin_ids, original)
+        admin_with_member_ids = [str(x) for x in self._board_quickselect_ids(query, end='admin')]
+        self.assertEqual(admin_with_member_ids, original)
+
+        agent_row = next(
+            row for row in (sim._state().get('agent_accounts') or [])
+            if int(row.get('MemberLevel') or 0) != 11)
+        agent_query = {'_local_memberid': [str(agent_row['MemberId'])]}
+        agent_ids = [str(x) for x in self._board_quickselect_ids(agent_query, end='agent')]
+        self.assertEqual(agent_ids, original)
+        agent_with_member_ids = [str(x) for x in self._board_quickselect_ids(query, end='agent')]
+        self.assertEqual(agent_with_member_ids, original)
+
+        # 无显式会员身份时不回落默认会员的已保存勾选。
+        self.assertEqual([str(x) for x in self._board_quickselect_ids({})], original)
 
     def test_quickselect_uses_game_specific_settings_override(self):
         st = sim._state()
