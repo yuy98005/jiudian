@@ -4,6 +4,7 @@
 - 页面路由：入口安全码 -> 测速 -> 登录 -> 后台 shell -> 游戏 iframe
 - API mock：优先 mock/data/<路径>.json，没有则返回通用空成功结构
 """
+import html
 import json
 import os
 import posixpath
@@ -110,9 +111,15 @@ class Handler(SimpleHTTPRequestHandler):
         data = open(fp, 'rb').read()
         account = admin_operator_account(self.headers.get('Cookie', '')) if rel in SHELL_PAGES else ''
         if account:
-            data = re.sub(r'(?<![A-Za-z_])Account: "[^"]*"',
-                          lambda m: 'Account: "%s"' % account,
-                          data.decode('utf-8'), count=1).encode('utf-8')
+            page = data.decode('utf-8')
+            js_account = json.dumps(account, ensure_ascii=True).replace('<', '\\u003c')
+            page = re.sub(r'(?<![A-Za-z_])Account: "[^"]*"',
+                          lambda m: 'Account: %s' % js_account,
+                          page, count=1)
+            # 顶栏可见身份与 Global.Account 同源：快照把登录名硬编码在 info 区。
+            page = page.replace('cat6666&nbsp;<span>公司</span>',
+                                '%s&nbsp;<span>公司</span>' % html.escape(account), 1)
+            data = page.encode('utf-8')
         self.send_response(200)
         self.send_header('Content-Type', 'text/html; charset=utf-8')
         self.send_header('Content-Length', str(len(data)))
@@ -120,9 +127,11 @@ class Handler(SimpleHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(data)
 
-    def login_account(self, parsed):
+    def login_account(self, parsed, query=None):
+        # 真实登录是 GET /Member/DoLogin?Info=...：Info 与 sim 口径一致，body 优先再取 query。
+        info = sim._case_value(parsed, 'Info', 'info') or sim._case_value(query or {}, 'Info', 'info')
         try:
-            plain = sim.decrypt_info((parsed.get('Info') or [''])[0])
+            plain = sim.decrypt_info(info)
             return urllib.parse.unquote(plain.split(',')[0])
         except Exception:
             return ''
@@ -172,7 +181,7 @@ class Handler(SimpleHTTPRequestHandler):
                     is_operator = r.pop('_local_operator', False) if isinstance(r, dict) else False
                     if login_ok and is_operator and os.environ.get('DAXIN_SESSION_BRIDGE_SECRET'):
                         # 桥接 cookie 仍是公司 id 0、空账号名。操作员只记在会话上，用来撤销自己的旧桥接。
-                        sid = sim.session_create(0, 'admin', self.login_account(parsed))
+                        sid = sim.session_create(0, 'admin', self.login_account(parsed, query))
                         bridge = entry_security.issue_bridge_session(0, sid, 'admin')
                         account = ''
                         if sid:
