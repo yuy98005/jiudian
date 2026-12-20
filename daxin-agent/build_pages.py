@@ -3,9 +3,10 @@
 import re
 from pathlib import Path
 
-CAP = Path('/opt/workspaces/other-project/daxin-agent/capture')
-PAGES = Path('/opt/workspaces/other-project/daxin-agent/webroot/_pages')
-PAGES.mkdir(parents=True, exist_ok=True)
+ROOT = Path(__file__).resolve().parents[1]
+
+CAP = ROOT / 'daxin-agent/capture'
+PAGES = ROOT / 'daxin-agent/webroot/_pages'
 
 def clean_common(html):
     html = re.sub(r'\(S\([a-z0-9]+\)\)', '(S(mock))', html)
@@ -218,8 +219,8 @@ def entry_extra(html):
 def sync_entry_assets():
     """入口公开静态资源来自共同入口域 capture；页面仍使用代理端自己的 capture。"""
     import shutil
-    srcbase = Path('/opt/workspaces/other-project/daxin-member/capture/grab3/static/entry')
-    dstbase = Path('/opt/workspaces/other-project/daxin-agent/webroot/e')
+    srcbase = ROOT / 'daxin-member/capture/grab3/static/entry'
+    dstbase = ROOT / 'daxin-agent/webroot/e'
     for rel in ['Scripts/TestSpeedAI.js', 'Scripts/App/Libs/jquery.js', 'Styles/ai_frontend.css',
                 'Images/AI/front/bg_pc.jpg', 'Images/AI/front/kai-jiang.png', 'Images/AI/front/logo.png',
                 'Images/AI/kai-jiang-line.png']:
@@ -227,7 +228,7 @@ def sync_entry_assets():
         if not src.exists():
             continue
         if rel.startswith('Images/'):
-            dst = Path('/opt/workspaces/other-project/daxin-agent/webroot') / rel
+            dst = ROOT / 'daxin-agent/webroot' / rel
         else:
             dst = dstbase / rel
         dst.parent.mkdir(parents=True, exist_ok=True)
@@ -245,6 +246,11 @@ def build(src, dst, extra=None):
     print('built', dst.name, len(html))
 
 def main():
+    import sys
+    sys.path.insert(0, str(ROOT / "tools"))
+    from precheck_guard import require_guard
+    require_guard()
+    PAGES.mkdir(parents=True, exist_ok=True)
     build(CAP / 'frame0-dom.html', PAGES / 'index.html', shell_extra)
     build(CAP / 'frame1-dom.html', PAGES / 'game_status.html')
     game_frame = CAP / 'grab3/raw-html/frame2_App_Index.html'

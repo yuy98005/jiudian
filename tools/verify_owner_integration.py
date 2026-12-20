@@ -1,5 +1,4 @@
 """Test explicitly selected local commits without touching the main index or refs."""
-import argparse
 import hashlib
 import json
 import os
@@ -89,11 +88,14 @@ def resolve_runner_mode(command, fixture):
 
 
 def run(revisions, root=ROOT, manifest=None):
+    from precheck_guard import require_guard
+    require_guard()
     if {name for _, name in socket.if_nameindex()} != {'lo'}:
         raise SystemExit('run in an isolated loopback-only namespace')
     if not all(re.fullmatch('[0-9a-f]{40}', revision) for revision in revisions):
         raise SystemExit('supply reviewed full commit IDs')
-    env = {key: os.environ[key] for key in ('PATH', 'HOME')}
+    env = {key: os.environ[key] for key in ('PATH', 'HOME', 'GOMODCACHE', 'GOMAXPROCS',
+                                           'TZ', 'PLAYWRIGHT_BROWSERS_PATH')}
     env.update(GOPROXY='off', GOSUMDB='off', GOTOOLCHAIN='local', GIT_CONFIG_NOSYSTEM='1',
                GIT_CONFIG_GLOBAL=os.devnull, GIT_AUTHOR_NAME='Local QA', GIT_COMMITTER_NAME='Local QA',
                GIT_AUTHOR_EMAIL='qa@example.invalid', GIT_COMMITTER_EMAIL='qa@example.invalid')
@@ -122,6 +124,8 @@ def run(revisions, root=ROOT, manifest=None):
                         report.update(phase='conflict', conflicts=paths[:20])
                     raise
             report['tree'] = command('git', 'rev-parse', 'HEAD^{tree}').strip()
+            logs = Path('/work/.precheck-logs')
+            (logs / 'official.commit').write_text(command('git', 'cat-file', 'commit', 'HEAD'))
             command('git', 'diff', '--check', revisions[0], 'HEAD', '--', '.', ':(exclude)capture-evidence/')
             report['phase'] = 'go'
             try:
@@ -145,6 +149,7 @@ def run(revisions, root=ROOT, manifest=None):
             if not result_file.is_relative_to(work):
                 raise RuntimeError('report outside integration clone')
             result = json.loads(result_file.read_bytes())
+            save(logs / 'browser.json', result)
             if result['passed'] is not True or result['blocked_write_requests'] or not result['report_http']:
                 raise RuntimeError('report regression failed')
             report.update(report_requests=len(result['report_http']), phase='complete', passed=True)
@@ -156,11 +161,7 @@ def run(revisions, root=ROOT, manifest=None):
 
 
 if __name__ == '__main__':
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--root', type=Path, default=ROOT)
-    parser.add_argument('--manifest', type=Path)
-    parser.add_argument('revisions', nargs='+')
-    args = parser.parse_args()
-    if args.manifest:
-        subprocess.run(['/usr/sbin/ip', 'link', 'set', 'lo', 'up'], check=True)
-    run(args.revisions, args.root, args.manifest)
+    import sys
+    sys.path.insert(0, str(ROOT / 'tools'))
+    from precheck_dispatch import main
+    main()

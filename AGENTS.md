@@ -38,8 +38,8 @@
 ## 三、常用命令
 
 ```bash
-# 全量回归（95 个 python 测试，约 72-86 秒）
-python3 tools/run_full_regression.py
+# 全量回归使用 tests/precheck-resources.md 中独立冻结的五个参数
+tools/precheck/next.sh rehearse "$TRIAL" "$BASE" "$CANDIDATE" "$TREE" "$PATCH_SHA256" full
 
 # Go 构建+测试（含 PG 集成测试需加环境变量）
 cd daxin-server && /usr/local/go/bin/go test ./...
@@ -80,7 +80,8 @@ python3 tools/verify_qa_go_sync_isolation.py
 # 三分流测试门禁：sim、Go+PostgreSQL、浏览器混合路由分别落证据
 # 浏览器 lane 自动 reset/stop QA canary group9；需要 nginx 精确 gate-* 入口
 #（模板 deploy/nginx/hq888888-test-gate.conf，本机已装 /etc/nginx/conf.d/ 同名文件）
-python3 tools/run_test_gate.py --lanes sim,go,browser
+# sim 和隔离 Go 经预检入口运行。另有授权的浏览器门禁单独执行。
+python3 tools/run_test_gate.py --lanes sim,go --precheck-chain "$TRIAL" "$BASE" "$CANDIDATE" "$TREE" "$PATCH_SHA256"
 ```
 
 ## 四、架构真相（nginx 路由矩阵，2026-12-10 现状）

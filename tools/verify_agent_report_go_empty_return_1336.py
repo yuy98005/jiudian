@@ -370,6 +370,9 @@ def verify(page, base, agent_id, member_id, start, day, out, result, password):
 
 
 def main():
+    sys.path.insert(0, '/')
+    import guard
+    guard.require_guard('official')
     if {name for _, name in socket.if_nameindex()} != {'lo'}:
         raise SystemExit('loopback-only network namespace required')
     paths = ('daxin-server', 'daxin-agent', 'shared')

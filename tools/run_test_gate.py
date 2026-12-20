@@ -4,7 +4,7 @@
 
 每条 lane 独立落证据；Go 用 `go test -json` 解析 pass/fail/skip，
 配置要求的集成用例必须真实执行并通过（skip/missing 都视为门禁失败）。
-secrets 只注入子进程环境，不写入结果。
+sim 和 Go 由受保护的预检入口下发，浏览器 QA 沿独立槽位执行。
 """
 import argparse
 import json
@@ -14,9 +14,9 @@ import sys
 import time
 from pathlib import Path
 
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / 'tools'))
 from qa_slot_lock import LEASE_FD, SlotBusy, slot_lease
-
-ROOT = Path('/opt/workspaces/other-project')
 MANIFEST = ROOT / 'tools' / 'test_gate_manifest.json'
 DEFAULT_OUTDIR = ROOT / 'capture-evidence' / 'local-verification' / 'test-gate'
 CLEAN_KEYS = (
@@ -35,18 +35,6 @@ def clean_env():
     for key in CLEAN_KEYS:
         env.pop(key, None)
     return env
-
-
-def load_env_file(fp):
-    out = {}
-    path = Path(fp)
-    if not path.exists():
-        return out
-    for line in path.read_text().splitlines():
-        if '=' in line and not line.startswith('#'):
-            key, value = line.split('=', 1)
-            out[key.strip()] = value.strip().strip('"').strip("'")
-    return out
 
 
 def run_process(command, cwd, env, timeout, stdout_fp, stderr_fp, pass_fds=()):
@@ -78,100 +66,6 @@ def rel(path):
         return str(Path(path).relative_to(ROOT))
     except Exception:
         return str(path)
-
-
-def parse_go_json(stdout_fp):
-    tests = {}
-    packages = {}
-    output_lines = 0
-    for line in Path(stdout_fp).read_text(errors='replace').splitlines():
-        if not line.startswith('{'):
-            continue
-        try:
-            row = json.loads(line)
-        except Exception:
-            continue
-        output_lines += 1
-        package = row.get('Package') or ''
-        test = row.get('Test') or ''
-        action = row.get('Action') or ''
-        if test and action in ('pass', 'fail', 'skip'):
-            tests[(package, test)] = action
-        elif not test and action in ('pass', 'fail'):
-            packages[package] = action
-    counts = {'pass': 0, 'fail': 0, 'skip': 0}
-    for action in tests.values():
-        counts[action] += 1
-    skipped = sorted({'%s/%s' % key for key, action in tests.items() if action == 'skip'})
-    failed = sorted({'%s/%s' % key for key, action in tests.items() if action == 'fail'})
-    return {
-        'event_lines': output_lines,
-        'test_counts': counts,
-        'package_results': packages,
-        'skipped_tests': skipped,
-        'failed_tests': failed,
-        'test_actions': {'%s/%s' % key: action for key, action in sorted(tests.items())},
-    }
-
-
-def lane_command(lane_cfg, lane_output):
-    return [str(x).replace('{lane_output}', str(lane_output)) for x in lane_cfg['command']]
-
-
-def run_sim(cfg, lane_dir):
-    lane_output = lane_dir / 'sim-regression.json'
-    cmd = lane_command(cfg, lane_output)
-    env = clean_env()
-    proc = run_process(cmd, ROOT, env, int(cfg.get('timeout', 180)), lane_dir / 'stdout.txt', lane_dir / 'stderr.txt')
-    result = {'title': cfg.get('title'), 'command': cmd, 'process': proc, 'passed': proc['returncode'] == 0 and not proc['timed_out']}
-    if lane_output.exists():
-        data = load_json(lane_output)
-        rows = data.get('results') or []
-        by_name = {x.get('test'): x for x in rows}
-        required = []
-        for req in cfg.get('required_python_tests') or []:
-            row = by_name.get(req['file'])
-            required.append({
-                'id': req['id'], 'file': req['file'], 'why': req.get('why'),
-                'present': bool(row), 'passed': bool(row and row.get('passed')),
-                'duration': (row or {}).get('duration'),
-            })
-        result['regression'] = {
-            'result_file': rel(lane_output), 'total': data.get('total'), 'passed': data.get('passed'),
-            'failed': data.get('failed'), 'duration_seconds': data.get('duration_seconds'),
-            'failed_test_files': [x.get('test') for x in rows if not x.get('passed')],
-        }
-        result['required_checks'] = required
-        result['passed'] = bool(result['passed'] and all(x['present'] and x['passed'] for x in required))
-    else:
-        result['regression'] = {'result_file': rel(lane_output), 'missing': True}
-        result['passed'] = False
-    return result
-
-
-def run_go(cfg, lane_dir):
-    cmd = lane_command(cfg, lane_dir / 'go-test.jsonl')
-    env = clean_env()
-    if cfg.get('env_file'):
-        env.update(load_env_file(cfg['env_file']))
-    env.update(cfg.get('env') or {})
-    proc = run_process(cmd, ROOT / cfg.get('cwd', '.'), env, int(cfg.get('timeout', 240)), lane_dir / 'stdout.jsonl', lane_dir / 'stderr.txt')
-    parsed = parse_go_json(lane_dir / 'stdout.jsonl')
-    required = []
-    for req in cfg.get('required_go_tests') or []:
-        key = '%s/%s' % (req['package'], req['test'])
-        action = parsed['test_actions'].get(key)
-        required.append({
-            'id': req['id'], 'package': req['package'], 'test': req['test'], 'why': req.get('why'),
-            'action': action or 'missing', 'passed': action == 'pass',
-        })
-    result = {
-        'title': cfg.get('title'), 'command': cmd, 'process': proc,
-        'go': parsed, 'required_checks': required,
-        'passed': proc['returncode'] == 0 and not proc['timed_out'] and all(x['passed'] for x in required),
-    }
-    (lane_dir / 'go-summary.json').write_text(json.dumps({'go': parsed, 'required_checks': required}, ensure_ascii=False, indent=2), encoding='utf-8')
-    return result
 
 
 def run_browser(cfg, lane_dir):
@@ -241,13 +135,33 @@ def git_info():
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument('--lanes', default='sim,go,browser', help='逗号分隔：sim,go,browser')
+    ap.add_argument('--lanes', required=True, help='seven 正式预检，sim/go 隔离复验，browser 单独运行')
+    ap.add_argument('--precheck-chain', nargs=5,
+                    metavar=('TRIAL', 'BASE', 'CANDIDATE', 'TREE', 'PATCH_SHA256'))
     ap.add_argument('--outdir', default=str(DEFAULT_OUTDIR))
     ap.add_argument('--isolated-go-revision', metavar='COMMIT',
                     help='Run the Go lane from a Git commit against temporary PostgreSQL')
     args = ap.parse_args()
     selected = [x.strip() for x in args.lanes.split(',') if x.strip()]
     manifest = load_json(MANIFEST)
+    if args.precheck_chain or args.isolated_go_revision or {'seven', 'sim', 'go'} & set(selected):
+        if not args.precheck_chain or args.outdir != str(DEFAULT_OUTDIR):
+            ap.error('guarded lanes require --precheck-chain and private output')
+        if args.isolated_go_revision and ('go' not in selected or
+                                          args.isolated_go_revision != args.precheck_chain[0]):
+            ap.error('isolated Go revision must equal the trial commit')
+        if selected == ['seven']:
+            mode, lanes = 'formal', []
+        elif selected and set(selected) <= {'sim', 'go'}:
+            mode = 'rehearse'
+            lanes = [manifest['lanes'][x]['precheck_lane'] for x in selected]
+            if lanes != [{'sim': 'full', 'go': 'go'}[x] for x in selected]:
+                ap.error('invalid guarded lane mapping')
+        else:
+            ap.error('shared QA is separate from the isolated precheck')
+        # Dispatch before creating any output or reading a shared database env.
+        entry = ROOT / 'tools/precheck/next.sh'
+        os.execv('/bin/bash', ['bash', str(entry), mode, *args.precheck_chain, *lanes])
     outdir = Path(args.outdir)
     outdir.mkdir(parents=True, exist_ok=True)
     started = time.strftime('%Y-%m-%d %H:%M:%S')
@@ -259,15 +173,7 @@ def main():
             continue
         lane_dir = outdir / name
         lane_dir.mkdir(parents=True, exist_ok=True)
-        if name == 'sim':
-            lanes[name] = run_sim(cfg, lane_dir)
-        elif name == 'go':
-            if args.isolated_go_revision:
-                cfg = dict(cfg, command=['bash', 'tools/verify_draw_recovery_1312.sh',
-                                        'isolated-go-tests', args.isolated_go_revision],
-                           cwd='.', env_file=None, env={})
-            lanes[name] = run_go(cfg, lane_dir)
-        elif name == 'browser':
+        if name == "browser":
             lanes[name] = run_browser(cfg, lane_dir)
         else:
             lanes[name] = {'passed': False, 'error': 'runner not implemented'}

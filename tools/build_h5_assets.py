@@ -4,7 +4,7 @@
 import json, os, re, shutil, urllib.parse
 from pathlib import Path
 
-ROOT = Path('/opt/workspaces/other-project')
+ROOT = Path(__file__).resolve().parents[1]
 CAP = ROOT / 'capture-evidence/member-h5-deep'
 WEB = ROOT / 'daxin-member/webroot'
 H5 = WEB / 'Areas/H5'
@@ -18,6 +18,10 @@ def body(sha):
     return fp.read_bytes() if fp.exists() else None
 
 def main():
+    import sys
+    sys.path.insert(0, str(ROOT / "tools"))
+    from precheck_guard import require_guard
+    require_guard()
     entries = []
     for line in (CAP/'index.jsonl').read_text(encoding='utf-8', errors='ignore').splitlines():
         try: x = json.loads(line)
@@ -38,6 +42,8 @@ def main():
         if not p.startswith('/Areas/H5/'):
             continue
         rel = p[len('/Areas/H5/'):]
+        if Path(rel).is_absolute() or '..' in Path(rel).parts:
+            raise ValueError('unsafe H5 asset path')
         data = body(x['sha256'])
         if not data: continue
         if rel in ('Scripts/bundle.js', 'Styles/default.css'):

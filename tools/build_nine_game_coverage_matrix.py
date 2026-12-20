@@ -2,7 +2,7 @@
 """生成 9游戏×玩法/工程覆盖矩阵。数据只从现有基线和证据文件推导，不用单游戏代表全量。"""
 import json
 from pathlib import Path
-ROOT=Path('/opt/workspaces/other-project')
+ROOT=Path(__file__).resolve().parents[1]
 GAMES={2001:1,2002:1,2003:1,2102:2,2103:2,2202:3,2203:3,2300:4,2301:4}
 
 def supported(gtype,betno):
@@ -28,6 +28,8 @@ def supported(gtype,betno):
     return False
 
 def main():
+    from precheck_guard import require_guard
+    require_guard()
     odds=json.load(open(ROOT/'daxin-server/internal/bet/odds_baseline.json'))
     agent=json.load(open(ROOT/'docs/daxin-map/agent-function-matrix.json'))['summary']['by_game']
     pc=json.load(open(ROOT/'docs/daxin-map/member-pc-pages.json'))['pages']

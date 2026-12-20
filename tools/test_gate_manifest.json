@@ -3,16 +3,7 @@
   "lanes": {
     "sim": {
       "title": "Python sim 全量回归",
-      "command": [
-        "python3",
-        "tools/run_full_regression.py",
-        "--jobs",
-        "1",
-        "--output",
-        "{lane_output}"
-      ],
-      "cwd": ".",
-      "timeout": 180,
+      "precheck_lane": "full",
       "required_python_tests": [
         {
           "id": "cross_game_isolation",
@@ -23,22 +14,7 @@
     },
     "go": {
       "title": "Go + PostgreSQL 集成回归",
-      "command": [
-        "/usr/local/go/bin/go",
-        "test",
-        "./internal/...",
-        "-count=1",
-        "-json"
-      ],
-      "cwd": "daxin-server",
-      "timeout": 240,
-      "env_file": "/opt/ops/secrets/daxin-go-runtime.env",
-      "env": {
-        "DAXIN_RUN_DB_TESTS": "1",
-        "DB_HOST": "127.0.0.1",
-        "DB_USER": "daxin",
-        "DB_NAME": "daxin"
-      },
+      "precheck_lane": "go",
       "required_go_tests": [
         {
           "id": "concurrent_deduction",
