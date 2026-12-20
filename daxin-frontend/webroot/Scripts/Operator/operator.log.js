@@ -30,7 +30,16 @@
         });
 
         this.d.on("click", ".fn-back", function () {
-            history.back();
+            // 来源列表的查询态随链接进入 Param：按 rtn_* 还原原页，无态则按原 history.back。
+            var param = _this.json.Param || {};
+            if (param.rtn_pageindex || param.rtn_pagesize || param.rtn_status || param.rtn_keyword) {
+                G.util.setHash("#!operator?pageindex=" + (param.rtn_pageindex || "1")
+                    + "&pagesize=" + (param.rtn_pagesize || "")
+                    + "&status=" + (param.rtn_status || "")
+                    + "&keyword=" + encodeURIComponent(param.rtn_keyword || ""));
+            } else {
+                history.back();
+            }
         });
     };
 
