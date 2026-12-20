@@ -88,6 +88,10 @@ def main():
             # A literal src triggers a browser request before Vue evaluates v-if.
             txt = re.sub(r'(<iframe v-if="show_netspeed") src="/Htmls/net-test\.html[^"]*"',
                          r'''\1 :src="'/Htmls/net-test.html'"''', txt)
+            # Keep same-origin H5 logout fallback after asset rebuild.
+            # Capture body still carries the original navigation host; empty it
+            # only on the H5 shell so generated page and build source stay equivalent.
+            txt = re.sub(r'var NAVIGATION_URL\s*=\s*"[^"]*"', 'var NAVIGATION_URL = ""', txt, count=1)
         if name == 'agreement.html':
             txt = re.sub(r'(?m)^[ \t]*var NAVIGATION_URL = "[^"]*";\n', '', txt)
             txt = re.sub(r'(do_disagree\(\) \{\n).*?(\n            \},)',
