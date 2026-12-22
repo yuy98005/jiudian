@@ -2804,6 +2804,9 @@ def api_bet_period_summary(query):
 
 def api_bet_date_detail(query):
     """账户历史-注单明细；DataList 末尾按模板约定追加小计/总计两行。"""
+    # H5 WeekStatDetail sends GameId; preserve existing gameid precedence.
+    if 'GameId' in query and 'gameid' not in query and 'Gameid' not in query:
+        query = dict(query, gameid=query['GameId'])
     date = str(_query_value(query, 'date', time.strftime('%Y-%m-%d')))
     ctx = _member_context(query)
     policy = _serial_policy(ctx['account'])
