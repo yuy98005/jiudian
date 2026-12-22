@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """从 member-h5-deep 还原 H5 静态资产和原始页面壳。"""
-import json, os, re, shutil, urllib.parse
+import hashlib, json, os, re, shutil, urllib.parse
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -12,6 +12,30 @@ TYPED = WEB / '_h5_assets'
 PAGES = WEB / '_pages/h5'
 
 TYPE_BY_PREFIX = {'2001': 1, '2002': 1, '2003': 1, '2102': 2, '2103': 2, '2202': 3, '2203': 3, '2300': 4, '2301': 4}
+
+# Archived JS predates local history, cutoff and week-filter fixes. The tracked
+# bundles are the only patched source; verify both sides before writing any asset.
+GAME_BUNDLES = {
+    1: ('6dcd3def48d4b2a9362747b11fc722b462fec98aad199a732d5021e5db3f3cc8',
+        '937c6165d76de8c3eb66b2d8915e196ac58cf42a7c917b03e64f9782c0b5387a'),
+    2: ('05d7b8e37f5eaa686f05d23a3be02f19bbf030c45e8f7690413d605d22b0b4d3',
+        'c6267b6327e2301003d3b1f17ac025a7f5a2a5711b6044544cd648458941501a'),
+    3: ('ffedf32e3e488a2aa12bcb225c3b31ddaea990936b68e515a599c9ed4f1e47f9',
+        '37f438018179cfc8d298b85001c4c154dbbcac4c7926d9f1769080ead6322713'),
+    4: ('f1548a20ce65a47447577f14e935dc7fe8e60480e71daf08316de47d5f8991c8',
+        '806a3d0b3a026ca7a6b81c2a9d885770a06836df40419ed71fd894a3d070270a'),
+}
+
+
+def preserve_game_bundles(chosen):
+    for typ, (archive, patched) in GAME_BUNDLES.items():
+        key = ('/Areas/H5/Scripts/bundle.js', typ)
+        if chosen.get(key, {}).get('sha256') != archive or hashlib.sha256(body(archive) or b'').hexdigest() != archive:
+            raise ValueError(f'unrecognized H5 capture for type{typ}')
+        target = TYPED / f'type{typ}/Scripts/bundle.js'
+        if hashlib.sha256(target.read_bytes()).hexdigest() != patched:
+            raise ValueError(f'review local H5 bundle changes for type{typ}')
+        del chosen[key]
 
 def body(sha):
     fp = CAP / 'bodies' / sha
@@ -37,6 +61,7 @@ def main():
         typ = TYPE_BY_PREFIX.get(gid, 0)
         key = (p, typ)
         chosen[key] = x
+    preserve_game_bundles(chosen)
     copied = []
     for (p, typ), x in sorted(chosen.items()):
         if not p.startswith('/Areas/H5/'):
