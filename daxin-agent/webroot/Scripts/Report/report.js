@@ -27,6 +27,31 @@
   // 只向本标签下一次匹配的报表渲染交接父页，不写入请求或浏览器存储。
   var pendingLedger;
 
+  // 返回查询页时带回的筛选键；顺序固定，便于对照 hash。
+  var BACK_FILTER_KEYS = [
+    "start",
+    "end",
+    "startDate",
+    "endDate",
+    "gameIds",
+    "periodNo",
+    "reportType",
+    "settleStatus",
+  ];
+
+  // 只回放白名单内的筛选键，避免把下钻上下文（parentid/childtype/betno 等）带回查询页。
+  function filterQuery(param) {
+    var parts = [];
+    $.each(BACK_FILTER_KEYS, function (i, key) {
+      var value = param && param[key];
+      if (value === undefined || value === null || value === "") {
+        return;
+      }
+      parts.push(encodeURIComponent(key) + "=" + encodeURIComponent(value));
+    });
+    return parts.length ? "?" + parts.join("&") : "";
+  }
+
   function openLedgerPage(route, data, parent) {
     var query = $.param(data);
     pendingLedger = parent && {
@@ -66,9 +91,20 @@
     this.gameIds_hf = "";
     this.gameIds_six = "";
     this.parent_periodNo = "" || this.param.periodNo; //一開始查報表是否有帶入periodNo
+    // 期号加载抑制改为嵌套计数：内层退出不得覆盖外层状态。
+    this.period_load_depth = 0;
+    this.suppress_period_load = false;
+    // 首次返回的期号恢复资格；want 固定，seq 记录它绑定到哪一次加载。
+    this.period_restore_request = this.param && this.param.periodNo
+      ? { want: String(this.param.periodNo), seq: 0, done: false, cancelled: false }
+      : null;
+    // 期号请求序号：只有最新一次的响应可以写入 #periodNo 与「期数/赛事」标签。
+    this.period_request_seq = 0;
     this.datepicker = $(".datepicker", this.d)
       .calendar({
         done: function (x) {
+          // 用户改日期：撤销本次返回带来的期号恢复资格。
+          _this.revoke_period_restore();
           $("#periodNo").html('<option value="0">全部</option>');
           _this.get_period();
         },
@@ -80,8 +116,12 @@
         _this.do_save(form);
       },
     });
+    // form 已就绪后回填日期与类别，避免被模板默认「今天」覆盖。
+    this.restore_filter();
 
-    if (this.param.gameIds == null) {
+    // 返回查询页（存在查询表单）时同样要渲染游戏清单，否则勾选无从回填、期号也无从取。
+    // 列表/明细/分类账页没有表单，保持原行为，不多发 GetCompanyGames。
+    if (this.param.gameIds == null || this.form.length) {
       this.get_game_checklist();
     }
 
@@ -134,11 +174,14 @@
     });
 
     this.d.on("change", ".checkbox_game", function () {
+      // 用户改游戏：撤销本次返回带来的期号恢复资格。
+      _this.revoke_period_restore();
       _this.is_select_all();
     });
 
     this.d.on("click", ".fn-date", function () {
       var element = this;
+      _this.revoke_period_restore();
       _this.datepicker.each(function (i) {
         this.value = _this.get_date(element.name)[i];
       });
@@ -235,41 +278,7 @@
         .addClass("fn-path-back");
     }
     this.d.on("click", ".fn-path-back", function () {
-      var parent = _this.ledgerParent;
-      if (parent) {
-        openLedgerPage("ledger", parent.param, parent.parent);
-        return;
-      }
-      // 分类账的上页是投注项列表，明细中的账户路径不代表分类层级。
-      if (
-        _this.param.reportType == RTLedger &&
-        _this.param.childtype == CTLedgerAccountSub &&
-        _this.param.marketcategoryid > 0 &&
-        _this.param.betno > 0
-      ) {
-        history.back();
-        return;
-      }
-      var link = $("a", this.parentNode);
-      var hasFallback = this.hasAttribute("param");
-      if (link.length || hasFallback) {
-        _this.param.gameId = "";
-        if (_this.parent_periodNo == "0") {
-          //一開始有帶期數，返回時就不清除期數參數
-          _this.param.periodNo = "0";
-        }
-        delete _this.param.reportResult; //移除下注結果參數
-        delete _this.param.betway; //移除補貨狀態參數
-        if (link.length) {
-          link.last().click();
-        } else if (_this.param.reportType == RTMyHold) {
-          _this.viewmyhold(this);
-        } else {
-          _this.viewreport(this);
-        }
-      } else {
-        G.util.setHash("#!" + this.name);
-      }
+      _this.path_back(this);
     });
 
     this.d.on("change", ".fn-changeResultType", function () {
@@ -385,6 +394,7 @@
     });
 
     this.d.on("click", ".btn_select_all", function () {
+      _this.revoke_period_restore();
       //全部选择
       var is_RTDiscount =
         _this.d.find(".fn-reportType:checked").val() == RTDiscount; //是否為股份货量比
@@ -417,6 +427,7 @@
     });
 
     this.d.on("click", ".btn_select_none", function () {
+      _this.revoke_period_restore();
       //全部不选择
       _this.game_select_hf(false);
       _this.game_select_six(false);
@@ -537,6 +548,9 @@
     });
 
     this.d.on("change", ".fn-reportType", function () {
+      if (!_this.suppress_period_load) {
+        _this.revoke_period_restore();
+      }
       var value = $(this).val();
       var is_RTBackendReport = value == RTBackendReport; //是否為總控總報表
       var is_RTMonthlyReport = value == RTMonthlyReport; //是否為月報表
@@ -596,7 +610,154 @@
     });
   };
 
+
+  // 从返回的 hash 回填查询条件；缺参数时保留模板默认（今天/总账/已结算）。
+  Report.prototype.restore_filter = function () {
+    var param = this.param || {};
+    var start = param.startDate || param.start;
+    var end = param.endDate || param.end;
+    if (start || end) {
+      $("input[name=startDate]", this.d).val(start || end);
+      $("input[name=endDate]", this.d).val(end || start);
+      var form = this.form && this.form[0];
+      if (form && form.startDate) {
+        form.startDate.value = start || end;
+        form.endDate.value = end || start;
+      }
+    }
+    if (param.reportType !== undefined && param.reportType !== null && param.reportType !== "") {
+      $("[name='reportType'][value='" + param.reportType + "']", this.d).prop("checked", true);
+    }
+    if (param.settleStatus !== undefined && param.settleStatus !== null && param.settleStatus !== "") {
+      $("[name='settleStatus'][value='" + param.settleStatus + "']", this.d).prop("checked", true);
+    }
+  };
+
+
+
+  // 抑制期内不发起期号加载。计数式嵌套：内层退出只减计数，
+  // 只有最外层退出才真正放行，异常路径由 try/finally 保证成对。
+  Report.prototype.enter_period_suppress = function () {
+    this.period_load_depth = (this.period_load_depth || 0) + 1;
+    this.suppress_period_load = true;
+  };
+
+  Report.prototype.exit_period_suppress = function () {
+    var depth = (this.period_load_depth || 0) - 1;
+    this.period_load_depth = depth > 0 ? depth : 0;
+    this.suppress_period_load = this.period_load_depth > 0;
+  };
+
+  // 用户一旦改日期或游戏，本次返回带来的期号恢复资格立即作废。
+  Report.prototype.revoke_period_restore = function () {
+    if (this.period_restore_request) {
+      this.period_restore_request.cancelled = true;
+    }
+  };
+
+  // 类别回填后复用既有处理器同步区块显隐（月报表/总控/股份货量比），不复制规则。
+  Report.prototype.restore_report_type = function () {
+    var param = this.param || {};
+    if (param.reportType === undefined || param.reportType === null || param.reportType === "") {
+      return;
+    }
+    var radio = $("[name='reportType'][value='" + param.reportType + "']", this.d);
+    if (radio.length) {
+      // 恢复类别只同步区块显隐。用计数式 enter/exit：若外层已抑制，
+      // 内层退出只减计数，不会把外层状态覆盖成放行。
+      this.enter_period_suppress();
+      try {
+        radio.prop("checked", true).trigger("change");
+      } finally {
+        this.exit_period_suppress();
+      }
+    }
+  };
+
+  // 游戏勾选按 gameIds 还原；未带 gameIds 时保留 renderSuccess 的全选默认。
+  Report.prototype.restore_games = function () {
+    var gameIds = String((this.param || {}).gameIds || "");
+    if (!gameIds) {
+      return;
+    }
+    var wanted = {};
+    $.each(gameIds.split(","), function (i, id) {
+      if (id) {
+        wanted[id] = true;
+      }
+    });
+    $(".checkbox_game:not(:disabled)", this.d).each(function () {
+      this.checked = !!wanted[this.value];
+    });
+  };
+
+  // 返回时带回当前筛选，避免查询页被重置成默认「今天」。
+  Report.prototype.back_query = function () {
+    return filterQuery(this.param);
+  };
+
+  // 返回按钮：有上级链接仍按链接下钻，只有落到查询页时才带回筛选参数。
+  Report.prototype.path_back = function (button) {
+    var parent = this.ledgerParent;
+    if (parent) {
+      openLedgerPage("ledger", parent.param, parent.parent);
+      return;
+    }
+    // 分类账的上页是投注项列表，明细中的账户路径不代表分类层级。
+    if (
+      this.param.reportType == RTLedger &&
+      this.param.childtype == CTLedgerAccountSub &&
+      this.param.marketcategoryid > 0 &&
+      this.param.betno > 0
+    ) {
+      history.back();
+      return;
+    }
+    var link = $("a", button.parentNode);
+    var hasFallback = button.hasAttribute("param");
+    if (link.length || hasFallback) {
+      this.param.gameId = "";
+      if (this.parent_periodNo == "0") {
+        //一開始有帶期數，返回時就不清除期數參數
+        this.param.periodNo = "0";
+      }
+      delete this.param.reportResult; //移除下注結果參數
+      delete this.param.betway; //移除補貨狀態參數
+      if (link.length) {
+        link.last().click();
+      } else if (this.param.reportType == RTMyHold) {
+        this.viewmyhold(button);
+      } else {
+        this.viewreport(button);
+      }
+    } else {
+      G.util.setHash("#!" + button.name + this.back_query());
+    }
+  };
+
   Report.prototype.get_period = function () {
+    var _this = this;
+    if (this.suppress_period_load) {
+      return;
+    }
+    // 每次加载都自增序号；比本次更早的响应一律作废，避免旧响应覆盖新列表。
+    this.period_request_seq = (this.period_request_seq || 0) + 1;
+    var requestSeq = this.period_request_seq;
+    // 恢复链经嵌套抑制后只发一次加载，资格由该次请求独占；
+    // 若该请求未落地又来一次加载（失败或异常路径），后者接管并作废旧资格，
+    // 避免失败请求把资格无限留给后续无关加载。
+    var restoreToken = this.period_restore_request;
+    if (restoreToken && !restoreToken.done && !restoreToken.cancelled) {
+      if (restoreToken.issued) {
+        restoreToken.cancelled = true;
+        restoreToken = null;
+      } else {
+        restoreToken.issued = true;
+        restoreToken.seq = requestSeq;
+      }
+    } else {
+      restoreToken = null;
+    }
     var n_hf = $("[gameGroup=1]:checked").length;
     var n_six = $("[gameGroup=3]:checked").length;
     var n_seven = $("[gameGroup=4]:checked").length;
@@ -610,6 +771,13 @@
     ).toString();
 
     if ($("#periodNo").length && n == 1) {
+      // 记下本次新建的 Loader 实例：被取消时它不会走 render 里的 destroy，
+      // 需要在这里主动释放，否则 G[loadid] 会一直持有 bd 与响应闭包。
+      var periodLoader = null;
+      var keysBefore = {};
+      $.each(G, function (k) {
+        keysBefore[k] = true;
+      });
       loadModule({
         html: $("#tpl_period").html(),
         json: "/Report/GetPeriodData",
@@ -622,12 +790,53 @@
           }),
         },
         jsonSuccess: function (x) {
+          // 过时响应：写入选项与标签之前就丢弃。Loader.flashHTML 见到 isCanceled
+          // 会直接返回，既不写 #periodNo，也不会调用 renderSuccess。
+          if (requestSeq !== _this.period_request_seq) {
+            x.isCanceled = true;
+            // 该实例不会再进 render，故不会安排 destroy；这里显式释放。
+            if (periodLoader && typeof periodLoader.destroy === "function") {
+              periodLoader.destroy();
+            }
+            return x;
+          }
           $(".tr_periodNo .name").html(
             gameIdsStr >= 2600 && gameIdsStr < 2700 ? "赛事" : "期数",
           );
         },
+        // 只有发起恢复的那一次请求、且资格未被用户操作或后续加载作废时，才回填一次。
+        renderSuccess: function () {
+          if (!restoreToken || restoreToken.done || restoreToken.cancelled) {
+            return;
+          }
+          // 只有最新那次加载（seq 仍匹配）才可回填，避免早发请求抢走资格。
+          if (restoreToken.seq !== _this.period_request_seq) {
+            return;
+          }
+          restoreToken.done = true;
+          var want = restoreToken.want;
+          if (!want || want == "0") {
+            return;
+          }
+          var $period = $("#periodNo");
+          var $option = $period.find("option[value='" + want + "']");
+          if ($option.length) {
+            $period.val(want);
+          }
+        },
+      });
+      // loadModule 同步创建 Loader 并挂到 G[loadid]，此处取差集即为本次实例。
+      $.each(G, function (k, v) {
+        if (!keysBefore[k] && v && typeof v.destroy === "function") {
+          periodLoader = v;
+        }
       });
     } else {
+      // 本次不发期号请求（多款游戏或无期号容器）：返回带来的恢复资格作废，
+      // 不留给后续单游戏加载；同时作废所有在途响应，迟到者不得覆盖此处的「全部」。
+      if (restoreToken) {
+        restoreToken.cancelled = true;
+      }
       $("#periodNo").html('<option value="0">全部</option>');
     }
   };
@@ -1069,7 +1278,16 @@
         } else {
           $(".reportType3").addClass("hide");
         }
-        _this.is_select_all(); //呼叫勾選項目顯示邏輯
+        // 恢复阶段（含 restore_report_type 内层抑制）整体不发起期号加载；
+        // 计数式嵌套保证内层退出不覆盖外层，期号只在此处统一发一次。
+        _this.enter_period_suppress();
+        try {
+          _this.restore_report_type();
+          _this.restore_games();
+          _this.is_select_all(); //呼叫勾選項目顯示邏輯
+        } finally {
+          _this.exit_period_suppress();
+        }
         _this.get_period();
       },
     });
