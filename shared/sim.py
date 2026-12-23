@@ -6085,7 +6085,7 @@ def api_agent_notice_list(query, end='agent'):
     if not _notice_manage_allowed(end):
         return {'Status': 2, 'Data': '对不起，您没有操作权限。'}
     rows = _sorted_notice_rows(_agent_notice_rows())
-    page_size = 30
+    page_size = min(100, _query_int(query, 'PageSize', 30))
     try:
         page_index = max(1, int(_query_value(query, 'PageIndex', '1') or 1))
     except Exception:
