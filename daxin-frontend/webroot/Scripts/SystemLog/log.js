@@ -18,7 +18,7 @@ define(["jquery-calendar"], function () {
         this.form.validate({
             submitHandler: function () {
                 _this.form[0].pageindex.value = 1;
-                _this.get_data();
+                _this.get_data(true);
             }
         });
 
@@ -26,6 +26,13 @@ define(["jquery-calendar"], function () {
             done: function (x) {
 			}
         }).val(G.util.now());
+
+        if (this.id === "notice") {
+            // The initial list is unfiltered; the calendar is a draft until search succeeds.
+            this.appliedDate = (this.json.Param || {}).Date || "";
+            this.scope = $("<span class='ml10'></span>").insertAfter(this.form.find(":submit"));
+            this.scope.text("当前范围：" + (this.appliedDate || "全部日期"));
+        }
 
         this.pager = $("#pager").pagination({
             data: {
@@ -45,14 +52,22 @@ define(["jquery-calendar"], function () {
         });
     };
 
-    Log.prototype.get_data = function () {
+    Log.prototype.get_data = function (search) {
         var _this = this, data = $.unparam(this.form.serialize());
+        if (this.id === "notice") {
+            if (!search) data.Date = this.appliedDate;
+            if (!data.Date) delete data.Date;
+        }
         loadModule({
             html: $("#tpl_list").html(),
             json: this.action[this.id],
             param: data,
             bd: $("#tbody"),
             jsonSuccess: function (x) {
+                if (_this.id === "notice") {
+                    _this.appliedDate = data.Date || "";
+                    _this.scope.text("当前范围：" + (_this.appliedDate || "全部日期"));
+                }
                 _this.pager.pagination({
                     data: {
                         pageIndex: x.Data.PageIndex,
