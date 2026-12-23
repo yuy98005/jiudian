@@ -112,6 +112,20 @@ class NoticeVisibilityTest(unittest.TestCase):
         # 无会话时保持一级代理默认口径。
         self.assertEqual(via_handle(), [self.c(9), self.c(10)])
 
+    def test_admin_notice_page_size_preserves_order_across_pages(self):
+        full = sim.handle('/Notice/GetNoticeList', {}, {}, end='admin')['Data']
+        self.assertEqual(full['PageSize'], 30)
+        rows = []
+        pages = (len(NOTICES) + 1) // 2
+        for index in range(1, pages + 1):
+            query = {'pageindex': [str(index)], 'pagesize': ['2']}
+            page = sim.handle('/Notice/GetNoticeList', query, {}, end='admin')['Data']
+            self.assertEqual((page['PageSize'], page['PageCount']), (2, pages))
+            self.assertEqual(page['RecordCount'], len(NOTICES))
+            self.assertLessEqual(len(page['Details']), 2)
+            rows.extend(page['Details'])
+        self.assertEqual(rows, full['Details'])
+
     def test_admin_end_manages_notices_agent_end_stays_gated(self):
         denied = {'Status': 2, 'Data': '对不起，您没有操作权限。'}
         self.assertEqual(sim.handle('/Notice/GetNoticeList', {}, {}, end='agent'), denied)
