@@ -108,22 +108,21 @@
     FollowBet.prototype.refresh = function (option) {
         option = option || {};
         if ((this.isDeleting && !option.force) || this.isRefreshing) { return false; }
-        var _this = this;
+        var _this = this, succeeded = false;
         this.isRefreshing = true;
-        loadModule({
-            html: this.tpl_list,
-            json: G.map.followbet.list[1],
-            bd: this.tbody,
-            jsonSuccess: function (json) {
-                _this.isRefreshing = false;
+        // G.get handles business alerts without calling success or error.
+        G.get({
+            url: G.map.followbet.list[1],
+            success: function (json) {
+                succeeded = true;
                 if (option.onSuccess) {
                     option.onSuccess(json);
                 }
-                return json;
+                loadModule({ html: _this.tpl_list, json: json, bd: _this.tbody });
             },
-            jsonError: function () {
+            complete: function () {
                 _this.isRefreshing = false;
-                if (option.onError) {
+                if (!succeeded && option.onError) {
                     option.onError();
                 }
             }

@@ -213,6 +213,11 @@ def check_company(page, out, dates, steps):
     expect(page.locator(field)).to_have_value(re.compile(r'^\d{4}-\d{2}-\d{2}$'))
 
     select_date(page, field, other)
+    # A draft date must not silently narrow the initial, unfiltered list.
+    pending = click_read(page, module.locator('.btn-next'), LOG, steps)
+    assert (pending['date'], pending['page'], pending['total'], pending['rows']) == ([], 2, 32, 2)
+    expect(rows).to_have_count(2)
+    expect(page.locator(field)).to_have_value(other)
     row = click_read(page, submit, LOG, steps)
     assert (row['date'], row['total'], row['rows']) == ([other], 1, 1)
     expect(rows.first).to_contain_text('fixture-log-32')
@@ -229,6 +234,13 @@ def check_company(page, out, dates, steps):
     module.locator('table').nth(1).screenshot(path=out / 'log-page-2.png')
 
     select_date(page, field, empty)
+    pending = click_read(page, module.locator('.btn-prev'), LOG, steps)
+    assert (pending['date'], pending['page'], pending['total']) == ([populated], 1, 31)
+    expect(rows.first).to_contain_text('fixture-log-31')
+    pending = click_read(page, module.locator('.btn-next'), LOG, steps)
+    assert (pending['date'], pending['page'], pending['rows']) == ([populated], 2, 1)
+    expect(rows.first).to_contain_text('fixture-log-01')
+    expect(page.locator(field)).to_have_value(empty)
     row = click_read(page, submit, LOG, steps)
     assert (row['date'], row['request_page'], row['status'], row['page'],
             row['rows'], row['total']) == ([empty], ['1'], 1, 1, 0, 0)

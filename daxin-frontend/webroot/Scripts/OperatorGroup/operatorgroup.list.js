@@ -36,6 +36,10 @@
             }
         });
 
+        // 产生当前表格的查询态。业务拒绝（Status 2）时 G.get 只弹「没有操作权限」
+        // 就结束，表格不重绘；没有这份快照，查询框已换成新条件而表格仍是旧结果。
+        this.last_query = $.unparam(this.form.serialize());
+
 
         this.d.on("click", ".fn-remove", function () {
             _this.do_remove(this);
@@ -93,25 +97,45 @@
         });
     };
 
+    // 业务拒绝（Status 2）时列表不重绘：把查询态回滚到产生当前表格的那次查询，
+    // 避免「查询框是新条件、表格是旧结果」的自相矛盾页；表格本身保持拒绝前内容。
+    OperatorGroupList.prototype.restore_query = function () {
+        var last = this.last_query || {};
+        this.form[0].keyword.value = last.keyword || "";
+        this.form[0].pageindex.value = last.pageindex || 1;
+        this.form[0].pagesize.value = last.pagesize || "";
+    };
+
     OperatorGroupList.prototype.get_data = function () {
         var _this = this, data = $.unparam(this.form.serialize());
-        loadModule({
-            html: $("#tpl_list").html(),
-            json: "/Operator/GetOperatorGroupList",
-            param: data,
-            bd: $("#tbody"),
-            jsonSuccess: function (x) {
-                _this.pager.pagination({
-                    data: {
-                        pageIndex: x.Data.PageIndex,
-                        pageCount: x.Data.PageCount,
-                        recordCount: x.Data.RecordCount
+        // 直接走 G.get：拒绝分支的钩子键是 bussiness，Loader 只转发 business，
+        // 经 loadModule 拿不到拒绝回调。成功后再按原路径渲染。
+        G.get({
+            url: "/Operator/GetOperatorGroupList",
+            data: data,
+            bussiness: function (msg) {
+                $.alert(msg);
+                _this.restore_query();
+            },
+            success: function (x) {
+                _this.last_query = data;
+                loadModule({
+                    html: $("#tpl_list").html(),
+                    jsondata: x,
+                    param: data,
+                    bd: $("#tbody"),
+                    renderSuccess: function () {
+                        _this.pager.pagination({
+                            data: {
+                                pageIndex: x.Data.PageIndex,
+                                pageCount: x.Data.PageCount,
+                                recordCount: x.Data.RecordCount
+                            }
+                        });
+                        UpdateSplitMark();
+                        _this.stamp_return_state();
                     }
                 });
-            },
-            renderSuccess: function (x) {
-                UpdateSplitMark();
-                _this.stamp_return_state();
             }
         });
     };
