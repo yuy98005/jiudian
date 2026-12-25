@@ -126,6 +126,73 @@ class NoticeVisibilityTest(unittest.TestCase):
             rows.extend(page['Details'])
         self.assertEqual(rows, full['Details'])
 
+    def test_shared_notice_fixture_separates_audience_reads_and_management_pages(self):
+        all_levels = tuple(range(1, 10))
+        state = sim._state()
+        state['agent_notices'] = [
+            _notice(101, order=9, operator=True, lv=(1,)),
+            _notice(102, order=3, lv=(2,)),
+            _notice(103, order=3, lv=(7,), member=True),
+            _notice(104, order=3, lv=(1, 2, 5)),
+            _notice(105, order=3, operator=True, lv=(3,)),
+            _notice(106, order=3, operator=True, lv=all_levels, member=True),
+            _notice(107, order=3, lv=(1, 8, 9)),
+            _notice(108, order=3, operator=True, lv=(4,), member=True),
+            _notice(109, order=3, lv=(2, 6, 9)),
+            _notice(110, order=9, used=False, operator=True, lv=all_levels, member=True),
+            _notice(111, order=3),
+        ]
+        state['agent_accounts'] = [
+            {'MemberId': 9100000 + level, 'ParentId': 0, 'MemberLevel': level + 1}
+            for level in all_levels
+        ]
+        sim._save_json(sim.STATE_FILE, state)
+
+        expected_by_level = {
+            1: [101, 107, 106, 104],
+            2: [109, 106, 104, 102],
+            3: [106, 105],
+            4: [108, 106],
+            5: [106, 104],
+            6: [109, 106],
+            7: [106, 103],
+            8: [107, 106],
+            9: [109, 107, 106],
+        }
+        audiences = [('agent', level, ids) for level, ids in expected_by_level.items()]
+        audiences.extend([
+            ('admin', None, [101, 108, 106, 105]),
+            ('member', None, [108, 106, 103]),
+            ('h5', None, [108, 106, 103]),
+        ])
+        for end, level, ids in audiences:
+            with self.subTest(end=end, level=level):
+                session = {'_local_memberid': [str(9100000 + level)]} if level else {}
+                expected = [self.c(notice_id) for notice_id in ids]
+                for limit in (2, 20):
+                    query = dict(session, DataLimit=[str(limit)])
+                    latest = sim.handle('/Notice/GetLatestNotices', query, {}, end=end)
+                    self.assertEqual(latest['Status'], 1)
+                    self.assertEqual(self.contents(latest['Data']['Details']), expected[:limit])
+
+                query = dict(session, BeginTime=['2025-12-31 23:59:59'])
+                update = sim.handle('/Notice/GetUpdateData', query, {}, end=end)
+                self.assertEqual(update['Status'], 1)
+                self.assertEqual(update['Data']['RecordCount'], len(expected))
+                self.assertEqual(self.contents(update['Data']['Details']), expected)
+
+        # The management route pages through the full list, including disabled rows.
+        pages = ([110, 101, 111, 109], [108, 107, 106, 105], [104, 103, 102])
+        for index, ids in enumerate(pages, 1):
+            with self.subTest(page=index):
+                query = {'PageIndex': [str(index)], 'PageSize': ['4']}
+                response = sim.handle('/Notice/GetNoticeList', query, {}, end='admin')
+                self.assertEqual(response['Status'], 1)
+                page = response['Data']
+                self.assertEqual((page['PageIndex'], page['PageSize']), (index, 4))
+                self.assertEqual((page['RecordCount'], page['PageCount']), (11, 3))
+                self.assertEqual([row['NoticeId'] for row in page['Details']], ids)
+
     def test_admin_end_manages_notices_agent_end_stays_gated(self):
         denied = {'Status': 2, 'Data': '对不起，您没有操作权限。'}
         self.assertEqual(sim.handle('/Notice/GetNoticeList', {}, {}, end='agent'), denied)

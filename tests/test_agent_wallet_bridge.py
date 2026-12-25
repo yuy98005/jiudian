@@ -5,10 +5,12 @@
 对活跃账户永久失真（hyqa01 实测 Go 100002.431 vs sim 100000）。
 """
 
+import io
 import json
 import os
 import threading
 import unittest
+import urllib.parse
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from unittest.mock import patch
 from urllib.parse import urlparse
@@ -199,6 +201,45 @@ class AgentWalletBridgeTest(daxin_test_isolation.IsolatedSimTestCase):
         self.assertEqual(bgs['Balance'], 111.25, '新增表单上级可用余额来自 Go')
         self.assertEqual(bgs['ParentBalance'], 111.25)
         self.assertEqual(bgs['ParentAmount'], 5000)
+
+
+class SyntheticAgentWalletOrderTest(unittest.TestCase):
+    def member_money(self, payload, strict):
+        accounts = [
+            dict(Account='ba4_agent', MemberId=1, MemberLevel=10),
+            dict(Account='ba4_alpha', MemberId=2, ParentId=1, MemberLevel=11, Balance=11, Amount=21),
+            dict(Account='ba4_beta', MemberId=3, ParentId=1, MemberLevel=11, Balance=12, Amount=22),
+        ]
+        env = {'DAXIN_GO_LEDGER_BASE': 'http://wallet.invalid',
+               'DAXIN_GO_LEDGER_STRICT': '1' if strict else ''}
+        body = io.BytesIO(json.dumps(payload).encode())
+        with patch.dict(os.environ, env, clear=True), \
+                patch.object(sim, '_agent_account_rows', return_value=accounts), \
+                patch('urllib.request.urlopen', return_value=body) as request:
+            try:
+                data = sim.api_agent_account_list({'_local_memberid': '1', 'MemberLevel': '11'})['Data']
+            finally:
+                request.assert_called_once()
+                url = urlparse(request.call_args.args[0].full_url)
+                self.assertEqual(url.path, '/api/internal/agent/wallets')
+                self.assertEqual(urllib.parse.parse_qs(url.query), {'accounts': ['ba4_alpha,ba4_beta']})
+
+        return {
+            row['Account']: (row['BalanceGroupInfo'][0]['Balance'], row['BalanceGroupInfo'][0]['Amount'])
+            for row in data['MemberList']
+        }
+
+    def test_reversed_wallet_rows_match_accounts(self):
+        payload = wallets_payload([
+            wallet_row('ba4_beta', 42, 64),
+            wallet_row('ba4_alpha', 31, 53),
+        ])
+        for strict in (False, True):
+            with self.subTest(strict=strict):
+                self.assertEqual(self.member_money(payload, strict), {
+                    'ba4_alpha': (31, 53),
+                    'ba4_beta': (42, 64),
+                })
 
 
 if __name__ == '__main__':
