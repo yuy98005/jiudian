@@ -11,6 +11,8 @@ SHARED = Path(__file__).resolve().parents[1] / 'shared'
 AUTO_REDUCE = '/SettingOddsReduce/GetSettingOddsAutoReduce'
 ODDS_REDUCE = '/SettingOddsReduce/GetSettingOddsReduce'
 EXTRA = '/SettingExtra/GetExtraSetting'
+AVAILABLE = '/SettingOddsReduce/GetNoIndividualOddsCompany'
+CONFIGURED = '/SettingOddsReduce/GetIndividualOddsCompany'
 ODDS_REDUCE_ARCHIVE = (Path(__file__).resolve().parents[1]
                        / 'daxin-frontend/mock/data/SettingOddsReduce/GetSettingOddsReduce.json')
 
@@ -92,6 +94,64 @@ class Admin2001SettingsTest(unittest.TestCase):
         self.assertEqual(unknown['Data']['SubCompanyId'], 2141)
         self.assertEqual(unknown['Data']['Main'][0]['HoldMoney'], archive['Data']['Main'][0]['HoldMoney'])
 
+    def test_odds_reduce_company_round_trip_isolates_both_row_collections(self):
+        company_id, empty_id = 2141, 2810526
+        main = [{'SubCompanyId': company_id, 'MarketCategoryId': category}
+                for category in (1, 2)]
+        details = [{'SubCompanyId': company_id, 'ItemType': 1, 'ItemValue': value}
+                   for value in (1, 2)]
+        archive = {'Data': {
+            'SubCompanyId': company_id,
+            'SubCompanys': [{'MemberId': company_id}, {'MemberId': empty_id}],
+            'Main': main,
+            'Details': details,
+        }}
+
+        with patch.object(self.sim, '_load_json', return_value=archive):
+            for step, selected_id, expected_main, expected_details in (
+                ('company', company_id, main, details),
+                ('empty company', empty_id, [], []),
+                ('return to company', company_id, main, details),
+            ):
+                with self.subTest(step=step):
+                    result = self.read(ODDS_REDUCE, query={'SubCompanyId': [str(selected_id)]}, game_id=None)
+                    self.assertEqual(result['Status'], 1)
+                    data = result['Data']
+                    self.assertEqual(data['SubCompanyId'], selected_id)
+                    self.assertEqual([company['MemberId'] for company in data['SubCompanys']],
+                                     [company_id, empty_id])
+                    self.assertEqual(data['Main'], expected_main)
+                    self.assertEqual(data['Details'], expected_details)
+                    self.assertIsNot(data['Main'], main)
+                    self.assertIsNot(data['Details'], details)
+                    # A later read must not reuse row lists from this response.
+                    data['Main'].append(None)
+                    data['Details'].append(None)
+
+    def test_company_dialog_membership_filter_and_page(self):
+        archive = self.read(ODDS_REDUCE)['Data']
+        selected = [r for r in archive['SubCompanys'] if r['MemberId'] != archive['SubCompanyId']]
+        data = self.read(CONFIGURED, {'pagesize': ['2'], 'pageindex': ['2']})['Data']
+        self.assertEqual(data['Company'], selected[2:4])
+        self.assertEqual(data['RecordCount'], len(selected))
+        candidates = [
+            dict(MemberId=str(selected[0]['MemberId']), MemberLevel=2, Account='match-already'),
+            dict(MemberId=archive['SubCompanyId'], MemberLevel=2, Account='match-self'),
+            dict(MemberId=900001, MemberLevel=2, Account='match-a', Credit=123),
+            dict(MemberId=900002, MemberLevel=2, Account='other', CustomAccount='match-b'),
+            dict(MemberId=900003, MemberLevel=3, Account='match-child'),
+            dict(MemberId=900004, MemberLevel=2, Account='other'),
+        ]
+        with patch.object(self.sim, 'state_snapshot', return_value={'agent_accounts': candidates}):
+            data = self.read('/g' + AVAILABLE + '/', {
+                'keyword': [' MATCH- '], 'pagesize': ['1'], 'pageindex': ['2'],
+            })['Data']
+            self.assertEqual(data['RecordCount'], 2)
+            self.assertEqual(data['Company'], [{'MemberId': 900002, 'Account': 'match-b'}])
+            for path in (CONFIGURED, AVAILABLE):
+                empty = self.read(path, {'keyword': ['no-such-company'], 'pagesize': ['']})['Data']
+                self.assertEqual((empty['Company'], empty['RecordCount']), ([], 0))
+
     def test_odds_reduce_other_scopes_stay_on_static_fallback(self):
         cases = (
             {'game_id': 2002},
@@ -104,7 +164,7 @@ class Admin2001SettingsTest(unittest.TestCase):
                 self.assertIsNone(self.read(ODDS_REDUCE, **kwargs))
 
     def test_other_games_and_roles_keep_existing_fallback(self):
-        for path in (AUTO_REDUCE, EXTRA):
+        for path in (AUTO_REDUCE, EXTRA, AVAILABLE, CONFIGURED):
             with self.subTest(path=path):
                 self.assertIsNone(self.read(path, game_id=2002))
                 self.assertIsNone(self.read(path, query={'GameId': ['2202']}))

@@ -7,6 +7,7 @@ import os
 import sys
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'shared'))
@@ -23,6 +24,34 @@ def enc(text):
 
 def post_value(name, value):
     return {name: [value]}
+
+
+class AgentPersonalIdentityTest(unittest.TestCase):
+    def test_info_uses_session_identity_not_pending_account(self):
+        accounts = [
+            dict(MemberId=101, MemberLevel=2, Account='main', CustomAccount='alias'),
+            dict(MemberId=102, MemberLevel=3, Account='pending', CustomDone=False),
+            dict(MemberId=103, MemberLevel=11, Account='member'),
+        ]
+        operators = [
+            dict(MemberId=104, Account='operator', OperatorName='desk'),
+            dict(MemberId=105, Account='locked', IsLocked=True),
+        ]
+        with patch.object(sim, '_agent_account_rows', return_value=accounts), \
+                patch.object(sim, '_operator_rows', return_value=operators):
+            for mid, expected in [(101, 'alias'), (104, 'operator'), (103, None),
+                                  (105, None), (999, None), (None, None)]:
+                for suffix in ('', '/'):
+                    with self.subTest(mid=mid, suffix=suffix):
+                        query = {'_local_memberid': [str(mid)]} if mid else {}
+                        result = sim.handle('/Member/GetPersonalSettingInfo' + suffix,
+                                            query, {}, game_id=2001, end='agent')
+                        if expected:
+                            self.assertEqual(result['Status'], 1)
+                            self.assertEqual(result['Data']['Account'], expected)
+                        else:
+                            self.assertEqual(result['Status'], 2)
+                            self.assertNotIsInstance(result['Data'], dict)
 
 
 class AgentPersonalSecurityC7Test(unittest.TestCase):

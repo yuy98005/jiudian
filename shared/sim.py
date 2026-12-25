@@ -9291,20 +9291,22 @@ def api_agent_personal_setting_info(query, game_id=None):
     """代理端个人设置信息。真实 schema 按游戏类型取证（2001/2102/2202/2300 证据在手）：
     静态部分（限红/退水矩阵 LimitWaters）按类型种子，动态部分（账号/层级/额度/状态/占成）
     用当前登录账号实时值覆盖。"""
+    # Personal info must not fall back to an unrelated pending account.
+    row = session_account_row(_query_value(query or {}, '_local_memberid', ''), 'agent')
+    if not row:
+        return _operator_denied()
     _gid = int(game_id or GAME_ID)
     tp = str(int((GAME_CONFIGS.get(_gid) or {}).get('GameType') or 1))
     seed = _psi_seed_rows().get(tp) or _psi_seed_rows().get('1') or {}
     data = json.loads(json.dumps(seed))
-    row = _agent_row_from_session(query)
-    if row:
-        st = _account_chain_status(row)
-        data['MemberLevel'] = int(row.get('MemberLevel') or 0)
-        data['Account'] = row.get('CustomAccount') or row.get('Account') or ''
-        data['Nickname'] = row.get('Nickname') or row.get('OperatorName') or ''
-        data['Credit'] = float(row.get('Credit') or 0)
-        data['TotalHoldRate'] = float(row.get('TotalHoldRate') or 0)
-        data['Status'] = '正常' if not (st['disabled'] or st['locked']) else '异常'
-        data['IsMultipleBet'] = bool(row.get('IsMultipleBet', True))
+    st = _account_chain_status(row)
+    data['MemberLevel'] = int(row.get('MemberLevel') or 0)
+    data['Account'] = row.get('CustomAccount') or row.get('Account') or ''
+    data['Nickname'] = row.get('Nickname') or row.get('OperatorName') or ''
+    data['Credit'] = float(row.get('Credit') or 0)
+    data['TotalHoldRate'] = float(row.get('TotalHoldRate') or 0)
+    data['Status'] = '正常' if not (st['disabled'] or st['locked']) else '异常'
+    data['IsMultipleBet'] = bool(row.get('IsMultipleBet', True))
     data['GameType'] = int(tp)
     data['MarketTypeSubFlag'] = tp in ('1', '3')
     return resp(data)
@@ -9360,6 +9362,36 @@ def _admin_2001_odds_reduce_fixture(subcompany_id):
         'RelativeDropMultiple': 0,
         'SyncGameList': [],
     })
+
+
+def _admin_2001_odds_company_fixture(query, *, configured):
+    """Read-only dialog fixture: archived selections vs. unselected local level-2 rows."""
+    archive = _admin_2001_odds_reduce_archive()
+    if archive is None:
+        return None
+    selected = archive.get('SubCompanys') or []
+    excluded = {str(archive['SubCompanyId'])}
+    if configured:
+        source = selected
+    else:
+        excluded.update(str(row['MemberId']) for row in selected)
+        # Avoid _agent_account_rows(): it can seed the state file on a read.
+        source = (row for row in state_snapshot().get('agent_accounts') or []
+                  if str(row.get('MemberLevel')) == '2')
+    keyword = str(_query_value(query, 'keyword', '') or '').strip().casefold()
+    rows = []
+    for row in source:
+        mid = row.get('MemberId')
+        account = row.get('CustomAccount') or row.get('Account')
+        if not mid or str(mid) in excluded or not account or keyword not in account.casefold():
+            continue
+        excluded.add(str(mid))
+        rows.append({'MemberId': mid, 'Account': account})
+    page = _query_int(query, 'pageindex', 1)
+    size = _query_int(query, 'pagesize', 30)
+    start = (page - 1) * size
+    return resp({'Company': rows[start:start + size], 'RecordCount': len(rows),
+                 'PageIndex': page, 'PageSize': size})
 
 
 def api_subcompany_odds_reduce(query, game_id=None):
@@ -11763,6 +11795,10 @@ def _handle(path, query, body, raw_body='', game_id=None, end='member', *, quote
     if safe_guard is not None:
         return safe_guard
     if end == 'admin' and gid == 2001:
+        if p.rstrip('/') == '/SettingOddsReduce/GetNoIndividualOddsCompany':
+            return _admin_2001_odds_company_fixture(query, configured=False)
+        if p.rstrip('/') == '/SettingOddsReduce/GetIndividualOddsCompany':
+            return _admin_2001_odds_company_fixture(query, configured=True)
         if p.rstrip('/') == '/SettingOddsReduce/GetSettingOddsReduce':
             selected = _case_value(query, 'SubCompanyId') or _case_value(body, 'SubCompanyId')
             return _admin_2001_odds_reduce_fixture(selected)
@@ -11798,6 +11834,8 @@ def _handle(path, query, body, raw_body='', game_id=None, end='member', *, quote
         return api_member_bind_ga_otp(body or {})
     if end == 'agent' and p == '/Member/GetMemberSecurityInfo':
         return api_agent_member_security_info(query)
+    if end == 'agent' and p.rstrip('/') == '/Member/GetPersonalSettingInfo':
+        return api_agent_personal_setting_info(query, gid)
     if end == 'agent' and p == '/Member/GetSafeCodeNonce':
         return api_agent_safe_code_nonce()
     if end == 'agent' and p == '/Member/SetSafeCode':
