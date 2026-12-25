@@ -611,6 +611,41 @@
 
 <script type="text/javascript">
 // 本地导航桥（原生JS）：name 菜单 → 游戏 iframe hash 路由
+// 个人资讯的历史项回到空 hash 时，恢复原来的父壳内容。
+const personalHistoryDocuments = new WeakSet();
+function observePersonalHistory(frame, link) {
+    const child = frame.contentWindow;
+    const childDocument = child.document;
+    if (personalHistoryDocuments.has(childDocument)) return;
+    personalHistoryDocuments.add(childDocument);
+    let returningToPersonal = false;
+    child.addEventListener('hashchange', function (event) {
+        const from = new URL(event.oldURL).hash;
+        const to = new URL(event.newURL).hash;
+        if (child.location.hash !== to) return;
+        const shellMain = document.getElementById('main');
+        if (from === '#!info' && to === '' && !frame.classList.contains('hide')) {
+            // 空 hash 没有子模块，卸载资讯实例并清空其 DOM。
+            child.G.iclick = false;
+            child.G.tmp_hash = null;
+            child.Loader.prototype.unbind(child.main);
+            child.main.empty();
+            frame.classList.add('hide');
+            shellMain.classList.remove('hide');
+            link.classList.remove('active');
+            returningToPersonal = true;
+        } else if (returningToPersonal) {
+            returningToPersonal = false;
+            if (from === '' && to === '#!info') {
+                // 资讯由现有子框路由渲染。这里只同步历史前进时的父壳显示。
+                shellMain.classList.add('hide');
+                frame.classList.remove('hide');
+                link.classList.add('active');
+            }
+        }
+    });
+}
+
 document.addEventListener('click', function (e) {
     var a = e.target;
     while (a && a.tagName !== 'A') a = a.parentNode;
@@ -626,6 +661,7 @@ document.addEventListener('click', function (e) {
         try {
             var G = f.contentWindow.G;
             if (G && G.util && G.util.setHash) {
+                if (name === 'info') observePersonalHistory(f, a);
                 G.util.setHash('#!' + name);
                 return true;
             }
