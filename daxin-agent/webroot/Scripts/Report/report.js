@@ -113,11 +113,15 @@
     this.form = $("form", this.d);
     this.form.validate({
       submitHandler: function (form) {
+        _this.datepicker.each(function () {
+          _this.enforceDateLimit(this);
+        });
         _this.do_save(form);
       },
     });
     // form 已就绪后回填日期与类别，避免被模板默认「今天」覆盖。
     this.restore_filter();
+    this.bindDateLimit();
 
     // 返回查询页（存在查询表单）时同样要渲染游戏清单，否则勾选无从回填、期号也无从取。
     // 列表/明细/分类账页没有表单，保持原行为，不多发 GetCompanyGames。
@@ -185,6 +189,7 @@
       _this.datepicker.each(function (i) {
         this.value = _this.get_date(element.name)[i];
       });
+      _this.clampShortcutDates();
       _this.get_period();
     });
 
@@ -963,6 +968,217 @@
     ) {
       G.util.setHash("#!report.member_summary?" + $.param(data));
     }
+  };
+
+  Report.prototype.limitDays = function () {
+    var days = parseInt(
+      this.json && this.json.Data && this.json.Data.LimitDays,
+      10,
+    );
+    return days >= 1 ? days : 0;
+  };
+
+  Report.prototype.shiftDay = function (day, delta) {
+    var parts = String(day || "")
+      .replace(/\//g, "-")
+      .split("-");
+    if (parts.length != 3) {
+      return "";
+    }
+    var date = new Date(+parts[0], +parts[1] - 1, +parts[2] + delta);
+    return this.now(date);
+  };
+
+  Report.prototype.limitWindow = function () {
+    var days = this.limitDays();
+    var max = this.now();
+    if (!days || !max) {
+      return null;
+    }
+    return {
+      days: days,
+      min: this.shiftDay(max, 1 - days),
+      max: max,
+    };
+  };
+
+  Report.prototype.normalizeDay = function (value) {
+    var text = String(value || "")
+      .replace(/\//g, "-")
+      .replace(/\s.*$/, "");
+    var parts = text.split("-");
+    if (parts.length != 3) {
+      return "";
+    }
+    var year = +parts[0];
+    var month = +parts[1];
+    var day = +parts[2];
+    if (!year || !month || !day) {
+      return "";
+    }
+    var date = new Date(year, month - 1, day);
+    if (date.getFullYear() != year || date.getMonth() != month - 1 || date.getDate() != day) {
+      return "";
+    }
+    return this.now(date);
+  };
+
+  Report.prototype.inLimitWindow = function (value) {
+    var win = this.limitWindow();
+    var day = this.normalizeDay(value);
+    if (!win || !day) {
+      return !win;
+    }
+    return day >= win.min && day <= win.max;
+  };
+
+  Report.prototype.bindDateLimit = function () {
+    var _this = this;
+    var win = this.limitWindow();
+    if (!win || !this.datepicker.length) {
+      return;
+    }
+    this.dateLimitLast = {};
+    this.refreshDateWindow();
+    this.datepicker
+      .on("focus.reportDateLimit", function () {
+        _this.refreshDateWindow();
+      })
+      // A one-digit day can still be the first half of a valid two-digit day.
+      .on("change.reportDateLimit blur.reportDateLimit", function () {
+        _this.enforceDateLimit(this);
+      })
+      .on("input.reportDateLimit", function () {
+        if (/^\d{4}-\d{2}-\d{2}$/.test(this.value)) {
+          _this.enforceDateLimit(this);
+        }
+      })
+      .on("click.reportDateLimit", function () {
+        setTimeout(function () {
+          _this.decorateCalendar();
+        }, 0);
+      });
+    if (this._dateLimitCapture) {
+      document.removeEventListener("click", this._dateLimitCapture, true);
+    }
+    this._dateLimitCapture = function (event) {
+      var target = event.target;
+      if (!target || !target.closest) {
+        return;
+      }
+      var box = target.closest(".date_selector");
+      if (!box) {
+        return;
+      }
+      var cell = target.closest("td[date]");
+      if (cell && !_this.inLimitWindow(cell.getAttribute("date"))) {
+        event.preventDefault();
+        event.stopPropagation();
+        event.stopImmediatePropagation();
+        return;
+      }
+      setTimeout(function () {
+        _this.decorateCalendar();
+      }, 0);
+    };
+    document.addEventListener("click", this._dateLimitCapture, true);
+  };
+
+  // A form left open at 06:00 can hold a now-expired last valid date.
+  Report.prototype.refreshDateWindow = function () {
+    var win = this.limitWindow();
+    if (!win || this.dateLimitMax === win.max) {
+      return;
+    }
+    this.dateLimitMax = win.max;
+    var report = this;
+    this.datepicker.attr("min", win.min).attr("max", win.max).each(function () {
+      var last = report.dateLimitLast[this.name] || this.value;
+      var fallback = report.clampDayToWindow(last);
+      report.dateLimitLast[this.name] = report.inLimitWindow(fallback) ? fallback : win.max;
+      if (!report.inLimitWindow(this.value)) {
+        this.value = report.dateLimitLast[this.name];
+      }
+    });
+  };
+
+  Report.prototype.enforceDateLimit = function (input) {
+    if (!input || !this.dateLimitLast) {
+      return;
+    }
+    this.refreshDateWindow();
+    var name = input.name;
+    var last = (this.dateLimitLast && this.dateLimitLast[name]) || this.now();
+    if (this.inLimitWindow(input.value)) {
+      this.dateLimitLast[name] = this.normalizeDay(input.value) || input.value;
+      return;
+    }
+    input.value = last;
+  };
+
+  Report.prototype.clampDayToWindow = function (value) {
+    var win = this.limitWindow();
+    var day = this.normalizeDay(value);
+    if (!win || !day) {
+      return day || value;
+    }
+    if (this.inLimitWindow(day)) {
+      return day;
+    }
+    if (day < win.min) {
+      return win.min;
+    }
+    return win.max;
+  };
+
+  Report.prototype.clampShortcutDates = function () {
+    var win = this.limitWindow();
+    var inputs = [];
+    this.datepicker.each(function () {
+      inputs.push(this);
+    });
+    if (!win || inputs.length < 2) {
+      return;
+    }
+    var rawStart = inputs[0].value;
+    var rawEnd = inputs[1].value;
+    var start = this.clampDayToWindow(rawStart);
+    var end = this.clampDayToWindow(rawEnd);
+    if (start && end && start > end) {
+      var rawStartDay = this.normalizeDay(rawStart);
+      var rawEndDay = this.normalizeDay(rawEnd);
+      if (rawEndDay && rawEndDay < win.min) {
+        start = win.min;
+        end = win.min;
+      } else if (rawStartDay && rawStartDay > win.max) {
+        start = win.max;
+        end = win.max;
+      } else {
+        start = win.min;
+        end = win.max;
+      }
+    }
+    inputs[0].value = start;
+    inputs[1].value = end;
+    this.enforceDateLimit(inputs[0]);
+    this.enforceDateLimit(inputs[1]);
+  };
+
+  Report.prototype.decorateCalendar = function () {
+    var win = this.limitWindow();
+    if (!win) {
+      return;
+    }
+    $(".date_selector:visible td[date]:not(.unselected_month)").each(function () {
+      var day = this.getAttribute("date");
+      if (day < win.min || day > win.max) {
+        $(this)
+          .removeClass("selectable_day hover selected")
+          .addClass("unselectable_day");
+      } else if ($(this).hasClass("unselectable_day")) {
+        $(this).removeClass("unselectable_day").addClass("selectable_day");
+      }
+    });
   };
 
   Report.prototype.now = function (d) {
@@ -1756,6 +1972,11 @@
   };
 
   Report.prototype.destroy = function () {
+    if (this._dateLimitCapture) {
+      document.removeEventListener("click", this._dateLimitCapture, true);
+      this._dateLimitCapture = null;
+    }
+    this.datepicker && this.datepicker.off(".reportDateLimit");
     $(".date_selector").css("display", "none");
   };
 
