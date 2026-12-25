@@ -20,7 +20,7 @@ from playwright.sync_api import expect, sync_playwright
 
 
 ROOT = Path(__file__).resolve().parents[1]
-BASE = 'facdbe1f82a84a4f7be940f33e53c1b374ac9999'
+BASE = 'b70a6e431ef0aeca64ca405a72da981d413afaa1'
 ENDPOINT = '/Operator/GetOperatorList'
 KEYWORD = 'fixture-match'
 VIEWPORT = {'width': 1650, 'height': 980}
@@ -35,10 +35,7 @@ from urllib.parse import urlsplit
 import server
 
 assert server.sim is not None and server.sim.STATE_ISOLATED
-state_file = Path(server.sim.STATE_FILE)
-state = json.loads(state_file.read_text())
-state['operator_seed_version'] = server.sim._OPERATOR_SEED_VERSION
-state_file.write_text(json.dumps(state))
+assert len(json.loads(Path(server.sim.STATE_FILE).read_text())['company_operators']) == 4
 
 class ReadOnly(server.Handler):
     def route(self, method):
@@ -154,7 +151,7 @@ def main():
             state, bets = root / 'state.json', root / 'bets.json'
             state.write_text(json.dumps({
                 'credit_reset_day': date.today().strftime('%Y%m%d'),
-                'operators': [{'MemberId': 9128700 + i, 'Account': name, 'OperatorName': 'Synthetic',
+                'company_operators': [{'MemberId': 9128700 + i, 'Account': name, 'OperatorName': 'Synthetic',
                                'GroupName': 'Fixture', 'IsDisabled': disabled}
                               for i, (name, disabled) in enumerate(SEED)]
             }))
@@ -168,10 +165,10 @@ def main():
                     if not select.select([child.stdout], [], [], 10)[0]:
                         raise RuntimeError('fixture server startup timed out')
                     port = int(child.stdout.readline())
-                    before = (json.loads(state.read_text())['operators'], bets.read_bytes())
+                    before = (json.loads(state.read_text())['company_operators'], bets.read_bytes())
                     verify_browser(f'http://127.0.0.1:{port}', out, result)
                     result['operators_and_bets_unchanged'] = before == (
-                        json.loads(state.read_text())['operators'], bets.read_bytes())
+                        json.loads(state.read_text())['company_operators'], bets.read_bytes())
                     assert result['operators_and_bets_unchanged']
                     assert not any(result[key] for key in (
                         'page_errors', 'external_blocked', 'writes_blocked', 'server_denied'))

@@ -33,7 +33,8 @@ READS = {
 }
 STATIC = re.compile(r'^/(?:scripts|styles|images|htmls)/[\w./@-]+\.(?:js|css|png|jpe?g|gif|svg|ico|woff2?|ttf|eot|html)$')
 FIELDS = ('BetCount', 'BetMoney', 'RiskMoney', 'AvgOdds', 'MaxLoss', 'ProfitMoney', 'PreProfitMoney')
-DEFAULT = {201101: [2, 100, 5, 9.125, 45.63, -40.63, -40.63]}
+# Compare the API's six-decimal amounts before any display rounding.
+DEFAULT = {201101: [2, 100, 5, 9.125, 45.625, -40.625, -40.625]}
 COMBINED = {
     200201: [3, 60, 3, 1.983333333, 5.95, -2.95, -0.95],
     200202: [1, 40, 2, 1.8, 3.6, -1.6, 1.4],

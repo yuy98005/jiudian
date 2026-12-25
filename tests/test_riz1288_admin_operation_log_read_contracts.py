@@ -185,6 +185,24 @@ class AdminOperationLogReadContractTest(unittest.TestCase):
         self.assertEqual([row.get('Id') for row in page['Details']], [1])
         self.assert_reads_do_not_write()
 
+    def test_subcompany_period_and_date_filter_before_pagination(self):
+        cases = (
+            (970001, PERIOD, DAY, 1, 2, [3]),
+            (970001, PERIOD, DAY, 2, 2, [1]),
+            (970001, PERIOD - 1, DAY, 1, 1, [6]),
+            (970001, PERIOD, '2026-12-09', 1, 1, [7]),
+            (970002, PERIOD - 1, DAY, 1, 0, []),
+            (970002, PERIOD, '2026-12-09', 1, 0, []),
+        )
+        for agent, period, date, page, total, ids in cases:
+            with self.subTest(agent=agent, period=period, date=date, page=page):
+                data = self._odds(SubCompanyId=agent, Period=period, Date=date,
+                                  pageindex=page, pagesize=1)
+                self.assertEqual(data['RecordCount'], total)
+                self.assertEqual(data['PageIndex'], page)
+                self.assertEqual([row['Id'] for row in data['Details']], ids)
+        self.assert_reads_do_not_write()
+
 
 if __name__ == '__main__':
     unittest.main(verbosity=2)
